@@ -242,10 +242,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-114-t01"></a>F-114-T01 — Optional areas list field on steps: validator, ledger column, index column | 1 h | 0 h | 0 h | Implemented; verification pending |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-114-t01"></a>F-114-T01 — Optional areas list field on steps: validator, ledger column, index column | 1 h | 0 h | 0 h | Implemented; verification pending | PR #332 |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -254,7 +254,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-114-T01: step review: Fresh-context independent reviewer (research subagent), 2026-12-01: no blockers; addressed should-fix and nits by adding a dedicated F-114 10.26.0-to-10.27.0 DB upgrade test in tools/test-backlog-index.mjs and Areas-only/closed-step/boundary assertions in tools/test-work-items.mjs.. Pending PR |
+| PR / evidence | Steps: F-114-T01: PR #332; step review: Fresh-context independent reviewer (research subagent), 2026-12-01: no blockers; addressed should-fix and nits by adding a dedicated F-114 10.26.0-to-10.27.0 DB upgrade test in tools/test-backlog-index.mjs and Areas-only/closed-step/boundary assertions in tools/test-work-items.mjs.. [#332](https://github.com/voidbrain/project-harness/pull/332) |
 | Components | coordinator:F-026, nerv:F-160 |
 | Opened | 2026-12-01 |
 | Verification | Pending |

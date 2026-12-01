@@ -50,6 +50,10 @@
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 332
+    }
+  ],
   "review": "Fresh-context independent reviewer (research subagent), 2026-12-01: no blockers; addressed should-fix and nits by adding a dedicated F-114 10.26.0-to-10.27.0 DB upgrade test in tools/test-backlog-index.mjs and Areas-only/closed-step/boundary assertions in tools/test-work-items.mjs."
 }
