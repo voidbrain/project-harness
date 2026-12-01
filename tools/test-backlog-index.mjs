@@ -292,6 +292,25 @@ test('F-113: an index file written before the runner column dumps with runner nu
   assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
 });
 
+test('F-114: an index file written on 10.26.0 (with runner, without areas) dumps with runner preserved and areas null, then gains areas on build', (t) => {
+  const root = temp(t),
+    repo = join(root, 'alpha'),
+    commit = repository(repo, sourceOwned);
+  const prev = new DatabaseSync(join(root, 'index.db'));
+  prev.exec(
+    'CREATE TABLE sources (repo, owner_name, ref, commit_sha, read_at, layout); CREATE TABLE records (repo, id, kind, title, status, priority, effort, human_action, next, file, archived); CREATE TABLE depends_on (repo, item, target, file); CREATE TABLE prs (repo, item, number, state, merged_at, ci, file); CREATE TABLE problems (repo, file, message); CREATE TABLE steps (repo, id, parent, title, status, owner_kind, agent_hours, owner_hours, file, runner); PRAGMA user_version = 1',
+  );
+  prev.exec(
+    "INSERT INTO steps VALUES ('alpha', 'F-001-T01', 'F-001', 'Old row', 'ready', NULL, 1, NULL, 'old.json', 'agent')",
+  );
+  prev.close();
+  const before = JSON.parse(dump(root, 'index.db')).tables.steps[0];
+  assert.equal(before.runner, 'agent');
+  assert.equal(before.areas, null);
+  build(root, 'index.db', 'alpha', repo);
+  assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
+});
+
 test('F-110: an authored four-column backlog becomes rows', (t) => {
   const root = temp(t),
     repo = join(root, 'gamma'),

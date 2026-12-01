@@ -13,7 +13,19 @@ export const SCHEMA_VERSION = 1;
 const TABLES = {
   sources: ['repo', 'owner_name', 'ref', 'commit_sha', 'read_at', 'layout'],
   records: ['repo', 'id', 'kind', 'title', 'status', 'priority', 'effort', 'human_action', 'next', 'file', 'archived'],
-  steps: ['repo', 'id', 'parent', 'title', 'status', 'owner_kind', 'agent_hours', 'owner_hours', 'file', 'runner'],
+  steps: [
+    'repo',
+    'id',
+    'parent',
+    'title',
+    'status',
+    'owner_kind',
+    'agent_hours',
+    'owner_hours',
+    'file',
+    'runner',
+    'areas',
+  ],
   depends_on: ['repo', 'item', 'target', 'file'],
   prs: ['repo', 'item', 'number', 'state', 'merged_at', 'ci', 'file'],
   problems: ['repo', 'file', 'message'],
@@ -166,6 +178,7 @@ export function readSnapshot(dir, repo, ownerName) {
       owner_hours: t.effort?.ownerHours ?? null,
       file,
       runner: t.runner ?? null,
+      areas: t.areas?.length ? JSON.stringify(t.areas) : null,
     });
     for (const target of t.dependsOn) rows.depends_on.push({ repo, item: t.id, target, file });
     for (const p of t.prs ?? [])
