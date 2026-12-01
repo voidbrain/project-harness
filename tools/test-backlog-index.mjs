@@ -105,6 +105,7 @@ const sourceOwned = {
     title: 'Owner decides',
     status: 'planned',
     runner: 'owner',
+    areas: ['design', 'work-graph'],
     dependsOn: ['F-001-T01'],
     effort: effort({ ownerHours: 0.5, ownerKind: 'decision' }),
   }),
@@ -112,6 +113,7 @@ const sourceOwned = {
     title: 'Fix the bug',
     status: 'ready',
     runner: 'night',
+    areas: ['backend'],
     dependsOn: ['beta:F-003-T01'],
     effort: effort({ agentHours: 1 }),
   }),
@@ -169,6 +171,7 @@ const expectedSourceOwned = (commit) => ({
         agent_hours: 1,
         owner_hours: null,
         runner: 'night',
+        areas: '["backend"]',
         file: 'docs/work/tasks/B-002-T01.json',
       },
       {
@@ -181,6 +184,7 @@ const expectedSourceOwned = (commit) => ({
         agent_hours: 0,
         owner_hours: null,
         runner: null,
+        areas: null,
         file: 'docs/work/tasks/F-001-T01.json',
       },
       {
@@ -193,6 +197,7 @@ const expectedSourceOwned = (commit) => ({
         agent_hours: null,
         owner_hours: 0.5,
         runner: 'owner',
+        areas: '["design","work-graph"]',
         file: 'docs/work/tasks/F-001-T02.json',
       },
     ],
@@ -280,8 +285,9 @@ test('F-113: an index file written before the runner column dumps with runner nu
   );
   old.exec("INSERT INTO steps VALUES ('alpha', 'F-001-T01', 'F-001', 'Old row', 'ready', NULL, 1, NULL, 'old.json')");
   old.close();
-  // Read-only, before any build: the missing column reads null.
+  // Read-only, before any build: the missing columns read null.
   assert.deepEqual(JSON.parse(dump(root, 'index.db')).tables.steps[0].runner, null);
+  assert.deepEqual(JSON.parse(dump(root, 'index.db')).tables.steps[0].areas, null);
   build(root, 'index.db', 'alpha', repo);
   assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
 });
