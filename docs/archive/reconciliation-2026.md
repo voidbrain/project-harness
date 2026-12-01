@@ -1,5 +1,9 @@
 # Reconciliation log 2026
 
+## 2026-12-01 — main `1463cd8`
+
+PRs #330 (F-113 closure after v10.26.0) and #331 (relative `../project-harness` template path) merged on green CI; periodic full audit refreshed (`docs/audits/2026-12-01-full-harness.md`).
+
 ## 2026-11-27 — main `1a328f5`
 
 PR #329 (F-113, optional step `runner`) merged on green CI and released as v10.26.0; F-113 closed and archived.

@@ -1,9 +1,9 @@
 # Project harness backlog
 
-Current work ledger, reviewed 27 November 2026 against main `1a328f5` (PR #329, green CI). F-113 (optional step `runner`) closed on v10.26.0; next: B-126 (rerun name-the-pr at --times=10). History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 1 December 2026 against main `1463cd8` (PRs #330–#331, green CI). F-113 closed on v10.26.0; F-114 (optional step `areas` list) implemented for v10.27.0; next: B-126 (rerun name-the-pr at --times=10). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 84.5 h across 47 open steps of 10 features and 1 other record. Generated from the task files.
+**Remaining effort:** 84.5 h across 48 open steps of 11 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -220,6 +220,45 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+### <a id="f-114"></a>[✨ F-114](#top)
+
+**Steps record areas/domains they belong to: an optional `areas` list field**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-114-T01 — Optional areas list field on steps: validator, ledger column, index column (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Asked by the owner for the Workshop work graph (coordinator:F-026, nerv:F-160): steps should be able to record optional `areas` (e.g. `frontend`, `backend`, `mcp`, `ui`, `hardware`) so the coordinator work graph and Workshop view can filter and group steps by area without guessing. A data field, not a rule (process freeze, coordinator:F-020): nothing requires it to be filled. |
+| **Reproduce** | A task file with an `areas` key is refused today: `Unknown task field(s): areas`. |
+| **Check** | Tests committed failing first (`tools/test-work-items.mjs` and `tools/test-backlog-index.mjs`, "F-114"): a task file takes an optional `areas` (non-empty array of up to 16 unique lowercase kebab labels, each up to 40 characters; other values refused), the ledger shows an `Areas` column only in a record where an open step has `areas`, and the backlog index carries `steps.areas`, adding the column to an index file written before it and dumping `null` on older index files. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-114-t01"></a>F-114-T01 — Optional areas list field on steps: validator, ledger column, index column | 1 h | 0 h | 0 h | Implemented; verification pending | PR #332 |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-114.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-114-T01: PR #332; step review: Fresh-context independent reviewer (research subagent), 2026-12-01: no blockers; addressed should-fix and nits by adding a dedicated F-114 10.26.0-to-10.27.0 DB upgrade test in tools/test-backlog-index.mjs and Areas-only/closed-step/boundary assertions in tools/test-work-items.mjs.. [#332](https://github.com/voidbrain/project-harness/pull/332) |
+| Components | coordinator:F-026, nerv:F-160 |
+| Opened | 2026-12-01 |
+| Verification | Pending |
+| Reviewed | 2026-12-01 |
 
 </details>
 

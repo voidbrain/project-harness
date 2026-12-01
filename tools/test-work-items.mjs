@@ -3010,3 +3010,55 @@ test('F-113: an optional runner on a step names who runs it, shown in a Runner c
   for (const runner of ['Night', 'night run', '', 'a'.repeat(41), 'night-', 7, null])
     assert.throws(() => (step('F-001-T01', { runner }), taskCatalog(root, planned)), /Invalid runner/);
 });
+
+test('F-114: an optional areas list on a step tags project areas, shown in an Areas column only when an open step has one', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  const rec = (id) =>
+    `### ${id}\n\n**Title ${id}**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`;
+  writeFileSync(join(root, config.records, 'F-001.md'), rec('F-001'));
+  writeFileSync(join(root, config.records, 'F-002.md'), rec('F-002'));
+  writeFileSync(join(root, config.records, 'F-003.md'), rec('F-003'));
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  step('F-001-T01', { areas: ['frontend', 'work-graph'] });
+  step('F-001-T02', { runner: 'agent', areas: ['api'] });
+  step('F-001-T03');
+  step('F-002-T01');
+  step('F-002-T02', { status: 'closed', effort: { ...effort, agentHours: 0 }, areas: ['legacy'] });
+  step('F-003-T01', { areas: ['a'.repeat(40), ...Array.from({ length: 15 }, (_, i) => `area-${i}`)] });
+  assert.deepEqual(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').areas, [
+    'frontend',
+    'work-graph',
+  ]);
+  const out = renderLedger(root, planned);
+  assert.match(out, /\| Remaining \| Status \| Runner \| Areas \|\n\|---\|---\|---\|---\|---\|---\|---\|---\|\n/);
+  assert.match(out, /F-001-T01 — [^\n]*\| Ready \| — \| frontend, work-graph \|\n/);
+  assert.match(out, /F-001-T02 — [^\n]*\| Ready \| agent \| api \|\n/);
+  assert.match(out, /F-001-T03 — [^\n]*\| Ready \| — \| — \|\n/);
+  // Absent on all open steps (even if a closed step has areas), the Areas column is omitted.
+  assert.match(out, /id="f-002"[\s\S]*?\| Remaining \| Status \|\n/);
+  // Areas without Runner renders just Areas, and accepts up to 16 unique labels of up to 40 chars.
+  assert.match(out, /id="f-003"[\s\S]*?\| Remaining \| Status \| Areas \|\n/);
+  // Refused: non-array, empty, duplicates, too many (>16), or invalid label.
+  for (const areas of [
+    'frontend',
+    null,
+    [],
+    ['frontend', 'frontend'],
+    ['Frontend'],
+    ['work graph'],
+    [''],
+    ['a'.repeat(41)],
+    ['area-'],
+    [7],
+    Array.from({ length: 17 }, (_, i) => `area-${i}`),
+  ])
+    assert.throws(() => (step('F-001-T01', { areas }), taskCatalog(root, planned)), /Invalid areas/);
+});
