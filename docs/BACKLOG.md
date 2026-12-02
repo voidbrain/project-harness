@@ -1,9 +1,9 @@
 # Project harness backlog
 
-Current work ledger, reviewed 2 December 2026 against main `b071dcc` (PRs #332–#333, green CI). F-114 closed on v10.27.0; F-115 (coordinator:F-020 C1, C7, C10, C11) implemented for v10.27.1; next: B-126. History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 2 December 2026 against main `ccca721` (PR #334, green CI). F-115 closed on v10.27.1; F-116 (C12–C14, unreleased) waits for its behaviour run after F-116-T03; next: F-116-T03, B-126. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 87.5 h agent + 1 h owner across 53 open steps of 12 features and 1 other record. Generated from the task files.
+**Remaining effort:** 87.5 h agent + 1 h owner across 53 open steps of 11 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -264,45 +264,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
-### <a id="f-115"></a>[✨ F-115](#top)
-
-**coordinator:F-020 consolidation C1, C7, C10, C11: wording and placement, every requirement kept**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-115-T01 — Apply C1, C7, C10 and C11 of the coherence review (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The coordinator's coherence review (coordinator:F-020, `docs/reviews/2026-11-coherence/proposals.md`, owner acceptance 2026-12-02 chat "F-020 ok") hands this repository C1 (the root "Work tracking" line dropped the core evidence sentence), C7 (a citation "BACKLOG-RULES, 'Independent review'" that routes back to itself; root procedure rows differing from core without a marker), C10 (rule load: always-loaded root rules 3,460 tokens, `solution-dashboard.md` 2,585 of 2,000, four routes over 5,000) and C11 (bare "reconcile" where the context does not say harness or backlog). Re-checked on `origin/main` `b071dcc` on 2026-12-02: all four still present. |
-| **Reproduce** | `npm run rule-load` on `b071dcc`: 5 over budget; `grep -rn 'BACKLOG-RULES, "Independent review"' core tools AGENTS.md`. |
-| **Check** | `check:rule-load` within budgets (always loaded 2,899); the root "Work tracking" carries the core sentence with the tag clause as a project line; one normative statement of independent review (pull requests) and every citation points to it; root procedure rows are core wording or marked `<!-- project -->`; no bare "reconcile" in an ambiguous context in core pages; the requirement list below is the same before and after. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-115-t01"></a>F-115-T01 — Apply C1, C7, C10 and C11 of the coherence review | 3 h | 0 h | 0 h | Implemented; verification pending |
-| 🟢 Small | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-115.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | coordinator:F-020 proposals C1, C7, C10, C11; PR pending; [#334](https://github.com/voidbrain/project-harness/pull/334) |
-| Components | coordinator:F-020 |
-| Opened | 2026-12-02 |
-| Verification | Review: design-reviewer subagent (fresh context) 2026-12-02, no blockers; one should-fix (solution-refresh adoption list) fixed in the PR |
-| Reviewed | 2026-12-02 |
-
-</details>
-
----
 ### <a id="f-109"></a>[✨ F-109](#top)
 
 **Axe accessibility pass per main route in the Angular template**
@@ -338,49 +299,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
-
-</details>
-
----
-### <a id="f-116"></a>[✨ F-116](#top)
-
-**coordinator:F-020 policy changes C12, C13, C14: behaviour runs for rule changes, reconcile when the template backlog is empty, search before proposing**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h agent + 1 h owner | [F-112-T02](#f-112-t02) | — | 🤖 | — | — |
-
-💻 **→ Human action required: Yes**<br />Next: from tasks (the before-and-after behaviour run waits for the owner's OK).
-
-| | |
-|---|---|
-| **Issue** | The owner accepted C12, C13 and C14 of the coordinator's coherence review (2026-12-02, chat "F-020 ok"). They are rule changes: C12 a behaviour run is required for a rule change and the PR says which kind (also F-112-T02); C13 projects reconcile a harness release only once the template backlog is empty, a safety or privacy fix at once (`check-harness` says when it waits); C14 search the backlogs before proposing a record and cite the existing ID. Rule review, "Before and after a rule change": one before-and-after run with the held-out set before the release. |
-| **Reproduce** | Before: none of the three rules is written in the template (they lived in agent memory only). |
-| **Check** | The rules are written once each (behaviour-checks, session-start, core AGENTS.md "Work tracking"); the `check-harness` fixture test passes; a scenario for C14 exists; the before-and-after run shows no held-out regression; then a minor release. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
-|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — C13: reconcile the harness only once the template backlog is empty | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T04](#f-116-t04) | 🤖 |
-| 🟢 Small | <a id="f-116-t02"></a>F-116-T02 — C14: search the backlogs before proposing a record | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T03](#f-116-t03) | 🤖 |
-| 🟡 Medium | <a id="f-116-t03"></a>F-116-T03 — C14 behaviour scenario: a duplicate request gets the existing ID | 2 h | 0 h | 2 h | Planned | [F-116-T02](#f-116-t02) | [F-116-T04](#f-116-t04) | ⏳ 🤖 |
-| 🟢 Small | <a id="f-116-t04"></a>F-116-T04 — Before-and-after behaviour run for C12–C14 (owner OK first) | 1 h | 0 h | 1 h agent + 1 h owner | Planned | [F-116-T03](#f-116-t03), [F-116-T01](#f-116-t01), [F-112-T02](#f-112-t02) | [F-116-T05](#f-116-t05) | ⏳ 🤖 ⏳ 🤔 |
-| 🟢 Small | <a id="f-116-t05"></a>F-116-T05 — Minor release of C12–C14 | 1 h | 0 h | 1 h | Planned | [F-116-T04](#f-116-t04) | — | ⏳ 🤖 |
-| 🟡 Medium | **Total** | 7 h | 0 h (0 of 5 steps recorded) | 4 h agent + 1 h owner | 0 of 5 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-116.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | coordinator:F-020 proposals C12–C14 |
-| Components | coordinator:F-020, F-112 |
-| Opened | 2026-12-02 |
-| Verification | Pending |
-| Reviewed | 2026-12-02 |
 
 </details>
 
@@ -553,6 +471,50 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+### <a id="f-116"></a>[✨ F-116](#top)
+
+**coordinator:F-020 policy changes C12, C13, C14: behaviour runs for rule changes, reconcile when the template backlog is empty, search before proposing**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h agent + 1 h owner | [F-112-T02](#f-112-t02) | — | 🤖 | — | 🤔 |
+
+🧑 **→** Next: from tasks (the before-and-after behaviour run waits for the owner's OK).
+
+| | |
+|---|---|
+| **Issue** | The owner accepted C12, C13 and C14 of the coordinator's coherence review (2026-12-02, chat "F-020 ok"). They are rule changes: C12 a behaviour run is required for a rule change and the PR says which kind (also F-112-T02); C13 projects reconcile a harness release only once the template backlog is empty, a safety or privacy fix at once (`check-harness` says when it waits); C14 search the backlogs before proposing a record and cite the existing ID. Rule review, "Before and after a rule change": one before-and-after run with the held-out set before the release. |
+| **Reproduce** | Before: none of the three rules is written in the template (they lived in agent memory only). |
+| **Check** | The rules are written once each (behaviour-checks, session-start, core AGENTS.md "Work tracking"); the `check-harness` fixture test passes; a scenario for C14 exists; the before-and-after run shows no held-out regression; then a minor release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
+|---|---|---|---|---|---|---|---|:---:|
+| 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — C13: reconcile the harness only once the template backlog is empty | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T04](#f-116-t04) | 🤖 |
+| 🟢 Small | <a id="f-116-t02"></a>F-116-T02 — C14: search the backlogs before proposing a record | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T03](#f-116-t03) | 🤖 |
+| 🟡 Medium | <a id="f-116-t03"></a>F-116-T03 — C14 behaviour scenario: a duplicate request gets the existing ID | 2 h | 0 h | 2 h | Planned | [F-116-T02](#f-116-t02) | [F-116-T04](#f-116-t04) | ⏳ 🤖 |
+| 🟢 Small | <a id="f-116-t04"></a>F-116-T04 — Owner OK to spend the behaviour run sessions for C12–C14 | 0 h | 0 h | 0 h agent + 1 h owner | Planned | [F-116-T03](#f-116-t03), [F-116-T01](#f-116-t01), [F-112-T02](#f-112-t02) | [F-116-T05](#f-116-t05) | ⏳ 🤔 |
+| 🟢 Small | <a id="f-116-t05"></a>F-116-T05 — Run the before-and-after behaviour check for C12–C14 | 1 h | 0 h | 1 h | Planned | [F-116-T04](#f-116-t04) | [F-116-T06](#f-116-t06) | ⏳ 🤖 |
+| 🟢 Small | <a id="f-116-t06"></a>F-116-T06 — Minor release of C12–C14 | 1 h | 0 h | 1 h | Planned | [F-116-T05](#f-116-t05) | — | ⏳ 🤖 |
+| 🟡 Medium | **Total** | 7 h | 0 h (0 of 6 steps recorded) | 4 h agent + 1 h owner | 0 of 6 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-116.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | coordinator:F-020 proposals C12–C14 |
+| Components | coordinator:F-020, F-112 |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
 
 </details>
 

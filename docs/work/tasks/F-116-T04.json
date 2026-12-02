@@ -2,12 +2,11 @@
   "version": 1,
   "id": "F-116-T04",
   "parent": "F-116",
-  "title": "Before-and-after behaviour run for C12\u2013C14 (owner OK first)",
-  "goal": "The owner approves the run; it shows no held-out regression",
+  "title": "Owner OK to spend the behaviour run sessions for C12\u2013C14",
+  "goal": "The owner approves or declines the run",
   "status": "planned",
   "acceptance": [
-    "the owner approves spending the sessions",
-    "npm run behaviour -- run --rules-ref=<main before> with the held-out set; results recorded; any regression is a record"
+    "the owner answers in chat; the answer is recorded here"
   ],
   "dependsOn": [
     "F-116-T03",
@@ -30,12 +29,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h agent",
     "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
     "reviewed": "2026-12-02",
-    "agentHours": 1,
-    "baselineAgentHours": 1,
-    "estimateAgentHours": 1,
+    "agentHours": 0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
     "ownerHours": 1,
     "ownerKind": "decision"
   }

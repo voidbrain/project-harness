@@ -193,7 +193,8 @@ test('check-harness: a newer release waits while the template backlog is open, n
   assert.match(r.out, /The template backlog has 1 open record\(s\): reconcile the harness waits until it is empty/);
   const urgent = template(t, {
     'docs/work/records/F-001.md': '### F-001\n',
-    'CHANGELOG.md': '# Changelog\n\n## 1.1.0, 2026-12-02\n\n- **Safety or privacy fix**: invented.\n\n## 1.0.0, 2026-12-01\n',
+    'CHANGELOG.md':
+      '# Changelog\n\n## 1.1.0, 2026-12-02\n\n- **Safety or privacy fix**: invented.\n\n## 1.0.0, 2026-12-01\n',
   });
   const s = harness(project(t, urgent, { version: '1.0.0' }), urgent);
   assert.match(s.out, /marks a safety or privacy fix: reconcile the harness now/);

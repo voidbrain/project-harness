@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-02T13:15:00.348Z",
+  "reviewed": "2026-12-02T13:23:24.001Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
-    "AGENTS.md": "c384f948dc6a247e1d0b904ef608567ad721a8445b4244268a04a91e63141219",
+    "AGENTS.md": "9fa57227ec3c05e9a68e5ba8ee63534ef5500eb0268d915ac1df4b08ae810d52",
     "APPLY.md": "4c50cd704c1f5e6365e1433fd138ed497b7309300ac7b98fdf44bf9e53766695",
-    "core/AGENTS.md": "d0632af52fc0648d3d7f4477e22674a7ad7ef5d115af67af3e20e3293c0f8c58",
+    "core/AGENTS.md": "3475e4455ece414ec1a9ee6547dfec8f3d2940689ff40234556ebcea6bcfa836",
     "core/docs/agents/audit.md": "6c7e96e0e00a47969f43a77e78ff6349e6bae884c04df1ff3d88518862fdedbe",
     "core/docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "core/docs/agents/solution-dashboard-views.md": "b757eb70ebabd7d4c534c8db32765c443e56788495fcbfd99025bd2e9bc1a4b2",
@@ -16,7 +16,7 @@
     "core/tools/behaviour.mjs": "57ed6dd127744685c839ea83bb1cd1b30bff82edc20c3460ebb8e82ebc387f3a",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
     "core/tools/check-freshness.mjs": "d0217b0939fb11b4112e5bd561750c620bf707c23a8f0698ee944fb59d6440cd",
-    "core/tools/check-harness.mjs": "6961d181cdae5b9deb53c58f1063fc73b5513b08ef3a8faa33fc4841c35e0c5b",
+    "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
     "core/tools/friction.mjs": "0b9956d4a2d1aa8a56d2def0f209faf1e8013f15c73a3dbd06b60ba25be0c3f9",
@@ -27,7 +27,7 @@
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f8d75d85ccdb849b3eb9a46edd1a3112f100c6078b5cca51435d4552fa76aa2f",
     "docs/agents/audit.md": "6c7e96e0e00a47969f43a77e78ff6349e6bae884c04df1ff3d88518862fdedbe",
-    "docs/agents/behaviour-checks.md": "2ec3364eef6de16a31516a9c11740872caf9ccce5267fb373be6b59d96f1119b",
+    "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
@@ -126,9 +126,9 @@
   "outcomes": [
     {
       "kind": "rule",
-      "disposition": "implemented",
-      "target": "core/AGENTS.md",
-      "evidence": "F-115 (10.27.1): coordinator:F-020 C1, C7, C10, C11 consolidation; wording and placement only, requirement list before and after in the F-115 record; check:rule-load within budgets (always loaded 2,899); check:rules passes."
+      "disposition": "backlog",
+      "target": "F-116",
+      "evidence": "C12-C14 rule changes written, unreleased until the before-and-after behaviour run (F-116-T05) passes after the owner OK (F-116-T04)."
     }
   ]
 }

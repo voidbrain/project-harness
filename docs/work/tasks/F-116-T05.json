@@ -2,11 +2,11 @@
   "version": 1,
   "id": "F-116-T05",
   "parent": "F-116",
-  "title": "Minor release of C12\u2013C14",
-  "goal": "Tagged after the run passes",
+  "title": "Run the before-and-after behaviour check for C12\u2013C14",
+  "goal": "No held-out regression",
   "status": "planned",
   "acceptance": [
-    "CHANGELOG, VERSION, tag and GitHub release"
+    "npm run behaviour -- run --rules-ref=<main before> with the held-out set; results recorded; any regression is a record"
   ],
   "dependsOn": [
     "F-116-T04"
