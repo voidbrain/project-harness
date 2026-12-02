@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-02T13:13:12.939Z",
+  "reviewed": "2026-12-02T13:15:00.348Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "c384f948dc6a247e1d0b904ef608567ad721a8445b4244268a04a91e63141219",
@@ -15,7 +15,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "57ed6dd127744685c839ea83bb1cd1b30bff82edc20c3460ebb8e82ebc387f3a",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
-    "core/tools/check-freshness.mjs": "060a041f8c71ce22d27dee9b7c77d4426f5ec43eb97d209a7ea60b7e4deef802",
+    "core/tools/check-freshness.mjs": "d0217b0939fb11b4112e5bd561750c620bf707c23a8f0698ee944fb59d6440cd",
     "core/tools/check-harness.mjs": "6961d181cdae5b9deb53c58f1063fc73b5513b08ef3a8faa33fc4841c35e0c5b",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
