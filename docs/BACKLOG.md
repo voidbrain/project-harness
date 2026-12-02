@@ -257,7 +257,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | PR / evidence | coordinator:F-020 proposals C1, C7, C10, C11; PR pending; [#334](https://github.com/voidbrain/project-harness/pull/334) |
 | Components | coordinator:F-020 |
 | Opened | 2026-12-02 |
-| Verification | Pending |
+| Verification | Review: design-reviewer subagent (fresh context) 2026-12-02, no blockers; one should-fix (solution-refresh adoption list) fixed in the PR |
 | Reviewed | 2026-12-02 |
 
 </details>
