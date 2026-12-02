@@ -1,5 +1,9 @@
 # Reconciliation log 2026
 
+## 2026-12-02 — main `b071dcc`
+
+PRs [#332](https://github.com/voidbrain/project-harness/pull/332) and [#333](https://github.com/voidbrain/project-harness/pull/333) merged on green CI. #332 shipped F-114, released as v10.27.0; F-114 closed and archived. #333: dependency bump (cross-spawn), no record. F-115 opened (coordinator:F-020 C1, C7, C10, C11).
+
 ## 2026-12-01 — main `1463cd8`
 
 PRs #330 (F-113 closure after v10.26.0) and #331 (relative `../project-harness` template path) merged on green CI; periodic full audit refreshed (`docs/audits/2026-12-01-full-harness.md`).

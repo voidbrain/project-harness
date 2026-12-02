@@ -157,7 +157,7 @@ const kind = (f) =>
 const touched = isTemplate ? [] : changed.filter((f) => kind(f));
 if (touched.length)
   warn(
-    `This branch changes harness files: ${touched.map((f) => `${f} (${kind(f)})`).join(', ')}. Decide for each change: this project only (its content, a setting, a line marked <!-- project -->, an override) or every project (the template first). If unsure, ask before going on (AGENTS, "Changing a harness file"). Before it merges, the change gets a review in a fresh context (backlog rules, "Independent review").`,
+    `This branch changes harness files: ${touched.map((f) => `${f} (${kind(f)})`).join(', ')}. Decide for each change: this project only (its content, a setting, a line marked <!-- project -->, an override) or every project (the template first). If unsure, ask before going on (AGENTS, "Changing a harness file"). Before it merges, the change gets a review in a fresh context (pull requests, "Independent review").`,
   );
 
 // 3b. the impact map (tools/impact-map.mjs): the rows this branch sets off, directly or because a row they follow runs

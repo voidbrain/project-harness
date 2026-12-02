@@ -1,6 +1,6 @@
 # Ledger header and Other changes
 
-Read before you move the backlog header, add a reconcile log entry or edit `## Other changes`. Part of the [backlog rules](../BACKLOG-RULES.md); [review](review.md) owns when to reconcile.
+Read before you move the backlog header, add a backlog reconcile log entry or edit `## Other changes`. Part of the [backlog rules](../BACKLOG-RULES.md); [review](review.md) owns when to reconcile.
 
 ## Ledger header
 

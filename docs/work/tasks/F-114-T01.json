@@ -4,7 +4,7 @@
   "parent": "F-114",
   "title": "Optional areas list field on steps: validator, ledger column, index column",
   "goal": "A step can record optional areas/domains it belongs to, and the coordinator index carries them",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "work-items accepts an optional areas list (1..16 unique lowercase kebab labels, up to 40 chars each) and refuses other values",
     "the generated ledger shows an Areas column only in a record where some open step has areas",
@@ -43,8 +43,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h remaining",
-    "basis": "Estimated 2026-12-01 at agent speed. Not a measurement. Implemented 2026-12-01; verification is the merged PR's green CI and the tag.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-01 at agent speed. Not a measurement. Implemented 2026-12-01; verification is the merged PR's green CI and the tag. Closed 2026-12-02.",
     "reviewed": "2026-12-01",
     "agentHours": 0,
     "baselineAgentHours": 1,

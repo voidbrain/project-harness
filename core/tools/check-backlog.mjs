@@ -206,7 +206,7 @@ for (let i = 0; i < headings.length; i++) {
       );
     if (level === '1' && !evidence(cited, 'No review|Review'))
       warnings.push(
-        `${id}: a done P1 record cites its independent review ("Review: …") or why it needs none ("No review: …"); BACKLOG-RULES, "Independent review"`,
+        `${id}: a done P1 record cites its independent review ("Review: …") or why it needs none ("No review: …"); pull requests, "Independent review"`,
       );
   }
 }

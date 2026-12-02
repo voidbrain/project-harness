@@ -1,6 +1,6 @@
 # Project harness backlog
 
-Current work ledger, reviewed 1 December 2026 against main `1463cd8` (PRs #330–#331, green CI). F-113 closed on v10.26.0; F-114 (optional step `areas` list) implemented for v10.27.0; next: B-126 (rerun name-the-pr at --times=10). History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 2 December 2026 against main `b071dcc` (PRs #332–#333, green CI). F-114 closed on v10.27.0; F-115 (coordinator:F-020 C1, C7, C10, C11) implemented for v10.27.1; next: B-126. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
 **Remaining effort:** 87.5 h agent + 1 h owner across 53 open steps of 12 features and 1 other record. Generated from the task files.
@@ -264,41 +264,41 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
-### <a id="f-114"></a>[✨ F-114](#top)
+### <a id="f-115"></a>[✨ F-115](#top)
 
-**Steps record areas/domains they belong to: an optional `areas` list field**
+**coordinator:F-020 consolidation C1, C7, C10, C11: wording and placement, every requirement kept**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-114-T01 — Optional areas list field on steps: validator, ledger column, index column (Implemented; verification pending).
+💻 **→** Next: F-115-T01 — Apply C1, C7, C10 and C11 of the coherence review (Implemented; verification pending).
 
 | | |
 |---|---|
-| **Issue** | Asked by the owner for the Workshop work graph (coordinator:F-026, nerv:F-160): steps should be able to record optional `areas` (e.g. `frontend`, `backend`, `mcp`, `ui`, `hardware`) so the coordinator work graph and Workshop view can filter and group steps by area without guessing. A data field, not a rule (process freeze, coordinator:F-020): nothing requires it to be filled. |
-| **Reproduce** | A task file with an `areas` key is refused today: `Unknown task field(s): areas`. |
-| **Check** | Tests committed failing first (`tools/test-work-items.mjs` and `tools/test-backlog-index.mjs`, "F-114"): a task file takes an optional `areas` (non-empty array of up to 16 unique lowercase kebab labels, each up to 40 characters; other values refused), the ledger shows an `Areas` column only in a record where an open step has `areas`, and the backlog index carries `steps.areas`, adding the column to an index file written before it and dumping `null` on older index files. |
+| **Issue** | The coordinator's coherence review (coordinator:F-020, `docs/reviews/2026-11-coherence/proposals.md`, owner acceptance 2026-12-02 chat "F-020 ok") hands this repository C1 (the root "Work tracking" line dropped the core evidence sentence), C7 (a citation "BACKLOG-RULES, 'Independent review'" that routes back to itself; root procedure rows differing from core without a marker), C10 (rule load: always-loaded root rules 3,460 tokens, `solution-dashboard.md` 2,585 of 2,000, four routes over 5,000) and C11 (bare "reconcile" where the context does not say harness or backlog). Re-checked on `origin/main` `b071dcc` on 2026-12-02: all four still present. |
+| **Reproduce** | `npm run rule-load` on `b071dcc`: 5 over budget; `grep -rn 'BACKLOG-RULES, "Independent review"' core tools AGENTS.md`. |
+| **Check** | `check:rule-load` within budgets (always loaded 2,899); the root "Work tracking" carries the core sentence with the tag clause as a project line; one normative statement of independent review (pull requests) and every citation points to it; root procedure rows are core wording or marked `<!-- project -->`; no bare "reconcile" in an ambiguous context in core pages; the requirement list below is the same before and after. |
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-114-t01"></a>F-114-T01 — Optional areas list field on steps: validator, ledger column, index column | 1 h | 0 h | 0 h | Implemented; verification pending | PR #332 |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-115-t01"></a>F-115-T01 — Apply C1, C7, C10 and C11 of the coherence review | 3 h | 0 h | 0 h | Implemented; verification pending |
+| 🟢 Small | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-114.md)
+[Full notes & evidence](work/records/F-115.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-114-T01: PR #332; step review: Fresh-context independent reviewer (research subagent), 2026-12-01: no blockers; addressed should-fix and nits by adding a dedicated F-114 10.26.0-to-10.27.0 DB upgrade test in tools/test-backlog-index.mjs and Areas-only/closed-step/boundary assertions in tools/test-work-items.mjs.. [#332](https://github.com/voidbrain/project-harness/pull/332) |
-| Components | coordinator:F-026, nerv:F-160 |
-| Opened | 2026-12-01 |
-| Verification | Pending |
-| Reviewed | 2026-12-01 |
+| PR / evidence | coordinator:F-020 proposals C1, C7, C10, C11; PR pending; [#334](https://github.com/voidbrain/project-harness/pull/334) |
+| Components | coordinator:F-020 |
+| Opened | 2026-12-02 |
+| Verification | Review: design-reviewer subagent (fresh context) 2026-12-02, no blockers; one should-fix (solution-refresh adoption list) fixed in the PR |
+| Reviewed | 2026-12-02 |
 
 </details>
 

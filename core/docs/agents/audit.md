@@ -6,8 +6,6 @@ Moved to [audit findings](audit-findings.md): "Findings and improvement proposal
 
 ## In short
 
-Moved from AGENTS.md in 3.3.0, unchanged in substance; AGENTS keeps the trigger.
-
 Follow this procedure. Produce a dated report and scope manifest with baseline, checked/not-applicable/blocked results, evidence, limits and findings. Full audits cover all eight areas; scope narrow reviews honestly. Separate confirmed bugs, incomplete agreed work, hypotheses, context and value-based improvement proposals. Track actionable unresolved work under owning IDs, preserving uncertainty and authorization. A fresh maintenance receipt or passing CI is not a completed product audit.
 
 ## Triggers and scope
