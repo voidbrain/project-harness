@@ -11,6 +11,7 @@
     "tools/backlog-index.mjs": "core/tools/backlog-index.mjs",
     "docs/agents/solution-refresh.md": "core/docs/agents/solution-refresh.md",
     "docs/agents/solution-dashboard.md": "core/docs/agents/solution-dashboard.md",
+    "docs/agents/solution-dashboard-views.md": "core/docs/agents/solution-dashboard-views.md",
     "docs/agents/solution-gaps.md": "core/docs/agents/solution-gaps.md"
   },
   "adapted": {

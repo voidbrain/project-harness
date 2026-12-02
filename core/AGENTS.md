@@ -58,7 +58,7 @@ npm run code:map -- <path> # exports with line ranges: read those lines, not the
 
 Before editing a file listed in `.harness.json` (`copied`, `forked`, `adapted`, or `.harness.json` itself), decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule.
 - **This project only**: content or a setting stays here; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
-- **Every project**: the template first, then reconcile here (APPLY.md, "Changing the harness from a project").
+- **Every project**: the template first, then reconcile the harness here (APPLY.md, "Changing the harness from a project").
 - **Unsure**: ask the user before editing. Never decide silently. (`check:freshness` lists the harness files a branch changes.)
 
 ### Procedures: read before the task

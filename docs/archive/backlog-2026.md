@@ -11,6 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 1 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5201,6 +5202,44 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 | Opened | 2026-11-27 |
 | Verification | Unit/integration · 2026-11-27 · F-113 tests failed first (5f0214f, then the dump test) and pass; released as v10.26.0 |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-11-30"></a>
+## Closed 2026-12-02
+
+### F-114
+
+**Steps record areas/domains they belong to: an optional `areas` list field**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-02: released in v10.27.0.
+
+| | |
+|---|---|
+| **Issue** | Asked by the owner for the Workshop work graph (coordinator:F-026, nerv:F-160): steps should be able to record optional `areas` (e.g. `frontend`, `backend`, `mcp`, `ui`, `hardware`) so the coordinator work graph and Workshop view can filter and group steps by area without guessing. A data field, not a rule (process freeze, coordinator:F-020): nothing requires it to be filled. |
+| **Reproduce** | A task file with an `areas` key is refused today: `Unknown task field(s): areas`. |
+| **Check** | Tests committed failing first (`tools/test-work-items.mjs` and `tools/test-backlog-index.mjs`, "F-114"): a task file takes an optional `areas` (non-empty array of up to 16 unique lowercase kebab labels, each up to 40 characters; other values refused), the ledger shows an `Areas` column only in a record where an open step has `areas`, and the backlog index carries `steps.areas`, adding the column to an index file written before it and dumping `null` on older index files. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-02: #332 merged with green CI; v10.27.0 tagged and published 2026-12-01; released in v10.27.0. 2026-12-01: implemented in the PR that opens this record; closes when the minor release v10.27.0 is tagged. Assumption, cheap to undo: the labels are not a fixed vocabulary; any lowercase kebab label up to 40 characters (up to 16 unique labels per step) is accepted.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#332](https://github.com/voidbrain/project-harness/pull/332) |
+| Components | coordinator:F-026, nerv:F-160 |
+| Opened | 2026-12-01 |
+| Verification | Pending |
+| Reviewed | 2026-12-01 |
 
 </details>
 

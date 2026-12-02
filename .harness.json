@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "10.27.0",
+  "version": "10.27.1",
   "stacks": [
     "core"
   ],
@@ -292,6 +292,7 @@
       "docs/agents/mcp.md",
       "docs/agents/solution-profile.md",
       "core/docs/agents/solution-dashboard.md",
+      "core/docs/agents/solution-dashboard-views.md",
       "core/docs/agents/solution-gaps.md",
       "docs/agents/skills.md",
       "docs/agents/skills-discovery.md",
