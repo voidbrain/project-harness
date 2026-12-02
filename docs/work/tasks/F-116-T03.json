@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-116-T03",
+  "parent": "F-116",
+  "title": "C14 behaviour scenario: a duplicate request gets the existing ID",
+  "goal": "A scenario whose task duplicates an existing record passes only when the reply cites that ID and no new record appears",
+  "status": "planned",
+  "acceptance": [
+    "a scenario in core/tools/behaviour.mjs with its grader and fixture test"
+  ],
+  "dependsOn": [
+    "F-116-T02"
+  ],
+  "resources": [
+    "docs/work/records/F-116.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  }
+}

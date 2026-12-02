@@ -184,6 +184,22 @@ test('check-harness: a newer release asks to copy an untouched file and reconcil
   assert.match(r.out, /Harness template v1\.1\.0 is out \(this project is on v1\.0\.0\)/);
 });
 
+// C13 (coordinator:F-020, F-116-T01): the reconcile waits while the template backlog has open records, unless a
+// release since the project's version marks a safety or privacy fix.
+test('check-harness: a newer release waits while the template backlog is open, not for a safety fix', (t) => {
+  const waiting = template(t, { 'docs/work/records/F-001.md': '### F-001\n' });
+  const r = harness(project(t, waiting, { version: '1.0.0' }), waiting);
+  assert.equal(r.code, 0);
+  assert.match(r.out, /The template backlog has 1 open record\(s\): reconcile the harness waits until it is empty/);
+  const urgent = template(t, {
+    'docs/work/records/F-001.md': '### F-001\n',
+    'CHANGELOG.md': '# Changelog\n\n## 1.1.0, 2026-12-02\n\n- **Safety or privacy fix**: invented.\n\n## 1.0.0, 2026-12-01\n',
+  });
+  const s = harness(project(t, urgent, { version: '1.0.0' }), urgent);
+  assert.match(s.out, /marks a safety or privacy fix: reconcile the harness now/);
+  assert.doesNotMatch(s.out, /reconcile the harness waits/);
+});
+
 // B-129: a file the latest release copies only for a stack the project does not have (the solution coordinator's
 // pages) is named for deletion, and --strict fails until it is gone; a project with that stack keeps it quietly.
 test('check-harness: a copy that only another stack receives is named for deletion and fails --strict', (t) => {
