@@ -281,10 +281,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-117-t01"></a>F-117-T01 — Prefer the npm cache when preparing a worktree | 0.5 h | 0 h | 0.5 h | Planned |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-117-t01"></a>F-117-T01 — Prefer the npm cache when preparing a worktree | 0.5 h | 0 h | 0.5 h | Planned | PR #336 plan |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -293,7 +293,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Plan: (pending) |
+| PR / evidence | Steps: F-117-T01: PR #336 plan. Plan: [#336](https://github.com/voidbrain/project-harness/pull/336) |
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
@@ -398,11 +398,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Try pnpm on one repository and measure | 2.25 h | 0 h | 2.25 h | Planned | — | [F-118-T02](#f-118-t02) |
-| 🟢 Small | <a id="f-118-t02"></a>F-118-T02 — Owner: adopt pnpm or not | — | 0 h | 0.25 h owner | Planned | [F-118-T01](#f-118-t01) | — |
-| 🟡 Medium | **Total** | 2.25 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2.25 h agent + 0.25 h owner | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Try pnpm on one repository and measure | 2.25 h | 0 h | 2.25 h | Planned | — | [F-118-T02](#f-118-t02) | PR #336 plan |
+| 🟢 Small | <a id="f-118-t02"></a>F-118-T02 — Owner: adopt pnpm or not | — | 0 h | 0.25 h owner | Planned | [F-118-T01](#f-118-t01) | — | PR #336 plan |
+| 🟡 Medium | **Total** | 2.25 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2.25 h agent + 0.25 h owner | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -411,7 +411,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Plan: (pending) |
+| PR / evidence | Steps: F-118-T01: PR #336 plan · F-118-T02: PR #336 plan. Plan: [#336](https://github.com/voidbrain/project-harness/pull/336) |
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |

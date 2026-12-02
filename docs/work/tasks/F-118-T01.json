@@ -38,5 +38,11 @@
     "agentHours": 2.25,
     "baselineAgentHours": 2.25,
     "estimateAgentHours": 2.25
-  }
+  },
+  "prs": [
+    {
+      "pr": 336,
+      "note": "plan"
+    }
+  ]
 }
