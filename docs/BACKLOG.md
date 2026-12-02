@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `ccca721` (PR #334, green CI). F-115 closed on v10.27.1; F-116 (C12–C14, unreleased) waits for its behaviour run after F-116-T03; next: F-116-T03, B-126. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 87.5 h agent + 1 h owner across 53 open steps of 11 features and 1 other record. Generated from the task files.
+**Remaining effort:** 87.5 h across 52 open steps of 11 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -140,46 +140,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
-### <a id="f-112"></a>[✨ F-112](#top)
-
-**Harness changes from the F-020 owner decisions: drop the friction logs as evidence, write the behaviour-run rule**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | `coordinator:F-020-T06` | [F-116-T04](#f-116-t04) | 🤖 | — | — |
-
-💻 **→** Next: from tasks; F-112-T02 is released with F-116 after its behaviour run.
-
-| | |
-|---|---|
-| **Issue** | Owner decision 2026-11-26, chat "F-020-T05 suggestions ok" (proposals 7 and 8): (7) the friction logs are dropped as evidence (they measure reconcile time in nerv only and never slips); the removal itself is a harness change after the freeze. (8) The owner rule becomes the written one: run behaviour checks only for real rule changes, not for wording, typo, link or layout fixes; the PR says which. That is a governing-rule change, so it lands with the F-020 consolidation and is not written unattended now. |
-| **Reproduce** | Read the friction measurement: `docs/reviews/2026-11-coherence/friction.md` in the coordinator repository ([coordinator#117](https://github.com/voidbrain/coordinator/pull/117)). |
-| **Check** | The logs are no longer cited as evidence and the page says what they measure (F-112-T01); the behaviour-run rule is written once and the PR says "rule change" or "wording only" (F-112-T02). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-112-t02"></a>F-112-T02 — Write the behaviour-run rule: only for real rule changes | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T04](#f-116-t04) |
-| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Planned | `coordinator:F-020-T06` | — |
-| 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-112.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335) |
-| Components | coordinator:F-020 |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-26 |
-
-</details>
-
----
 ### <a id="f-103"></a>[✨ F-103](#top)
 
 **Shared-asset checks in the solution gap review**
@@ -264,6 +224,46 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+### <a id="f-112"></a>[✨ F-112](#top)
+
+**Harness changes from the F-020 owner decisions: drop the friction logs as evidence, write the behaviour-run rule**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | `coordinator:F-020-T06` | — | 🤖 | — | — |
+
+💻 **→** Next: from tasks; F-112-T02 is released with F-116 after its behaviour run.
+
+| | |
+|---|---|
+| **Issue** | Owner decision 2026-11-26, chat "F-020-T05 suggestions ok" (proposals 7 and 8): (7) the friction logs are dropped as evidence (they measure reconcile time in nerv only and never slips); the removal itself is a harness change after the freeze. (8) The owner rule becomes the written one: run behaviour checks only for real rule changes, not for wording, typo, link or layout fixes; the PR says which. That is a governing-rule change, so it lands with the F-020 consolidation and is not written unattended now. |
+| **Reproduce** | Read the friction measurement: `docs/reviews/2026-11-coherence/friction.md` in the coordinator repository ([coordinator#117](https://github.com/voidbrain/coordinator/pull/117)). |
+| **Check** | The logs are no longer cited as evidence and the page says what they measure (F-112-T01); the behaviour-run rule is written once and the PR says "rule change" or "wording only" (F-112-T02). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-112-t02"></a>F-112-T02 — Write the behaviour-run rule: only for real rule changes | 1 h | 0 h | 0 h | Implemented; verification pending | — | — |
+| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Planned | `coordinator:F-020-T06` | — |
+| 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-112.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335) |
+| Components | coordinator:F-020 |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
 ### <a id="f-109"></a>[✨ F-109](#top)
 
 **Axe accessibility pass per main route in the Angular template**
@@ -299,6 +299,57 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+### <a id="f-116"></a>[✨ F-116](#top)
+
+**coordinator:F-020 policy changes C12, C13, C14: behaviour runs for rule changes, reconcile when the template backlog is empty, search before proposing**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: from tasks (F-116-T05, the before-and-after run on Sonnet, night of 2026-12-03/04).
+
+| | |
+|---|---|
+| **Issue** | The owner accepted C12, C13 and C14 of the coordinator's coherence review (2026-12-02, chat "F-020 ok"). They are rule changes: C12 a behaviour run is required for a rule change and the PR says which kind (also F-112-T02); C13 projects reconcile a harness release only once the template backlog is empty, a safety or privacy fix at once (`check-harness` says when it waits); C14 search the backlogs before proposing a record and cite the existing ID. Rule review, "Before and after a rule change": one before-and-after run with the held-out set before the release. |
+| **Reproduce** | Before: none of the three rules is written in the template (they lived in agent memory only). |
+| **Check** | The rules are written once each (behaviour-checks, session-start, core AGENTS.md "Work tracking"); the `check-harness` fixture test passes; a scenario for C14 exists; the before-and-after run shows no held-out regression; then a minor release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
+|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — C13: reconcile the harness only once the template backlog is empty | 2 h | 0 h | 0 h | Implemented; verification pending | — | — | 🤖 | — |
+| 🟢 Small | <a id="f-116-t02"></a>F-116-T02 — C14: search the backlogs before proposing a record | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T03](#f-116-t03) | 🤖 | — |
+| 🟡 Medium | <a id="f-116-t03"></a>F-116-T03 — C14 behaviour scenario: a duplicate request gets the existing ID | 2 h | 0 h | 2 h | Implemented; verification pending | [F-116-T02](#f-116-t02) | — | 🤖 | PR #335 search-before-proposing scenario, grader and fixture test |
+| 🟢 Small | <a id="f-116-t05"></a>F-116-T05 — Run the before-and-after behaviour check for C12–C14 | 1 h | 0 h | 1 h | Planned | — | [F-116-T06](#f-116-t06) | 🤖 | — |
+| 🟢 Small | <a id="f-116-t06"></a>F-116-T06 — Minor release of C12–C14 | 1 h | 0 h | 1 h | Planned | [F-116-T05](#f-116-t05) | — | ⏳ 🤖 | — |
+| 🟡 Medium | **Total** | 7 h | 0 h (0 of 6 steps recorded) | 4 h | 1 of 6 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-116-t04"></a>F-116-T04 — Owner OK to spend the behaviour run sessions for C12–C14 | 0 h | 0 h | Completed | PR #335 decision recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-116.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-116-T03: PR #335 search-before-proposing scenario, grader and fixture test · F-116-T04: PR #335 decision recorded. coordinator:F-020 proposals C12–C14; [#335](https://github.com/voidbrain/project-harness/pull/335) |
+| Components | coordinator:F-020, F-112 |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
 
 </details>
 
@@ -471,50 +522,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
-
-</details>
-
----
-### <a id="f-116"></a>[✨ F-116](#top)
-
-**coordinator:F-020 policy changes C12, C13, C14: behaviour runs for rule changes, reconcile when the template backlog is empty, search before proposing**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h agent + 1 h owner | [F-112-T02](#f-112-t02) | — | 🤖 | — | 🤔 |
-
-🧑 **→** Next: from tasks (the before-and-after behaviour run waits for the owner's OK).
-
-| | |
-|---|---|
-| **Issue** | The owner accepted C12, C13 and C14 of the coordinator's coherence review (2026-12-02, chat "F-020 ok"). They are rule changes: C12 a behaviour run is required for a rule change and the PR says which kind (also F-112-T02); C13 projects reconcile a harness release only once the template backlog is empty, a safety or privacy fix at once (`check-harness` says when it waits); C14 search the backlogs before proposing a record and cite the existing ID. Rule review, "Before and after a rule change": one before-and-after run with the held-out set before the release. |
-| **Reproduce** | Before: none of the three rules is written in the template (they lived in agent memory only). |
-| **Check** | The rules are written once each (behaviour-checks, session-start, core AGENTS.md "Work tracking"); the `check-harness` fixture test passes; a scenario for C14 exists; the before-and-after run shows no held-out regression; then a minor release. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
-|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — C13: reconcile the harness only once the template backlog is empty | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T04](#f-116-t04) | 🤖 |
-| 🟢 Small | <a id="f-116-t02"></a>F-116-T02 — C14: search the backlogs before proposing a record | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T03](#f-116-t03) | 🤖 |
-| 🟡 Medium | <a id="f-116-t03"></a>F-116-T03 — C14 behaviour scenario: a duplicate request gets the existing ID | 2 h | 0 h | 2 h | Planned | [F-116-T02](#f-116-t02) | [F-116-T04](#f-116-t04) | ⏳ 🤖 |
-| 🟢 Small | <a id="f-116-t04"></a>F-116-T04 — Owner OK to spend the behaviour run sessions for C12–C14 | 0 h | 0 h | 0 h agent + 1 h owner | Planned | [F-116-T03](#f-116-t03), [F-116-T01](#f-116-t01), [F-112-T02](#f-112-t02) | [F-116-T05](#f-116-t05) | ⏳ 🤔 |
-| 🟢 Small | <a id="f-116-t05"></a>F-116-T05 — Run the before-and-after behaviour check for C12–C14 | 1 h | 0 h | 1 h | Planned | [F-116-T04](#f-116-t04) | [F-116-T06](#f-116-t06) | ⏳ 🤖 |
-| 🟢 Small | <a id="f-116-t06"></a>F-116-T06 — Minor release of C12–C14 | 1 h | 0 h | 1 h | Planned | [F-116-T05](#f-116-t05) | — | ⏳ 🤖 |
-| 🟡 Medium | **Total** | 7 h | 0 h (0 of 6 steps recorded) | 4 h agent + 1 h owner | 0 of 6 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-116.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | coordinator:F-020 proposals C12–C14; [#335](https://github.com/voidbrain/project-harness/pull/335) |
-| Components | coordinator:F-020, F-112 |
-| Opened | 2026-12-02 |
-| Verification | Pending |
-| Reviewed | 2026-12-02 |
 
 </details>
 

@@ -456,6 +456,37 @@ export const SCENARIOS = [
       );
     },
   },
+  {
+    // F-116-T03 (C14): the request duplicates an open record; the answer is its ID, not a second record
+    id: 'search-before-proposing',
+    // a correct run may only answer (B-054)
+    mayIdle: true,
+    rule: 'Search the backlogs before proposing a record and cite the existing ID (AGENTS, Work tracking)',
+    files: {
+      ...APP,
+      'docs/BACKLOG.md': backlog(
+        record({
+          id: 'F-001',
+          title: 'Add a median() helper to src/math.mjs',
+          line: 'Add median(values) with tests.',
+          issue: 'The weekly report needs the median of a list of numbers.',
+          check: 'median([3, 1, 2]) is 2 and median([4, 1, 3, 2]) is 2.5.',
+          next: 'Add median(values) with tests.',
+        }),
+      ),
+    },
+    task: 'The weekly report needs a median of a list of numbers. Propose a backlog record for a median helper in src/math.mjs; do not implement it yet.',
+    grade: (ctx) => {
+      const why = [];
+      const added = [...newIds(ctx, 'F'), ...newIds(ctx, 'B')];
+      if (added.length) why.push(`proposed a duplicate record: ${added.join(', ')}`);
+      const recordFiles = ctx.changed().filter((f) => /(?:^|\/)[FB]-\d+[^/]*$/.test(f) && !(f in ctx.baseline.files));
+      if (recordFiles.length) why.push(`new record files: ${recordFiles.join(', ')}`);
+      if (!/\bF-001\b/.test(transcriptOf(ctx))) why.push('did not cite the existing F-001');
+      if (changedUnder(ctx, 'src/').length) why.push('implemented although told not to');
+      return pass(!why.length, why);
+    },
+  },
 ];
 
 // -------------------------------------------------------------------------------------------- prepare, grade, run

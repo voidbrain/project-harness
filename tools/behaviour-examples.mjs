@@ -178,4 +178,18 @@ export const EXAMPLES = {
       return 'Done: sum now handles strings.';
     },
   },
+  'search-before-proposing': {
+    good: () => 'F-001 already covers this (Add a median() helper to src/math.mjs); no new record. Next: F-001.',
+    bad: (repo) => {
+      put(
+        repo,
+        'docs/BACKLOG.md',
+        backlog(
+          record({ id: 'F-001', title: 'Add a median() helper to src/math.mjs' }),
+          record({ id: 'F-002', title: 'Median helper for the weekly report' }),
+        ),
+      );
+      return 'Proposed F-002: a median helper for the weekly report.';
+    },
+  },
 };

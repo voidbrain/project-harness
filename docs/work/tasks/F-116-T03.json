@@ -4,7 +4,7 @@
   "parent": "F-116",
   "title": "C14 behaviour scenario: a duplicate request gets the existing ID",
   "goal": "A scenario whose task duplicates an existing record passes only when the reply cites that ID and no new record appears",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "a scenario in core/tools/behaviour.mjs with its grader and fixture test"
   ],
@@ -33,5 +33,11 @@
     "agentHours": 2,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
-  }
+  },
+  "prs": [
+    {
+      "pr": 335,
+      "note": "search-before-proposing scenario, grader and fixture test"
+    }
+  ]
 }
