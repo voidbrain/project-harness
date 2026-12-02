@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `b071dcc` (PRs #332–#333, green CI). F-114 closed on v10.27.0; F-115 (coordinator:F-020 C1, C7, C10, C11) implemented for v10.27.1; next: B-126. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 84.5 h across 48 open steps of 11 features and 1 other record. Generated from the task files.
+**Remaining effort:** 87.25 h agent + 0.25 h owner across 51 open steps of 13 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -263,6 +263,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+### <a id="f-117"></a>[✨ F-117](#top)
+
+**Worktree installs from the shared npm cache (npm ci --prefer-offline)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-117-T01 — Prefer the npm cache when preparing a worktree (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-02 in the 𖣂 NERV chat ("yep"), after agents kept printing "No node_modules in the fresh worktree — installing": every new worktree runs a full `npm ci`, costing time, network and disk with several agents at once; a shared node_modules is not the answer (branches need different versions; a symlinked node_modules already broke a worktree). |
+| **Reproduce** | Create two worktrees and run `npm ci` in each: both download from the registry unless the cache is preferred. |
+| **Check** | The parallel-work procedure (and any tool that prepares a worktree) installs with `npm ci --prefer-offline`, keeping one node_modules per worktree and never a symlink; the reason is stated; projects pick it up on their next reconcile. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-117-t01"></a>F-117-T01 — Prefer the npm cache when preparing a worktree | 0.5 h | 0 h | 0.5 h | Planned | PR #336 plan |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-117.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-117-T01: PR #336 plan. Plan: [#336](https://github.com/voidbrain/project-harness/pull/336) |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
 ### <a id="f-109"></a>[✨ F-109](#top)
 
 **Axe accessibility pass per main route in the Angular template**
@@ -338,6 +376,45 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+### <a id="f-118"></a>[✨ F-118](#top)
+
+**Evaluate pnpm (one content-addressed store, hard-linked installs) for every project**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.25 h agent + 0.25 h owner | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-118-T01 — Try pnpm on one repository and measure (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-02 in the 𖣂 NERV chat ("yep"), after agents kept printing "No node_modules in the fresh worktree — installing": a central store would make each worktree's install near-instant and almost free on disk while staying correct per branch; it is a stack change for every repository, so it is evaluated on one repository first. |
+| **Reproduce** | Measure `npm ci --prefer-offline` time and disk per worktree in one repository against `pnpm install --frozen-lockfile` with the shared store. |
+| **Check** | A written evaluation on one repository (time, disk, CI changes, tool compatibility: Angular CLI, node --test, the harness tools, Dependabot, lockfile conversion) and the owner's decision: adopt (then a harness release and per-project steps), or not. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Try pnpm on one repository and measure | 2.25 h | 0 h | 2.25 h | Planned | — | [F-118-T02](#f-118-t02) | PR #336 plan |
+| 🟢 Small | <a id="f-118-t02"></a>F-118-T02 — Owner: adopt pnpm or not | — | 0 h | 0.25 h owner | Planned | [F-118-T01](#f-118-t01) | — | PR #336 plan |
+| 🟡 Medium | **Total** | 2.25 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2.25 h agent + 0.25 h owner | 0 of 2 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-118.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-118-T01: PR #336 plan · F-118-T02: PR #336 plan. Plan: [#336](https://github.com/voidbrain/project-harness/pull/336) |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
 
 </details>
 
