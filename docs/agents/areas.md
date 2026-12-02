@@ -4,6 +4,8 @@ Rules and lessons per area of this repository. Read the section of the area you 
 
 ## Template content
 
+- `core/`, `angular/` and `solution/` are **template files**: what projects receive. They hold `{{PLACEHOLDERS}}` and `<!-- harness: … -->` notes on purpose, and their links are relative to an applied project, not to this repository.
+- The shared `skills/` entry point delegates to APPLY and does not own procedure. Other files at the root (this file, `README.md`, `APPLY.md`, `CHANGELOG.md`, `docs/`, `tools/`, `.harness.json`) is **this repository's own harness**. It holds no placeholders.
 - `core/` must stay true for any project: no stack, product or person in it. A stack rule goes in its stack folder.
 - Every file a project receives is listed in `core/.harness.json` or a stack fragment, as `copied` (byte-identical) or `adapted` (rewritten for the project). A new template file is listed in the same change, or projects never hear of it.
 - Placeholders are `{{NAME}}`; instructions to the applying agent are `<!-- harness: … -->`. Both must be gone from an applied project (APPLY.md, "Validate").
@@ -11,6 +13,8 @@ Rules and lessons per area of this repository. Read the section of the area you 
 
 ## Tools
 
+- `tools/check-backlog.mjs`, `check-freshness.mjs`, `check-harness.mjs` and `ci-status.mjs` are copies of `core/tools/`, as in any project; `check-template.mjs` and `test-tools.mjs` are this repository's own checks. Change a copied tool in `core/tools/` and copy it to `tools/`; `check:template` fails if they differ.
+- A copied tool never carries a project setting: settings live in `.harness.json` and the tool reads them. A change that makes a project edit a copied file is a design defect here.
 - Optional dependency graphs read active and archived records; active reopened records own current prerequisites. Keep reverse links derived and local validation separate from external evidence or acceptance.
 
 - Copied tools read their settings from the project's `.harness.json`, and work when a setting or a folder is missing (empty backlog, no `docs/audits/`, no framework-free layer).
@@ -23,6 +27,7 @@ Rules and lessons per area of this repository. Read the section of the area you 
 
 ## Procedure
 
+- Releases are versioned as the CHANGELOG says: major when projects must change their own files to keep passing, minor for new optional files, checks or rules, patch for wording and fixes.
 - APPLY.md is followed literally by agents: every step names its command or file, and it starts online (step 0).
 - The canonical shared `apply-harness` skill is `skills/apply-harness/SKILL.md` and reads the authoritative APPLY.md. Personal/client installations may live outside this repository. Its installation-specific changes belong to its own owner; absence or adoption of a consumer skill cannot gate a template release. Do not claim an external skill was updated without access to it.
 - Versioning follows the CHANGELOG preamble: compatible fixes are patch releases, optional additions are minor, and required consumer migrations are major, regardless of file type.

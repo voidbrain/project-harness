@@ -12,6 +12,6 @@ The gap review lists proposals, never records, numbered so the owner can answer 
 | Owner's turn without a page | An owner step whose Who cell links no page, or a record without steps that waits on the owner and whose action line links no page and gives no command | Its repository writes the page: the commands or text to paste and the expected result |
 | No next step, no estimate | An Open or Investigate record whose steps are all done or which has no next action; an open step with no Remaining estimate | Its repository adds the step or estimate, or verifies and closes the record |
 | Order item not in its backlog | The solution order names an item its repository does not have | The coordinator removes it, or the repository creates the record the owner meant |
-| Behind the harness | A project's `.harness.json` version is older than the latest template release | That repository records its reconcile |
+| Behind the harness | A project's `.harness.json` version is older than the latest template release | That repository records its harness reconcile |
 
 The cross-repository kind reads text and can be wrong both ways: a sentence can name a repository without needing anything from it, and a need can be written without naming it. Treat it as a prompt to check, not a finding. "No gaps found" does not prove that every need is recorded.

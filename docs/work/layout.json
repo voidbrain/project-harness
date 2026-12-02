@@ -2,7 +2,7 @@
   "version": 1,
   "segments": [
     {
-      "text": "# Project harness backlog\n\nCurrent work ledger, reviewed 1 December 2026 against main `1463cd8` (PRs #330–#331, green CI). F-113 closed on v10.26.0; F-114 (optional step `areas` list) implemented for v10.27.0; next: B-126 (rerun name-the-pr at --times=10). History: [reconciliation log](archive/reconciliation-2026.md).\n\n<!-- totals:start -->\n<!-- totals:end -->\n\n## Work items\n\nBugs (B-) and features (F-) in one list, most urgent first.\n\n"
+      "text": "# Project harness backlog\n\nCurrent work ledger, reviewed 2 December 2026 against main `b071dcc` (PRs #332–#333, green CI). F-114 closed on v10.27.0; F-115 (coordinator:F-020 C1, C7, C10, C11) implemented for v10.27.1; next: B-126. History: [reconciliation log](archive/reconciliation-2026.md).\n\n<!-- totals:start -->\n<!-- totals:end -->\n\n## Work items\n\nBugs (B-) and features (F-) in one list, most urgent first.\n\n"
     },
     {
       "records": "all"
