@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-118-T02",
+  "parent": "F-118",
+  "title": "Owner: adopt pnpm or not",
+  "goal": "A recorded decision",
+  "status": "planned",
+  "acceptance": [
+    "The owner reads the report and decides; adoption becomes a harness release with per-project steps"
+  ],
+  "dependsOn": [
+    "F-118-T01"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "docs/agents/areas.md",
+    "docs/agents/releasing.md",
+    "core/docs/agents/solution-dashboard-views.md",
+    "docs/work/records/F-115.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "owner-release"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template; npm run test:tools; npm run check:backlog; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "ownerHours": 0.25
+  }
+}
