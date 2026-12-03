@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-119-T05",
+  "parent": "F-119",
+  "title": "Template and generator: Decision page (`decision:new`)",
+  "goal": "Decision page (`decision:new`) is created from a template instead of described in prose",
+  "status": "planned",
+  "acceptance": [
+    "Replaces the decision and design page layout prose; a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded"
+  ],
+  "dependsOn": [
+    "F-119-T01"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "docs/agents/areas.md",
+    "docs/agents/releasing.md",
+    "core/docs/agents/solution-dashboard-views.md",
+    "docs/work/records/F-115.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template; npm run test:tools; npm run check:backlog; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 0.75,
+    "baselineAgentHours": 0.75,
+    "estimateAgentHours": 0.75
+  }
+}

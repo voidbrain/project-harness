@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-119-T12",
+  "parent": "F-119",
+  "title": "Behaviour run and release",
+  "goal": "Agents use the generators and do no worse",
+  "status": "planned",
+  "acceptance": [
+    "The before-and-after behaviour run (real rule change, as for C12–C14) passes, then a harness release; projects reconcile"
+  ],
+  "dependsOn": [
+    "F-119-T02",
+    "F-119-T03",
+    "F-119-T04",
+    "F-119-T05",
+    "F-119-T06",
+    "F-119-T07",
+    "F-119-T08",
+    "F-119-T09",
+    "F-119-T10",
+    "F-119-T11"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "docs/agents/areas.md",
+    "docs/agents/releasing.md",
+    "core/docs/agents/solution-dashboard-views.md",
+    "docs/work/records/F-115.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template; npm run test:tools; npm run check:backlog; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  }
+}
