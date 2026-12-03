@@ -13,7 +13,7 @@
   "dependsOn": [
     "F-107-T01",
     "F-107-T02",
-    "F-107-T03"
+    "F-107-T05"
   ],
   "resources": [
     "core/.github/workflows/**",
