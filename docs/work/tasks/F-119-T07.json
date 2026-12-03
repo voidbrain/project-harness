@@ -9,7 +9,8 @@
     "Replaces the copy-paste steps plus expected result rule for owner checks; a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded"
   ],
   "dependsOn": [
-    "F-119-T01"
+    "F-119-T01",
+    "F-125-T01"
   ],
   "resources": [
     "AGENTS.md",

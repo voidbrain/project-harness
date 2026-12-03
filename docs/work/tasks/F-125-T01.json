@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-125-T01",
+  "parent": "F-125",
+  "title": "Design: record JSON fields, what is derived from steps, migration path",
+  "goal": "One field list and one owner decision",
+  "status": "planned",
+  "acceptance": [
+    "In this record: the JSON fields, each derived value and its rule (size from hours, state from steps, dependencies from dependsOn), how the live index reads it, the migration steps per repository"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/work-items.mjs",
+    "core/tools/backlog-index.mjs",
+    "core/docs/backlog/**",
+    "docs/work/records/F-125.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "documentation"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  }
+}
