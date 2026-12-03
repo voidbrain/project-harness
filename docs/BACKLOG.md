@@ -28,14 +28,14 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
-|---|---|---|---|---|---|---|---|---|:---:|
-| 🟡 Medium | <a id="f-125-t01"></a>F-125-T01 — Design: record JSON fields, what is derived from steps, migration path | 1.5 h | 0 h | 1.5 h | Planned | — | [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11), [F-125-T02](#f-125-t02) | live-index-migration | 🤖 |
-| 🟢 Small | <a id="f-125-t02"></a>F-125-T02 — Owner: approve the record JSON design | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-125-T01](#f-125-t01) | [F-125-T03](#f-125-t03) | live-index-migration | ⏳ 🤔 |
-| 🟡 Medium | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 0 h | 4 h | Planned | [F-125-T02](#f-125-t02) | [F-125-T04](#f-125-t04) | live-index-migration | ⏳ 🤖 |
-| 🟡 Medium | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | 3 h | Planned | [F-125-T03](#f-125-t03) | [F-125-T05](#f-125-t05) | live-index-migration | ⏳ 🤖 |
-| 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2 h | 0 h | 2 h | Planned | [F-125-T04](#f-125-t04) | — | live-index-migration | ⏳ 🤖 |
-| 🟣 Very large | **Total** | 10.5 h | 0 h (0 of 5 steps recorded) | 10.5 h agent + 0.25 h owner | 0 of 5 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-125-t01"></a>F-125-T01 — Design: record JSON fields, what is derived from steps, migration path | 1.5 h | 0 h | 1.5 h | Planned | — | [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11), [F-125-T02](#f-125-t02) | live-index-migration | 🤖 | PR #352 prose-only rule |
+| 🟢 Small | <a id="f-125-t02"></a>F-125-T02 — Owner: approve the record JSON design | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-125-T01](#f-125-t01) | [F-125-T03](#f-125-t03) | live-index-migration | ⏳ 🤔 | — |
+| 🟡 Medium | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 0 h | 4 h | Planned | [F-125-T02](#f-125-t02) | [F-125-T04](#f-125-t04) | live-index-migration | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | 3 h | Planned | [F-125-T03](#f-125-t03) | [F-125-T05](#f-125-t05) | live-index-migration | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2 h | 0 h | 2 h | Planned | [F-125-T04](#f-125-t04) | — | live-index-migration | ⏳ 🤖 | — |
+| 🟣 Very large | **Total** | 10.5 h | 0 h (0 of 5 steps recorded) | 10.5 h agent + 0.25 h owner | 0 of 5 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -44,7 +44,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
+| PR / evidence | Steps: F-125-T01: PR #352 prose-only rule. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |

@@ -40,5 +40,11 @@
   },
   "areas": [
     "live-index-migration"
+  ],
+  "prs": [
+    {
+      "pr": 352,
+      "note": "prose-only rule"
+    }
   ]
 }
