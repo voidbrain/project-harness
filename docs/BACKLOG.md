@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔺 P1 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-124-T01 — Order JSON: schema, reader, validation and a migrate command (Planned).
+💻 **→** Next: F-124-T01 — Order JSON: schema, reader, validation and a migrate command (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-124-t01"></a>F-124-T01 — Order JSON: schema, reader, validation and a migrate command | 2 h | 0 h | 2 h | Planned | — | [F-124-T02](#f-124-t02) |
+| 🟡 Medium | <a id="f-124-t01"></a>F-124-T01 — Order JSON: schema, reader, validation and a migrate command | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-124-T02](#f-124-t02) |
 | 🟢 Small | <a id="f-124-t02"></a>F-124-T02 — Release | 0.5 h | 0 h | 0.5 h | Planned | [F-124-T01](#f-124-t01) | — |
 | 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | |
 

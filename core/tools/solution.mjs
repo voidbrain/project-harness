@@ -995,8 +995,10 @@ const direct = (() => {
 })();
 if (direct) {
   try {
-    if (!['check', 'dashboard'].includes(mode) || (write && mode !== 'dashboard'))
-      fail('Usage: solution.mjs check|dashboard [--write [--prune-order]] [--remote] [--json] [--manifest=PATH]');
+    if (!['check', 'dashboard', 'migrate-order'].includes(mode) || (write && mode !== 'dashboard'))
+      fail(
+        'Usage: solution.mjs check|dashboard|migrate-order [--write [--prune-order]] [--remote] [--json] [--manifest=PATH]',
+      );
     if (args.includes('--json') && mode !== 'check') fail('--json goes with check');
     if (args.includes('--prune-order') && !write) fail('--prune-order goes with dashboard --write');
     const flags = new Set();
@@ -1033,6 +1035,28 @@ if (direct) {
       s = read(manifestPath);
     if (s.schemaVersion !== 1 || typeof s.name !== 'string' || !s.name.trim())
       fail('Solution needs schemaVersion 1 and a name');
+    // F-124: the order was a numbered Markdown list between markers; migrate-order writes it once as JSON beside it
+    // and points the manifest at the JSON. The Markdown file keeps its prose; the order no longer reads it.
+    if (mode === 'migrate-order') {
+      if (typeof s.order !== 'string') fail('No order in the manifest to migrate');
+      if (s.order.endsWith('.json')) fail('The order is already JSON');
+      const list = /<!-- order:start -->([\s\S]*?)<!-- order:end -->/.exec(
+        readFileSync(safeFile(home, s.order), 'utf8').replace(/\r\n/g, '\n'),
+      )?.[1];
+      if (list === undefined) fail(`${s.order} has no <!-- order:start --> … <!-- order:end --> list`);
+      const items = [];
+      for (const line of list.split('\n').map((l) => l.trim())) {
+        if (!line) continue;
+        const m = /^\d+\. (\S+?)(?: — (.+))?$/.exec(line);
+        if (!m) fail(`${line}: write a numbered item, "1. <repo>:<ID> — optional note"`);
+        items.push(m[2] ? { ref: m[1], note: m[2] } : { ref: m[1] });
+      }
+      const json = s.order.replace(/\.[^./]+$/, '').replace(/[^/]+$/, 'solution-order') + '.json';
+      writeFileSync(safeFile(home, json), JSON.stringify({ items }, null, 2) + '\n');
+      writeFileSync(manifestPath, JSON.stringify({ ...s, order: json }, null, 2) + '\n');
+      console.log(`Wrote ${json} (${items.length} items) and set order in ${relative(home, manifestPath)}`);
+      process.exit(0);
+    }
     if (!Array.isArray(s.repositories)) fail('Solution repositories must be an array');
     if (s.htmlTables !== undefined && typeof s.htmlTables !== 'boolean') fail('htmlTables must be true or false');
     safeFile(home, s.dashboard ?? 'docs/SOLUTION-DASHBOARD.md');
@@ -1082,38 +1106,49 @@ if (direct) {
       fail('Each repository has one unique ID; do not alias the same repository twice');
     const results = [],
       problems = [];
-    // F-095-T02: the owner's order across the solution, in the coordinator: a numbered `repo:ID` list (a record or a step,
-    // with an optional note after " — ") between order markers. Checked here, offline: references only, never status.
+    // F-095-T02, F-124: the owner's order across the solution, in the coordinator: a JSON file of `repo:ID` references
+    // (a record or a step) in rank order, each with an optional note. Checked here, offline: references only, never status.
     const order = [];
     if (s.order !== undefined) {
       if (typeof s.order !== 'string') fail('order must be a file path in the coordinator');
       const file = safeFile(home, s.order);
       // A missing or unreadable file is a problem like any other: the component checks still run and report.
-      let content = '';
+      let data;
       if (!existsSync(file) || !statSync(file).isFile()) problems.push(`order: ${s.order} is missing or not a file`);
-      else content = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-      const pairs = [...content.matchAll(/<!-- order:start -->([\s\S]*?)<!-- order:end -->/g)];
-      const list = pairs[0]?.[1];
-      if (content && list === undefined)
-        problems.push(`order: ${s.order} has no <!-- order:start --> … <!-- order:end --> list`);
-      if (pairs.length > 1) problems.push(`order: ${s.order} has ${pairs.length} order lists; keep one`);
-      const listed = new Set();
-      for (const line of (list ?? '').split('\n').map((l) => l.trim())) {
-        if (!line) continue;
-        const m = /^(\d+)\. ([a-z][a-z0-9-]*):(\S+?)(?: — (.+))?$/.exec(line);
-        if (!m) {
-          problems.push(`order: ${line}: write a numbered item, "1. <repo>:<ID> — optional note"`);
-          continue;
+      else if (!s.order.endsWith('.json'))
+        problems.push(
+          `order: ${s.order} is a Markdown list; the order is JSON now: run node tools/solution.mjs migrate-order`,
+        );
+      else
+        try {
+          data = JSON.parse(readFileSync(file, 'utf8'));
+        } catch {
+          problems.push(`order: ${s.order} is not valid JSON`);
         }
-        const [, number, repo, id, note] = m,
-          ref = `${repo}:${id}`;
-        if (Number(number) !== order.length + 1) problems.push(`order: ${line}: number it ${order.length + 1}`);
-        if (!/^[BF]-\d{3}(?:-T\d{2})?$/.test(id))
-          problems.push(`order: ${line}: write <repo>:<B-/F-ID> or <repo>:<STEP-ID>`);
-        else if (!seen.has(repo)) problems.push(`order: ${line}: unknown repository ${repo}`);
-        else if (listed.has(ref)) problems.push(`order: ${line}: listed twice`);
-        listed.add(ref);
-        order.push({ ref, repo, id, note: note ?? '' });
+      const plain = (v) => v && typeof v === 'object' && !Array.isArray(v);
+      if (data !== undefined && (!plain(data) || !Array.isArray(data.items) || Object.keys(data).length !== 1))
+        problems.push(`order: ${s.order}: write {"items": [{"ref": "<repo>:<ID>", "note": "optional"}]}`);
+      else if (data !== undefined) {
+        const listed = new Set();
+        data.items.forEach((item, i) => {
+          if (
+            !plain(item) ||
+            typeof item.ref !== 'string' ||
+            (item.note !== undefined && typeof item.note !== 'string') ||
+            Object.keys(item).some((k) => !['ref', 'note'].includes(k))
+          ) {
+            problems.push(`order: item ${i + 1}: write {"ref": "<repo>:<ID>", "note": "optional"}`);
+            return;
+          }
+          const { ref } = item,
+            [, repo, id] = /^([a-z][a-z0-9-]*):(\S+)$/.exec(ref) ?? [];
+          if (!id || !/^[BF]-\d{3}(?:-T\d{2})?$/.test(id))
+            problems.push(`order: ${ref}: write <repo>:<B-/F-ID> or <repo>:<STEP-ID>`);
+          else if (!seen.has(repo)) problems.push(`order: ${ref}: unknown repository ${repo}`);
+          else if (listed.has(ref)) problems.push(`order: ${ref}: listed twice`);
+          listed.add(ref);
+          order.push({ ref, repo, id, note: item.note ?? '' });
+        });
       }
     }
     for (const repo of all) {
@@ -1855,25 +1890,12 @@ if (direct) {
         mkdirSync(dirname(dest), { recursive: true });
         writeFileSync(dest, content);
         console.log(`Wrote ${relative(home, dest)} (${snapshot}); ${problems.length} source/link problem(s).`);
-        // B-058: a closed item leaves the order at the next refresh; only the numbered lines inside the markers change.
+        // B-058: a closed item leaves the order at the next refresh; the other items keep their rank order and notes.
         if (args.includes('--prune-order') && s.order !== undefined && done.length) {
           const file = safeFile(home, s.order);
           const drop = new Set(done);
-          let n = 0;
-          const pruned = readFileSync(file, 'utf8').replace(
-            /(<!-- order:start -->)([\s\S]*?)(<!-- order:end -->)/,
-            (_, start, list, end) =>
-              start +
-              list
-                .split('\n')
-                .flatMap((line) => {
-                  const m = /^\d+\. (\S+)(.*)$/.exec(line.trim());
-                  if (!m) return [line];
-                  return drop.has(m[1]) ? [] : [`${++n}. ${m[1]}${m[2]}`];
-                })
-                .join('\n') +
-              end,
-          );
+          const data = JSON.parse(readFileSync(file, 'utf8'));
+          const pruned = JSON.stringify({ items: data.items.filter((item) => !drop.has(item.ref)) }, null, 2) + '\n';
           writeFileSync(file, pruned);
           console.log(`Dropped ${done.length} done item(s) from ${s.order}: ${done.join(', ')}`);
         }
