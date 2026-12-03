@@ -187,12 +187,55 @@ export function pr(args) {
   return text;
 }
 
+// The standard rules a coordinating agent pastes into a sub-agent's prompt (F-119-T04). Every line is a requirement
+// of AGENTS.md or parallel work; checkBrief names a missing one.
+export const BRIEF_RULES = [
+  'Work in your own git worktree created from origin/main after `git fetch`; never edit the primary checkout.',
+  'Install with `npm ci --prefer-offline`; never symlink node_modules.',
+  'Never touch live services or their install folders.',
+  'Never print or commit secrets, tokens or personal data.',
+  'A bug fix starts with a committed test that fails without the fix; never edit that test to pass.',
+  'Open the PR against main and name it by its number in the records it touches; push that before the checks finish.',
+  'Never merge with a failing or pending check, never force-push, never change repository settings.',
+  'Poll slowly (GitHub API rate limit): at most every 5 minutes.',
+  'Re-run a job cancelled for runner capacity once; any other failure is yours to read and fix.',
+  'Stop every process you started (tests, watchers, servers, landers) before you end and before removing a worktree.',
+];
+const LAND =
+  'Land only when every check has passed: `node tools/merge-when-green.mjs <PR> --every 300`; then delete the branch and remove the worktree.';
+const READY = 'Stop at ready: push, open the PR with its evidence and do not merge it; the lander merges.';
+export function checkBrief(text) {
+  return [...BRIEF_RULES, [LAND, READY]]
+    .filter((r) => (Array.isArray(r) ? !r.some((x) => text.includes(x)) : !text.includes(r)))
+    .map((r) => 'missing rule: ' + (Array.isArray(r) ? 'land or stop at ready' : r));
+}
+export function brief(args) {
+  const o = options(args, ['repo', 'task', 'land', 'report']);
+  const land = one(o, 'land', 'no');
+  if (!['yes', 'no'].includes(land)) throw Error('--land is yes or no');
+  const text = [
+    `Repository: ${one(o, 'repo')}`,
+    `Task: ${one(o, 'task').trim()}`,
+    '',
+    'Rules:',
+    ...BRIEF_RULES.map((r) => '- ' + r),
+    '- ' + (land === 'yes' ? LAND : READY),
+    '',
+    `Report: ${one(o, 'report', 'PRs and their states, what is left, in under 10 lines.').trim()}`,
+    '',
+  ].join('\n');
+  const problems = checkBrief(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
   step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H]  writes the next step of <ID>
   pr --ids ID,… --summary S (--test T… | --no-test N…) --agent A [--change C…] [--owner O…] [--verify V…]
              [--review R…]                                         prints the PR description
+  brief --repo OWNER/NAME --task T [--land yes|no] [--report R]  prints the standard sub-agent rules
 Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -201,6 +244,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (kind === 'record') {
       const r = record(process.cwd(), target, rest);
       console.log(`Wrote ${r.id} and ${r.step}.`);
+    } else if (kind === 'brief') {
+      process.stdout.write(brief([target, ...rest]));
     } else if (kind === 'pr') {
       process.stdout.write(pr([target, ...rest]));
     } else if (kind === 'step') {

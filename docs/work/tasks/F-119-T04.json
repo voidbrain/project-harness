@@ -4,9 +4,10 @@
   "parent": "F-119",
   "title": "Template and generator: Agent brief",
   "goal": "Agent brief is created from a template instead of described in prose",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Replaces the rules the coordinating agent pastes into every sub-agent prompt (worktrees, green-only merges, no secrets, slow polling, cleanup of processes); a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded"
+    "Replaces the rules the coordinating agent pastes into every sub-agent prompt (worktrees, green-only merges, no secrets, slow polling, cleanup of processes); a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
+    "2026-12-03: `npm run new -- brief --repo … --task … [--land yes|no]` prints the standard sub-agent rules (worktree from origin/main, npm ci --prefer-offline without symlinks, no live services, no secrets, failing test first, name the PR before checks finish, green-only merges, slow polling, one capacity re-run, stop started processes, then land with merge-when-green or stop at ready); checkBrief names a missing rule; test committed failing first. Tokens: parallel-work.md 1,913 → 1,930 (+17: no prose described the brief before); each sub-agent prompt now takes the 279-token brief from the generator instead of hand-typed rules"
   ],
   "dependsOn": [
     "F-119-T01"
