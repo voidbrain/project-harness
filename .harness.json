@@ -44,6 +44,7 @@
     "tools/verification.mjs": "core/tools/verification.mjs",
     "docs/agents/verification.md": "core/docs/agents/verification.md",
     "tools/work-items.mjs": "core/tools/work-items.mjs",
+    "tools/new.mjs": "core/tools/new.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",
