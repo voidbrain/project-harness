@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 122 h agent + 0.5 h owner across 80 open steps of 19 features and 2 other records. Generated from the task files.
+**Remaining effort:** 121 h agent + 0.5 h owner across 80 open steps of 19 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -679,7 +679,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 6.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-107-T01 — Conflict-marker check (Planned).
 
@@ -695,9 +695,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-107-t01"></a>F-107-T01 — Conflict-marker check | 1.5 h | 0 h | 1.5 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
 | 🟡 Medium | <a id="f-107-t02"></a>F-107-T02 — PR names itself check | 2.5 h | 0 h | 2.5 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
-| 🟡 Medium | <a id="f-107-t03"></a>F-107-T03 — Optional roadmap status tool | 2 h | 0 h | 2 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
-| 🟡 Medium | <a id="f-107-t04"></a>F-107-T04 — Wire the checks, document them and release | 1.5 h | 0 h | 1.5 h | Planned | [F-107-T01](#f-107-t01), [F-107-T02](#f-107-t02), [F-107-T03](#f-107-t03) | — | agent-speed |
-| 🔴 Large | **Total** | 7.5 h | 0 h (0 of 4 steps recorded) | 7.5 h | 0 of 4 completed | | | |
+| 🟢 Small | <a id="f-107-t05"></a>F-107-T05 — Copied docs and the freshness check name docs/areas.json, not the roadmap | 1 h | 0 h | 1 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
+| 🟡 Medium | <a id="f-107-t04"></a>F-107-T04 — Wire the checks, document them and release | 1.5 h | 0 h | 1.5 h | Planned | [F-107-T01](#f-107-t01), [F-107-T02](#f-107-t02), [F-107-T05](#f-107-t05) | — | agent-speed |
+| 🔴 Large | **Total** | 8.5 h | 0 h (0 of 5 steps recorded) | 6.5 h | 1 of 5 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status |
+|---|---|---|---|---|
+| — | <a id="f-107-t03"></a>F-107-T03 — Optional roadmap status tool | 2 h | 0 h | Completed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-107-T05",
+  "parent": "F-107",
+  "title": "Copied docs and the freshness check name docs/areas.json, not the roadmap",
+  "goal": "A project without a roadmap reads no dangling roadmap rule",
+  "status": "planned",
+  "acceptance": [
+    "core/docs/backlog/documentation.md points to docs/areas.json where it points to docs/ROADMAP.md; core/docs/backlog/ordering.md drops or marks legacy the workQueue.roadmap setting; check-freshness warns about no open record and no area (docs/areas.json) instead of no roadmap milestone",
+    "Owner 2026-12-03 (coordinator:F-035-T05): roadmaps became areas in NERV, FPVBuddy and Gauntlet",
+    "Tests committed failing first for the freshness warning; released with F-107-T04"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/roadmap-status.mjs",
+    "tools/test-profiles.mjs",
+    "core/package-scripts.json",
+    "docs/work/records/F-107.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "agent-speed"
+  ]
+}
