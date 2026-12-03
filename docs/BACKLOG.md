@@ -632,7 +632,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan · F-119-T06: PR #337 plan · F-119-T07: PR #337 plan · F-119-T08: PR #337 plan · F-119-T09: PR #337 plan · F-119-T10: PR #337 plan · F-119-T11: PR #337 plan · F-119-T12: PR #337 plan. Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338) |
+| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan · F-119-T06: PR #337 plan · F-119-T07: PR #337 plan · F-119-T08: PR #337 plan · F-119-T09: PR #337 plan · F-119-T10: PR #337 plan · F-119-T11: PR #337 plan · F-119-T12: PR #337 plan. Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
