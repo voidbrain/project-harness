@@ -41,7 +41,7 @@ Portable repository/ref references are versioned; machine-specific checkout arra
 
 ## Solution order
 
-An optional `order` in `.solution.json` names a coordinator file (for example `docs/SOLUTION-ORDER.md`) holding the owner's order across the solution: a numbered list of `repo:ID` references between `<!-- order:start -->` and `<!-- order:end -->` (one such list per file), each a record (`api:F-101`) or a step (`web:F-012-T03`) with an optional note after ` — `. The rules:
+An optional `order` in `.solution.json` names a coordinator JSON file (for example `docs/solution-order.json`) holding the owner's order across the solution: `{"items": [{"ref": "api:F-101", "note": "optional"}]}`, the items in rank order, each a record (`api:F-101`) or a step (`web:F-012-T03`) with an optional note. Data is JSON, prose stays in Markdown (F-124): a coordinator whose order is still the numbered Markdown list runs `node tools/solution.mjs migrate-order` once; it writes `solution-order.json` beside the Markdown file and points `order` at it, and the Markdown file keeps its prose. The rules:
 
 - Take the first ready item in the order. Work not listed follows each repository's own priority.
 - The order changes only by an owner instruction, landed as a PR in the coordinator. One exception (B-058): an item the dashboard shows ✅ Done (a record that closed, or a step completed in its repository) leaves the order in the next refresh PR (`node tools/solution.mjs dashboard --write --prune-order`).

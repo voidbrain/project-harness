@@ -4,7 +4,7 @@
   "parent": "F-124",
   "title": "Order JSON: schema, reader, validation and a migrate command",
   "goal": "The order is data",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Tests committed failing first: valid JSON passes; duplicates, malformed refs and unknown fields fail with the item named; the Markdown form fails naming the migrate command; migrate keeps rank and notes"
   ],
@@ -32,10 +32,16 @@
   "effort": {
     "size": "small",
     "estimate": "2 h",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-03: JSON reader and validation, migrate-order, JSON prune; tests committed failing first.",
     "reviewed": "2026-12-03",
     "agentHours": 2,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
-  }
+  },
+  "prs": [
+    {
+      "pr": 345,
+      "note": "T01"
+    }
+  ]
 }

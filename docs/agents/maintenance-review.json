@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-03T01:01:38.803Z",
+  "reviewed": "2026-12-03T10:19:27.810Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "a049d3dcd6700d36de982239dc3901cf6b5b4d07004a880e60c77e76b6723408",
@@ -38,13 +38,13 @@
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
     "docs/agents/skills-discovery.md": "ad322a2b93f2dc1b8f27d0b052248d57c050ca852077589ba889447577357057",
     "docs/agents/skills.md": "7da9fc43bd0886b06580cc15b9a45e47d097c6fa7fca627bf7ed0f0202a409a1",
-    "docs/agents/solution-profile.md": "5ebf78fbe47afb8e64eda3fb07f3da2c096c9de391b3d74538991e18167958b6",
+    "docs/agents/solution-profile.md": "0a762f62589d06afa340d01ac463f59250798935992663e9a47ae08792917f46",
     "docs/agents/task-context.md": "c689f02b9571ff747a4866d71690bb01afd7e6654dea640a1ce1c66e7c0fa204",
     "docs/agents/work-usage-launch.md": "3225858b8b840322d2bb073f30659c376826eea3d1f772df8582fb37eef74465",
     "docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "docs/apply/adopt.md": "8318fcfcd11069f635ffa5fb29ae66717092209a2aa102926a33008ebda6cb9d",
     "docs/apply/built-views.md": "e536e35997826bb6f9c670d4e49c43cbe27ab1bb8666b3b80e63bafd46740889",
-    "docs/apply/optional-a.md": "f9b09ddc477da2d7649950ba351e692769b340014c23263c6f8b722492d7742b",
+    "docs/apply/optional-a.md": "0de393f98996d1d01cc28a18affaa0dcb657e3465e01d3f50f180c6f08e5269c",
     "docs/apply/optional-b.md": "24c2ed25f2d2bdda600e09ec875da33be68beb69f3ba718e736b77d0d77e78ae",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
     "docs/apply/reconcile.md": "bc6e3aa6f3ea6101535c1306f44de1278ddc00d645e9c50fa45f8ed328b1c61b",
@@ -125,10 +125,10 @@
   },
   "outcomes": [
     {
-      "kind": "rule",
+      "kind": "tool",
       "disposition": "implemented",
-      "target": "core/AGENTS.md",
-      "evidence": "Release 10.28.0: C12-C14 after the F-116-T05 behaviour run"
+      "target": "core/tools/solution.mjs",
+      "evidence": "F-124 (11.0.0): the solution order is JSON; solution-profile.md and solution-refresh.md describe the JSON format and migrate-order; rules kept once, in the procedure (owner 2026-12-03: data in JSON, prose in Markdown, no duplicated rule text). Tests committed failing first in tools/test-profiles.mjs."
     }
   ]
 }
