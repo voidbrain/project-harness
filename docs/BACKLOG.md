@@ -199,7 +199,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-120-t01"></a>F-120-T01 — Rule and merge-when-green exit: failing test first, then the change | — | 0 h | 2 h | Planned | templates-and-rules |
+| 🟡 Medium | <a id="f-120-t01"></a>F-120-T01 — Rule and merge-when-green exit: failing test first, then the change | — | 0 h | 2 h | Planned | agent-speed |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
 
 <details>
@@ -488,7 +488,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-117-t01"></a>F-117-T01 — Prefer the npm cache when preparing a worktree | 0.5 h | 0 h | 0.5 h | Planned | templates-and-rules | PR #336 plan |
+| 🟢 Small | <a id="f-117-t01"></a>F-117-T01 — Prefer the npm cache when preparing a worktree | 0.5 h | 0 h | 0.5 h | Planned | agent-speed | PR #336 plan |
 | 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -616,8 +616,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Try pnpm on one repository and measure | 2.25 h | 0 h | 2.25 h | Planned | — | [F-118-T02](#f-118-t02) | templates-and-rules | PR #336 plan |
-| 🟢 Small | <a id="f-118-t02"></a>F-118-T02 — Owner: adopt pnpm or not | — | 0 h | 0.25 h owner | Planned | [F-118-T01](#f-118-t01) | — | templates-and-rules | PR #336 plan |
+| 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Try pnpm on one repository and measure | 2.25 h | 0 h | 2.25 h | Planned | — | [F-118-T02](#f-118-t02) | agent-speed | PR #336 plan |
+| 🟢 Small | <a id="f-118-t02"></a>F-118-T02 — Owner: adopt pnpm or not | — | 0 h | 0.25 h owner | Planned | [F-118-T01](#f-118-t01) | — | agent-speed | PR #336 plan |
 | 🟡 Medium | **Total** | 2.25 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2.25 h agent + 0.25 h owner | 0 of 2 completed | | | | |
 
 <details>
@@ -655,7 +655,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-121-t01"></a>F-121-T01 — Status-page check in merge-when-green: failing test first, then the change | — | 0 h | 2 h | Planned | templates-and-rules |
+| 🟡 Medium | <a id="f-121-t01"></a>F-121-T01 — Status-page check in merge-when-green: failing test first, then the change | — | 0 h | 2 h | Planned | agent-speed |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
 
 <details>
@@ -693,10 +693,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-107-t01"></a>F-107-T01 — Conflict-marker check | 1.5 h | 0 h | 1.5 h | Planned | — | [F-107-T04](#f-107-t04) | templates-and-rules |
-| 🟡 Medium | <a id="f-107-t02"></a>F-107-T02 — PR names itself check | 2.5 h | 0 h | 2.5 h | Planned | — | [F-107-T04](#f-107-t04) | templates-and-rules |
-| 🟡 Medium | <a id="f-107-t03"></a>F-107-T03 — Optional roadmap status tool | 2 h | 0 h | 2 h | Planned | — | [F-107-T04](#f-107-t04) | templates-and-rules |
-| 🟡 Medium | <a id="f-107-t04"></a>F-107-T04 — Wire the checks, document them and release | 1.5 h | 0 h | 1.5 h | Planned | [F-107-T01](#f-107-t01), [F-107-T02](#f-107-t02), [F-107-T03](#f-107-t03) | — | templates-and-rules |
+| 🟡 Medium | <a id="f-107-t01"></a>F-107-T01 — Conflict-marker check | 1.5 h | 0 h | 1.5 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
+| 🟡 Medium | <a id="f-107-t02"></a>F-107-T02 — PR names itself check | 2.5 h | 0 h | 2.5 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
+| 🟡 Medium | <a id="f-107-t03"></a>F-107-T03 — Optional roadmap status tool | 2 h | 0 h | 2 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
+| 🟡 Medium | <a id="f-107-t04"></a>F-107-T04 — Wire the checks, document them and release | 1.5 h | 0 h | 1.5 h | Planned | [F-107-T01](#f-107-t01), [F-107-T02](#f-107-t02), [F-107-T03](#f-107-t03) | — | agent-speed |
 | 🔴 Large | **Total** | 7.5 h | 0 h (0 of 4 steps recorded) | 7.5 h | 0 of 4 completed | | | |
 
 <details>
@@ -820,14 +820,14 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-108-t01"></a>F-108-T01 — Action pin check in check:tooling | 1.5 h | 0 h | 1.5 h | Planned | — | [F-108-T05](#f-108-t05) | templates-and-rules |
-| 🟡 Medium | <a id="f-108-t02"></a>F-108-T02 — Guarded install in the worktree procedure | 1.5 h | 0 h | 1.5 h | Planned | — | [F-108-T05](#f-108-t05) | templates-and-rules |
-| 🟡 Medium | <a id="f-108-t03"></a>F-108-T03 — Test timing reporter | 2 h | 0 h | 2 h | Planned | — | [F-108-T05](#f-108-t05) | templates-and-rules |
-| 🟡 Medium | <a id="f-108-t04"></a>F-108-T04 — Source-size budget, warn-only | 1.5 h | 0 h | 1.5 h | Planned | — | [F-108-T05](#f-108-t05) | templates-and-rules |
-| 🟢 Small | <a id="f-108-t06"></a>F-108-T06 — SBOM step for every stack | 1 h | 0 h | 1 h | Planned | — | [F-108-T08](#f-108-t08) | templates-and-rules |
-| 🟡 Medium | <a id="f-108-t07"></a>F-108-T07 — Decision-record convention | 1.5 h | 0 h | 1.5 h | Planned | — | [F-108-T08](#f-108-t08) | templates-and-rules |
-| 🟡 Medium | <a id="f-108-t05"></a>F-108-T05 — Default check:fast from the adopted checks | 2 h | 0 h | 2 h | Planned | [F-108-T01](#f-108-t01), [F-108-T02](#f-108-t02), [F-108-T03](#f-108-t03), [F-108-T04](#f-108-t04) | [F-108-T08](#f-108-t08) | templates-and-rules |
-| 🟡 Medium | <a id="f-108-t08"></a>F-108-T08 — Release the template defaults | 1.5 h | 0 h | 1.5 h | Planned | [F-108-T05](#f-108-t05), [F-108-T06](#f-108-t06), [F-108-T07](#f-108-t07) | — | templates-and-rules |
+| 🟡 Medium | <a id="f-108-t01"></a>F-108-T01 — Action pin check in check:tooling | 1.5 h | 0 h | 1.5 h | Planned | — | [F-108-T05](#f-108-t05) | agent-speed |
+| 🟡 Medium | <a id="f-108-t02"></a>F-108-T02 — Guarded install in the worktree procedure | 1.5 h | 0 h | 1.5 h | Planned | — | [F-108-T05](#f-108-t05) | agent-speed |
+| 🟡 Medium | <a id="f-108-t03"></a>F-108-T03 — Test timing reporter | 2 h | 0 h | 2 h | Planned | — | [F-108-T05](#f-108-t05) | agent-speed |
+| 🟡 Medium | <a id="f-108-t04"></a>F-108-T04 — Source-size budget, warn-only | 1.5 h | 0 h | 1.5 h | Planned | — | [F-108-T05](#f-108-t05) | agent-speed |
+| 🟢 Small | <a id="f-108-t06"></a>F-108-T06 — SBOM step for every stack | 1 h | 0 h | 1 h | Planned | — | [F-108-T08](#f-108-t08) | agent-speed |
+| 🟡 Medium | <a id="f-108-t07"></a>F-108-T07 — Decision-record convention | 1.5 h | 0 h | 1.5 h | Planned | — | [F-108-T08](#f-108-t08) | agent-speed |
+| 🟡 Medium | <a id="f-108-t05"></a>F-108-T05 — Default check:fast from the adopted checks | 2 h | 0 h | 2 h | Planned | [F-108-T01](#f-108-t01), [F-108-T02](#f-108-t02), [F-108-T03](#f-108-t03), [F-108-T04](#f-108-t04) | [F-108-T08](#f-108-t08) | agent-speed |
+| 🟡 Medium | <a id="f-108-t08"></a>F-108-T08 — Release the template defaults | 1.5 h | 0 h | 1.5 h | Planned | [F-108-T05](#f-108-t05), [F-108-T06](#f-108-t06), [F-108-T07](#f-108-t07) | — | agent-speed |
 | 🟣 Very large | **Total** | 12.5 h | 0 h (0 of 8 steps recorded) | 12.5 h | 0 of 8 completed | | | |
 
 <details>
@@ -865,18 +865,18 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Design: template location, generator command, what the rules keep | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | templates-and-rules | PR #337 plan |
-| 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — Template and generator: Records and steps (&#96;work:new&#96;) | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Template and generator: PR description | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t04"></a>F-119-T04 — Template and generator: Agent brief | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t05"></a>F-119-T05 — Template and generator: Decision page (&#96;decision:new&#96;) | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t06"></a>F-119-T06 — Template and generator: Evaluation report | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t07"></a>F-119-T07 — Template and generator: Owner check steps | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t08"></a>F-119-T08 — Template and generator: Audit report | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t09"></a>F-119-T09 — Template and generator: Release PR | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t10"></a>F-119-T10 — Template and generator: Night run script | 1 h | 0 h | 1 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t11"></a>F-119-T11 — Template and generator: Handoff note | 0.5 h | 0 h | 0.5 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | templates-and-rules | PR #337 plan |
-| 🟢 Small | <a id="f-119-t12"></a>F-119-T12 — Behaviour run and release | 1 h | 0 h | 1 h | Planned | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | — | templates-and-rules | PR #337 plan |
+| 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Design: template location, generator command, what the rules keep | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | agent-speed | PR #337 plan |
+| 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — Template and generator: Records and steps (&#96;work:new&#96;) | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Template and generator: PR description | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t04"></a>F-119-T04 — Template and generator: Agent brief | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t05"></a>F-119-T05 — Template and generator: Decision page (&#96;decision:new&#96;) | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t06"></a>F-119-T06 — Template and generator: Evaluation report | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t07"></a>F-119-T07 — Template and generator: Owner check steps | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t08"></a>F-119-T08 — Template and generator: Audit report | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t09"></a>F-119-T09 — Template and generator: Release PR | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t10"></a>F-119-T10 — Template and generator: Night run script | 1 h | 0 h | 1 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t11"></a>F-119-T11 — Template and generator: Handoff note | 0.5 h | 0 h | 0.5 h | Planned | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t12"></a>F-119-T12 — Behaviour run and release | 1 h | 0 h | 1 h | Planned | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | — | agent-speed | PR #337 plan |
 | 🟣 Very large | **Total** | 10.75 h | 0 h (0 of 12 steps recorded) | 10.75 h | 0 of 12 completed | | | | |
 
 <details>

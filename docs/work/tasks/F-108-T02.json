@@ -38,6 +38,6 @@
     "estimateAgentHours": 1.5
   },
   "areas": [
-    "templates-and-rules"
+    "agent-speed"
   ]
 }
