@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 1 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 2 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5240,6 +5240,41 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 | Opened | 2026-12-01 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
+
+</details>
+
+---
+
+### F-115
+
+**coordinator:F-020 consolidation C1, C7, C10, C11: wording and placement, every requirement kept**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-02: released in v10.27.1.
+
+| | |
+|---|---|
+| **Issue** | The coordinator's coherence review (coordinator:F-020, `docs/reviews/2026-11-coherence/proposals.md`, owner acceptance 2026-12-02 chat "F-020 ok") hands this repository C1 (the root "Work tracking" line dropped the core evidence sentence), C7 (a citation "BACKLOG-RULES, 'Independent review'" that routes back to itself; root procedure rows differing from core without a marker), C10 (rule load: always-loaded root rules 3,460 tokens, `solution-dashboard.md` 2,585 of 2,000, four routes over 5,000) and C11 (bare "reconcile" where the context does not say harness or backlog). Re-checked on `origin/main` `b071dcc` on 2026-12-02: all four still present. |
+| **Reproduce** | `npm run rule-load` on `b071dcc`: 5 over budget; `grep -rn 'BACKLOG-RULES, "Independent review"' core tools AGENTS.md`. |
+| **Check** | `check:rule-load` within budgets (always loaded 2,899); the root "Work tracking" carries the core sentence with the tag clause as a project line; one normative statement of independent review (pull requests) and every citation points to it; root procedure rows are core wording or marked `<!-- project -->`; no bare "reconcile" in an ambiguous context in core pages; the requirement list below is the same before and after. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-02: #334 merged with green CI on main ccca721; design-reviewer review, no blockers; released in v10.27.1. 2026-12-02: implemented in the PR that opens this record; closes when the patch release v10.27.1 is tagged. Requirement-by-requirement list, before → after (moved text is word for word unless noted): root "Releasing" (4 steps) → `docs/agents/releasing.md`, routed by a new procedure row and the safety project line; root "Architecture" bullets → `docs/agents/areas.md` (Template content: template files and the skill entry point; Tools: copied tools and settings; Procedure: versioning), one pointer line kept; root independent-review line → removed as a duplicate of pull requests, "Independent review" (read before every PR); root ledger sentence → marked project line "update affected records in the same PR and run `npm run check:backlog`" (the ledger/procedure links stay in the procedure table); root "Checks before you finish" summary after the pull-requests link → removed (all four items are in pull-requests.md, read before every PR); root rows "add a rule…" and "change template content…" → removed as duplicates of "Adding things" and "Area notes", which stay; `audit.md` provenance line → removed (no requirement); `audit-findings.md` OpenCRE paragraph → `mcp.md`, "Discovery and ownership"; `solution-dashboard.md` owner view, runway, layout and audits paragraphs → new copied page `solution-dashboard-views.md` with its own procedures-index row. Added: the core evidence sentence (C1), core procedure rows "change tests or coverage" and the core wording of six others. No safeguard removed.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | coordinator:F-020 proposals C1, C7, C10, C11; PR pending; [#334](https://github.com/voidbrain/project-harness/pull/334) |
+| Components | coordinator:F-020 |
+| Opened | 2026-12-02 |
+| Verification | Review: design-reviewer subagent (fresh context) 2026-12-02, no blockers; one should-fix (solution-refresh adoption list) fixed in the PR |
+| Reviewed | 2026-12-02 |
 
 </details>
 

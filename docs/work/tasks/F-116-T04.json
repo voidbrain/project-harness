@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-116-T04",
+  "parent": "F-116",
+  "title": "Owner OK to spend the behaviour run sessions for C12\u2013C14",
+  "goal": "The owner approves or declines the run",
+  "status": "closed",
+  "acceptance": [
+    "the owner answers in chat; the answer is recorded here",
+    "2026-12-02: the owner answered in chat \"Sonnet, at night\": run approved on the Sonnet model, overnight from the coordinator's night script, planned for the night of 2026-12-03/04 (about 78 sessions)"
+  ],
+  "dependsOn": [
+    "F-116-T03",
+    "F-116-T01",
+    "F-112-T02"
+  ],
+  "resources": [
+    "docs/work/records/F-116.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-02: the owner answered \"Sonnet, at night\" in chat.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerHours": 0,
+    "ownerKind": "decision"
+  },
+  "prs": [
+    {
+      "pr": 335,
+      "note": "decision recorded"
+    }
+  ]
+}

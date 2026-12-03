@@ -1,6 +1,6 @@
 # Audit findings
 
-Read before you record audit findings or improvement proposals. Moved from [audit](audit.md) unchanged (F-076).
+Read before you record audit findings or improvement proposals.
 
 ## Findings and improvement proposals
 

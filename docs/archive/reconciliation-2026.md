@@ -1,5 +1,9 @@
 # Reconciliation log 2026
 
+## 2026-12-02 — main `ccca721`
+
+[#334](https://github.com/voidbrain/project-harness/pull/334) merged on green CI: F-115 (coordinator:F-020 C1, C7, C10, C11), released as v10.27.1; F-115 closed and archived. F-116 opened (C12–C14, unreleased until its behaviour run).
+
 ## 2026-12-02 — main `b071dcc`
 
 PRs [#332](https://github.com/voidbrain/project-harness/pull/332) and [#333](https://github.com/voidbrain/project-harness/pull/333) merged on green CI. #332 shipped F-114, released as v10.27.0; F-114 closed and archived. #333: dependency bump (cross-spawn), no record. F-115 opened (coordinator:F-020 C1, C7, C10, C11).

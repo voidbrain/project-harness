@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "F-116-T02",
+  "parent": "F-116",
+  "title": "C14: search the backlogs before proposing a record",
+  "goal": "core AGENTS.md Work tracking states it once",
+  "status": "implemented",
+  "acceptance": [
+    "core and root AGENTS.md carry the line; always-loaded rules stay within budget after F-115"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-116.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  }
+}
