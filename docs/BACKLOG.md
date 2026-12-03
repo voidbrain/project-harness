@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 121 h agent + 0.5 h owner across 80 open steps of 19 features and 2 other records. Generated from the task files.
+**Remaining effort:** 123 h agent + 0.5 h owner across 81 open steps of 19 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -385,7 +385,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 16 h | — | [F-105-T01](#f-105-t01) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 18 h | — | [F-105-T01](#f-105-t01) | 🤖 | — | — |
 
 💻 **→** Next: F-104-T01 — Gap kind: prerequisite met but not recorded (Planned).
 
@@ -401,10 +401,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-104-t01"></a>F-104-T01 — Gap kind: prerequisite met but not recorded | 3 h | 0 h | 3 h | Planned | — | [F-104-T02](#f-104-t02) | live-index-migration |
 | 🟡 Medium | <a id="f-104-t03"></a>F-104-T03 — Audit cadence: enforce flag and three gap kinds | 4 h | 0 h | 4 h | Planned | — | [F-104-T05](#f-104-t05), [F-105-T01](#f-105-t01) | live-index-migration |
+| 🟡 Medium | <a id="f-104-t06"></a>F-104-T06 — Every audit finding carries a decision: adopted, rejected, postponed until a date | 2 h | 0 h | 2 h | Planned | — | — | templates-and-rules |
 | 🟡 Medium | <a id="f-104-t02"></a>F-104-T02 — Gap kind: depends on cancelled work | 4 h | 0 h | 4 h | Planned | [F-104-T01](#f-104-t01) | [F-104-T04](#f-104-t04) | live-index-migration |
 | 🟡 Medium | <a id="f-104-t04"></a>F-104-T04 — Optional prose-wait heuristic | 3 h | 0 h | 3 h | Planned | [F-104-T02](#f-104-t02) | [F-104-T05](#f-104-t05) | live-index-migration |
 | 🟡 Medium | <a id="f-104-t05"></a>F-104-T05 — Documentation and minor release | 2 h | 0 h | 2 h | Planned | [F-104-T03](#f-104-t03), [F-104-T04](#f-104-t04) | — | live-index-migration |
-| 🟣 Very large | **Total** | 16 h | 0 h (0 of 5 steps recorded) | 16 h | 0 of 5 completed | | | |
+| 🟣 Very large | **Total** | 18 h | 0 h (0 of 6 steps recorded) | 18 h | 0 of 6 completed | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
