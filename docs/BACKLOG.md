@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 120.5 h agent + 0.5 h owner across 79 open steps of 19 features and 1 other record. Generated from the task files.
+**Remaining effort:** 122 h agent + 0.5 h owner across 80 open steps of 19 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -141,6 +141,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-133"></a>[🐞 B-133](#top)
+
+**The archive check fails a checkout that is only behind main, such as a release tag**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-133-T01 — Compare archives with the merge base, not with main (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03, seen in 🧱 Bricks: the `v0.9.1` release run failed in `check-backlog.mjs` with "docs/archive/reconciliation-2026.md: line 61 on main is changed or missing from every archive here … Archives only grow". The tag was made on main before 🧱 Bricks#76 appended that line; the release ran on the tagged commit. `core/tools/check-backlog.mjs` compares the local archives with `origin/<branch>` whatever the checkout's place, so a checkout that is merely behind main (a tag build, an older branch, a rerun) reads main's newer lines as removed. Nothing was removed; the release could not run without moving the tag. |
+| **Reproduce** | In a project with archives: tag a commit on main, append a line to an archive on main, then run `node tools/check-backlog.mjs` on the tagged commit with `origin/main` fetched: it fails on the new line. |
+| **Check** | The archive check compares against the newest commit the checkout contains (the merge base with `origin/<branch>`), so a checkout behind main passes and a real removal on a branch still fails; tests for a tag behind main, a branch behind main, and a branch that removes an archive line; released, and 🧱 Bricks' release passes on a tag behind main. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-133-t01"></a>B-133-T01 — Compare archives with the merge base, not with main | 1.5 h | 0 h | 1.5 h | Planned | templates-and-rules |
+| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-133.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
 ### <a id="f-120"></a>[✨ F-120](#top)
 
 **Agents stop every process they started; merge-when-green exits when its PR is merged or closed**
