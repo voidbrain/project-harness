@@ -109,3 +109,13 @@ test('new.mjs pr prints a signed description naming records and evidence; a hand
   );
   assert.throws(() => pr(['--ids', 'F-001', '--summary', 's', '--agent', 'a']), /--test/);
 });
+
+test('new.mjs brief prints every standard sub-agent rule; a hand-made brief missing one fails', async () => {
+  const { brief, checkBrief, BRIEF_RULES } = await import('../core/tools/new.mjs');
+  const text = brief(['--repo', 'example/app', '--task', 'F-001-T01', '--land', 'yes']);
+  assert.deepEqual(checkBrief(text), []);
+  assert.match(text, /merge-when-green/);
+  assert.match(brief(['--repo', 'example/app', '--task', 't']), /Stop at ready/);
+  assert.equal(checkBrief(text.replace(BRIEF_RULES[1], '')).length, 1);
+  assert.throws(() => brief(['--repo', 'r', '--task', 't', '--land', 'maybe']), /--land/);
+});
