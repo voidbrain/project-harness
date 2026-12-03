@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-119-T02",
+  "parent": "F-119",
+  "title": "Template and generator: Records and steps (`work:new`)",
+  "goal": "Records and steps (`work:new`) is created from a template instead of described in prose",
+  "status": "planned",
+  "acceptance": [
+    "Replaces the record and step format prose in BACKLOG-RULES; a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded"
+  ],
+  "dependsOn": [
+    "F-119-T01"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "docs/agents/areas.md",
+    "docs/agents/releasing.md",
+    "core/docs/agents/solution-dashboard-views.md",
+    "docs/work/records/F-115.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template; npm run test:tools; npm run check:backlog; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "prs": [
+    {
+      "pr": 337,
+      "note": "plan"
+    }
+  ]
+}
