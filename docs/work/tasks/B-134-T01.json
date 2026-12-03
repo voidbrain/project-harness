@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-134-T01",
+  "parent": "B-134",
+  "title": "merge-when-green reruns once a required job GitHub cancelled before any runner took it",
+  "goal": "A landing survives GitHub runner shortages without a manual rerun",
+  "status": "planned",
+  "acceptance": [
+    "A committed failing test first with a fake GitHub answer: a job cancelled with no step run and no runner is rerun once and the wait continues",
+    "A second such cancellation, a job cancelled after a step ran, and any failing check stop the landing with the reason; the rerun is printed",
+    "Never merges on a pending or failing check; the change is in the copied tool, released for every project"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-backlog.mjs",
+    "test/**",
+    "CHANGELOG.md",
+    "docs/work/records/B-133.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "regression-design"
+  ],
+  "privacy": "Fixture repositories and run counts only; no transcripts or personal data.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A grader or held-out change that alters what a scenario judges goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "templates-and-rules"
+  ]
+}
