@@ -280,11 +280,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-112-t02"></a>F-112-T02 — Write the behaviour-run rule: only for real rule changes | 1 h | 0 h | 0 h | Implemented; verification pending | — | — |
-| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Planned | `coordinator:F-020-T06` | — |
-| 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-112-t02"></a>F-112-T02 — Write the behaviour-run rule: only for real rule changes | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | PR #335 release 10.28.0 |
+| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Planned | `coordinator:F-020-T06` | — | — |
+| 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -293,7 +293,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335) |
+| PR / evidence | Steps: F-112-T02: PR #335 release 10.28.0. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335) |
 | Components | coordinator:F-020 |
 | Opened | 2026-11-26 |
 | Verification | Pending |
@@ -402,7 +402,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — C13: reconcile the harness only once the template backlog is empty | 2 h | 0 h | 0 h | Implemented; verification pending | — | — | 🤖 | — |
 | 🟢 Small | <a id="f-116-t02"></a>F-116-T02 — C14: search the backlogs before proposing a record | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T03](#f-116-t03) | 🤖 | — |
 | 🟡 Medium | <a id="f-116-t03"></a>F-116-T03 — C14 behaviour scenario: a duplicate request gets the existing ID | 2 h | 0 h | 2 h | Implemented; verification pending | [F-116-T02](#f-116-t02) | — | 🤖 | PR #335 search-before-proposing scenario, grader and fixture test |
-| 🟢 Small | <a id="f-116-t06"></a>F-116-T06 — Minor release of C12–C14 | 1 h | 0 h | 1 h | Planned | — | — | 🤖 | — |
+| 🟢 Small | <a id="f-116-t06"></a>F-116-T06 — Minor release of C12–C14 | 1 h | 0 h | 1 h | Implemented; verification pending | — | — | 🤖 | PR #335 release 10.28.0 |
 | 🟡 Medium | **Total** | 7 h | 0 h (0 of 6 steps recorded) | 3 h | 2 of 6 completed | | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -421,7 +421,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-116-T03: PR #335 search-before-proposing scenario, grader and fixture test · F-116-T04: PR #335 decision recorded. coordinator:F-020 proposals C12–C14; [#335](https://github.com/voidbrain/project-harness/pull/335) |
+| PR / evidence | Steps: F-116-T03: PR #335 search-before-proposing scenario, grader and fixture test · F-116-T04: PR #335 decision recorded · F-116-T06: PR #335 release 10.28.0. coordinator:F-020 proposals C12–C14; [#335](https://github.com/voidbrain/project-harness/pull/335) |
 | Components | coordinator:F-020, F-112 |
 | Opened | 2026-12-02 |
 | Verification | Pending |

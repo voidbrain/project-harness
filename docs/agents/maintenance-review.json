@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-03T00:55:13.048Z",
+  "reviewed": "2026-12-03T01:01:38.803Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
-    "AGENTS.md": "c384f948dc6a247e1d0b904ef608567ad721a8445b4244268a04a91e63141219",
+    "AGENTS.md": "a049d3dcd6700d36de982239dc3901cf6b5b4d07004a880e60c77e76b6723408",
     "APPLY.md": "4c50cd704c1f5e6365e1433fd138ed497b7309300ac7b98fdf44bf9e53766695",
-    "core/AGENTS.md": "d0632af52fc0648d3d7f4477e22674a7ad7ef5d115af67af3e20e3293c0f8c58",
-    "core/docs/agents/audit.md": "6c7e96e0e00a47969f43a77e78ff6349e6bae884c04df1ff3d88518862fdedbe",
+    "core/AGENTS.md": "1f7111c1056e3482e22036b7b58ac42384de5a4c3a088b2489df36565cf79ad1",
+    "core/docs/agents/audit.md": "625d74dde8863743997ed68896b73d49c1735c15bbf7d129087d3d0af540d10c",
     "core/docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "core/docs/agents/solution-dashboard-views.md": "b757eb70ebabd7d4c534c8db32765c443e56788495fcbfd99025bd2e9bc1a4b2",
     "core/docs/agents/solution-dashboard.md": "ecd89b44365e57d2cf62d27106a39dc940a7425ecc09d7f88e05a9b03c492f82",
     "core/docs/agents/solution-gaps.md": "6dfc2536d8785e878a5e669faba47bb8b581247bc244c3058f7c2d14f7651e20",
     "core/docs/agents/task-context.md": "c689f02b9571ff747a4866d71690bb01afd7e6654dea640a1ce1c66e7c0fa204",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "57ed6dd127744685c839ea83bb1cd1b30bff82edc20c3460ebb8e82ebc387f3a",
+    "core/tools/behaviour.mjs": "3b49a89012da4cf80bd717f38d5a780f9a9b12f128f86cc3f2064cdb18213a56",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
     "core/tools/check-freshness.mjs": "d0217b0939fb11b4112e5bd561750c620bf707c23a8f0698ee944fb59d6440cd",
-    "core/tools/check-harness.mjs": "6961d181cdae5b9deb53c58f1063fc73b5513b08ef3a8faa33fc4841c35e0c5b",
+    "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
     "core/tools/friction.mjs": "0b9956d4a2d1aa8a56d2def0f209faf1e8013f15c73a3dbd06b60ba25be0c3f9",
@@ -26,8 +26,8 @@
     "docs/agents/architecture-review.md": "5d967314854912b1a5f1446aeab309763b14f9856bceb3c82df5c6c25c166526",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f8d75d85ccdb849b3eb9a46edd1a3112f100c6078b5cca51435d4552fa76aa2f",
-    "docs/agents/audit.md": "6c7e96e0e00a47969f43a77e78ff6349e6bae884c04df1ff3d88518862fdedbe",
-    "docs/agents/behaviour-checks.md": "2ec3364eef6de16a31516a9c11740872caf9ccce5267fb373be6b59d96f1119b",
+    "docs/agents/audit.md": "625d74dde8863743997ed68896b73d49c1735c15bbf7d129087d3d0af540d10c",
+    "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
@@ -126,9 +126,9 @@
   "outcomes": [
     {
       "kind": "rule",
-      "disposition": "backlog",
-      "target": "F-119",
-      "evidence": "Generator pointers removed from records.md, pull-requests.md, parallel-work.md until F-119 behaviour run"
+      "disposition": "implemented",
+      "target": "core/AGENTS.md",
+      "evidence": "Release 10.28.0: C12-C14 after the F-116-T05 behaviour run"
     }
   ]
 }

@@ -8,7 +8,8 @@
   "acceptance": [
     "AGENTS.md or the behaviour-checks page states the rule once, with its owner page; the PR template or pull-requests page asks the PR to say \"rule change\" or \"wording only\"",
     "this is a governing-rule change: it lands with the F-020 consolidation of the same pages, one change keeping every requirement (rule-review \"Periodic rule consolidation\"), and is not written unattended before then",
-    "check:rules passes; the rule appears in one place and the others link to it"
+    "check:rules passes; the rule appears in one place and the others link to it",
+    "2026-12-03: released in 10.28.0 (#335) with C12"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,5 +37,11 @@
     "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
-  }
+  },
+  "prs": [
+    {
+      "pr": 335,
+      "note": "release 10.28.0"
+    }
+  ]
 }
