@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-02T13:15:00.348Z",
+  "reviewed": "2026-12-03T00:32:48.618Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "c384f948dc6a247e1d0b904ef608567ad721a8445b4244268a04a91e63141219",
@@ -64,7 +64,7 @@
     "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "a11052ebfd1481397a9382a524e788b042202f35227e2433ee715edd10c99b28",
-    "docs/backlog/records.md": "68cd2fa7ffe87e59d79d6b389693a197c8bc4d024ccd6b73263bcc5fef352976",
+    "docs/backlog/records.md": "cd544a2fb9116b48ca4185b17834593e886a292ae1de6e41750279b533309d47",
     "docs/backlog/review.md": "ef87c07f91c8bf43b56d200dc3ab5d32326fcc35d13733e99a0da2cf5c094d2a",
     "docs/backlog/steps.md": "21fc9c5c872bb16ada649253b3317482e1531c14f116babfae4d87b29b7ee2a8",
     "tools/task-claims.mjs": "f22fa98ed34d2914b3c5572353f8352a2a84a77b81e30316575f4b7d7aa17272",
@@ -125,10 +125,10 @@
   },
   "outcomes": [
     {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "core/AGENTS.md",
-      "evidence": "F-115 (10.27.1): coordinator:F-020 C1, C7, C10, C11 consolidation; wording and placement only, requirement list before and after in the F-115 record; check:rule-load within budgets (always loaded 2,899); check:rules passes."
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "F-119",
+      "evidence": "F-119-T02 adds core/tools/new.mjs (record and step generator) and points records.md to it; tools/test-new.mjs, check:work and check:backlog pass; remaining kinds tracked in F-119 steps"
     }
   ]
 }
