@@ -557,13 +557,24 @@ test('solution reader accepts historical signal completion columns without displ
   assert.equal(readFileSync(join(component, 'docs/BACKLOG.md'), 'utf8'), before);
 });
 
-// F-095-T02: one owner-set order across the solution, validated offline.
-const orderFile = (items) => `# Solution order\n\n<!-- order:start -->\n${items.join('\n')}\n<!-- order:end -->\n`;
-test('F-095-T02: check validates the solution order offline: syntax, manifest IDs, duplicates and numbering', (t) => {
+// F-095-T02, F-124: one owner-set order across the solution, as JSON, validated offline.
+const orderFile = (items) =>
+  JSON.stringify(
+    {
+      items: items.map((s) => {
+        const [, ref, note] = /^\d+\. (\S+)(?: — (.+))?$/.exec(s);
+        return note ? { ref, note } : { ref };
+      }),
+    },
+    null,
+    2,
+  ) + '\n';
+const orderJson = (items) => JSON.stringify({ items }, null, 2) + '\n';
+test('F-095-T02, F-124: check validates the solution order JSON offline: shape, manifest IDs and duplicates', (t) => {
   const { home, manifest } = solution(t);
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
   write(
-    join(home, 'docs/SOLUTION-ORDER.md'),
+    join(home, 'docs/solution-order.json'),
     orderFile(['1. component:F-001 — the first outcome', '2. solution:F-001', '3. component:F-002-T01']),
   );
   commit(home);
@@ -573,40 +584,73 @@ test('F-095-T02: check validates the solution order offline: syntax, manifest ID
   rmSync(join(dirname(home), 'component'), { recursive: true, force: true });
   r = run(home, 'solution.mjs', ['check']);
   assert.doesNotMatch(r.err, /order/i, r.err);
-  for (const [items, problem] of [
-    [['1. other:F-001'], /order: 1\. other:F-001: unknown repository other/],
-    [['1. component:F-1'], /order: 1\. component:F-1: write <repo>:<B-\/F-ID> or <repo>:<STEP-ID>/],
-    [['1. component:F-001', '2. component:F-001'], /order: 2\. component:F-001: listed twice/],
-    [['1. component:F-001', '3. solution:F-001'], /order: 3\. solution:F-001: number it 2/],
-    [['- component:F-001'], /order: - component:F-001: write a numbered item/],
+  for (const [content, problem] of [
+    [orderJson([{ ref: 'other:F-001' }]), /order: other:F-001: unknown repository other/],
+    [orderJson([{ ref: 'component:F-1' }]), /order: component:F-1: write <repo>:<B-\/F-ID> or <repo>:<STEP-ID>/],
+    [orderJson([{ ref: 'component:F-001' }, { ref: 'component:F-001' }]), /order: component:F-001: listed twice/],
+    [
+      orderJson([{ ref: 'component:F-001', rank: 1 }]),
+      /order: item 1: write \{"ref": "<repo>:<ID>", "note": "optional"\}/,
+    ],
+    [orderJson(['component:F-001']), /order: item 1: write \{"ref"/],
+    [orderJson([{ ref: 'component:F-001', note: 3 }]), /order: item 1: write \{"ref"/],
+    [
+      JSON.stringify([{ ref: 'component:F-001' }]),
+      /order: docs\/solution-order\.json: write \{"items": \[\{"ref": "<repo>:<ID>", "note": "optional"\}\]\}/,
+    ],
+    ['{ "items": [', /order: docs\/solution-order\.json is not valid JSON/],
   ]) {
-    write(join(home, 'docs/SOLUTION-ORDER.md'), orderFile(items));
+    write(join(home, 'docs/solution-order.json'), content);
     r = run(home, 'solution.mjs', ['check']);
     assert.equal(r.code, 1);
     assert.match(r.err, problem, r.err);
   }
-  // CRLF line ends and items on the marker line read as the same list (review of F-095-T02).
-  write(
-    join(home, 'docs/SOLUTION-ORDER.md'),
-    orderFile(['1. component:F-001', '2. solution:F-001']).replace(/\n/g, '\r\n'),
-  );
-  assert.equal(run(home, 'solution.mjs', ['check']).err.match(/order/), null);
-  write(join(home, 'docs/SOLUTION-ORDER.md'), '<!-- order:start -->1. component:F-001<!-- order:end -->\n');
-  assert.equal(run(home, 'solution.mjs', ['check']).err.match(/order/), null);
-  write(join(home, 'docs/SOLUTION-ORDER.md'), orderFile(['1. component:F-001']) + orderFile(['1. bad']));
-  assert.match(run(home, 'solution.mjs', ['check']).err, /order: docs\/SOLUTION-ORDER\.md has 2 order lists; keep one/);
   // A missing order file is reported with the other problems, not instead of them.
-  rmSync(join(home, 'docs/SOLUTION-ORDER.md'));
+  rmSync(join(home, 'docs/solution-order.json'));
   r = run(home, 'solution.mjs', ['check']);
-  assert.match(r.err, /order: docs\/SOLUTION-ORDER\.md is missing or not a file/);
+  assert.match(r.err, /order: docs\/solution-order\.json is missing or not a file/);
   assert.match(r.err, /component: checkout unavailable/);
-  write(join(home, 'docs/SOLUTION-ORDER.md'), '# No markers\n');
-  r = run(home, 'solution.mjs', ['check']);
-  assert.match(r.err, /order: docs\/SOLUTION-ORDER\.md has no <!-- order:start --> … <!-- order:end --> list/);
-  write(join(home, '.solution.json'), { ...manifest, order: '../outside.md' });
+  write(join(home, '.solution.json'), { ...manifest, order: '../outside.json' });
   r = run(home, 'solution.mjs', ['check']);
   assert.equal(r.code, 1);
   assert.match(r.err, /traversal/);
+});
+
+test('F-124: a Markdown order is refused with the migrate command; migrate-order writes the JSON and points the manifest at it', (t) => {
+  const { home, manifest } = solution(t);
+  const markdown = (items) =>
+    `# Solution order\n\nRules stay here.\n\n<!-- order:start -->\n${items.join('\n')}\n<!-- order:end -->\n`;
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
+  write(
+    join(home, 'docs/SOLUTION-ORDER.md'),
+    markdown(['1. component:F-001 — pending: component#12; the first outcome', '2. solution:F-001']),
+  );
+  commit(home);
+  let r = run(home, 'solution.mjs', ['check']);
+  assert.equal(r.code, 1);
+  assert.match(
+    r.err,
+    /order: docs\/SOLUTION-ORDER\.md is a Markdown list; the order is JSON now: run node tools\/solution\.mjs migrate-order/,
+  );
+  r = run(home, 'solution.mjs', ['migrate-order']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /Wrote docs\/solution-order\.json \(2 items\) and set order in \.solution\.json/);
+  assert.deepEqual(JSON.parse(readFileSync(join(home, 'docs/solution-order.json'), 'utf8')), {
+    items: [{ ref: 'component:F-001', note: 'pending: component#12; the first outcome' }, { ref: 'solution:F-001' }],
+  });
+  assert.equal(JSON.parse(readFileSync(join(home, '.solution.json'), 'utf8')).order, 'docs/solution-order.json');
+  // The Markdown file keeps its prose for the owner to move; the order no longer reads it.
+  assert.match(readFileSync(join(home, 'docs/SOLUTION-ORDER.md'), 'utf8'), /Rules stay here\./);
+  assert.equal(run(home, 'solution.mjs', ['check']).code, 0);
+  // Nothing to migrate: already JSON, or a list that does not parse.
+  r = run(home, 'solution.mjs', ['migrate-order']);
+  assert.equal(r.code, 1);
+  assert.match(r.err, /order is already JSON/);
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
+  write(join(home, 'docs/SOLUTION-ORDER.md'), markdown(['- component:F-001']));
+  r = run(home, 'solution.mjs', ['migrate-order']);
+  assert.equal(r.code, 1);
+  assert.match(r.err, /- component:F-001: write a numbered item/);
 });
 
 // F-095-T03: the reader keeps what the owner view needs and reports a layout it cannot read.
@@ -930,11 +974,11 @@ function ownerFixture(t) {
   const { home, manifest } = fixture;
   write(join(home, '.solution.json'), {
     ...manifest,
-    order: 'docs/SOLUTION-ORDER.md',
+    order: 'docs/solution-order.json',
     repositories: manifest.repositories.map((r) => ({ ...r, emoji: '🛰️' })),
   });
   write(
-    join(home, 'docs/SOLUTION-ORDER.md'),
+    join(home, 'docs/solution-order.json'),
     orderFile([
       '1. component:F-001-T01 — waits on the owner',
       '2. component:F-003 — waits on ready work',
@@ -1027,9 +1071,9 @@ test('F-095-T05 review: record prerequisites, a Blocked record, every prerequisi
     }) +
     record('F-005', { status: 'Closed', title: 'Closed work' });
   const { home, manifest } = solution(t, component);
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
   write(
-    join(home, 'docs/SOLUTION-ORDER.md'),
+    join(home, 'docs/solution-order.json'),
     orderFile([
       '1. component:F-002',
       '2. component:F-003-T01',
@@ -1069,9 +1113,9 @@ test('F-095-T05 review: a cycle of records without steps is Blocked, not a crash
       steps: steps(stepRow('F-004-T01', 'Real work', 'Planned', '🤖')),
     });
   const { home, manifest } = solution(t, component);
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
   write(
-    join(home, 'docs/SOLUTION-ORDER.md'),
+    join(home, 'docs/solution-order.json'),
     orderFile(['1. component:F-001', '2. component:F-003-T01', '3. component:F-004-T01']),
   );
   commit(home);
@@ -1416,13 +1460,13 @@ function gapFixture(t, apiBacklog) {
   commit(api);
   write(join(fixture.home, '.solution.json'), {
     ...fixture.manifest,
-    order: 'docs/SOLUTION-ORDER.md',
+    order: 'docs/solution-order.json',
     repositories: [
       ...fixture.manifest.repositories,
       { id: 'api', repository: 'fixture/api', path: '../api', ref: 'main', backlog: 'docs/BACKLOG.md' },
     ],
   });
-  write(join(fixture.home, 'docs/SOLUTION-ORDER.md'), orderFile(['1. component:F-001', '2. component:F-009']));
+  write(join(fixture.home, 'docs/solution-order.json'), orderFile(['1. component:F-001', '2. component:F-009']));
   commit(fixture.home);
   return { ...fixture, api };
 }
@@ -1525,9 +1569,9 @@ test('B-057: a generated steps table without a Who column is agent work, ready o
         '| 🟢 Small | <a id="f-002-t01"></a>F-002-T01 — Lone agent step | 1 h | 0 h | 1 h | Planned |',
     });
   const { home, manifest } = solution(t, component);
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
   write(
-    join(home, 'docs/SOLUTION-ORDER.md'),
+    join(home, 'docs/solution-order.json'),
     orderFile(['1. component:F-001-T02', '2. component:F-002-T01', '3. component:F-001-T01']),
   );
   commit(home);
@@ -1567,9 +1611,9 @@ function closedOrderFixture(t) {
   write(join(dir, 'docs/work/records/F-008.md'), record('F-008', { status: 'Closed', title: 'Closed source' }));
   write(join(dir, 'docs/work/tasks/F-010-T02.json'), { version: 1, id: 'F-010-T02', status: 'closed' });
   const sha = commit(dir);
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
   write(
-    join(home, 'docs/SOLUTION-ORDER.md'),
+    join(home, 'docs/solution-order.json'),
     orderFile([
       '1. component:F-007 — archived',
       '2. component:F-008 — closed source',
@@ -1606,22 +1650,23 @@ test('B-058: an order item closed in its repository shows Done, linked to where 
 });
 test('B-058: dashboard --write --prune-order drops the Done items from the order and renumbers the rest', (t) => {
   const { home } = closedOrderFixture(t);
-  const before = readFileSync(join(home, 'docs/SOLUTION-ORDER.md'), 'utf8');
+  const before = readFileSync(join(home, 'docs/solution-order.json'), 'utf8');
   assert.notEqual(run(home, 'solution.mjs', ['dashboard', '--prune-order']).code, 0, 'prune needs --write');
   const r = run(home, 'solution.mjs', ['dashboard', '--write', '--prune-order']);
   assert.equal(r.code, 0, r.err);
   assert.match(
     r.out,
-    /Dropped 3 done item\(s\) from docs\/SOLUTION-ORDER\.md: component:F-007, component:F-008, component:F-010-T02/,
+    /Dropped 3 done item\(s\) from docs\/solution-order\.json: component:F-007, component:F-008, component:F-010-T02/,
   );
-  const after = readFileSync(join(home, 'docs/SOLUTION-ORDER.md'), 'utf8');
-  assert.equal(
-    after,
-    before.replace(
-      /<!-- order:start -->[\s\S]*<!-- order:end -->/,
-      '<!-- order:start -->\n1. component:F-007-T05 — a step the archive never names\n2. component:F-009 — wrong ID\n3. component:F-001 — open\n<!-- order:end -->',
-    ),
-  );
+  const after = readFileSync(join(home, 'docs/solution-order.json'), 'utf8');
+  assert.notEqual(after, before);
+  assert.deepEqual(JSON.parse(after), {
+    items: [
+      { ref: 'component:F-007-T05', note: 'a step the archive never names' },
+      { ref: 'component:F-009', note: 'wrong ID' },
+      { ref: 'component:F-001', note: 'open' },
+    ],
+  });
   assert.equal(run(home, 'solution.mjs', ['check']).code, 0);
 });
 
@@ -1647,8 +1692,8 @@ test('B-059: a Done link escapes a backslash and brackets in its label and perce
       `return new Response('{}',{status:404});};`,
   );
   const manifest = JSON.parse(readFileSync(join(home, '.solution.json'), 'utf8'));
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
-  write(join(home, 'docs/SOLUTION-ORDER.md'), orderFile(['1. component:F-007 — archived']));
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
+  write(join(home, 'docs/solution-order.json'), orderFile(['1. component:F-007 — archived']));
   commit(home);
   const r = run(home, 'solution.mjs', ['dashboard', '--remote'], mock);
   assert.equal(r.code, 0, r.err);
@@ -1664,8 +1709,8 @@ test('B-059 review: a record link percent-encodes an archive path; a Done label 
   const { home, component, manifest, sha: first } = solution(t);
   const archive = 'docs/archive/closed #1 (a)|b%41&c.md';
   manifest.repositories[0].archives = [archive];
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
-  write(join(home, 'docs/SOLUTION-ORDER.md'), orderFile(['1. component:F-007 — archived']));
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
+  write(join(home, 'docs/solution-order.json'), orderFile(['1. component:F-007 — archived']));
   write(join(component, archive), record('F-001', { status: 'Closed' }));
   write(
     join(component, 'docs/archive/backlog-a|b.md'),
@@ -1817,8 +1862,8 @@ test('F-099: a record whose steps are all done is never the next pick; a bad coo
       steps: steps(stepRow('F-002-T01', 'Real work', 'Planned', '🤖')),
     });
   const { home, manifest } = solution(t, component);
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
-  write(join(home, 'docs/SOLUTION-ORDER.md'), orderFile(['1. component:F-001', '2. component:F-002']));
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
+  write(join(home, 'docs/solution-order.json'), orderFile(['1. component:F-001', '2. component:F-002']));
   commit(home);
   let r = run(home, 'solution.mjs', ['dashboard']);
   assert.equal(r.code, 0, r.err);
@@ -1845,8 +1890,8 @@ test('F-099 review: owner time an agent-only cell cannot give is unknown; an idl
       steps: steps(stepRow('F-002-T01', 'Owner decides', 'Planned', '🤔')),
     });
   const { home, manifest } = solution(t, component);
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
-  write(join(home, 'docs/SOLUTION-ORDER.md'), orderFile(['1. component:F-002-T01']));
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
+  write(join(home, 'docs/solution-order.json'), orderFile(['1. component:F-002-T01']));
   commit(home);
   const r = run(home, 'solution.mjs', ['dashboard']);
   assert.equal(r.code, 0, r.err);
@@ -1887,12 +1932,12 @@ function parityFixture(t, extra = {}) {
   write(join(home, '.solution.json'), {
     ...manifest,
     emoji: '🧭',
-    order: 'docs/SOLUTION-ORDER.md',
+    order: 'docs/solution-order.json',
     repositories: manifest.repositories.map((r) => ({ ...r, emoji: '🛰️' })),
     ...extra,
   });
   write(
-    join(home, 'docs/SOLUTION-ORDER.md'),
+    join(home, 'docs/solution-order.json'),
     orderFile(['1. component:F-001', '2. component:F-002', '3. component:F-003']),
   );
   commit(home);
@@ -2134,8 +2179,8 @@ test('B-131: a prerequisite closed in its repository archive is done: no waits-o
       ),
     });
   const { home, component: dir, manifest } = solution(t, component);
-  write(join(home, '.solution.json'), { ...manifest, order: 'docs/SOLUTION-ORDER.md' });
-  write(join(home, 'docs/SOLUTION-ORDER.md'), orderFile(['1. component:F-001 — open']));
+  write(join(home, '.solution.json'), { ...manifest, order: 'docs/solution-order.json' });
+  write(join(home, 'docs/solution-order.json'), orderFile(['1. component:F-001 — open']));
   commit(home);
   write(
     join(dir, 'docs/archive/backlog-2026.md'),
