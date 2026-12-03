@@ -5301,7 +5301,7 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-03: 2026-12-03: v11.0.0 released (https://github.com/voidbrain/project-harness/releases/tag/v11.0.0); #345 merged on green CI; released in v11.0.0. 2026-12-03: opened on the owner's instruction in a 𖣂 nerv session. F-124-T01 first.
+**Next action / closure evidence:** Closed 2026-12-03 in [#346](https://github.com/voidbrain/project-harness/pull/346): v11.0.0 released (https://github.com/voidbrain/project-harness/releases/tag/v11.0.0); #345 merged on green CI; released in v11.0.0. 2026-12-03: opened on the owner's instruction in a 𖣂 nerv session. F-124-T01 first.
 
 **Estimates:** No remaining effort.
 
