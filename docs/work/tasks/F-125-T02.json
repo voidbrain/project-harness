@@ -36,5 +36,8 @@
     "ownerHours": 0.25,
     "ownerKind": "decision"
   },
-  "ownerLink": "docs/work/records/F-125.md"
+  "ownerLink": "docs/work/records/F-125.md",
+  "areas": [
+    "live-index-migration"
+  ]
 }

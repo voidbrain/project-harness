@@ -1,0 +1,12 @@
+{
+  "areas": [
+    {
+      "id": "live-index-migration",
+      "title": "Projects on the live index"
+    },
+    {
+      "id": "templates-and-rules",
+      "title": "Templates, generators and rules"
+    }
+  ]
+}
