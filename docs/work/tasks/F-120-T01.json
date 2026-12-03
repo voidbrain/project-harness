@@ -29,5 +29,8 @@
     "reviewed": "2026-12-03",
     "agentHours": 2
   },
-  "prs": []
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
 }

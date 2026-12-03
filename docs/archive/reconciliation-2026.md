@@ -257,3 +257,7 @@ Published [v8.14.0](https://github.com/voidbrain/project-harness/releases/tag/v8
 ## 2026-11-15 (main `4152ff3`)
 
 [#206](https://github.com/voidbrain/project-harness/pull/206) closed B-028; [#207](https://github.com/voidbrain/project-harness/pull/207) shipped F-080-T02 (suggested pauses); [#208](https://github.com/voidbrain/project-harness/pull/208) shipped F-082-T01 (empty backlog and roadmap prompt), all green CI. Releasing v8.17.0.
+
+## 2026-12-03 — areas (🚦 Coordinator:F-035-T03)
+
+PR [#347](https://github.com/voidbrain/project-harness/pull/347) adds `docs/areas.json` (this project's ordered area list) and tags every open step with its record's area. Owner decision 2026-12-03; the owner confirms the lists in 🚦 Coordinator:F-035-T04.

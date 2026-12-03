@@ -31,5 +31,8 @@
     "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
-  }
+  },
+  "areas": [
+    "templates-and-rules"
+  ]
 }

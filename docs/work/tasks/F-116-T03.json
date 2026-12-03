@@ -39,5 +39,8 @@
       "pr": 335,
       "note": "search-before-proposing scenario, grader and fixture test"
     }
+  ],
+  "areas": [
+    "templates-and-rules"
   ]
 }
