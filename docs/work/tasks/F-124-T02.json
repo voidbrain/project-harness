@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-124-T02",
+  "parent": "F-124",
+  "title": "Release",
+  "goal": "The coordinator can migrate",
+  "status": "planned",
+  "acceptance": [
+    "A minor release; CHANGELOG gives the migrate command"
+  ],
+  "dependsOn": [
+    "F-124-T01"
+  ],
+  "resources": [
+    "CHANGELOG.md",
+    "docs/work/records/F-124.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "documentation"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-122-T01",
+  "parent": "F-122",
+  "title": "Remove the dashboard procedures and the dashboard output of solution.mjs",
+  "goal": "No template file describes or writes the retired dashboard",
+  "status": "planned",
+  "acceptance": [
+    "The dashboard pages and their procedure-table rows removed; solution.mjs keeps check (manifest, references) and drops dashboard, --write and --prune-order with their tests (no dead code)",
+    "F-103 and F-104 closed as superseded, or rewritten against the live index, with the reason",
+    "check:fast green"
+  ],
+  "dependsOn": [
+    "coordinator:F-033-T05"
+  ],
+  "resources": [
+    "core/docs/agents/**",
+    "core/tools/solution.mjs",
+    "test/**",
+    "docs/work/records/F-103.md",
+    "docs/work/records/F-104.md",
+    "docs/work/records/F-122.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "regression-design"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  }
+}
