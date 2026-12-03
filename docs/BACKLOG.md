@@ -3,52 +3,13 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 123 h agent + 0.5 h owner across 81 open steps of 20 features and 1 other record. Generated from the task files.
+**Remaining effort:** 120.5 h agent + 0.5 h owner across 79 open steps of 19 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
 
-### <a id="f-124"></a>[✨ F-124](#top)
-
-**The solution order as JSON in solution.mjs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-124-T01 — Order JSON: schema, reader, validation and a migrate command (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-03 in a 𖣂 nerv session: data in JSON, prose in Markdown; the order is written by NERV's reorder job and read by the live index (🚦 coordinator:F-032, P1), but is a Markdown list between markers parsed with patterns, with its rules in the same file. |
-| **Reproduce** | `.solution.json` `order` names docs/solution-order.md; solution.mjs parses `N. repo:ID — note` lines between the order markers. |
-| **Check** | solution.mjs reads and validates an order JSON file (`{items:[{ref, note, pending?}]}`, schema committed) named by `.solution.json` `order`; the Markdown form is refused with a migration message; a migrate command writes the JSON from the Markdown; tests; release. Unblocks coordinator:F-032-T04. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-124-t01"></a>F-124-T01 — Order JSON: schema, reader, validation and a migrate command | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-124-T02](#f-124-t02) | PR #345 T01 |
-| 🟢 Small | <a id="f-124-t02"></a>F-124-T02 — Release | 0.5 h | 0 h | 0.5 h | Planned | [F-124-T01](#f-124-t01) | — | — |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-124.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-124-T01: PR #345 T01. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01: [#345](https://github.com/voidbrain/project-harness/pull/345) |
-| Opened | 2026-12-03 |
-| Verification | Pending |
-| Reviewed | 2026-12-03 |
-
-</details>
-
----
 ### <a id="f-125"></a>[✨ F-125](#top)
 
 **Record fields as JSON, derived from steps where possible; prose stays Markdown**

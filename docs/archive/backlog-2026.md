@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 2 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 3 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5275,6 +5275,42 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 | Opened | 2026-12-02 |
 | Verification | Review: design-reviewer subagent (fresh context) 2026-12-02, no blockers; one should-fix (solution-refresh adoption list) fixed in the PR |
 | Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+## Closed 2026-12-03
+
+### F-124
+
+**The solution order as JSON in solution.mjs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-03: released in v11.0.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03 in a 𖣂 nerv session: data in JSON, prose in Markdown; the order is written by NERV's reorder job and read by the live index (🚦 coordinator:F-032, P1), but is a Markdown list between markers parsed with patterns, with its rules in the same file. |
+| **Reproduce** | `.solution.json` `order` names docs/solution-order.md; solution.mjs parses `N. repo:ID — note` lines between the order markers. |
+| **Check** | solution.mjs reads and validates an order JSON file (`{items:[{ref, note, pending?}]}`, schema committed) named by `.solution.json` `order`; the Markdown form is refused with a migration message; a migrate command writes the JSON from the Markdown; tests; release. Unblocks coordinator:F-032-T04. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-03 in [#346](https://github.com/voidbrain/project-harness/pull/346): v11.0.0 released (https://github.com/voidbrain/project-harness/releases/tag/v11.0.0); #345 merged on green CI; released in v11.0.0. 2026-12-03: opened on the owner's instruction in a 𖣂 nerv session. F-124-T01 first.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01: [#345](https://github.com/voidbrain/project-harness/pull/345) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
 
 </details>
 
