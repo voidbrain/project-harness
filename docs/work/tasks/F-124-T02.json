@@ -4,7 +4,7 @@
   "parent": "F-124",
   "title": "Release",
   "goal": "The coordinator can migrate",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "A minor release; CHANGELOG gives the migrate command"
   ],
@@ -30,10 +30,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-03: v11.0.0 tagged and released 2026-12-03.",
     "reviewed": "2026-12-03",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   }
