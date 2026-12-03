@@ -1,0 +1,261 @@
+// One generator for the documents the rules used to describe in prose (F-119): `node tools/new.mjs <kind> [options]`.
+// Each kind is one template below; the checks (check:work, check:backlog) still enforce every format.
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { settings } from './work-items.mjs';
+
+const PRIORITY = { P1: '🔺 P1', P2: '🔶 P2', P3: '🔹 P3' };
+const HUMAN = ['No', 'Procedure', 'Decision', 'Both'];
+// A table cell: a literal pipe is escaped and a line break becomes <br /> (a raw one would break the table).
+const cell = (s) => s.trim().replace(/\|/g, '\\|').replace(/\r?\n/g, '<br />');
+const today = () => new Date().toISOString().slice(0, 10);
+const size = (h) => (h <= 1 ? 'small' : h <= 4 ? 'medium' : 'large');
+function hoursOf(o) {
+  const hours = Number(one(o, 'hours', '1'));
+  if (!(hours > 0) || hours * 4 !== Math.round(hours * 4)) throw Error('--hours is a positive multiple of 0.25');
+  return hours;
+}
+const effortCell = { small: '🟢 Small', medium: '🟡 Medium', large: '🔴 Large' };
+
+function options(args, known) {
+  const out = {};
+  for (let i = 0; i < args.length; i++) {
+    const m = /^--([a-z-]+)$/.exec(args[i]);
+    if (!m || !known.includes(m[1]) || i + 1 >= args.length) throw Error(`Unknown or empty option ${args[i]}`);
+    (out[m[1]] ??= []).push(args[++i]);
+  }
+  return out;
+}
+const one = (o, k, fallback) => {
+  const v = o[k]?.at(-1) ?? fallback;
+  if (v === undefined || !String(v).trim()) throw Error(`--${k} is required`);
+  return String(v);
+};
+
+function paths(root) {
+  const c = settings(root);
+  if (!c?.enabled) throw Error('new.mjs record|step needs workItems.enabled in .harness.json');
+  return { records: join(root, c.records), tasks: join(root, c.tasks) };
+}
+// The next unused number for B or F: record sources, step files, the ledger and archive headings all count, so an ID
+// is never reused.
+export function nextId(root, kind) {
+  const { records, tasks } = paths(root);
+  let max = 0;
+  const see = (id) => id?.startsWith(kind + '-') && (max = Math.max(max, Number(id.slice(2, 5))));
+  for (const dir of [records, tasks]) if (existsSync(dir)) for (const f of readdirSync(dir)) see(f);
+  const texts = [join(root, 'docs/BACKLOG.md')];
+  const archive = join(root, 'docs/archive');
+  if (existsSync(archive)) for (const f of readdirSync(archive)) if (f.endsWith('.md')) texts.push(join(archive, f));
+  for (const p of texts)
+    if (existsSync(p)) for (const m of readFileSync(p, 'utf8').matchAll(/^#{2,4} ([BF]-\d{3})\b/gm)) see(m[1]);
+  return `${kind}-${String(max + 1).padStart(3, '0')}`;
+}
+
+export function step(root, parent, args, date = today()) {
+  const o = options(args, ['title', 'goal', 'acceptance', 'depends', 'hours']);
+  const { records, tasks } = paths(root);
+  if (!/^[BF]-\d{3}$/.test(parent) || !existsSync(join(records, parent + '.md')))
+    throw Error(`No record ${parent} to add a step to`);
+  const taken = existsSync(tasks) ? readdirSync(tasks).filter((f) => f.startsWith(parent + '-T')) : [];
+  const id = `${parent}-T${String(taken.length ? Math.max(...taken.map((f) => Number(f.slice(7, 9)))) + 1 : 1).padStart(2, '0')}`;
+  const hours = hoursOf(o);
+  const task = {
+    version: 1,
+    id,
+    parent,
+    title: one(o, 'title'),
+    goal: one(o, 'goal', o.title?.at(-1)),
+    status: 'planned',
+    acceptance: o.acceptance ?? [one(o, 'acceptance')],
+    dependsOn: o.depends ?? [],
+    resources: ['AGENTS.md'],
+    capabilities: ['bounded-edit'],
+    privacy: 'Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.',
+    validation: ['The checks in AGENTS.md, "Checks before you finish"; CI'],
+    escalation: ['Material scope growth or effort increase goes to the owner before adoption'],
+    effort: {
+      size: size(hours),
+      estimate: `${hours} h agent`,
+      basis: `Estimated ${date} at agent speed. Not a measurement.`,
+      reviewed: date,
+      agentHours: hours,
+    },
+    prs: [],
+  };
+  const file = join(tasks, id + '.json');
+  if (existsSync(file)) throw Error(`${file} exists`);
+  writeFileSync(file, JSON.stringify(task, null, 2) + '\n');
+  return { id, file };
+}
+
+// A record and its first step (every record has a T01 step); its next action reads "from tasks".
+export function record(root, kind, args, date = today()) {
+  if (!['B', 'F'].includes(kind)) throw Error('record takes B (bug) or F (feature)');
+  const o = options(args, ['title', 'priority', 'human', 'issue', 'reproduce', 'check', 'next', 'step', 'hours']);
+  const priority = one(o, 'priority', 'P3');
+  if (!PRIORITY[priority]) throw Error('--priority is P1, P2 or P3');
+  const human = one(o, 'human', 'No');
+  if (!HUMAN.includes(human)) throw Error(`--human is one of ${HUMAN.join(', ')}`);
+  const title = one(o, 'title').trim().replace(/\s+/g, ' ');
+  if (title.includes('|'))
+    throw Error('A record title cannot contain | (the ledger reads the title up to the first table)');
+  const id = nextId(root, kind);
+  const hours = hoursOf(o);
+  const stepTitle = one(o, 'step', title);
+  const text = `### ${id}
+
+**${title}**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔴 | ${PRIORITY[priority]} | Open | ${effortCell[size(hours)]} |
+
+${human === 'No' ? '💻' : '🧑'} **→ Human action required: ${human}**<br />Next: from tasks.
+
+| | |
+|---|---|
+| **Issue** | ${cell(one(o, 'issue'))} |
+| **Reproduce** | ${cell(one(o, 'reproduce'))} |
+| **Check** | ${cell(one(o, 'check'))} |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** ${date}: ${one(o, 'next', `opened; first step ${id}-T01.`).trim()}
+
+**Estimates:** Estimated ${date} at agent speed; not a measurement.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | ${date} |
+| Verification | Pending |
+| Reviewed | ${date} |
+
+</details>
+
+---
+`;
+  const file = join(paths(root).records, id + '.md');
+  if (existsSync(file)) throw Error(`${file} exists`);
+  writeFileSync(file, text);
+  const first = step(root, id, ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours)], date);
+  return { id, file, step: first.id };
+}
+
+// A PR description (F-119-T03): the records it changes, what changed, the evidence, the owner's words and what a
+// reviewer checks, signed by the agent. Printed for `gh pr create --body-file -` or `work:pr -- … --body-file -`.
+const PLACEHOLDER = /(?<!["“`'])\bthis PR\b(?!["”`'])/i;
+const ITEM = /^(?:[a-z][a-z0-9-]*:)?[BF]-\d{3}(?:-T\d{2})?$/;
+export function checkPrBody(text) {
+  const problems = [];
+  if (!/^Records: \S/m.test(text)) problems.push('no Records line naming the backlog items');
+  if (!/^- Test: |^- No test: /m.test(text)) problems.push('no evidence line (Test: or No test:)');
+  if (PLACEHOLDER.test(text)) problems.push('"this PR" placeholder: name the PR by its number');
+  if (!/^🤖 Generated with \S/m.test(text)) problems.push('not signed with the agent that produced it');
+  return problems;
+}
+export function pr(args) {
+  const o = options(args, ['ids', 'summary', 'change', 'test', 'no-test', 'owner', 'verify', 'review', 'agent']);
+  const ids = one(o, 'ids')
+    .split(',')
+    .map((s) => s.trim());
+  const bad = ids.find((id) => !ITEM.test(id));
+  if (bad) throw Error(`--ids takes record or step IDs (B-001, F-002-T03, repo:F-004): ${bad}`);
+  if (!o.test && !o['no-test']) throw Error('--test <file or name> or --no-test <reason and manual check> is required');
+  const list = (k, label = '') => (o[k] ?? []).map((v) => `- ${label}${v.trim()}`);
+  const text = [
+    one(o, 'summary').trim(),
+    '',
+    `Records: ${ids.join(', ')}`,
+    '',
+    ...(o.change ? ['Changes:', ...list('change'), ''] : []),
+    'Evidence:',
+    ...list('test', 'Test: '),
+    ...list('no-test', 'No test: '),
+    ...list('review', 'Review: '),
+    '',
+    ...(o.owner ? [`Owner: ${o.owner.map((v) => v.trim()).join('; ')}`, ''] : []),
+    ...(o.verify ? ['To check:', ...list('verify'), ''] : []),
+    `🤖 Generated with ${one(o, 'agent')}`,
+    '',
+  ].join('\n');
+  const problems = checkPrBody(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
+// The standard rules a coordinating agent pastes into a sub-agent's prompt (F-119-T04). Every line is a requirement
+// of AGENTS.md or parallel work; checkBrief names a missing one.
+export const BRIEF_RULES = [
+  'Work in your own git worktree created from origin/main after `git fetch`; never edit the primary checkout.',
+  'Install with `npm ci --prefer-offline`; never symlink node_modules.',
+  'Never touch live services or their install folders.',
+  'Never print or commit secrets, tokens or personal data.',
+  'A bug fix starts with a committed test that fails without the fix; never edit that test to pass.',
+  'Open the PR against main and name it by its number in the records it touches; push that before the checks finish.',
+  'Never merge with a failing or pending check, never force-push, never change repository settings.',
+  'Poll slowly (GitHub API rate limit): at most every 5 minutes.',
+  'Re-run a job cancelled for runner capacity once; any other failure is yours to read and fix.',
+  'Stop every process you started (tests, watchers, servers, landers) before you end and before removing a worktree.',
+];
+const LAND =
+  'Land only when every check has passed: `node tools/merge-when-green.mjs <PR> --every 300`; then delete the branch and remove the worktree.';
+const READY = 'Stop at ready: push, open the PR with its evidence and do not merge it; the lander merges.';
+export function checkBrief(text) {
+  return [...BRIEF_RULES, [LAND, READY]]
+    .filter((r) => (Array.isArray(r) ? !r.some((x) => text.includes(x)) : !text.includes(r)))
+    .map((r) => 'missing rule: ' + (Array.isArray(r) ? 'land or stop at ready' : r));
+}
+export function brief(args) {
+  const o = options(args, ['repo', 'task', 'land', 'report']);
+  const land = one(o, 'land', 'no');
+  if (!['yes', 'no'].includes(land)) throw Error('--land is yes or no');
+  const text = [
+    `Repository: ${one(o, 'repo')}`,
+    `Task: ${one(o, 'task').trim()}`,
+    '',
+    'Rules:',
+    ...BRIEF_RULES.map((r) => '- ' + r),
+    '- ' + (land === 'yes' ? LAND : READY),
+    '',
+    `Report: ${one(o, 'report', 'PRs and their states, what is left, in under 10 lines.').trim()}`,
+    '',
+  ].join('\n');
+  const problems = checkBrief(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
+const USAGE = `node tools/new.mjs <kind> [options]
+  record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
+             [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
+  step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H]  writes the next step of <ID>
+  pr --ids ID,… --summary S (--test T… | --no-test N…) --agent A [--change C…] [--owner O…] [--verify V…]
+             [--review R…]                                         prints the PR description
+  brief --repo OWNER/NAME --task T [--land yes|no] [--report R]  prints the standard sub-agent rules
+Then run npm run work:build and the checks (record, step).`;
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [kind, target, ...rest] = process.argv.slice(2);
+  try {
+    if (kind === 'record') {
+      const r = record(process.cwd(), target, rest);
+      console.log(`Wrote ${r.id} and ${r.step}.`);
+    } else if (kind === 'brief') {
+      process.stdout.write(brief([target, ...rest]));
+    } else if (kind === 'pr') {
+      process.stdout.write(pr([target, ...rest]));
+    } else if (kind === 'step') {
+      console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
+    } else {
+      console.log(USAGE);
+      process.exitCode = kind ? 1 : 0;
+    }
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+  }
+}

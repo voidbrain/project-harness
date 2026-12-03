@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-119-T01",
+  "parent": "F-119",
+  "title": "Design: template location, generator command, what the rules keep",
+  "goal": "One way to create every templated document",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-03 in the 𖣂 NERV chat: \"yes for all templates\"",
+    "A short decision: templates live in the harness (copied to projects), one generator command (for example `node tools/new.mjs <kind> …`), the checks keep enforcing the format, the rules say \"create X with the generator\" instead of describing the format; a token count of the always-loaded and per-procedure rules before",
+    "2026-12-03: decided in docs/design/templates-generator.md: one copied tool `tools/new.mjs <kind>`, checks keep the format, rules point to the generator keeping every requirement; rule load before recorded there (always loaded 2,902 tokens)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "docs/agents/areas.md",
+    "docs/agents/releasing.md",
+    "core/docs/agents/solution-dashboard-views.md",
+    "docs/work/records/F-115.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template; npm run test:tools; npm run check:backlog; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 337,
+      "note": "plan"
+    }
+  ]
+}

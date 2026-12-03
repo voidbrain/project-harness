@@ -30,6 +30,7 @@
   "work:launch": "node tools/usage-launch.mjs",
   "rule-load": "node tools/rule-load.mjs",
   "check:rule-load": "node tools/rule-load.mjs --check",
+  "new": "node tools/new.mjs",
   "work:pr": "node tools/work-items.mjs pr",
   "work:close": "node tools/work-items.mjs close"
 }

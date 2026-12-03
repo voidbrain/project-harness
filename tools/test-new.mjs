@@ -1,0 +1,121 @@
+// F-119: documents made by tools/new.mjs pass the existing checks, and a hand-made wrong one still fails.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync, spawnSync } from 'node:child_process';
+
+const repo = process.cwd();
+// A copy of this repository's tracked files with the template's new.mjs, so the real checks run on it.
+function copy(t) {
+  const root = mkdtempSync(join(tmpdir(), 'harness new '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const f of execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8' }).split('\n').filter(Boolean)) {
+    mkdirSync(dirname(join(root, f)), { recursive: true });
+    copyFileSync(join(repo, f), join(root, f));
+  }
+  copyFileSync(join(repo, 'core/tools/new.mjs'), join(root, 'tools/new.mjs'));
+  const git = (...a) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd: root });
+  git('init', '-q');
+  git('add', '-A');
+  git('commit', '-qm', 'fixture');
+  return root;
+}
+const node = (root, ...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' });
+function checks(root) {
+  const build = node(root, 'tools/work-items.mjs', 'build');
+  assert.equal(build.status, 0, build.stderr);
+  return [node(root, 'tools/work-items.mjs', 'check'), node(root, 'tools/check-backlog.mjs')];
+}
+
+test('new.mjs record and step write sources that pass check:work and check:backlog', (t) => {
+  const root = copy(t);
+  const made = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    'An invented feature',
+    '--issue',
+    'Asked | twice',
+    '--reproduce',
+    'Run it.',
+    '--check',
+    'It works.',
+    '--hours',
+    '0.5',
+  );
+  assert.equal(made.status, 0, made.stderr);
+  const id = /Wrote (F-\d{3}) and (F-\d{3}-T01)/.exec(made.stdout)?.[1];
+  assert.ok(id, made.stdout);
+  const second = node(
+    root,
+    'tools/new.mjs',
+    'step',
+    id,
+    '--title',
+    'Second step',
+    '--acceptance',
+    'Done',
+    '--depends',
+    `${id}-T01`,
+  );
+  assert.match(second.stdout, new RegExp(`Wrote ${id}-T02`));
+  for (const r of checks(root)) assert.equal(r.status, 0, r.stdout + r.stderr);
+  // Hand-made wrong: the escaped pipe written raw breaks the table, and the checks still catch it.
+  const file = join(root, 'docs/work/records', id + '.md');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('Asked \\| twice', 'Asked | twice'));
+  assert.notEqual(checks(root)[1].status, 0);
+});
+
+test('new.mjs refuses what the checks would refuse, before writing anything', (t) => {
+  const root = copy(t);
+  for (const args of [
+    ['record', 'F', '--title', 'A | title', '--issue', 'i', '--reproduce', 'r', '--check', 'c'],
+    ['record', 'F', '--title', 't', '--issue', 'i', '--reproduce', 'r', '--check', 'c', '--priority', 'P4'],
+    ['record', 'F', '--title', 't', '--issue', 'i', '--reproduce', 'r', '--check', 'c', '--hours', '0.3'],
+    ['record', 'F', '--title', 't', '--issue', 'i', '--reproduce', 'r'],
+    ['step', 'F-999', '--title', 't', '--acceptance', 'a'],
+  ])
+    assert.equal(node(root, 'tools/new.mjs', ...args).status, 1, args.join(' '));
+  assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
+});
+
+test('new.mjs pr prints a signed description naming records and evidence; a hand-made one without them fails', async () => {
+  const { pr, checkPrBody } = await import('../core/tools/new.mjs');
+  const body = pr([
+    '--ids',
+    'F-001,F-001-T02',
+    '--summary',
+    'Adds one invented thing.',
+    '--test',
+    'tools/test-x.mjs',
+    '--owner',
+    '"yes" (2026-01-01)',
+    '--agent',
+    'Claude Code',
+  ]);
+  assert.deepEqual(checkPrBody(body), []);
+  assert.match(body, /^Records: F-001, F-001-T02$/m);
+  assert.match(body, /^🤖 Generated with Claude Code$/m);
+  assert.equal(checkPrBody('Fixes the thing in this PR.\n').length, 4);
+  assert.throws(() => pr(['--ids', 'F-1', '--summary', 's', '--test', 't', '--agent', 'a']), /--ids/);
+  assert.throws(
+    () => pr(['--ids', 'F-001', '--summary', 'Done in this PR', '--test', 't', '--agent', 'a']),
+    /placeholder/,
+  );
+  assert.throws(() => pr(['--ids', 'F-001', '--summary', 's', '--agent', 'a']), /--test/);
+});
+
+test('new.mjs brief prints every standard sub-agent rule; a hand-made brief missing one fails', async () => {
+  const { brief, checkBrief, BRIEF_RULES } = await import('../core/tools/new.mjs');
+  const text = brief(['--repo', 'example/app', '--task', 'F-001-T01', '--land', 'yes']);
+  assert.deepEqual(checkBrief(text), []);
+  assert.match(text, /merge-when-green/);
+  assert.match(brief(['--repo', 'example/app', '--task', 't']), /Stop at ready/);
+  assert.equal(checkBrief(text.replace(BRIEF_RULES[1], '')).length, 1);
+  assert.throws(() => brief(['--repo', 'r', '--task', 't', '--land', 'maybe']), /--land/);
+});
