@@ -7,7 +7,6 @@ import { settings } from './work-items.mjs';
 
 const PRIORITY = { P1: '🔺 P1', P2: '🔶 P2', P3: '🔹 P3' };
 const HUMAN = ['No', 'Procedure', 'Decision', 'Both'];
-const OWNER_KINDS = ['procedure', 'decision'];
 // A table cell: a literal pipe is escaped and a line break becomes <br /> (a raw one would break the table).
 const cell = (s) => s.trim().replace(/\|/g, '\\|').replace(/\r?\n/g, '<br />');
 const today = () => new Date().toISOString().slice(0, 10);
@@ -55,15 +54,13 @@ export function nextId(root, kind) {
 }
 
 export function step(root, parent, args, date = today()) {
-  const o = options(args, ['title', 'goal', 'acceptance', 'depends', 'hours', 'owner', 'resource', 'validation']);
+  const o = options(args, ['title', 'goal', 'acceptance', 'depends', 'hours']);
   const { records, tasks } = paths(root);
   if (!/^[BF]-\d{3}$/.test(parent) || !existsSync(join(records, parent + '.md')))
     throw Error(`No record ${parent} to add a step to`);
   const taken = existsSync(tasks) ? readdirSync(tasks).filter((f) => f.startsWith(parent + '-T')) : [];
   const id = `${parent}-T${String(taken.length ? Math.max(...taken.map((f) => Number(f.slice(7, 9)))) + 1 : 1).padStart(2, '0')}`;
   const hours = hoursOf(o);
-  const owner = o.owner?.at(-1);
-  if (owner !== undefined && !OWNER_KINDS.includes(owner)) throw Error('--owner is procedure or decision');
   const task = {
     version: 1,
     id,
@@ -72,18 +69,18 @@ export function step(root, parent, args, date = today()) {
     goal: one(o, 'goal', o.title?.at(-1)),
     status: 'planned',
     acceptance: o.acceptance ?? [one(o, 'acceptance')],
-    dependsOn: o.depends?.flatMap((d) => d.split(',')).filter(Boolean) ?? [],
-    resources: o.resource ?? ['AGENTS.md'],
+    dependsOn: o.depends ?? [],
+    resources: ['AGENTS.md'],
     capabilities: ['bounded-edit'],
     privacy: 'Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.',
-    validation: o.validation ?? ['The checks in AGENTS.md, "Checks before you finish"; CI'],
+    validation: ['The checks in AGENTS.md, "Checks before you finish"; CI'],
     escalation: ['Material scope growth or effort increase goes to the owner before adoption'],
     effort: {
       size: size(hours),
-      estimate: `${hours} h ${owner ? 'owner' : 'agent'}`,
+      estimate: `${hours} h agent`,
       basis: `Estimated ${date} at agent speed. Not a measurement.`,
       reviewed: date,
-      ...(owner ? { ownerKind: owner, ownerHours: hours } : { agentHours: hours }),
+      agentHours: hours,
     },
     prs: [],
   };
@@ -106,6 +103,7 @@ export function record(root, kind, args, date = today()) {
     throw Error('A record title cannot contain | (the ledger reads the title up to the first table)');
   const id = nextId(root, kind);
   const hours = hoursOf(o);
+  const stepTitle = one(o, 'step', title);
   const text = `### ${id}
 
 **${title}**
@@ -143,20 +141,14 @@ ${human === 'No' ? '💻' : '🧑'} **→ Human action required: ${human}**<br /
   const file = join(paths(root).records, id + '.md');
   if (existsSync(file)) throw Error(`${file} exists`);
   writeFileSync(file, text);
-  const first = step(
-    root,
-    id,
-    ['--title', one(o, 'step', title), '--acceptance', one(o, 'check'), '--hours', String(hours)],
-    date,
-  );
+  const first = step(root, id, ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours)], date);
   return { id, file, step: first.id };
 }
 
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
-  step <ID> --title T [--goal G] --acceptance A… [--depends STEP,…] [--hours H] [--owner procedure|decision]
-             [--resource PATH…] [--validation V…]                    writes the next step of <ID>
+  step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H]  writes the next step of <ID>
 Then run npm run work:build and the checks.`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -62,8 +62,6 @@ test('new.mjs record and step write sources that pass check:work and check:backl
     'Done',
     '--depends',
     `${id}-T01`,
-    '--owner',
-    'decision',
   );
   assert.match(second.stdout, new RegExp(`Wrote ${id}-T02`));
   for (const r of checks(root)) assert.equal(r.status, 0, r.stdout + r.stderr);
