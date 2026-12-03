@@ -1,6 +1,6 @@
 # Project harness backlog
 
-Current work ledger, reviewed 2 December 2026 against main `b071dcc` (PRs #332–#333, green CI). F-114 closed on v10.27.0; F-115 (coordinator:F-020 C1, C7, C10, C11) implemented for v10.27.1; next: B-126. History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 3 December 2026 against main `f1ffcef` (PRs #334–#337, green CI). F-115 implemented for v10.27.1; F-117–F-119 planned; next: F-119 templates. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
 **Remaining effort:** 98 h agent + 0.25 h owner across 63 open steps of 14 features and 1 other record. Generated from the task files.
@@ -599,7 +599,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟣 Very large | 10.75 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-119-T01 — Design: template location, generator command, what the rules keep (Planned).
+💻 **→** Next: F-119-T01 — Design: template location, generator command, what the rules keep (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -611,7 +611,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Design: template location, generator command, what the rules keep | 1 h | 0 h | 1 h | Planned | — | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | PR #337 plan |
+| 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Design: template location, generator command, what the rules keep | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | PR #337 plan |
 | 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — Template and generator: Records and steps (&#96;work:new&#96;) | 1.5 h | 0 h | 1.5 h | Planned | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
 | 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Template and generator: PR description | 1 h | 0 h | 1 h | Planned | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
 | 🟢 Small | <a id="f-119-t04"></a>F-119-T04 — Template and generator: Agent brief | 1 h | 0 h | 1 h | Planned | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
