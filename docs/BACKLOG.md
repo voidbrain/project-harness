@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `ccca721` (PR #334, green CI). F-115 closed on v10.27.1; F-116 (C12–C14, unreleased) waits for its behaviour run after F-116-T03; next: F-116-T03, B-126. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 87.5 h across 52 open steps of 11 features and 1 other record. Generated from the task files.
+**Remaining effort:** 86.5 h across 52 open steps of 11 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -309,7 +309,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: from tasks (F-116-T05, the before-and-after run on Sonnet, night of 2026-12-03/04).
 
@@ -326,15 +326,15 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-116-t01"></a>F-116-T01 — C13: reconcile the harness only once the template backlog is empty | 2 h | 0 h | 0 h | Implemented; verification pending | — | — | 🤖 | — |
 | 🟢 Small | <a id="f-116-t02"></a>F-116-T02 — C14: search the backlogs before proposing a record | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-116-T03](#f-116-t03) | 🤖 | — |
 | 🟡 Medium | <a id="f-116-t03"></a>F-116-T03 — C14 behaviour scenario: a duplicate request gets the existing ID | 2 h | 0 h | 2 h | Implemented; verification pending | [F-116-T02](#f-116-t02) | — | 🤖 | PR #335 search-before-proposing scenario, grader and fixture test |
-| 🟢 Small | <a id="f-116-t05"></a>F-116-T05 — Run the before-and-after behaviour check for C12–C14 | 1 h | 0 h | 1 h | Planned | — | [F-116-T06](#f-116-t06) | 🤖 | — |
-| 🟢 Small | <a id="f-116-t06"></a>F-116-T06 — Minor release of C12–C14 | 1 h | 0 h | 1 h | Planned | [F-116-T05](#f-116-t05) | — | ⏳ 🤖 | — |
-| 🟡 Medium | **Total** | 7 h | 0 h (0 of 6 steps recorded) | 4 h | 1 of 6 completed | | | | |
+| 🟢 Small | <a id="f-116-t06"></a>F-116-T06 — Minor release of C12–C14 | 1 h | 0 h | 1 h | Planned | — | — | 🤖 | — |
+| 🟡 Medium | **Total** | 7 h | 0 h (0 of 6 steps recorded) | 3 h | 2 of 6 completed | | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-116-t04"></a>F-116-T04 — Owner OK to spend the behaviour run sessions for C12–C14 | 0 h | 0 h | Completed | PR #335 decision recorded |
+| 🟢 Small | <a id="f-116-t05"></a>F-116-T05 — Run the before-and-after behaviour check for C12–C14 | 1 h | 0 h | Verified | — |
 
 </details>
 
