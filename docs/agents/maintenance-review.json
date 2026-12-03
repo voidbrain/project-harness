@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-03T00:45:45.546Z",
+  "reviewed": "2026-12-03T00:55:13.048Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "c384f948dc6a247e1d0b904ef608567ad721a8445b4244268a04a91e63141219",
@@ -32,7 +32,7 @@
     "docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "684611f791fceeb37fac8db468408b349eebf7e716e08a12ac4407c431f150d5",
+    "docs/agents/parallel-work.md": "a3ca9a484304bfd175b628d1d6112355847f100ca25da723b8d5088e0bdf52c0",
     "docs/agents/procedures.md": "80f39c8f9512090faa392034d8e12e181e5cab8f2c53968db9718cba2335ccc0",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
@@ -64,7 +64,7 @@
     "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "a11052ebfd1481397a9382a524e788b042202f35227e2433ee715edd10c99b28",
-    "docs/backlog/records.md": "cd544a2fb9116b48ca4185b17834593e886a292ae1de6e41750279b533309d47",
+    "docs/backlog/records.md": "68cd2fa7ffe87e59d79d6b389693a197c8bc4d024ccd6b73263bcc5fef352976",
     "docs/backlog/review.md": "ef87c07f91c8bf43b56d200dc3ab5d32326fcc35d13733e99a0da2cf5c094d2a",
     "docs/backlog/steps.md": "21fc9c5c872bb16ada649253b3317482e1531c14f116babfae4d87b29b7ee2a8",
     "tools/task-claims.mjs": "f22fa98ed34d2914b3c5572353f8352a2a84a77b81e30316575f4b7d7aa17272",
@@ -125,10 +125,10 @@
   },
   "outcomes": [
     {
-      "kind": "tool",
+      "kind": "rule",
       "disposition": "backlog",
       "target": "F-119",
-      "evidence": "F-119-T04 adds the brief kind to tools/new.mjs and points parallel-work.md to it; tools/test-new.mjs passes"
+      "evidence": "Generator pointers removed from records.md, pull-requests.md, parallel-work.md until F-119 behaviour run"
     }
   ]
 }

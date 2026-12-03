@@ -8,7 +8,8 @@
   "acceptance": [
     "Replaces the record and step format prose in BACKLOG-RULES; a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
     "2026-12-03: `npm run new -- record B|F …` writes a record with its T01 step, `npm run new -- step <ID> …` the next step (core/tools/new.mjs, copied); test tools/test-new.mjs (committed failing first) runs check:work and check:backlog on generated sources and on a hand-broken one; docs/backlog/records.md 1,292 → 1,278 tokens (14 saved), every requirement kept",
-    "Review: design-reviewer (fresh context, Sonnet) on #339, no blockers; its two should-fix findings (untested --owner path, extra options) fixed by dropping those options"
+    "Review: design-reviewer (fresh context, Sonnet) on #339, no blockers; its two should-fix findings (untested --owner path, extra options) fixed by dropping those options",
+    "2026-12-03: the rule pointer to the generator is taken out again before the C12–C14 release (coordinator decision B); it comes back with F-119's own behaviour run, and the tokens saved count from then"
   ],
   "dependsOn": [
     "F-119-T01"
