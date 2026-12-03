@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `f1ffcef` (PRs #334–#337, green CI). F-115 implemented for v10.27.1; F-117–F-119 planned; next: F-119 templates. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 98 h agent + 0.25 h owner across 63 open steps of 14 features and 1 other record. Generated from the task files.
+**Remaining effort:** 102 h agent + 0.25 h owner across 65 open steps of 16 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -99,6 +99,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-120"></a>[✨ F-120](#top)
+
+**Agents stop every process they started; merge-when-green exits when its PR is merged or closed**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-120-T01 — Rule and merge-when-green exit: failing test first, then the change (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner "yep" 2026-12-03 in the 𖣂 NERV chat, after 345 orphan node processes up to 8 days old were found on the owner's machine: test runners, watchers, servers and landers left running after agents ended. merge-when-green keeps waiting on a PR that someone else merged or closed. |
+| **Reproduce** | Run merge-when-green on a PR, then merge or close the PR by hand: the tool keeps polling. Count leftover node processes after a session: ps -axo pid,etime,command \| grep node. |
+| **Check** | A rule for every project (core AGENTS.md safety block, word for word in this repository): stop every process you started (tests, watchers, servers, landers) before ending and before removing a worktree; merge-when-green exits 0 with a message when its PR is merged, non-zero when closed, with a test for each; the behaviour run passes before release (like C12–C14, F-116). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-120-t01"></a>F-120-T01 — Rule and merge-when-green exit: failing test first, then the change | — | 0 h | 2 h | Planned |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-120.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#340](https://github.com/voidbrain/project-harness/pull/340) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
 ### <a id="f-106"></a>[✨ F-106](#top)
 
 **Dependency vulnerability audit in CI and a Dependabot config for GitHub Actions**
@@ -419,6 +457,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+### <a id="f-121"></a>[✨ F-121](#top)
+
+**merge-when-green reports a GitHub Actions outage while it waits**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-121-T01 — Status-page check in merge-when-green: failing test first, then the change (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner "yes" 2026-12-02 in the 𖣂 NERV chat, after a GitHub Actions outage left checks unstarted or pending for a long time with no explanation from the lander. |
+| **Reproduce** | During an Actions incident on githubstatus.com, run merge-when-green on a PR whose checks do not start: it only waits. |
+| **Check** | When checks do not start or stay pending past a threshold, merge-when-green reads GitHub's status page (githubstatus.com API) and prints "GitHub Actions outage: waiting" while an Actions incident is open; it never merges on pending; a test with a stubbed status response; the behaviour run passes before release (like C12–C14, F-116). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-121-t01"></a>F-121-T01 — Status-page check in merge-when-green: failing test first, then the change | — | 0 h | 2 h | Planned |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-121.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#340](https://github.com/voidbrain/project-harness/pull/340) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
 ### <a id="f-107"></a>[✨ F-107](#top)
 
 **Template checks: PR names itself, conflict markers and an optional roadmap status**
@@ -613,7 +689,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Design: template location, generator command, what the rules keep | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | PR #337 plan |
 | 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — Template and generator: Records and steps (&#96;work:new&#96;) | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
-| 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Template and generator: PR description | 1 h | 0 h | 1 h | Planned | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
+| 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Template and generator: PR description | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
 | 🟢 Small | <a id="f-119-t04"></a>F-119-T04 — Template and generator: Agent brief | 1 h | 0 h | 1 h | Planned | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
 | 🟢 Small | <a id="f-119-t05"></a>F-119-T05 — Template and generator: Decision page (&#96;decision:new&#96;) | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
 | 🟢 Small | <a id="f-119-t06"></a>F-119-T06 — Template and generator: Evaluation report | 0.75 h | 0 h | 0.75 h | Planned | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | PR #337 plan |
@@ -632,7 +708,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan · F-119-T06: PR #337 plan · F-119-T07: PR #337 plan · F-119-T08: PR #337 plan · F-119-T09: PR #337 plan · F-119-T10: PR #337 plan · F-119-T11: PR #337 plan · F-119-T12: PR #337 plan. Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339) |
+| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan · F-119-T06: PR #337 plan · F-119-T07: PR #337 plan · F-119-T08: PR #337 plan · F-119-T09: PR #337 plan · F-119-T10: PR #337 plan · F-119-T11: PR #337 plan · F-119-T12: PR #337 plan. Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339); [#340](https://github.com/voidbrain/project-harness/pull/340) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "F-120-T01",
+  "parent": "F-120",
+  "title": "Rule and merge-when-green exit: failing test first, then the change",
+  "goal": "Rule and merge-when-green exit: failing test first, then the change",
+  "status": "planned",
+  "acceptance": [
+    "A rule for every project (core AGENTS.md safety block, word for word in this repository): stop every process you started (tests, watchers, servers, landers) before ending and before removing a worktree; merge-when-green exits 0 with a message when its PR is merged, non-zero when closed, with a test for each; the behaviour run passes before release (like C12–C14, F-116)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 2
+  },
+  "prs": []
+}

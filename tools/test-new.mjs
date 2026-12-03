@@ -83,3 +83,29 @@ test('new.mjs refuses what the checks would refuse, before writing anything', (t
     assert.equal(node(root, 'tools/new.mjs', ...args).status, 1, args.join(' '));
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
 });
+
+test('new.mjs pr prints a signed description naming records and evidence; a hand-made one without them fails', async () => {
+  const { pr, checkPrBody } = await import('../core/tools/new.mjs');
+  const body = pr([
+    '--ids',
+    'F-001,F-001-T02',
+    '--summary',
+    'Adds one invented thing.',
+    '--test',
+    'tools/test-x.mjs',
+    '--owner',
+    '"yes" (2026-01-01)',
+    '--agent',
+    'Claude Code',
+  ]);
+  assert.deepEqual(checkPrBody(body), []);
+  assert.match(body, /^Records: F-001, F-001-T02$/m);
+  assert.match(body, /^🤖 Generated with Claude Code$/m);
+  assert.equal(checkPrBody('Fixes the thing in this PR.\n').length, 4);
+  assert.throws(() => pr(['--ids', 'F-1', '--summary', 's', '--test', 't', '--agent', 'a']), /--ids/);
+  assert.throws(
+    () => pr(['--ids', 'F-001', '--summary', 'Done in this PR', '--test', 't', '--agent', 'a']),
+    /placeholder/,
+  );
+  assert.throws(() => pr(['--ids', 'F-001', '--summary', 's', '--agent', 'a']), /--test/);
+});

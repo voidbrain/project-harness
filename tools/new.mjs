@@ -145,11 +145,55 @@ ${human === 'No' ? '💻' : '🧑'} **→ Human action required: ${human}**<br /
   return { id, file, step: first.id };
 }
 
+// A PR description (F-119-T03): the records it changes, what changed, the evidence, the owner's words and what a
+// reviewer checks, signed by the agent. Printed for `gh pr create --body-file -` or `work:pr -- … --body-file -`.
+const PLACEHOLDER = /(?<!["“`'])\bthis PR\b(?!["”`'])/i;
+const ITEM = /^(?:[a-z][a-z0-9-]*:)?[BF]-\d{3}(?:-T\d{2})?$/;
+export function checkPrBody(text) {
+  const problems = [];
+  if (!/^Records: \S/m.test(text)) problems.push('no Records line naming the backlog items');
+  if (!/^- Test: |^- No test: /m.test(text)) problems.push('no evidence line (Test: or No test:)');
+  if (PLACEHOLDER.test(text)) problems.push('"this PR" placeholder: name the PR by its number');
+  if (!/^🤖 Generated with \S/m.test(text)) problems.push('not signed with the agent that produced it');
+  return problems;
+}
+export function pr(args) {
+  const o = options(args, ['ids', 'summary', 'change', 'test', 'no-test', 'owner', 'verify', 'review', 'agent']);
+  const ids = one(o, 'ids')
+    .split(',')
+    .map((s) => s.trim());
+  const bad = ids.find((id) => !ITEM.test(id));
+  if (bad) throw Error(`--ids takes record or step IDs (B-001, F-002-T03, repo:F-004): ${bad}`);
+  if (!o.test && !o['no-test']) throw Error('--test <file or name> or --no-test <reason and manual check> is required');
+  const list = (k, label = '') => (o[k] ?? []).map((v) => `- ${label}${v.trim()}`);
+  const text = [
+    one(o, 'summary').trim(),
+    '',
+    `Records: ${ids.join(', ')}`,
+    '',
+    ...(o.change ? ['Changes:', ...list('change'), ''] : []),
+    'Evidence:',
+    ...list('test', 'Test: '),
+    ...list('no-test', 'No test: '),
+    ...list('review', 'Review: '),
+    '',
+    ...(o.owner ? [`Owner: ${o.owner.map((v) => v.trim()).join('; ')}`, ''] : []),
+    ...(o.verify ? ['To check:', ...list('verify'), ''] : []),
+    `🤖 Generated with ${one(o, 'agent')}`,
+    '',
+  ].join('\n');
+  const problems = checkPrBody(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
   step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H]  writes the next step of <ID>
-Then run npm run work:build and the checks.`;
+  pr --ids ID,… --summary S (--test T… | --no-test N…) --agent A [--change C…] [--owner O…] [--verify V…]
+             [--review R…]                                         prints the PR description
+Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [kind, target, ...rest] = process.argv.slice(2);
@@ -157,6 +201,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (kind === 'record') {
       const r = record(process.cwd(), target, rest);
       console.log(`Wrote ${r.id} and ${r.step}.`);
+    } else if (kind === 'pr') {
+      process.stdout.write(pr([target, ...rest]));
     } else if (kind === 'step') {
       console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
     } else {
