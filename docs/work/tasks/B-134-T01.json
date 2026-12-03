@@ -42,5 +42,11 @@
   },
   "areas": [
     "templates-and-rules"
+  ],
+  "prs": [
+    {
+      "pr": 353,
+      "note": "record"
+    }
   ]
 }
