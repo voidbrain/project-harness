@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 121 h agent + 0.5 h owner across 81 open steps of 19 features and 4 other records. Generated from the task files.
+**Remaining effort:** 121 h agent + 0.75 h owner across 82 open steps of 19 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -223,7 +223,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h agent + 0.25 h owner | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-120-T01 — Rule and merge-when-green exit: failing test first, then the change (Implemented; verification pending).
 
@@ -235,10 +235,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-120-t01"></a>F-120-T01 — Rule and merge-when-green exit: failing test first, then the change | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #372 implemented |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-120-t01"></a>F-120-T01 — Rule and merge-when-green exit: failing test first, then the change | — | 0 h | 2 h | Implemented; verification pending | — | [F-120-T02](#f-120-t02) | agent-speed | 🤖 | PR #372 implemented |
+| 🟢 Small | <a id="f-120-t02"></a>F-120-T02 — Owner decision: may a lander keep running after the session ends? | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-120-T01](#f-120-t01) | — | agent-speed | ⏳ 🤔 | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
