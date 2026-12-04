@@ -50,3 +50,23 @@ test('with no sourceSize setting the check is off', (t) => {
   assert.equal(r.status, 0);
   assert.doesNotMatch(r.stdout, /big\.ts/);
 });
+
+test('a malformed .harness.json or no git repository warns and still passes (review of #363)', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'source sizes '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, '.harness.json'), '{bad');
+  const bad = spawnSync(process.execPath, [tool], { cwd: dir, encoding: 'utf8' });
+  assert.equal(bad.status, 0);
+  assert.match(bad.stdout + bad.stderr, /could not run/);
+  writeFileSync(join(dir, '.harness.json'), JSON.stringify({ sourceSize: {} }));
+  assert.equal(spawnSync(process.execPath, [tool], { cwd: dir, encoding: 'utf8' }).status, 0);
+});
+
+test('an exclude written ./src/ or with backslashes still excludes', (t) => {
+  const r = project(
+    t,
+    { sourceSize: { maxLines: 10, exclude: ['./src/gen/', 'lib\\vendor\\'] } },
+    { 'src/gen/a.ts': lines(50), 'lib/vendor/b.js': lines(50) },
+  );
+  assert.doesNotMatch(r.stdout, /a\.ts|b\.js/);
+});
