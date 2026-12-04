@@ -160,7 +160,10 @@ for (;;) {
     }
     if (p.state !== 'OPEN') {
       // F-120-T01: closed without merging: someone decided against it, so the run stops and says so
-      console.log(`#${pr}: closed without merging`);
+      const rest = prs.slice(prs.indexOf(pr) + 1).filter((n) => !left.includes(n));
+      console.log(
+        `#${pr}: closed without merging${rest.length ? `; not looked at: ${rest.map((n) => `#${n}`).join(', ')}` : ''}`,
+      );
       process.exit(6);
     }
     // a PR already in the queue (queued by an earlier run or a person) is only watched, never queued again
