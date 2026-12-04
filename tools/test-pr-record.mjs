@@ -17,8 +17,8 @@ function project(t, files) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
     writeFileSync(join(dir, name), body);
   }
-  return (event) => {
-    const env = { ...process.env, GITHUB_EVENT_PATH: '' };
+  return (event, extra = {}) => {
+    const env = { ...process.env, GITHUB_EVENT_PATH: '', GITHUB_REPOSITORY: '', ...extra };
     if (event) {
       writeFileSync(join(dir, 'event.json'), JSON.stringify(event));
       env.GITHUB_EVENT_PATH = join(dir, 'event.json');
@@ -54,4 +54,26 @@ test('a bot PR and a run with no pull request are skipped', (t) => {
   assert.equal(run(pr(42, 'Bot')).status, 0);
   assert.equal(run(null).status, 0);
   assert.equal(run({ push: {} }).status, 0);
+});
+
+test("another repository's PR with the same number does not count (review of #359)", (t) => {
+  const run = project(t, {
+    'docs/work/records/F-001.md': 'See NERV#42, nerv/#42 and https://github.com/o/other/pull/42.\n',
+  });
+  assert.equal(run(pr(42)).status, 1);
+});
+
+test("a link to this repository's PR counts, from GITHUB_REPOSITORY", (t) => {
+  const run = project(t, { 'docs/work/records/F-001.md': 'See https://github.com/o/r/pull/42.\n' });
+  const env = { GITHUB_REPOSITORY: 'o/r' };
+  assert.equal(run(pr(42), env).status, 0);
+});
+
+test('a malformed --pr gives a plain message', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pr record '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const r = spawnSync(process.execPath, [tool, '--pr', 'abc'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /--pr needs a PR number/);
+  assert.doesNotMatch(r.stderr, /at .*\.mjs/);
 });
