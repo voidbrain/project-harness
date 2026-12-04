@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-126-T01",
+  "parent": "F-126",
+  "title": "notBefore on steps: schema, check, views",
+  "goal": "notBefore on steps: schema, check, views",
+  "status": "planned",
+  "acceptance": [
+    "The task schema takes an optional notBefore (YYYY-MM-DD); check:work validates it; the ledger and the dashboard views read a step with a future notBefore as Waiting until that date, never Ready; tests committed failing first; released, so coordinator:F-033 and 𖣂 nerv read it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 2
+  },
+  "prs": [
+    {
+      "pr": 354,
+      "note": "recorded"
+    }
+  ]
+}
