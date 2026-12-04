@@ -1153,6 +1153,41 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   assert.match(r.out, /gh failed 10 times in a row: TLS handshake timeout/);
 });
 
+test('merge-when-green: checks pending for ten rounds read GitHub status and name an Actions outage (F-121-T01)', (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  // a fake gh: checks stay pending for 14 views, then the PR reads merged by someone else; never `pr merge`
+  write(dir, {
+    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$1" = pr ] && [ "$2" = merge ]; then echo "merge $3" >> log; exit 0; fi\nn=$(cat n 2>/dev/null || echo 0); n=$((n+1)); echo $n > n\nif [ $n -gt 14 ]; then echo '{"state":"MERGED"}'; else cat pr.json; fi\n`,
+    'pr.json': {
+      state: 'OPEN',
+      mergeable: 'MERGEABLE',
+      isDraft: false,
+      headRefOid: 'abc',
+      baseRefName: 'main',
+      statusCheckRollup: [{ name: 'check', status: 'QUEUED', conclusion: '' }],
+    },
+  });
+  execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
+  const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
+  const status = (incidents) => `data:application/json,${encodeURIComponent(JSON.stringify({ incidents }))}`;
+  const outage = [{ name: 'Delays in GitHub Actions', components: [{ name: 'Actions' }] }];
+  let r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], {
+    PATH,
+    MERGE_WHEN_GREEN_STATUS_URL: status(outage),
+  });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#7: GitHub Actions outage: waiting \(Delays in GitHub Actions\)/);
+  assert.equal((r.out.match(/outage/g) ?? []).length, 1, 'named once per incident');
+  assert.equal(existsSync(join(dir, 'log')), false, 'never merges on pending');
+  write(dir, { n: '0' });
+  const other = [{ name: 'Pages degraded', components: [{ name: 'Pages' }] }];
+  r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], { PATH, MERGE_WHEN_GREEN_STATUS_URL: status(other) });
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /outage/);
+  assert.match(r.out, /#7: checks pending for 10 rounds/);
+});
+
 test('merge-when-green: runs gh outside any checkout with --repo so no local branch moves', (t) => {
   const dir = tmp(t);
   git(dir, 'init', '-q', '-b', 'main');
