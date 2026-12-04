@@ -29,6 +29,7 @@ jobs:
 
       - run: npm ci
 
+      # SBOM for every stack: docs/apply/write-ci.md, "SBOM" (F-108-T06).
       - name: Generate CycloneDX SBOM
         run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
 

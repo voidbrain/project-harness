@@ -4,10 +4,11 @@
   "parent": "F-108",
   "title": "SBOM step for every stack",
   "goal": "The core CI guidance has a CycloneDX step, not only the Angular one",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`core/` CI guidance gains the SBOM generation from the lock file and its upload as a CI artifact; the `angular/` step stays, pointing at the same text",
-    "The step names when a stack has no lock file (skip and say so)"
+    "The step names when a stack has no lock file (skip and say so)",
+    "2026-12-04, implemented: the CI guidance for every stack lives in docs/apply/write-ci.md (core/ has no workflow of its own), which gains an SBOM bullet: CycloneDX from the lock file after the install, uploaded as `dependency-sbom` with a SHA-pinned upload-artifact; other stacks' generators named; a stack with no lock file skips and says so in a comment on the step. The angular step stays and points at that text"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,5 +39,11 @@
   },
   "areas": [
     "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 0,
+      "note": "implemented"
+    }
   ]
 }
