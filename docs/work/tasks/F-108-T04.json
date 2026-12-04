@@ -4,11 +4,12 @@
   "parent": "F-108",
   "title": "Source-size budget, warn-only",
   "goal": "An optional report of files over a threshold",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`core/tools/check-source-sizes.mjs` lists tracked source files over `sourceSize.maxLines` (default 600) from `.harness.json`; it never fails the build; absent setting means off",
     "Fixtures: under, over, excluded path, setting absent",
-    "Failing test committed first: the over-threshold fixture expects the file named against an empty tool; the change never edits that test to pass"
+    "Failing test committed first: the over-threshold fixture expects the file named against an empty tool; the change never edits that test to pass",
+    "2026-12-04, implemented: core/tools/check-source-sizes.mjs ported from nerv: tracked source files (git ls-files) over sourceSize.maxLines (default 600), skipping sourceSize.exclude path prefixes; off without the setting; warn only. `check:source-sizes` script and copied entry; tools/test-source-sizes.mjs committed failing first and listed in test:tools"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,5 +39,11 @@
   },
   "areas": [
     "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 0,
+      "note": "implemented"
+    }
   ]
 }
