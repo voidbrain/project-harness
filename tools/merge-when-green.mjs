@@ -5,9 +5,10 @@
 //
 //   node tools/merge-when-green.mjs 12 13 [--every 60]
 //
-// Exit 0: every PR merged (or was already closed). 1: GitHub did not answer ten times in a row. 2: one conflicts with
+// Exit 0: every PR merged (before or during the run). 1: GitHub did not answer ten times in a row. 2: one conflicts with
 // the default branch. 3: a check failed. 4: a PR left the merge queue without merging. 5: GitHub refused to update a
-// PR that is behind its base (a fork that does not allow edits by maintainers, say).
+// PR that is behind its base (a fork that does not allow edits by maintainers, say). 6: a PR was closed without
+// merging (F-120-T01).
 // With a merge queue on the base branch (8.7.0) a green PR is queued, without a merge strategy, and counts as merged
 // only when GitHub says so; the queue tests it with whatever is ahead of it. Branch deletion is then the
 // repository's "Automatically delete head branches" setting.
@@ -153,9 +154,17 @@ for (;;) {
       left.push(pr);
       continue;
     }
-    if (p.state !== 'OPEN') {
-      console.log(`#${pr}: ${p.state.toLowerCase()}`);
+    if (p.state === 'MERGED') {
+      console.log(`#${pr}: merged`);
       continue;
+    }
+    if (p.state !== 'OPEN') {
+      // F-120-T01: closed without merging: someone decided against it, so the run stops and says so
+      const rest = prs.slice(prs.indexOf(pr) + 1).filter((n) => !left.includes(n));
+      console.log(
+        `#${pr}: closed without merging${rest.length ? `; not looked at: ${rest.map((n) => `#${n}`).join(', ')}` : ''}`,
+      );
+      process.exit(6);
     }
     // a PR already in the queue (queued by an earlier run or a person) is only watched, never queued again
     if (q.isInMergeQueue) queued.add(pr);

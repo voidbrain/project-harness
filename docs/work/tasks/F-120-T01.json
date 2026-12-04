@@ -4,9 +4,12 @@
   "parent": "F-120",
   "title": "Rule and merge-when-green exit: failing test first, then the change",
   "goal": "Rule and merge-when-green exit: failing test first, then the change",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A rule for every project (core AGENTS.md safety block, word for word in this repository): stop every process you started (tests, watchers, servers, landers) before ending and before removing a worktree; merge-when-green exits 0 with a message when its PR is merged, non-zero when closed, with a test for each; the behaviour run passes before release (like C12–C14, F-116)."
+    "A rule for every project (core AGENTS.md safety block, word for word in this repository): stop every process you started (tests, watchers, servers, landers) before ending and before removing a worktree; merge-when-green exits 0 with a message when its PR is merged, non-zero when closed, with a test for each; the behaviour run passes before release (like C12–C14, F-116).",
+    "Owner 2026-12-04 in a 𖣂 NERV session (\"Harness:F-120-T01 ok\"): approved adding the rule to every project",
+    "2026-12-04, implemented: the safety block of core/AGENTS.md and AGENTS.md (word for word) gains: before it ends a session or removes a worktree, the agent stops every process it started there (tests, watchers, servers, landers such as merge-when-green). merge-when-green: a merged PR prints `#N: merged` and counts as done (exit 0); a PR closed without merging prints `#N: closed without merging` and stops the run with exit 6 (before: it printed `closed` and the run ended 0). Tests committed failing first (tools/test-tools.mjs); the update-retry test ended its fake loop with CLOSED and now ends it with MERGED (deliberate: closed now means stop). Not released: the behaviour run passes before release (like F-121)",
+    "Review: design-reviewer (Sonnet, fresh context) on #372, 2026-12-04: no blockers; exit 6 now names the PRs it did not look at (test committed failing first); at release the CHANGELOG entry says, under upgrade notes, that a closed PR now exits 6 instead of 0 (minor). Open for the owner: whether a lander left running on purpose at session end is an exception to the rule (the approved wording names landers; not changed unattended)"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +29,15 @@
     "size": "medium",
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-03",
+    "reviewed": "2026-12-04",
     "agentHours": 2
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 372,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "agent-speed"
   ]

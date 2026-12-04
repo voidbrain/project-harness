@@ -1135,8 +1135,20 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   r = run(dir, 'merge-when-green.mjs', ['7'], { PATH });
   assert.equal(r.code, 0, r.out);
   assert.equal(merged(), 'merge 7\n');
+  // F-120-T01: a PR merged before or during the run exits 0 with a message; one closed without merging stops it (6)
   pr('MERGED', [ok], { state: 'MERGED' });
-  assert.match(run(dir, 'merge-when-green.mjs', ['7'], { PATH }).out, /#7: merged\n/);
+  r = run(dir, 'merge-when-green.mjs', ['7'], { PATH });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#7: merged\n/);
+  pr('CLOSED', [ok], { state: 'CLOSED' });
+  r = run(dir, 'merge-when-green.mjs', ['7'], { PATH });
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#7: closed without merging/);
+  assert.doesNotMatch(r.out, /all done/);
+  // the PRs after it are named, not silently dropped (review of #372)
+  r = run(dir, 'merge-when-green.mjs', ['7', '12', '13'], { PATH });
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#7: closed without merging; not looked at: #12, #13/);
   // GitHub times out twice, then answers: the watcher waits and merges; ten failures in a row give up with exit 1
   write(dir, {
     'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\nn=$(cat "${join(dir, 'n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${join(dir, 'n')}"\nif [ "$n" -lt "$(cat "${join(dir, 'fail')}")" ]; then echo "TLS handshake timeout" >&2; exit 1; fi\ncat "${join(dir, 'pr.json')}"\n`,
@@ -1621,7 +1633,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 } else {
   const n = fs.existsSync(d + '/views') ? Number(fs.readFileSync(d + '/views', 'utf8')) : 0;
   fs.writeFileSync(d + '/views', String(n + 1));
-  console.log(JSON.stringify(n >= 25 ? { state: 'CLOSED' } : { state: 'OPEN', mergeable: 'MERGEABLE', isDraft: false, headRefOid: 'h1', baseRefName: 'main', statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }] }));
+  console.log(JSON.stringify(n >= 25 ? { state: 'MERGED' } : { state: 'OPEN', mergeable: 'MERGEABLE', isDraft: false, headRefOid: 'h1', baseRefName: 'main', statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }] }));
 }
 `,
     'update.txt': 'refuse',

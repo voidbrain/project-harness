@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-04T21:47:42.013Z",
+  "reviewed": "2026-12-04T22:56:32.177Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
-    "AGENTS.md": "a049d3dcd6700d36de982239dc3901cf6b5b4d07004a880e60c77e76b6723408",
+    "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
     "APPLY.md": "4c50cd704c1f5e6365e1433fd138ed497b7309300ac7b98fdf44bf9e53766695",
-    "core/AGENTS.md": "1f7111c1056e3482e22036b7b58ac42384de5a4c3a088b2489df36565cf79ad1",
+    "core/AGENTS.md": "eaeb2d6b5c8bfabd6119b1214f75ddcb8eafaf53edb5d3ef529f369762365fad",
     "core/docs/agents/audit.md": "625d74dde8863743997ed68896b73d49c1735c15bbf7d129087d3d0af540d10c",
     "core/docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "core/docs/agents/solution-dashboard-views.md": "b757eb70ebabd7d4c534c8db32765c443e56788495fcbfd99025bd2e9bc1a4b2",
@@ -127,8 +127,8 @@
     {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "core/docs/agents/parallel-work.md",
-      "evidence": "F-117-T01: deps:install runs npm ci --prefer-offline; the procedure line now gives the reason for one install per worktree and no links. Test committed failing first. No requirement removed."
+      "target": "core/AGENTS.md",
+      "evidence": "F-120-T01, owner-approved 2026-12-04 (\"Harness:F-120-T01 ok\"): the safety block gains the rule to stop every process the agent started before it ends a session or removes a worktree; the same sentence in AGENTS.md. merge-when-green exits 6 on a PR closed without merging. Tests committed failing first. No requirement removed."
     }
   ]
 }
