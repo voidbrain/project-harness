@@ -4,7 +4,7 @@
   "parent": "F-107",
   "title": "PR names itself check",
   "goal": "CI fails when a PR number appears in no record, task or log",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`core/tools/check-pr-record.mjs` reads the PR number from the CI event, searches `docs/work/`, `docs/BACKLOG.md` and `docs/archive/`, and fails when absent; it skips bot authors and runs with no PR (push to main, local run) without failing",
     "Fixtures: PR named in a record, in a task file, in the archive; not named; bot PR; no PR environment",
@@ -33,10 +33,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2.5 h agent",
-    "basis": "The report's 2 h plus six fixtures and the workflow event wiring. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 2 h plus six fixtures and the workflow event wiring. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-04.",
     "reviewed": "2026-11-26",
-    "agentHours": 2.5,
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5
   },

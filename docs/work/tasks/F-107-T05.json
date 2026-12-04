@@ -4,7 +4,7 @@
   "parent": "F-107",
   "title": "Copied docs and the freshness check name docs/areas.json, not the roadmap",
   "goal": "A project without a roadmap reads no dangling roadmap rule",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "core/docs/backlog/documentation.md points to docs/areas.json where it points to docs/ROADMAP.md; core/docs/backlog/ordering.md drops or marks legacy the workQueue.roadmap setting; check-freshness warns about no open record and no area (docs/areas.json) instead of no roadmap milestone",
     "Owner 2026-12-03 (coordinator:F-035-T05): roadmaps became areas in NERV, FPVBuddy and Gauntlet",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-04.",
     "reviewed": "2026-12-03",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

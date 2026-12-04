@@ -261,3 +261,7 @@ Published [v8.14.0](https://github.com/voidbrain/project-harness/releases/tag/v8
 ## 2026-12-03 — areas (🚦 Coordinator:F-035-T03)
 
 PR [#347](https://github.com/voidbrain/project-harness/pull/347) adds `docs/areas.json` (this project's ordered area list) and tags every open step with its record's area. Owner decision 2026-12-03; the owner confirms the lists in 🚦 Coordinator:F-035-T04.
+
+## 2026-12-04 — v11.1.0 (main `d3c000b`)
+
+[#358](https://github.com/voidbrain/project-harness/pull/358) to [#368](https://github.com/voidbrain/project-harness/pull/368) merged on green CI and released as v11.1.0: F-107-T01, T02, T04, T05 (#358, #359, #360, #368) and F-108-T01 to T08 (#361 to #368; #365 is F-108-T06 and #366 is F-108-T07, named in their task files although reconcile:draft lists them as "no record"). F-107 closed and archived; F-108 stays open for F-108-T09 (unpinned actions fail by default in the next major). Not reconciled here: #342–#357, several of which name no record; the ledger header stays at `3f164d7` until they are.

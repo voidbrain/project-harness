@@ -4,7 +4,7 @@
   "parent": "F-107",
   "title": "Conflict-marker check",
   "goal": "A template check that fails on tracked conflict markers",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`core/tools/check-conflict-markers.mjs` fails on a tracked line that starts with `<<<<<<< `, `=======` alone or `>>>>>>> ` outside fenced documentation examples the project marks; `npm run check:conflict-markers` and `check:fast` run it",
     "Fixtures: clean tree, one marker, a marker inside a documented fenced example, binary files skipped",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "The report's 1 h plus fixtures written first; the nerv tool is a short port. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 1 h plus fixtures written first; the nerv tool is a short port. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-04.",
     "reviewed": "2026-11-26",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },
