@@ -227,3 +227,63 @@ test('B-049: a project below its repository top level keeps its samples, and fin
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+// F-108-T05: a script the release adds or changes in core/package-scripts.json is a reconcile row; an adopter's own
+// different script of that name is reported as an override to keep or adopt, never replaced silently.
+test('preview lists new template scripts and reports an own check:fast as an override', () => {
+  const root = temp(),
+    project = join(root, 'project'),
+    template = join(root, 'template');
+  mkdirSync(project);
+  mkdirSync(template);
+  const git = (...args) => execFileSync('git', ['-C', template, ...args], { encoding: 'utf8', stdio: 'pipe' }).trim();
+  const commit = (tag) => {
+    git('add', '.');
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', tag);
+    git('tag', tag);
+  };
+  try {
+    git('init');
+    put(template, 'core/package-scripts.json', JSON.stringify({ lint: 'eslint .' }));
+    commit('v1.0.0');
+    put(
+      template,
+      'core/package-scripts.json',
+      JSON.stringify({ lint: 'eslint .', 'check:fast': 'npm run lint && npm run check:rules', 'check:x': 'node x' }),
+    );
+    commit('v1.1.0');
+    put(project, '.harness.json', JSON.stringify({ version: '1.0.0', stacks: ['core'] }));
+    put(
+      project,
+      'package.json',
+      JSON.stringify({ scripts: { lint: 'eslint .', 'check:fast': 'npm run lint && npm test' } }),
+    );
+    const before = readFileSync(join(project, 'package.json'), 'utf8');
+    const scripts = preview(project, template, 'v1.1.0').rows.filter((r) => r.kind === 'script');
+    const row = (name) => scripts.find((r) => r.path === `package.json#scripts.${name}`);
+    assert.equal(row('check:fast')?.comparisons[0].action, 'script-override-review');
+    assert.match(row('check:fast').preservation, /keep it as a project override.*or adopt/);
+    assert.equal(row('check:x')?.comparisons[0].action, 'script-new-review');
+    assert.equal(row('lint'), undefined, 'an unchanged script is not listed');
+    // a script the release changes, which the project left as it was, is a plain update (review of #367)
+    put(
+      template,
+      'core/package-scripts.json',
+      JSON.stringify({
+        lint: 'eslint . --max-warnings 0',
+        'check:fast': 'npm run lint && npm run check:rules',
+        'check:x': 'node x',
+      }),
+    );
+    commit('v1.2.0');
+    put(project, '.harness.json', JSON.stringify({ version: '1.1.0', stacks: ['core'] }));
+    const update = preview(project, template, 'v1.2.0').rows.filter((r) => r.kind === 'script');
+    assert.deepEqual(
+      update.map((r) => [r.path, r.comparisons[0].action]),
+      [['package.json#scripts.lint', 'script-update']],
+    );
+    assert.equal(readFileSync(join(project, 'package.json'), 'utf8'), before);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
