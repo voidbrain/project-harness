@@ -4,10 +4,11 @@
   "parent": "F-108",
   "title": "Decision-record convention",
   "goal": "A place and a shape for decision records",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`core/docs/decisions/README.md` index and a record shape: context, decision, rejected options, supersedes, date; linked from the Decisions cell and from `architecture-review.md`",
-    "Existing adopters with their own decision pages keep them (documented as a project line)"
+    "Existing adopters with their own decision pages keep them (documented as a project line)",
+    "2026-12-04, implemented: core/docs/decisions/README.md (adapted, as docs/audits/README.md) with the shape and an index; linked from architecture-review.md and from the Decisions cell text in core/docs/BACKLOG.md (the cell itself is generated); a project with its own decision pages names them in a project line and keeps them; this repository adopts the same index"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,5 +38,11 @@
   },
   "areas": [
     "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 0,
+      "note": "implemented"
+    }
   ]
 }
