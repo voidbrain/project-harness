@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 3 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 4 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5311,6 +5311,42 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+## Closed 2026-12-04
+
+### F-107
+
+**Template checks: PR names itself, conflict markers and an optional roadmap status**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🔴 Large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-04: released in v11.1.0.
+
+| | |
+|---|---|
+| **Issue** | The rule "name the PR in the records before the checks finish" has no check in any repository except nerv (`tools/check-pr-record.mjs`, F-105 there), and nothing but nerv fails on tracked conflict markers (`tools/check-conflict-markers.mjs`, B-089 there). `docs/ROADMAP.md` is kept by hand in gauntlet-protocol and fpvbuddy; nerv generates its milestone status (`tools/roadmap-status.mjs`). Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 1, 2 and 15; class A items A1 and A2; class B item B3 (optional roadmap check, proposal 21). Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 11). |
+| **Reproduce** | Open a PR whose number is in no record, or commit a file with a `<<<<<<<` marker, in any adopter other than nerv: CI stays green. |
+| **Check** | A conflict-marker check runs in `check:fast` and CI (F-107-T01); a check fails a PR whose number is in no record, task or log and skips bots and runs with no PR (F-107-T02); an optional roadmap status tool generates milestone status from the records and is enabled by a `.harness.json` setting (F-107-T03); the CI snippets and documentation wire all three and a minor version ships (F-107-T04). A test that configured secrets never reach logs stays nerv-only (report S10, proposal 14): it checks a nerv log file, so there is no generic form to template. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-04: Released in v11.1.0 (#368, tag d3c000b, main CI green): F-107-T01 conflict-marker check #358 #359, T02 PR-record check #359, T04 CI wiring and docs #368, T05 freshness reads docs/areas.json #360; each test-first and reviewed by a fresh-context reviewer before merge (except #358, reviewed after merge and fixed in #359); T03 closed earlier; released in v11.1.0. 2026-12-04: F-107-T04 implemented (wired and released as 11.1.0, tag after merge). 2026-12-04: F-107-T05 implemented (areas instead of the roadmap). 2026-12-04: F-107-T02 implemented (PR names itself check, test first). 2026-12-04: F-107-T01 implemented (conflict-marker check, test first). 2026-11-26: opened from the NERV practices transfer report, accepted by the owner in chat. Planning only: no code, tool or template text changed. Source to port: nerv `tools/check-conflict-markers.mjs`, `tools/check-pr-record.mjs`, `tools/roadmap-status.mjs` and their tests, read at origin/main; nerv is not edited. Adopting projects get the checks through a later reconcile. Next: F-107-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
 
 </details>
 

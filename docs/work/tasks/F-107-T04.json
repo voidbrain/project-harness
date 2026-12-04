@@ -4,7 +4,7 @@
   "parent": "F-107",
   "title": "Wire the checks, document them and release",
   "goal": "The three checks reach the CI snippets and `check:fast` and ship in a template tag",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "CI snippets and `package-scripts.json` list the checks; documentation names each, its skip rules and the roadmap setting",
     "VERSION, CHANGELOG and APPLY.md reconcile list updated",
@@ -41,10 +41,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Wiring plus the usual release steps. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Wiring plus the usual release steps. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-04.",
     "reviewed": "2026-11-26",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },
