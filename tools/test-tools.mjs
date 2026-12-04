@@ -2095,6 +2095,13 @@ test('procedures name only npm scripts that adoption provides (core/package-scri
   for (const name of ['work:pr', 'behaviour', 'coverage:browser'])
     assert.ok(scripts[name], `${name} is in core/package-scripts.json`);
   for (const [name, command] of Object.entries(scripts)) {
+    // F-108-T05: a bundle (check:fast) runs only core scripts and the formatter and linter every stack must have
+    const bundled = [...command.matchAll(/npm run ([\w:.-]+)/g)].map((m) => m[1]);
+    if (bundled.length) {
+      for (const script of bundled)
+        assert.ok(script in scripts || ['format:check', 'lint'].includes(script), `${name} runs ${script}`);
+      continue;
+    }
     const tool = command.match(/node (tools\/[\w.-]+\.mjs)/)?.[1];
     assert.ok(tool && existsSync(join(root, 'core', tool)), `${name} runs a core tool: ${command}`);
   }
