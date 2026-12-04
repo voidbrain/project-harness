@@ -4,11 +4,12 @@
   "parent": "F-107",
   "title": "Copied docs and the freshness check name docs/areas.json, not the roadmap",
   "goal": "A project without a roadmap reads no dangling roadmap rule",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "core/docs/backlog/documentation.md points to docs/areas.json where it points to docs/ROADMAP.md; core/docs/backlog/ordering.md drops or marks legacy the workQueue.roadmap setting; check-freshness warns about no open record and no area (docs/areas.json) instead of no roadmap milestone",
     "Owner 2026-12-03 (coordinator:F-035-T05): roadmaps became areas in NERV, FPVBuddy and Gauntlet",
-    "Tests committed failing first for the freshness warning; released with F-107-T04"
+    "Tests committed failing first for the freshness warning; released with F-107-T04",
+    "2026-12-04, implemented: check-freshness reads docs/areas.json by default and warns when no record is open and it lists no area (missing or unreadable counts as none); a roadmap is read only under the legacy workQueue.roadmap setting; documentation.md points to docs/areas.json; ordering.md marks the setting legacy. Test committed failing first (the areas test failed against the roadmap-only tool)"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,5 +40,11 @@
   },
   "areas": [
     "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 0,
+      "note": "implemented"
+    }
   ]
 }
