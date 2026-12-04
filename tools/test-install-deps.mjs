@@ -73,3 +73,23 @@ test('with no package-lock.json it says so instead of running npm ci', (t) => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /No package-lock\.json/);
 });
+
+test(
+  'it installs from the npm cache first: npm ci --prefer-offline (F-117-T01)',
+  { skip: process.platform === 'win32' },
+  (t) => {
+    const dir = project(t);
+    const bin = mkdtempSync(join(tmpdir(), 'fake npm '));
+    t.after(() => rmSync(bin, { recursive: true, force: true }));
+    writeFileSync(join(bin, 'npm'), `#!/bin/sh\necho "$@" > "${join(dir, 'npm-args.txt')}"\n`, { mode: 0o755 });
+    mkdirSync(join(dir, 'tools'), { recursive: true });
+    writeFileSync(join(dir, 'tools', 'install-deps.mjs'), readFileSync(tool));
+    const r = spawnSync(process.execPath, [join(dir, 'tools', 'install-deps.mjs')], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(readFileSync(join(dir, 'npm-args.txt'), 'utf8'), /^ci .*--prefer-offline/);
+  },
+);
