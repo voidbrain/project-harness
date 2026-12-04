@@ -8,6 +8,7 @@
     "core"
   ],
   "copied": {
+    "tools/install-deps.mjs": "core/tools/install-deps.mjs",
     "tools/check-backlog.mjs": "core/tools/check-backlog.mjs",
     "tools/check-pr-record.mjs": "core/tools/check-pr-record.mjs",
     "tools/check-conflict-markers.mjs": "core/tools/check-conflict-markers.mjs",
