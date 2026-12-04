@@ -9,6 +9,7 @@
   ],
   "copied": {
     "tools/check-backlog.mjs": "core/tools/check-backlog.mjs",
+    "tools/check-pr-record.mjs": "core/tools/check-pr-record.mjs",
     "tools/check-conflict-markers.mjs": "core/tools/check-conflict-markers.mjs",
     "tools/check-freshness.mjs": "core/tools/check-freshness.mjs",
     "tools/check-tooling.mjs": "core/tools/check-tooling.mjs",

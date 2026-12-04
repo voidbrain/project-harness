@@ -2,7 +2,7 @@
 // pushed branches twice while every other check passed). A block inside a Markdown fence whose info string has
 // `conflict-example` is documentation and is skipped; binary files are skipped.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** Lines (1-based) that open a conflict block: `<<<<<<< `, then `=======` alone, then `>>>>>>> `, in that order. */
@@ -10,13 +10,16 @@ export function conflictLines(text, markdown = false) {
   const lines = text.split(/\r?\n/);
   const example = new Set();
   if (markdown) {
+    // Lines count as an example only once their fence closes: an unclosed fence hides nothing (review of #358).
     let fence = null;
     lines.forEach((l, i) => {
       const m = /^(`{3,}|~{3,})(.*)$/.exec(l);
       if (fence) {
-        if (m && m[1][0] === fence.mark[0] && m[1].length >= fence.mark.length && !m[2].trim()) fence = null;
-        else if (fence.example) example.add(i);
-      } else if (m) fence = { mark: m[1], example: /\bconflict-example\b/.test(m[2]) };
+        if (m && m[1][0] === fence.mark[0] && m[1].length >= fence.mark.length && !m[2].trim()) {
+          if (fence.example) for (let j = fence.from; j < i; j++) example.add(j);
+          fence = null;
+        }
+      } else if (m) fence = { mark: m[1], from: i + 1, example: /\bconflict-example\b/.test(m[2]) };
     });
   }
   const found = [];
@@ -50,4 +53,11 @@ function main() {
   return 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = main();
+const direct = (() => {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '');
+  } catch {
+    return false;
+  }
+})();
+if (direct) process.exitCode = main();
