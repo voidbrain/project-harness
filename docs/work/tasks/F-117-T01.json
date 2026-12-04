@@ -4,10 +4,12 @@
   "parent": "F-117",
   "title": "Prefer the npm cache when preparing a worktree",
   "goal": "Worktree setup is fast and offline-capable without sharing node_modules",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-02 in the 𖣂 NERV chat (\"yep\"), after agents kept printing \"No node_modules in the fresh worktree — installing\"",
-    "docs/agents/parallel-work.md (and core copies) say `npm ci --prefer-offline` in a new worktree, one node_modules per worktree, never a symlink, with the reason; a project line that defines a symlink helper (for example NERV's `worktree:link`) is reported to that project as a proposal, not edited here"
+    "docs/agents/parallel-work.md (and core copies) say `npm ci --prefer-offline` in a new worktree, one node_modules per worktree, never a symlink, with the reason; a project line that defines a symlink helper (for example NERV's `worktree:link`) is reported to that project as a proposal, not edited here",
+    "2026-12-04, implemented: core/tools/install-deps.mjs (deps:install, F-108-T02) runs `npm ci --prefer-offline`; parallel-work.md (core and this repository's copy) says one node_modules per worktree, never a link, with the reason; tools/test-install-deps.mjs committed failing first (a stubbed npm records its arguments). NERV's worktree:link helper is already its own record, nerv:B-166, so no new proposal was needed",
+    "Review: design-reviewer (Haiku, fresh context) on #370, 2026-12-04: no blockers; confirmed by experiment that npm ci through a linked node_modules empties the other checkout's install; the maintenance receipt holds the latest review's outcomes by design (each review rewrites it; earlier ones stay in git history)"
   ],
   "dependsOn": [],
   "resources": [
@@ -42,6 +44,10 @@
     {
       "pr": 336,
       "note": "plan"
+    },
+    {
+      "pr": 370,
+      "note": "implemented"
     }
   ],
   "areas": [
