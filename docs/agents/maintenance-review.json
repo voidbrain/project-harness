@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-04T20:58:02.051Z",
+  "reviewed": "2026-12-04T21:07:46.224Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "a049d3dcd6700d36de982239dc3901cf6b5b4d07004a880e60c77e76b6723408",
@@ -32,7 +32,7 @@
     "docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "a3ca9a484304bfd175b628d1d6112355847f100ca25da723b8d5088e0bdf52c0",
+    "docs/agents/parallel-work.md": "ab17b83dcf55f24ab93f80dee273f59ec233923d92a3618bb2c3c99bc7329092",
     "docs/agents/procedures.md": "80f39c8f9512090faa392034d8e12e181e5cab8f2c53968db9718cba2335ccc0",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
@@ -127,20 +127,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/check-freshness.mjs",
-      "evidence": "F-107-T05: freshness reads docs/areas.json by default, a roadmap only under the legacy workQueue.roadmap setting (owner 2026-12-03, coordinator:F-035-T05: roadmaps became areas). Test committed failing first in tools/test-tools.mjs; review of #360 found no blockers."
+      "target": "core/tools/install-deps.mjs",
+      "evidence": "F-108-T02: deps:install refuses a symlinked node_modules and otherwise runs npm ci (a link shared another checkout's install and broke it). Test committed failing first in tools/test-install-deps.mjs."
     },
     {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "core/docs/backlog/ordering.md",
-      "evidence": "F-107-T05: documentation.md points to docs/areas.json; ordering.md marks workQueue.roadmap legacy. No requirement removed; the roadmap path still works under the setting."
-    },
-    {
-      "kind": "none",
-      "disposition": "backlog",
-      "target": "F-107",
-      "evidence": "The CHANGELOG note for the default change and the CI wiring of the new checks are F-107-T04, released with the next template tag."
+      "target": "core/docs/agents/parallel-work.md",
+      "evidence": "F-108-T02: one line says each worktree runs npm run deps:install and never links node_modules; no requirement removed."
     }
   ]
 }
