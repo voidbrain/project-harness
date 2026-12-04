@@ -25,7 +25,11 @@ function project(t) {
   );
   return dir;
 }
-const run = (dir) => spawnSync(process.execPath, [tool], { cwd: dir, encoding: 'utf8' });
+const run = (dir) => {
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  writeFileSync(join(dir, 'tools', 'install-deps.mjs'), readFileSync(tool));
+  return spawnSync(process.execPath, [join(dir, 'tools', 'install-deps.mjs')], { cwd: dir, encoding: 'utf8' });
+};
 
 test('a symlinked node_modules is refused and the message names the fix', (t) => {
   const dir = project(t);
@@ -48,7 +52,7 @@ test('otherwise it runs npm ci', (t) => {
 
 test('run from a subdirectory, it still guards the project root (review of #362)', (t) => {
   const dir = project(t);
-  mkdirSync(join(dir, 'tools'));
+  mkdirSync(join(dir, 'tools'), { recursive: true });
   writeFileSync(join(dir, 'tools', 'install-deps.mjs'), readFileSync(tool));
   const elsewhere = mkdtempSync(join(tmpdir(), 'shared modules '));
   t.after(() => rmSync(elsewhere, { recursive: true, force: true }));
