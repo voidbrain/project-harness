@@ -796,7 +796,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🔴 Large | 6.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-107-T01 — Conflict-marker check (Planned).
+💻 **→** Next: F-107-T01 — Conflict-marker check (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -806,19 +806,19 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-107-t01"></a>F-107-T01 — Conflict-marker check | 1.5 h | 0 h | 1.5 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
-| 🟡 Medium | <a id="f-107-t02"></a>F-107-T02 — PR names itself check | 2.5 h | 0 h | 2.5 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
-| 🟢 Small | <a id="f-107-t05"></a>F-107-T05 — Copied docs and the freshness check name docs/areas.json, not the roadmap | 1 h | 0 h | 1 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed |
-| 🟡 Medium | <a id="f-107-t04"></a>F-107-T04 — Wire the checks, document them and release | 1.5 h | 0 h | 1.5 h | Planned | [F-107-T01](#f-107-t01), [F-107-T02](#f-107-t02), [F-107-T05](#f-107-t05) | — | agent-speed |
-| 🔴 Large | **Total** | 8.5 h | 0 h (0 of 5 steps recorded) | 6.5 h | 1 of 5 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-107-t01"></a>F-107-T01 — Conflict-marker check | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-107-T04](#f-107-t04) | agent-speed | PR #358 implemented |
+| 🟡 Medium | <a id="f-107-t02"></a>F-107-T02 — PR names itself check | 2.5 h | 0 h | 2.5 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed | — |
+| 🟢 Small | <a id="f-107-t05"></a>F-107-T05 — Copied docs and the freshness check name docs/areas.json, not the roadmap | 1 h | 0 h | 1 h | Planned | — | [F-107-T04](#f-107-t04) | agent-speed | — |
+| 🟡 Medium | <a id="f-107-t04"></a>F-107-T04 — Wire the checks, document them and release | 1.5 h | 0 h | 1.5 h | Planned | [F-107-T01](#f-107-t01), [F-107-T02](#f-107-t02), [F-107-T05](#f-107-t05) | — | agent-speed | — |
+| 🔴 Large | **Total** | 8.5 h | 0 h (0 of 5 steps recorded) | 6.5 h | 1 of 5 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
-| Effort | Step | Estimate | Actual | Status |
-|---|---|---|---|---|
-| — | <a id="f-107-t03"></a>F-107-T03 — Optional roadmap status tool | 2 h | 0 h | Completed |
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-107-t03"></a>F-107-T03 — Optional roadmap status tool | 2 h | 0 h | Completed | — |
 
 </details>
 
@@ -829,7 +829,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
+| PR / evidence | Steps: F-107-T01: PR #358 implemented. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
