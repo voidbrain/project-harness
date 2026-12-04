@@ -4,13 +4,14 @@
   "parent": "F-107",
   "title": "Wire the checks, document them and release",
   "goal": "The three checks reach the CI snippets and `check:fast` and ship in a template tag",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "CI snippets and `package-scripts.json` list the checks; documentation names each, its skip rules and the roadmap setting",
     "VERSION, CHANGELOG and APPLY.md reconcile list updated",
     "Released as a minor version with the next template tag; the change touches none of the F-102 files",
     "From the review of #359 (2026-12-04): the template's own .github/workflows/ci.yml runs check:pr-record and check:conflict-markers, angular/.github/workflows/ci.yml gains check:conflict-markers (check:pr-record is there since #359), and the solution stack's CI gets both; documentation says the check never runs on pull_request_target (the checkout is the base branch) and that a bare `#N` after a word and a space (\"coordinator #42\") still counts as this repository's",
-    "From the review of #360: the CHANGELOG says freshness no longer reads docs/ROADMAP.md by default; add docs/areas.json, or set workQueue.roadmap to keep the old behaviour"
+    "From the review of #360: the CHANGELOG says freshness no longer reads docs/ROADMAP.md by default; add docs/areas.json, or set workQueue.roadmap to keep the old behaviour",
+    "2026-12-04, implemented: the template's own CI, the Angular and the solution CI run check:conflict-markers and check:pr-record; core/.harness.json copies all five new tools (missing until now: an adopter could not get them); docs/apply/write-tools.md names each check, its skip rules, the pull_request_target limit, the bare `#N` limit and the roadmap setting; VERSION, .harness.json, package.json 11.1.0; CHANGELOG notes the freshness default change"
   ],
   "dependsOn": [
     "F-107-T01",
@@ -49,5 +50,11 @@
   },
   "areas": [
     "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 0,
+      "note": "implemented"
+    }
   ]
 }

@@ -4,12 +4,15 @@
   "parent": "F-108",
   "title": "Default check:fast from the adopted checks",
   "goal": "A projects `check:fast` is assembled from the checks it adopted, and project lines extend it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`package-scripts.json` has `check:fast` composed of format, lint, typecheck and the backlog, rules, tooling and maintenance checks; a project line may add steps",
     "APPLY.md says how a project with its own `check:fast` reconciles it (keep as a project override, or adopt)",
     "A fixture shows an adopter with an own `check:fast` is not overwritten silently",
-    "Failing test committed first: the own-`check:fast` fixture expects a reported override against the current reconcile; the change never edits that test to pass"
+    "Failing test committed first: the own-`check:fast` fixture expects a reported override against the current reconcile; the change never edits that test to pass",
+    "2026-12-04, implemented: core/package-scripts.json has `check:fast` (format:check, lint, check:backlog, check:rules, check:tooling, check:maintenance, check:conflict-markers). Assumption, stated in the PR: typecheck is not in the core bundle because the core is stack-free and has no typecheck script; a stack or project adds it in a project line (docs/apply/write-tools.md says how). reconcile-preview lists a script a release adds or changes: `script-new-review`, `script-update`, or `script-override-review` for an own script of that name, never replaced. tools/test-maintenance.mjs committed failing first",
+    "Review: design-reviewer (Sonnet, fresh context) on #367, 2026-12-04: no blockers; check:conflict-markers was missing from core/.harness.json's copied list (added by F-107-T04 in the same release); script-update now tested; a script in core and a stack fragment is one row; a new-script row says to copy its tools first. Typecheck left out of the core bundle is a stated assumption for the owner to confirm",
+    "tools/test-tools.mjs \"procedures name only npm scripts that adoption provides\" changed deliberately: the requirement now includes a bundle script, so a script made of `npm run` steps passes when each names a core script or the required format:check and lint; every other script still must run a core tool"
   ],
   "dependsOn": [
     "F-108-T01",
@@ -45,5 +48,11 @@
   },
   "areas": [
     "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 367,
+      "note": "implemented"
+    }
   ]
 }
