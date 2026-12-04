@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 127 h agent + 0.5 h owner across 84 open steps of 20 features and 4 other records. Generated from the task files.
+**Remaining effort:** 121 h agent + 0.5 h owner across 81 open steps of 19 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -788,55 +788,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
-### <a id="f-107"></a>[✨ F-107](#top)
-
-**Template checks: PR names itself, conflict markers and an optional roadmap status**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 6.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-107-T01 — Conflict-marker check (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The rule "name the PR in the records before the checks finish" has no check in any repository except nerv (`tools/check-pr-record.mjs`, F-105 there), and nothing but nerv fails on tracked conflict markers (`tools/check-conflict-markers.mjs`, B-089 there). `docs/ROADMAP.md` is kept by hand in gauntlet-protocol and fpvbuddy; nerv generates its milestone status (`tools/roadmap-status.mjs`). Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 1, 2 and 15; class A items A1 and A2; class B item B3 (optional roadmap check, proposal 21). Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 11). |
-| **Reproduce** | Open a PR whose number is in no record, or commit a file with a `<<<<<<<` marker, in any adopter other than nerv: CI stays green. |
-| **Check** | A conflict-marker check runs in `check:fast` and CI (F-107-T01); a check fails a PR whose number is in no record, task or log and skips bots and runs with no PR (F-107-T02); an optional roadmap status tool generates milestone status from the records and is enabled by a `.harness.json` setting (F-107-T03); the CI snippets and documentation wire all three and a minor version ships (F-107-T04). A test that configured secrets never reach logs stays nerv-only (report S10, proposal 14): it checks a nerv log file, so there is no generic form to template. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-107-t01"></a>F-107-T01 — Conflict-marker check | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-107-T04](#f-107-t04) | agent-speed | PR #358 implemented; PR #359 review fixes |
-| 🟡 Medium | <a id="f-107-t02"></a>F-107-T02 — PR names itself check | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-107-T04](#f-107-t04) | agent-speed | PR #359 implemented |
-| 🟢 Small | <a id="f-107-t05"></a>F-107-T05 — Copied docs and the freshness check name docs/areas.json, not the roadmap | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-107-T04](#f-107-t04) | agent-speed | PR #360 implemented |
-| 🟡 Medium | <a id="f-107-t04"></a>F-107-T04 — Wire the checks, document them and release | 1.5 h | 0 h | 1.5 h | Planned | [F-107-T01](#f-107-t01), [F-107-T02](#f-107-t02), [F-107-T05](#f-107-t05) | — | agent-speed | — |
-| 🔴 Large | **Total** | 8.5 h | 0 h (0 of 5 steps recorded) | 6.5 h | 1 of 5 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-107-t03"></a>F-107-T03 — Optional roadmap status tool | 2 h | 0 h | Completed | — |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-107.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-107-T01: PR #358 implemented; PR #359 review fixes · F-107-T02: PR #359 implemented · F-107-T05: PR #360 implemented. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-26 |
-
-</details>
-
----
 ### <a id="f-111"></a>[✨ F-111](#top)
 
 **Three behaviour scenarios for the 2026-11-26 slips: copied page named by a step, owner decision vs older record, primary checkout**
@@ -929,7 +880,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 12.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 13 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-108-T01 — Action pin check in check:tooling (Implemented; verification pending).
 
@@ -950,8 +901,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟡 Medium | <a id="f-108-t05"></a>F-108-T05 — Default check:fast from the adopted checks | 2 h | 0 h | 2 h | Implemented; verification pending | [F-108-T01](#f-108-t01), [F-108-T02](#f-108-t02), [F-108-T03](#f-108-t03), [F-108-T04](#f-108-t04) | [F-108-T08](#f-108-t08) | agent-speed | PR #367 implemented |
 | 🟢 Small | <a id="f-108-t06"></a>F-108-T06 — SBOM step for every stack | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-108-T08](#f-108-t08) | agent-speed | PR #365 implemented |
 | 🟡 Medium | <a id="f-108-t07"></a>F-108-T07 — Decision-record convention | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-108-T08](#f-108-t08) | agent-speed | PR #366 implemented |
-| 🟡 Medium | <a id="f-108-t08"></a>F-108-T08 — Release the template defaults | 1.5 h | 0 h | 1.5 h | Planned | [F-108-T05](#f-108-t05), [F-108-T06](#f-108-t06), [F-108-T07](#f-108-t07) | — | agent-speed | — |
-| 🟣 Very large | **Total** | 12.5 h | 0 h (0 of 8 steps recorded) | 12.5 h | 0 of 8 completed | | | | |
+| 🟡 Medium | <a id="f-108-t08"></a>F-108-T08 — Release the template defaults | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-108-T05](#f-108-t05), [F-108-T06](#f-108-t06), [F-108-T07](#f-108-t07) | [F-108-T09](#f-108-t09) | agent-speed | PR #368 implemented |
+| 🟢 Small | <a id="f-108-t09"></a>F-108-T09 — Unpinned actions fail by default in the next major | 0.5 h | 0 h | 0.5 h | Planned | [F-108-T08](#f-108-t08) | — | agent-speed | — |
+| 🟣 Very large | **Total** | 13 h | 0 h (0 of 9 steps recorded) | 13 h | 0 of 9 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -960,7 +912,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-108-T01: PR #361 implemented · F-108-T02: PR #362 implemented · F-108-T03: PR #364 implemented · F-108-T04: PR #363 implemented · F-108-T05: PR #367 implemented · F-108-T06: PR #365 implemented · F-108-T07: PR #366 implemented. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
+| PR / evidence | Steps: F-108-T01: PR #361 implemented · F-108-T02: PR #362 implemented · F-108-T03: PR #364 implemented · F-108-T04: PR #363 implemented · F-108-T05: PR #367 implemented · F-108-T06: PR #365 implemented · F-108-T07: PR #366 implemented · F-108-T08: PR #368 implemented. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |

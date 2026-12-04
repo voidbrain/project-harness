@@ -81,6 +81,9 @@ jobs:
       - name: The PR names itself in a record (skips pushes and bots)
         run: npm run check:pr-record
 
+      - name: No merge conflict markers in tracked files
+        run: npm run check:conflict-markers
+
       - name: Harness template, for the release check below
         # check-harness compares this project with the template's release tags; the template is public, so no token.
         run: |
