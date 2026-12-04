@@ -113,3 +113,42 @@ test('check-tooling: one script for both, and a stamp that cannot be read, fail'
   assert.equal(broken.code, 1);
   assert.match(broken.out, /not valid JSON/);
 });
+
+// F-108-T01: every action a workflow uses is pinned to a full commit SHA, so a moved tag cannot change what CI runs.
+const SHA = 'a'.repeat(40);
+const pinned = (uses) => `${CI}      - uses: ${uses}\n`;
+test('check-tooling: actions pinned to a 40-hex SHA, local actions and docker digests pass', (t) => {
+  const r = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': pinned(`actions/checkout@${SHA} # v7.0.1`),
+    '.github/workflows/local.yml': `jobs:\n  a:\n    steps:\n      - uses: ./.github/actions/setup\n      - uses: docker://alpine@sha256:${'b'.repeat(64)}\n  b:\n    uses: o/r/.github/workflows/w.yml@${SHA}\n`,
+  });
+  assert.equal(r.code, 0, r.out);
+});
+test('check-tooling: a tag- or branch-pinned action or reusable workflow fails and names it', (t) => {
+  const tag = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': pinned('actions/checkout@v4') });
+  assert.equal(tag.code, 1);
+  assert.match(tag.out, /ci\.yml:\d+ uses actions\/checkout@v4/);
+  const branch = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': `${CI}  reuse:\n    uses: "o/r/.github/workflows/w.yml@main"\n`,
+  });
+  assert.equal(branch.code, 1);
+  assert.match(branch.out, /o\/r\/\.github\/workflows\/w\.yml@main/);
+  assert.equal(
+    project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': pinned('docker://alpine:3') }).code,
+    1,
+  );
+});
+test('check-tooling: a flow-style uses is checked; a uses line inside a run block is script text (review of #361)', (t) => {
+  const flow = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': `${CI}      - { uses: a/b@v1 }\n`,
+  });
+  assert.equal(flow.code, 1);
+  assert.match(flow.out, /uses a\/b@v1/);
+  assert.doesNotMatch(flow.out, /exist and run in CI/);
+  const script = `${CI}      - run: |\n          cat <<EOF\n          uses: x@v1\n          EOF\n      - uses: a/b@${SHA}\n`;
+  const r = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': script });
+  assert.equal(r.code, 0, r.out);
+});

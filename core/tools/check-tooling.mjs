@@ -4,7 +4,9 @@
 //   format   the npm script that checks formatting without writing (default "format:check")
 //   lint     the npm script that lints (default "lint")
 //   exempt   a recorded reason why the repository has no source code to format or lint (replaces both)
-// Known limits: it reads npm scripts and workflow text, not what they do. A script that does nothing, a step that
+// Every `uses:` in .github/workflows must be pinned to a full commit SHA (`owner/repo@<40 hex>`, a trailing `# v1.2.3`
+// comment allowed), a local `./` action or a `docker://` image by `@sha256:` digest (F-108-T01): a tag can move.
+// Known limits: composite actions under .github/actions are not scanned for pins. it reads npm scripts and workflow text, not what they do. A script that does nothing, a step that
 // cannot fail (`|| true`, `if: false`), a workflow that never runs on pull requests and checks run only inside a
 // composite action or with `--prefix` are not detected. Review covers those.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -21,6 +23,7 @@ if (existsSync(join(root, '.harness.json')))
     problems.push('.harness.json is not valid JSON: the tooling settings cannot be read.');
   }
 const settings = stamp.tooling ?? {};
+let success = '';
 
 if (settings.exempt !== undefined) {
   if (typeof settings.exempt !== 'string' || settings.exempt.trim().length < 20)
@@ -57,9 +60,42 @@ if (settings.exempt !== undefined) {
   }
   if (names.format === names.lint)
     problems.push('tooling.format and tooling.lint name the same script: both are required.');
-  if (!problems.length) console.log(`Tooling: "${names.format}" and "${names.lint}" exist and run in CI.`);
+  if (!problems.length) success = `Tooling: "${names.format}" and "${names.lint}" exist and run in CI.`;
 }
 
+// F-108-T01: actions and reusable workflows pinned to a commit SHA, whatever tooling.exempt says. Lines inside a block
+// scalar (`run: |`) are script text, not steps.
+const workflowDir = join(root, '.github/workflows');
+const pinProblems = [];
+if (existsSync(workflowDir))
+  for (const file of readdirSync(workflowDir).filter((name) => /\.ya?ml$/.test(name))) {
+    let block = -1; // the indent a block scalar's lines are deeper than, or -1 outside one
+    readFileSync(join(workflowDir, file), 'utf8')
+      .split('\n')
+      .forEach((line, i) => {
+        const indent = line.search(/\S/);
+        if (block >= 0) {
+          if (indent < 0 || indent > block) return;
+          block = -1;
+        }
+        const scalar = /^(\s*(?:-\s+)?)[\w-]+:\s*[|>][-+0-9]*\s*(?:#.*)?$/.exec(line);
+        if (scalar) {
+          block = scalar[1].length;
+          return;
+        }
+        const m = /^\s*(?:-\s+)?(?:\{\s*)?uses:\s*(["']?)([^\s"'#,}]+)\1/.exec(line);
+        if (!m) return;
+        const ref = m[2];
+        if (ref.startsWith('./') || /^docker:\/\/[^@\s]+@sha256:[0-9a-f]{64}$/.test(ref)) return;
+        if (/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(ref)) return;
+        pinProblems.push(
+          `.github/workflows/${file}:${i + 1} uses ${ref}: pin it to a full commit SHA (owner/repo@<40 hex> # vX.Y.Z), a local ./ action or a docker:// image by @sha256: digest.`,
+        );
+      });
+  }
+
+problems.push(...pinProblems);
+if (!problems.length && success) console.log(success);
 if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);
   console.error('See APPLY.md, "Lint and format config". The harness requires both for every stack.');
