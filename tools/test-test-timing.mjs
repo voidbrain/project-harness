@@ -41,3 +41,12 @@ test('a file killed mid-run is listed as unfinished, with the test that never fi
   assert.match(out, /^unfinished\tkilled\.test\.mjs\tdies$/m);
   assert.doesNotMatch(out, /^unfinished\t(pass|slow)/m);
 });
+
+test('lines stream as files start and finish, so a runner that dies still leaves them (review of #364)', (t) => {
+  const out = run(t);
+  for (const file of Object.keys(FILES)) {
+    const started = out.indexOf(`started\t${file}\n`);
+    assert.ok(started >= 0, `no started line for ${file}:\n${out}`);
+    assert.ok(started < out.indexOf(`\t${file}\n`, started + 1), out);
+  }
+});
