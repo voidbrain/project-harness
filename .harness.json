@@ -10,6 +10,7 @@
   "copied": {
     "tools/install-deps.mjs": "core/tools/install-deps.mjs",
     "tools/check-backlog.mjs": "core/tools/check-backlog.mjs",
+    "tools/test-timing-reporter.mjs": "core/tools/test-timing-reporter.mjs",
     "tools/check-source-sizes.mjs": "core/tools/check-source-sizes.mjs",
     "tools/check-pr-record.mjs": "core/tools/check-pr-record.mjs",
     "tools/check-conflict-markers.mjs": "core/tools/check-conflict-markers.mjs",
