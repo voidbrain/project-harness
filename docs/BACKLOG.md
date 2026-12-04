@@ -238,7 +238,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-120-t01"></a>F-120-T01 — Rule and merge-when-green exit: failing test first, then the change | — | 0 h | 2 h | Implemented; verification pending | — | [F-120-T02](#f-120-t02) | agent-speed | 🤖 | PR #372 implemented |
-| 🟢 Small | <a id="f-120-t02"></a>F-120-T02 — Owner decision: may a lander keep running after the session ends? | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-120-T01](#f-120-t01) | — | agent-speed | ⏳ 🤔 | — |
+| 🟢 Small | <a id="f-120-t02"></a>F-120-T02 — Owner decision: may a lander keep running after the session ends? | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-120-T01](#f-120-t01) | — | agent-speed | ⏳ 🤔 | PR #373 opened |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
 
 <details>
@@ -248,7 +248,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-120-T01: PR #372 implemented. [#340](https://github.com/voidbrain/project-harness/pull/340) |
+| PR / evidence | Steps: F-120-T01: PR #372 implemented · F-120-T02: PR #373 opened. [#340](https://github.com/voidbrain/project-harness/pull/340) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
