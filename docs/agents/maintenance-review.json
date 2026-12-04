@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-03T10:19:27.810Z",
+  "reviewed": "2026-12-04T20:58:02.051Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "a049d3dcd6700d36de982239dc3901cf6b5b4d07004a880e60c77e76b6723408",
@@ -15,7 +15,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "3b49a89012da4cf80bd717f38d5a780f9a9b12f128f86cc3f2064cdb18213a56",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
-    "core/tools/check-freshness.mjs": "d0217b0939fb11b4112e5bd561750c620bf707c23a8f0698ee944fb59d6440cd",
+    "core/tools/check-freshness.mjs": "b20589138933be3c4a7a29ea0b88122359d46d9b78f858c4e11886ae7fc54f2f",
     "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
@@ -127,8 +127,20 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/solution.mjs",
-      "evidence": "F-124 (11.0.0): the solution order is JSON; solution-profile.md and solution-refresh.md describe the JSON format and migrate-order; rules kept once, in the procedure (owner 2026-12-03: data in JSON, prose in Markdown, no duplicated rule text). Tests committed failing first in tools/test-profiles.mjs."
+      "target": "core/tools/check-freshness.mjs",
+      "evidence": "F-107-T05: freshness reads docs/areas.json by default, a roadmap only under the legacy workQueue.roadmap setting (owner 2026-12-03, coordinator:F-035-T05: roadmaps became areas). Test committed failing first in tools/test-tools.mjs; review of #360 found no blockers."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/backlog/ordering.md",
+      "evidence": "F-107-T05: documentation.md points to docs/areas.json; ordering.md marks workQueue.roadmap legacy. No requirement removed; the roadmap path still works under the setting."
+    },
+    {
+      "kind": "none",
+      "disposition": "backlog",
+      "target": "F-107",
+      "evidence": "The CHANGELOG note for the default change and the CI wiring of the new checks are F-107-T04, released with the next template tag."
     }
   ]
 }
