@@ -4,12 +4,13 @@
   "parent": "F-107",
   "title": "PR names itself check",
   "goal": "CI fails when a PR number appears in no record, task or log",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`core/tools/check-pr-record.mjs` reads the PR number from the CI event, searches `docs/work/`, `docs/BACKLOG.md` and `docs/archive/`, and fails when absent; it skips bot authors and runs with no PR (push to main, local run) without failing",
     "Fixtures: PR named in a record, in a task file, in the archive; not named; bot PR; no PR environment",
     "The CI snippets pass the event number; the procedure text is unchanged except for a pointer to the check",
-    "Failing test committed first: the \"PR not named\" fixture expects a failure against an empty tool; the change never edits that test to pass"
+    "Failing test committed first: the \"PR not named\" fixture expects a failure against an empty tool; the change never edits that test to pass",
+    "2026-12-04, implemented: core/tools/check-pr-record.mjs ported from nerv's F-105 tool, also reading an authored docs/BACKLOG.md and every docs/archive/*.md; `check:pr-record` script, copied entry, a step in angular/.github/workflows/ci.yml (GitHub sets GITHUB_EVENT_PATH, so the event number reaches it with no argument) and one line in pull-requests.md; tools/test-pr-record.mjs committed failing first"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,5 +41,11 @@
   },
   "areas": [
     "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 0,
+      "note": "implemented"
+    }
   ]
 }

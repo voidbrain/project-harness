@@ -2,8 +2,8 @@
 // example pass.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +17,7 @@ function repo(t, files) {
   execFileSync('git', ['init', '-q'], { cwd: dir });
   for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), body);
   execFileSync('git', ['add', '-A'], { cwd: dir });
-  return (args = []) => spawnSync(process.execPath, [tool, ...args], { cwd: dir, encoding: 'utf8' });
+  return (args = [], path = tool) => spawnSync(process.execPath, [path, ...args], { cwd: dir, encoding: 'utf8' });
 }
 
 test('a clean tree passes', (t) => {
@@ -43,4 +43,18 @@ test('the same block in an unmarked fence still fails', (t) => {
 
 test('binary files are skipped', (t) => {
   assert.equal(repo(t, { 'blob.bin': Buffer.concat([Buffer.from(conflict), Buffer.from([0, 1, 2])]) })().status, 0);
+});
+
+test('an unclosed conflict-example fence hides nothing below it', (t) => {
+  const doc = ['```text conflict-example', 'example', '', conflict, ''].join('\n');
+  assert.equal(repo(t, { 'guide.md': doc })().status, 1);
+});
+
+test('run through a symlinked path, the tool still checks', (t) => {
+  const run = repo(t, { 'b.json': `${conflict}\n` });
+  const link = join(mkdtempSync(join(tmpdir(), 'conflict link ')), 'tools');
+  t.after(() => rmSync(dirname(link), { recursive: true, force: true }));
+  symlinkSync(dirname(tool), link);
+  const r = run([], join(link, 'check-conflict-markers.mjs'));
+  assert.equal(r.status, 1);
 });
