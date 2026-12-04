@@ -4,6 +4,8 @@
 //   format   the npm script that checks formatting without writing (default "format:check")
 //   lint     the npm script that lints (default "lint")
 //   exempt   a recorded reason why the repository has no source code to format or lint (replaces both)
+// Every `uses:` in .github/workflows must be pinned to a full commit SHA (`owner/repo@<40 hex>`, a trailing `# v1.2.3`
+// comment allowed), a local `./` action or a `docker://` image by `@sha256:` digest (F-108-T01): a tag can move.
 // Known limits: it reads npm scripts and workflow text, not what they do. A script that does nothing, a step that
 // cannot fail (`|| true`, `if: false`), a workflow that never runs on pull requests and checks run only inside a
 // composite action or with `--prefix` are not detected. Review covers those.
@@ -59,6 +61,23 @@ if (settings.exempt !== undefined) {
     problems.push('tooling.format and tooling.lint name the same script: both are required.');
   if (!problems.length) console.log(`Tooling: "${names.format}" and "${names.lint}" exist and run in CI.`);
 }
+
+// F-108-T01: actions and reusable workflows pinned to a commit SHA, whatever tooling.exempt says.
+const workflowDir = join(root, '.github/workflows');
+if (existsSync(workflowDir))
+  for (const file of readdirSync(workflowDir).filter((name) => /\.ya?ml$/.test(name)))
+    readFileSync(join(workflowDir, file), 'utf8')
+      .split('\n')
+      .forEach((line, i) => {
+        const m = /^\s*(?:-\s+)?uses:\s*(["']?)([^\s"'#]+)\1/.exec(line);
+        if (!m) return;
+        const ref = m[2];
+        if (ref.startsWith('./') || /^docker:\/\/[^@\s]+@sha256:[0-9a-f]{64}$/.test(ref)) return;
+        if (/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(ref)) return;
+        problems.push(
+          `.github/workflows/${file}:${i + 1} uses ${ref}: pin it to a full commit SHA (owner/repo@<40 hex> # vX.Y.Z), a local ./ action or a docker:// image by @sha256: digest.`,
+        );
+      });
 
 if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);
