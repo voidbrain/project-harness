@@ -2,7 +2,7 @@
 // otherwise runs `npm ci`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -44,4 +44,28 @@ test('otherwise it runs npm ci', (t) => {
   const r = run(dir);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(join(dir, 'node_modules', '.package-lock.json')));
+});
+
+test('run from a subdirectory, it still guards the project root (review of #362)', (t) => {
+  const dir = project(t);
+  mkdirSync(join(dir, 'tools'));
+  writeFileSync(join(dir, 'tools', 'install-deps.mjs'), readFileSync(tool));
+  const elsewhere = mkdtempSync(join(tmpdir(), 'shared modules '));
+  t.after(() => rmSync(elsewhere, { recursive: true, force: true }));
+  symlinkSync(elsewhere, join(dir, 'node_modules'));
+  mkdirSync(join(dir, 'sub'));
+  const r = spawnSync(process.execPath, [join(dir, 'tools', 'install-deps.mjs')], {
+    cwd: join(dir, 'sub'),
+    encoding: 'utf8',
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /node_modules is a link/);
+});
+
+test('with no package-lock.json it says so instead of running npm ci', (t) => {
+  const dir = project(t);
+  rmSync(join(dir, 'package-lock.json'));
+  const r = run(dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /No package-lock\.json/);
 });
