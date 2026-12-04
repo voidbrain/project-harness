@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-04T21:18:40.275Z",
+  "reviewed": "2026-12-04T21:22:38.292Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "a049d3dcd6700d36de982239dc3901cf6b5b4d07004a880e60c77e76b6723408",
@@ -23,7 +23,7 @@
     "core/tools/maintenance.mjs": "91aee7a3ea79aea32172cbf5d06644719f6b0d4522fccbb0598e44c85174008e",
     "core/tools/work-usage.mjs": "780c9ca35d2057e6ac86ca1f6168a8e315622919215dc317ae6238e875bcf023",
     "docs/BACKLOG-RULES.md": "6a2abafd89f02fe709c718909f9b05436b74e4f00d1af873c40b66fca69afa0d",
-    "docs/agents/architecture-review.md": "5d967314854912b1a5f1446aeab309763b14f9856bceb3c82df5c6c25c166526",
+    "docs/agents/architecture-review.md": "57abe578e5ece99658b97e45f79cb83149506374d0937683862115207143bff2",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f8d75d85ccdb849b3eb9a46edd1a3112f100c6078b5cca51435d4552fa76aa2f",
     "docs/agents/audit.md": "625d74dde8863743997ed68896b73d49c1735c15bbf7d129087d3d0af540d10c",
@@ -127,8 +127,8 @@
     {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "docs/apply/write-ci.md",
-      "evidence": "F-108-T06: the CI guidance gains an SBOM step for every stack (CycloneDX from the lock file, uploaded as an artifact; a stack with no lock file skips and says so); the angular step points at it. No requirement removed."
+      "target": "core/docs/decisions/README.md",
+      "evidence": "F-108-T07: decision-record convention (context, decision, rejected options, supersedes, date) and an index, adapted like docs/audits/README.md; linked from architecture-review.md and the Decisions cell text in BACKLOG.md; a project with its own decision pages keeps them, named in a project line. No requirement removed."
     }
   ]
 }
