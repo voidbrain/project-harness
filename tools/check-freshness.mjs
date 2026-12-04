@@ -303,7 +303,7 @@ function hasOpenRoadmapMilestone(markdown) {
         );
     } else {
       const areasUrl = new URL('../docs/areas.json', import.meta.url);
-      let areas = [];
+      let areas;
       try {
         areas = existsSync(areasUrl) ? (JSON.parse(readFileSync(areasUrl, 'utf8')).areas ?? []) : [];
       } catch {
