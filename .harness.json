@@ -420,5 +420,8 @@
     "skills": {
       "days": 30
     }
+  },
+  "tooling": {
+    "pins": "fail"
   }
 }
