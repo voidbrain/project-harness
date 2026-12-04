@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "11.0.0",
+  "version": "11.1.0",
   "stacks": [
     "core"
   ],
@@ -420,5 +420,8 @@
     "skills": {
       "days": 30
     }
+  },
+  "tooling": {
+    "pins": "fail"
   }
 }

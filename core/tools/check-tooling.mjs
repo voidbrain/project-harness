@@ -4,6 +4,7 @@
 //   format   the npm script that checks formatting without writing (default "format:check")
 //   lint     the npm script that lints (default "lint")
 //   exempt   a recorded reason why the repository has no source code to format or lint (replaces both)
+//   pins     "fail" to fail on a workflow action not pinned to a commit SHA (default: warn, until the next major)
 // Every `uses:` in .github/workflows must be pinned to a full commit SHA (`owner/repo@<40 hex>`, a trailing `# v1.2.3`
 // comment allowed), a local `./` action or a `docker://` image by `@sha256:` digest (F-108-T01): a tag can move.
 // Known limits: composite actions under .github/actions are not scanned for pins. it reads npm scripts and workflow text, not what they do. A script that does nothing, a step that
@@ -94,7 +95,10 @@ if (existsSync(workflowDir))
       });
   }
 
-problems.push(...pinProblems);
+// 11.1.0 is a minor release: unpinned actions fail only with tooling.pins "fail"; otherwise they warn (F-108-T09 makes
+// failing the default in the next major).
+if (settings.pins === 'fail') problems.push(...pinProblems);
+else for (const pin of pinProblems) console.log(`! ${pin}`);
 if (!problems.length && success) console.log(success);
 if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);

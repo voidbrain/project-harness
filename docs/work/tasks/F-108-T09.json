@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-108-T09",
+  "parent": "F-108",
+  "title": "Unpinned actions fail by default in the next major",
+  "goal": "Make the action pin check fail by default once a major release allows adopters to be required to change files",
+  "status": "planned",
+  "dependsOn": [
+    "F-108-T08"
+  ],
+  "acceptance": [
+    "From the review of #368 (2026-12-04): 11.1.0 had to stay minor (F-108-T08), so check:tooling only warns on an unpinned action unless `.harness.json` sets `tooling.pins: \"fail\"` (this repository does). In the next major release the default becomes fail, `tooling.pins: \"warn\"` keeps the old behaviour, and the CHANGELOG names the change and how to pin (owner to confirm the warn-first choice; cheap to undo)",
+    "Failing test committed first: a tag-pinned fixture with no setting expects exit 1 against the 11.1.0 tool; the change never edits that test to pass"
+  ],
+  "prs": [],
+  "resources": [
+    "core/tools/check-tooling.mjs",
+    "tools/test-tooling.mjs",
+    "CHANGELOG.md",
+    "docs/work/records/F-108.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "One default flip, one test and a CHANGELOG line. Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "areas": [
+    "agent-speed"
+  ]
+}
