@@ -11,6 +11,12 @@
 // With a merge queue on the base branch (8.7.0) a green PR is queued, without a merge strategy, and counts as merged
 // only when GitHub says so; the queue tests it with whatever is ahead of it. Branch deletion is then the
 // repository's "Automatically delete head branches" setting.
+// Checks that stay pending (or never start) on the same head for ten rounds (rounds, not minutes: ten minutes at the
+// default --every 60; a PR in a merge queue is only watched, never checked this way) make it read GitHub's status page
+// once per round
+// (githubstatus.com, unresolved incidents; F-121-T01): an open incident naming Actions prints "GitHub Actions outage:
+// waiting", once per incident; otherwise it says the checks are still pending. It keeps waiting either way and never
+// merges on pending.
 // Every check counts, not only the required ones: a failing optional check (code scanning, say) still stops it.
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
@@ -76,6 +82,24 @@ const outcome = (c) => {
 // GitHub can time out for a while: a failed `gh` call waits for the next round; ten in a row give up (exit 1)
 // counted per kind of call, so a call that keeps failing is not reset by another that answers
 const failures = { view: 0, compare: 0, update: 0 };
+// F-121-T01: rounds each PR's checks have been pending, and the incidents and waits already reported
+const STATUS_URL =
+  process.env.MERGE_WHEN_GREEN_STATUS_URL || 'https://www.githubstatus.com/api/v2/incidents/unresolved.json';
+const PENDING_ROUNDS = 10;
+const pendingRounds = new Map(),
+  reported = new Set();
+let roundIncident; // one status read per round, shared by every pending PR (review of #371)
+const actionsIncident = () => (roundIncident ??= readIncident());
+const readIncident = async () => {
+  try {
+    const { incidents = [] } = await (await fetch(STATUS_URL, { signal: AbortSignal.timeout(10_000) })).json();
+    return incidents.find(
+      (i) => /\bactions\b/i.test(i.name ?? '') || (i.components ?? []).some((c) => /^actions$/i.test(c.name ?? '')),
+    );
+  } catch {
+    return undefined; // the status page is advice, never a reason to stop
+  }
+};
 const failedAt = new Map(),
   updatedFrom = new Map(),
   waitedOn = new Map();
@@ -158,6 +182,19 @@ for (;;) {
       continue;
     }
     failedAt.delete(pr);
+    const pending = !checks.length || checks.some((c) => outcome(c) !== 'pass');
+    // counted per head: a push restarts the checks, so it restarts the count (review of #371)
+    const last = pendingRounds.get(pr);
+    const rounds = pending ? (last?.head === p.headRefOid ? last.rounds : 0) + 1 : 0;
+    pendingRounds.set(pr, { head: p.headRefOid, rounds });
+    if (rounds >= PENDING_ROUNDS) {
+      const incident = await actionsIncident();
+      if (incident && !reported.has(`${pr}\0${incident.name}`)) {
+        reported.add(`${pr}\0${incident.name}`);
+        console.log(`#${pr}: GitHub Actions outage: waiting (${incident.name})`);
+      } else if (!incident && rounds === PENDING_ROUNDS)
+        console.log(`#${pr}: checks pending for ${PENDING_ROUNDS} rounds; GitHub reports no Actions incident; waiting`);
+    }
     if (p.mergeable === 'CONFLICTING') {
       console.log(`#${pr}: conflicts with the default branch`);
       process.exit(2);
@@ -234,6 +271,7 @@ for (;;) {
     left.push(pr);
   }
   prs = left;
+  roundIncident = undefined;
   if (!prs.length) break;
   await new Promise((r) => setTimeout(r, every * 1000));
 }

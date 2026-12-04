@@ -758,7 +758,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-121-T01 — Status-page check in merge-when-green: failing test first, then the change (Planned).
+💻 **→** Next: F-121-T01 — Status-page check in merge-when-green: failing test first, then the change (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -768,10 +768,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-121-t01"></a>F-121-T01 — Status-page check in merge-when-green: failing test first, then the change | — | 0 h | 2 h | Planned | agent-speed |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-121-t01"></a>F-121-T01 — Status-page check in merge-when-green: failing test first, then the change | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #371 implemented |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -780,7 +780,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#340](https://github.com/voidbrain/project-harness/pull/340) |
+| PR / evidence | Steps: F-121-T01: PR #371 implemented. [#340](https://github.com/voidbrain/project-harness/pull/340) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
