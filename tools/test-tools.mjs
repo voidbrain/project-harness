@@ -1145,6 +1145,10 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   assert.equal(r.code, 6, r.out);
   assert.match(r.out, /#7: closed without merging/);
   assert.doesNotMatch(r.out, /all done/);
+  // the PRs after it are named, not silently dropped (review of #372)
+  r = run(dir, 'merge-when-green.mjs', ['7', '12', '13'], { PATH });
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#7: closed without merging; not looked at: #12, #13/);
   // GitHub times out twice, then answers: the watcher waits and merges; ten failures in a row give up with exit 1
   write(dir, {
     'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\nn=$(cat "${join(dir, 'n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${join(dir, 'n')}"\nif [ "$n" -lt "$(cat "${join(dir, 'fail')}")" ]; then echo "TLS handshake timeout" >&2; exit 1; fi\ncat "${join(dir, 'pr.json')}"\n`,
