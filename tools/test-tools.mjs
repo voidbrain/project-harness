@@ -1629,7 +1629,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 } else {
   const n = fs.existsSync(d + '/views') ? Number(fs.readFileSync(d + '/views', 'utf8')) : 0;
   fs.writeFileSync(d + '/views', String(n + 1));
-  console.log(JSON.stringify(n >= 25 ? { state: 'CLOSED' } : { state: 'OPEN', mergeable: 'MERGEABLE', isDraft: false, headRefOid: 'h1', baseRefName: 'main', statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }] }));
+  console.log(JSON.stringify(n >= 25 ? { state: 'MERGED' } : { state: 'OPEN', mergeable: 'MERGEABLE', isDraft: false, headRefOid: 'h1', baseRefName: 'main', statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }] }));
 }
 `,
     'update.txt': 'refuse',
