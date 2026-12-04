@@ -14,6 +14,8 @@ const FILES = {
   'killed.test.mjs':
     "import { test } from 'node:test';\ntest('first', () => {});\ntest('dies', async () => {\n  await new Promise((r) => setTimeout(r, 50));\n  process.kill(process.pid, 'SIGKILL');\n});\n",
 };
+// The outer runner sets NODE_TEST_CONTEXT; a child that inherits it reports to that runner, not to the reporter.
+const childEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT'));
 function run(t) {
   const dir = mkdtempSync(join(tmpdir(), 'test timing '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -21,6 +23,7 @@ function run(t) {
   const r = spawnSync(process.execPath, ['--test', `--test-reporter=${reporter}`, ...Object.keys(FILES)], {
     cwd: dir,
     encoding: 'utf8',
+    env: childEnv,
   });
   return r.stdout;
 }

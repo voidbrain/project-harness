@@ -4,12 +4,13 @@
   "parent": "F-108",
   "title": "Test timing reporter",
   "goal": "Per-file start, finish and wall time, naming files a killed run never finished",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`core/tools/test-timing-reporter.mjs` is a Node test reporter that prints per-file wall time and lists files that started and never finished; the quiet reporter stays the default",
     "Output is a stable line format the F-105 flaky-test column can read (documented, not wired here)",
     "Fixtures: a passing file, a slow file, a file killed mid-run",
-    "Failing test committed first: the killed-file fixture expects the file listed as unfinished against an empty reporter; the change never edits that test to pass"
+    "Failing test committed first: the killed-file fixture expects the file listed as unfinished against an empty reporter; the change never edits that test to pass",
+    "2026-12-04, implemented: core/tools/test-timing-reporter.mjs (copied entry) prints `timing<TAB>ms<TAB>file` per file and `unfinished<TAB>file<TAB>test` for a test dequeued and never completed (Node reports a killed file this way); the format is documented in its header for F-105; the quiet reporter stays the default. tools/test-test-timing.mjs committed failing first; its child-process helper then dropped the inherited NODE_TEST_CONTEXT (which made the child report to the outer runner); expectations unchanged and still failing against the empty reporter"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,5 +41,11 @@
   },
   "areas": [
     "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 0,
+      "note": "implemented"
+    }
   ]
 }
