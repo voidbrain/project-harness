@@ -11,7 +11,9 @@
 // With a merge queue on the base branch (8.7.0) a green PR is queued, without a merge strategy, and counts as merged
 // only when GitHub says so; the queue tests it with whatever is ahead of it. Branch deletion is then the
 // repository's "Automatically delete head branches" setting.
-// Checks that stay pending (or never start) for ten rounds make it read GitHub's status page once per round
+// Checks that stay pending (or never start) on the same head for ten rounds (rounds, not minutes: ten minutes at the
+// default --every 60; a PR in a merge queue is only watched, never checked this way) make it read GitHub's status page
+// once per round
 // (githubstatus.com, unresolved incidents; F-121-T01): an open incident naming Actions prints "GitHub Actions outage:
 // waiting", once per incident; otherwise it says the checks are still pending. It keeps waiting either way and never
 // merges on pending.
@@ -86,7 +88,9 @@ const STATUS_URL =
 const PENDING_ROUNDS = 10;
 const pendingRounds = new Map(),
   reported = new Set();
-const actionsIncident = async () => {
+let roundIncident; // one status read per round, shared by every pending PR (review of #371)
+const actionsIncident = () => (roundIncident ??= readIncident());
+const readIncident = async () => {
   try {
     const { incidents = [] } = await (await fetch(STATUS_URL, { signal: AbortSignal.timeout(10_000) })).json();
     return incidents.find(
@@ -179,8 +183,10 @@ for (;;) {
     }
     failedAt.delete(pr);
     const pending = !checks.length || checks.some((c) => outcome(c) !== 'pass');
-    const rounds = pending ? (pendingRounds.get(pr) ?? 0) + 1 : 0;
-    pendingRounds.set(pr, rounds);
+    // counted per head: a push restarts the checks, so it restarts the count (review of #371)
+    const last = pendingRounds.get(pr);
+    const rounds = pending ? (last?.head === p.headRefOid ? last.rounds : 0) + 1 : 0;
+    pendingRounds.set(pr, { head: p.headRefOid, rounds });
     if (rounds >= PENDING_ROUNDS) {
       const incident = await actionsIncident();
       if (incident && !reported.has(`${pr}\0${incident.name}`)) {
@@ -265,6 +271,7 @@ for (;;) {
     left.push(pr);
   }
   prs = left;
+  roundIncident = undefined;
   if (!prs.length) break;
   await new Promise((r) => setTimeout(r, every * 1000));
 }
