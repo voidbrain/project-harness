@@ -4,7 +4,7 @@
   "parent": "F-123",
   "title": "Design: which checks read the built ledger, and what replaces the header freshness",
   "goal": "A short list of changes per tool",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "In this record: every tool and rule that reads docs/BACKLOG.md or the header, and its replacement under the setting"
   ],
@@ -40,5 +40,11 @@
   },
   "areas": [
     "live-index-migration"
+  ],
+  "prs": [
+    {
+      "pr": 356,
+      "note": "design"
+    }
   ]
 }
