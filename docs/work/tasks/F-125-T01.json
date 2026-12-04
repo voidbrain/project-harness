@@ -4,7 +4,7 @@
   "parent": "F-125",
   "title": "Design: record JSON fields, what is derived from steps, migration path",
   "goal": "One field list and one owner decision",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "In this record: the JSON fields, each derived value and its rule (size from hours, state from steps, dependencies from dependsOn), how the live index reads it, the migration steps per repository",
     "Owner 2026-12-03 in a 𖣂 NERV session (\"i think all these files no more need 🔴 🔺, icons tables, collapsable... at least if not for humans\"; \"yes\"): the record .md is prose only: title, Issue, Reproduce, Check and dated notes and evidence as plain headings and paragraphs; no signal or priority emoji, no summary or field tables, no <details>, no human-action or Estimates line. Icons, colours and collapsible sections exist only in generated views (NERV's dashboard, the live index, the generated BACKLOG.md); the checks that parse emoji cues are removed with them"
@@ -45,6 +45,10 @@
     {
       "pr": 352,
       "note": "prose-only rule"
+    },
+    {
+      "pr": 0,
+      "note": "design"
     }
   ]
 }
