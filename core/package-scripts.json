@@ -1,6 +1,7 @@
 {
   "deps:install": "node tools/install-deps.mjs",
   "check:backlog": "node tools/check-backlog.mjs",
+  "check:source-sizes": "node tools/check-source-sizes.mjs",
   "check:pr-record": "node tools/check-pr-record.mjs",
   "check:conflict-markers": "node tools/check-conflict-markers.mjs",
   "check:freshness": "node tools/check-freshness.mjs",
