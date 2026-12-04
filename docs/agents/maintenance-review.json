@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-04T21:39:48.942Z",
+  "reviewed": "2026-12-04T21:47:42.013Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "a049d3dcd6700d36de982239dc3901cf6b5b4d07004a880e60c77e76b6723408",
@@ -32,7 +32,7 @@
     "docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "ab17b83dcf55f24ab93f80dee273f59ec233923d92a3618bb2c3c99bc7329092",
+    "docs/agents/parallel-work.md": "e9a5d516418f2359e5d557130f0cb9b8535b742e42583c74ef6e9713cb564415",
     "docs/agents/procedures.md": "80f39c8f9512090faa392034d8e12e181e5cab8f2c53968db9718cba2335ccc0",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
@@ -125,22 +125,10 @@
   },
   "outcomes": [
     {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "core/.harness.json",
-      "evidence": "F-107-T04 and F-108-T08 (11.1.0): the five new tools are in the adopters' copied list, docs/decisions/README.md in adapted, and the CI snippets run check:conflict-markers and check:pr-record; each tool was test-first and reviewed on its own PR (#358 to #367)."
-    },
-    {
-      "kind": "tool",
-      "disposition": "backlog",
-      "target": "F-108",
-      "evidence": "Review of #368: a failing pin check is major by the CHANGELOG rule; 11.1.0 warns by default (tooling.pins \"fail\" enforces, set here), and F-108-T09 makes failing the default in the next major. Test committed failing first."
-    },
-    {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "docs/apply/write-tools.md",
-      "evidence": "11.1.0: write-tools.md names each new check, its skip rules and limits; CHANGELOG says freshness no longer reads docs/ROADMAP.md by default. No requirement removed."
+      "target": "core/docs/agents/parallel-work.md",
+      "evidence": "F-117-T01: deps:install runs npm ci --prefer-offline; the procedure line now gives the reason for one install per worktree and no links. Test committed failing first. No requirement removed."
     }
   ]
 }

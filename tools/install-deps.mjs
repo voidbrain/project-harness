@@ -1,7 +1,7 @@
 // F-108-T02: install dependencies in a worktree with `npm ci`, never through a linked node_modules. A link shares
 // another checkout's install: a different lockfile on this branch then runs against the wrong packages, and `npm ci`
 // here would delete the other checkout's modules. It works from the project root (the folder above tools/), wherever
-// it is started.
+// it is started. `--prefer-offline` installs from the npm cache when it can, so a fresh worktree is quick (F-117-T01).
 import { existsSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -24,7 +24,7 @@ if (linked) {
   process.exitCode = 1;
 } else {
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const r = spawnSync(npm, ['ci', '--no-audit', '--no-fund'], {
+  const r = spawnSync(npm, ['ci', '--prefer-offline', '--no-audit', '--no-fund'], {
     cwd: root,
     stdio: 'inherit',
     shell: process.platform === 'win32',
