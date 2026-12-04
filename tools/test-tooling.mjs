@@ -140,3 +140,15 @@ test('check-tooling: a tag- or branch-pinned action or reusable workflow fails a
     1,
   );
 });
+test('check-tooling: a flow-style uses is checked; a uses line inside a run block is script text (review of #361)', (t) => {
+  const flow = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': `${CI}      - { uses: a/b@v1 }\n`,
+  });
+  assert.equal(flow.code, 1);
+  assert.match(flow.out, /uses a\/b@v1/);
+  assert.doesNotMatch(flow.out, /exist and run in CI/);
+  const script = `${CI}      - run: |\n          cat <<EOF\n          uses: x@v1\n          EOF\n      - uses: a/b@${SHA}\n`;
+  const r = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': script });
+  assert.equal(r.code, 0, r.out);
+});
