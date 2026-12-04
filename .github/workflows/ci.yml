@@ -71,6 +71,12 @@ jobs:
       - name: Backlog records and layout
         run: npm run check:backlog
 
+      - name: No merge conflict markers in tracked files (F-107)
+        run: npm run check:conflict-markers
+
+      - name: The PR names itself in a record (skips pushes and bots, F-107)
+        run: npm run check:pr-record
+
       - name: Impact map page matches the rows
         run: node tools/impact-map.mjs && git diff --exit-code -- docs/agents/impact-map.md
 

@@ -37,6 +37,10 @@ jobs:
           retention-days: 30
       - name: Coordinator backlog and archive integrity
         run: node tools/check-backlog.mjs
+      - name: No merge conflict markers in tracked files
+        run: node tools/check-conflict-markers.mjs
+      - name: The PR names itself in a record (skips pushes and bots)
+        run: node tools/check-pr-record.mjs
       - name: Optional MCP recommendation metadata
         run: node tools/mcp.mjs check
 
