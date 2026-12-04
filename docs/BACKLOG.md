@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 126 h agent + 0.5 h owner across 83 open steps of 20 features and 3 other records. Generated from the task files.
+**Remaining effort:** 127 h agent + 0.5 h owner across 84 open steps of 20 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -494,6 +494,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+### <a id="b-135"></a>[🐞 B-135](#top)
+
+**backlog-index counts another repository's PR written in text ("NERV #404") as this repository's PR**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-135-T01 — prsIn skips a #N that follows a repository name (Planned).
+
+| | |
+|---|---|
+| **Issue** | The live index lists project-harness "#400: GitHub returned HTTP 404" and "#404: …" (2026-12-04, from coordinator:B-011). docs/archive/backlog-2026.md B-022 to B-026 say "NERV #404" and "NERV #400" in their PR / evidence text; prsIn in core/tools/backlog-index.mjs takes every bare #N not after a word character as a PR of this repository, so "NERV #404" (a space between) counts, and the index asks voidbrain/project-harness for PR 404. |
+| **Reproduce** | sqlite3 ~/.coordinator-index/index.sqlite "select item, number from prs where repo='project-harness' and number in (400,404)" lists B-022, B-024, B-025, B-026 from docs/archive/backlog-2026.md. |
+| **Check** | A test with a PR / evidence field naming "NERV #404", "nerv#974" and "Harness #350" yields no PR for this repository, while "#12" and a link to this repository's /pull/12 still do; released and reconciled into coordinator, where the Workshop's Source problems no longer list #400 and #404 |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-135-t01"></a>B-135-T01 — prsIn skips a #N that follows a repository name | — | 0 h | 1 h | Planned | PR #355 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-135.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-135-T01: PR #355 recorded. — |
+| Opened | 2026-12-04 |
+| Verification | Pending |
+| Reviewed | 2026-12-04 |
 
 </details>
 

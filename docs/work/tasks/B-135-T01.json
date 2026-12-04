@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-135-T01",
+  "parent": "B-135",
+  "title": "prsIn skips a #N that follows a repository name",
+  "goal": "prsIn skips a #N that follows a repository name",
+  "status": "planned",
+  "acceptance": [
+    "A test with a PR / evidence field naming \"NERV #404\", \"nerv#974\" and \"Harness #350\" yields no PR for this repository, while \"#12\" and a link to this repository's /pull/12 still do; released and reconciled into coordinator, where the Workshop's Source problems no longer list #400 and #404"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 355,
+      "note": "recorded"
+    }
+  ]
+}
