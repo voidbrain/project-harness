@@ -4,9 +4,10 @@
   "parent": "F-121",
   "title": "Status-page check in merge-when-green: failing test first, then the change",
   "goal": "Status-page check in merge-when-green: failing test first, then the change",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "When checks do not start or stay pending past a threshold, merge-when-green reads GitHub's status page (githubstatus.com API) and prints \"GitHub Actions outage: waiting\" while an Actions incident is open; it never merges on pending; a test with a stubbed status response; the behaviour run passes before release (like C12–C14, F-116)."
+    "When checks do not start or stay pending past a threshold, merge-when-green reads GitHub's status page (githubstatus.com API) and prints \"GitHub Actions outage: waiting\" while an Actions incident is open; it never merges on pending; a test with a stubbed status response; the behaviour run passes before release (like C12–C14, F-116).",
+    "2026-12-04, implemented (release waits for the behaviour run): merge-when-green counts rounds a PR's checks stay pending or unstarted; from ten rounds it reads githubstatus.com unresolved incidents each round and prints `GitHub Actions outage: waiting (<incident>)` once per incident, or once that GitHub reports no Actions incident; it keeps waiting and never merges on pending; the status page failing is ignored. Test with a stubbed status response (data: URL through MERGE_WHEN_GREEN_STATUS_URL) committed first; its fake gh then needed absolute paths (gh runs outside the checkout), expectations unchanged"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,12 @@
     "reviewed": "2026-12-03",
     "agentHours": 2
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 0,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "agent-speed"
   ]

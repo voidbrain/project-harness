@@ -1158,7 +1158,7 @@ test('merge-when-green: checks pending for ten rounds read GitHub status and nam
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
   // a fake gh: checks stay pending for 14 views, then the PR reads merged by someone else; never `pr merge`
   write(dir, {
-    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$1" = pr ] && [ "$2" = merge ]; then echo "merge $3" >> log; exit 0; fi\nn=$(cat n 2>/dev/null || echo 0); n=$((n+1)); echo $n > n\nif [ $n -gt 14 ]; then echo '{"state":"MERGED"}'; else cat pr.json; fi\n`,
+    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$1" = pr ] && [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\nn=$(cat "${join(dir, 'n')}" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "${join(dir, 'n')}"\nif [ $n -gt 14 ]; then echo '{"state":"MERGED"}'; else cat "${join(dir, 'pr.json')}"; fi\n`,
     'pr.json': {
       state: 'OPEN',
       mergeable: 'MERGEABLE',
