@@ -156,12 +156,14 @@ export function preview(root, template, to) {
   } catch {
     own = {};
   }
+  const listed = new Set();
   for (const list of ['core', ...(stamp.stacks ?? []).filter((s) => s !== 'core')].map(
     (s) => `${s}/package-scripts.json`,
   )) {
     const before = scriptsAt(`v${stamp.version}`, list);
     for (const [name, command] of Object.entries(scriptsAt(tag, list))) {
-      if (before[name] === command || own[name] === command) continue;
+      if (before[name] === command || own[name] === command || listed.has(name)) continue;
+      listed.add(name); // the same script in core and a stack fragment is one row
       const action = !(name in own)
         ? 'script-new-review'
         : own[name] === before[name]
@@ -175,7 +177,7 @@ export function preview(root, template, to) {
         preservation:
           action === 'script-override-review'
             ? `The project has its own "${name}"; keep it as a project override (say so in .harness.json or a project line) or adopt the template's: ${command}`
-            : `Set "${name}" to: ${command}`,
+            : `Set "${name}" to: ${command} (copy any tool it runs first, from the release's copied list)`,
       });
     }
   }

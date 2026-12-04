@@ -265,6 +265,23 @@ test('preview lists new template scripts and reports an own check:fast as an ove
     assert.match(row('check:fast').preservation, /keep it as a project override.*or adopt/);
     assert.equal(row('check:x')?.comparisons[0].action, 'script-new-review');
     assert.equal(row('lint'), undefined, 'an unchanged script is not listed');
+    // a script the release changes, which the project left as it was, is a plain update (review of #367)
+    put(
+      template,
+      'core/package-scripts.json',
+      JSON.stringify({
+        lint: 'eslint . --max-warnings 0',
+        'check:fast': 'npm run lint && npm run check:rules',
+        'check:x': 'node x',
+      }),
+    );
+    commit('v1.2.0');
+    put(project, '.harness.json', JSON.stringify({ version: '1.1.0', stacks: ['core'] }));
+    const update = preview(project, template, 'v1.2.0').rows.filter((r) => r.kind === 'script');
+    assert.deepEqual(
+      update.map((r) => [r.path, r.comparisons[0].action]),
+      [['package.json#scripts.lint', 'script-update']],
+    );
     assert.equal(readFileSync(join(project, 'package.json'), 'utf8'), before);
   } finally {
     rmSync(root, { recursive: true, force: true });
