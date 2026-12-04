@@ -513,6 +513,10 @@ test('check-freshness: no open record and no area in docs/areas.json give one �
   const emptyOut = freshness(dir).out;
   assert.equal((emptyOut.match(/🤔/g) ?? []).length, 1);
   assert.match(emptyOut, /🤔 Owner decision: no backlog record is open and docs\/areas\.json lists no area/);
+  write(dir, { 'docs/areas.json': '{ not json' });
+  assert.equal((freshness(dir).out.match(/🤔/g) ?? []).length, 1);
+  write(dir, { 'docs/areas.json': JSON.stringify({ areas: { id: 'core' } }) });
+  assert.equal((freshness(dir).out.match(/🤔/g) ?? []).length, 1);
   rmSync(join(dir, 'docs/areas.json'));
   assert.equal((freshness(dir).out.match(/🤔/g) ?? []).length, 1);
   const baseBacklog = readFileSync(join(dir, 'docs/BACKLOG.md'), 'utf8');

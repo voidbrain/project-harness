@@ -241,7 +241,7 @@ if (
   }
 }
 
-// 3d. empty backlog and roadmap (F-082)
+// 3d. empty backlog and no area (F-082, F-107-T05)
 function hasOpenBacklogRecord(markdown) {
   const sections = markdown.split(/^### /m).slice(1);
   for (const section of sections) {
