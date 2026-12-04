@@ -1,5 +1,6 @@
 {
   "check:backlog": "node tools/check-backlog.mjs",
+  "check:conflict-markers": "node tools/check-conflict-markers.mjs",
   "check:freshness": "node tools/check-freshness.mjs",
   "impact-map": "node tools/impact-map.mjs",
   "ci:status": "node tools/ci-status.mjs",
