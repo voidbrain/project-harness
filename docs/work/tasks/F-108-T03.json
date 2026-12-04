@@ -10,7 +10,8 @@
     "Output is a stable line format the F-105 flaky-test column can read (documented, not wired here)",
     "Fixtures: a passing file, a slow file, a file killed mid-run",
     "Failing test committed first: the killed-file fixture expects the file listed as unfinished against an empty reporter; the change never edits that test to pass",
-    "2026-12-04, implemented: core/tools/test-timing-reporter.mjs (copied entry) prints `timing<TAB>ms<TAB>file` per file and `unfinished<TAB>file<TAB>test` for a test dequeued and never completed (Node reports a killed file this way); the format is documented in its header for F-105; the quiet reporter stays the default. tools/test-test-timing.mjs committed failing first; its child-process helper then dropped the inherited NODE_TEST_CONTEXT (which made the child report to the outer runner); expectations unchanged and still failing against the empty reporter"
+    "2026-12-04, implemented: core/tools/test-timing-reporter.mjs (copied entry) prints `timing<TAB>ms<TAB>file` per file and `unfinished<TAB>file<TAB>test` for a test dequeued and never completed (Node reports a killed file this way); the format is documented in its header for F-105; the quiet reporter stays the default. tools/test-test-timing.mjs committed failing first; its child-process helper then dropped the inherited NODE_TEST_CONTEXT (which made the child report to the outer runner); expectations unchanged and still failing against the empty reporter",
+    "Review: design-reviewer (Sonnet, fresh context) on #364, 2026-12-04: no blockers; lines were written only at the end, so a dying runner left nothing: now `started` and `timing` lines stream (a started file with no timing never finished), with a test; paths use `/` on Windows; the header names the limits (arrival times, a --test-timeout stop shows as timing not unfinished)"
   ],
   "dependsOn": [],
   "resources": [
