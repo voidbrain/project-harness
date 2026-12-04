@@ -21,10 +21,16 @@ const files = (dir, pattern) =>
         .map((name) => join(dir, name))
     : [];
 
-/** The files on the branch that name PR `pr`: `#N` or `/pull/N` in Markdown, `"pr": N` in a task file. */
-export function findPrReferences(root, pr) {
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The files on the branch that name PR `pr`: a bare `#N` (not `nerv#N` or `other/#N`, which name another repository's
+ * PR), a link to `github.com/<repo>/pull/N` when `repo` (owner/name) is known, or `"pr": N` in a task file.
+ */
+export function findPrReferences(root, pr, repo = '') {
   if (!Number.isInteger(pr) || pr < 1) throw new Error(`Invalid PR number: ${pr}`);
-  const inText = new RegExp(`(?:#|/pull/)${pr}(?![0-9])`);
+  const link = repo ? `|github\\.com/${escape(repo)}/pull/${pr}(?![0-9])` : '';
+  const inText = new RegExp(`(?:(?<![\\w/#.-])#${pr}(?![0-9])${link})`, 'i');
   const found = [];
   for (const path of [
     ...files(join(root, 'docs/work/records'), /\.md$/),
@@ -58,15 +64,21 @@ export function prFromEvent(event) {
 function main(argv, env) {
   const flag = argv.indexOf('--pr');
   let target;
-  if (flag >= 0) target = { pr: Number(argv[flag + 1]) };
-  else if (env.GITHUB_EVENT_PATH && existsSync(env.GITHUB_EVENT_PATH))
+  if (flag >= 0) {
+    const pr = Number(argv[flag + 1]);
+    if (!Number.isInteger(pr) || pr < 1) {
+      console.error(`--pr needs a PR number, got ${argv[flag + 1] ?? 'nothing'}.`);
+      return 1;
+    }
+    target = { pr };
+  } else if (env.GITHUB_EVENT_PATH && existsSync(env.GITHUB_EVENT_PATH))
     target = prFromEvent(JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')));
   else target = { skip: 'no pull request event' };
   if ('skip' in target) {
     console.log(`PR record check skipped: ${target.skip}.`);
     return 0;
   }
-  const found = findPrReferences(process.cwd(), target.pr);
+  const found = findPrReferences(process.cwd(), target.pr, env.GITHUB_REPOSITORY ?? '');
   if (found.length) {
     console.log(`PR #${target.pr} is named in ${found.join(', ')}.`);
     return 0;
