@@ -241,7 +241,7 @@ if (
   }
 }
 
-// 3d. empty backlog and roadmap (F-082)
+// 3d. empty backlog and no area (F-082, F-107-T05)
 function hasOpenBacklogRecord(markdown) {
   const sections = markdown.split(/^### /m).slice(1);
   for (const section of sections) {
@@ -289,17 +289,31 @@ function hasOpenRoadmapMilestone(markdown) {
 }
 
 {
+  // F-107-T05: projects plan by area (docs/areas.json); a roadmap is read only under the legacy workQueue.roadmap setting.
   const backlogText = existsSync(backlog) ? readFileSync(backlog, 'utf8') : '';
   const roadmapRel =
-    typeof stamp.workQueue?.roadmap === 'string' && stamp.workQueue.roadmap
-      ? stamp.workQueue.roadmap
-      : 'docs/ROADMAP.md';
-  const roadmapUrl = new URL(`../${roadmapRel}`, import.meta.url);
-  const roadmapText = existsSync(roadmapUrl) ? readFileSync(roadmapUrl, 'utf8') : '';
-  if (!hasOpenBacklogRecord(backlogText) && !hasOpenRoadmapMilestone(roadmapText))
-    warn(
-      `🤔 Owner decision: no backlog record and no roadmap milestone is open (or ${roadmapRel} is missing); agree on the next milestone with the owner before creating planned records (docs/backlog/feature-plans.md).`,
-    );
+    typeof stamp.workQueue?.roadmap === 'string' && stamp.workQueue.roadmap ? stamp.workQueue.roadmap : '';
+  if (!hasOpenBacklogRecord(backlogText))
+    if (roadmapRel) {
+      const roadmapUrl = new URL(`../${roadmapRel}`, import.meta.url);
+      const roadmapText = existsSync(roadmapUrl) ? readFileSync(roadmapUrl, 'utf8') : '';
+      if (!hasOpenRoadmapMilestone(roadmapText))
+        warn(
+          `🤔 Owner decision: no backlog record and no roadmap milestone is open (or ${roadmapRel} is missing); agree on the next milestone with the owner before creating planned records (docs/backlog/feature-plans.md).`,
+        );
+    } else {
+      const areasUrl = new URL('../docs/areas.json', import.meta.url);
+      let areas;
+      try {
+        areas = existsSync(areasUrl) ? (JSON.parse(readFileSync(areasUrl, 'utf8')).areas ?? []) : [];
+      } catch {
+        areas = [];
+      }
+      if (!Array.isArray(areas) || !areas.length)
+        warn(
+          '🤔 Owner decision: no backlog record is open and docs/areas.json lists no area (or is missing or unreadable); agree on the next area with the owner before creating planned records (docs/backlog/feature-plans.md).',
+        );
+    }
 }
 
 // 4. audit coverage per declared area (legacy date-only fallback)

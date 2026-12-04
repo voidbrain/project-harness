@@ -9,7 +9,8 @@
     "CI snippets and `package-scripts.json` list the checks; documentation names each, its skip rules and the roadmap setting",
     "VERSION, CHANGELOG and APPLY.md reconcile list updated",
     "Released as a minor version with the next template tag; the change touches none of the F-102 files",
-    "From the review of #359 (2026-12-04): the template's own .github/workflows/ci.yml runs check:pr-record and check:conflict-markers, angular/.github/workflows/ci.yml gains check:conflict-markers (check:pr-record is there since #359), and the solution stack's CI gets both; documentation says the check never runs on pull_request_target (the checkout is the base branch) and that a bare `#N` after a word and a space (\"coordinator #42\") still counts as this repository's"
+    "From the review of #359 (2026-12-04): the template's own .github/workflows/ci.yml runs check:pr-record and check:conflict-markers, angular/.github/workflows/ci.yml gains check:conflict-markers (check:pr-record is there since #359), and the solution stack's CI gets both; documentation says the check never runs on pull_request_target (the checkout is the base branch) and that a bare `#N` after a word and a space (\"coordinator #42\") still counts as this repository's",
+    "From the review of #360: the CHANGELOG says freshness no longer reads docs/ROADMAP.md by default; add docs/areas.json, or set workQueue.roadmap to keep the old behaviour"
   ],
   "dependsOn": [
     "F-107-T01",
