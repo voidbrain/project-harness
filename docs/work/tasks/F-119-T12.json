@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "The before-and-after behaviour run (real rule change, as for C12–C14) passes, then a harness release; projects reconcile",
-    "2026-12-05 (review of #378): still owed for F-119-T05 to T11, as for T02 to T04: the rule text that describes each document shrinks to a pointer to `npm run new -- <kind>`, keeping every requirement, with the tokens saved measured; this step does it before its behaviour run"
+    "2026-12-05 (review of #378): still owed for F-119-T05 to T11, as for T02 to T04: the rule text that describes each document shrinks to a pointer to `npm run new -- <kind>`, keeping every requirement, with the tokens saved measured; this step does it before its behaviour run",
+    "2026-12-05, owner in the NERV chat: \"F-119 run\": the before/after real-model behaviour run is approved. Order: shrink the rule text to pointers first, then the run (its held-out set includes name-the-pr, which also settles B-126), then the release only after the run passes"
   ],
   "dependsOn": [
     "F-119-T02",
