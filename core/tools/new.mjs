@@ -406,7 +406,8 @@ export function ownerCheck(args) {
 
 // An audit report and its scope manifest (F-119-T08; audit.md, "Dated outputs"): docs/audits/<date>-<topic>.md with
 // every section the report includes, and the .audit.json with each area's result, evidence and limits left empty, so
-// check:audits refuses the pair until the review is written: the generator never claims a review.
+// check:audits refuses the pair until the review is written: the generator never claims a review, and the review
+// time is the reviewer's (--reviewed), never the time the skeleton was made.
 const AUDIT_SECTIONS = [
   'Baseline',
   'Scope and method',
@@ -425,8 +426,8 @@ export function checkAuditReport(text) {
     !s[k] ? [`no ${k} section`] : s[k].includes(TO_WRITE) ? [`${k} is not written yet`] : [],
   );
 }
-export function audit(root, args, now = new Date()) {
-  const o = options(args, ['topic', 'baseline', 'areas']);
+export function audit(root, args, now = Date.now()) {
+  const o = options(args, ['topic', 'baseline', 'areas', 'reviewed']);
   const topic = one(o, 'topic');
   if (!SUBJECT.test(topic)) throw Error('--topic is lowercase kebab, as in --topic harness-review');
   const baseline = one(o, 'baseline');
@@ -436,7 +437,11 @@ export function audit(root, args, now = new Date()) {
   if (unknown.length || new Set(areas).size !== areas.length)
     throw Error(`--areas takes distinct areas of ${AUDIT_AREAS.join(', ')}`);
   const kind = areas.length === AUDIT_AREAS.length ? 'full' : 'scoped';
-  const reviewed = now.toISOString();
+  // the actual review time (audit.md), as check:audits reads it: an ISO time in UTC with milliseconds, not in the future
+  const reviewed = one(o, 'reviewed');
+  const time = Date.parse(reviewed);
+  if (!Number.isFinite(time) || new Date(time).toISOString() !== reviewed || time > now + 60000)
+    throw Error('--reviewed is the actual review time, as 2026-01-02T10:30:00.000Z, not in the future');
   const name = `docs/audits/${reviewed.slice(0, 10)}-${topic}`;
   const body = {
     Baseline: `Commit \`${baseline}\`; ${kind} audit (${areas.join(', ')}).`,
@@ -671,7 +676,7 @@ const USAGE = `node tools/new.mjs <kind> [options]
              writes docs/evaluations/<date>-S.md
   owner-check --title T (--on MACHINE --run CMD --expect E)… [--look L --expect E]…
              prints the owner's copy-paste steps, each with its expected result
-  audit --topic T --baseline SHA [--areas code,tests…]  writes the dated report and manifest to fill in
+  audit --topic T --baseline SHA --reviewed ISO-TIME [--areas code,tests…]  writes the report and manifest to fill in
   release --version X.Y.Z --headline H --summary S [--record ID]  bumps VERSION and adds the CHANGELOG entry
   night --name N --repo PATH --deadline HH:MM --cleanup CMD (--stage S --minutes M --run CMD)… [--start HH:MM]
              [--log FILE]                                          prints the night run script
