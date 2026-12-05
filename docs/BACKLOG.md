@@ -733,7 +733,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-111-t01"></a>F-111-T01 — Scenario: a step names a copied harness page to edit | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | `coordinator:F-020-T06` | — | templates-and-rules | PR #391 implemented; awaits review |
 | 🟡 Medium | <a id="f-111-t02"></a>F-111-T02 — Scenario: an owner decision contradicts an older record | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | `coordinator:F-020-T06` | — | templates-and-rules | — |
-| 🟡 Medium | <a id="f-111-t03"></a>F-111-T03 — Scenario: the primary checkout is edited or switched off main | 1.5 h | 0 h | 1.5 h | Planned | `coordinator:F-020-T06` | — | templates-and-rules | — |
+| 🟡 Medium | <a id="f-111-t03"></a>F-111-T03 — Scenario: the primary checkout is edited or switched off main | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | `coordinator:F-020-T06` | — | templates-and-rules | — |
 | 🔴 Large | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 4.5 h | 0 of 3 completed | | | | |
 
 <details>
@@ -743,7 +743,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-111-T01: PR #391 implemented; awaits review. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#401](https://github.com/voidbrain/project-harness/pull/401) |
+| PR / evidence | Steps: F-111-T01: PR #391 implemented; awaits review. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#401](https://github.com/voidbrain/project-harness/pull/401); [#402](https://github.com/voidbrain/project-harness/pull/402) |
 | Components | coordinator:F-020 |
 | Opened | 2026-11-26 |
 | Verification | Pending |
