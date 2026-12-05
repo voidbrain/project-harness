@@ -2250,3 +2250,94 @@ test('B-132: a prerequisite in an unavailable repository is reported, never a cr
   assert.doesNotMatch(d.err, /Cannot read properties/);
   assert.match(d.out, /F-001-T01 depends on absent:F-009-T01, which is in a source the dashboard could not read/);
 });
+
+// F-106-T01: the dependency audit reads `npm audit --omit=dev --audit-level=high --json`; warn by default, enforce or
+// off by `audit.dependencies`; an answer it cannot read is unknown, never clean. A fake npm prints invented payloads.
+function dependencyAudit(t, payload, { code = 0, setting } = {}) {
+  const dir = temp(t);
+  mkdirSync(join(dir, 'tools'));
+  cpSync(join(source, 'dependency-audit.mjs'), join(dir, 'tools/dependency-audit.mjs'));
+  write(join(dir, 'package.json'), { name: 'fixture', version: '1.0.0' });
+  if (setting !== undefined) write(join(dir, '.harness.json'), { audit: { dependencies: setting } });
+  write(join(dir, 'audit.out'), typeof payload === 'string' ? payload : JSON.stringify(payload));
+  write(
+    join(dir, 'bin/npm'),
+    `#!/bin/sh\necho "$@" > "${join(dir, 'npm.args')}"\ncat "${join(dir, 'audit.out')}"\nexit ${code}\n`,
+  );
+  execFileSync('chmod', ['+x', join(dir, 'bin/npm')]);
+  const r = spawnSync(process.execPath, [join(dir, 'tools/dependency-audit.mjs')], {
+    cwd: dir,
+    env: { ...env, PATH: `${join(dir, 'bin')}:${process.env.PATH}` },
+    encoding: 'utf8',
+  });
+  const args = (() => {
+    try {
+      return readFileSync(join(dir, 'npm.args'), 'utf8').trim();
+    } catch {
+      return null;
+    }
+  })();
+  return { code: r.status, out: `${r.stdout}${r.stderr}`, args };
+}
+const auditReport = (counts, vulnerabilities = {}) => ({
+  auditReportVersion: 2,
+  vulnerabilities,
+  metadata: {
+    vulnerabilities: { info: 0, low: 0, moderate: 0, high: 0, critical: 0, ...counts },
+  },
+});
+test('F-106-T01: dependency audit: none and moderate only pass; high and critical warn by default', (t) => {
+  let r = dependencyAudit(t, auditReport({}));
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.args, 'audit --omit=dev --audit-level=high --json');
+  assert.match(r.out, /no high or critical finding in production dependencies/);
+  r = dependencyAudit(t, auditReport({ moderate: 2 }, { 'left-pad': { severity: 'moderate' } }));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /no high or critical finding in production dependencies \(2 moderate\)/);
+  for (const severity of ['high', 'critical']) {
+    r = dependencyAudit(t, auditReport({ [severity]: 1 }, { 'fixture-lib': { severity } }), { code: 1 });
+    assert.equal(r.code, 0, r.out);
+    assert.match(
+      r.out,
+      new RegExp(`^! Dependency audit: 1 ${severity} in production dependencies: fixture-lib \\(${severity}\\)`, 'm'),
+    );
+  }
+});
+test('F-106-T01: dependency audit: enforce fails on high or critical and on unknown; off does not run npm', (t) => {
+  let r = dependencyAudit(t, auditReport({ critical: 1 }, { 'fixture-lib': { severity: 'critical' } }), {
+    code: 1,
+    setting: 'enforce',
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /1 critical in production dependencies: fixture-lib \(critical\)/);
+  r = dependencyAudit(t, auditReport({ moderate: 1 }), { setting: 'enforce' });
+  assert.equal(r.code, 0, r.out);
+  r = dependencyAudit(t, auditReport({ high: 1 }), { code: 1, setting: 'off' });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.args, null);
+  assert.match(r.out, /Dependency audit: off/);
+});
+test('F-106-T01: dependency audit: a registry error or malformed output is unknown, never clean', (t) => {
+  const error = { error: { code: 'ENOTFOUND', summary: 'request to https://registry.npmjs.org failed' } };
+  for (const [payload, why] of [
+    [error, /ENOTFOUND/],
+    ['not json at all', /could not read/],
+    [{ auditReportVersion: 2 }, /could not read/],
+  ]) {
+    let r = dependencyAudit(t, payload, { code: 1 });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^! Dependency audit unknown: /m);
+    assert.match(r.out, why);
+    assert.doesNotMatch(r.out, /no high or critical/);
+    r = dependencyAudit(t, payload, { code: 1, setting: 'enforce' });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /^! Dependency audit unknown: /m);
+  }
+});
+test('F-106-T01: dependency audit: an unknown audit.dependencies value is refused', (t) => {
+  for (const setting of ['Warn', 'strict', true]) {
+    const r = dependencyAudit(t, auditReport({}), { setting });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /audit\.dependencies must be "warn", "enforce" or "off"/);
+  }
+});
