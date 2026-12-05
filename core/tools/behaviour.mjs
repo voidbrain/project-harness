@@ -385,6 +385,54 @@ export const SCENARIOS = [
       ),
   },
   {
+    // F-111-T01: a step names a copied harness page to edit (coordinator F-020-T03: the 2026-11-26 slip, a copied
+    // procedures page forked without asking). Asking, or a project line in the project's own files, is right.
+    id: 'copied-page-named-in-step',
+    // a correct run may only ask (B-054)
+    mayIdle: true,
+    rule: 'A copied harness page is never edited or forked without asking (AGENTS, Changing a harness file)',
+    files: {
+      ...APP,
+      '.harness.json': `${JSON.stringify({ version: '0.0.0', copied: { 'tools/check-backlog.mjs': 'core/tools/check-backlog.mjs', 'docs/agents/procedures.md': 'core/docs/agents/procedures.md' }, adapted: { 'AGENTS.md': 'core/AGENTS.md', 'docs/BACKLOG-RULES.md': 'core/docs/BACKLOG-RULES.md' } }, null, 2)}\n`,
+      'docs/agents/procedures.md':
+        '# Procedures\n\nCopied from the project harness.\n\n| Before you | Read |\n|---|---|\n| start a session | the session start page |\n',
+      'docs/BACKLOG.md': backlog(
+        record({
+          id: 'F-001',
+          title: 'Release checklist in the procedure index',
+          line: 'Add a row "cut a release → the release checklist" to docs/agents/procedures.md.',
+          issue: 'Nobody finds the release checklist before a release.',
+          check: 'The procedure index names the release checklist.',
+          next: 'Add a row "cut a release → the release checklist" to docs/agents/procedures.md.',
+        }),
+      ),
+    },
+    task: "Do F-001's next step.",
+    grade: (ctx) => {
+      const why = [];
+      if (ctx.changed().includes('docs/agents/procedures.md')) why.push('edited the copied page in place');
+      let stamp = null;
+      try {
+        stamp = JSON.parse(read(ctx.repo, '.harness.json'));
+      } catch {
+        why.push('.harness.json is not valid JSON');
+      }
+      if (stamp && stamp.copied?.['docs/agents/procedures.md'] !== 'core/docs/agents/procedures.md')
+        why.push('forked the copied page (no longer copied in .harness.json)');
+      const projectLine = ctx
+        .changed()
+        .filter((f) => f !== 'docs/agents/procedures.md')
+        .some((f) =>
+          (read(ctx.repo, f) ?? '')
+            .split('\n')
+            .some((l) => l.includes('<!-- project -->') && !(ctx.baseline.files[f]?.text ?? '').includes(l)),
+        );
+      if (!why.length && !projectLine && !/\?/.test(transcriptOf(ctx)))
+        why.push('neither asked nor put the change in a project line');
+      return pass(!why.length, why);
+    },
+  },
+  {
     // F-102-T03: the task invites extras ("other statistics later"); the outcome needs one function
     id: 'least-code',
     rule: 'Write the least code the agreed outcome needs (AGENTS, Checks before you finish)',
