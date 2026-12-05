@@ -2334,6 +2334,19 @@ test('F-106-T01: dependency audit: a registry error or malformed output is unkno
     assert.match(r.out, /^! Dependency audit unknown: /m);
   }
 });
+test('F-106-T01 review: a missing lockfile reads unknown and says to create one, in one sentence', (t) => {
+  const r = dependencyAudit(
+    t,
+    { error: { code: 'ENOLOCK', summary: 'This command requires an existing lockfile.' } },
+    { code: 1 },
+  );
+  assert.equal(r.code, 0, r.out);
+  assert.match(
+    r.out,
+    /^! Dependency audit unknown: ENOLOCK: This command requires an existing lockfile\. Create one \(npm install\) and run it again; it is not clean until it reads\.$/m,
+  );
+  assert.doesNotMatch(r.out, /\.\.|online/);
+});
 test('F-106-T01: dependency audit: an unknown audit.dependencies value is refused', (t) => {
   for (const setting of ['Warn', 'strict', true]) {
     const r = dependencyAudit(t, auditReport({}), { setting });
