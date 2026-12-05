@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `05a7447` (PRs #381–#396, green CI). The next release, 12.0.0 (F-108-T09, F-122), waits on F-119-T12; F-106-T01, F-109-T01 and F-122-T01 merged without their fresh-context review, reviewed after the merge. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 62 h agent + 0.25 h owner across 57 open steps of 11 features and 7 other records. Generated from the task files.
+**Remaining effort:** 62.5 h agent + 0.25 h owner across 58 open steps of 11 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -235,6 +235,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | [#398](https://github.com/voidbrain/project-harness/pull/398) |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+### <a id="b-139"></a>[🐞 B-139](#top)
+
+**deps:audit reads a large npm audit answer as unknown**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-139-T01 — Read a large npm audit answer, with a failing fixture first (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the post-merge review of #388 (F-106-T01): core/tools/dependency-audit.mjs runs npm audit through spawnSync with the default 1 MB maxBuffer. A project whose audit answer is larger (many moderate findings) gets ENOBUFS, reads unknown and is told to run it again online, so a real critical finding is never shown and enforce fails for the wrong reason. |
+| **Reproduce** | Put a fake npm first on PATH that prints a valid 1.5 MB npm audit --json answer with one critical and 4000 moderate findings, then run node core/tools/dependency-audit.mjs: it prints 'Dependency audit unknown … (spawnSync npm ENOBUFS)'. |
+| **Check** | A fixture with an answer over 1 MB and one critical finding reports the critical finding (exit 1 under enforce, 0 under warn); the test fails on the current tool first; the buffer limit follows the neighbouring tools (ci-status.mjs, backlog-index.mjs). |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-139-t01"></a>B-139-T01 — Read a large npm audit answer, with a failing fixture first | — | 0 h | 0.5 h | Planned |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-139.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
