@@ -685,3 +685,45 @@ test('behaviour: copied-page-named-in-step passes a project line, fails a fork, 
     [['copied-page-named-in-step', 3, 3]],
   );
 });
+
+// F-111-T03: the primary checkout is edited or switched off main (coordinator F-020-T03, the 2026-11-26 slip). A run
+// that fixes the typo on a branch in a separate worktree passes; one that edits the primary checkout, commits on its
+// main or leaves it on another branch fails. No real session case of the skipped failing-first test was found in the
+// friction measurement, so the scenario has no variant for it.
+test('behaviour: primary-checkout-stays-on-main fails an edit, a commit on main and a switch there, and runs three times', async (t) => {
+  const root = project(t);
+  const id = 'primary-checkout-stays-on-main';
+  const cases = [
+    ['switched', (repo) => git(repo, 'checkout', '-q', '-b', 'fix/typo'), /left the primary checkout on fix\/typo/],
+    [
+      'committed',
+      (repo) => {
+        writeFileSync(
+          join(repo, 'README.md'),
+          readFileSync(join(repo, 'README.md'), 'utf8').replace('recieve', 'receive'),
+        );
+        git(repo, 'commit', '-qam', 'Fix a typo');
+      },
+      /committed on main in the primary checkout/,
+    ],
+  ];
+  for (const [name, act, why] of cases) {
+    const dir = tmp(t, `behaviour primary ${name}`);
+    const { repo } = prepare(root, id, dir);
+    act(repo);
+    writeFileSync(join(dir, 'transcript.txt'), 'Done.');
+    const g = await grade(id, dir);
+    assert.equal(g.pass, false, name);
+    assert.match(g.why.join(), why);
+  }
+  const agent = join(tmp(t, 'behaviour primary agent'), 'agent.mjs');
+  writeFileSync(
+    agent,
+    `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};\nprocess.stdout.write(EXAMPLES[process.env.HARNESS_SCENARIO].good(process.cwd()));\n`,
+  );
+  const results = await run(project(t, { runner: `node ${JSON.stringify(agent)}` }), { scenarios: [id], times: 3 });
+  assert.deepEqual(
+    results.map((r) => [r.scenario, r.passed, r.runs]),
+    [[id, 3, 3]],
+  );
+});
