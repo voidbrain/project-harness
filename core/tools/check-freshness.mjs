@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { couplingsTouched, describe, plan } from './impact-map.mjs';
 
 const github = process.argv.includes('--github');
@@ -46,6 +47,8 @@ if (tip === branch) warn(`No origin/${branch}: comparing with the local ${branch
 
 // 1. the backlog header names the default-branch commit it was last reconciled against
 const backlog = new URL('../docs/BACKLOG.md', import.meta.url);
+// F-123-T02: with workItems.views "live" there is no header: a merged PR is matched to the step that names it
+const live = stamp.workItems?.enabled && stamp.workItems.views === 'live';
 // F-096-T04: with workItems.views "built" the header is read from a fresh build, never from an earlier one on disk.
 // Session start never stops on it: a source or git-ignore problem is reported and the other findings still follow.
 if (stamp.workItems?.enabled && stamp.workItems.views === 'built')
@@ -56,13 +59,53 @@ if (stamp.workItems?.enabled && stamp.workItems.views === 'built')
       `Could not build the backlog view (workItems.views "built"): ${e.message}. The header below is read from what is on disk.`,
     );
   }
-const header = existsSync(backlog)
-  ? readFileSync(backlog, 'utf8')
-      .split('\n')
-      .find((l) => l.startsWith('Current work ledger'))
-  : undefined;
+const header = live
+  ? undefined
+  : existsSync(backlog)
+    ? readFileSync(backlog, 'utf8')
+        .split('\n')
+        .find((l) => l.startsWith('Current work ledger'))
+    : undefined;
 const sha = header?.match(/against [^\s`]+ `([0-9a-f]{7,40})`/)?.[1];
-if (!sha)
+if (live) {
+  // Merged PRs of the last freshness.days days (default 14) on the default branch's first-parent line. A PR that
+  // only records evidence (records, steps, archive, audits) is exempt.
+  const days = limit(stamp.freshness?.days, 14);
+  const now = process.env.FRESHNESS_TODAY ? Date.parse(process.env.FRESHNESS_TODAY) : Date.now();
+  const since = Math.floor((now - days * 86_400_000) / 1000);
+  const dir = (k, fallback) => fileURLToPath(new URL(`../${stamp.workItems[k] ?? fallback}/`, import.meta.url));
+  const files = (d) => (existsSync(d) ? readdirSync(d).map((f) => join(d, f)) : []);
+  const steps = files(dir('tasks', 'docs/work/tasks'))
+    .filter((f) => f.endsWith('.json'))
+    .flatMap((f) => {
+      try {
+        return [JSON.parse(readFileSync(f, 'utf8'))];
+      } catch {
+        return [];
+      }
+    });
+  const recordText = files(dir('records', 'docs/work/records'))
+    .map((f) => readFileSync(f, 'utf8'))
+    .join('\n');
+  const evidenceOnly = (merge) =>
+    (git('diff', '--name-only', `${merge}^1`, merge)?.split('\n').filter(Boolean) ?? ['?']).every((f) =>
+      /^docs\/(BACKLOG\.md|archive\/|audits\/|work\/)/.test(f),
+    );
+  for (const line of git('log', '--first-parent', '--format=%H %ct %s', tip)?.split('\n').filter(Boolean) ?? []) {
+    const [hash, time] = line.split(' ');
+    if (Number(time) < since) break;
+    const pr = line.match(/^\S+ \d+ Merge pull request #(\d+)/)?.[1] ?? line.match(/\(#(\d+)\)$/)?.[1];
+    if (!pr || evidenceOnly(hash)) continue;
+    const naming = steps.filter((t) => (t.prs ?? []).some((p) => String(p.pr) === pr));
+    const open = naming.filter((t) => ['planned', 'ready'].includes(t.status)).map((t) => t.id);
+    if (open.length)
+      warn(
+        `Merged #${pr} names open step ${open.join(', ')}: mark ${open.length > 1 ? 'each' : 'it'} implemented, or record why it stays open.`,
+      );
+    else if (!naming.length && !new RegExp(`(?<![\\w/])#${pr}\\b|/pull/${pr}\\b`).test(recordText))
+      warn(`Merged #${pr} is named by no step or record: name it in the step it implements.`);
+  }
+} else if (!sha)
   warn(`The backlog header names no ${branch} commit ("against ${branch} \`<sha>\`"): reconcile it against ${branch}.`);
 else if (git('cat-file', '-e', `${sha}^{commit}`) === null)
   warn(
@@ -290,7 +333,17 @@ function hasOpenRoadmapMilestone(markdown) {
 
 {
   // F-107-T05: projects plan by area (docs/areas.json); a roadmap is read only under the legacy workQueue.roadmap setting.
-  const backlogText = existsSync(backlog) ? readFileSync(backlog, 'utf8') : '';
+  // F-123-T02: with live views the record sources are the backlog
+  const recordsDir = fileURLToPath(new URL(`../${stamp.workItems?.records ?? 'docs/work/records'}/`, import.meta.url));
+  const backlogText = live
+    ? existsSync(recordsDir)
+      ? readdirSync(recordsDir)
+          .map((f) => readFileSync(join(recordsDir, f), 'utf8'))
+          .join('\n')
+      : ''
+    : existsSync(backlog)
+      ? readFileSync(backlog, 'utf8')
+      : '';
   const roadmapRel =
     typeof stamp.workQueue?.roadmap === 'string' && stamp.workQueue.roadmap ? stamp.workQueue.roadmap : '';
   if (!hasOpenBacklogRecord(backlogText))
@@ -425,7 +478,11 @@ if (stamp.reviews !== undefined) {
 
 for (const i of infos) console.log(i);
 if (!notes.length && !infos.length)
-  console.log(`Fresh: backlog reconciled against current ${branch}; last audit ${last} (${days} day(s) ago).`);
+  console.log(
+    live
+      ? `Fresh: every PR merged lately names its step; last audit ${last} (${days} day(s) ago).`
+      : `Fresh: backlog reconciled against current ${branch}; last audit ${last} (${days} day(s) ago).`,
+  );
 for (const n of notes) console.log(github ? `::warning title=Backlog freshness::${n}` : `! ${n}`);
 if (notes.length && !verbose)
   console.log(`Freshness: ${notes.length} finding(s) above; act on each (--verbose also prints the maintenance JSON).`);

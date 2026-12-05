@@ -90,6 +90,9 @@ const repositorySetting = (config) => {
 // F-096-T02: with workItems.views "built" the ledger is a build output, ignored by git and never committed, so parallel
 // PRs that change different sources never conflict on it.
 const builtViews = (config) => config.views === 'built';
+// F-123-T02: with workItems.views "live" the live index is the status: no header and no published views. The checks
+// still read a fresh build of the sources, git-ignored and never committed, as with built views.
+const localViews = (config) => ['built', 'live'].includes(config.views);
 export function settings(root = process.cwd()) {
   const harness = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
   const config = harness.workItems;
@@ -98,8 +101,8 @@ export function settings(root = process.cwd()) {
   if (config.estimation !== undefined) estimationSettings(config.estimation);
   if (config.featurePlans !== undefined && typeof config.featurePlans !== 'boolean')
     throw Error('Invalid featurePlans setting');
-  if (config.views !== undefined && !['committed', 'built'].includes(config.views))
-    throw Error('Invalid workItems.views: use "committed" (the default) or "built"');
+  if (config.views !== undefined && !['committed', 'built', 'live'].includes(config.views))
+    throw Error('Invalid workItems.views: use "committed" (the default), "built" or "live"');
   if (config.publishHooks !== undefined) {
     if (!Array.isArray(config.publishHooks) || !config.publishHooks.length || config.publishHooks.length > 10)
       throw Error('Invalid workItems.publishHooks: a list of 1 to 10 entries');
@@ -975,7 +978,7 @@ export function renderLedger(root, config, withPlans = true) {
   );
   // F-096-T04: a built view is never an input, so its recap block is not carried into the next build either.
   const current =
-    !builtViews(config) && existsSync(join(root, 'docs/BACKLOG.md'))
+    !localViews(config) && existsSync(join(root, 'docs/BACKLOG.md'))
       ? readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8')
       : '';
   const derived = current.match(recap)?.[0];
@@ -1005,7 +1008,7 @@ export function renderLedger(root, config, withPlans = true) {
       const text = derived ? segment.text.replace(recap, derived) : segment.text;
       output += totals ? text.replace(totalsBlock, totals) : text;
     } else if (typeof segment.header === 'string') {
-      output += headerSegment(root, segment.header, builtViews(config));
+      output += config.views === 'live' ? '' : headerSegment(root, segment.header, builtViews(config));
     } else if (['B', 'F', 'all'].includes(segment.records)) {
       // "all" lists bugs and features as one list in the ledger order (F-059); B and F keep separate groups.
       const groups = segment.records === 'all' ? ['B', 'F'] : [segment.records];
@@ -1346,7 +1349,7 @@ function assertViewUncommitted(root) {
 // never what an earlier build left on disk. Committed views: nothing changes (null, false).
 export function builtLedger(root = process.cwd()) {
   const config = settings(root);
-  return config && builtViews(config) ? renderLedger(root, config) : null;
+  return config && localViews(config) ? renderLedger(root, config) : null;
 }
 export function buildView(root = process.cwd()) {
   const ledger = builtLedger(root);
@@ -1360,7 +1363,7 @@ export function checkWorkItems(root = process.cwd()) {
   if (!config) return { enabled: false };
   const expected = renderLedger(root, config);
   let actual = expected;
-  if (builtViews(config)) {
+  if (localViews(config)) {
     // Checks run on the sources and a fresh build: what is on disk is replaced, never read.
     assertViewUncommitted(root);
     writeFileSync(join(root, 'docs/BACKLOG.md'), expected);
@@ -1822,7 +1825,7 @@ export async function openPr(
   const commit = (paths, message) => {
     writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
     if (!git(['status', '--porcelain'])) return false;
-    git(['add', '--', ...paths, ...(builtViews(config) ? [] : ['docs/BACKLOG.md'])]);
+    git(['add', '--', ...paths, ...(localViews(config) ? [] : ['docs/BACKLOG.md'])]);
     git(['commit', '-m', trailers.length ? `${message}\n\n${trailers.join('\n')}` : message]);
     return true;
   };

@@ -425,7 +425,7 @@ test('check-freshness: with live views, merged PRs are matched to their steps, n
   land(dir, { pr: 4, files: { 'src/app.txt': 'v4\n' } });
   land(dir, {
     pr: 5,
-    files: { 'docs/work/records/F-001.md': 'records only\n### F-001\n\n| 🔴 | 🔹 P3 | Open | x |\n' },
+    files: { 'docs/work/records/F-002.md': 'records only\n### F-001\n\n| 🔴 | 🔹 P3 | Open | x |\n' },
   });
   land(dir, { pr: 6, files: { 'src/app.txt': 'v6\n' } });
   const out = freshness(dir, { FRESHNESS_TODAY: new Date().toISOString().slice(0, 10) }).out;

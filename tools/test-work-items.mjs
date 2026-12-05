@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, cpSync, symlinkSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+  existsSync,
+  cpSync,
+  symlinkSync,
+  readdirSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -2927,7 +2937,7 @@ test('F-100: the shipped publisher runs the hooks only in its read-only job', ()
   assert.match(jobs.build, /work-items\.mjs publish --prepare/);
   assert.match(jobs.build, /persist-credentials: false/);
 });
-test('F-123-T02: with live views, the ledger readers check a fresh local build; "this PR" is found in the sources', (t) => {
+test('F-123-T02: with live views, the ledger readers check a fresh local build', (t) => {
   const root = builtRepo(t);
   json(join(root, '.harness.json'), { workItems: { ...config, views: 'live' } });
   mkdirSync(join(root, 'tools'), { recursive: true });
@@ -2937,6 +2947,7 @@ test('F-123-T02: with live views, the ledger readers check a fresh local build; 
     'backlog-dependencies.mjs',
     'backlog-queue.mjs',
     'maintenance.mjs',
+    'friction.mjs',
   ])
     cpSync(join('core/tools', tool), join(root, 'tools', tool));
   const fresh = renderLedger(root, settings(root));
@@ -2950,16 +2961,47 @@ test('F-123-T02: with live views, the ledger readers check a fresh local build; 
     spawnSync(process.execPath, [join('tools', tool), ...args], { cwd: root, encoding: 'utf8' });
     assert.equal(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), fresh, `${tool} built the view first`);
   }
-  // a step source this branch changes to say "this PR" fails on the PR's run, with no ledger on the default branch
-  const file = join(root, config.tasks, readdirSync(join(root, config.tasks))[0]);
-  const step = JSON.parse(readFileSync(file, 'utf8'));
-  step.acceptance.push('Done in this PR');
-  writeFileSync(file, JSON.stringify(step, null, 2) + '\n');
-  const run = spawnSync(process.execPath, ['tools/check-backlog.mjs'], {
-    cwd: root,
-    encoding: 'utf8',
-    env: { ...process.env, PR_NUMBER: '42' },
-  });
+});
+test('F-123-T02: with live views, check-backlog finds "this PR" in the step sources a branch adds', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const live = { ...config, featurePlans: true, views: 'live' };
+  rmSync(join(root, config.records, 'B-001.md'));
+  rmSync(join(root, 'docs/BACKLOG.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: live }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    '### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n' +
+      '💻 **→ Human action required: No**<br />Next: from tasks.\n\n| | |\n|---|---|\n| **Issue** | An issue. |\n| **Reproduce** | Steps. |\n| **Check** | A check. |\n\n' +
+      '<details>\n<summary>Next action, estimates and evidence</summary>\n\n**Next action / closure evidence:** Next.\n\n**Estimates:** Small.\n\n' +
+      '| Field | Value |\n|---|---|\n| PR / evidence | None |\n| Opened | 2026-11-15 |\n| Verification | Pending |\n| Reviewed | 2026-11-15 |\n\n</details>\n\n---\n\n',
+  );
+  const step = (acceptance) =>
+    json(join(root, config.tasks, 'F-001-T01.json'), {
+      ...task('F-001-T01'),
+      acceptance,
+      effort: { size: 'small', estimate: '1 h', basis: 'Fixture', reviewed: '2026-11-15', agentHours: 1 },
+    });
+  step(['Observable result']);
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  for (const tool of ['work-items.mjs', 'check-backlog.mjs', 'backlog-dependencies.mjs', 'backlog-queue.mjs'])
+    cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  writeFileSync(join(root, '.gitignore'), 'docs/BACKLOG.md\n');
+  git(root, ['init', '-q', '-b', 'main']);
+  git(root, ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'add', '.']);
+  git(root, ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'Fixture']);
+  const check = () =>
+    spawnSync(process.execPath, ['tools/check-backlog.mjs'], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, PR_NUMBER: '42' },
+    });
+  const fine = check();
+  assert.equal(fine.status, 0, fine.stdout + fine.stderr);
+  step(['Observable result', 'Done in this PR']);
+  const run = check();
   assert.notEqual(run.status, 0);
   assert.match(run.stdout + run.stderr, /this branch adds say "this PR": write #42 instead/);
 });
