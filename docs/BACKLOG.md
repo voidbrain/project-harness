@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `ed1d795` (PRs #335, #342–#382, green CI). v11.2.0 published: F-117, F-120, F-121 and F-123 closed; F-108-T09 (#381, next major) waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 59 h agent + 0.25 h owner across 54 open steps of 11 features and 4 other records. Generated from the task files.
+**Remaining effort:** 60 h agent + 0.25 h owner across 55 open steps of 11 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -124,6 +124,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
+
+</details>
+
+---
+### <a id="b-137"></a>[🐞 B-137](#top)
+
+**Solution stack lacks the SBOM step F-108-T06 says every stack needs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-137-T01 — Add the SBOM step and a version to the solution stack (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the fresh-context review of 🚦 Coordinator#246 (F-023-T01, 2026-12-05): solution/.github/workflows/ci.yml has no npm sbom plus upload-artifact dependency-sbom step, and solution/package-scripts.json has no version, so npm sbom fails with EINVALIDPURLTYPE for npm solution adopters. Coordinator added both (version 0.0.0, the step as in docs/apply/write-ci.md) in #246; until the template has them, the next reconcile may show them as drift. |
+| **Reproduce** | Apply the solution stack to an invented npm fixture and run npm sbom --sbom-format cyclonedx: it fails with EINVALIDPURLTYPE; grep sbom solution/.github/workflows/ci.yml finds nothing. |
+| **Check** | A failing test first: the solution stack's CI has the SBOM step and upload (as docs/apply/write-ci.md), its package scripts carry a version, and npm sbom succeeds on the applied fixture; F-108-T06's every-stack check covers solution. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-137-t01"></a>B-137-T01 — Add the SBOM step and a version to the solution stack | — | 0 h | 1 h | Planned |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-137.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
 
 </details>
 
