@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 8 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 12 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5485,6 +5485,160 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-117
+
+**Worktree installs from the shared npm cache (npm ci --prefer-offline)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v11.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-02 in the 𖣂 NERV chat ("yep"), after agents kept printing "No node_modules in the fresh worktree — installing": every new worktree runs a full `npm ci`, costing time, network and disk with several agents at once; a shared node_modules is not the answer (branches need different versions; a symlinked node_modules already broke a worktree). |
+| **Reproduce** | Create two worktrees and run `npm ci` in each: both download from the registry unless the cache is preferred. |
+| **Check** | The parallel-work procedure (and any tool that prepares a worktree) installs with `npm ci --prefer-offline`, keeping one node_modules per worktree and never a symlink; the reason is stated; projects pick it up on their next reconcile. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: merged #370 on green CI; shipped in v11.2.0; released in v11.2.0. 2026-12-04: F-117-T01 implemented (deps:install prefers the npm cache, test first). 2026-12-02: planned at the owner's request.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#336](https://github.com/voidbrain/project-harness/pull/336) |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### F-120
+
+**Agents stop every process they started; merge-when-green exits when its PR is merged or closed**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v11.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner "yep" 2026-12-03 in the 𖣂 NERV chat, after 345 orphan node processes up to 8 days old were found on the owner's machine: test runners, watchers, servers and landers left running after agents ended. merge-when-green keeps waiting on a PR that someone else merged or closed. |
+| **Reproduce** | Run merge-when-green on a PR, then merge or close the PR by hand: the tool keeps polling. Count leftover node processes after a session: ps -axo pid,etime,command \| grep node. |
+| **Check** | A rule for every project (core AGENTS.md safety block, word for word in this repository): stop every process you started (tests, watchers, servers, landers) before ending and before removing a worktree; merge-when-green exits 0 with a message when its PR is merged, non-zero when closed, with a test for each; the behaviour run passes before release (like C12–C14, F-116). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: merged #372 on green CI; shipped in v11.2.0; released in v11.2.0. 2026-12-05: F-120-T02 closed: owner "so keep strict": no exception for landers; the rule is unchanged. 2026-12-05: F-120-T02 opened: owner decision whether a lander may keep running after its session (raised by the #372 review; owner undecided, the rule stays strict meanwhile). 2026-12-04: F-120-T01 implemented on the owner's approval ("Harness:F-120-T01 ok"): the stop-your-processes rule in the safety block; merge-when-green exits 6 on a PR closed without merging; release after the behaviour run. 2026-12-03: opened; first step F-120-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#340](https://github.com/voidbrain/project-harness/pull/340) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+### F-121
+
+**merge-when-green reports a GitHub Actions outage while it waits**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v11.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner "yes" 2026-12-02 in the 𖣂 NERV chat, after a GitHub Actions outage left checks unstarted or pending for a long time with no explanation from the lander. |
+| **Reproduce** | During an Actions incident on githubstatus.com, run merge-when-green on a PR whose checks do not start: it only waits. |
+| **Check** | When checks do not start or stay pending past a threshold, merge-when-green reads GitHub's status page (githubstatus.com API) and prints "GitHub Actions outage: waiting" while an Actions incident is open; it never merges on pending; a test with a stubbed status response; the behaviour run passes before release (like C12–C14, F-116). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: merged #371 on green CI; shipped in v11.2.0; released in v11.2.0. 2026-12-04: F-121-T01 implemented (status-page check, test first); release after the behaviour run. 2026-12-03: opened; first step F-121-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#340](https://github.com/voidbrain/project-harness/pull/340) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+### F-123
+
+**Projects on the live index: no built ledger, no header catch-up**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v11.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03 in a 𖣂 nerv session: views are centralised in NERV through the live index, so the built `docs/BACKLOG.md` and the reconciliation header ("reviewed … against main <sha>", hand-written PR lists) are not read by anyone. 𖣂 nerv's reconciliation of 2026-12-03 moved the header and listed 48 PRs by hand. |
+| **Reproduce** | check:freshness warns "The backlog is behind main by N merged PR(s) … move the header to the current main"; the header is parsed from docs/archive/reconciliation-<year>.md and shown only in docs/BACKLOG.md. |
+| **Check** | A project setting (for projects whose records the live index reads) turns off the built ledger and its publication (backlog-views) and the header; check:freshness then warns only for a merged PR whose named step is still open (and a PR no record names); the checks that build the ledger read the sources directly; the reconciliation log keeps prose for decisions and exceptions only; tests for both settings; release. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Design (F-123-T01, 2026-12-04).** The setting is a third value, `workItems.views: "live"`, next to `committed` and `built` (F-096). With it, no `docs/BACKLOG.md` is built, written or published (no `backlog-views` branch) and there is no header. Every reader of the ledger or the header, and its replacement under the setting:
+
+| Reader | What it reads today | Under `views: "live"` |
+|---|---|---|
+| `check-freshness` 1 | The header's "against main `<sha>`", then the PRs merged since | No header. It lists PRs merged in the last `freshness.days` (default 14) and warns for a merged PR whose named step is still open (planned, in progress), and for a merged PR no step or record names. A PR that only records evidence is exempt, as now. |
+| `check-freshness` 3d | The ledger text, to see if any record is open | The records folder: any record not Closed. |
+| `check-backlog` | Ledger layout (signal, recap, collapsed actions, metadata, dates, table widths); "this PR" lines against the default branch's ledger; the `## Other changes` size | The record files and step JSON directly (the checks that apply to one record run per record file). "This PR" is checked in records and steps against the default branch. The Other changes rule is dropped, since there is no ledger. |
+| `backlog-dependencies`, `backlog-queue` | The ledger as one source among the record files | The record files only (the code already handles a source other than the ledger). An external link `repo/blob/<ref>/docs/BACKLOG.md#f-019` is written as `docs/work/records/F-019.md` (ordering.md). |
+| `maintenance` | An outcome's target heading in the ledger | `docs/work/records/<ID>.md` exists and the record is not Closed. |
+| `merge-backlog` | Resolves ledger conflicts | Not used: there is no ledger file. |
+| `behaviour` scenarios | Fixture ledgers | Unchanged: the scenarios keep the committed layout. A scenario that checks a record's human action reads the record file when the setting is on. |
+| `work-items` build and publish, CI's "build the ledger first" step | Builds `docs/BACKLOG.md`, publishes it | Off. `work:build` validates the sources only. |
+| `backlog-index` (live index) | Renders the ledger in memory from the sources | Unchanged: it never reads a file, so the live index works the same. |
+| `solution.mjs` dashboard | Each component's ledger | Retired by F-122. Its check reads the manifest only. |
+| Docs: BACKLOG-RULES (lines 3, 5, 17), session-start, ledger-header, review, ordering | Name the ledger, the header and Other changes | Under the setting the records folder and the live index are the status, and the header procedure does not apply. The reconciliation log keeps prose for decisions and exceptions only. |
+
+Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matched to its step only through the step's `prs` (a PR no step names then warns until a step cites it). The second is stricter and needs no window; it is the proposal, and `days` only bounds how far back git is read.
+
+**Next action / closure evidence:** Closed 2026-12-05: merged #380, #382 on green CI; shipped in v11.2.0; released in v11.2.0. 2026-12-05: release 11.2.0 prepared (VERSION, CHANGELOG) in #382; F-123 closes once the v11.2.0 tag is published. 2026-12-05: second review of #380 fixed in it: under live views a direct push that changes only records or steps is due (the records-only exemption applies to a merged PR), and the output and session-start name the `freshness.days` window, beyond which a finding is not reported (exempting no-PR commits from the window would need a gh lookup per older commit). Not fixed, noted from that review: `names()` also matches `/pull/N` links to other repositories; a mention of #N in the reconciliation log clears a failed-CI warning; `evidenceOnly` hardcodes `docs/work/` although the folders are settings. 2026-12-05: F-123-T02 implemented in #380 on the owner's "F-123 go": `workItems.views: "live"` (no header, never published, per-step freshness), with the rule text for the setting; next F-123-T03. 2026-12-04: F-123-T01 implemented: the design table above (setting `workItems.views: "live"`). Next: F-123-T02. 2026-12-03: opened on the owner's instruction in a 𖣂 nerv session. F-123-T01 first.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
 
 </details>
 

@@ -4,7 +4,7 @@
   "parent": "F-120",
   "title": "Rule and merge-when-green exit: failing test first, then the change",
   "goal": "Rule and merge-when-green exit: failing test first, then the change",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A rule for every project (core AGENTS.md safety block, word for word in this repository): stop every process you started (tests, watchers, servers, landers) before ending and before removing a worktree; merge-when-green exits 0 with a message when its PR is merged, non-zero when closed, with a test for each; the behaviour run passes before release (like C12–C14, F-116).",
     "Owner 2026-12-04 in a 𖣂 NERV session (\"Harness:F-120-T01 ok\"): approved adding the rule to every project",
@@ -27,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-04",
-    "agentHours": 2
+    "agentHours": 0
   },
   "prs": [
     {
