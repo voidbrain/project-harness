@@ -407,6 +407,34 @@ test('check-freshness: merge-commit and squash merges are both found; a records-
   );
 });
 
+// F-123-T02: with workItems.views "live" there is no ledger header: freshness warns for a merged PR whose named step is
+// still open, and for a merged PR no step or record names.
+test('check-freshness: with live views, merged PRs are matched to their steps, not to a header', (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { freshness: { auditDays: 7 }, workItems: live } });
+  const step = (id, status, prs) => JSON.stringify({ id, parent: 'F-001', status, prs: prs.map((pr) => ({ pr })) });
+  write(dir, {
+    'docs/work/records/F-001.md': '### F-001\n\n**Invented**\n\n| 🔴 | 🔹 P3 | Open | 🟢 Small |\n\nEvidence: #6.\n',
+    'docs/work/tasks/F-001-T01.json': step('F-001-T01', 'planned', [2]),
+    'docs/work/tasks/F-001-T02.json': step('F-001-T02', 'implemented', [4]),
+  });
+  commitAll(dir, 'records');
+  git(dir, 'push', '-q', 'origin', 'main');
+  land(dir, { pr: 2, files: { 'src/app.txt': 'v2\n' } });
+  land(dir, { pr: 3, files: { 'src/app.txt': 'v3\n' } });
+  land(dir, { pr: 4, files: { 'src/app.txt': 'v4\n' } });
+  land(dir, {
+    pr: 5,
+    files: { 'docs/work/records/F-001.md': 'records only\n### F-001\n\n| 🔴 | 🔹 P3 | Open | x |\n' },
+  });
+  land(dir, { pr: 6, files: { 'src/app.txt': 'v6\n' } });
+  const out = freshness(dir, { FRESHNESS_TODAY: new Date().toISOString().slice(0, 10) }).out;
+  assert.match(out, /^! Merged #2 names open step F-001-T01: mark it implemented, or record why it stays open\.$/m);
+  assert.match(out, /^! Merged #3 is named by no step or record: name it in the step it implements\.$/m);
+  assert.doesNotMatch(out, /#4|#5|#6/, 'an implemented step, a records-only PR and a PR a record names are fine');
+  assert.doesNotMatch(out, /header|behind main/, 'no header under live views');
+});
+
 test('check-freshness: reconciliation is folded into working PRs until a count or age limit makes it due', (t) => {
   const dir = freshProject(t);
   land(dir, { pr: 2, files: { 'src/app.txt': 'v2\n' } });
