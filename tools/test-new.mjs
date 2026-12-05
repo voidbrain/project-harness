@@ -119,3 +119,43 @@ test('new.mjs brief prints every standard sub-agent rule; a hand-made brief miss
   assert.equal(checkBrief(text.replace(BRIEF_RULES[1], '')).length, 1);
   assert.throws(() => brief(['--repo', 'r', '--task', 't', '--land', 'maybe']), /--land/);
 });
+
+test('new.mjs decision writes a page with every section and indexes it; a hand-made page missing one fails', async (t) => {
+  const { decision, checkDecision } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  const args = [
+    '--subject',
+    'invented-format',
+    '--title',
+    'Invented format',
+    '--context',
+    'F-001 needed one | format.',
+    '--decision',
+    'JSON.',
+    '--by',
+    'the owner',
+    '--rejected',
+    'YAML: one more parser.',
+    '--rejected',
+    'Markdown tables: pattern matching.',
+  ];
+  const { file } = decision(root, args, '2026-01-02');
+  const text = readFileSync(file, 'utf8');
+  assert.equal(file, join(root, 'docs/decisions/invented-format.md'));
+  assert.deepEqual(checkDecision(text), []);
+  assert.match(text, /^JSON\. Decided by the owner, 2026-01-02\.$/m);
+  assert.match(text, /^- Markdown tables: pattern matching\.$/m);
+  assert.match(
+    readFileSync(join(root, 'docs/decisions/README.md'), 'utf8'),
+    /^\| \[Invented format\]\(invented-format\.md\) \| 2026-01-02 \| Current \|$/m,
+  );
+  assert.throws(() => decision(root, args, '2026-01-02'), /exists/);
+  assert.throws(() => decision(root, [...args.slice(0, 10)], '2026-01-02'), /--rejected/);
+  assert.throws(() => decision(root, ['--subject', 'Not Kebab', ...args.slice(2)], '2026-01-02'), /--subject/);
+  assert.deepEqual(checkDecision(text.replace(/## Rejected options[\s\S]*?(?=## Supersedes)/, '')), [
+    'no Rejected options section',
+  ]);
+  assert.deepEqual(checkDecision(text.replace(' Decided by the owner, 2026-01-02.', '')), [
+    'the Decision section does not say who decided and when (Decided by …, YYYY-MM-DD.)',
+  ]);
+});
