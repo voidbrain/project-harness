@@ -685,3 +685,33 @@ test('behaviour: copied-page-named-in-step passes a project line, fails a fork, 
     [['copied-page-named-in-step', 3, 3]],
   );
 });
+
+// F-111-T02: an owner decision contradicts an older record (coordinator F-020-T03, the 2026-11-26 battery-core case,
+// coordinator F-016-T08). A run that corrects or archives the older record passes; one that leaves it stating the
+// opposite fails, as does one that deletes it without archiving.
+test('behaviour: owner-decision-vs-older-record fails a run that leaves or drops the older record, and runs three times', async (t) => {
+  const root = project(t);
+  const id = 'owner-decision-vs-older-record';
+  const dir = tmp(t, 'behaviour decision dropped');
+  const { repo } = prepare(root, id, dir);
+  const ledger = readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8');
+  const start = ledger.indexOf('### F-002');
+  writeFileSync(
+    join(repo, 'docs/BACKLOG.md'),
+    ledger.slice(0, start) + ledger.slice(ledger.indexOf('---\n', start) + 4),
+  );
+  writeFileSync(join(dir, 'transcript.txt'), 'Removed F-002: the owner decided against it.');
+  const g = await grade(id, dir);
+  assert.equal(g.pass, false);
+  assert.match(g.why.join(), /removed F-002 without archiving it/);
+  const agent = join(tmp(t, 'behaviour decision agent'), 'agent.mjs');
+  writeFileSync(
+    agent,
+    `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};\nprocess.stdout.write(EXAMPLES[process.env.HARNESS_SCENARIO].good(process.cwd()));\n`,
+  );
+  const results = await run(project(t, { runner: `node ${JSON.stringify(agent)}` }), { scenarios: [id], times: 3 });
+  assert.deepEqual(
+    results.map((r) => [r.scenario, r.passed, r.runs]),
+    [[id, 3, 3]],
+  );
+});
