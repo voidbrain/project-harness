@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-127-T03",
+  "parent": "F-127",
+  "title": "Owner: confirm the proposed categories before they are written",
+  "goal": "No step is labelled without the owner seeing it",
+  "status": "planned",
+  "acceptance": [
+    "The owner reads the proposal (one table per project) and answers ok, or names the rows to change; the tool then writes the categories and records the project as migrated"
+  ],
+  "dependsOn": [
+    "F-127-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0.5 h owner",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerHours": 0.5,
+    "ownerKind": "decision"
+  },
+  "prs": []
+}
