@@ -4,12 +4,13 @@
   "parent": "F-103",
   "title": "Recorded skips in .harness.json",
   "goal": "A component records why it skips a shared asset, machine-readable",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     ".harness.json sharedAssets.skips [{asset, scope: project|record ID, reason}] read by solution.mjs",
     "check fails on an unknown asset or a skip with no reason",
     "Fixture tests in tools/test-profiles.mjs, committed failing first",
-    "A component with no skips is unchanged"
+    "A component with no skips is unchanged",
+    "2026-12-05, closed without building: owner decision in the NERV chat; the shared-asset checks move to the live index as coordinator:F-033-T17, since solution.mjs retires with the dashboard file (coordinator:F-033-T06)"
   ],
   "dependsOn": [
     "F-103-T01"
@@ -39,8 +40,8 @@
     "size": "small",
     "estimate": "2.5 h remaining",
     "basis": "Estimated 2026-11-26 at agent speed: a settings key, its validation and fixtures. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 2.5,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5
   },

@@ -4,12 +4,13 @@
   "parent": "F-103",
   "title": "Manifest sharedAssets and its check",
   "goal": "solution.json accepts sharedAssets and solution.mjs check validates them",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "sharedAssets entries {id, component, kind: ui|logic|evaluation} accepted in the solution manifest",
     "check fails on an unknown component, an unknown kind or a duplicate id",
     "Fixture tests in tools/test-profiles.mjs, committed failing first",
-    "A solution without sharedAssets is unchanged"
+    "A solution without sharedAssets is unchanged",
+    "2026-12-05, closed without building: owner decision in the NERV chat; the shared-asset checks move to the live index as coordinator:F-033-T17, since solution.mjs retires with the dashboard file (coordinator:F-033-T06)"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,8 +37,8 @@
     "size": "small",
     "estimate": "3 h remaining",
     "basis": "Estimated 2026-11-26 at agent speed: a manifest field, its validation and fixtures. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 3,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3
   },

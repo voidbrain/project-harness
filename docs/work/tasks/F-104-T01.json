@@ -4,11 +4,12 @@
   "parent": "F-104",
   "title": "Gap kind: prerequisite met but not recorded",
   "goal": "Each done prerequisite of another repository missing from externalMet is proposed, whatever the state of the step's other prerequisites",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "New kind \"Prerequisite met but not recorded\" per prerequisite: <repo>: record <dep> in externalMet on <step>",
     "The existing \"Waits on work that is done\" still fires when every prerequisite is done",
-    "Fixture tests in tools/test-profiles.mjs, committed failing first: a step with one of two external prerequisites done and unrecorded produces one gap"
+    "Fixture tests in tools/test-profiles.mjs, committed failing first: a step with one of two external prerequisites done and unrecorded produces one gap",
+    "2026-12-05, closed without building: owner decision in the NERV chat; the three gap kinds are planned in the live index as coordinator:F-033-T14, since solution.mjs retires with the dashboard file (coordinator:F-033-T06)"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,8 +36,8 @@
     "size": "small",
     "estimate": "3 h remaining",
     "basis": "Estimated 2026-11-26 at agent speed: one gap kind over the existing prerequisite reader and fixtures. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 3,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3
   },

@@ -4,12 +4,13 @@
   "parent": "F-104",
   "title": "Audit cadence: enforce flag and three gap kinds",
   "goal": "The audits table shows audit.enforce and the gap review proposes the three cadence actions",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "\"Audits, reviews and harness\" Last audit cell gains enforce on or enforce off",
     "Kinds: never fully audited (no full manifest without a blocked area), full audit overdue (older than audit.days), full audit with enforce off",
     "Fixture tests in tools/test-profiles.mjs, committed failing first: one fixture per kind; a current full audit with enforce on produces none",
-    "A component with no audit settings uses the defaults (days 7, enforce off) and the gap reads as a proposal, not a failure"
+    "A component with no audit settings uses the defaults (days 7, enforce off) and the gap reads as a proposal, not a failure",
+    "2026-12-05, closed without building: owner decision in the NERV chat; the three gap kinds are planned in the live index as coordinator:F-033-T14, since solution.mjs retires with the dashboard file (coordinator:F-033-T06)"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,8 +38,8 @@
     "size": "small",
     "estimate": "4 h remaining",
     "basis": "Estimated 2026-11-26 at agent speed: three gap kinds over data projectHealth already reads, one table cell and fixtures. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 4,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 4,
     "estimateAgentHours": 4
   },
