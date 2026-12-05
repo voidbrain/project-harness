@@ -244,3 +244,24 @@ test('check-tooling: a CI without deps:audit is noted, fails under enforce, and 
   assert.equal(off.code, 0, off.out);
   assert.doesNotMatch(off.out, /deps:audit/);
 });
+
+test('check-tooling: an unknown audit.dependencies value fails and names the setting', (t) => {
+  const r = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': CI,
+    '.harness.json': { audit: { dependencies: 'Enforce' } },
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /audit\.dependencies must be "warn", "enforce" or "off" in \.harness\.json, not "Enforce"/);
+});
+
+test('check-tooling: a missing deps:audit step under enforce points to the audit procedure, not the linter one', (t) => {
+  const r = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': CI,
+    '.harness.json': { audit: { dependencies: 'enforce' } },
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /See docs\/apply\/write-tools\.md, "Dependency audit"/);
+  assert.doesNotMatch(r.out, /Lint and format config/);
+});
