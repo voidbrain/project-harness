@@ -387,3 +387,33 @@ test('new.mjs night prints a run script: wait, keep awake, clean up, fresh workt
     'no caffeinate (keeps the machine awake until the deadline)',
   ]);
 });
+
+test('new.mjs handoff prints what a stopping agent leaves, every list stated, none included', async () => {
+  const { handoff, checkHandoff } = await import('../core/tools/new.mjs');
+  const args = [
+    '--repo',
+    'example/app',
+    '--task',
+    'F-001-T02',
+    '--base',
+    'a'.repeat(40),
+    '--worktree',
+    '../app.worktrees/f001 (feat/f001)',
+    '--pr',
+    '#12 open, CI green, needs review',
+    '--running',
+    'none',
+    '--checks',
+    'npm test: 40 pass',
+    '--next',
+    'F-001-T03',
+    '--blocker',
+    'none',
+  ];
+  const text = handoff(args, '2026-01-02');
+  assert.deepEqual(checkHandoff(text), []);
+  assert.match(text, /^Open PRs:\n- #12 open, CI green, needs review$/m);
+  assert.match(text, /^Running \(landers, servers, watchers\):\n- none$/m);
+  assert.throws(() => handoff(args.slice(0, -2)), /--blocker/);
+  assert.deepEqual(checkHandoff(text.replace(/^Open PRs:\n- .*\n/m, '')), ['no Open PRs list']);
+});
