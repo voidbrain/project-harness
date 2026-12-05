@@ -159,3 +159,40 @@ test('new.mjs decision writes a page with every section and indexes it; a hand-m
     'the Decision section does not say who decided and when (Decided by …, YYYY-MM-DD.)',
   ]);
 });
+
+test('new.mjs evaluation writes a dated report with setup, table, reading and sources; a hand-made wrong one fails', async (t) => {
+  const { evaluation, checkEvaluation } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  const args = [
+    '--subject',
+    'invented-trial',
+    '--title',
+    'Invented trial (F-001-T01)',
+    '--question',
+    'Is the invented tool faster?',
+    '--setup',
+    'Three runs each on an invented machine.',
+    '--columns',
+    'Tool;Time',
+    '--row',
+    'old;4 s',
+    '--row',
+    'new | fast;2 s',
+    '--reading',
+    'New is twice as fast.',
+    '--source',
+    'https://example.invalid/tool',
+  ];
+  const { file } = evaluation(root, args, '2026-01-02');
+  assert.equal(file, join(root, 'docs/evaluations/2026-01-02-invented-trial.md'));
+  const text = readFileSync(file, 'utf8');
+  assert.deepEqual(checkEvaluation(text), []);
+  assert.match(text, /^# Invented trial \(F-001-T01\), 2026-01-02$/m);
+  assert.match(text, /^\| new \\\| fast \| 2 s \|$/m);
+  assert.throws(() => evaluation(root, args, '2026-01-02'), /exists/);
+  assert.throws(() => evaluation(root, [...args.slice(0, 10), '--row', 'one;two;three', ...args.slice(12)]), /cells/);
+  assert.deepEqual(checkEvaluation(text.replace(/## Sources[\s\S]*$/, '')), ['no Sources section']);
+  assert.deepEqual(checkEvaluation(text.replace('| new \\| fast | 2 s |', '| new | fast | 2 s |')), [
+    'a Results row has 3 cells, the header 2',
+  ]);
+});
