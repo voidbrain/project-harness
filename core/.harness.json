@@ -16,6 +16,7 @@
     "tools/test-timing-reporter.mjs": "core/tools/test-timing-reporter.mjs",
     "tools/check-freshness.mjs": "core/tools/check-freshness.mjs",
     "tools/check-tooling.mjs": "core/tools/check-tooling.mjs",
+    "tools/dependency-audit.mjs": "core/tools/dependency-audit.mjs",
     ".claude/agents/mechanical-reviewer.md": "core/.claude/agents/mechanical-reviewer.md",
     ".claude/agents/design-reviewer.md": "core/.claude/agents/design-reviewer.md",
     "tools/impact-map.mjs": "core/tools/impact-map.mjs",

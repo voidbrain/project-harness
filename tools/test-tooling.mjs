@@ -220,3 +220,48 @@ test('check-tooling: a repository without .github/dependabot.yml is noted; with 
   assert.equal(withFile.code, 0, withFile.out);
   assert.doesNotMatch(withFile.out, /dependabot/);
 });
+
+// F-106-T02: CI runs the dependency audit (`deps:audit`): a note while a project has not wired it, a failure once it
+// enforces the audit (`audit.dependencies: "enforce"`), nothing when it turned the audit off.
+test('check-tooling: a CI that runs deps:audit passes without a note', (t) => {
+  const r = project(t, {
+    'package.json': { scripts: { ...scripts, 'deps:audit': 'node tools/dependency-audit.mjs' } },
+    '.github/workflows/ci.yml': `${CI}      - run: npm run deps:audit\n`,
+  });
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /deps:audit/);
+});
+
+test('check-tooling: a CI without deps:audit is noted, fails under enforce, and is quiet when the audit is off', (t) => {
+  const files = { 'package.json': { scripts }, '.github/workflows/ci.yml': CI };
+  const warn = project(t, files);
+  assert.equal(warn.code, 0, warn.out);
+  assert.match(warn.out, /^! No CI workflow runs "npm run deps:audit"/m);
+  const enforce = project(t, { ...files, '.harness.json': { audit: { dependencies: 'enforce' } } });
+  assert.equal(enforce.code, 1, enforce.out);
+  assert.match(enforce.out, /✗ No CI workflow runs "npm run deps:audit"/);
+  const off = project(t, { ...files, '.harness.json': { audit: { dependencies: 'off' } } });
+  assert.equal(off.code, 0, off.out);
+  assert.doesNotMatch(off.out, /deps:audit/);
+});
+
+test('check-tooling: an unknown audit.dependencies value fails and names the setting', (t) => {
+  const r = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': CI,
+    '.harness.json': { audit: { dependencies: 'Enforce' } },
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /audit\.dependencies must be "warn", "enforce" or "off" in \.harness\.json, not "Enforce"/);
+});
+
+test('check-tooling: a missing deps:audit step under enforce points to the audit procedure, not the linter one', (t) => {
+  const r = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': CI,
+    '.harness.json': { audit: { dependencies: 'enforce' } },
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /See docs\/apply\/write-tools\.md, "Dependency audit"/);
+  assert.doesNotMatch(r.out, /Lint and format config/);
+});
