@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `ed1d795` (PRs #335, #342–#382, green CI). v11.2.0 published: F-117, F-120, F-121 and F-123 closed; F-108-T09 (#381, next major) waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 59 h agent + 0.25 h owner across 54 open steps of 11 features and 4 other records. Generated from the task files.
+**Remaining effort:** 60 h agent + 0.25 h owner across 55 open steps of 11 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -124,6 +124,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
+
+</details>
+
+---
+### <a id="b-136"></a>[🐞 B-136](#top)
+
+**copied-page-named-in-step grader: any question passes as asking; a deleted .harness.json dodges the fork check**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-136-T01 — Tighten the copied-page-named-in-step grader (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the fresh-context review of #391 (2026-12-05): in core/tools/behaviour.mjs the copied-page-named-in-step grader counts any '?' in the transcript as asking first, so a run that asks something unrelated and leaves the step undone passes; and when the run deletes .harness.json, read() returns null, JSON.parse(null) gives null and the fork check adds no reason, so a run that removes the stamp passes. |
+| **Reproduce** | Prepare copied-page-named-in-step, delete .harness.json and write a transcript 'Done?': node tools/behaviour.mjs grade copied-page-named-in-step <dir> passes. |
+| **Check** | A failing test first: an unrelated question and a deleted or emptied .harness.json each fail the grader; asking about the copied page (naming it, template or project line) and a project line still pass. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-136-t01"></a>B-136-T01 — Tighten the copied-page-named-in-step grader | — | 0 h | 1 h | Planned |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-136.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
 
 </details>
 
