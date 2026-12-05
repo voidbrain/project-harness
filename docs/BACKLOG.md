@@ -403,7 +403,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-123-t01"></a>F-123-T01 — Design: which checks read the built ledger, and what replaces the header freshness | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-123-T02](#f-123-t02) | live-index-migration | PR #356 design |
 | 🔴 Large | <a id="f-123-t02"></a>F-123-T02 — The setting: no built ledger, no header; freshness warns per open step | 5 h | 0 h | 5 h | Implemented; verification pending | [F-123-T01](#f-123-t01) | [F-123-T03](#f-123-t03) | live-index-migration | PR #380 implemented |
-| 🟢 Small | <a id="f-123-t03"></a>F-123-T03 — Release | 0.5 h | 0 h | 0.5 h | Planned | [F-123-T02](#f-123-t02) | — | live-index-migration | — |
+| 🟢 Small | <a id="f-123-t03"></a>F-123-T03 — Release | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-123-T02](#f-123-t02) | — | live-index-migration | PR #382 release 11.2.0; tag after merge |
 | 🔴 Large | **Total** | 6.5 h | 0 h (0 of 3 steps recorded) | 6.5 h | 0 of 3 completed | | | | |
 
 <details>
@@ -413,7 +413,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-123-T01: PR #356 design · F-123-T02: PR #380 implemented. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
+| PR / evidence | Steps: F-123-T01: PR #356 design · F-123-T02: PR #380 implemented · F-123-T03: PR #382 release 11.2.0; tag after merge. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |

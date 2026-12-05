@@ -4,7 +4,7 @@
   "parent": "F-123",
   "title": "Release",
   "goal": "Projects adopt it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A minor release; CHANGELOG says how to turn it on"
   ],
@@ -39,5 +39,11 @@
   },
   "areas": [
     "live-index-migration"
+  ],
+  "prs": [
+    {
+      "pr": 382,
+      "note": "release 11.2.0; tag after merge"
+    }
   ]
 }
