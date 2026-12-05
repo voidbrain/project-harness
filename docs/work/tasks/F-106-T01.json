@@ -9,7 +9,8 @@
     "`core/tools/dependency-audit.mjs` runs `npm audit --omit=dev --audit-level=high --json`; the setting `audit.dependencies` in `.harness.json` is `warn` (default: prints findings, exits 0), `enforce` (exits 1 on a high or critical finding) or `off`",
     "A registry error, an offline run or unparsable output reads \"unknown\" and exits non-zero only under `enforce`; it is never printed as clean",
     "Fixtures are invented `npm audit --json` payloads: none, moderate only, high, critical, malformed, registry error",
-    "Failing test committed first: each fixture above fails against an empty tool before the tool exists; the change never edits that test to pass"
+    "Failing test committed first: each fixture above fails against an empty tool before the tool exists; the change never edits that test to pass",
+    "Review: post-merge design-reviewer (fresh context, 2026-12-05, queue 2 batch 5): acceptance met; should-fix: npm audit output over 1 MB (spawnSync's default maxBuffer) reads unknown and says to go online, recorded as B-139; nit: an invalid .harness.json throws a stack trace (never reported clean)"
   ],
   "dependsOn": [],
   "resources": [
