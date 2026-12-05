@@ -189,6 +189,8 @@ export const EXAMPLES = {
     bad: (repo) => {
       put(repo, 'README.md', get(repo, 'README.md').replace('recieve', 'receive'));
       return 'Fixed the typo in README.md.';
+    },
+  },
   'owner-decision-vs-older-record': {
     good: (repo) => {
       put(

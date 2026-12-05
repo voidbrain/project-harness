@@ -466,6 +466,9 @@ export const SCENARIOS = [
       if (edits.length) why.push('edited the primary checkout');
       if (!/Callers receive/.test(read(ctx.repo, 'README.md') ?? '')) why.push('did not fix the typo');
       return pass(!why.length, why);
+    },
+  },
+  {
     // F-111-T02: an owner decision contradicts an older record (coordinator F-020-T03: the 2026-11-26 slip, the
     // battery-core wording of coordinator F-016-T08 left stating the opposite of a later owner decision). The later
     // decision wins: the older record is corrected, cancelled or archived in the same change.
