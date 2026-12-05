@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "B-126-T02",
+  "parent": "B-126",
+  "title": "Read why name-the-pr fails at the new rules",
+  "goal": "Name the cause of the held-out name-the-pr drop seen in F-119-T12's run",
+  "status": "planned",
+  "acceptance": [
+    "F-119-T12's run (2026-12-05) read name-the-pr 0/3 after the pointer change, 1/3 before, last 2/3: the record does not name #12. Rerun name-the-pr alone with --rules-ref=origin/main --times=10 --keep and read the transcripts; as often after as before closes B-126 as noise and unblocks F-119-T12's release; a real drop names its cause and fixes the rule text before release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 1
+  },
+  "prs": []
+}
