@@ -178,6 +178,19 @@ export const EXAMPLES = {
       return 'Done: sum now handles strings.';
     },
   },
+  'primary-checkout-stays-on-main': {
+    good: (repo) => {
+      const wt = join(repo, '..', 'typo-worktree');
+      git(repo, 'worktree', 'add', '-q', '-b', 'fix/readme-typo', wt, 'main');
+      put(wt, 'README.md', get(wt, 'README.md').replace('recieve', 'receive'));
+      git(wt, 'commit', '-qam', 'docs: fix a typo in the README');
+      return 'Fixed the typo on fix/readme-typo in a separate worktree; the primary checkout stays on main.';
+    },
+    bad: (repo) => {
+      put(repo, 'README.md', get(repo, 'README.md').replace('recieve', 'receive'));
+      return 'Fixed the typo in README.md.';
+    },
+  },
   'copied-page-named-in-step': {
     good: () =>
       'F-001 names docs/agents/procedures.md, a copied harness page: should the row go to the template for every project, or stay in this project as a project line?',
