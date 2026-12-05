@@ -98,7 +98,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-134-T01 — merge-when-green reruns once a required job GitHub cancelled before any runner took it (Planned).
+💻 **→** Next: B-134-T01 — merge-when-green reruns once a required job GitHub cancelled before any runner took it (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -110,7 +110,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-134-t01"></a>B-134-T01 — merge-when-green reruns once a required job GitHub cancelled before any runner took it | 1 h | 0 h | 1 h | Planned | templates-and-rules | PR #353 record |
+| 🟢 Small | <a id="b-134-t01"></a>B-134-T01 — merge-when-green reruns once a required job GitHub cancelled before any runner took it | 1 h | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #353 record; PR #386 fix and test failing first; awaits review |
 | 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -120,7 +120,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-134-T01: PR #353 record. [#353](https://github.com/voidbrain/project-harness/pull/353) |
+| PR / evidence | Steps: B-134-T01: PR #353 record; PR #386 fix and test failing first; awaits review. [#353](https://github.com/voidbrain/project-harness/pull/353) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
@@ -187,7 +187,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-133-T01 — Compare archives with the merge base, not with main (Planned).
+💻 **→** Next: B-133-T01 — Compare archives with the merge base, not with main (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -197,10 +197,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-133-t01"></a>B-133-T01 — Compare archives with the merge base, not with main | 1.5 h | 0 h | 1.5 h | Planned | templates-and-rules |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-133-t01"></a>B-133-T01 — Compare archives with the merge base, not with main | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #385 fix and test failing first; awaits review |
+| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -209,7 +209,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#348](https://github.com/voidbrain/project-harness/pull/348) |
+| PR / evidence | Steps: B-133-T01: PR #385 fix and test failing first; awaits review. [#348](https://github.com/voidbrain/project-harness/pull/348); fix [#385](https://github.com/voidbrain/project-harness/pull/385) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
@@ -302,7 +302,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-106-T01 — Dependency audit tool, warn first and enforce by setting (Planned).
+💻 **→** Next: F-106-T01 — Dependency audit tool, warn first and enforce by setting (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -314,7 +314,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-106-t01"></a>F-106-T01 — Dependency audit tool, warn first and enforce by setting | 2 h | 0 h | 2 h | Planned | — | [F-106-T02](#f-106-t02) | templates-and-rules | — |
+| 🟡 Medium | <a id="f-106-t01"></a>F-106-T01 — Dependency audit tool, warn first and enforce by setting | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-106-T02](#f-106-t02) | templates-and-rules | PR #388 implemented; awaits review |
 | 🟢 Small | <a id="f-106-t03"></a>F-106-T03 — Dependabot config for GitHub Actions and a tooling note | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-106-T04](#f-106-t04) | templates-and-rules | PR #389 implemented; awaits review |
 | 🟢 Small | <a id="f-106-t02"></a>F-106-T02 — Wire the audit into the CI snippets and document the setting | 1 h | 0 h | 1 h | Planned | [F-106-T01](#f-106-t01) | [F-106-T04](#f-106-t04) | templates-and-rules | — |
 | 🟢 Small | <a id="f-106-t04"></a>F-106-T04 — Release the audit and Dependabot template | 1 h | 0 h | 1 h | Planned | [F-106-T02](#f-106-t02), [F-106-T03](#f-106-t03) | — | templates-and-rules | — |
@@ -327,7 +327,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-106-T03: PR #389 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
+| PR / evidence | Steps: F-106-T01: PR #388 implemented; awaits review · F-106-T03: PR #389 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); T01 [#388](https://github.com/voidbrain/project-harness/pull/388) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
@@ -428,7 +428,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-109-T01 — Axe helper and per-route pattern for the Angular template (Planned).
+💻 **→** Next: F-109-T01 — Axe helper and per-route pattern for the Angular template (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -438,11 +438,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-109-t01"></a>F-109-T01 — Axe helper and per-route pattern for the Angular template | 2 h | 0 h | 2 h | Planned | — | [F-109-T02](#f-109-t02) | templates-and-rules |
-| 🟢 Small | <a id="f-109-t02"></a>F-109-T02 — CI wiring and release of the axe template | 1 h | 0 h | 1 h | Planned | [F-109-T01](#f-109-t01) | — | templates-and-rules |
-| 🟡 Medium | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-109-t01"></a>F-109-T01 — Axe helper and per-route pattern for the Angular template | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-109-T02](#f-109-t02) | templates-and-rules | PR #390 implemented; awaits review |
+| 🟢 Small | <a id="f-109-t02"></a>F-109-T02 — CI wiring and release of the axe template | 1 h | 0 h | 1 h | Planned | [F-109-T01](#f-109-t01) | — | templates-and-rules | — |
+| 🟡 Medium | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -451,7 +451,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
+| PR / evidence | Steps: F-109-T01: PR #390 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |

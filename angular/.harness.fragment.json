@@ -3,7 +3,8 @@
     "angular"
   ],
   "copied": {
-    "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs"
+    "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
+    "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs"
   },
   "adapted": {
     "docs/agents/angular.md": "angular/docs/agents/angular.md",

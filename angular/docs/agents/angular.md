@@ -24,6 +24,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - It MUST pass all AXE checks.
 - It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
+- One axe pass per main route in the browser suite, with `tools/axe-routes.mjs` (copied from the harness, F-109-T01): a serious or critical violation fails the route, a moderate or minor one is reported. The project keeps its route list in the browser test that runs the pass (one constant, for example `ROUTES = ['/', '/settings']`), and adds a route there when it adds a main page. The helper takes the suite's own driver (`open(route)` and `evaluate(expression)`) and needs the `axe-core` dev dependency; its header shows the call.
 
 ### Components
 

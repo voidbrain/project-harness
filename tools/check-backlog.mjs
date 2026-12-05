@@ -263,12 +263,15 @@ const have = new Map(); // line -> how many times the local archives hold it
 for (const f of localArchives)
   for (const line of (await history(readFileSync(new URL(f, archiveDir), 'utf8'), true)).split('\n'))
     have.set(line, (have.get(line) ?? 0) + 1);
+// B-133: compared with the newest published commit this checkout contains (the merge base), so a checkout behind the
+// default branch (a tag build, an older branch) is not read as removing the lines added there since.
+const base = git('merge-base', 'HEAD', `origin/${branch}`)?.trim() || `origin/${branch}`;
 const published =
-  git('ls-tree', '--name-only', `origin/${branch}`, 'docs/archive/')
+  git('ls-tree', '--name-only', base, 'docs/archive/')
     ?.split('\n')
     .filter((f) => f.endsWith('.md') && !f.endsWith('/README.md')) ?? [];
 for (const file of published) {
-  const was = (await history(git('show', `origin/${branch}:${file}`) ?? '', false)).split('\n');
+  const was = (await history(git('show', `${base}:${file}`) ?? '', false)).split('\n');
   const left = new Map(have); // counted per published file: two files merged into one may share a line once
   was.forEach((line, i) => {
     if (!line.trim() || /^#{1,2} /.test(line)) return; // blank lines and file/section headings may change with a move

@@ -4,7 +4,7 @@
   "parent": "B-133",
   "title": "Compare archives with the merge base, not with main",
   "goal": "A checkout behind main passes the archive check; a real removal still fails",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "check-backlog.mjs compares local archives with git merge-base HEAD origin/<branch> (main itself when the checkout contains it); a missing merge base keeps today's comparison",
     "Tests committed failing first: a tag behind main passes, a branch behind main passes, a branch that removes or edits an archive line fails",
@@ -42,5 +42,11 @@
   },
   "areas": [
     "templates-and-rules"
+  ],
+  "prs": [
+    {
+      "pr": 385,
+      "note": "fix and test failing first; awaits review"
+    }
   ]
 }
