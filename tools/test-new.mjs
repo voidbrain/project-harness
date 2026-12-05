@@ -235,6 +235,9 @@ test('new.mjs audit writes a dated report and manifest that fail check:audits un
   const { audit, checkAuditReport } = await import('../core/tools/new.mjs');
   const { auditStatus } = await import('../core/tools/check-audits.mjs');
   const root = copy(t);
+  // review of #378 (deliberate change): `reviewed` is the actual review time (audit.md), given by the reviewer, never
+  // the generation time
+  const reviewed = '2026-01-02T10:30:00.000Z';
   const { report, manifest } = audit(root, [
     '--topic',
     'invented-review',
@@ -242,8 +245,15 @@ test('new.mjs audit writes a dated report and manifest that fail check:audits un
     'a'.repeat(40),
     '--areas',
     'code,tests',
+    '--reviewed',
+    reviewed,
   ]);
-  const date = new Date().toISOString().slice(0, 10);
+  const date = '2026-01-02';
+  assert.equal(JSON.parse(readFileSync(manifest, 'utf8')).reviewed, reviewed);
+  const base = ['--topic', 'later', '--baseline', 'a'.repeat(40)];
+  assert.throws(() => audit(root, base), /--reviewed/);
+  assert.throws(() => audit(root, [...base, '--reviewed', '2026-01-02']), /--reviewed/);
+  assert.throws(() => audit(root, [...base, '--reviewed', '2999-01-01T00:00:00.000Z']), /--reviewed/);
   assert.equal(report, join(root, `docs/audits/${date}-invented-review.md`));
   assert.equal(manifest, join(root, `docs/audits/${date}-invented-review.audit.json`));
   // a skeleton claims no review: the existing check refuses it, and the report check lists what is left to write
@@ -261,8 +271,11 @@ test('new.mjs audit writes a dated report and manifest that fail check:audits un
   delete row.areas.tests.limits;
   writeFileSync(manifest, JSON.stringify(row));
   assert.throws(() => auditStatus(root), /tests/);
-  assert.throws(() => audit(root, ['--topic', 'x', '--baseline', 'abc']), /--baseline/);
-  assert.throws(() => audit(root, ['--topic', 'x', '--baseline', 'a'.repeat(40), '--areas', 'code,ui']), /--areas/);
+  assert.throws(() => audit(root, ['--topic', 'x', '--baseline', 'abc', '--reviewed', reviewed]), /--baseline/);
+  assert.throws(
+    () => audit(root, ['--topic', 'x', '--baseline', 'a'.repeat(40), '--areas', 'code,ui', '--reviewed', reviewed]),
+    /--areas/,
+  );
   assert.deepEqual(checkAuditReport('# Invented\n\n## Findings\n\nNone.\n').length, 8);
 });
 
