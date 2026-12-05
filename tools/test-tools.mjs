@@ -407,6 +407,135 @@ test('check-freshness: merge-commit and squash merges are both found; a records-
   );
 });
 
+// F-123-T02: with workItems.views "live" there is no ledger header: freshness warns for a merged PR whose named step is
+// still open, and for a merged PR no step or record names.
+test('check-freshness: with live views, merged PRs are matched to their steps, not to a header', (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { freshness: { auditDays: 7 }, workItems: live } });
+  const step = (id, status, prs) => JSON.stringify({ id, parent: 'F-001', status, prs: prs.map((pr) => ({ pr })) });
+  write(dir, {
+    'docs/work/records/F-001.md': '### F-001\n\n**Invented**\n\n| 🔴 | 🔹 P3 | Open | 🟢 Small |\n\nEvidence: #6.\n',
+    'docs/work/tasks/F-001-T01.json': step('F-001-T01', 'planned', [2]),
+    'docs/work/tasks/F-001-T02.json': step('F-001-T02', 'implemented', [4]),
+  });
+  const records = commitAll(dir, 'records').slice(0, 7);
+  git(dir, 'push', '-q', 'origin', 'main');
+  land(dir, { pr: 2, files: { 'src/app.txt': 'v2\n' } });
+  land(dir, { pr: 3, files: { 'src/app.txt': 'v3\n' } });
+  land(dir, { pr: 4, files: { 'src/app.txt': 'v4\n' } });
+  land(dir, {
+    pr: 5,
+    files: { 'docs/work/records/F-002.md': 'records only\n### F-001\n\n| 🔴 | 🔹 P3 | Open | x |\n' },
+  });
+  land(dir, { pr: 6, files: { 'src/app.txt': 'v6\n' } });
+  // #380 review (deliberate): the fixture's 'records' commit is a direct push of steps, so it is due as well.
+  // #7 is named only in an archive; #8 failed CI; #9 failed CI and the reconciliation log records it; a direct push
+  // has no PR, and another direct push is recorded in the log
+  land(dir, { pr: 7, files: { 'src/app.txt': 'v7\n' } });
+  land(dir, { pr: 8, files: { 'src/app.txt': 'v8\n' } });
+  land(dir, { pr: 9, files: { 'src/app.txt': 'v9\n' } });
+  write(dir, { 'src/app.txt': 'direct\n' });
+  const direct = commitAll(dir, 'direct push').slice(0, 7);
+  write(dir, { 'src/app.txt': 'reviewed\n' });
+  const reviewed = commitAll(dir, 'reviewed push').slice(0, 7);
+  write(dir, {
+    'docs/archive/backlog-2026.md': '# Archive\n\n### B-001\n\nFixed in #7, #8 and #9.\n',
+    'docs/archive/reconciliation-2026.md': `## 2026-12-05 — main \`${reviewed}\`\n\n#9 failed a flaky check; ${reviewed} reviewed.\n`,
+  });
+  commitAll(dir, 'Backlog: record the review');
+  git(dir, 'push', '-q', 'origin', 'main');
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === 'pr' && a[1] === 'list') {
+  const ok = [{ conclusion: 'SUCCESS' }], bad = [{ conclusion: 'SUCCESS' }, { conclusion: 'FAILURE' }];
+  process.stdout.write(JSON.stringify([2, 3, 4, 6, 7, 8, 9].map((number) => ({ number, statusCheckRollup: number >= 8 ? bad : ok }))));
+} else process.exit(1);
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  const out = freshness(dir, {
+    FRESHNESS_TODAY: new Date().toISOString().slice(0, 10),
+    PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
+  }).out;
+  assert.match(out, /^! Merged #2 names open step F-001-T01: mark it implemented, or record why it stays open\.$/m);
+  assert.match(out, /^! Merged #3 is named by no step or record: name it in the step it implements\.$/m);
+  assert.match(
+    out,
+    /^! Merged #8 failed CI: read it \(npm run ci:status -- 8\), then record the outcome in docs\/archive\/reconciliation-<year>\.md\.$/m,
+  );
+  assert.match(
+    out,
+    new RegExp(
+      `^! 2 commit\\(s\\) with no PR found \\(${direct}, ${records}\\): review them \\(git show <hash>\\), then record the review in docs/archive/reconciliation-<year>\\.md\\.$`,
+      'm',
+    ),
+  );
+  assert.doesNotMatch(
+    out,
+    /#4|#5|#6|#7|#9/,
+    'an implemented step, a records-only PR, named PRs and a recorded failure are fine',
+  );
+  assert.doesNotMatch(out, new RegExp(reviewed), 'a reviewed direct push is fine');
+  assert.doesNotMatch(out, /header|behind main/, 'no header under live views');
+  // a shallow clone cannot read the merged PRs: it warns, never reports fresh
+  const shallow = join(tmp(t), 'shallow');
+  execFileSync('git', ['clone', '-q', '--depth', '1', `file://${git(dir, 'remote', 'get-url', 'origin')}`, shallow]);
+  mkdirSync(join(shallow, 'tools'), { recursive: true });
+  for (const f of ['check-freshness.mjs', 'impact-map.mjs']) cpSync(join(core, f), join(shallow, 'tools', f));
+  const thin = freshness(shallow, { FRESHNESS_TODAY: new Date().toISOString().slice(0, 10) }).out;
+  assert.match(
+    thin,
+    /^! Shallow clone: the PRs merged in the last 14 day\(s\) cannot be read; fetch the full history \(git fetch --unshallow\)\.$/m,
+  );
+  assert.doesNotMatch(thin, /^Fresh:/m);
+});
+
+// #380 review: under live views a direct push that changes only records or steps has no PR, so it is due as under
+// built views (the records-only exemption applies to a merged PR); and the window freshness.days is named in the
+// output, so a finding older than it is not silently gone.
+test('check-freshness: with live views, a direct push of a step file is due and the window is named', (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { freshness: { auditDays: 7, days: 10 }, workItems: live } });
+  write(dir, {
+    'docs/work/tasks/F-001-T01.json': JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'planned', prs: [] }),
+  });
+  const setup = commitAll(dir, 'records').slice(0, 7);
+  git(dir, 'push', '-q', 'origin', 'main');
+  land(dir, { pr: 2, files: { 'docs/work/records/F-001.md': '### F-001\n\nInvented, records only.\n' } });
+  write(dir, {
+    'docs/work/tasks/F-001-T01.json': JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'closed', prs: [] }),
+  });
+  const direct = commitAll(dir, 'close a step without a PR').slice(0, 7);
+  git(dir, 'push', '-q', 'origin', 'main');
+  write(dir, { 'bin/gh': `#!${process.execPath}\nprocess.exit(1);\n` });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  const out = freshness(dir, {
+    FRESHNESS_TODAY: new Date().toISOString().slice(0, 10),
+    PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
+  }).out;
+  // the fixture's own first records commit is a direct push of a step file too
+  assert.match(out, new RegExp(`^! 2 commit\\(s\\) with no PR found \\(${direct}, ${setup}\\)`, 'm'));
+  assert.doesNotMatch(out, /#2/, 'a merged PR that only changes records is exempt');
+  assert.match(
+    out,
+    /Live views read the last 10 day\(s\) of history \(freshness\.days\): a finding older than that is not reported\./,
+  );
+});
+
+// F-123-T02 review: reconcile-draft has nothing to draft under live views and says so, instead of failing on a header
+test('reconcile-draft: with live views it names the check that replaces it', (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { workItems: live } });
+  cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
+  const r = run(dir, 'reconcile-draft.mjs');
+  assert.equal(r.code, 0, r.out);
+  assert.match(
+    r.out,
+    /^workItems\.views is "live": there is no header to reconcile\. npm run check:freshness matches/m,
+  );
+});
+
 test('check-freshness: reconciliation is folded into working PRs until a count or age limit makes it due', (t) => {
   const dir = freshProject(t);
   land(dir, { pr: 2, files: { 'src/app.txt': 'v2\n' } });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, cpSync, symlinkSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -2573,7 +2573,8 @@ function builtRepo(t) {
 }
 test('F-096-T02: workItems.views accepts committed or built; anything else is refused', (t) => {
   const root = fixture(t);
-  for (const views of ['committed', 'built', undefined]) {
+  // F-123-T02 (deliberate change): "live" is a third accepted value
+  for (const views of ['committed', 'built', 'live', undefined]) {
     json(join(root, '.harness.json'), { workItems: { ...config, views } });
     assert.equal(settings(root).enabled, true);
   }
@@ -2669,6 +2670,34 @@ test('F-096-T02: with built views, the header never follows the view on disk', (
   // Committed views decide a shallow tie from the committed header (B-022); a built view is never an input.
   assert.notEqual(header(older, false), header(newer, false));
   assert.equal(header(older, true), header(newer, true), 'a stale built view does not steer the new build');
+});
+
+// F-123-T02: live views. The live index is the status: the ledger has no header, is never committed or published;
+// the checks still read a fresh, git-ignored local build of the sources.
+test('F-123-T02: with live views, the ledger has no header, is checked from the sources and is never published', (t) => {
+  const root = builtRepo(t);
+  mkdirSync(join(root, 'docs/archive'), { recursive: true });
+  writeFileSync(join(root, 'docs/archive/reconciliation-2026.md'), '## 2026-11-12 — main `abc1234`\n\nPR #2.\n');
+  const layout = JSON.parse(readFileSync(join(root, config.layout), 'utf8'));
+  layout.segments.unshift({ header: 'docs/archive' });
+  writeFileSync(join(root, config.layout), JSON.stringify(layout));
+  json(join(root, '.harness.json'), { workItems: { ...config, views: 'live' } });
+  const ledger = renderLedger(root, settings(root));
+  assert.doesNotMatch(ledger, /Current work ledger/, 'no reconciliation header');
+  json(join(root, '.harness.json'), { workItems: { ...config, views: 'built' } });
+  assert.match(renderLedger(root, settings(root)), /Current work ledger/, 'built views keep it');
+  json(join(root, '.harness.json'), { workItems: { ...config, views: 'live' } });
+  writeFileSync(join(root, 'docs/BACKLOG.md'), 'stale\n');
+  assert.equal(checkWorkItems(root).records, 2);
+  assert.equal(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), ledger, 'a fresh local build, never the stale one');
+  writeFileSync(join(root, '.gitignore'), '');
+  assert.throws(
+    () => checkWorkItems(root),
+    /workItems\.views is "live" but docs\/BACKLOG\.md is not ignored/,
+    'never committed, and the message names the setting',
+  );
+  writeFileSync(join(root, '.gitignore'), 'docs/BACKLOG.md\n');
+  assert.throws(() => publishViews(root, settings(root)), /views is "built"/, 'never published');
 });
 
 // F-096-T03: on main, CI publishes the built views to the backlog-views branch: main's tree plus the built ledger, so
@@ -2901,6 +2930,103 @@ test('F-100: the shipped publisher runs the hooks only in its read-only job', ()
   assert.match(jobs.publish, /needs: build/);
   assert.match(jobs.build, /work-items\.mjs publish --prepare/);
   assert.match(jobs.build, /persist-credentials: false/);
+});
+test('F-123-T02: with live views, the ledger readers check a fresh local build', (t) => {
+  const root = builtRepo(t);
+  json(join(root, '.harness.json'), { workItems: { ...config, views: 'live' } });
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  for (const tool of [
+    'work-items.mjs',
+    'check-backlog.mjs',
+    'backlog-dependencies.mjs',
+    'backlog-queue.mjs',
+    'maintenance.mjs',
+    'friction.mjs',
+  ])
+    cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  const fresh = renderLedger(root, settings(root));
+  for (const [tool, ...args] of [
+    ['check-backlog.mjs'],
+    ['backlog-dependencies.mjs', '--check'],
+    ['backlog-queue.mjs', '--check'],
+    ['maintenance.mjs', 'check'],
+  ]) {
+    writeFileSync(join(root, 'docs/BACKLOG.md'), 'stale\n');
+    spawnSync(process.execPath, [join('tools', tool), ...args], { cwd: root, encoding: 'utf8' });
+    assert.equal(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), fresh, `${tool} built the view first`);
+  }
+});
+test('F-123-T02: with live views, check-backlog finds "this PR" in the step sources a branch adds', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const live = { ...config, featurePlans: true, views: 'live' };
+  rmSync(join(root, config.records, 'B-001.md'));
+  rmSync(join(root, 'docs/BACKLOG.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: live }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    '### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n' +
+      '💻 **→ Human action required: No**<br />Next: from tasks.\n\n| | |\n|---|---|\n| **Issue** | An issue. |\n| **Reproduce** | Steps. |\n| **Check** | A check. |\n\n' +
+      '<details>\n<summary>Next action, estimates and evidence</summary>\n\n**Next action / closure evidence:** Next.\n\n**Estimates:** Small.\n\n' +
+      '| Field | Value |\n|---|---|\n| PR / evidence | None |\n| Opened | 2026-11-15 |\n| Verification | Pending |\n| Reviewed | 2026-11-15 |\n\n</details>\n\n---\n\n',
+  );
+  const step = (acceptance) =>
+    json(join(root, config.tasks, 'F-001-T01.json'), {
+      ...task('F-001-T01'),
+      acceptance,
+      effort: { size: 'small', estimate: '1 h', basis: 'Fixture', reviewed: '2026-11-15', agentHours: 1 },
+    });
+  step(['Observable result']);
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  for (const tool of ['work-items.mjs', 'check-backlog.mjs', 'backlog-dependencies.mjs', 'backlog-queue.mjs'])
+    cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  writeFileSync(join(root, '.gitignore'), 'docs/BACKLOG.md\n');
+  git(root, ['init', '-q', '-b', 'main']);
+  git(root, ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'add', '.']);
+  git(root, ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'Fixture']);
+  const check = () =>
+    spawnSync(process.execPath, ['tools/check-backlog.mjs'], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, PR_NUMBER: '42' },
+    });
+  const fine = check();
+  assert.equal(fine.status, 0, fine.stdout + fine.stderr);
+  step(['Observable result', 'Done in this PR']);
+  const run = check();
+  assert.notEqual(run.status, 0);
+  // the error names the source file the line is in, not docs/BACKLOG.md
+  assert.match(
+    run.stdout + run.stderr,
+    /docs\/work\/tasks\/F-001-T01\.json: 1 line\(s\) this branch adds say "this PR": write #42 instead/,
+  );
+  // once on the default branch (here a bare origin), the next branch that keeps the line fails until it names the PR
+  const origin = join(root, '..', `${basename(root)}-origin.git`);
+  t.after(() => rmSync(origin, { recursive: true, force: true }));
+  git(root, ['init', '-q', '--bare', '-b', 'main', origin]);
+  git(root, ['remote', 'add', 'origin', origin]);
+  git(root, [
+    '-c',
+    'user.name=t',
+    '-c',
+    'user.email=t@example.invalid',
+    'commit',
+    '-qam',
+    'Merged with the placeholder',
+  ]);
+  git(root, ['push', '-q', 'origin', 'main']);
+  git(root, ['fetch', '-q', 'origin']);
+  const stale = spawnSync(process.execPath, ['tools/check-backlog.mjs'], { cwd: root, encoding: 'utf8' });
+  assert.notEqual(stale.status, 0);
+  assert.match(
+    stale.stdout + stale.stderr,
+    /docs\/work\/tasks\/F-001-T01\.json: 1 line\(s\) already on main still say "this PR"/,
+  );
+  step(['Observable result', 'Done in #42']);
+  const named = spawnSync(process.execPath, ['tools/check-backlog.mjs'], { cwd: root, encoding: 'utf8' });
+  assert.equal(named.status, 0, named.stdout + named.stderr);
 });
 test('F-096-T04: with built views, every ledger reader reads a fresh build, never a stale view', (t) => {
   const root = builtRepo(t);

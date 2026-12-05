@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 68 h agent + 0.25 h owner across 60 open steps of 15 features and 4 other records. Generated from the task files.
+**Remaining effort:** 70 h agent + 0.25 h owner across 60 open steps of 15 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -387,7 +387,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 6.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-123-T01 — Design: which checks read the built ledger, and what replaces the header freshness (Implemented; verification pending).
 
@@ -402,9 +402,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-123-t01"></a>F-123-T01 — Design: which checks read the built ledger, and what replaces the header freshness | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-123-T02](#f-123-t02) | live-index-migration | PR #356 design |
-| 🟡 Medium | <a id="f-123-t02"></a>F-123-T02 — The setting: no built ledger, no header; freshness warns per open step | 3 h | 0 h | 3 h | Planned | [F-123-T01](#f-123-t01) | [F-123-T03](#f-123-t03) | live-index-migration | — |
+| 🔴 Large | <a id="f-123-t02"></a>F-123-T02 — The setting: no built ledger, no header; freshness warns per open step | 5 h | 0 h | 5 h | Implemented; verification pending | [F-123-T01](#f-123-t01) | [F-123-T03](#f-123-t03) | live-index-migration | PR #380 implemented |
 | 🟢 Small | <a id="f-123-t03"></a>F-123-T03 — Release | 0.5 h | 0 h | 0.5 h | Planned | [F-123-T02](#f-123-t02) | — | live-index-migration | — |
-| 🔴 Large | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 4.5 h | 0 of 3 completed | | | | |
+| 🔴 Large | **Total** | 6.5 h | 0 h (0 of 3 steps recorded) | 6.5 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -413,7 +413,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-123-T01: PR #356 design. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
+| PR / evidence | Steps: F-123-T01: PR #356 design · F-123-T02: PR #380 implemented. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |

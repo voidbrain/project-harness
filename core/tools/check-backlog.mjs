@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 // The cue kind from the generated Procedures and Decisions cells (8.0.0); undefined for any other content.
 // F-071 (8.8.0): 🧑‍🔧 in Procedures and 🤔 in Decisions read like 🧑, so ledgers on either release check.
@@ -12,15 +13,19 @@ const kindOf = (pair) => {
 };
 
 // F-096-T04: with workItems.views "built" the ledger is a build output: build it from the sources before reading it.
-const builtViews = (() => {
+// F-123-T02: with workItems.views "live" too; then the record and step sources stand in for the default branch's ledger.
+const items = (() => {
   try {
-    const items = JSON.parse(readFileSync(new URL('../.harness.json', import.meta.url), 'utf8')).workItems;
-    return Boolean(items?.enabled && items.views === 'built');
+    const w = JSON.parse(readFileSync(new URL('../.harness.json', import.meta.url), 'utf8')).workItems;
+    return w?.enabled ? w : null;
   } catch {
-    return false;
+    return null;
   }
 })();
-if (builtViews) (await import('./work-items.mjs')).buildView(fileURLToPath(new URL('..', import.meta.url)));
+const builtViews = items?.views === 'built';
+const liveViews = items?.views === 'live';
+if (builtViews || liveViews)
+  (await import('./work-items.mjs')).buildView(fileURLToPath(new URL('..', import.meta.url)));
 const text = readFileSync(new URL('../docs/BACKLOG.md', import.meta.url), 'utf8');
 // 8.16.0 (F-081): the generated Done steps table is a <details> block of its own; record checks read the ledger without it.
 const records = text.replace(/^<details><summary>Done steps \(\d+\)<\/summary>\n[\s\S]*?^<\/details>\n\n/gm, '');
@@ -58,9 +63,34 @@ const branch =
     ?.trim()
     .replace(/^origin\//, '') ??
   'main';
-// Built views are not on the default branch: its published build on backlog-views stands in for it (F-096-T04).
-const mainText =
-  git('show', builtViews ? 'origin/backlog-views:docs/BACKLOG.md' : `origin/${branch}:docs/BACKLOG.md`) ?? '';
+// Built views are not on the default branch: its published build on backlog-views stands in for it (F-096-T04). Live
+// views are published nowhere: the default branch's record and step sources stand in (F-123-T02).
+const sourceDirs = liveViews ? [items.records, items.tasks].filter(Boolean) : [];
+// A step's JSON is read as its string values, one per line, so a quoted value is not taken for a quoted mention.
+const strings = (v) =>
+  typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+const sourceLines = (file, text) => {
+  if (!file.endsWith('.json')) return text;
+  try {
+    return strings(JSON.parse(text)).join('\n');
+  } catch {
+    return text;
+  }
+};
+// [file, line] pairs, so an error names the source file a line is in
+const pairs = (file, text) =>
+  sourceLines(file, text)
+    .split('\n')
+    .map((line) => [file, line]);
+const sourcesAt = (ref) =>
+  (git('ls-tree', '-r', '--name-only', ref, '--', ...sourceDirs) ?? '')
+    .split('\n')
+    .filter(Boolean)
+    .map((f) => sourceLines(f, git('show', `${ref}:${f}`) ?? ''))
+    .join('\n');
+const mainText = liveViews
+  ? sourcesAt(`origin/${branch}`)
+  : (git('show', builtViews ? 'origin/backlog-views:docs/BACKLOG.md' : `origin/${branch}:docs/BACKLOG.md`) ?? '');
 if (builtViews && !mainText)
   console.warn(
     'No origin/backlog-views ledger (not published yet, or not fetched: CI needs fetch-depth: 0): the checks that compare with the default branch see nothing there.',
@@ -276,27 +306,38 @@ for (const f of localArchives) {
 const mainBacklog = new Set(mainText.split('\n'));
 // a quoted mention ("this PR", `this PR`) talks about the placeholder, it is not one
 const placeholder = /(?<!["“`'])\bthis PR\b(?!["”`'])/i;
-const stale = text.split('\n').filter((line) => placeholder.test(line) && mainBacklog.has(line));
+// F-123-T02: with live views the placeholder is looked for in the sources, where it is written
+const sourcePairs = liveViews
+  ? sourceDirs.flatMap((d) =>
+      existsSync(resolve(root, d))
+        ? readdirSync(resolve(root, d)).flatMap((f) =>
+            pairs(`${d.replace(/\/$/, '')}/${f}`, readFileSync(resolve(root, d, f), 'utf8')),
+          )
+        : [],
+    )
+  : text.split('\n').map((line) => ['docs/BACKLOG.md', line]);
+const stale = sourcePairs.filter(([, line]) => placeholder.test(line) && mainBacklog.has(line));
 assert(
   !stale.length,
-  `docs/BACKLOG.md: ${stale.length} line(s) already on ${branch} still say "this PR": name the merged PR instead (BACKLOG-RULES, Review procedure 7). First: "${stale[0]?.slice(0, 100)}"`,
+  `${stale[0]?.[0]}: ${stale.length} line(s) already on ${branch} still say "this PR": name the merged PR instead (BACKLOG-RULES, Review procedure 7). First: "${stale[0]?.[1].slice(0, 100)}"`,
 );
 // On a PR's CI run the number is known: a placeholder the branch adds fails there, before it can reach the default
 // branch, where it would fail every other PR (openbando, twice). Write the number right after opening the PR.
 const prNumber = process.env.PR_NUMBER || process.env.GITHUB_REF?.match(/^refs\/pull\/(\d+)\//)?.[1];
 if (prNumber) {
-  const added = text.split('\n').filter((line) => placeholder.test(line) && !mainBacklog.has(line));
+  const added = sourcePairs.filter(([, line]) => placeholder.test(line) && !mainBacklog.has(line));
   assert(
     !added.length,
-    `docs/BACKLOG.md: ${added.length} line(s) this branch adds say "this PR": write #${prNumber} instead (BACKLOG-RULES, Review procedure 7). First: "${added[0]?.slice(0, 100)}"`,
+    `${added[0]?.[0]}: ${added.length} line(s) this branch adds say "this PR": write #${prNumber} instead (BACKLOG-RULES, Review procedure 7). First: "${added[0]?.[1].slice(0, 100)}"`,
   );
 }
 // Keep "## Other changes" concise (BACKLOG-RULES, "When to update and review"): at most 2 paragraphs and 1000 chars
 // (a link to docs/archive/reconciliation-<year>.md and at most the latest entry); move older entries to the log.
 const otherSection = text.match(/^## Other changes[ \t]*\n([\s\S]*?)(?=\n## |(?![\s\S]))/m)?.[1]?.trim() ?? '';
 const otherParagraphs = otherSection ? otherSection.split(/\n{2,}/).filter((p) => p.trim()) : [];
+// F-123-T02: live views have no ledger and so no Other changes section to keep short
 assert(
-  otherParagraphs.length <= 2 && otherSection.length <= 1000,
+  liveViews || (otherParagraphs.length <= 2 && otherSection.length <= 1000),
   `docs/BACKLOG.md: ## Other changes has ${otherParagraphs.length} paragraph(s) (${otherSection.length} chars); keep at most 2 paragraphs and 1000 chars and move older entries to docs/archive/reconciliation-<year>.md (BACKLOG-RULES, "When to update and review")`,
 );
 // F-077-T05: a record over its size budget (rules.budgets.record, tokens as characters ÷ 4) is a warning: its older
