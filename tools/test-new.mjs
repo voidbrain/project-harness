@@ -1,7 +1,7 @@
 // F-119: documents made by tools/new.mjs pass the existing checks, and a hand-made wrong one still fails.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -305,4 +305,85 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
   // hand-made wrong: VERSION moved without its CHANGELOG entry
   writeFileSync(join(root, 'VERSION'), `${major + 1}.0.0\n`);
   assert.match(checkRelease(root).join('; '), /newest CHANGELOG entry/);
+});
+
+test('new.mjs night prints a run script: wait, keep awake, clean up, fresh worktree, stages within the deadline, log', async (t) => {
+  const { night, checkNight } = await import('../core/tools/new.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'harness night '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...a) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd: dir });
+  mkdirSync(join(dir, 'origin'));
+  writeFileSync(join(dir, 'origin/README.md'), 'invented\n');
+  git('-C', 'origin', 'init', '-q', '-b', 'main');
+  git('-C', 'origin', 'add', '.');
+  git('-C', 'origin', 'commit', '-qm', 'fixture');
+  git('clone', '-q', 'origin', 'app');
+  const soon = new Date(Date.now() + 2 * 3600e3);
+  const deadline = `${String(soon.getHours()).padStart(2, '0')}:${String(soon.getMinutes()).padStart(2, '0')}`;
+  const script = night([
+    '--name',
+    'invented',
+    '--repo',
+    join(dir, 'app'),
+    '--deadline',
+    deadline,
+    '--cleanup',
+    `echo cleaned > '${join(dir, 'cleanup.txt')}'`,
+    '--log',
+    join(dir, 'night.log'),
+    '--stage',
+    'first',
+    '--minutes',
+    '1',
+    '--run',
+    `ls README.md > '${join(dir, 'first.txt')}'`,
+    '--stage',
+    'too long',
+    '--minutes',
+    '100000',
+    '--run',
+    `echo never > '${join(dir, 'never.txt')}'`,
+  ]);
+  assert.deepEqual(checkNight(script), []);
+  writeFileSync(join(dir, 'run.sh'), script);
+  const run = spawnSync('bash', [join(dir, 'run.sh')], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const log = readFileSync(join(dir, 'night.log'), 'utf8');
+  assert.equal(readFileSync(join(dir, 'cleanup.txt'), 'utf8'), 'cleaned\n');
+  assert.equal(readFileSync(join(dir, 'first.txt'), 'utf8'), 'README.md\n');
+  assert.match(log, /end first: exit 0/);
+  assert.match(log, /skip too long: it cannot end before the deadline/);
+  assert.equal(existsSync(join(dir, 'never.txt')), false);
+  assert.throws(
+    () =>
+      night([
+        '--name',
+        'x',
+        '--repo',
+        'r',
+        '--deadline',
+        '25:00',
+        '--cleanup',
+        'c',
+        '--stage',
+        's',
+        '--minutes',
+        '1',
+        '--run',
+        'r',
+      ]),
+    /--deadline/,
+  );
+  assert.throws(
+    () => night(['--name', 'x', '--repo', 'r', '--deadline', '07:00', '--cleanup', 'c', '--stage', 's', '--run', 'r']),
+    /--minutes/,
+  );
+  // hand-made wrong: a stage run without the deadline guard
+  assert.deepEqual(checkNight(script.replace(/^stage 'first' 1 /m, '')), [
+    'a stage runs outside the stage function (no deadline check or log)',
+  ]);
+  assert.deepEqual(checkNight(script.replace(/^.*caffeinate.*$/m, '')), [
+    'no caffeinate (keeps the machine awake until the deadline)',
+  ]);
 });
