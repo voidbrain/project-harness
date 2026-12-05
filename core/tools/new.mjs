@@ -301,6 +301,73 @@ export function decision(root, args, date = today()) {
   return { file };
 }
 
+// An evaluation report (F-119-T06): the question, the setup, a results table, the reading and the sources; written to
+// docs/evaluations/<date>-<subject>.md.
+const cellsOf = (line) =>
+  line
+    .trim()
+    .slice(1, -1)
+    .split(/(?<!\\)\|/).length;
+export function checkEvaluation(text) {
+  const s = sections(text);
+  const problems = [];
+  if (!/^# \S/.test(text)) problems.push('no title');
+  for (const k of ['Question', 'Setup', 'Results', 'Reading', 'Sources']) if (!s[k]) problems.push(`no ${k} section`);
+  const rows = (s.Results ?? '').split('\n').filter((l) => l.startsWith('|'));
+  if (s.Results && rows.length < 3) problems.push('the Results section has no table with a row');
+  for (const r of rows.slice(2))
+    if (cellsOf(r) !== cellsOf(rows[0]))
+      problems.push(`a Results row has ${cellsOf(r)} cells, the header ${cellsOf(rows[0])}`);
+  if (s.Sources && !/^- \S/m.test(s.Sources)) problems.push('the Sources section lists no source');
+  return problems;
+}
+export function evaluation(root, args, date = today()) {
+  const o = options(args, ['subject', 'title', 'question', 'setup', 'columns', 'row', 'reading', 'source']);
+  const subject = one(o, 'subject');
+  if (!SUBJECT.test(subject)) throw Error('--subject is lowercase kebab, as in --subject pnpm-trial');
+  const columns = one(o, 'columns').split(';');
+  if (!o.row) throw Error('--row is required: one per table row, cells separated by ;');
+  if (!o.source) throw Error('--source is required: each source the reading rests on');
+  const rows = o.row.map((r) => r.split(';'));
+  const bad = rows.find((r) => r.length !== columns.length);
+  if (bad) throw Error(`--row "${bad.join(';')}" has ${bad.length} cells, --columns ${columns.length}`);
+  const line = (cells) => `| ${cells.map(cell).join(' | ')} |`;
+  const text = [
+    `# ${one(o, 'title').trim()}, ${date}`,
+    '',
+    '## Question',
+    '',
+    one(o, 'question').trim(),
+    '',
+    '## Setup',
+    '',
+    one(o, 'setup').trim(),
+    '',
+    '## Results',
+    '',
+    line(columns),
+    `|${columns.map(() => '---|').join('')}`,
+    ...rows.map(line),
+    '',
+    '## Reading',
+    '',
+    one(o, 'reading').trim(),
+    '',
+    '## Sources',
+    '',
+    ...o.source.map((x) => `- ${x.trim()}`),
+    '',
+  ].join('\n');
+  const problems = checkEvaluation(text);
+  if (problems.length) throw Error(problems.join('; '));
+  const dir = join(root, 'docs/evaluations');
+  const file = join(dir, `${date}-${subject}.md`);
+  if (existsSync(file)) throw Error(`${file} exists`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, text);
+  return { file };
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
@@ -310,6 +377,8 @@ const USAGE = `node tools/new.mjs <kind> [options]
   brief --repo OWNER/NAME --task T [--land yes|no] [--report R]  prints the standard sub-agent rules
   decision --subject S --title T --context C --decision D --by WHO --rejected R… [--supersedes P]
              writes docs/decisions/S.md and lists it in docs/decisions/README.md
+  evaluation --subject S --title T --question Q --setup U --columns "A;B" --row "a;b"… --reading R --source X…
+             writes docs/evaluations/<date>-S.md
 Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -324,6 +393,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.stdout.write(pr([target, ...rest]));
     } else if (kind === 'decision') {
       console.log(`Wrote ${decision(process.cwd(), [target, ...rest]).file}.`);
+    } else if (kind === 'evaluation') {
+      console.log(`Wrote ${evaluation(process.cwd(), [target, ...rest]).file}.`);
     } else if (kind === 'step') {
       console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
     } else {
