@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `05a7447` (PRs #381–#396, green CI). The next release, 12.0.0 (F-108-T09, F-122), waits on F-119-T12; F-106-T01, F-109-T01 and F-122-T01 merged without their fresh-context review, reviewed after the merge. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 62.5 h agent + 0.25 h owner across 58 open steps of 11 features and 8 other records. Generated from the task files.
+**Remaining effort:** 62.5 h agent + 0.5 h owner across 59 open steps of 11 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -580,7 +580,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | `coordinator:F-020-T06` | — | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h agent + 0.25 h owner | `coordinator:F-020-T06` | — | ⏳ | — | 🤔 |
 
 💻 **→** Next: from tasks; F-112-T02 is released with F-116 after its behaviour run.
 
@@ -592,10 +592,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Planned | `coordinator:F-020-T06` | — | templates-and-rules | — |
-| 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-112-t03"></a>F-112-T03 — Owner: drop the friction requirement, or reword only | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-112-T01](#f-112-t01) | — | [🤔](work/records/F-112.md) | — |
+| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Planned | `coordinator:F-020-T06`, [F-112-T03](#f-112-t03) | — | templates-and-rules | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 2 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h agent + 0.25 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -612,7 +613,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-112-T02: PR #335 release 10.28.0. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335); [#343](https://github.com/voidbrain/project-harness/pull/343) |
+| PR / evidence | Steps: F-112-T02: PR #335 release 10.28.0. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335); [#343](https://github.com/voidbrain/project-harness/pull/343); [#403](https://github.com/voidbrain/project-harness/pull/403) |
 | Components | coordinator:F-020 |
 | Opened | 2026-11-26 |
 | Verification | Pending |

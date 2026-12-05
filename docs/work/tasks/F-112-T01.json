@@ -8,10 +8,12 @@
   "acceptance": [
     "rule-review \"Measure actual friction\" and the places that cite the logs as evidence are changed so the logs are no longer evidence for slips or rule cost; what the log measures (reconcile and adoption time, nerv only in practice) is stated",
     "a change-impact pass: every copy of the changed pages in the projects is listed for the next reconcile",
-    "no safeguard is removed: the evidence, ownership, privacy and safety rules stay"
+    "no safeguard is removed: the evidence, ownership, privacy and safety rules stay",
+    "2026-12-05, not done (queue 2 batch 5): dropping the logs as evidence changes a requirement, not wording: core/.harness.json and this repository set `maintenance.requireMeasurement: true`, so tools/maintenance.mjs fails a maintenance review without a recent friction sample, rule-review.md says \"a review requires a recent measurement\", and the tool turns conflict and prompt medians into rule-change candidates. 🧑 Owner question, in plain words: \"The friction log is still required: every maintenance review fails without a recent timing sample, and the tool suggests rule changes from those numbers. To drop it as evidence, may I (a) turn that requirement off by default and stop the tool suggesting rule changes from friction numbers, keeping the log only as a timer for reconcile work, or (b) keep the requirement and only reword the page to say what the log measures?\""
   ],
   "dependsOn": [
-    "coordinator:F-020-T06"
+    "coordinator:F-020-T06",
+    "F-112-T03"
   ],
   "resources": [
     "docs/agents/rule-review.md",
