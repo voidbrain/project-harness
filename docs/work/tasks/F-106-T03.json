@@ -41,5 +41,10 @@
   "areas": [
     "templates-and-rules"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 389,
+      "note": "implemented; awaits review"
+    }
+  ]
 }
