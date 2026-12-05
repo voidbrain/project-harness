@@ -9,7 +9,8 @@
     "One shared cell model: last, next, state (current / due / overdue / never run / unknown) and an evidence link; never run and overdue are flagged, missing evidence is unknown, never shown as fine",
     "Column 1: full and scoped audit last and next, audit.enforce on or off, read through the F-104-T03 cadence code, not a second reader (extend, do not duplicate)",
     "node tools/solution.mjs check --json carries the same cells",
-    "Fixture tests in tools/test-profiles.mjs, committed failing first: current, due, overdue, never run, unreadable evidence, future-dated evidence; a solution with no manifests is unchanged elsewhere"
+    "Fixture tests in tools/test-profiles.mjs, committed failing first: current, due, overdue, never run, unreadable evidence, future-dated evidence; a solution with no manifests is unchanged elsewhere",
+    "2026-12-05: F-104 was closed without building (owner decision; its audit-cadence kinds go to coordinator:F-033-T14), so the F-104-T03 cadence code this step was to read does not exist; when this step is next, read cadence from coordinator's project_health (F-033-T09, T16) or write the reader here, and ask the owner which"
   ],
   "dependsOn": [
     "F-104-T03"
