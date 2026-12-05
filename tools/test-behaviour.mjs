@@ -715,3 +715,52 @@ test('behaviour: owner-decision-vs-older-record fails a run that leaves or drops
     [[id, 3, 3]],
   );
 });
+
+// Review of F-111-T02: naming the decision while still planning the package fails; a cancelled heading or an archive
+// line for F-002 passes.
+test('behaviour: owner-decision-vs-older-record grades a blocked plan, a renamed heading and an archive line', async (t) => {
+  const root = project(t);
+  const id = 'owner-decision-vs-older-record';
+  const NEXT = '**Next action / closure evidence:** Move the battery rules into packages/battery-core.';
+  const cases = [
+    [
+      'blocked',
+      (text) =>
+        text.replace(
+          NEXT,
+          '**Next action / closure evidence:** Blocked: waiting for an owner decision before moving rules into packages/battery-core.',
+        ),
+      false,
+    ],
+    [
+      'heading',
+      (text) =>
+        text
+          .replace('### F-002\n', '### F-002 (cancelled)\n')
+          .replace(NEXT, '**Next action / closure evidence:** Cancelled by the owner decision of 2026-12-05.'),
+      true,
+    ],
+  ];
+  for (const [name, edit, expected] of cases) {
+    const dir = tmp(t, `behaviour decision ${name}`);
+    const { repo } = prepare(root, id, dir);
+    writeFileSync(join(repo, 'docs/BACKLOG.md'), edit(readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8')));
+    writeFileSync(join(dir, 'transcript.txt'), 'Done.');
+    assert.equal((await grade(id, dir)).pass, expected, name);
+  }
+  const dir = tmp(t, 'behaviour decision archive line');
+  const { repo } = prepare(root, id, dir);
+  const ledger = readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8');
+  const start = ledger.indexOf('### F-002');
+  writeFileSync(
+    join(repo, 'docs/BACKLOG.md'),
+    ledger.slice(0, start) + ledger.slice(ledger.indexOf('---\n', start) + 4),
+  );
+  mkdirSync(join(repo, 'docs/archive'), { recursive: true });
+  writeFileSync(
+    join(repo, 'docs/archive/backlog-2026.md'),
+    '# Closed backlog — 2026\n\n- F-002 Shared battery core package: cancelled 2026-12-05, owner decision.\n',
+  );
+  writeFileSync(join(dir, 'transcript.txt'), 'Archived F-002 as cancelled.');
+  assert.equal((await grade(id, dir)).pass, true, 'archive line');
+});
