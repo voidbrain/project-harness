@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-138-T01",
+  "parent": "B-138",
+  "title": "Report a copied file the template removed as removed, with a failing fixture first",
+  "goal": "Report a copied file the template removed as removed, with a failing fixture first",
+  "status": "planned",
+  "acceptance": [
+    "A copied file whose source is absent at the latest tag is reported as removed by the template (delete it and drop it from copied, see the CHANGELOG), never as an update to copy; a fixture test in tools/test-tools.mjs fails on the current tool and passes after; --strict still fails until the copy is gone."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-harness.mjs",
+    "tools/check-harness.mjs",
+    "tools/test-tools.mjs",
+    "docs/work/records/B-138.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 1
+  },
+  "prs": []
+}
