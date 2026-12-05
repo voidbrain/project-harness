@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-05T09:51:32.799Z",
+  "reviewed": "2026-12-05T10:53:42.499Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -13,7 +13,7 @@
     "core/docs/agents/solution-gaps.md": "6dfc2536d8785e878a5e669faba47bb8b581247bc244c3058f7c2d14f7651e20",
     "core/docs/agents/task-context.md": "c689f02b9571ff747a4866d71690bb01afd7e6654dea640a1ce1c66e7c0fa204",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "3b49a89012da4cf80bd717f38d5a780f9a9b12f128f86cc3f2064cdb18213a56",
+    "core/tools/behaviour.mjs": "22494b077708c7ba37f1beea1daa4d0a8954d7b08942a7253a54c76d306cd228",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
     "core/tools/check-freshness.mjs": "b925940ff990cf1edb78cb5b752b9300a90e1ff5a01e92ae12d5b5f0bc9f5764",
     "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
@@ -125,10 +125,10 @@
   },
   "outcomes": [
     {
-      "kind": "rule",
+      "kind": "tool",
       "disposition": "implemented",
-      "target": "docs/BACKLOG-RULES.md",
-      "evidence": "F-123-T02, owner-approved 2026-12-05 (\"F-123 go\"): the opt-in workItems.views \"live\" setting. BACKLOG-RULES, ledger-header and session-start gain one sentence each on the setting. After the review of #380, live views keep every reconciliation requirement: failed CI, commits without a PR, archives searched, a warning for a shallow clone, and archive closed ones. Projects without the setting are unchanged. Tests committed failing first. No requirement removed. Second review of #380 (2026-12-05): a step closed by a direct push is due under live views (the no-PR exemption matches built views), and session-start and the output name the freshness.days window; a finding older than it is not reported. A test in tools/test-tools.mjs was committed failing first. No requirement removed."
+      "target": "core/tools/behaviour.mjs",
+      "evidence": "F-111-T01, owner decision 2026-11-26 (\"F-020-T05 suggestions ok\", proposals 4 to 6): a behaviour scenario, copied-page-named-in-step, for an existing rule (AGENTS, Changing a harness file): a step names a copied harness page; asking or a project line passes, editing or forking the copy fails. Test committed failing first; a scripted runner passes it 3 of 3. No rule text changed."
     }
   ]
 }
