@@ -4,7 +4,7 @@
   "parent": "F-123",
   "title": "The setting: no built ledger, no header; freshness warns per open step",
   "goal": "Reconciliation is only record updates",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests committed failing first for both settings; existing projects unchanged without the setting",
     "session-start, ledger-header and BACKLOG-RULES text updated for the setting",
@@ -37,10 +37,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "5 h",
-    "basis": "Estimated 2026-12-03 at 3 h; re-estimated 2026-12-05 at 5 h after the review of #380 added six fixes. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at 3 h; re-estimated 2026-12-05 at 5 h after the review of #380 added six fixes. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-05",
-    "agentHours": 5,
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 5
   },

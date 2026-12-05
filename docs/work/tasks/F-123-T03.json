@@ -4,7 +4,7 @@
   "parent": "F-123",
   "title": "Release",
   "goal": "Projects adopt it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A minor release; CHANGELOG says how to turn it on"
   ],
@@ -30,10 +30,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },
