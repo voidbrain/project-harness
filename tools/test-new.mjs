@@ -471,3 +471,13 @@ test('new.mjs release validates every input before it writes: a record without i
     before,
   );
 });
+
+test('checkOwnerCheck: every numbered step needs its Expected line, whatever its heading; tagged fences count', async () => {
+  const { checkOwnerCheck } = await import('../core/tools/new.mjs');
+  const page = (steps) => `# Invented check\n\n${steps.join('\n\n')}\n`;
+  const ok = '## 1. On the Mac\n\n```bash\ninvented status\n```\n\nExpected: It prints "running".';
+  assert.deepEqual(checkOwnerCheck(page([ok])), []);
+  assert.deepEqual(checkOwnerCheck(page([ok, '## 2. Restart the invented service\n\nRun it again.'])), [
+    'step 2 has no Expected: line after its block',
+  ]);
+});
