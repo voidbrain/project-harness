@@ -86,6 +86,9 @@ else if (live) {
   // only records evidence (records, steps, archive, audits) is exempt. The reconciliation log records a failed check
   // or a commit without a PR once reviewed, as the built path's reconciliation does.
   const days = limit(stamp.freshness?.days, 14);
+  infos.push(
+    `Live views read the last ${days} day(s) of history (freshness.days): a finding older than that is not reported.`,
+  );
   const now = process.env.FRESHNESS_TODAY ? Date.parse(process.env.FRESHNESS_TODAY) : Date.now();
   const since = Math.floor((now - days * 86_400_000) / 1000);
   const dir = (k, fallback) => fileURLToPath(new URL(`../${stamp.workItems[k] ?? fallback}/`, import.meta.url));
@@ -108,25 +111,27 @@ else if (live) {
     .map((f) => readFileSync(f, 'utf8'))
     .join('\n');
   const names = (text, pr) => new RegExp(`(?<![\\w/])#${pr}\\b|/pull/${pr}\\b`).test(text);
-  const evidenceOnly = (merge) =>
-    (git('diff', '--name-only', `${merge}^1`, merge)?.split('\n').filter(Boolean) ?? ['?']).every((f) =>
-      /^docs\/(BACKLOG\.md|archive\/|audits\/|work\/)/.test(f),
-    );
+  // a merged PR that only changes records or steps is exempt; a commit with no PR is exempt only when it records
+  // evidence (backlog, archive, audits), as under built views: a step closed by a direct push is due
+  const touched = (merge) => git('diff', '--name-only', `${merge}^1`, merge)?.split('\n').filter(Boolean) ?? ['?'];
+  const evidenceOnly = (merge, folders) =>
+    touched(merge).every((f) => new RegExp(`^docs/(BACKLOG\\.md|archive/|audits/${folders})`).test(f));
   const merged = [],
     commits = [];
   for (const line of git('log', '--first-parent', '--format=%H %ct %s', tip)?.split('\n').filter(Boolean) ?? []) {
     const [hash, time] = line.split(' ');
     if (Number(time) < since) break;
     // the root commit creates the repository: no PR could have reviewed it
-    if (git('rev-parse', '--verify', '--quiet', `${hash}^1`) === null || evidenceOnly(hash)) continue;
+    if (git('rev-parse', '--verify', '--quiet', `${hash}^1`) === null) continue;
     const pr =
       line.match(/^\S+ \d+ Merge pull request #(\d+)/)?.[1] ??
       line.match(/\(#(\d+)\)$/)?.[1] ??
       gh('api', `repos/{owner}/{repo}/commits/${hash}/pulls`, '--jq', '.[0].number // empty');
     if (!pr) {
-      if (!log.includes(hash.slice(0, 7))) commits.push(hash.slice(0, 7));
+      if (!evidenceOnly(hash, '') && !log.includes(hash.slice(0, 7))) commits.push(hash.slice(0, 7));
       continue;
     }
+    if (evidenceOnly(hash, '|work/')) continue;
     merged.push(pr);
     const naming = steps.filter((t) => (t.prs ?? []).some((p) => String(p.pr) === pr));
     const open = naming.filter((t) => ['planned', 'ready'].includes(t.status)).map((t) => t.id);

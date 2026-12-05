@@ -418,7 +418,7 @@ test('check-freshness: with live views, merged PRs are matched to their steps, n
     'docs/work/tasks/F-001-T01.json': step('F-001-T01', 'planned', [2]),
     'docs/work/tasks/F-001-T02.json': step('F-001-T02', 'implemented', [4]),
   });
-  commitAll(dir, 'records');
+  const records = commitAll(dir, 'records').slice(0, 7);
   git(dir, 'push', '-q', 'origin', 'main');
   land(dir, { pr: 2, files: { 'src/app.txt': 'v2\n' } });
   land(dir, { pr: 3, files: { 'src/app.txt': 'v3\n' } });
@@ -428,6 +428,7 @@ test('check-freshness: with live views, merged PRs are matched to their steps, n
     files: { 'docs/work/records/F-002.md': 'records only\n### F-001\n\n| 🔴 | 🔹 P3 | Open | x |\n' },
   });
   land(dir, { pr: 6, files: { 'src/app.txt': 'v6\n' } });
+  // #380 review (deliberate): the fixture's 'records' commit is a direct push of steps, so it is due as well.
   // #7 is named only in an archive; #8 failed CI; #9 failed CI and the reconciliation log records it; a direct push
   // has no PR, and another direct push is recorded in the log
   land(dir, { pr: 7, files: { 'src/app.txt': 'v7\n' } });
@@ -466,7 +467,7 @@ if (a[0] === 'pr' && a[1] === 'list') {
   assert.match(
     out,
     new RegExp(
-      `^! 1 commit\\(s\\) with no PR found \\(${direct}\\): review them \\(git show <hash>\\), then record the review in docs/archive/reconciliation-<year>\\.md\\.$`,
+      `^! 2 commit\\(s\\) with no PR found \\(${direct}, ${records}\\): review them \\(git show <hash>\\), then record the review in docs/archive/reconciliation-<year>\\.md\\.$`,
       'm',
     ),
   );
@@ -499,7 +500,7 @@ test('check-freshness: with live views, a direct push of a step file is due and 
   write(dir, {
     'docs/work/tasks/F-001-T01.json': JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'planned', prs: [] }),
   });
-  commitAll(dir, 'records');
+  const setup = commitAll(dir, 'records').slice(0, 7);
   git(dir, 'push', '-q', 'origin', 'main');
   land(dir, { pr: 2, files: { 'docs/work/records/F-001.md': '### F-001\n\nInvented, records only.\n' } });
   write(dir, {
@@ -513,7 +514,8 @@ test('check-freshness: with live views, a direct push of a step file is due and 
     FRESHNESS_TODAY: new Date().toISOString().slice(0, 10),
     PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
   }).out;
-  assert.match(out, new RegExp(`^! 1 commit\\(s\\) with no PR found \\(${direct}\\)`, 'm'));
+  // the fixture's own first records commit is a direct push of a step file too
+  assert.match(out, new RegExp(`^! 2 commit\\(s\\) with no PR found \\(${direct}, ${setup}\\)`, 'm'));
   assert.doesNotMatch(out, /#2/, 'a merged PR that only changes records is exempt');
   assert.match(
     out,
