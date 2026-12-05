@@ -28,11 +28,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-126-t01"></a>B-126-T01 — Rerun name-the-pr before and after with --times=10 | 1 h | 0 h | 1 h | Planned | — | — | templates-and-rules |
-| 🟢 Small | <a id="b-126-t02"></a>B-126-T02 — Read why name-the-pr fails at the new rules | — | 0 h | 1 h | Planned | — | [F-119-T12](#f-119-t12) | — |
-| 🟡 Medium | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-126-t01"></a>B-126-T01 — Rerun name-the-pr before and after with --times=10 | 1 h | 0 h | 1 h | Planned | — | — | templates-and-rules | — |
+| 🟢 Small | <a id="b-126-t02"></a>B-126-T02 — Read why name-the-pr fails at the new rules | — | 0 h | 1 h | Planned | — | [F-119-T12](#f-119-t12) | — | PR #397 planned |
+| 🟡 Medium | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -41,7 +41,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#306](https://github.com/voidbrain/project-harness/pull/306) |
+| PR / evidence | Steps: B-126-T02: PR #397 planned. [#306](https://github.com/voidbrain/project-harness/pull/306) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
@@ -705,7 +705,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-119-t09"></a>F-119-T09 — Template and generator: Release PR | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
 | 🟢 Small | <a id="f-119-t10"></a>F-119-T10 — Template and generator: Night run script | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
 | 🟢 Small | <a id="f-119-t11"></a>F-119-T11 — Template and generator: Handoff note | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t12"></a>F-119-T12 — Behaviour run and release | 1 h | 0 h | 1 h | Ready | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11), [B-126-T02](#b-126-t02) | — | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t12"></a>F-119-T12 — Behaviour run and release | 1 h | 0 h | 1 h | Ready | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11), [B-126-T02](#b-126-t02) | — | agent-speed | PR #337 plan; PR #397 pointers and run result (draft) |
 | 🟣 Very large | **Total** | 10.75 h | 0 h (0 of 12 steps recorded) | 10.75 h | 0 of 12 completed | | | | |
 
 <details>
@@ -715,7 +715,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan; PR #378 implemented · F-119-T06: PR #337 plan; PR #378 implemented · F-119-T07: PR #337 plan; PR #378 implemented · F-119-T08: PR #337 plan; PR #378 implemented · F-119-T09: PR #337 plan; PR #378 implemented · F-119-T10: PR #337 plan; PR #378 implemented · F-119-T11: PR #337 plan; PR #378 implemented · F-119-T12: PR #337 plan. Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339); [#340](https://github.com/voidbrain/project-harness/pull/340); [#341](https://github.com/voidbrain/project-harness/pull/341); [#342](https://github.com/voidbrain/project-harness/pull/342) |
+| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan; PR #378 implemented · F-119-T06: PR #337 plan; PR #378 implemented · F-119-T07: PR #337 plan; PR #378 implemented · F-119-T08: PR #337 plan; PR #378 implemented · F-119-T09: PR #337 plan; PR #378 implemented · F-119-T10: PR #337 plan; PR #378 implemented · F-119-T11: PR #337 plan; PR #378 implemented · F-119-T12: PR #337 plan; PR #397 pointers and run result (draft). Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339); [#340](https://github.com/voidbrain/project-harness/pull/340); [#341](https://github.com/voidbrain/project-harness/pull/341); [#342](https://github.com/voidbrain/project-harness/pull/342) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
