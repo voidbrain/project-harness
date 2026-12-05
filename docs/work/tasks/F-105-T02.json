@@ -4,13 +4,14 @@
   "parent": "F-105",
   "title": "Review columns: reviews, maintenance, rule review",
   "goal": "Columns 2 to 4: every periodic review, the maintenance review and the rule review show last and next",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Column 2: architecture (including outside-landscape), token and rule-load, skills, map and push reviews, each last and next from reviews.<name>.days",
     "Column 3: maintenance review last and next from its receipt",
     "Column 4: friction count and periodic rule consolidation, last and next",
     "Each cell links to its evidence file; a review kind a project does not configure reads \"not configured\", a configured one with no evidence reads never run",
-    "Fixtures, committed failing first: one per column group with current, due and never-run cases"
+    "Fixtures, committed failing first: one per column group with current, due and never-run cases",
+    "2026-12-05, closed without building: owner decision in the NERV chat (\"F-105 ok\"); the cadence and evidence table moves to the live index as coordinator:F-033-T19 (project_health columns, shown on 𖣂 NERV's Summary tab), since solution.mjs retires with the dashboard file (coordinator:F-033-T06) and F-104's cadence code was not built"
   ],
   "dependsOn": [
     "F-105-T01"
@@ -40,8 +41,8 @@
     "size": "medium",
     "estimate": "2 h remaining",
     "basis": "Estimated 2026-11-26 at agent speed: the review reader exists; maintenance and friction evidence are read, not computed. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 2,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },
