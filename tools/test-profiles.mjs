@@ -947,7 +947,12 @@ test('F-109-T02: the Angular CI browser job runs the @axe tests as their own ste
   const install = job.indexOf('npx playwright install');
   const axe = job.indexOf('npx playwright test --grep @axe --pass-with-no-tests');
   assert.ok(install > 0 && axe > install, 'an axe step after the browser install in the e2e job');
-  assert.match(job, /npx playwright test --grep-invert @axe/);
+  assert.match(
+    job,
+    /npx playwright test --grep-invert @axe --pass-with-no-tests/,
+    'a suite whose only test is the axe one',
+  );
+  assert.doesNotMatch(job, /npx playwright test --workers=1/, 'no second full run');
 });
 
 // F-106-T01: the dependency audit reads `npm audit --omit=dev --audit-level=high --json`; warn by default, enforce or
