@@ -48,5 +48,10 @@
   "areas": [
     "live-index-migration"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 387,
+      "note": "implemented; awaits review"
+    }
+  ]
 }
