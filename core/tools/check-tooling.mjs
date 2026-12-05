@@ -96,11 +96,16 @@ if (existsSync(workflowDir))
   }
 
 // F-108-T09: unpinned actions fail by default since 12.0.0; tooling.pins "warn" keeps 11.1.0's warning.
-if (settings.pins === 'warn') for (const pin of pinProblems) console.log(`! ${pin}`);
-else problems.push(...pinProblems);
+if (settings.pins !== undefined && settings.pins !== 'warn' && settings.pins !== 'fail')
+  problems.push(`tooling.pins must be "warn" or "fail" in .harness.json, not ${JSON.stringify(settings.pins)}.`);
+const pinsFail = settings.pins === 'warn' ? 0 : pinProblems.length;
+if (pinsFail) problems.push(...pinProblems);
+else for (const pin of pinProblems) console.log(`! ${pin}`);
 if (!problems.length && success) console.log(success);
 if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);
-  console.error('See APPLY.md, "Lint and format config". The harness requires both for every stack.');
+  if (problems.length > pinsFail)
+    console.error('See APPLY.md, "Lint and format config". The harness requires both for every stack.');
+  if (pinsFail) console.error('See docs/apply/reconcile.md, "Updating GitHub Actions pins".');
   process.exitCode = 1;
 }

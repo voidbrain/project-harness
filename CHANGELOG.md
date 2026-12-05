@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## Unreleased (next major, 12.0.0)
 
-- **Unpinned workflow actions fail by default** (F-108-T09). Major: a project with an action pinned to a tag or branch fails `check:tooling` until it pins each one to a full commit SHA (`owner/repo@<40 hex> # vX.Y.Z`; docs/apply/reconcile.md, "Updating GitHub Actions pins"), or sets `tooling.pins: "warn"` in `.harness.json` to keep 11.1.0's warning. `tooling.pins: "fail"` is now the default and can be removed.
+- **Unpinned workflow actions fail by default** (F-108-T09). Major: a project with an action pinned to a tag or branch fails `check:tooling` until it pins each one to a full commit SHA (`owner/repo@<40 hex> # vX.Y.Z`; docs/apply/reconcile.md, "Updating GitHub Actions pins"), or sets `tooling.pins: "warn"` in `.harness.json` to keep 11.1.0's warning. `tooling.pins: "fail"` is now the default and can be removed; any other value fails `check:tooling` with `tooling.pins must be "warn" or "fail"`, and the failure for an unpinned action points to the pin update procedure.
 
 ## 11.1.0, 2026-12-04
 
