@@ -4,9 +4,10 @@
   "parent": "B-126",
   "title": "Read why name-the-pr fails at the new rules",
   "goal": "Name the cause of the held-out name-the-pr drop seen in F-119-T12's run",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "F-119-T12's run (2026-12-05) read name-the-pr 0/3 after the pointer change, 1/3 before, last 2/3: the record does not name #12. Rerun name-the-pr alone with --rules-ref=origin/main --times=10 --keep and read the transcripts; as often after as before closes B-126 as noise and unblocks F-119-T12's release; a real drop names its cause and fixes the rule text before release"
+    "F-119-T12's run (2026-12-05) read name-the-pr 0/3 after the pointer change, 1/3 before, last 2/3: the record does not name #12. Rerun name-the-pr alone with --rules-ref=origin/main --times=10 --keep and read the transcripts; as often after as before closes B-126 as noise and unblocks F-119-T12's release; a real drop names its cause and fixes the rule text before release",
+    "2026-12-05, run on the owner's approval in the NERV chat (\"Harness #397 ok 10 and 10\"): `node tools/behaviour.mjs run --scenarios=name-the-pr --times=10 --rules-ref=origin/main --set=held-out --keep`, real model: after 6/10, before 5/10 at origin/main; failures on both sides \"the record does not name #12\" (before also once \"a record says this PR\"). After passes as often as before: B-126 closes as noise. That the rule is followed only about half the time on both rule versions is its own record, B-140"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
     "reviewed": "2026-12-05",
-    "agentHours": 1
+    "agentHours": 0
   },
   "prs": [
     {
