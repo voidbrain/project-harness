@@ -372,7 +372,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan; PR #378 implemented · F-119-T06: PR #337 plan; PR #378 implemented · F-119-T07: PR #337 plan; PR #378 implemented · F-119-T08: PR #337 plan; PR #378 implemented · F-119-T09: PR #337 plan; PR #378 implemented · F-119-T10: PR #337 plan; PR #378 implemented · F-119-T11: PR #337 plan; PR #378 implemented · F-119-T12: PR #337 plan; PR #397 pointers, run result and the 10-run rerun. Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339); [#340](https://github.com/voidbrain/project-harness/pull/340); [#341](https://github.com/voidbrain/project-harness/pull/341); [#342](https://github.com/voidbrain/project-harness/pull/342) |
+| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan; PR #378 implemented · F-119-T06: PR #337 plan; PR #378 implemented · F-119-T07: PR #337 plan; PR #378 implemented · F-119-T08: PR #337 plan; PR #378 implemented · F-119-T09: PR #337 plan; PR #378 implemented · F-119-T10: PR #337 plan; PR #378 implemented · F-119-T11: PR #337 plan; PR #378 implemented · F-119-T12: PR #337 plan; PR #397 pointers, run result and the 10-run rerun. Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339); [#340](https://github.com/voidbrain/project-harness/pull/340); [#341](https://github.com/voidbrain/project-harness/pull/341); [#342](https://github.com/voidbrain/project-harness/pull/342); [#404](https://github.com/voidbrain/project-harness/pull/404) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
@@ -411,7 +411,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-122-T01: PR #387 implemented; awaits review. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01 [#387](https://github.com/voidbrain/project-harness/pull/387); [#398](https://github.com/voidbrain/project-harness/pull/398) |
+| PR / evidence | Steps: F-122-T01: PR #387 implemented; awaits review. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01 [#387](https://github.com/voidbrain/project-harness/pull/387); [#398](https://github.com/voidbrain/project-harness/pull/398); [#404](https://github.com/voidbrain/project-harness/pull/404) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
@@ -490,7 +490,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-106-T01: PR #388 implemented; awaits review · F-106-T03: PR #389 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); T01 [#388](https://github.com/voidbrain/project-harness/pull/388); [#399](https://github.com/voidbrain/project-harness/pull/399) |
+| PR / evidence | Steps: F-106-T01: PR #388 implemented; awaits review · F-106-T03: PR #389 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); T01 [#388](https://github.com/voidbrain/project-harness/pull/388); [#399](https://github.com/voidbrain/project-harness/pull/399); [#404](https://github.com/voidbrain/project-harness/pull/404) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
@@ -653,7 +653,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-109-T01: PR #390 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); [#400](https://github.com/voidbrain/project-harness/pull/400) |
+| PR / evidence | Steps: F-109-T01: PR #390 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); [#400](https://github.com/voidbrain/project-harness/pull/400); [#404](https://github.com/voidbrain/project-harness/pull/404) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
