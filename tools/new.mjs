@@ -475,6 +475,65 @@ export function audit(root, args, now = new Date()) {
   return { report, manifest };
 }
 
+// A release change (F-119-T09): VERSION, the dated CHANGELOG entry on top, package.json and package-lock.json, the
+// .harness.json version when it is this repository's own release stamp (it equals the old VERSION, as in the
+// template), and with --record a dated line in that record. Tag and publish stay after the merge.
+const semver = (v) => (/^\d+\.\d+\.\d+$/.test(v) ? v.split('.').map(Number) : null);
+const newer = (a, b) => {
+  const i = a.findIndex((x, k) => x !== b[k]);
+  return i >= 0 && a[i] > b[i];
+};
+const ENTRY = /^## (\d+\.\d+\.\d+), \d{4}-\d{2}-\d{2}$/m;
+export function checkRelease(root) {
+  const version = readFileSync(join(root, 'VERSION'), 'utf8').trim();
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+  const top = ENTRY.exec(changelog);
+  const problems = [];
+  if (top?.[1] !== version)
+    problems.push(`VERSION ${version} but the newest CHANGELOG entry is ${top?.[1] ?? 'missing'}`);
+  else if (!/^- \*\*\S/m.test(changelog.slice(top.index).split(/\n## /)[0]))
+    problems.push(`the ${version} entry has no bold headline (- **…**)`);
+  const pkg = join(root, 'package.json');
+  if (existsSync(pkg) && JSON.parse(readFileSync(pkg, 'utf8')).version !== version)
+    problems.push(`VERSION ${version} but package.json names another`);
+  return problems;
+}
+export function release(root, args, date = today()) {
+  const o = options(args, ['version', 'headline', 'summary', 'record']);
+  const version = one(o, 'version');
+  const old = readFileSync(join(root, 'VERSION'), 'utf8').trim();
+  const [a, b] = [semver(version), semver(old)];
+  if (!a || !b || !newer(a, b)) throw Error(`--version must be X.Y.Z, newer than ${old}`);
+  const record = o.record ? one(o, 'record') : null;
+  const recordFile = record && join(paths(root).records, `${record}.md`);
+  if (record && !existsSync(recordFile)) throw Error(`No record ${record}`);
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+  const at = ENTRY.exec(changelog)?.index ?? changelog.length;
+  const entry = `## ${version}, ${date}\n\n- **${one(o, 'headline').trim()}**${record ? ` (${record})` : ''}. ${one(o, 'summary').trim()}\n\n`;
+  writeFileSync(join(root, 'CHANGELOG.md'), changelog.slice(0, at) + entry + changelog.slice(at));
+  writeFileSync(join(root, 'VERSION'), version + '\n');
+  const json = (f, set) => {
+    if (!existsSync(join(root, f))) return;
+    const d = JSON.parse(readFileSync(join(root, f), 'utf8'));
+    if (set(d)) writeFileSync(join(root, f), JSON.stringify(d, null, 2) + '\n');
+  };
+  json('package.json', (d) => (d.version = version));
+  json('package-lock.json', (d) => {
+    d.version = version;
+    if (d.packages?.['']) d.packages[''].version = version;
+    return true;
+  });
+  json('.harness.json', (d) => d.version === old && (d.version = version));
+  if (record) {
+    const text = readFileSync(recordFile, 'utf8');
+    const lead = '**Next action / closure evidence:** ';
+    if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
+    writeFileSync(recordFile, text.replace(lead, `${lead}${date}: release ${version} prepared (VERSION, CHANGELOG). `));
+  }
+  const problems = checkRelease(root);
+  if (problems.length) throw Error(problems.join('; '));
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
@@ -489,6 +548,7 @@ const USAGE = `node tools/new.mjs <kind> [options]
   owner-check --title T (--on MACHINE --run CMD --expect E)… [--look L --expect E]…
              prints the owner's copy-paste steps, each with its expected result
   audit --topic T --baseline SHA [--areas code,tests…]  writes the dated report and manifest to fill in
+  release --version X.Y.Z --headline H --summary S [--record ID]  bumps VERSION and adds the CHANGELOG entry
 Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -510,6 +570,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     } else if (kind === 'audit') {
       const a = audit(process.cwd(), [target, ...rest]);
       console.log(`Wrote ${a.report} and ${a.manifest}; check:audits refuses them until every area is filled.`);
+    } else if (kind === 'release') {
+      release(process.cwd(), [target, ...rest]);
+      console.log('Release prepared: review the CHANGELOG entry, run the checks, open the PR; tag after the merge.');
     } else if (kind === 'step') {
       console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
     } else {
