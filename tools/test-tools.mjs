@@ -490,6 +490,37 @@ if (a[0] === 'pr' && a[1] === 'list') {
   assert.doesNotMatch(thin, /^Fresh:/m);
 });
 
+// #380 review: under live views a direct push that changes only records or steps has no PR, so it is due as under
+// built views (the records-only exemption applies to a merged PR); and the window freshness.days is named in the
+// output, so a finding older than it is not silently gone.
+test('check-freshness: with live views, a direct push of a step file is due and the window is named', (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { freshness: { auditDays: 7, days: 10 }, workItems: live } });
+  write(dir, {
+    'docs/work/tasks/F-001-T01.json': JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'planned', prs: [] }),
+  });
+  commitAll(dir, 'records');
+  git(dir, 'push', '-q', 'origin', 'main');
+  land(dir, { pr: 2, files: { 'docs/work/records/F-001.md': '### F-001\n\nInvented, records only.\n' } });
+  write(dir, {
+    'docs/work/tasks/F-001-T01.json': JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'closed', prs: [] }),
+  });
+  const direct = commitAll(dir, 'close a step without a PR').slice(0, 7);
+  git(dir, 'push', '-q', 'origin', 'main');
+  write(dir, { 'bin/gh': `#!${process.execPath}\nprocess.exit(1);\n` });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  const out = freshness(dir, {
+    FRESHNESS_TODAY: new Date().toISOString().slice(0, 10),
+    PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
+  }).out;
+  assert.match(out, new RegExp(`^! 1 commit\\(s\\) with no PR found \\(${direct}\\)`, 'm'));
+  assert.doesNotMatch(out, /#2/, 'a merged PR that only changes records is exempt');
+  assert.match(
+    out,
+    /Live views read the last 10 day\(s\) of history \(freshness\.days\): a finding older than that is not reported\./,
+  );
+});
+
 // F-123-T02 review: reconcile-draft has nothing to draft under live views and says so, instead of failing on a header
 test('reconcile-draft: with live views it names the check that replaces it', (t) => {
   const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
