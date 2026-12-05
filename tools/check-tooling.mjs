@@ -4,7 +4,7 @@
 //   format   the npm script that checks formatting without writing (default "format:check")
 //   lint     the npm script that lints (default "lint")
 //   exempt   a recorded reason why the repository has no source code to format or lint (replaces both)
-//   pins     "fail" to fail on a workflow action not pinned to a commit SHA (default: warn, until the next major)
+//   pins     "warn" to only warn on a workflow action not pinned to a commit SHA (default: fail, since 12.0.0)
 // Every `uses:` in .github/workflows must be pinned to a full commit SHA (`owner/repo@<40 hex>`, a trailing `# v1.2.3`
 // comment allowed), a local `./` action or a `docker://` image by `@sha256:` digest (F-108-T01): a tag can move.
 // A repository without .github/dependabot.yml gets a note, never a failure: without it the pins never move (F-106-T03).
@@ -96,9 +96,11 @@ if (existsSync(workflowDir))
       });
   }
 
-// 11.1.0 is a minor release: unpinned actions fail only with tooling.pins "fail"; otherwise they warn (F-108-T09 makes
-// failing the default in the next major).
-if (settings.pins === 'fail') problems.push(...pinProblems);
+// F-108-T09: unpinned actions fail by default since 12.0.0; tooling.pins "warn" keeps 11.1.0's warning.
+if (settings.pins !== undefined && settings.pins !== 'warn' && settings.pins !== 'fail')
+  problems.push(`tooling.pins must be "warn" or "fail" in .harness.json, not ${JSON.stringify(settings.pins)}.`);
+const pinsFail = settings.pins === 'warn' ? 0 : pinProblems.length;
+if (pinsFail) problems.push(...pinProblems);
 else for (const pin of pinProblems) console.log(`! ${pin}`);
 // F-106-T03: without Dependabot, pinned actions never receive updates (a note, never a failure).
 if (!['yml', 'yaml'].some((ext) => existsSync(join(root, `.github/dependabot.${ext}`))))
@@ -108,6 +110,8 @@ if (!['yml', 'yaml'].some((ext) => existsSync(join(root, `.github/dependabot.${e
 if (!problems.length && success) console.log(success);
 if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);
-  console.error('See APPLY.md, "Lint and format config". The harness requires both for every stack.');
+  if (problems.length > pinsFail)
+    console.error('See APPLY.md, "Lint and format config". The harness requires both for every stack.');
+  if (pinsFail) console.error('See docs/apply/reconcile.md, "Updating GitHub Actions pins".');
   process.exitCode = 1;
 }
