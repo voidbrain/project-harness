@@ -4,7 +4,7 @@
   "parent": "F-106",
   "title": "Dependency audit tool, warn first and enforce by setting",
   "goal": "A template tool that audits production dependencies and fails only when the project sets it to enforce",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`core/tools/dependency-audit.mjs` runs `npm audit --omit=dev --audit-level=high --json`; the setting `audit.dependencies` in `.harness.json` is `warn` (default: prints findings, exits 0), `enforce` (exits 1 on a high or critical finding) or `off`",
     "A registry error, an offline run or unparsable output reads \"unknown\" and exits non-zero only under `enforce`; it is never printed as clean",
@@ -40,5 +40,11 @@
   },
   "areas": [
     "templates-and-rules"
+  ],
+  "prs": [
+    {
+      "pr": 388,
+      "note": "implemented; awaits review"
+    }
   ]
 }
