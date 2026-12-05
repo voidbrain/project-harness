@@ -620,10 +620,15 @@ export function night(args) {
 // A handoff note (F-119-T11; task-context.md, "Preserve the handoff before a transition"): what an agent leaves when it
 // stops. Every list is stated, "none" included, so a missing line never reads as nothing left. Printed.
 const HANDOFF = [
+  ['branch', 'Branch and uncommitted changes'],
+  ['goal', 'Goal, acceptance and accepted decisions (with source links)'],
   ['worktree', 'Worktrees'],
   ['pr', 'Open PRs'],
   ['running', 'Running (landers, servers, watchers)'],
   ['checks', 'Checks run and their results'],
+  ['remaining', 'Remaining checks'],
+  ['claims', 'Claims, leases, pending approvals and uncertain external effects'],
+  ['limits', 'Privacy and cost limits'],
   ['next', 'Next'],
   ['blocker', 'Blockers'],
 ];
@@ -670,7 +675,8 @@ const USAGE = `node tools/new.mjs <kind> [options]
   release --version X.Y.Z --headline H --summary S [--record ID]  bumps VERSION and adds the CHANGELOG entry
   night --name N --repo PATH --deadline HH:MM --cleanup CMD (--stage S --minutes M --run CMD)… [--start HH:MM]
              [--log FILE]                                          prints the night run script
-  handoff --repo R --task ID --base SHA --worktree W… --pr P… --running X… --checks C… --next N… --blocker B…
+  handoff --repo R --task ID --base SHA --branch B… --goal G… --worktree W… --pr P… --running X… --checks C…
+             --remaining C… --claims C… --limits L… --next N… --blocker B…
              prints the handoff note (each list once per item, or "none")
 Then run npm run work:build and the checks (record, step).`;
 
