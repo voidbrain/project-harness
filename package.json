@@ -1,6 +1,6 @@
 {
   "name": "project-harness",
-  "version": "11.1.0",
+  "version": "11.2.0",
   "private": true,
   "license": "MIT",
   "description": "Versioned agent harness template: AGENTS, backlog, style guide, checks",
@@ -54,7 +54,9 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "axe-core": "4.14.1",
     "eslint": "10.15.0",
+    "jsdom": "31.0.1",
     "prettier": "3.9.10"
   }
 }

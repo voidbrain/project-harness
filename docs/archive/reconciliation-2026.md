@@ -265,3 +265,11 @@ PR [#347](https://github.com/voidbrain/project-harness/pull/347) adds `docs/area
 ## 2026-12-04 — v11.1.0 (main `d3c000b`, logged in #369)
 
 [#358](https://github.com/voidbrain/project-harness/pull/358) to [#368](https://github.com/voidbrain/project-harness/pull/368) merged on green CI and released as v11.1.0: F-107-T01, T02, T04, T05 (#358, #359, #360, #368) and F-108-T01 to T08 (#361 to #368; #365 is F-108-T06 and #366 is F-108-T07, named in their task files although reconcile:draft lists them as "no record"). F-107 closed and archived; F-108 stays open for F-108-T09 (unpinned actions fail by default in the next major). Not reconciled here: #342–#357, several of which name no record; the ledger header stays at `3f164d7` until they are.
+
+## 2026-12-05 — v11.2.0 (main `b042854`)
+
+[#335](https://github.com/voidbrain/project-harness/pull/335) and [#342](https://github.com/voidbrain/project-harness/pull/342) to [#380](https://github.com/voidbrain/project-harness/pull/380) merged on green CI (#358 to #368 were logged with v11.1.0 above). Records: #342, #378: F-119 (T01 to T11 implemented; T12 is a behaviour run that waits on the owner's approval); #335, #343: F-112, F-116; #344: F-122, F-123, F-124, F-125 planned; #345, #346: F-124 (closed on v11.0.0); #348: B-133; #350: B-135; #353: B-134; #370: F-117-T01; #371: F-121-T01; #372: F-120-T01; #375: F-103, F-104 closed; #376, #377: F-118 closed (keep npm); #379: F-105 closed; #380: F-123-T02. Named by no record, docs only, each says why in its title: #347 and #349 (the area list, 🚦 Coordinator:F-035-T03), #351 (F-104-T06, closed with F-104 in #375), #352 and #357 (F-125-T01 design), #354 (F-126 opened), #355 (B-135 opened), #356 (F-123-T01 design), #365 and #366 (F-108-T06 and T07, named in their task files), #369 (F-107 closed), #373 and #374 (F-120-T02 owner decision, closed). F-117, F-120, F-121 and F-123 ship in v11.2.0 and close once its tag is published. Open: 🦺 Harness#381 (F-108-T09, next major) waits on the owner to confirm the warn-first choice.
+
+## 2026-12-05 — v11.2.0 published (main `ed1d795`, logged in #384)
+
+[#382](https://github.com/voidbrain/project-harness/pull/382) merged on green CI (main CI green on `ed1d795`) and [v11.2.0](https://github.com/voidbrain/project-harness/releases/tag/v11.2.0) is published. F-117, F-120, F-121 and F-123 closed and archived.

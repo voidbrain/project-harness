@@ -7,6 +7,7 @@
 //   pins     "warn" to only warn on a workflow action not pinned to a commit SHA (default: fail, since 12.0.0)
 // Every `uses:` in .github/workflows must be pinned to a full commit SHA (`owner/repo@<40 hex>`, a trailing `# v1.2.3`
 // comment allowed), a local `./` action or a `docker://` image by `@sha256:` digest (F-108-T01): a tag can move.
+// A repository without .github/dependabot.yml gets a note, never a failure: without it the pins never move (F-106-T03).
 // Known limits: composite actions under .github/actions are not scanned for pins. it reads npm scripts and workflow text, not what they do. A script that does nothing, a step that
 // cannot fail (`|| true`, `if: false`), a workflow that never runs on pull requests and checks run only inside a
 // composite action or with `--prefix` are not detected. Review covers those.
@@ -101,6 +102,11 @@ if (settings.pins !== undefined && settings.pins !== 'warn' && settings.pins !==
 const pinsFail = settings.pins === 'warn' ? 0 : pinProblems.length;
 if (pinsFail) problems.push(...pinProblems);
 else for (const pin of pinProblems) console.log(`! ${pin}`);
+// F-106-T03: without Dependabot, pinned actions never receive updates (a note, never a failure).
+if (!['yml', 'yaml'].some((ext) => existsSync(join(root, `.github/dependabot.${ext}`))))
+  console.log(
+    '! No .github/dependabot.yml: pinned workflow actions never receive updates. Copy core/.github/dependabot.yml (docs/apply/write-tools.md).',
+  );
 if (!problems.length && success) console.log(success);
 if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);

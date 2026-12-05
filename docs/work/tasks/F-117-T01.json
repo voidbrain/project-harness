@@ -4,7 +4,7 @@
   "parent": "F-117",
   "title": "Prefer the npm cache when preparing a worktree",
   "goal": "Worktree setup is fast and offline-capable without sharing node_modules",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-02 in the 𖣂 NERV chat (\"yep\"), after agents kept printing \"No node_modules in the fresh worktree — installing\"",
     "docs/agents/parallel-work.md (and core copies) say `npm ci --prefer-offline` in a new worktree, one node_modules per worktree, never a symlink, with the reason; a project line that defines a symlink helper (for example NERV's `worktree:link`) is reported to that project as a proposal, not edited here",
@@ -33,10 +33,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-02",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },

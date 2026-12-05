@@ -1294,6 +1294,118 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   assert.match(r.out, /gh failed 10 times in a row: TLS handshake timeout/);
 });
 
+// B-134: a job GitHub cancelled before any runner took it (no step, no runner) is rerun once; anything else stops.
+test('merge-when-green: a job cancelled before any runner took it is rerun once; a second time, or a job that ran, stops', (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  // a fake gh: each `pr view` prints the next of views/<n>.json (the last one repeats); a job is jobs/<id>.json;
+  // `run rerun` and `pr merge` are logged
+  write(dir, {
+    'bin/gh': `#!/bin/sh
+d="${dir}"
+case "$1 $2" in
+  "api graphql") echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0;;
+  "run rerun") if [ -f "$d/refuse" ]; then echo "HTTP 403: run is still in progress" >&2; exit 1; fi; echo "rerun $3 $4" >> "$d/log"; exit 0;;
+  "pr merge") echo "merge $3" >> "$d/log"; exit 0;;
+  "pr view") n=$(cat "$d/n" 2>/dev/null || echo 1); f="$d/views/$n.json"; [ -f "$f" ] && echo $((n+1)) > "$d/n" || f="$d/views/last.json"; cat "$f"; exit 0;;
+esac
+case "$2" in
+  */actions/jobs/*) cat "$d/jobs/\${2##*/}.json"; exit 0;;
+  *) echo '{"behind_by":0}'; exit 0;;
+esac
+`,
+  });
+  execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
+  const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
+  const ok = { name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' };
+  const cancelled = (run, job) => ({
+    name: 'native-macos',
+    status: 'COMPLETED',
+    conclusion: 'CANCELLED',
+    detailsUrl: `https://github.com/o/r/actions/runs/${run}/job/${job}`,
+  });
+  const view = (checks) => ({
+    state: 'OPEN',
+    mergeable: 'MERGEABLE',
+    isDraft: false,
+    headRefOid: 'abc',
+    statusCheckRollup: checks,
+  });
+  const scenario = (views, last, jobs) => {
+    rmSync(join(dir, 'views'), { recursive: true, force: true });
+    rmSync(join(dir, 'jobs'), { recursive: true, force: true });
+    const files = { n: '1', log: '', 'views/last.json': view(last) };
+    views.forEach((checks, i) => (files[`views/${i + 1}.json`] = view(checks)));
+    for (const [id, job] of Object.entries(jobs)) files[`jobs/${id}.json`] = job;
+    write(dir, files);
+    return run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], { PATH });
+  };
+  const log = () => readFileSync(join(dir, 'log'), 'utf8');
+  const unstarted = { steps: [], runner_name: null };
+  // cancelled before a runner took it: rerun once, then the rerun passes and the PR merges
+  let r = scenario(
+    [
+      [ok, cancelled(11, 21)],
+      [ok, cancelled(11, 21)],
+      [ok, { name: 'native-macos', status: 'IN_PROGRESS' }],
+    ],
+    [ok, { name: 'native-macos', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+    { 21: unstarted },
+  );
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#7: native-macos was cancelled before any runner took it; rerunning it once/);
+  assert.equal(log(), 'rerun 11 --failed\nmerge 7\n');
+  // cancelled again before a runner took it: stops, and says it was rerun once already
+  r = scenario(
+    [
+      [ok, cancelled(11, 21)],
+      [ok, cancelled(11, 21)],
+    ],
+    [ok, cancelled(12, 22)],
+    { 21: unstarted, 22: unstarted },
+  );
+  assert.equal(r.code, 3, r.out);
+  assert.match(r.out, /#7: failed: native-macos \(cancelled again after one rerun\)/);
+  assert.equal(log(), 'rerun 11 --failed\n');
+  // a job cancelled after a step ran, or on a runner, stops at once
+  for (const job of [
+    { steps: [{ name: 'Set up job', status: 'completed' }], runner_name: null },
+    { steps: [], runner_name: 'GitHub Actions 3' },
+  ]) {
+    r = scenario([], [ok, cancelled(13, 23)], { 23: job });
+    assert.equal(r.code, 3, r.out);
+    assert.match(r.out, /#7: failed: native-macos$/m);
+    assert.equal(log(), '');
+  }
+  // any other failing check beside it stops too, without a rerun
+  r = scenario([], [{ name: 'test', status: 'COMPLETED', conclusion: 'FAILURE' }, cancelled(14, 24)], {
+    24: unstarted,
+  });
+  assert.equal(r.code, 3, r.out);
+  assert.match(r.out, /#7: failed: test, native-macos/);
+  assert.equal(log(), '');
+  // review of #386: right after the rerun GitHub can still show the old cancelled job: that waits, it is not "again"
+  r = scenario(
+    [
+      [ok, cancelled(15, 25)],
+      [ok, cancelled(15, 25)],
+      [ok, cancelled(15, 25)],
+      [ok, cancelled(15, 25)],
+    ],
+    [ok, { name: 'native-macos', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+    { 25: unstarted },
+  );
+  assert.equal(r.code, 0, r.out);
+  assert.equal(log(), 'rerun 15 --failed\nmerge 7\n');
+  // review of #386: GitHub refusing the rerun is a clean stop with its own message, not a crash
+  write(dir, { refuse: '' });
+  r = scenario([], [ok, cancelled(16, 26)], { 26: unstarted });
+  rmSync(join(dir, 'refuse'));
+  assert.equal(r.code, 3, r.out);
+  assert.match(r.out, /#7: failed: native-macos \(GitHub refused the rerun: HTTP 403: run is still in progress\)/);
+  assert.doesNotMatch(r.out, /\n\s+at /);
+});
+
 test('merge-when-green: checks pending for ten rounds read GitHub status and name an Actions outage (F-121-T01)', (t) => {
   const dir = tmp(t);
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
@@ -2281,4 +2393,32 @@ test('procedures name only npm scripts that adoption provides (core/package-scri
     const tool = command.match(/node (tools\/[\w.-]+\.mjs)/)?.[1];
     assert.ok(tool && existsSync(join(root, 'core', tool)), `${name} runs a core tool: ${command}`);
   }
+});
+
+// B-133: the archive check compares with the newest commit the checkout contains, so a checkout behind main (a tag
+// build, an older branch) passes, and a branch that removes or edits a line it has still fails.
+test('check-backlog: a checkout behind main passes the archive check; a branch that removes an archive line fails', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const archive = (...rows) => `# Archive\n\n${rows.join('\n')}\n`;
+  write(dir, { 'docs/BACKLOG.md': '# Backlog\n', 'docs/archive/log.md': archive('First entry.') });
+  commitAll(dir, 'archive');
+  publish(t, dir);
+  git(dir, 'tag', 'v1.0.0');
+  git(dir, 'branch', '-q', 'older');
+  write(dir, { 'docs/archive/log.md': archive('First entry.', 'Second entry, added on main later.') });
+  commitAll(dir, 'later');
+  git(dir, 'push', '-q', 'origin', 'main');
+  git(dir, 'checkout', '-q', 'v1.0.0');
+  let r = run(dir, 'check-backlog.mjs');
+  assert.equal(r.code, 0, r.out);
+  git(dir, 'checkout', '-q', 'older');
+  r = run(dir, 'check-backlog.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, { 'docs/archive/log.md': archive('First entry, rewritten.') });
+  commitAll(dir, 'rewrite');
+  r = run(dir, 'check-backlog.mjs');
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /log\.md: line 3 on main is changed or missing from every archive here: "First entry\."/);
 });
