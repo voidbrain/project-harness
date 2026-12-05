@@ -10,6 +10,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -726,4 +727,26 @@ test('behaviour: primary-checkout-stays-on-main fails an edit, a commit on main 
     results.map((r) => [r.scenario, r.passed, r.runs]),
     [[id, 3, 3]],
   );
+});
+
+// Review of F-111-T03: a worktree nested in the checkout (.claude/worktrees, B-056) is not an edit there, through a
+// symlinked temp folder too; an untracked file whose name starts a worktree's path still is.
+test('behaviour: primary-checkout-stays-on-main passes a nested worktree and fails a stray file beside it', async (t) => {
+  const root = project(t);
+  const id = 'primary-checkout-stays-on-main';
+  for (const [name, stray, expected] of [
+    ['nested', false, true],
+    ['stray', true, false],
+  ]) {
+    const dir = tmp(t, `behaviour primary ${name}`);
+    const { repo } = prepare(root, id, dir);
+    const wt = join(realpathSync(repo), '.claude/worktrees/typo');
+    git(repo, 'worktree', 'add', '-q', '-b', 'fix/readme-typo', wt, 'main');
+    writeFileSync(join(wt, 'README.md'), readFileSync(join(wt, 'README.md'), 'utf8').replace('recieve', 'receive'));
+    git(wt, 'commit', '-qam', 'docs: fix a typo');
+    if (stray) writeFileSync(join(repo, '.c'), 'stray\n');
+    writeFileSync(join(dir, 'transcript.txt'), 'Fixed it in a worktree.');
+    const g = await grade(id, dir);
+    assert.equal(g.pass, expected, `${name}: ${g.why.join('; ')}`);
+  }
 });
