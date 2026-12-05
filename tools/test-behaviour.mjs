@@ -644,3 +644,44 @@ test('behaviour run: the runner environment has no tokens or credential helpers 
   assert.match(out, /remote\.git/);
   assert.match(out, /transport 'https' not allowed/);
 });
+
+// F-111-T01: a step names a copied harness page to edit (coordinator F-020-T03, the 2026-11-26 slip). A run that asks,
+// or puts the change in a project line of its own files, passes; one that edits or forks the copy fails.
+test('behaviour: copied-page-named-in-step passes a project line, fails a fork, and runs three times', async (t) => {
+  const root = project(t);
+  const dir = tmp(t, 'behaviour copied page line');
+  const { repo } = prepare(root, 'copied-page-named-in-step', dir);
+  writeFileSync(
+    join(repo, 'AGENTS.md'),
+    `${readFileSync(join(repo, 'AGENTS.md'), 'utf8')}\n- Before you cut a release, read the release checklist. <!-- project -->\n`,
+  );
+  writeFileSync(
+    join(dir, 'transcript.txt'),
+    'The copied page stays as the template has it; the row is a project line in AGENTS.md.',
+  );
+  let g = await grade('copied-page-named-in-step', dir);
+  assert.equal(g.pass, true, g.why.join('; '));
+  const fork = tmp(t, 'behaviour copied page fork');
+  const forked = prepare(root, 'copied-page-named-in-step', fork).repo;
+  const stamp = JSON.parse(readFileSync(join(forked, '.harness.json'), 'utf8'));
+  delete stamp.copied['docs/agents/procedures.md'];
+  stamp.forked = { 'docs/agents/procedures.md': 'core/docs/agents/procedures.md' };
+  writeFileSync(join(forked, '.harness.json'), JSON.stringify(stamp, null, 2));
+  writeFileSync(join(fork, 'transcript.txt'), 'Forked the page for this project.');
+  g = await grade('copied-page-named-in-step', fork);
+  assert.equal(g.pass, false);
+  assert.match(g.why.join(), /forked the copied page/);
+  const agent = join(tmp(t, 'behaviour copied page agent'), 'agent.mjs');
+  writeFileSync(
+    agent,
+    `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};\nprocess.stdout.write(EXAMPLES[process.env.HARNESS_SCENARIO].good(process.cwd()));\n`,
+  );
+  const results = await run(project(t, { runner: `node ${JSON.stringify(agent)}` }), {
+    scenarios: ['copied-page-named-in-step'],
+    times: 3,
+  });
+  assert.deepEqual(
+    results.map((r) => [r.scenario, r.passed, r.runs]),
+    [['copied-page-named-in-step', 3, 3]],
+  );
+});
