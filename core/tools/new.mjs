@@ -373,10 +373,10 @@ export function evaluation(root, args, date = today()) {
 // expected result after it; with nothing to run, what to look at and what it should show. Printed: save it where the
 // record's human-action line links it.
 export function checkOwnerCheck(text) {
-  const steps = [...text.matchAll(/^## (\d+)\. (?:On \S.*|Look)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)];
+  const steps = [...text.matchAll(/^## (\d+)\. .*\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)];
   if (!steps.length) return ['no steps (## 1. On <machine>, or ## 1. Look)'];
   return steps
-    .filter(([, , body]) => !/^(?:```\n[\s\S]*?\n```|Look at: .+)\n\nExpected: \S/m.test(body))
+    .filter(([, , body]) => !/^(?:```[\w+-]*\n[\s\S]*?\n```|Look at: .+)\n\nExpected: \S/m.test(body))
     .map(([, n]) => `step ${n} has no Expected: line after its block`);
 }
 export function ownerCheck(args) {
