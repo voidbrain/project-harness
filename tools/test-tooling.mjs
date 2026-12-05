@@ -165,8 +165,19 @@ test('check-tooling: a flow-style uses is checked; a uses line inside a run bloc
   assert.equal(r.code, 0, r.out);
 });
 
-test('check-tooling: without tooling.pins "fail", an unpinned action warns and passes (11.1.0 is minor)', (t) => {
+// F-108-T09 (deliberate, the next major): an unpinned action fails by default; tooling.pins "warn" keeps 11.1.0's warning.
+test('check-tooling: with no tooling.pins setting, an unpinned action fails', (t) => {
   const r = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': pinned('actions/checkout@v4') });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /ci\.yml:\d+ uses actions\/checkout@v4/);
+});
+
+test('check-tooling: with tooling.pins "warn", an unpinned action warns and passes', (t) => {
+  const r = project(t, {
+    '.harness.json': { tooling: { pins: 'warn' } },
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': pinned('actions/checkout@v4'),
+  });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /^! \.github\/workflows\/ci\.yml:\d+ uses actions\/checkout@v4/m);
   assert.match(r.out, /exist and run in CI/);
