@@ -428,7 +428,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-109-T01 — Axe helper and per-route pattern for the Angular template (Planned).
+💻 **→** Next: F-109-T01 — Axe helper and per-route pattern for the Angular template (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -440,7 +440,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-109-t01"></a>F-109-T01 — Axe helper and per-route pattern for the Angular template | 2 h | 0 h | 2 h | Planned | — | [F-109-T02](#f-109-t02) | templates-and-rules |
+| 🟡 Medium | <a id="f-109-t01"></a>F-109-T01 — Axe helper and per-route pattern for the Angular template | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-109-T02](#f-109-t02) | templates-and-rules |
 | 🟢 Small | <a id="f-109-t02"></a>F-109-T02 — CI wiring and release of the axe template | 1 h | 0 h | 1 h | Planned | [F-109-T01](#f-109-t01) | — | templates-and-rules |
 | 🟡 Medium | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | | |
 
