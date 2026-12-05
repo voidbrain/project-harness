@@ -614,6 +614,42 @@ export function night(args) {
   return text;
 }
 
+// A handoff note (F-119-T11; task-context.md, "Preserve the handoff before a transition"): what an agent leaves when it
+// stops. Every list is stated, "none" included, so a missing line never reads as nothing left. Printed.
+const HANDOFF = [
+  ['worktree', 'Worktrees'],
+  ['pr', 'Open PRs'],
+  ['running', 'Running (landers, servers, watchers)'],
+  ['checks', 'Checks run and their results'],
+  ['next', 'Next'],
+  ['blocker', 'Blockers'],
+];
+export function checkHandoff(text) {
+  const problems = ['Repository', 'Task', 'Base']
+    .filter((k) => !new RegExp(`^${k}: \\S`, 'm').test(text))
+    .map((k) => `no ${k} line`);
+  for (const [, label] of HANDOFF)
+    if (!new RegExp(`^${label.replace(/[()]/g, '\\$&')}:\\n- \\S`, 'm').test(text)) problems.push(`no ${label} list`);
+  return problems;
+}
+export function handoff(args, date = today()) {
+  const o = options(args, ['repo', 'task', 'base', ...HANDOFF.map(([k]) => k)]);
+  const missing = HANDOFF.find(([k]) => !o[k]);
+  if (missing) throw Error(`--${missing[0]} is required, once per item or "none"`);
+  const text = [
+    `Handoff, ${date}`,
+    '',
+    `Repository: ${one(o, 'repo')}`,
+    `Task: ${one(o, 'task')}`,
+    `Base: ${one(o, 'base')}`,
+    '',
+    ...HANDOFF.flatMap(([k, label]) => [`${label}:`, ...o[k].map((v) => `- ${v.trim()}`), '']),
+  ].join('\n');
+  const problems = checkHandoff(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
@@ -631,6 +667,8 @@ const USAGE = `node tools/new.mjs <kind> [options]
   release --version X.Y.Z --headline H --summary S [--record ID]  bumps VERSION and adds the CHANGELOG entry
   night --name N --repo PATH --deadline HH:MM --cleanup CMD (--stage S --minutes M --run CMD)… [--start HH:MM]
              [--log FILE]                                          prints the night run script
+  handoff --repo R --task ID --base SHA --worktree W… --pr P… --running X… --checks C… --next N… --blocker B…
+             prints the handoff note (each list once per item, or "none")
 Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -657,6 +695,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log('Release prepared: review the CHANGELOG entry, run the checks, open the PR; tag after the merge.');
     } else if (kind === 'night') {
       process.stdout.write(night([target, ...rest]));
+    } else if (kind === 'handoff') {
+      process.stdout.write(handoff([target, ...rest]));
     } else if (kind === 'step') {
       console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
     } else {
