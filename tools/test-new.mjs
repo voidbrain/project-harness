@@ -409,12 +409,32 @@ test('new.mjs handoff prints what a stopping agent leaves, every list stated, no
     'F-001-T03',
     '--blocker',
     'none',
+    // review of #378 (deliberate change): every item task-context.md's handoff lists is required too
+    '--branch',
+    'feat/f001, clean (everything committed and pushed)',
+    '--goal',
+    'F-001-T02: the invented export (docs/work/tasks/F-001-T02.json); decision: JSON (docs/decisions/invented-format.md)',
+    '--remaining',
+    'CI on #12',
+    '--claims',
+    'none',
+    '--limits',
+    'invented data only; no paid model runs',
   ];
   const text = handoff(args, '2026-01-02');
+  assert.match(text, /^Branch and uncommitted changes:\n- feat\/f001, clean/m);
+  assert.match(text, /^Goal, acceptance and accepted decisions \(with source links\):\n- F-001-T02/m);
+  assert.match(text, /^Remaining checks:\n- CI on #12$/m);
+  assert.match(text, /^Claims, leases, pending approvals and uncertain external effects:\n- none$/m);
+  assert.match(text, /^Privacy and cost limits:\n- invented data only/m);
+  for (const k of ['--branch', '--goal', '--remaining', '--claims', '--limits']) {
+    const i = args.indexOf(k);
+    assert.throws(() => handoff([...args.slice(0, i), ...args.slice(i + 2)]), new RegExp(k));
+  }
   assert.deepEqual(checkHandoff(text), []);
   assert.match(text, /^Open PRs:\n- #12 open, CI green, needs review$/m);
   assert.match(text, /^Running \(landers, servers, watchers\):\n- none$/m);
-  assert.throws(() => handoff(args.slice(0, -2)), /--blocker/);
+  assert.throws(() => handoff(args.filter((_, i) => i < 16 || i > 17)), /--blocker/);
   assert.deepEqual(checkHandoff(text.replace(/^Open PRs:\n- .*\n/m, '')), ['no Open PRs list']);
 });
 
