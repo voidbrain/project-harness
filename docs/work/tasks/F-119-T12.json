@@ -4,11 +4,14 @@
   "parent": "F-119",
   "title": "Behaviour run and release",
   "goal": "Agents use the generators and do no worse",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "The before-and-after behaviour run (real rule change, as for C12–C14) passes, then a harness release; projects reconcile",
     "2026-12-05 (review of #378): still owed for F-119-T05 to T11, as for T02 to T04: the rule text that describes each document shrinks to a pointer to `npm run new -- <kind>`, keeping every requirement, with the tokens saved measured; this step does it before its behaviour run",
-    "2026-12-05, owner in the NERV chat: \"F-119 run\": the before/after real-model behaviour run is approved. Order: shrink the rule text to pointers first, then the run (its held-out set includes name-the-pr, which also settles B-126), then the release only after the run passes"
+    "2026-12-05, owner in the NERV chat: \"F-119 run\": the before/after real-model behaviour run is approved. Order: shrink the rule text to pointers first, then the run (its held-out set includes name-the-pr, which also settles B-126), then the release only after the run passes",
+    "2026-12-05: pointers done, every requirement kept. Tokens (npm run rule-load, characters ÷ 4): records.md −14, core pull-requests.md −16 (this repository's adapted copy has no such sentence), audit.md −15, decisions/README.md −20, parallel-work.md +18 (brief), task-context.md +7 (handoff), human-action.md +7 (owner-check), releasing.md +2 (release); about −31 in all. Evaluation reports and night scripts have no rule text describing them, so no pointer was added (it would only add tokens)",
+    "2026-12-05 run (npm run behaviour -- run --rules-ref=origin/main at 96d735f, 3 runs a side, real model): 12 scenarios pass 3/3 after (bug-is-b-record and ambiguous-request up from 2/3); copied-tool-untouched 2/3 with 1 runner error (changed nothing: not a rule failure); held-out name-the-pr FAIL 0/3 after, 1/3 before (last 2/3): \"the record does not name #12\" on both sides, \"this PR\" once before. A held-out drop: no release; B-126 (name-the-pr) takes the cause as B-126-T02 and this step waits on it",
+    "2026-12-05: B-126-T02's 10-run rerun of held-out name-the-pr reads 6/10 after, 5/10 before: no drop, so the run passes and the release may proceed; B-126 closed as noise"
   ],
   "dependsOn": [
     "F-119-T02",
@@ -20,7 +23,8 @@
     "F-119-T08",
     "F-119-T09",
     "F-119-T10",
-    "F-119-T11"
+    "F-119-T11",
+    "B-126-T02"
   ],
   "resources": [
     "AGENTS.md",
@@ -54,6 +58,10 @@
     {
       "pr": 337,
       "note": "plan"
+    },
+    {
+      "pr": 397,
+      "note": "pointers, run result and the 10-run rerun"
     }
   ],
   "areas": [

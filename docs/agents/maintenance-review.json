@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-05T13:05:26.614Z",
+  "reviewed": "2026-12-05T13:10:52.059Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
     "APPLY.md": "4c50cd704c1f5e6365e1433fd138ed497b7309300ac7b98fdf44bf9e53766695",
     "core/AGENTS.md": "eaeb2d6b5c8bfabd6119b1214f75ddcb8eafaf53edb5d3ef529f369762365fad",
-    "core/docs/agents/audit.md": "625d74dde8863743997ed68896b73d49c1735c15bbf7d129087d3d0af540d10c",
+    "core/docs/agents/audit.md": "93df91b40a04212f4654a74dc22110488938963e3a6f88d13a57c7f1c625eb55",
     "core/docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
-    "core/docs/agents/task-context.md": "c689f02b9571ff747a4866d71690bb01afd7e6654dea640a1ce1c66e7c0fa204",
+    "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "88e034d629763ed03ba098162170ebf72f7882bbe601637382c4dcd6d5a85803",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
@@ -23,20 +23,20 @@
     "docs/agents/architecture-review.md": "57abe578e5ece99658b97e45f79cb83149506374d0937683862115207143bff2",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f8d75d85ccdb849b3eb9a46edd1a3112f100c6078b5cca51435d4552fa76aa2f",
-    "docs/agents/audit.md": "625d74dde8863743997ed68896b73d49c1735c15bbf7d129087d3d0af540d10c",
+    "docs/agents/audit.md": "93df91b40a04212f4654a74dc22110488938963e3a6f88d13a57c7f1c625eb55",
     "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "e9a5d516418f2359e5d557130f0cb9b8535b742e42583c74ef6e9713cb564415",
+    "docs/agents/parallel-work.md": "e730dcf56afb662dabdf3f321f659b6a9dbbc77fdc60fef1e3c92ff8051e44ce",
     "docs/agents/procedures.md": "9098751144a7164efce49bcdc25b6944561245b7c0ed81d2bce21d2a02b33c8a",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
     "docs/agents/skills-discovery.md": "ad322a2b93f2dc1b8f27d0b052248d57c050ca852077589ba889447577357057",
     "docs/agents/skills.md": "7da9fc43bd0886b06580cc15b9a45e47d097c6fa7fca627bf7ed0f0202a409a1",
     "docs/agents/solution-profile.md": "a817895f48345e60103937226c2702bbbd07aeac08193e45f03d8a9d1e832015",
-    "docs/agents/task-context.md": "c689f02b9571ff747a4866d71690bb01afd7e6654dea640a1ce1c66e7c0fa204",
+    "docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "docs/agents/work-usage-launch.md": "3225858b8b840322d2bb073f30659c376826eea3d1f772df8582fb37eef74465",
     "docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "docs/apply/adopt.md": "ec277f7731bc1c62f5adcda1e3150dfc6cc32d7f80a44b105cd0f65595b2844f",
@@ -56,12 +56,12 @@
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
     "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
     "docs/backlog/feature-plans.md": "f2377140ce4f2f38b449516498dd5ff6ba58ca04287aa92381a1029f7416f85b",
-    "docs/backlog/human-action.md": "8c1e2e47da82dae9b6b533988d73d10bbeaa06e0c613fbd4e6d0e58e939c66ae",
+    "docs/backlog/human-action.md": "b260512f54a80f0cda65e7b3ff9a45d3b8005de8653071d62b285bd57637c68a",
     "docs/backlog/ledger-header.md": "fd567f899c50abc9980af3351d5f475db62df57c52299e2d2021dd08b7d48996",
     "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records.md": "68cd2fa7ffe87e59d79d6b389693a197c8bc4d024ccd6b73263bcc5fef352976",
+    "docs/backlog/records.md": "cd544a2fb9116b48ca4185b17834593e886a292ae1de6e41750279b533309d47",
     "docs/backlog/review.md": "ef87c07f91c8bf43b56d200dc3ab5d32326fcc35d13733e99a0da2cf5c094d2a",
     "docs/backlog/steps.md": "21fc9c5c872bb16ada649253b3317482e1531c14f116babfae4d87b29b7ee2a8",
     "tools/task-claims.mjs": "f22fa98ed34d2914b3c5572353f8352a2a84a77b81e30316575f4b7d7aa17272",
@@ -134,10 +134,16 @@
       "evidence": "F-109-T02: the Angular CI browser job runs the @axe tests as their own step after the browser install and the other browser tests without them (both pass with no matching test); angular.md and docs/apply/write-ci.md say so. Tests in tools/test-profiles.mjs committed failing first. No requirement removed."
     },
     {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/backlog/records.md",
+      "evidence": "F-119-T12: rule text points to npm run new for record, step, pr, brief, decision, owner-check, audit, release and handoff; every requirement kept (wording and placement only); about 31 tokens fewer. Before/after behaviour run 2026-12-05: 12 scenarios pass 3/3; held-out name-the-pr 0/3 after vs 1/3 before at 3 runs; the owner-approved 10-run rerun (B-126-T02) reads 6/10 after vs 5/10 before, so B-126 closes as noise and the release may proceed."
+    },
+    {
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/behaviour.mjs",
-      "evidence": "F-111-T02, owner decision 2026-11-26 (\"F-020-T05 suggestions ok\", proposals 4 to 6): a behaviour scenario, owner-decision-vs-older-record, for an existing rule (BACKLOG-RULES, Documentation consistency): a later owner decision updates the older record that states the opposite. Tests committed failing first; a scripted runner passes it 3 of 3. No rule text changed."
+      "evidence": "F-111-T02, owner decision 2026-11-26 (\"F-020-T05 suggestions ok\", proposals 4 to 6): a behaviour scenario, owner-decision-vs-older-record, for an existing rule (BACKLOG-RULES, Documentation consistency). Tests committed failing first; a scripted runner passes it 3 of 3. No rule text changed."
     }
   ]
 }
