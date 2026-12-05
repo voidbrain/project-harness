@@ -1,6 +1,6 @@
 // One generator for the documents the rules used to describe in prose (F-119): `node tools/new.mjs <kind> [options]`.
 // Each kind is one template below; the checks (check:work, check:backlog) still enforce every format.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { settings } from './work-items.mjs';
@@ -229,6 +229,78 @@ export function brief(args) {
   return text;
 }
 
+// A decision page (F-119-T05; docs/decisions/README.md, "Shape"): context, the decision with who and when, rejected
+// options, what it supersedes and the date; written to docs/decisions/<subject>.md and listed in the README's index.
+const SUBJECT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const sections = (text) => {
+  const out = {};
+  for (const m of text.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)) out[m[1].trim()] = m[2].trim();
+  return out;
+};
+export function checkDecision(text) {
+  const s = sections(text);
+  const problems = [];
+  if (!/^# \S/.test(text)) problems.push('no title');
+  for (const k of ['Context', 'Decision', 'Rejected options', 'Supersedes', 'Date'])
+    if (!s[k]) problems.push(`no ${k} section`);
+  if (s.Decision && !/Decided by .+, \d{4}-\d{2}-\d{2}\./.test(s.Decision))
+    problems.push('the Decision section does not say who decided and when (Decided by …, YYYY-MM-DD.)');
+  return problems;
+}
+export function decision(root, args, date = today()) {
+  const o = options(args, ['subject', 'title', 'context', 'decision', 'by', 'rejected', 'supersedes']);
+  const subject = one(o, 'subject');
+  if (!SUBJECT.test(subject)) throw Error('--subject is lowercase kebab, as in --subject ledger-format');
+  if (!o.rejected) throw Error('--rejected is required: each option that lost and why');
+  const title = one(o, 'title').trim();
+  const text = [
+    `# ${title}`,
+    '',
+    '## Context',
+    '',
+    one(o, 'context').trim(),
+    '',
+    '## Decision',
+    '',
+    `${one(o, 'decision').trim()} Decided by ${one(o, 'by').trim()}, ${date}.`,
+    '',
+    '## Rejected options',
+    '',
+    ...o.rejected.map((r) => `- ${r.trim()}`),
+    '',
+    '## Supersedes',
+    '',
+    one(o, 'supersedes', 'Nothing.').trim(),
+    '',
+    '## Date',
+    '',
+    date,
+    '',
+  ].join('\n');
+  const problems = checkDecision(text);
+  if (problems.length) throw Error(problems.join('; '));
+  const dir = join(root, 'docs/decisions');
+  const file = join(dir, `${subject}.md`);
+  if (existsSync(file)) throw Error(`${file} exists`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, text);
+  const index = join(dir, 'README.md');
+  if (existsSync(index)) {
+    const head = '| --- | --- | --- |\n';
+    const readme = readFileSync(index, 'utf8');
+    const at = readme.indexOf(head);
+    if (at >= 0) {
+      const end = readme.indexOf('\n\n', at);
+      const cut = end < 0 ? readme.length : end + 1;
+      writeFileSync(
+        index,
+        `${readme.slice(0, cut)}| [${cell(title)}](${subject}.md) | ${date} | Current |\n${readme.slice(cut)}`,
+      );
+    }
+  }
+  return { file };
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
@@ -236,6 +308,8 @@ const USAGE = `node tools/new.mjs <kind> [options]
   pr --ids ID,… --summary S (--test T… | --no-test N…) --agent A [--change C…] [--owner O…] [--verify V…]
              [--review R…]                                         prints the PR description
   brief --repo OWNER/NAME --task T [--land yes|no] [--report R]  prints the standard sub-agent rules
+  decision --subject S --title T --context C --decision D --by WHO --rejected R… [--supersedes P]
+             writes docs/decisions/S.md and lists it in docs/decisions/README.md
 Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -248,6 +322,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.stdout.write(brief([target, ...rest]));
     } else if (kind === 'pr') {
       process.stdout.write(pr([target, ...rest]));
+    } else if (kind === 'decision') {
+      console.log(`Wrote ${decision(process.cwd(), [target, ...rest]).file}.`);
     } else if (kind === 'step') {
       console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
     } else {
