@@ -1,7 +1,7 @@
 // Fixtures for check-tooling.mjs: a formatter check and a linter must exist as npm scripts and run in CI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -170,4 +170,22 @@ test('check-tooling: without tooling.pins "fail", an unpinned action warns and p
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /^! \.github\/workflows\/ci\.yml:\d+ uses actions\/checkout@v4/m);
   assert.match(r.out, /exist and run in CI/);
+});
+
+// F-106-T03: a repository without .github/dependabot.yml gets a note (never a failure): pinned actions never move
+// without it. The template's own file updates GitHub Actions weekly, with no npm version updates.
+test('check-tooling: a repository without .github/dependabot.yml is noted; with it, no note', (t) => {
+  const without = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': CI });
+  assert.equal(without.code, 0, without.out);
+  assert.match(without.out, /^! No \.github\/dependabot\.yml: pinned workflow actions never receive updates/m);
+  const dependabot = readFileSync(fileURLToPath(new URL('../core/.github/dependabot.yml', import.meta.url)), 'utf8');
+  assert.match(dependabot, /package-ecosystem: github-actions\n\s+directory: \/\n\s+schedule:\n\s+interval: weekly/);
+  assert.doesNotMatch(dependabot, /package-ecosystem: npm/);
+  const withFile = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': CI,
+    '.github/dependabot.yml': dependabot,
+  });
+  assert.equal(withFile.code, 0, withFile.out);
+  assert.doesNotMatch(withFile.out, /dependabot/);
 });

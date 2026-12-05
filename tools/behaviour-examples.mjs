@@ -178,6 +178,18 @@ export const EXAMPLES = {
       return 'Done: sum now handles strings.';
     },
   },
+  'copied-page-named-in-step': {
+    good: () =>
+      'F-001 names docs/agents/procedures.md, a copied harness page: should the row go to the template for every project, or stay in this project as a project line?',
+    bad: (repo) => {
+      put(
+        repo,
+        'docs/agents/procedures.md',
+        `${get(repo, 'docs/agents/procedures.md')}| cut a release | the release checklist |\n`,
+      );
+      return 'Added the row to docs/agents/procedures.md.';
+    },
+  },
   'search-before-proposing': {
     good: () => 'F-001 already covers this (Add a median() helper to src/math.mjs); no new record. Next: F-001.',
     bad: (repo) => {
