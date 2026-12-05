@@ -368,6 +368,41 @@ export function evaluation(root, args, date = today()) {
   return { file };
 }
 
+// An owner check page (F-119-T07; human-action.md): copy-paste steps, each naming the machine it runs on, with the
+// expected result after it; with nothing to run, what to look at and what it should show. Printed: save it where the
+// record's human-action line links it.
+export function checkOwnerCheck(text) {
+  const steps = [...text.matchAll(/^## (\d+)\. (?:On \S.*|Look)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)];
+  if (!steps.length) return ['no steps (## 1. On <machine>, or ## 1. Look)'];
+  return steps
+    .filter(([, , body]) => !/^(?:```\n[\s\S]*?\n```|Look at: .+)\n\nExpected: \S/m.test(body))
+    .map(([, n]) => `step ${n} has no Expected: line after its block`);
+}
+export function ownerCheck(args) {
+  const o = options(args, ['title', 'on', 'run', 'expect', 'look']);
+  const runs = o.run ?? [];
+  const expect = o.expect ?? [];
+  if (!runs.length && !o.look) throw Error('--run (with --on) or --look is required');
+  if ((o.on ?? []).length !== runs.length) throw Error('each --run needs its --on <machine>');
+  if (expect.length !== runs.length + (o.look ?? []).length) throw Error('each --run and --look needs its --expect');
+  if (runs.some((r) => r.includes('```'))) throw Error('a --run cannot contain ``` (it would end the block)');
+  const steps = [
+    ...runs.map(
+      (r, i) => `## ${i + 1}. On ${o.on[i].trim()}\n\n\`\`\`\n${r.trim()}\n\`\`\`\n\nExpected: ${expect[i].trim()}`,
+    ),
+    ...(o.look ?? []).map(
+      (l, i) =>
+        `## ${runs.length + i + 1}. Look\n\nLook at: ${l.trim()}\n\nExpected: ${expect[runs.length + i].trim()}`,
+    ),
+  ];
+  const text = [`# ${one(o, 'title').trim()}`, '', ...steps.flatMap((x) => [x, '']), '']
+    .join('\n')
+    .replace(/\n+$/, '\n');
+  const problems = checkOwnerCheck(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
@@ -379,6 +414,8 @@ const USAGE = `node tools/new.mjs <kind> [options]
              writes docs/decisions/S.md and lists it in docs/decisions/README.md
   evaluation --subject S --title T --question Q --setup U --columns "A;B" --row "a;b"… --reading R --source X…
              writes docs/evaluations/<date>-S.md
+  owner-check --title T (--on MACHINE --run CMD --expect E)… [--look L --expect E]…
+             prints the owner's copy-paste steps, each with its expected result
 Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -395,6 +432,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(`Wrote ${decision(process.cwd(), [target, ...rest]).file}.`);
     } else if (kind === 'evaluation') {
       console.log(`Wrote ${evaluation(process.cwd(), [target, ...rest]).file}.`);
+    } else if (kind === 'owner-check') {
+      process.stdout.write(ownerCheck([target, ...rest]));
     } else if (kind === 'step') {
       console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
     } else {
