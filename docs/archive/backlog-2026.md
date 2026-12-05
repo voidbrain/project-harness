@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 7 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 8 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5451,6 +5451,40 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 | Opened | 2026-12-02 |
 | Verification | Owner decision 2026-12-05: keep npm |
 | Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### F-105
+
+**Cadence and evidence table in the solution dashboard**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟣 Very large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat ("F-105 ok", PR #379): closed, not built here. The cadence and evidence table (every periodic activity per project and for the solution, with last, next, state and evidence) moves to the live index as coordinator:F-033-T19, shown on 𖣂 NERV's Summary tab, because solution.mjs retires with the dashboard file (coordinator:F-033-T06); each project's own check:freshness warnings stay.
+
+| | |
+|---|---|
+| **Issue** | Every periodic activity of a project (audits, reviews, maintenance, rule review, behaviour checks, coverage, estimate calibration, work-usage measurement, CI health, backlog freshness, owner queue, security alerts, dependency currency, housekeeping) and of the solution (gap review, cross-project audit, landscape review, order and snapshot age, contract versions, shared-asset adoption) leaves its own evidence in a different file or service. The dashboard shows audits and reviews only; the owner reads the rest by hand, and an activity that was never run or whose evidence is missing leaves no trace. Owner request, 2026-11-26: one place showing, per project and for the solution, every periodic activity with last run, next due and state. Overdue and never run are flagged, never shown as fine; missing evidence reads unknown. Boundary: F-104-T03 owns the audit cadence rules and the enforce flag; this record reads them and adds the other columns and the single table. |
+| **Reproduce** | Run `node tools/solution.mjs` on a solution where a project has never run a review, has a stale scheduled workflow and open code-scanning alerts: the dashboard lists none of it in one place. |
+| **Check** | A "Cadence and evidence" section lists the 14 per-project column groups and the solution row, each cell with last, next, state and a link to its evidence; fixtures show overdue, never run and unreadable evidence flagged and never read as current; unreadable GitHub data reads unknown; a solution with none of the new settings keeps its existing output; released as a minor version. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat ("F-105 ok", PR #379): closed, not built here. The cadence and evidence table (every periodic activity per project and for the solution, with last, next, state and evidence) moves to the live index as coordinator:F-033-T19, shown on 𖣂 NERV's Summary tab, because solution.mjs retires with the dashboard file (coordinator:F-033-T06); each project's own check:freshness warnings stay. 2026-11-26: opened on the owner's approval in chat ("ok", after "is it complete and comprehensive? nothing left out or forgot"); planning only, no tool or template text changed. Columns, grouped into steps: audit (T01); reviews incl. outside-landscape, token/rule-load, skills, map, push, maintenance review, rule review (T02); behaviour, coverage with browser coverage, estimate calibration, work-usage (T03); CI and flaky tests, security alerts, merged remote branches (T04); backlog freshness, owner queue, dependency currency (T05); the solution row (T06); documentation and release (T07). 2026-11-26, owner decision ("ok"): add T08, a short "For you now" block at the very top of the dashboard indexing owner decisions and proposals, owner procedure steps with their pages and the snapshot age (stale flagged), reusing the Waiting for the owner data; T07 releases it. Depends on F-104-T03 (audit cadence, not duplicated) and, for shared-asset adoption, F-103-T01; it touches none of F-102's files. Out of scope, a possible later link: live runtime state of deployed bases (for example NERV base revisions), owned by that project and surfaced through its MCP. The coordinator adopts the release as a later reconcile in its own backlog, not as a step here.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#300](https://github.com/voidbrain/project-harness/pull/300), [#301](https://github.com/voidbrain/project-harness/pull/301) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
 
 </details>
 

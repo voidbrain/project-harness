@@ -4,13 +4,14 @@
   "parent": "F-105",
   "title": "Quality columns: behaviour, coverage, calibration, work-usage",
   "goal": "Columns 5 to 8 show the quality evidence each project already stores",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Column 5: behaviour checks last run, passes, held-out regressions, runner set or not (reads the F-102-T07 stored results; absent results read unknown)",
     "Column 6: latest coverage figure, trend against the previous figure, coverage.enforce on or off, browser coverage where used",
     "Column 7: median actual over baseline from the work-items calibration, and re-estimation due",
     "Column 8: workUsage on or off, last measured",
-    "Fixtures, committed failing first: one per column, with a regression, a falling trend and a missing-evidence case each flagged"
+    "Fixtures, committed failing first: one per column, with a regression, a falling trend and a missing-evidence case each flagged",
+    "2026-12-05, closed without building: owner decision in the NERV chat (\"F-105 ok\"); the cadence and evidence table moves to the live index as coordinator:F-033-T19 (project_health columns, shown on 𖣂 NERV's Summary tab), since solution.mjs retires with the dashboard file (coordinator:F-033-T06) and F-104's cadence code was not built"
   ],
   "dependsOn": [
     "F-105-T01"
@@ -40,8 +41,8 @@
     "size": "medium",
     "estimate": "3 h remaining",
     "basis": "Estimated 2026-11-26 at agent speed: four readers over stored results, three small and one (coverage trend) with two readings to compare. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 3,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3
   },

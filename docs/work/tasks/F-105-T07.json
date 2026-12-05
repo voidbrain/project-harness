@@ -4,12 +4,13 @@
   "parent": "F-105",
   "title": "Documentation and minor release",
   "goal": "The section is documented and released",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "solution-dashboard.md describes the \"For you now\" block, each column group, its evidence, its state rules and the unknown rule; solution-profile.md names the new manifest settings",
     "Possible later link noted, not built: live runtime state of deployed bases, owned by that project and surfaced through its MCP",
     "CHANGELOG entry names skills to re-read; core/tools copied to tools/; next minor release",
-    "Existing tables and gap kinds keep their results on the existing fixtures; the coordinator adopts the release as a later reconcile in its own backlog"
+    "Existing tables and gap kinds keep their results on the existing fixtures; the coordinator adopts the release as a later reconcile in its own backlog",
+    "2026-12-05, closed without building: owner decision in the NERV chat (\"F-105 ok\"); the cadence and evidence table moves to the live index as coordinator:F-033-T19 (project_health columns, shown on 𖣂 NERV's Summary tab), since solution.mjs retires with the dashboard file (coordinator:F-033-T06) and F-104's cadence code was not built"
   ],
   "dependsOn": [
     "F-105-T02",
@@ -44,8 +45,8 @@
     "size": "medium",
     "estimate": "1.5 h remaining",
     "basis": "Estimated 2026-11-26 at agent speed: one procedure page, a changelog entry and the release steps. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 1.5,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },

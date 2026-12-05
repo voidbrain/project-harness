@@ -4,13 +4,14 @@
   "parent": "F-105",
   "title": "Backlog, owner queue and dependency columns",
   "goal": "Columns 10, 11 and 13 show backlog freshness, what waits on the owner and version currency",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Column 10: merged PRs behind main in the backlog and reconcile due",
     "Column 11: open findings and proposals waiting on the owner and owner steps, counts and oldest age",
     "Column 13: key runtime and framework versions (Node, Angular) against the solution's declared targets, and consumed shared-asset versions (bricks, gauntlet-protocol pin against its latest release, harness version against the latest)",
     "A target the manifest does not declare reads \"no target declared\", not current",
-    "Fixtures, committed failing first: behind main, an old owner item, a pin behind latest, a version below target"
+    "Fixtures, committed failing first: behind main, an old owner item, a pin behind latest, a version below target",
+    "2026-12-05, closed without building: owner decision in the NERV chat (\"F-105 ok\"); the cadence and evidence table moves to the live index as coordinator:F-033-T19 (project_health columns, shown on 𖣂 NERV's Summary tab), since solution.mjs retires with the dashboard file (coordinator:F-033-T06) and F-104's cadence code was not built"
   ],
   "dependsOn": [
     "F-105-T01"
@@ -40,8 +41,8 @@
     "size": "medium",
     "estimate": "2.5 h remaining",
     "basis": "Estimated 2026-11-26 at agent speed: freshness and owner counts exist as data; version targets are a new manifest field. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 2.5,
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5
   },
