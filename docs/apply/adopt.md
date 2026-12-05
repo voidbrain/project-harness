@@ -37,7 +37,7 @@ Read [MCP guidance](../../core/docs/agents/mcp.md) before choosing recommendatio
 ## 4. Validate
 
 - Optional integration metadata passes `node tools/mcp.mjs check`; a missing selection is valid. Recommendation/config output must not be reported as installed or connected.
-- For a coordinator, `node tools/solution.mjs check` names source/link problems; inspect a generated dashboard. Unknown sources and explicit failures remain visible. Never fabricate acceptance when private repositories or devices are unavailable.
+- For a coordinator, `node tools/solution.mjs check` names source/link problems. Unknown sources and explicit failures remain visible. Never fabricate acceptance when private repositories or devices are unavailable.
 
 - `node tools/check-backlog.mjs` passes; `node tools/check-freshness.mjs` runs (warnings are expected before the first PR merges) and ends with `Harness: on template vX.Y.Z; copied files match it.`
 - `check-conventions` runs. Record its result in the audit and in a backlog record if it reports problems.

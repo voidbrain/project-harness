@@ -63,13 +63,13 @@ MCP support adds capability recommendations and guided setup, not a mandatory ru
 
 ## Solution profiles
 
-For multiple repositories, use a separate coordinator with its own solution backlog, manifest, contracts and integration acceptance; each component retains its own backlog and release criteria. Apply `core/` plus the `solution/` fragment to the coordinator. `node tools/solution.mjs dashboard --write` reads source backlogs into a timestamped Markdown dashboard; `--remote` reads component refs through GitHub at resolved commits. Missing sources remain Unknown and fail visibly; local changes are marked; no component is modified and no combined percentage is invented. See [solution profile](docs/agents/solution-profile.md) and [applying it](APPLY.md).
+For multiple repositories, use a separate coordinator with its own solution backlog, manifest, contracts and integration acceptance; each component retains its own backlog and release criteria. Apply `core/` plus the `solution/` fragment to the coordinator. `node tools/solution.mjs check` reads source backlogs and checks the manifest, the order and component links; `--remote` reads component refs through GitHub at resolved commits. Missing sources fail visibly; local changes are marked; no component is modified. The views across repositories are the coordinator's live index (`tools/backlog-index.mjs` builds its cache). See [solution profile](docs/agents/solution-profile.md) and [applying it](APPLY.md).
 
 | Optional file | Owns |
 |---|---|
 | `solution/` | Coordinator fragment, manifest, optional npm scripts and solution document template. |
-| `tools/solution.mjs` | Source identity/ref checks, qualified component links and a generated dashboard; no semantic ownership inference. |
-| `docs/agents/solution-profile.md` | Solution/component boundaries, source snapshots, dashboard refresh and integration acceptance. |
+| `tools/solution.mjs` | Source identity/ref checks, the order and qualified component links; no semantic ownership inference. |
+| `docs/agents/solution-profile.md` | Solution/component boundaries, source snapshots, the order and integration acceptance. |
 
 ## Shared skills
 

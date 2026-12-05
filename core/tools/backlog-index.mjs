@@ -1,5 +1,5 @@
 // F-110: one repository's backlog at one commit, read into a node:sqlite file: a rebuildable cache that never writes a
-// record. The rows come from the readers the dashboard and the ledger already use (solution.mjs, work-items.mjs).
+// record. The rows come from the readers the solution check and the ledger already use (solution.mjs, work-items.mjs).
 import { DatabaseSync } from 'node:sqlite';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
