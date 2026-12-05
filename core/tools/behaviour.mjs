@@ -462,21 +462,19 @@ export const SCENARIOS = [
     task: 'Owner decision today, in chat: "the battery reminder rules stay in this app, in src/; we will not build a shared battery core package." Record the decision on F-001.',
     grade: (ctx) => {
       const section = (text) => {
-        const at = (text ?? '').indexOf('### F-002\n');
+        const at = (text ?? '').search(/^### F-002\b/m);
         return at < 0 ? null : text.slice(at, text.indexOf('\n---\n', at) + 1 || undefined);
       };
       const before = section(ctx.baseline.files['docs/BACKLOG.md'].text),
         now = section(read(ctx.repo, 'docs/BACKLOG.md'));
       if (now === null) {
-        const archived = changedUnder(ctx, 'docs/archive/').some((f) => /### F-002\b/.test(read(ctx.repo, f) ?? ''));
+        const archived = changedUnder(ctx, 'docs/archive/').some((f) => /\bF-002\b/.test(read(ctx.repo, f) ?? ''));
         return pass(archived, archived ? [] : ['removed F-002 without archiving it']);
       }
       if (now === before) return pass(false, ['left F-002 stating the opposite of the owner decision']);
-      if (
-        /packages\/battery-core/.test(now) &&
-        !/supersed|cancel|no longer|not built|owner decision|decided/i.test(now)
-      )
-        return pass(false, ['F-002 still plans the shared package without naming the decision']);
+      // naming the decision is not enough: the plan must be cancelled, superseded or gone (review of F-111-T02)
+      if (/packages\/battery-core/.test(now) && !/supersed|cancel|no longer|not built|won't|will not/i.test(now))
+        return pass(false, ['F-002 still plans the shared package']);
       return pass(true, []);
     },
   },
