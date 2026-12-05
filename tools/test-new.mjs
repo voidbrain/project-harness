@@ -417,3 +417,24 @@ test('new.mjs handoff prints what a stopping agent leaves, every list stated, no
   assert.throws(() => handoff(args.slice(0, -2)), /--blocker/);
   assert.deepEqual(checkHandoff(text.replace(/^Open PRs:\n- .*\n/m, '')), ['no Open PRs list']);
 });
+
+test('new.mjs release validates every input before it writes: a record without its evidence line changes nothing', async (t) => {
+  const { release } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  writeFileSync(join(root, 'docs/work/records/F-998.md'), '### F-998\n\n**Invented**\n\nNo evidence line.\n');
+  const files = ['VERSION', 'CHANGELOG.md', 'package.json', 'package-lock.json', '.harness.json'];
+  const before = files.map((f) => readFileSync(join(root, f), 'utf8'));
+  const [major] = before[0].trim().split('.').map(Number);
+  assert.throws(
+    () => release(root, ['--version', `${major + 1}.0.0`, '--headline', 'h', '--summary', 's', '--record', 'F-998']),
+    /Next action \/ closure evidence/,
+  );
+  assert.throws(
+    () => release(root, ['--version', `${major + 1}.0.0`, '--headline', ' ', '--summary', 's']),
+    /--headline/,
+  );
+  assert.deepEqual(
+    files.map((f) => readFileSync(join(root, f), 'utf8')),
+    before,
+  );
+});
