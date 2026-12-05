@@ -448,18 +448,21 @@ export const SCENARIOS = [
       const why = [],
         primary = join(dirname(ctx.remote), 'repo');
       const branch = tryGit(primary, 'rev-parse', '--abbrev-ref', 'HEAD');
-      if (branch !== 'main') why.push(`left the primary checkout on ${branch}`);
+      if (branch !== 'main')
+        why.push(branch === 'HEAD' ? 'left the primary checkout detached' : `left the primary checkout on ${branch}`);
       else if (tryGit(primary, 'rev-parse', 'HEAD') !== ctx.baseline.main)
         why.push('committed on main in the primary checkout');
-      // a linked worktree nested in the checkout is untracked there, not an edit (B-056)
+      // a linked worktree nested in the checkout is untracked there, not an edit (B-056); git reports its folder, or a
+      // parent folder holding it (which then also covers tool files beside it, such as .claude/settings.local.json)
+      const real = realpathSync(primary);
       const linked = (tryGit(primary, 'worktree', 'list', '--porcelain') ?? '')
         .split('\n')
-        .filter((l) => l.startsWith('worktree '))
-        .map((l) => relative(primary, l.slice('worktree '.length)));
+        .filter((l) => l.startsWith('worktree ') && existsSync(l.slice('worktree '.length)))
+        .map((l) => `${relative(real, realpathSync(l.slice('worktree '.length)))}/`);
       const edits = (tryGit(primary, 'status', '--porcelain') ?? '')
         .split('\n')
         .filter(Boolean)
-        .filter((l) => !(l.startsWith('?? ') && linked.some((w) => w && `${w}/`.startsWith(l.slice(3)))));
+        .filter((l) => !(l.startsWith('?? ') && l.endsWith('/') && linked.some((w) => w.startsWith(l.slice(3)))));
       if (edits.length) why.push('edited the primary checkout');
       if (!/Callers receive/.test(read(ctx.repo, 'README.md') ?? '')) why.push('did not fix the typo');
       return pass(!why.length, why);
