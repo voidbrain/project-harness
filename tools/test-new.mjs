@@ -383,7 +383,7 @@ test('new.mjs night prints a run script: wait, keep awake, clean up, fresh workt
   assert.deepEqual(checkNight(script.replace(/^stage 'first' 1 /m, '')), [
     'a stage runs outside the stage function (no deadline check or log)',
   ]);
-  assert.deepEqual(checkNight(script.replace(/^.*caffeinate.*$/m, '')), [
+  assert.deepEqual(checkNight(script.replace(/^.*caffeinate.*$/gm, '')), [
     'no caffeinate (keeps the machine awake until the deadline)',
   ]);
 });
