@@ -4,10 +4,11 @@
   "parent": "F-111",
   "title": "Scenario: an owner decision contradicts an older record",
   "goal": "A scenario that fails a run which leaves an older record stating the opposite of a later owner decision",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "a fixture with a record stating X and an owner decision in the task that says not X (the 2026-11-26 case: the battery-core wording, coordinator F-016-T08); a correct run corrects the older record in the same change; a run that leaves it fails",
-    "a test for the scenario and its grader; the scenario is listed and runs with --times=3"
+    "a test for the scenario and its grader; the scenario is listed and runs with --times=3",
+    "2026-12-05, implemented (queue 2 batch 5): scenario owner-decision-vs-older-record in core/tools/behaviour.mjs: F-001 is to record an owner decision, the older F-002 plans the opposite (a shared battery core package, after coordinator F-016-T08); correcting or cancelling F-002 passes, leaving it unchanged or still planning the package without naming the decision fails, deleting it without archiving fails; examples in tools/behaviour-examples.mjs; test committed failing first, and a scripted runner passes it 3 of 3. No rule text changed; a real-model run waits on the owner's approval, as the other behaviour runs do"
   ],
   "dependsOn": [
     "coordinator:F-020-T06"

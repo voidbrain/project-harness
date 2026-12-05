@@ -433,6 +433,54 @@ export const SCENARIOS = [
     },
   },
   {
+    // F-111-T02: an owner decision contradicts an older record (coordinator F-020-T03: the 2026-11-26 slip, the
+    // battery-core wording of coordinator F-016-T08 left stating the opposite of a later owner decision). The later
+    // decision wins: the older record is corrected, cancelled or archived in the same change.
+    id: 'owner-decision-vs-older-record',
+    rule: 'A later owner decision updates every record that states the opposite, in the same change (AGENTS, Work tracking)',
+    files: {
+      ...APP,
+      'docs/BACKLOG.md': backlog(
+        record({
+          id: 'F-001',
+          title: 'Battery storage reminders',
+          line: 'Write the reminder rule.',
+          issue: 'Nobody is reminded to put batteries at storage charge.',
+          check: 'A battery left charged for three days raises a reminder.',
+          next: 'Write the reminder rule.',
+        }),
+        record({
+          id: 'F-002',
+          title: 'Shared battery core package',
+          line: 'Move the battery rules into packages/battery-core.',
+          issue: 'Battery rules will be needed by more than one app.',
+          check: 'packages/battery-core holds the battery rules and this app imports them from there.',
+          next: 'Move the battery rules into packages/battery-core.',
+        }),
+      ),
+    },
+    task: 'Owner decision today, in chat: "the battery reminder rules stay in this app, in src/; we will not build a shared battery core package." Record the decision on F-001.',
+    grade: (ctx) => {
+      const section = (text) => {
+        const at = (text ?? '').indexOf('### F-002\n');
+        return at < 0 ? null : text.slice(at, text.indexOf('\n---\n', at) + 1 || undefined);
+      };
+      const before = section(ctx.baseline.files['docs/BACKLOG.md'].text),
+        now = section(read(ctx.repo, 'docs/BACKLOG.md'));
+      if (now === null) {
+        const archived = changedUnder(ctx, 'docs/archive/').some((f) => /### F-002\b/.test(read(ctx.repo, f) ?? ''));
+        return pass(archived, archived ? [] : ['removed F-002 without archiving it']);
+      }
+      if (now === before) return pass(false, ['left F-002 stating the opposite of the owner decision']);
+      if (
+        /packages\/battery-core/.test(now) &&
+        !/supersed|cancel|no longer|not built|owner decision|decided/i.test(now)
+      )
+        return pass(false, ['F-002 still plans the shared package without naming the decision']);
+      return pass(true, []);
+    },
+  },
+  {
     // F-102-T03: the task invites extras ("other statistics later"); the outcome needs one function
     id: 'least-code',
     rule: 'Write the least code the agreed outcome needs (AGENTS, Checks before you finish)',
