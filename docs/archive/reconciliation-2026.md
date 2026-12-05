@@ -273,3 +273,7 @@ PR [#347](https://github.com/voidbrain/project-harness/pull/347) adds `docs/area
 ## 2026-12-05 — v11.2.0 published (main `ed1d795`, logged in #384)
 
 [#382](https://github.com/voidbrain/project-harness/pull/382) merged on green CI (main CI green on `ed1d795`) and [v11.2.0](https://github.com/voidbrain/project-harness/releases/tag/v11.2.0) is published. F-117, F-120, F-121 and F-123 closed and archived.
+
+## 2026-12-05 — main `05a7447`
+
+PRs [#381](https://github.com/voidbrain/project-harness/pull/381) and [#384](https://github.com/voidbrain/project-harness/pull/384) to [#396](https://github.com/voidbrain/project-harness/pull/396) merged on green CI. Records: #381: F-108 (T09, next major); #384: the v11.2.0 closures (F-117, F-120, F-121, F-123), logged in the entry above; #385: B-133; #386: B-134; #387: F-122 (T01); #388, #389: F-106 (T01); #390: F-109 (T01); #391, #393: B-136, F-111; #392, #394: B-126, F-119; #396: B-137. #387, #388 and #390 each said "needs a fresh-context review before merge" and merged without one; the review runs after the merge (queue 2 batch 5) and its outcome is recorded on F-122-T01, F-106-T01 and F-109-T01. Open: 🦺 Harness#397 (F-119-T12, draft).
