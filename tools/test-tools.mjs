@@ -428,11 +428,79 @@ test('check-freshness: with live views, merged PRs are matched to their steps, n
     files: { 'docs/work/records/F-002.md': 'records only\n### F-001\n\n| 🔴 | 🔹 P3 | Open | x |\n' },
   });
   land(dir, { pr: 6, files: { 'src/app.txt': 'v6\n' } });
-  const out = freshness(dir, { FRESHNESS_TODAY: new Date().toISOString().slice(0, 10) }).out;
+  // #7 is named only in an archive; #8 failed CI; #9 failed CI and the reconciliation log records it; a direct push
+  // has no PR, and another direct push is recorded in the log
+  land(dir, { pr: 7, files: { 'src/app.txt': 'v7\n' } });
+  land(dir, { pr: 8, files: { 'src/app.txt': 'v8\n' } });
+  land(dir, { pr: 9, files: { 'src/app.txt': 'v9\n' } });
+  write(dir, { 'src/app.txt': 'direct\n' });
+  const direct = commitAll(dir, 'direct push').slice(0, 7);
+  write(dir, { 'src/app.txt': 'reviewed\n' });
+  const reviewed = commitAll(dir, 'reviewed push').slice(0, 7);
+  write(dir, {
+    'docs/archive/backlog-2026.md': '# Archive\n\n### B-001\n\nFixed in #7, #8 and #9.\n',
+    'docs/archive/reconciliation-2026.md': `## 2026-12-05 — main \`${reviewed}\`\n\n#9 failed a flaky check; ${reviewed} reviewed.\n`,
+  });
+  commitAll(dir, 'Backlog: record the review');
+  git(dir, 'push', '-q', 'origin', 'main');
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === 'pr' && a[1] === 'list') {
+  const ok = [{ conclusion: 'SUCCESS' }], bad = [{ conclusion: 'SUCCESS' }, { conclusion: 'FAILURE' }];
+  process.stdout.write(JSON.stringify([2, 3, 4, 6, 7, 8, 9].map((number) => ({ number, statusCheckRollup: number >= 8 ? bad : ok }))));
+} else process.exit(1);
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  const out = freshness(dir, {
+    FRESHNESS_TODAY: new Date().toISOString().slice(0, 10),
+    PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
+  }).out;
   assert.match(out, /^! Merged #2 names open step F-001-T01: mark it implemented, or record why it stays open\.$/m);
   assert.match(out, /^! Merged #3 is named by no step or record: name it in the step it implements\.$/m);
-  assert.doesNotMatch(out, /#4|#5|#6/, 'an implemented step, a records-only PR and a PR a record names are fine');
+  assert.match(
+    out,
+    /^! Merged #8 failed CI: read it \(npm run ci:status -- 8\), then record the outcome in docs\/archive\/reconciliation-<year>\.md\.$/m,
+  );
+  assert.match(
+    out,
+    new RegExp(
+      `^! 1 commit\\(s\\) with no PR found \\(${direct}\\): review them \\(git show <hash>\\), then record the review in docs/archive/reconciliation-<year>\\.md\\.$`,
+      'm',
+    ),
+  );
+  assert.doesNotMatch(
+    out,
+    /#4|#5|#6|#7|#9/,
+    'an implemented step, a records-only PR, named PRs and a recorded failure are fine',
+  );
+  assert.doesNotMatch(out, new RegExp(reviewed), 'a reviewed direct push is fine');
   assert.doesNotMatch(out, /header|behind main/, 'no header under live views');
+  // a shallow clone cannot read the merged PRs: it warns, never reports fresh
+  const shallow = join(tmp(t), 'shallow');
+  execFileSync('git', ['clone', '-q', '--depth', '1', `file://${git(dir, 'remote', 'get-url', 'origin')}`, shallow]);
+  mkdirSync(join(shallow, 'tools'), { recursive: true });
+  for (const f of ['check-freshness.mjs', 'impact-map.mjs']) cpSync(join(core, f), join(shallow, 'tools', f));
+  const thin = freshness(shallow, { FRESHNESS_TODAY: new Date().toISOString().slice(0, 10) }).out;
+  assert.match(
+    thin,
+    /^! Shallow clone: the PRs merged in the last 14 day\(s\) cannot be read; fetch the full history \(git fetch --unshallow\)\.$/m,
+  );
+  assert.doesNotMatch(thin, /^Fresh:/m);
+});
+
+// F-123-T02 review: reconcile-draft has nothing to draft under live views and says so, instead of failing on a header
+test('reconcile-draft: with live views it names the check that replaces it', (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { workItems: live } });
+  cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
+  const r = run(dir, 'reconcile-draft.mjs');
+  assert.equal(r.code, 0, r.out);
+  assert.match(
+    r.out,
+    /^workItems\.views is "live": there is no header to reconcile\. npm run check:freshness matches/m,
+  );
 });
 
 test('check-freshness: reconciliation is folded into working PRs until a count or age limit makes it due', (t) => {

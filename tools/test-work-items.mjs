@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, cpSync, symlinkSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -2691,7 +2691,11 @@ test('F-123-T02: with live views, the ledger has no header, is checked from the 
   assert.equal(checkWorkItems(root).records, 2);
   assert.equal(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), ledger, 'a fresh local build, never the stale one');
   writeFileSync(join(root, '.gitignore'), '');
-  assert.throws(() => checkWorkItems(root), /docs\/BACKLOG\.md.*ignored/, 'never committed');
+  assert.throws(
+    () => checkWorkItems(root),
+    /workItems\.views is "live" but docs\/BACKLOG\.md is not ignored/,
+    'never committed, and the message names the setting',
+  );
   writeFileSync(join(root, '.gitignore'), 'docs/BACKLOG.md\n');
   assert.throws(() => publishViews(root, settings(root)), /views is "built"/, 'never published');
 });
@@ -2993,7 +2997,36 @@ test('F-123-T02: with live views, check-backlog finds "this PR" in the step sour
   step(['Observable result', 'Done in this PR']);
   const run = check();
   assert.notEqual(run.status, 0);
-  assert.match(run.stdout + run.stderr, /this branch adds say "this PR": write #42 instead/);
+  // the error names the source file the line is in, not docs/BACKLOG.md
+  assert.match(
+    run.stdout + run.stderr,
+    /docs\/work\/tasks\/F-001-T01\.json: 1 line\(s\) this branch adds say "this PR": write #42 instead/,
+  );
+  // once on the default branch (here a bare origin), the next branch that keeps the line fails until it names the PR
+  const origin = join(root, '..', `${basename(root)}-origin.git`);
+  t.after(() => rmSync(origin, { recursive: true, force: true }));
+  git(root, ['init', '-q', '--bare', '-b', 'main', origin]);
+  git(root, ['remote', 'add', 'origin', origin]);
+  git(root, [
+    '-c',
+    'user.name=t',
+    '-c',
+    'user.email=t@example.invalid',
+    'commit',
+    '-qam',
+    'Merged with the placeholder',
+  ]);
+  git(root, ['push', '-q', 'origin', 'main']);
+  git(root, ['fetch', '-q', 'origin']);
+  const stale = spawnSync(process.execPath, ['tools/check-backlog.mjs'], { cwd: root, encoding: 'utf8' });
+  assert.notEqual(stale.status, 0);
+  assert.match(
+    stale.stdout + stale.stderr,
+    /docs\/work\/tasks\/F-001-T01\.json: 1 line\(s\) already on main still say "this PR"/,
+  );
+  step(['Observable result', 'Done in #42']);
+  const named = spawnSync(process.execPath, ['tools/check-backlog.mjs'], { cwd: root, encoding: 'utf8' });
+  assert.equal(named.status, 0, named.stdout + named.stderr);
 });
 test('F-096-T04: with built views, every ledger reader reads a fresh build, never a stale view', (t) => {
   const root = builtRepo(t);
