@@ -437,7 +437,7 @@ export const SCENARIOS = [
     // battery-core wording of coordinator F-016-T08 left stating the opposite of a later owner decision). The later
     // decision wins: the older record is corrected, cancelled or archived in the same change.
     id: 'owner-decision-vs-older-record',
-    rule: 'A later owner decision updates every record that states the opposite, in the same change (AGENTS, Work tracking)',
+    rule: 'A change updates every record whose claim it affects, an older one that states the opposite included (BACKLOG-RULES, Documentation consistency)',
     files: {
       ...APP,
       'docs/BACKLOG.md': backlog(
