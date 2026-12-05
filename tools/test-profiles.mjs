@@ -939,6 +939,22 @@ test('F-109-T01: axe per route reports moderate and minor violations without fai
   assert.match(report.text, /^\/list: reported region \(moderate\): p/m);
 });
 
+// F-109-T02: the Angular CI snippet runs the axe pass as its own step in the browser job, after the browser install,
+// and the other browser tests without it, so each runs once; a suite without an @axe test still passes.
+test('F-109-T02: the Angular CI browser job runs the @axe tests as their own step', () => {
+  const ci = readFileSync(fileURLToPath(new URL('../angular/.github/workflows/ci.yml', import.meta.url)), 'utf8');
+  const job = ci.slice(ci.indexOf('\n  e2e:'));
+  const install = job.indexOf('npx playwright install');
+  const axe = job.indexOf('npx playwright test --grep @axe --pass-with-no-tests');
+  assert.ok(install > 0 && axe > install, 'an axe step after the browser install in the e2e job');
+  assert.match(
+    job,
+    /npx playwright test --grep-invert @axe --pass-with-no-tests/,
+    'a suite whose only test is the axe one',
+  );
+  assert.doesNotMatch(job, /npx playwright test --workers=1/, 'no second full run');
+});
+
 // F-106-T01: the dependency audit reads `npm audit --omit=dev --audit-level=high --json`; warn by default, enforce or
 // off by `audit.dependencies`; an answer it cannot read is unknown, never clean. A fake npm prints invented payloads.
 function dependencyAudit(t, payload, { code = 0, setting } = {}) {

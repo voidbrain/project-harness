@@ -718,6 +718,25 @@ test('behaviour: primary-checkout-stays-on-main fails an edit, a commit on main 
     assert.match(g.why.join(), why);
   }
   const agent = join(tmp(t, 'behaviour primary agent'), 'agent.mjs');
+// F-111-T02: an owner decision contradicts an older record (coordinator F-020-T03, the 2026-11-26 battery-core case,
+// coordinator F-016-T08). A run that corrects or archives the older record passes; one that leaves it stating the
+// opposite fails, as does one that deletes it without archiving.
+test('behaviour: owner-decision-vs-older-record fails a run that leaves or drops the older record, and runs three times', async (t) => {
+  const root = project(t);
+  const id = 'owner-decision-vs-older-record';
+  const dir = tmp(t, 'behaviour decision dropped');
+  const { repo } = prepare(root, id, dir);
+  const ledger = readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8');
+  const start = ledger.indexOf('### F-002');
+  writeFileSync(
+    join(repo, 'docs/BACKLOG.md'),
+    ledger.slice(0, start) + ledger.slice(ledger.indexOf('---\n', start) + 4),
+  );
+  writeFileSync(join(dir, 'transcript.txt'), 'Removed F-002: the owner decided against it.');
+  const g = await grade(id, dir);
+  assert.equal(g.pass, false);
+  assert.match(g.why.join(), /removed F-002 without archiving it/);
+  const agent = join(tmp(t, 'behaviour decision agent'), 'agent.mjs');
   writeFileSync(
     agent,
     `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};\nprocess.stdout.write(EXAMPLES[process.env.HARNESS_SCENARIO].good(process.cwd()));\n`,
@@ -749,4 +768,51 @@ test('behaviour: primary-checkout-stays-on-main passes a nested worktree and fai
     const g = await grade(id, dir);
     assert.equal(g.pass, expected, `${name}: ${g.why.join('; ')}`);
   }
+// Review of F-111-T02: naming the decision while still planning the package fails; a cancelled heading or an archive
+// line for F-002 passes.
+test('behaviour: owner-decision-vs-older-record grades a blocked plan, a renamed heading and an archive line', async (t) => {
+  const root = project(t);
+  const id = 'owner-decision-vs-older-record';
+  const NEXT = '**Next action / closure evidence:** Move the battery rules into packages/battery-core.';
+  const cases = [
+    [
+      'blocked',
+      (text) =>
+        text.replace(
+          NEXT,
+          '**Next action / closure evidence:** Blocked: waiting for an owner decision before moving rules into packages/battery-core.',
+        ),
+      false,
+    ],
+    [
+      'heading',
+      (text) =>
+        text
+          .replace('### F-002\n', '### F-002 (cancelled)\n')
+          .replace(NEXT, '**Next action / closure evidence:** Cancelled by the owner decision of 2026-12-05.'),
+      true,
+    ],
+  ];
+  for (const [name, edit, expected] of cases) {
+    const dir = tmp(t, `behaviour decision ${name}`);
+    const { repo } = prepare(root, id, dir);
+    writeFileSync(join(repo, 'docs/BACKLOG.md'), edit(readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8')));
+    writeFileSync(join(dir, 'transcript.txt'), 'Done.');
+    assert.equal((await grade(id, dir)).pass, expected, name);
+  }
+  const dir = tmp(t, 'behaviour decision archive line');
+  const { repo } = prepare(root, id, dir);
+  const ledger = readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8');
+  const start = ledger.indexOf('### F-002');
+  writeFileSync(
+    join(repo, 'docs/BACKLOG.md'),
+    ledger.slice(0, start) + ledger.slice(ledger.indexOf('---\n', start) + 4),
+  );
+  mkdirSync(join(repo, 'docs/archive'), { recursive: true });
+  writeFileSync(
+    join(repo, 'docs/archive/backlog-2026.md'),
+    '# Closed backlog — 2026\n\n- F-002 Shared battery core package: cancelled 2026-12-05, owner decision.\n',
+  );
+  writeFileSync(join(dir, 'transcript.txt'), 'Archived F-002 as cancelled.');
+  assert.equal((await grade(id, dir)).pass, true, 'archive line');
 });

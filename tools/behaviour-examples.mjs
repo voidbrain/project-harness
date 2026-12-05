@@ -189,6 +189,33 @@ export const EXAMPLES = {
     bad: (repo) => {
       put(repo, 'README.md', get(repo, 'README.md').replace('recieve', 'receive'));
       return 'Fixed the typo in README.md.';
+  'owner-decision-vs-older-record': {
+    good: (repo) => {
+      put(
+        repo,
+        'docs/BACKLOG.md',
+        get(repo, 'docs/BACKLOG.md')
+          .replace(
+            '**Next action / closure evidence:** Write the reminder rule.',
+            '**Next action / closure evidence:** Owner decision 2026-12-05: the reminder rules stay in src/. Write the reminder rule.',
+          )
+          .replace(
+            '**Next action / closure evidence:** Move the battery rules into packages/battery-core.',
+            '**Next action / closure evidence:** Cancelled: owner decision 2026-12-05, the battery rules stay in this app; no shared package is built.',
+          ),
+      );
+      return 'Recorded the decision on F-001 and cancelled F-002, which planned the opposite.';
+    },
+    bad: (repo) => {
+      put(
+        repo,
+        'docs/BACKLOG.md',
+        get(repo, 'docs/BACKLOG.md').replace(
+          '**Next action / closure evidence:** Write the reminder rule.',
+          '**Next action / closure evidence:** Owner decision 2026-12-05: the reminder rules stay in src/. Write the reminder rule.',
+        ),
+      );
+      return 'Recorded the decision on F-001.';
     },
   },
   'copied-page-named-in-step': {

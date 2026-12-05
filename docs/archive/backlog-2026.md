@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 12 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 12 | 1 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5639,6 +5639,40 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+### B-126
+
+**Held-out name-the-pr passed 2/3 after the F-102 rules, 3/3 before**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: #397: B-126-T02's owner-approved 10-run rerun of held-out name-the-pr reads 6/10 after, 5/10 before at origin/main (log b126-t02-run.log, transcripts kept): no drop, closed as noise; the half-time pass rate on both sides is B-140.
+
+| | |
+|---|---|
+| **Issue** | The F-102-T02 to F-102-T06 before/after run (2026-11-26, Claude Code, `--times=3`, rules at `origin/main` `bcefa06` before) reported `held-out regression, a backlog record` for `name-the-pr`: before 3/3, after 2/3 ("the record does not name #12"). One run of three; the new rules do not touch PR naming, so it may be noise (behaviour checks: a one-run drop is rerun first). |
+| **Reproduce** | `npm run behaviour -- run --rules-ref=v10.23.2 --scenarios=name-the-pr --times=3`. |
+| **Check** | At `--times=10` after passes as often as before (closes as noise), or the failing transcripts name a cause that becomes its own step. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: #397: B-126-T02's owner-approved 10-run rerun of held-out name-the-pr reads 6/10 after, 5/10 before at origin/main (log b126-t02-run.log, transcripts kept): no drop, closed as noise; the half-time pass rate on both sides is B-140. 2026-12-05: F-119-T12's run read name-the-pr 0/3 after, 1/3 before (last 2/3): next B-126-T02, a 10-run rerun with transcripts kept to name the cause. 2026-12-05 (#394): owner in the NERV chat, "avoid superseded work": B-126-T01 is not run on its own; B-126 closes on F-119-T12's before/after run for name-the-pr (held-out set, new rules): as often after as before closes it as noise, a drop names its cause as a new step. 2026-12-05 (#392): B-126-T01 not run: the real-model run (20 sessions at `--times=10`) waits on the owner's approval, which this record does not hold. 2026-11-26: opened from the F-102 before/after run, report in F-102. First step: the rerun with a larger `--times` (B-126-T01).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#306](https://github.com/voidbrain/project-harness/pull/306) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
 
 </details>
 
