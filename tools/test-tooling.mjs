@@ -117,7 +117,7 @@ test('check-tooling: one script for both, and a stamp that cannot be read, fail'
 // F-108-T01: every action a workflow uses is pinned to a full commit SHA, so a moved tag cannot change what CI runs.
 const SHA = 'a'.repeat(40);
 const pinned = (uses) => `${CI}      - uses: ${uses}\n`;
-// 11.1.0 is minor: an unpinned action fails only with tooling.pins "fail" (the next major makes it the default).
+// tooling.pins "fail" is the default since 12.0.0 (F-108-T09); these fixtures still set it explicitly.
 const failPins = { tooling: { pins: 'fail' } };
 test('check-tooling: actions pinned to a 40-hex SHA, local actions and docker digests pass', (t) => {
   const r = project(t, {
@@ -181,4 +181,24 @@ test('check-tooling: with tooling.pins "warn", an unpinned action warns and pass
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /^! \.github\/workflows\/ci\.yml:\d+ uses actions\/checkout@v4/m);
   assert.match(r.out, /exist and run in CI/);
+});
+
+// Review of #381: a tooling.pins value other than "warn" or "fail" is reported, never read as one of them.
+test('check-tooling: an unknown tooling.pins value fails and names the setting', (t) => {
+  for (const pins of ['bogus', false, 'Warn']) {
+    const r = project(t, {
+      '.harness.json': { tooling: { pins } },
+      'package.json': { scripts },
+      '.github/workflows/ci.yml': pinned(`actions/checkout@${SHA}`),
+    });
+    assert.equal(r.code, 1, `${JSON.stringify(pins)}: ${r.out}`);
+    assert.match(r.out, /tooling\.pins must be "warn" or "fail"/);
+  }
+});
+
+test('check-tooling: an unpinned action points to the pin update procedure', (t) => {
+  const r = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': pinned('actions/checkout@v4') });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /docs\/apply\/reconcile\.md, "Updating GitHub Actions pins"/);
+  assert.doesNotMatch(r.out, /Lint and format config/);
 });
