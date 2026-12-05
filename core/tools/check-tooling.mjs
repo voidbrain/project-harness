@@ -8,6 +8,8 @@
 // Every `uses:` in .github/workflows must be pinned to a full commit SHA (`owner/repo@<40 hex>`, a trailing `# v1.2.3`
 // comment allowed), a local `./` action or a `docker://` image by `@sha256:` digest (F-108-T01): a tag can move.
 // A repository without .github/dependabot.yml gets a note, never a failure: without it the pins never move (F-106-T03).
+// A CI that does not run `npm run deps:audit` gets a note, and fails once `audit.dependencies` is "enforce"; nothing
+// when it is "off" (F-106-T02).
 // Known limits: composite actions under .github/actions are not scanned for pins. it reads npm scripts and workflow text, not what they do. A script that does nothing, a step that
 // cannot fail (`|| true`, `if: false`), a workflow that never runs on pull requests and checks run only inside a
 // composite action or with `--prefix` are not detected. Review covers those.
@@ -63,6 +65,13 @@ if (settings.exempt !== undefined) {
   if (names.format === names.lint)
     problems.push('tooling.format and tooling.lint name the same script: both are required.');
   if (!problems.length) success = `Tooling: "${names.format}" and "${names.lint}" exist and run in CI.`;
+  const audit = stamp.audit?.dependencies ?? 'warn';
+  if (audit !== 'off' && !reached.has('deps:audit')) {
+    const missing =
+      'No CI workflow runs "npm run deps:audit": known vulnerabilities in production dependencies go unseen (docs/apply/write-tools.md).';
+    if (audit === 'enforce') problems.push(missing);
+    else console.log(`! ${missing}`);
+  }
 }
 
 // F-108-T01: actions and reusable workflows pinned to a commit SHA, whatever tooling.exempt says. Lines inside a block
