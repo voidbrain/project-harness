@@ -196,3 +196,37 @@ test('new.mjs evaluation writes a dated report with setup, table, reading and so
     'a Results row has 3 cells, the header 2',
   ]);
 });
+
+test('new.mjs owner-check prints copy-paste steps, each naming its machine and its expected result', async () => {
+  const { ownerCheck, checkOwnerCheck } = await import('../core/tools/new.mjs');
+  const text = ownerCheck([
+    '--title',
+    'Check the invented service (F-001-T02)',
+    '--on',
+    'the Mac',
+    '--run',
+    'invented status',
+    '--expect',
+    'It prints "running".',
+    '--on',
+    'the phone',
+    '--run',
+    'Open the invented app.',
+    '--expect',
+    'The list shows one item.',
+  ]);
+  assert.deepEqual(checkOwnerCheck(text), []);
+  assert.match(
+    text,
+    /^## 2\. On the phone\n\n```\nOpen the invented app\.\n```\n\nExpected: The list shows one item\.$/m,
+  );
+  const look = ownerCheck(['--title', 'Look', '--look', 'The invented page header.', '--expect', 'It is blue.']);
+  assert.deepEqual(checkOwnerCheck(look), []);
+  assert.throws(() => ownerCheck(['--title', 't', '--on', 'm', '--run', 'r']), /--expect/);
+  assert.throws(() => ownerCheck(['--title', 't', '--on', 'm', '--run', 'a ``` b', '--expect', 'e']), /```/);
+  assert.throws(() => ownerCheck(['--title', 't']), /--run|--look/);
+  assert.deepEqual(checkOwnerCheck(text.replace('Expected: The list shows one item.', '')), [
+    'step 2 has no Expected: line after its block',
+  ]);
+  assert.deepEqual(checkOwnerCheck('# Title\n\nRun it and see.\n'), ['no steps (## 1. On <machine>, or ## 1. Look)']);
+});
