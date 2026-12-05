@@ -29,6 +29,9 @@ jobs:
 
       - run: npm ci
 
+      # Known vulnerabilities in production dependencies: warn by default, `audit.dependencies` in .harness.json (F-106).
+      - run: npm run deps:audit
+
       # SBOM for every stack: docs/apply/write-ci.md, "SBOM" (F-108-T06).
       - name: Generate CycloneDX SBOM
         run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
