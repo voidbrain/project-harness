@@ -4,7 +4,7 @@
   "parent": "F-109",
   "title": "CI wiring and release of the axe template",
   "goal": "The Angular CI snippet runs the axe pass and a minor version ships",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`angular/.github/workflows/` runs the axe suite step when the project has a browser suite",
     "VERSION, CHANGELOG and APPLY.md name it; `check:template` passes and no F-102 file is touched",
@@ -37,10 +37,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Second half of the report's 3 h. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Second half of the report's 3 h. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

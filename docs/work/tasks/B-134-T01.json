@@ -4,7 +4,7 @@
   "parent": "B-134",
   "title": "merge-when-green reruns once a required job GitHub cancelled before any runner took it",
   "goal": "A landing survives GitHub runner shortages without a manual rerun",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A committed failing test first with a fake GitHub answer: a job cancelled with no step run and no runner is rerun once and the wait continues",
     "A second such cancellation, a job cancelled after a step ran, and any failing check stop the landing with the reason; the rerun is printed",
@@ -33,10 +33,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

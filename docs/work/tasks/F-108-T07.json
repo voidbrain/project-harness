@@ -4,7 +4,7 @@
   "parent": "F-108",
   "title": "Decision-record convention",
   "goal": "A place and a shape for decision records",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`core/docs/decisions/README.md` index and a record shape: context, decision, rejected options, supersedes, date; linked from the Decisions cell and from `architecture-review.md`",
     "Existing adopters with their own decision pages keep them (documented as a project line)",
@@ -29,10 +29,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "The report's 1.5 h. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 1.5 h. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },
