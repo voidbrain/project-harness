@@ -16,6 +16,7 @@
     "tools/check-conflict-markers.mjs": "core/tools/check-conflict-markers.mjs",
     "tools/check-freshness.mjs": "core/tools/check-freshness.mjs",
     "tools/check-tooling.mjs": "core/tools/check-tooling.mjs",
+    "tools/dependency-audit.mjs": "core/tools/dependency-audit.mjs",
     "tools/check-harness.mjs": "core/tools/check-harness.mjs",
     "tools/ci-status.mjs": "core/tools/ci-status.mjs",
     "tools/code-map.mjs": "core/tools/code-map.mjs",
