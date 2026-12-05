@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 7 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5417,6 +5417,40 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-118
+
+**Evaluate pnpm (one content-addressed store, hard-linked installs) for every project**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: Owner 2026-12-05 in the NERV chat: keep npm, after the trial report docs/evaluations/2026-12-05-pnpm-trial.md (F-118-T01, #376). No adoption, so no harness release or per-project steps.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-02 in the 𖣂 NERV chat ("yep"), after agents kept printing "No node_modules in the fresh worktree — installing": a central store would make each worktree's install near-instant and almost free on disk while staying correct per branch; it is a stack change for every repository, so it is evaluated on one repository first. |
+| **Reproduce** | Measure `npm ci --prefer-offline` time and disk per worktree in one repository against `pnpm install --frozen-lockfile` with the shared store. |
+| **Check** | A written evaluation on one repository (time, disk, CI changes, tool compatibility: Angular CLI, node --test, the harness tools, Dependabot, lockfile conversion) and the owner's decision: adopt (then a harness release and per-project steps), or not. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Owner 2026-12-05 in the NERV chat: keep npm, after the trial report docs/evaluations/2026-12-05-pnpm-trial.md (F-118-T01, #376). No adoption, so no harness release or per-project steps. 2026-12-05: F-118-T02 closed: owner decided in the 𖣂 NERV chat to keep npm, after the trial report docs/evaluations/2026-12-05-pnpm-trial.md; no adoption, record closed. 2026-12-05: F-118-T01 implemented: trial report docs/evaluations/2026-12-05-pnpm-trial.md recommends keeping npm (pnpm saves about 2 s and 137 MB per NERV worktree, at the cost of every CI, lockfile and NERV's update lifecycle); next F-118-T02, the owner decides. 2026-12-02: planned at the owner's request; after F-117.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#336](https://github.com/voidbrain/project-harness/pull/336); trial: [#376](https://github.com/voidbrain/project-harness/pull/376); closure: [#377](https://github.com/voidbrain/project-harness/pull/377) |
+| Opened | 2026-12-02 |
+| Verification | Owner decision 2026-12-05: keep npm |
+| Reviewed | 2026-12-05 |
 
 </details>
 

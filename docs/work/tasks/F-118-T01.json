@@ -4,12 +4,13 @@
   "parent": "F-118",
   "title": "Try pnpm on one repository and measure",
   "goal": "Evidence for the decision",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-02 in the 𖣂 NERV chat (\"yep\"), after agents kept printing \"No node_modules in the fresh worktree — installing\"",
     "On a throwaway branch of one repository (for example Coordinator or Bricks): convert the lockfile, run the repository's checks and CI locally, measure install time and disk for three worktrees with npm --prefer-offline and with pnpm; list what breaks; nothing merged to main",
     "A short report in docs/evaluations with the numbers and a recommendation",
-    "2026-12-05, implemented: trial on Coordinator and NERV throwaway worktrees (nothing pushed, all removed); report docs/evaluations/2026-12-05-pnpm-trial.md: NERV npm 3.6–4.1 s and 138 MB real disk per worktree; pnpm 1.8–2.2 s and 1 MB after a first 7.8 s install (+301 MB store); check:fast and build pass under pnpm, npm test 2011/2014 with B-090's lockfile test failing (NERV's update lifecycle reads package-lock.json); recommendation: keep npm, optionally clone node_modules (cp -c, 9 MB); owner decides in F-118-T02"
+    "2026-12-05, implemented: trial on Coordinator and NERV throwaway worktrees (nothing pushed, all removed); report docs/evaluations/2026-12-05-pnpm-trial.md: NERV npm 3.6–4.1 s and 138 MB real disk per worktree; pnpm 1.8–2.2 s and 1 MB after a first 7.8 s install (+301 MB store); check:fast and build pass under pnpm, npm test 2011/2014 with B-090's lockfile test failing (NERV's update lifecycle reads package-lock.json); recommendation: keep npm, optionally clone node_modules (cp -c, 9 MB); owner decides in F-118-T02",
+    "2026-12-05, closed: #376 merged; the report served the owner decision in F-118-T02"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2.25 h agent",
-    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-02",
-    "agentHours": 2.25,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-05: #376 merged. No actual: not measured by this session.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 2.25,
     "estimateAgentHours": 2.25
   },

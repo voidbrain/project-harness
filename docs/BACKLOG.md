@@ -3,7 +3,7 @@
 Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 88 h agent + 0.5 h owner across 70 open steps of 17 features and 4 other records. Generated from the task files.
+**Remaining effort:** 85.75 h agent + 0.25 h owner across 68 open steps of 16 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -627,45 +627,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|
 | PR / evidence | Steps: F-116-T03: PR #335 search-before-proposing scenario, grader and fixture test · F-116-T04: PR #335 decision recorded · F-116-T06: PR #335 release 10.28.0. coordinator:F-020 proposals C12–C14; [#335](https://github.com/voidbrain/project-harness/pull/335); [#343](https://github.com/voidbrain/project-harness/pull/343) |
 | Components | coordinator:F-020, project-harness:F-112 |
-| Opened | 2026-12-02 |
-| Verification | Pending |
-| Reviewed | 2026-12-02 |
-
-</details>
-
----
-### <a id="f-118"></a>[✨ F-118](#top)
-
-**Evaluate pnpm (one content-addressed store, hard-linked installs) for every project**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.25 h agent + 0.25 h owner | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-118-T01 — Try pnpm on one repository and measure (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-02 in the 𖣂 NERV chat ("yep"), after agents kept printing "No node_modules in the fresh worktree — installing": a central store would make each worktree's install near-instant and almost free on disk while staying correct per branch; it is a stack change for every repository, so it is evaluated on one repository first. |
-| **Reproduce** | Measure `npm ci --prefer-offline` time and disk per worktree in one repository against `pnpm install --frozen-lockfile` with the shared store. |
-| **Check** | A written evaluation on one repository (time, disk, CI changes, tool compatibility: Angular CLI, node --test, the harness tools, Dependabot, lockfile conversion) and the owner's decision: adopt (then a harness release and per-project steps), or not. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-118-t01"></a>F-118-T01 — Try pnpm on one repository and measure | 2.25 h | 0 h | 2.25 h | Implemented; verification pending | — | [F-118-T02](#f-118-t02) | agent-speed | PR #336 plan; PR #376 implemented |
-| 🟢 Small | <a id="f-118-t02"></a>F-118-T02 — Owner: adopt pnpm or not | — | 0 h | 0.25 h owner | Planned | [F-118-T01](#f-118-t01) | — | agent-speed | PR #336 plan |
-| 🟡 Medium | **Total** | 2.25 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2.25 h agent + 0.25 h owner | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-118.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-118-T01: PR #336 plan; PR #376 implemented · F-118-T02: PR #336 plan. Plan: [#336](https://github.com/voidbrain/project-harness/pull/336) |
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
