@@ -4,9 +4,10 @@
   "parent": "F-119",
   "title": "Template and generator: Release PR",
   "goal": "Release PR is created from a template instead of described in prose",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Replaces the release change (version bump, dated changelog, record update) done by hand; a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded"
+    "Replaces the release change (version bump, dated changelog, record update) done by hand; a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
+    "2026-12-05, implemented: `npm run new -- release --version X.Y.Z --headline H --summary S [--record ID]` sets VERSION, package.json, package-lock.json and the template's own .harness.json stamp, adds the dated CHANGELOG entry on top and a dated line in the record; the existing check:template passes on the result; checkRelease names a VERSION without its CHANGELOG entry. Test committed failing first in tools/test-new.mjs (core/tools/new.mjs, copied to tools/new.mjs). No rule text changed yet: as for F-119-T02 to T04 (coordinator decision B), the pointer to the generator and the tokens saved come with F-119-T12's behaviour run"
   ],
   "dependsOn": [
     "F-119-T01",
@@ -44,6 +45,10 @@
     {
       "pr": 337,
       "note": "plan"
+    },
+    {
+      "pr": 378,
+      "note": "implemented"
     }
   ],
   "areas": [

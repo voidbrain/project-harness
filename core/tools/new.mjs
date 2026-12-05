@@ -1,9 +1,10 @@
 // One generator for the documents the rules used to describe in prose (F-119): `node tools/new.mjs <kind> [options]`.
 // Each kind is one template below; the checks (check:work, check:backlog) still enforce every format.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { settings } from './work-items.mjs';
+import { AUDIT_AREAS } from './check-audits.mjs';
 
 const PRIORITY = { P1: '🔺 P1', P2: '🔶 P2', P3: '🔹 P3' };
 const HUMAN = ['No', 'Procedure', 'Decision', 'Both'];
@@ -229,6 +230,439 @@ export function brief(args) {
   return text;
 }
 
+// A decision page (F-119-T05; docs/decisions/README.md, "Shape"): context, the decision with who and when, rejected
+// options, what it supersedes and the date; written to docs/decisions/<subject>.md and listed in the README's index.
+const SUBJECT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const sections = (text) => {
+  const out = {};
+  for (const m of text.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)) out[m[1].trim()] = m[2].trim();
+  return out;
+};
+export function checkDecision(text) {
+  const s = sections(text);
+  const problems = [];
+  if (!/^# \S/.test(text)) problems.push('no title');
+  for (const k of ['Context', 'Decision', 'Rejected options', 'Supersedes', 'Date'])
+    if (!s[k]) problems.push(`no ${k} section`);
+  if (s.Decision && !/Decided by .+, \d{4}-\d{2}-\d{2}\./.test(s.Decision))
+    problems.push('the Decision section does not say who decided and when (Decided by …, YYYY-MM-DD.)');
+  return problems;
+}
+export function decision(root, args, date = today()) {
+  const o = options(args, ['subject', 'title', 'context', 'decision', 'by', 'rejected', 'supersedes']);
+  const subject = one(o, 'subject');
+  if (!SUBJECT.test(subject)) throw Error('--subject is lowercase kebab, as in --subject ledger-format');
+  if (!o.rejected) throw Error('--rejected is required: each option that lost and why');
+  const title = one(o, 'title').trim();
+  const text = [
+    `# ${title}`,
+    '',
+    '## Context',
+    '',
+    one(o, 'context').trim(),
+    '',
+    '## Decision',
+    '',
+    `${one(o, 'decision').trim()} Decided by ${one(o, 'by').trim()}, ${date}.`,
+    '',
+    '## Rejected options',
+    '',
+    ...o.rejected.map((r) => `- ${r.trim()}`),
+    '',
+    '## Supersedes',
+    '',
+    one(o, 'supersedes', 'Nothing.').trim(),
+    '',
+    '## Date',
+    '',
+    date,
+    '',
+  ].join('\n');
+  const problems = checkDecision(text);
+  if (problems.length) throw Error(problems.join('; '));
+  const dir = join(root, 'docs/decisions');
+  const file = join(dir, `${subject}.md`);
+  if (existsSync(file)) throw Error(`${file} exists`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, text);
+  const index = join(dir, 'README.md');
+  if (existsSync(index)) {
+    const head = '| --- | --- | --- |\n';
+    const readme = readFileSync(index, 'utf8');
+    const at = readme.indexOf(head);
+    if (at >= 0) {
+      const end = readme.indexOf('\n\n', at);
+      const cut = end < 0 ? readme.length : end + 1;
+      writeFileSync(
+        index,
+        `${readme.slice(0, cut)}| [${cell(title)}](${subject}.md) | ${date} | Current |\n${readme.slice(cut)}`,
+      );
+    }
+  }
+  return { file };
+}
+
+// An evaluation report (F-119-T06): the question, the setup, a results table, the reading and the sources; written to
+// docs/evaluations/<date>-<subject>.md.
+const cellsOf = (line) =>
+  line
+    .trim()
+    .slice(1, -1)
+    .split(/(?<!\\)\|/).length;
+export function checkEvaluation(text) {
+  const s = sections(text);
+  const problems = [];
+  if (!/^# \S/.test(text)) problems.push('no title');
+  for (const k of ['Question', 'Setup', 'Results', 'Reading', 'Sources']) if (!s[k]) problems.push(`no ${k} section`);
+  const rows = (s.Results ?? '').split('\n').filter((l) => l.startsWith('|'));
+  if (s.Results && rows.length < 3) problems.push('the Results section has no table with a row');
+  for (const r of rows.slice(2))
+    if (cellsOf(r) !== cellsOf(rows[0]))
+      problems.push(`a Results row has ${cellsOf(r)} cells, the header ${cellsOf(rows[0])}`);
+  if (s.Sources && !/^- \S/m.test(s.Sources)) problems.push('the Sources section lists no source');
+  return problems;
+}
+export function evaluation(root, args, date = today()) {
+  const o = options(args, ['subject', 'title', 'question', 'setup', 'columns', 'row', 'reading', 'source']);
+  const subject = one(o, 'subject');
+  if (!SUBJECT.test(subject)) throw Error('--subject is lowercase kebab, as in --subject pnpm-trial');
+  const columns = one(o, 'columns').split(';');
+  if (!o.row) throw Error('--row is required: one per table row, cells separated by ;');
+  if (!o.source) throw Error('--source is required: each source the reading rests on');
+  const rows = o.row.map((r) => r.split(';'));
+  const bad = rows.find((r) => r.length !== columns.length);
+  if (bad) throw Error(`--row "${bad.join(';')}" has ${bad.length} cells, --columns ${columns.length}`);
+  const line = (cells) => `| ${cells.map(cell).join(' | ')} |`;
+  const text = [
+    `# ${one(o, 'title').trim()}, ${date}`,
+    '',
+    '## Question',
+    '',
+    one(o, 'question').trim(),
+    '',
+    '## Setup',
+    '',
+    one(o, 'setup').trim(),
+    '',
+    '## Results',
+    '',
+    line(columns),
+    `|${columns.map(() => '---|').join('')}`,
+    ...rows.map(line),
+    '',
+    '## Reading',
+    '',
+    one(o, 'reading').trim(),
+    '',
+    '## Sources',
+    '',
+    ...o.source.map((x) => `- ${x.trim()}`),
+    '',
+  ].join('\n');
+  const problems = checkEvaluation(text);
+  if (problems.length) throw Error(problems.join('; '));
+  const dir = join(root, 'docs/evaluations');
+  const file = join(dir, `${date}-${subject}.md`);
+  if (existsSync(file)) throw Error(`${file} exists`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, text);
+  return { file };
+}
+
+// An owner check page (F-119-T07; human-action.md): copy-paste steps, each naming the machine it runs on, with the
+// expected result after it; with nothing to run, what to look at and what it should show. Printed: save it where the
+// record's human-action line links it.
+export function checkOwnerCheck(text) {
+  const steps = [...text.matchAll(/^## (\d+)\. .*\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)];
+  if (!steps.length) return ['no steps (## 1. On <machine>, or ## 1. Look)'];
+  return steps
+    .filter(([, , body]) => !/^(?:```[\w+-]*\n[\s\S]*?\n```|Look at: .+)\n\nExpected: \S/m.test(body))
+    .map(([, n]) => `step ${n} has no Expected: line after its block`);
+}
+export function ownerCheck(args) {
+  const o = options(args, ['title', 'on', 'run', 'expect', 'look']);
+  const runs = o.run ?? [];
+  const expect = o.expect ?? [];
+  if (!runs.length && !o.look) throw Error('--run (with --on) or --look is required');
+  if ((o.on ?? []).length !== runs.length) throw Error('each --run needs its --on <machine>');
+  if (expect.length !== runs.length + (o.look ?? []).length) throw Error('each --run and --look needs its --expect');
+  if (runs.some((r) => r.includes('```'))) throw Error('a --run cannot contain ``` (it would end the block)');
+  const steps = [
+    ...runs.map(
+      (r, i) => `## ${i + 1}. On ${o.on[i].trim()}\n\n\`\`\`\n${r.trim()}\n\`\`\`\n\nExpected: ${expect[i].trim()}`,
+    ),
+    ...(o.look ?? []).map(
+      (l, i) =>
+        `## ${runs.length + i + 1}. Look\n\nLook at: ${l.trim()}\n\nExpected: ${expect[runs.length + i].trim()}`,
+    ),
+  ];
+  const text = [`# ${one(o, 'title').trim()}`, '', ...steps.flatMap((x) => [x, '']), '']
+    .join('\n')
+    .replace(/\n+$/, '\n');
+  const problems = checkOwnerCheck(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
+// An audit report and its scope manifest (F-119-T08; audit.md, "Dated outputs"): docs/audits/<date>-<topic>.md with
+// every section the report includes, and the .audit.json with each area's result, evidence and limits left empty, so
+// check:audits refuses the pair until the review is written: the generator never claims a review, and the review
+// time is the reviewer's (--reviewed), never the time the skeleton was made.
+const AUDIT_SECTIONS = [
+  'Baseline',
+  'Scope and method',
+  'Results',
+  'Findings',
+  'Recommendations',
+  'Backlog references',
+  'Checks performed',
+  'Deferred work',
+  'Limits',
+];
+const TO_WRITE = '_To write._';
+export function checkAuditReport(text) {
+  const s = sections(text);
+  return AUDIT_SECTIONS.flatMap((k) =>
+    !s[k] ? [`no ${k} section`] : s[k].includes(TO_WRITE) ? [`${k} is not written yet`] : [],
+  );
+}
+export function audit(root, args, now = Date.now()) {
+  const o = options(args, ['topic', 'baseline', 'areas', 'reviewed']);
+  const topic = one(o, 'topic');
+  if (!SUBJECT.test(topic)) throw Error('--topic is lowercase kebab, as in --topic harness-review');
+  const baseline = one(o, 'baseline');
+  if (!/^[0-9a-f]{40}$/.test(baseline)) throw Error('--baseline is the full commit SHA reviewed');
+  const areas = o.areas ? one(o, 'areas').split(',') : AUDIT_AREAS;
+  const unknown = areas.filter((a) => !AUDIT_AREAS.includes(a));
+  if (unknown.length || new Set(areas).size !== areas.length)
+    throw Error(`--areas takes distinct areas of ${AUDIT_AREAS.join(', ')}`);
+  const kind = areas.length === AUDIT_AREAS.length ? 'full' : 'scoped';
+  // the actual review time (audit.md), as check:audits reads it: an ISO time in UTC with milliseconds, not in the future
+  const reviewed = one(o, 'reviewed');
+  const time = Date.parse(reviewed);
+  if (!Number.isFinite(time) || new Date(time).toISOString() !== reviewed || time > now + 60000)
+    throw Error('--reviewed is the actual review time, as 2026-01-02T10:30:00.000Z, not in the future');
+  const name = `docs/audits/${reviewed.slice(0, 10)}-${topic}`;
+  const body = {
+    Baseline: `Commit \`${baseline}\`; ${kind} audit (${areas.join(', ')}).`,
+    Results: [
+      '| Area | Result | Evidence | Limits |',
+      '|---|---|---|---|',
+      ...areas.map((a) => `| ${a} | ${TO_WRITE} | ${TO_WRITE} | ${TO_WRITE} |`),
+    ].join('\n'),
+  };
+  const text = [
+    `# Audit: ${topic}, ${reviewed.slice(0, 10)}`,
+    '',
+    ...AUDIT_SECTIONS.flatMap((k) => [`## ${k}`, '', body[k] ?? TO_WRITE, '']),
+  ].join('\n');
+  const report = join(root, `${name}.md`),
+    manifest = join(root, `${name}.audit.json`);
+  for (const f of [report, manifest]) if (existsSync(f)) throw Error(`${f} exists`);
+  mkdirSync(join(root, 'docs/audits'), { recursive: true });
+  writeFileSync(report, text);
+  const empty = { result: '', evidence: '', limits: '' };
+  writeFileSync(
+    manifest,
+    JSON.stringify(
+      {
+        schemaVersion: 1,
+        kind,
+        reviewed,
+        baseline,
+        report: `${name}.md`,
+        areas: Object.fromEntries(areas.map((a) => [a, { ...empty }])),
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  return { report, manifest };
+}
+
+// A release change (F-119-T09): VERSION, the dated CHANGELOG entry on top, package.json and package-lock.json, the
+// .harness.json version when it is this repository's own release stamp (it equals the old VERSION, as in the
+// template), and with --record a dated line in that record. Tag and publish stay after the merge.
+const semver = (v) => (/^\d+\.\d+\.\d+$/.test(v) ? v.split('.').map(Number) : null);
+const newer = (a, b) => {
+  const i = a.findIndex((x, k) => x !== b[k]);
+  return i >= 0 && a[i] > b[i];
+};
+const ENTRY = /^## (\d+\.\d+\.\d+), \d{4}-\d{2}-\d{2}$/m;
+export function checkRelease(root) {
+  const version = readFileSync(join(root, 'VERSION'), 'utf8').trim();
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+  const top = ENTRY.exec(changelog);
+  const problems = [];
+  if (top?.[1] !== version)
+    problems.push(`VERSION ${version} but the newest CHANGELOG entry is ${top?.[1] ?? 'missing'}`);
+  else if (!/^- \*\*\S/m.test(changelog.slice(top.index).split(/\n## /)[0]))
+    problems.push(`the ${version} entry has no bold headline (- **…**)`);
+  const pkg = join(root, 'package.json');
+  if (existsSync(pkg) && JSON.parse(readFileSync(pkg, 'utf8')).version !== version)
+    problems.push(`VERSION ${version} but package.json names another`);
+  return problems;
+}
+export function release(root, args, date = today()) {
+  // Every input and file is read and checked first; nothing is written until all of it is valid.
+  const o = options(args, ['version', 'headline', 'summary', 'record']);
+  const version = one(o, 'version');
+  const headline = one(o, 'headline').trim();
+  const summary = one(o, 'summary').trim();
+  const old = readFileSync(join(root, 'VERSION'), 'utf8').trim();
+  const [a, b] = [semver(version), semver(old)];
+  if (!a || !b || !newer(a, b)) throw Error(`--version must be X.Y.Z, newer than ${old}`);
+  const record = o.record ? one(o, 'record') : null;
+  const out = new Map();
+  const lead = '**Next action / closure evidence:** ';
+  if (record) {
+    const file = join(paths(root).records, `${record}.md`);
+    if (!existsSync(file)) throw Error(`No record ${record}`);
+    const text = readFileSync(file, 'utf8');
+    if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
+    out.set(file, text.replace(lead, `${lead}${date}: release ${version} prepared (VERSION, CHANGELOG). `));
+  }
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+  const at = ENTRY.exec(changelog)?.index ?? changelog.length;
+  const entry = `## ${version}, ${date}\n\n- **${headline}**${record ? ` (${record})` : ''}. ${summary}\n\n`;
+  out.set(join(root, 'CHANGELOG.md'), changelog.slice(0, at) + entry + changelog.slice(at));
+  out.set(join(root, 'VERSION'), version + '\n');
+  const json = (f, set) => {
+    if (!existsSync(join(root, f))) return;
+    const d = JSON.parse(readFileSync(join(root, f), 'utf8'));
+    if (set(d)) out.set(join(root, f), JSON.stringify(d, null, 2) + '\n');
+  };
+  json('package.json', (d) => (d.version = version));
+  json('package-lock.json', (d) => {
+    d.version = version;
+    if (d.packages?.['']) d.packages[''].version = version;
+    return true;
+  });
+  json('.harness.json', (d) => d.version === old && (d.version = version));
+  for (const [file, text] of out) writeFileSync(file, text);
+}
+
+// A night run script (F-119-T10): wait for the start, keep the machine awake until the deadline, stop what an earlier
+// run left, a fresh worktree from origin/main, each stage only when it can end before the deadline, all into one log.
+// Printed: save it outside the session's scratch space and start it in a terminal that outlives the session.
+const sh = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+export function checkNight(text) {
+  const problems = [];
+  if (!/caffeinate/.test(text)) problems.push('no caffeinate (keeps the machine awake until the deadline)');
+  if (!/^DEADLINE=/m.test(text)) problems.push('no deadline');
+  if (!/^while \[ "\$\(date \+%s\)" -lt "\$START" \]/m.test(text)) problems.push('no wait for the start time');
+  if (!/^# Cleanup\n\S/m.test(text)) problems.push('no cleanup of what an earlier run left');
+  if (!/worktree add -q --detach "\$WORK" origin\/main/.test(text)) problems.push('no fresh worktree from origin/main');
+  const stages = /^# Stages\n([\s\S]*?)^# End$/m.exec(text)?.[1].split('\n').filter(Boolean) ?? [];
+  if (!stages.length) problems.push('no stages');
+  if (stages.some((l) => !l.startsWith('stage ')))
+    problems.push('a stage runs outside the stage function (no deadline check or log)');
+  return problems;
+}
+export function night(args) {
+  const o = options(args, ['name', 'repo', 'start', 'deadline', 'cleanup', 'log', 'stage', 'minutes', 'run']);
+  const name = one(o, 'name');
+  if (!SUBJECT.test(name)) throw Error('--name is lowercase kebab, as in --name night-12-05');
+  const deadline = one(o, 'deadline');
+  const start = o.start ? one(o, 'start') : null;
+  for (const [k, v] of [
+    ['--deadline', deadline],
+    ['--start', start],
+  ])
+    if (v !== null && !CLOCK.test(v)) throw Error(`${k} is HH:MM`);
+  const stages = o.stage ?? [];
+  if (!stages.length) throw Error('--stage NAME --minutes M --run CMD is required, once per stage');
+  if ((o.minutes ?? []).length !== stages.length || (o.minutes ?? []).some((m) => !(Number(m) > 0)))
+    throw Error('each --stage needs --minutes, a positive number: how long it may run');
+  if ((o.run ?? []).length !== stages.length) throw Error('each --stage needs its --run command');
+  const text = [
+    '#!/usr/bin/env bash',
+    `# Night run ${name}, generated by tools/new.mjs night (F-119-T10).`,
+    'set -u',
+    `LOG=${sh(one(o, 'log', 'night.log'))}`,
+    `log() { printf '%s %s\\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG"; }`,
+    '# next HH:MM AFTER: the first time at HH:MM not before AFTER (epoch seconds)',
+    `next() { node -e 'const [h, m] = process.argv[1].split(":"); const after = Number(process.argv[2]); const d = new Date(after * 1000); d.setHours(+h, +m, 0, 0); if (d / 1000 < after) d.setDate(d.getDate() + 1); console.log(Math.floor(d / 1000));' "$1" "$2"; }`,
+    start ? `START=$(next ${start} "$(date +%s)")` : 'START=$(date +%s)',
+    `DEADLINE=$(next ${deadline} "$START")`,
+    `log "night ${name}: queued"`,
+    'if command -v caffeinate > /dev/null; then',
+    '  caffeinate -dimsu -t $((DEADLINE - $(date +%s) + 1800)) &',
+    '  AWAKE=$!',
+    'fi',
+    'while [ "$(date +%s)" -lt "$START" ]; do sleep 60; done',
+    '# Cleanup',
+    `{ ${one(o, 'cleanup').trim()}; } >> "$LOG" 2>&1`,
+    `REPO=${sh(one(o, 'repo'))}`,
+    `WORK="$REPO.worktrees/night-${name}-$(date +%Y%m%d-%H%M)"`,
+    'test ! -e "$WORK" && git -C "$REPO" fetch -q origin && git -C "$REPO" worktree add -q --detach "$WORK" origin/main && cd "$WORK" || {',
+    '  log "stop: no fresh worktree at $WORK"',
+    '  exit 1',
+    '}',
+    'stage() {',
+    '  local name=$1 minutes=$2',
+    '  if [ $(($(date +%s) + minutes * 60)) -gt "$DEADLINE" ]; then',
+    '    log "skip $name: it cannot end before the deadline"',
+    '    return 0',
+    '  fi',
+    '  log "start $name"',
+    '  bash -c "$3" >> "$LOG" 2>&1',
+    '  log "end $name: exit $?"',
+    '}',
+    '# Stages',
+    ...stages.map((s, i) => `stage ${sh(s.trim())} ${Number(o.minutes[i])} ${sh(o.run[i].trim())}`),
+    '# End',
+    `log "night ${name}: done; the worktree $WORK stays for review"`,
+    'if [ -n "${AWAKE:-}" ]; then kill "$AWAKE" 2> /dev/null; fi',
+    '',
+  ].join('\n');
+  const problems = checkNight(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
+// A handoff note (F-119-T11; task-context.md, "Preserve the handoff before a transition"): what an agent leaves when it
+// stops. Every list is stated, "none" included, so a missing line never reads as nothing left. Printed.
+const HANDOFF = [
+  ['branch', 'Branch and uncommitted changes'],
+  ['goal', 'Goal, acceptance and accepted decisions (with source links)'],
+  ['worktree', 'Worktrees'],
+  ['pr', 'Open PRs'],
+  ['running', 'Running (landers, servers, watchers)'],
+  ['checks', 'Checks run and their results'],
+  ['remaining', 'Remaining checks'],
+  ['claims', 'Claims, leases, pending approvals and uncertain external effects'],
+  ['limits', 'Privacy and cost limits'],
+  ['next', 'Next'],
+  ['blocker', 'Blockers'],
+];
+export function checkHandoff(text) {
+  const problems = ['Repository', 'Task', 'Base']
+    .filter((k) => !new RegExp(`^${k}: \\S`, 'm').test(text))
+    .map((k) => `no ${k} line`);
+  for (const [, label] of HANDOFF)
+    if (!new RegExp(`^${label.replace(/[()]/g, '\\$&')}:\\n- \\S`, 'm').test(text)) problems.push(`no ${label} list`);
+  return problems;
+}
+export function handoff(args, date = today()) {
+  const o = options(args, ['repo', 'task', 'base', ...HANDOFF.map(([k]) => k)]);
+  const missing = HANDOFF.find(([k]) => !o[k]);
+  if (missing) throw Error(`--${missing[0]} is required, once per item or "none"`);
+  const text = [
+    `Handoff, ${date}`,
+    '',
+    `Repository: ${one(o, 'repo')}`,
+    `Task: ${one(o, 'task')}`,
+    `Base: ${one(o, 'base')}`,
+    '',
+    ...HANDOFF.flatMap(([k, label]) => [`${label}:`, ...o[k].map((v) => `- ${v.trim()}`), '']),
+  ].join('\n');
+  const problems = checkHandoff(text);
+  if (problems.length) throw Error(problems.join('; '));
+  return text;
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
@@ -236,6 +670,19 @@ const USAGE = `node tools/new.mjs <kind> [options]
   pr --ids ID,… --summary S (--test T… | --no-test N…) --agent A [--change C…] [--owner O…] [--verify V…]
              [--review R…]                                         prints the PR description
   brief --repo OWNER/NAME --task T [--land yes|no] [--report R]  prints the standard sub-agent rules
+  decision --subject S --title T --context C --decision D --by WHO --rejected R… [--supersedes P]
+             writes docs/decisions/S.md and lists it in docs/decisions/README.md
+  evaluation --subject S --title T --question Q --setup U --columns "A;B" --row "a;b"… --reading R --source X…
+             writes docs/evaluations/<date>-S.md
+  owner-check --title T (--on MACHINE --run CMD --expect E)… [--look L --expect E]…
+             prints the owner's copy-paste steps, each with its expected result
+  audit --topic T --baseline SHA --reviewed ISO-TIME [--areas code,tests…]  writes the report and manifest to fill in
+  release --version X.Y.Z --headline H --summary S [--record ID]  bumps VERSION and adds the CHANGELOG entry
+  night --name N --repo PATH --deadline HH:MM --cleanup CMD (--stage S --minutes M --run CMD)… [--start HH:MM]
+             [--log FILE]                                          prints the night run script
+  handoff --repo R --task ID --base SHA --branch B… --goal G… --worktree W… --pr P… --running X… --checks C…
+             --remaining C… --claims C… --limits L… --next N… --blocker B…
+             prints the handoff note (each list once per item, or "none")
 Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -248,6 +695,22 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.stdout.write(brief([target, ...rest]));
     } else if (kind === 'pr') {
       process.stdout.write(pr([target, ...rest]));
+    } else if (kind === 'decision') {
+      console.log(`Wrote ${decision(process.cwd(), [target, ...rest]).file}.`);
+    } else if (kind === 'evaluation') {
+      console.log(`Wrote ${evaluation(process.cwd(), [target, ...rest]).file}.`);
+    } else if (kind === 'owner-check') {
+      process.stdout.write(ownerCheck([target, ...rest]));
+    } else if (kind === 'audit') {
+      const a = audit(process.cwd(), [target, ...rest]);
+      console.log(`Wrote ${a.report} and ${a.manifest}; check:audits refuses them until every area is filled.`);
+    } else if (kind === 'release') {
+      release(process.cwd(), [target, ...rest]);
+      console.log('Release prepared: review the CHANGELOG entry, run the checks, open the PR; tag after the merge.');
+    } else if (kind === 'night') {
+      process.stdout.write(night([target, ...rest]));
+    } else if (kind === 'handoff') {
+      process.stdout.write(handoff([target, ...rest]));
     } else if (kind === 'step') {
       console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
     } else {

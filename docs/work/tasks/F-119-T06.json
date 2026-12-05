@@ -4,9 +4,10 @@
   "parent": "F-119",
   "title": "Template and generator: Evaluation report",
   "goal": "Evaluation report is created from a template instead of described in prose",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Replaces the evaluation report layout (setup, table, reading, sources); a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded"
+    "Replaces the evaluation report layout (setup, table, reading, sources); a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
+    "2026-12-05, implemented: `npm run new -- evaluation --subject S --title T --question Q --setup U --columns \"A;B\" --row \"a;b\"… --reading R --source X…` writes docs/evaluations/<date>-S.md (Question, Setup, Results table with escaped cells, Reading, Sources); checkEvaluation names a missing section, a row whose cell count differs from the header, or no source. Test committed failing first in tools/test-new.mjs (core/tools/new.mjs, copied to tools/new.mjs). No rule text changed yet: as for F-119-T02 to T04 (coordinator decision B), the pointer to the generator and the tokens saved come with F-119-T12's behaviour run"
   ],
   "dependsOn": [
     "F-119-T01",
@@ -44,6 +45,10 @@
     {
       "pr": 337,
       "note": "plan"
+    },
+    {
+      "pr": 378,
+      "note": "implemented"
     }
   ],
   "areas": [

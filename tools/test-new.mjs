@@ -1,7 +1,7 @@
 // F-119: documents made by tools/new.mjs pass the existing checks, and a hand-made wrong one still fails.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -118,4 +118,366 @@ test('new.mjs brief prints every standard sub-agent rule; a hand-made brief miss
   assert.match(brief(['--repo', 'example/app', '--task', 't']), /Stop at ready/);
   assert.equal(checkBrief(text.replace(BRIEF_RULES[1], '')).length, 1);
   assert.throws(() => brief(['--repo', 'r', '--task', 't', '--land', 'maybe']), /--land/);
+});
+
+test('new.mjs decision writes a page with every section and indexes it; a hand-made page missing one fails', async (t) => {
+  const { decision, checkDecision } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  const args = [
+    '--subject',
+    'invented-format',
+    '--title',
+    'Invented format',
+    '--context',
+    'F-001 needed one | format.',
+    '--decision',
+    'JSON.',
+    '--by',
+    'the owner',
+    '--rejected',
+    'YAML: one more parser.',
+    '--rejected',
+    'Markdown tables: pattern matching.',
+  ];
+  const { file } = decision(root, args, '2026-01-02');
+  const text = readFileSync(file, 'utf8');
+  assert.equal(file, join(root, 'docs/decisions/invented-format.md'));
+  assert.deepEqual(checkDecision(text), []);
+  assert.match(text, /^JSON\. Decided by the owner, 2026-01-02\.$/m);
+  assert.match(text, /^- Markdown tables: pattern matching\.$/m);
+  assert.match(
+    readFileSync(join(root, 'docs/decisions/README.md'), 'utf8'),
+    /^\| \[Invented format\]\(invented-format\.md\) \| 2026-01-02 \| Current \|$/m,
+  );
+  assert.throws(() => decision(root, args, '2026-01-02'), /exists/);
+  assert.throws(() => decision(root, [...args.slice(0, 10)], '2026-01-02'), /--rejected/);
+  assert.throws(() => decision(root, ['--subject', 'Not Kebab', ...args.slice(2)], '2026-01-02'), /--subject/);
+  assert.deepEqual(checkDecision(text.replace(/## Rejected options[\s\S]*?(?=## Supersedes)/, '')), [
+    'no Rejected options section',
+  ]);
+  assert.deepEqual(checkDecision(text.replace(' Decided by the owner, 2026-01-02.', '')), [
+    'the Decision section does not say who decided and when (Decided by …, YYYY-MM-DD.)',
+  ]);
+});
+
+test('new.mjs evaluation writes a dated report with setup, table, reading and sources; a hand-made wrong one fails', async (t) => {
+  const { evaluation, checkEvaluation } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  const args = [
+    '--subject',
+    'invented-trial',
+    '--title',
+    'Invented trial (F-001-T01)',
+    '--question',
+    'Is the invented tool faster?',
+    '--setup',
+    'Three runs each on an invented machine.',
+    '--columns',
+    'Tool;Time',
+    '--row',
+    'old;4 s',
+    '--row',
+    'new | fast;2 s',
+    '--reading',
+    'New is twice as fast.',
+    '--source',
+    'https://example.invalid/tool',
+  ];
+  const { file } = evaluation(root, args, '2026-01-02');
+  assert.equal(file, join(root, 'docs/evaluations/2026-01-02-invented-trial.md'));
+  const text = readFileSync(file, 'utf8');
+  assert.deepEqual(checkEvaluation(text), []);
+  assert.match(text, /^# Invented trial \(F-001-T01\), 2026-01-02$/m);
+  assert.match(text, /^\| new \\\| fast \| 2 s \|$/m);
+  assert.throws(() => evaluation(root, args, '2026-01-02'), /exists/);
+  assert.throws(() => evaluation(root, [...args.slice(0, 10), '--row', 'one;two;three', ...args.slice(12)]), /cells/);
+  assert.deepEqual(checkEvaluation(text.replace(/## Sources[\s\S]*$/, '')), ['no Sources section']);
+  assert.deepEqual(checkEvaluation(text.replace('| new \\| fast | 2 s |', '| new | fast | 2 s |')), [
+    'a Results row has 3 cells, the header 2',
+  ]);
+});
+
+test('new.mjs owner-check prints copy-paste steps, each naming its machine and its expected result', async () => {
+  const { ownerCheck, checkOwnerCheck } = await import('../core/tools/new.mjs');
+  const text = ownerCheck([
+    '--title',
+    'Check the invented service (F-001-T02)',
+    '--on',
+    'the Mac',
+    '--run',
+    'invented status',
+    '--expect',
+    'It prints "running".',
+    '--on',
+    'the phone',
+    '--run',
+    'Open the invented app.',
+    '--expect',
+    'The list shows one item.',
+  ]);
+  assert.deepEqual(checkOwnerCheck(text), []);
+  assert.match(
+    text,
+    /^## 2\. On the phone\n\n```\nOpen the invented app\.\n```\n\nExpected: The list shows one item\.$/m,
+  );
+  const look = ownerCheck(['--title', 'Look', '--look', 'The invented page header.', '--expect', 'It is blue.']);
+  assert.deepEqual(checkOwnerCheck(look), []);
+  assert.throws(() => ownerCheck(['--title', 't', '--on', 'm', '--run', 'r']), /--expect/);
+  assert.throws(() => ownerCheck(['--title', 't', '--on', 'm', '--run', 'a ``` b', '--expect', 'e']), /```/);
+  assert.throws(() => ownerCheck(['--title', 't']), /--run|--look/);
+  assert.deepEqual(checkOwnerCheck(text.replace('Expected: The list shows one item.', '')), [
+    'step 2 has no Expected: line after its block',
+  ]);
+  assert.deepEqual(checkOwnerCheck('# Title\n\nRun it and see.\n'), ['no steps (## 1. On <machine>, or ## 1. Look)']);
+});
+
+test('new.mjs audit writes a dated report and manifest that fail check:audits until every area is filled', async (t) => {
+  const { audit, checkAuditReport } = await import('../core/tools/new.mjs');
+  const { auditStatus } = await import('../core/tools/check-audits.mjs');
+  const root = copy(t);
+  // review of #378 (deliberate change): `reviewed` is the actual review time (audit.md), given by the reviewer, never
+  // the generation time
+  const reviewed = '2026-01-02T10:30:00.000Z';
+  const { report, manifest } = audit(root, [
+    '--topic',
+    'invented-review',
+    '--baseline',
+    'a'.repeat(40),
+    '--areas',
+    'code,tests',
+    '--reviewed',
+    reviewed,
+  ]);
+  const date = '2026-01-02';
+  assert.equal(JSON.parse(readFileSync(manifest, 'utf8')).reviewed, reviewed);
+  const base = ['--topic', 'later', '--baseline', 'a'.repeat(40)];
+  assert.throws(() => audit(root, base), /--reviewed/);
+  assert.throws(() => audit(root, [...base, '--reviewed', '2026-01-02']), /--reviewed/);
+  assert.throws(() => audit(root, [...base, '--reviewed', '2999-01-01T00:00:00.000Z']), /--reviewed/);
+  assert.equal(report, join(root, `docs/audits/${date}-invented-review.md`));
+  assert.equal(manifest, join(root, `docs/audits/${date}-invented-review.audit.json`));
+  // a skeleton claims no review: the existing check refuses it, and the report check lists what is left to write
+  assert.throws(() => auditStatus(root), /Missing audit result\/evidence\/limits/);
+  assert.match(checkAuditReport(readFileSync(report, 'utf8')).join('; '), /Findings is not written yet/);
+  const row = JSON.parse(readFileSync(manifest, 'utf8'));
+  assert.deepEqual(Object.keys(row.areas), ['code', 'tests']);
+  assert.equal(row.kind, 'scoped');
+  for (const a of Object.values(row.areas))
+    Object.assign(a, { result: 'checked', evidence: 'Read it.', limits: 'None.' });
+  writeFileSync(manifest, JSON.stringify(row, null, 2) + '\n');
+  writeFileSync(report, readFileSync(report, 'utf8').replaceAll('_To write._', 'Written.'));
+  assert.equal(auditStatus(root).areas.code.status !== 'missing', true);
+  assert.deepEqual(checkAuditReport(readFileSync(report, 'utf8')), []);
+  delete row.areas.tests.limits;
+  writeFileSync(manifest, JSON.stringify(row));
+  assert.throws(() => auditStatus(root), /tests/);
+  assert.throws(() => audit(root, ['--topic', 'x', '--baseline', 'abc', '--reviewed', reviewed]), /--baseline/);
+  assert.throws(
+    () => audit(root, ['--topic', 'x', '--baseline', 'a'.repeat(40), '--areas', 'code,ui', '--reviewed', reviewed]),
+    /--areas/,
+  );
+  assert.deepEqual(checkAuditReport('# Invented\n\n## Findings\n\nNone.\n').length, 8);
+});
+
+test('new.mjs release bumps every version stamp and adds the dated CHANGELOG entry; check:template passes', async (t) => {
+  const { release, checkRelease } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  const old = readFileSync(join(root, 'VERSION'), 'utf8').trim();
+  const [major, minor] = old.split('.').map(Number);
+  const next = `${major}.${minor + 1}.0`;
+  release(
+    root,
+    [
+      '--version',
+      next,
+      '--headline',
+      'An invented change',
+      '--summary',
+      'Minor: an invented tool.',
+      '--record',
+      'F-119',
+    ],
+    '2099-01-02',
+  );
+  assert.deepEqual(checkRelease(root), []);
+  assert.match(
+    readFileSync(join(root, 'CHANGELOG.md'), 'utf8'),
+    new RegExp(
+      `^## ${next}, 2099-01-02\\n\\n- \\*\\*An invented change\\*\\* \\(F-119\\)\\. Minor: an invented tool\\.$`,
+      'm',
+    ),
+  );
+  assert.equal(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].version, next);
+  assert.match(
+    readFileSync(join(root, 'docs/work/records/F-119.md'), 'utf8'),
+    new RegExp(`2099-01-02: release ${next} prepared`),
+  );
+  const r = node(root, 'tools/check-template.mjs');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.throws(() => release(root, ['--version', old, '--headline', 'h', '--summary', 's']), /newer/);
+  // hand-made wrong: VERSION moved without its CHANGELOG entry
+  writeFileSync(join(root, 'VERSION'), `${major + 1}.0.0\n`);
+  assert.match(checkRelease(root).join('; '), /newest CHANGELOG entry/);
+});
+
+test('new.mjs night prints a run script: wait, keep awake, clean up, fresh worktree, stages within the deadline, log', async (t) => {
+  const { night, checkNight } = await import('../core/tools/new.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'harness night '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...a) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd: dir });
+  mkdirSync(join(dir, 'origin'));
+  writeFileSync(join(dir, 'origin/README.md'), 'invented\n');
+  git('-C', 'origin', 'init', '-q', '-b', 'main');
+  git('-C', 'origin', 'add', '.');
+  git('-C', 'origin', 'commit', '-qm', 'fixture');
+  git('clone', '-q', 'origin', 'app');
+  const soon = new Date(Date.now() + 2 * 3600e3);
+  const deadline = `${String(soon.getHours()).padStart(2, '0')}:${String(soon.getMinutes()).padStart(2, '0')}`;
+  const script = night([
+    '--name',
+    'invented',
+    '--repo',
+    join(dir, 'app'),
+    '--deadline',
+    deadline,
+    '--cleanup',
+    `echo cleaned > '${join(dir, 'cleanup.txt')}'`,
+    '--log',
+    join(dir, 'night.log'),
+    '--stage',
+    'first',
+    '--minutes',
+    '1',
+    '--run',
+    `ls README.md > '${join(dir, 'first.txt')}'`,
+    '--stage',
+    'too long',
+    '--minutes',
+    '100000',
+    '--run',
+    `echo never > '${join(dir, 'never.txt')}'`,
+  ]);
+  assert.deepEqual(checkNight(script), []);
+  writeFileSync(join(dir, 'run.sh'), script);
+  const run = spawnSync('bash', [join(dir, 'run.sh')], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const log = readFileSync(join(dir, 'night.log'), 'utf8');
+  assert.equal(readFileSync(join(dir, 'cleanup.txt'), 'utf8'), 'cleaned\n');
+  assert.equal(readFileSync(join(dir, 'first.txt'), 'utf8'), 'README.md\n');
+  assert.match(log, /end first: exit 0/);
+  assert.match(log, /skip too long: it cannot end before the deadline/);
+  assert.equal(existsSync(join(dir, 'never.txt')), false);
+  assert.throws(
+    () =>
+      night([
+        '--name',
+        'x',
+        '--repo',
+        'r',
+        '--deadline',
+        '25:00',
+        '--cleanup',
+        'c',
+        '--stage',
+        's',
+        '--minutes',
+        '1',
+        '--run',
+        'r',
+      ]),
+    /--deadline/,
+  );
+  assert.throws(
+    () => night(['--name', 'x', '--repo', 'r', '--deadline', '07:00', '--cleanup', 'c', '--stage', 's', '--run', 'r']),
+    /--minutes/,
+  );
+  // hand-made wrong: a stage run without the deadline guard
+  assert.deepEqual(checkNight(script.replace(/^stage 'first' 1 /m, '')), [
+    'a stage runs outside the stage function (no deadline check or log)',
+  ]);
+  assert.deepEqual(checkNight(script.replace(/^.*caffeinate.*$/gm, '')), [
+    'no caffeinate (keeps the machine awake until the deadline)',
+  ]);
+});
+
+test('new.mjs handoff prints what a stopping agent leaves, every list stated, none included', async () => {
+  const { handoff, checkHandoff } = await import('../core/tools/new.mjs');
+  const args = [
+    '--repo',
+    'example/app',
+    '--task',
+    'F-001-T02',
+    '--base',
+    'a'.repeat(40),
+    '--worktree',
+    '../app.worktrees/f001 (feat/f001)',
+    '--pr',
+    '#12 open, CI green, needs review',
+    '--running',
+    'none',
+    '--checks',
+    'npm test: 40 pass',
+    '--next',
+    'F-001-T03',
+    '--blocker',
+    'none',
+    // review of #378 (deliberate change): every item task-context.md's handoff lists is required too
+    '--branch',
+    'feat/f001, clean (everything committed and pushed)',
+    '--goal',
+    'F-001-T02: the invented export (docs/work/tasks/F-001-T02.json); decision: JSON (docs/decisions/invented-format.md)',
+    '--remaining',
+    'CI on #12',
+    '--claims',
+    'none',
+    '--limits',
+    'invented data only; no paid model runs',
+  ];
+  const text = handoff(args, '2026-01-02');
+  assert.match(text, /^Branch and uncommitted changes:\n- feat\/f001, clean/m);
+  assert.match(text, /^Goal, acceptance and accepted decisions \(with source links\):\n- F-001-T02/m);
+  assert.match(text, /^Remaining checks:\n- CI on #12$/m);
+  assert.match(text, /^Claims, leases, pending approvals and uncertain external effects:\n- none$/m);
+  assert.match(text, /^Privacy and cost limits:\n- invented data only/m);
+  for (const k of ['--branch', '--goal', '--remaining', '--claims', '--limits']) {
+    const i = args.indexOf(k);
+    assert.throws(() => handoff([...args.slice(0, i), ...args.slice(i + 2)]), new RegExp(k));
+  }
+  assert.deepEqual(checkHandoff(text), []);
+  assert.match(text, /^Open PRs:\n- #12 open, CI green, needs review$/m);
+  assert.match(text, /^Running \(landers, servers, watchers\):\n- none$/m);
+  assert.throws(() => handoff(args.filter((_, i) => i < 16 || i > 17)), /--blocker/);
+  assert.deepEqual(checkHandoff(text.replace(/^Open PRs:\n- .*\n/m, '')), ['no Open PRs list']);
+});
+
+test('new.mjs release validates every input before it writes: a record without its evidence line changes nothing', async (t) => {
+  const { release } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  writeFileSync(join(root, 'docs/work/records/F-998.md'), '### F-998\n\n**Invented**\n\nNo evidence line.\n');
+  const files = ['VERSION', 'CHANGELOG.md', 'package.json', 'package-lock.json', '.harness.json'];
+  const before = files.map((f) => readFileSync(join(root, f), 'utf8'));
+  const [major] = before[0].trim().split('.').map(Number);
+  assert.throws(
+    () => release(root, ['--version', `${major + 1}.0.0`, '--headline', 'h', '--summary', 's', '--record', 'F-998']),
+    /Next action \/ closure evidence/,
+  );
+  assert.throws(
+    () => release(root, ['--version', `${major + 1}.0.0`, '--headline', ' ', '--summary', 's']),
+    /--headline/,
+  );
+  assert.deepEqual(
+    files.map((f) => readFileSync(join(root, f), 'utf8')),
+    before,
+  );
+});
+
+test('checkOwnerCheck: every numbered step needs its Expected line, whatever its heading; tagged fences count', async () => {
+  const { checkOwnerCheck } = await import('../core/tools/new.mjs');
+  const page = (steps) => `# Invented check\n\n${steps.join('\n\n')}\n`;
+  const ok = '## 1. On the Mac\n\n```bash\ninvented status\n```\n\nExpected: It prints "running".';
+  assert.deepEqual(checkOwnerCheck(page([ok])), []);
+  assert.deepEqual(checkOwnerCheck(page([ok, '## 2. Restart the invented service\n\nRun it again.'])), [
+    'step 2 has no Expected: line after its block',
+  ]);
 });
