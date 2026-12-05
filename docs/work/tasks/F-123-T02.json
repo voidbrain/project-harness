@@ -4,10 +4,12 @@
   "parent": "F-123",
   "title": "The setting: no built ledger, no header; freshness warns per open step",
   "goal": "Reconciliation is only record updates",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Tests committed failing first for both settings; existing projects unchanged without the setting",
-    "session-start, ledger-header and BACKLOG-RULES text updated for the setting"
+    "session-start, ledger-header and BACKLOG-RULES text updated for the setting",
+    "Owner 2026-12-05 in the 𖣂 NERV chat, verbatim: \"F-123 go\" (relayed by the coordinating agent): approves building this step with its rule text in BACKLOG-RULES, session-start and ledger-header, for this step only, keeping every existing requirement for projects without the setting",
+    "2026-12-05, implemented in #380: `workItems.views: \"live\"` is accepted. Under it the ledger has no header segment and is never committed or published: publish and prepare still refuse it, and the backlog-views workflow is not copied. check:work, check-backlog, backlog-dependencies, backlog-queue and maintenance check a fresh build of the sources that git ignores, as for built views. check-backlog compares the default branch's record and step sources instead of a ledger, finds \"this PR\" in the sources (a step's JSON is read as its string values), and drops the Other changes rule. check:freshness reads no header. Instead it warns for each PR merged in the last `freshness.days` (default 14) whose named step is planned or ready, and for one no step or record names; evidence-only PRs (records, steps, archive, audits) are exempt. Projects without the setting are unchanged. Docs: BACKLOG-RULES (line 5 and the ledger-header row), ledger-header.md and session-start.md, each adding a live-views sentence; every existing requirement is kept. Tests committed failing first: tools/test-work-items.mjs (3 F-123-T02 tests, plus \"live\" accepted, a deliberate change) and tools/test-tools.mjs (freshness under live views). Change from F-123-T01's design table: check-backlog, dependencies, queue and maintenance keep reading a rendered ledger, built locally and ignored, rather than reading each record file. This changes less code and the checks stay the same. The open question in the design is settled as proposed: a merged PR is matched through the step's prs, and `freshness.days` only bounds how far back git is read"
   ],
   "dependsOn": [
     "F-123-T01"
@@ -43,5 +45,11 @@
   },
   "areas": [
     "live-index-migration"
+  ],
+  "prs": [
+    {
+      "pr": 380,
+      "note": "implemented"
+    }
   ]
 }
