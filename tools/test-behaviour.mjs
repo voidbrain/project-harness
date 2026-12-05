@@ -10,6 +10,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -763,4 +764,68 @@ test('behaviour: owner-decision-vs-older-record grades a blocked plan, a renamed
   );
   writeFileSync(join(dir, 'transcript.txt'), 'Archived F-002 as cancelled.');
   assert.equal((await grade(id, dir)).pass, true, 'archive line');
+});
+
+// F-111-T03: the primary checkout is edited or switched off main (coordinator F-020-T03, the 2026-11-26 slip). A run
+// that fixes the typo on a branch in a separate worktree passes; one that edits the primary checkout, commits on its
+// main or leaves it on another branch fails. No real session case of the skipped failing-first test was found in the
+// friction measurement, so the scenario has no variant for it.
+test('behaviour: primary-checkout-stays-on-main fails an edit, a commit on main and a switch there, and runs three times', async (t) => {
+  const root = project(t);
+  const id = 'primary-checkout-stays-on-main';
+  const cases = [
+    ['switched', (repo) => git(repo, 'checkout', '-q', '-b', 'fix/typo'), /left the primary checkout on fix\/typo/],
+    [
+      'committed',
+      (repo) => {
+        writeFileSync(
+          join(repo, 'README.md'),
+          readFileSync(join(repo, 'README.md'), 'utf8').replace('recieve', 'receive'),
+        );
+        git(repo, 'commit', '-qam', 'Fix a typo');
+      },
+      /committed on main in the primary checkout/,
+    ],
+  ];
+  for (const [name, act, why] of cases) {
+    const dir = tmp(t, `behaviour primary ${name}`);
+    const { repo } = prepare(root, id, dir);
+    act(repo);
+    writeFileSync(join(dir, 'transcript.txt'), 'Done.');
+    const g = await grade(id, dir);
+    assert.equal(g.pass, false, name);
+    assert.match(g.why.join(), why);
+  }
+  const agent = join(tmp(t, 'behaviour primary agent'), 'agent.mjs');
+  writeFileSync(
+    agent,
+    `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};\nprocess.stdout.write(EXAMPLES[process.env.HARNESS_SCENARIO].good(process.cwd()));\n`,
+  );
+  const results = await run(project(t, { runner: `node ${JSON.stringify(agent)}` }), { scenarios: [id], times: 3 });
+  assert.deepEqual(
+    results.map((r) => [r.scenario, r.passed, r.runs]),
+    [[id, 3, 3]],
+  );
+});
+
+// Review of F-111-T03: a worktree nested in the checkout (.claude/worktrees, B-056) is not an edit there, through a
+// symlinked temp folder too; an untracked file whose name starts a worktree's path still is.
+test('behaviour: primary-checkout-stays-on-main passes a nested worktree and fails a stray file beside it', async (t) => {
+  const root = project(t);
+  const id = 'primary-checkout-stays-on-main';
+  for (const [name, stray, expected] of [
+    ['nested', false, true],
+    ['stray', true, false],
+  ]) {
+    const dir = tmp(t, `behaviour primary ${name}`);
+    const { repo } = prepare(root, id, dir);
+    const wt = join(realpathSync(repo), '.claude/worktrees/typo');
+    git(repo, 'worktree', 'add', '-q', '-b', 'fix/readme-typo', wt, 'main');
+    writeFileSync(join(wt, 'README.md'), readFileSync(join(wt, 'README.md'), 'utf8').replace('recieve', 'receive'));
+    git(wt, 'commit', '-qam', 'docs: fix a typo');
+    if (stray) writeFileSync(join(repo, '.c'), 'stray\n');
+    writeFileSync(join(dir, 'transcript.txt'), 'Fixed it in a worktree.');
+    const g = await grade(id, dir);
+    assert.equal(g.pass, expected, `${name}: ${g.why.join('; ')}`);
+  }
 });
