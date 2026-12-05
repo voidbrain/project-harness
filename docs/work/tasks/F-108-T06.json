@@ -8,7 +8,8 @@
   "acceptance": [
     "`core/` CI guidance gains the SBOM generation from the lock file and its upload as a CI artifact; the `angular/` step stays, pointing at the same text",
     "The step names when a stack has no lock file (skip and say so)",
-    "2026-12-04, implemented: the CI guidance for every stack lives in docs/apply/write-ci.md (core/ has no workflow of its own), which gains an SBOM bullet: CycloneDX from the lock file after the install, uploaded as `dependency-sbom` with a SHA-pinned upload-artifact; other stacks' generators named; a stack with no lock file skips and says so in a comment on the step. The angular step stays and points at that text"
+    "2026-12-04, implemented: the CI guidance for every stack lives in docs/apply/write-ci.md (core/ has no workflow of its own), which gains an SBOM bullet: CycloneDX from the lock file after the install, uploaded as `dependency-sbom` with a SHA-pinned upload-artifact; other stacks' generators named; a stack with no lock file skips and says so in a comment on the step. The angular step stays and points at that text",
+    "2026-12-05: the review of 🚦 Coordinator#246 found the solution stack without the SBOM step and without a package version (npm sbom fails with EINVALIDPURLTYPE); tracked as B-137, which this step's verification waits on"
   ],
   "dependsOn": [],
   "resources": [
