@@ -1,6 +1,6 @@
 # Project harness backlog
 
-Current work ledger, reviewed 3 December 2026 against main `3f164d7` (PRs #334–#341, green CI). F-115 closed on v10.27.1; F-116 (C12–C14) passed its behaviour run; F-119-T01–T04, F-120, F-121 unreleased; next: F-116-T06 release. History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 5 December 2026 against main `b042854` (PRs #335, #342–#380, green CI). v11.2.0 ships F-117, F-119-T05–T11, F-120, F-121 and F-123; F-108-T09 (#381, next major) waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
 **Remaining effort:** 70 h agent + 0.25 h owner across 60 open steps of 15 features and 4 other records. Generated from the task files.
