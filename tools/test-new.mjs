@@ -230,3 +230,38 @@ test('new.mjs owner-check prints copy-paste steps, each naming its machine and i
   ]);
   assert.deepEqual(checkOwnerCheck('# Title\n\nRun it and see.\n'), ['no steps (## 1. On <machine>, or ## 1. Look)']);
 });
+
+test('new.mjs audit writes a dated report and manifest that fail check:audits until every area is filled', async (t) => {
+  const { audit, checkAuditReport } = await import('../core/tools/new.mjs');
+  const { auditStatus } = await import('../core/tools/check-audits.mjs');
+  const root = copy(t);
+  const { report, manifest } = audit(root, [
+    '--topic',
+    'invented-review',
+    '--baseline',
+    'a'.repeat(40),
+    '--areas',
+    'code,tests',
+  ]);
+  const date = new Date().toISOString().slice(0, 10);
+  assert.equal(report, join(root, `docs/audits/${date}-invented-review.md`));
+  assert.equal(manifest, join(root, `docs/audits/${date}-invented-review.audit.json`));
+  // a skeleton claims no review: the existing check refuses it, and the report check lists what is left to write
+  assert.throws(() => auditStatus(root), /Missing audit result\/evidence\/limits/);
+  assert.match(checkAuditReport(readFileSync(report, 'utf8')).join('; '), /Findings is not written yet/);
+  const row = JSON.parse(readFileSync(manifest, 'utf8'));
+  assert.deepEqual(Object.keys(row.areas), ['code', 'tests']);
+  assert.equal(row.kind, 'scoped');
+  for (const a of Object.values(row.areas))
+    Object.assign(a, { result: 'checked', evidence: 'Read it.', limits: 'None.' });
+  writeFileSync(manifest, JSON.stringify(row, null, 2) + '\n');
+  writeFileSync(report, readFileSync(report, 'utf8').replaceAll('_To write._', 'Written.'));
+  assert.equal(auditStatus(root).areas.code.status !== 'missing', true);
+  assert.deepEqual(checkAuditReport(readFileSync(report, 'utf8')), []);
+  delete row.areas.tests.limits;
+  writeFileSync(manifest, JSON.stringify(row));
+  assert.throws(() => auditStatus(root), /tests/);
+  assert.throws(() => audit(root, ['--topic', 'x', '--baseline', 'abc']), /--baseline/);
+  assert.throws(() => audit(root, ['--topic', 'x', '--baseline', 'a'.repeat(40), '--areas', 'code,ui']), /--areas/);
+  assert.deepEqual(checkAuditReport('# Invented\n\n## Findings\n\nNone.\n').length, 8);
+});
