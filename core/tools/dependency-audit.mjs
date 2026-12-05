@@ -29,9 +29,10 @@ try {
 const counts = report?.metadata?.vulnerabilities;
 if (!counts || report.error) {
   const why = report?.error
-    ? `${report.error.code ?? 'error'}: ${report.error.summary ?? ''}`.trim()
+    ? `${report.error.code ?? 'error'}: ${report.error.summary ?? ''}`.trim().replace(/\.$/, '')
     : `could not read npm audit's answer${r.error ? ` (${r.error.message})` : ''}`;
-  console.log(`! Dependency audit unknown: ${why}. Run it again online; it is not clean until it reads.`);
+  const next = report?.error?.code === 'ENOLOCK' ? 'Create one (npm install) and run it again' : 'Run it again online';
+  console.log(`! Dependency audit unknown: ${why}. ${next}; it is not clean until it reads.`);
   process.exit(fail);
 }
 const others = ['moderate', 'low']
