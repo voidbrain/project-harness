@@ -4,9 +4,10 @@
   "parent": "F-118",
   "title": "Owner: adopt pnpm or not",
   "goal": "A recorded decision",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The owner reads the report and decides; adoption becomes a harness release with per-project steps"
+    "The owner reads the report and decides; adoption becomes a harness release with per-project steps",
+    "2026-12-05, closed: Owner 2026-12-05 in the NERV chat: keep npm, after the trial report docs/evaluations/2026-12-05-pnpm-trial.md. No adoption, so no harness release or per-project steps"
   ],
   "dependsOn": [
     "F-118-T01"
@@ -32,15 +33,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-02",
-    "ownerHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-05: owner decided keep npm.",
+    "reviewed": "2026-12-05",
+    "ownerHours": 0,
+    "ownerKind": "decision"
   },
   "prs": [
     {
       "pr": 336,
       "note": "plan"
+    },
+    {
+      "pr": 377,
+      "note": "closed"
     }
   ],
   "areas": [
