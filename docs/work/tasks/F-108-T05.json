@@ -4,7 +4,7 @@
   "parent": "F-108",
   "title": "Default check:fast from the adopted checks",
   "goal": "A projects `check:fast` is assembled from the checks it adopted, and project lines extend it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`package-scripts.json` has `check:fast` composed of format, lint, typecheck and the backlog, rules, tooling and maintenance checks; a project line may add steps",
     "APPLY.md says how a project with its own `check:fast` reconciles it (keep as a project override, or adopt)",
@@ -39,10 +39,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "The report's 1.5 h plus the override fixture; five repositories already differ, so the reconcile rule is the risk. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 1.5 h plus the override fixture; five repositories already differ, so the reconcile rule is the risk. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },

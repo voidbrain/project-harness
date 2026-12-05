@@ -1,7 +1,16 @@
 // F-119: documents made by tools/new.mjs pass the existing checks, and a hand-made wrong one still fails.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
+import {
+  mkdtempSync,
+  rmSync,
+  readFileSync,
+  writeFileSync,
+  copyFileSync,
+  mkdirSync,
+  existsSync,
+  readdirSync,
+} from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -285,31 +294,26 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
   const old = readFileSync(join(root, 'VERSION'), 'utf8').trim();
   const [major, minor] = old.split('.').map(Number);
   const next = `${major}.${minor + 1}.0`;
+  // any active record of the copy: the repository's own records close over time
+  const rec = readdirSync(join(root, 'docs/work/records'))
+    .find((f) => /^F-\d+\.md$/.test(f))
+    .slice(0, -3);
   release(
     root,
-    [
-      '--version',
-      next,
-      '--headline',
-      'An invented change',
-      '--summary',
-      'Minor: an invented tool.',
-      '--record',
-      'F-119',
-    ],
+    ['--version', next, '--headline', 'An invented change', '--summary', 'Minor: an invented tool.', '--record', rec],
     '2099-01-02',
   );
   assert.deepEqual(checkRelease(root), []);
   assert.match(
     readFileSync(join(root, 'CHANGELOG.md'), 'utf8'),
     new RegExp(
-      `^## ${next}, 2099-01-02\\n\\n- \\*\\*An invented change\\*\\* \\(F-119\\)\\. Minor: an invented tool\\.$`,
+      `^## ${next}, 2099-01-02\\n\\n- \\*\\*An invented change\\*\\* \\(${rec}\\)\\. Minor: an invented tool\\.$`,
       'm',
     ),
   );
   assert.equal(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].version, next);
   assert.match(
-    readFileSync(join(root, 'docs/work/records/F-119.md'), 'utf8'),
+    readFileSync(join(root, `docs/work/records/${rec}.md`), 'utf8'),
     new RegExp(`2099-01-02: release ${next} prepared`),
   );
   const r = node(root, 'tools/check-template.mjs');

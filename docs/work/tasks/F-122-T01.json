@@ -4,7 +4,7 @@
   "parent": "F-122",
   "title": "Remove the dashboard procedures and the dashboard output of solution.mjs",
   "goal": "No template file describes or writes the retired dashboard",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The dashboard pages and their procedure-table rows removed; solution.mjs keeps check (manifest, references) and drops dashboard, --write and --prune-order with their tests (no dead code)",
     "F-103 and F-104 closed as superseded, or rewritten against the live index, with the reason",
@@ -39,10 +39,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },

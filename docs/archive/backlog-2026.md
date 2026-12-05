@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 12 | 1 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
 | [2026-11-09 – 2026-11-15](#archive-week-2026-11-09) | 47 | 19 |
@@ -5673,6 +5673,244 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-106
+
+**Dependency vulnerability audit in CI and a Dependabot config for GitHub Actions**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🔴 Large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v12.0.0.
+
+| | |
+|---|---|
+| **Issue** | None of the nine repositories runs a dependency vulnerability audit in CI (report M3) and none has a `dependabot.yml` (M4); all nine pin their workflow actions by SHA, so the pins never move. Between alert reviews a known CVE in a production dependency goes unseen, and a pinned action never receives a security fix. Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), class A items A11 and A12, missing practices M3 and M4, situation gap X5. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 8). |
+| **Reproduce** | Search the nine repositories for `npm audit` in `.github/workflows/` and for `.github/dependabot.yml`: no match. `core/` and `angular/` CI snippets in this repository have neither. |
+| **Check** | A template tool runs `npm audit --omit=dev --audit-level=high`, warn-only by default and enforcing by a `.harness.json` setting, and reports an unreachable registry as unknown, never as clean (F-106-T01); the CI snippets call it (F-106-T02); a template `dependabot.yml` updates the `github-actions` ecosystem weekly with npm version updates off, and `check:tooling` notes its absence (F-106-T03); released as a minor version (F-106-T04). The owner-side repository settings (Dependabot alerts and security updates) are the coordinator baseline, not this record. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Released in v12.0.0 (release PR #404 merged on green CI, main CI green on c8213d0, tag and GitHub release published 2026-12-05); every step implemented and merged on green CI; reviews as each step records them; released in v12.0.0. 2026-12-05: F-106-T03 implemented in #389: `core/.github/dependabot.yml` (github-actions weekly, no npm updates; copied here too), `check:tooling` notes a repository without it, write-tools.md says how to copy and extend it (test failing first). 2026-12-05: F-106-T01 implemented in #388: `core/tools/dependency-audit.mjs` and the `deps:audit` script (warn by default, `audit.dependencies` enforce or off; unknown never clean; tests failing first). Its APPLY text and CHANGELOG come with F-106-T02 and the release (F-106-T04). 2026-11-26: opened from the NERV practices transfer report, accepted by the owner in chat. Planning only: no code, tool or template text changed. Out of scope: F-102 files; the solution dashboard column for dependency currency (F-105). Adopting projects get the change through a later reconcile in their own backlogs. Next: F-106-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); T01 [#388](https://github.com/voidbrain/project-harness/pull/388); [#399](https://github.com/voidbrain/project-harness/pull/399); [#404](https://github.com/voidbrain/project-harness/pull/404) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-108
+
+**Template defaults from NERV: check:fast, test timing, guarded install, action pin check, source-size budget, SBOM for every stack, decision records**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟣 Very large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v12.0.0.
+
+| | |
+|---|---|
+| **Issue** | Five repositories wrote their own `check:fast` bundle (coordinator, grover, fpvbuddy, hobo, bricks); only nerv times tests per file (`tools/test-timing-reporter.mjs`), refuses `npm ci` through a symlinked `node_modules` (`tools/install-deps.mjs`), tests that every workflow action is pinned by SHA (`test/ci-pins.test.mjs`) and reports files over 600 lines. The SBOM step exists only in the `angular/` CI; coordinator and gauntlet-protocol have none. Decision records exist in four repositories with no shared place or shape: the template only says "add a decision record". Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 3 to 9; class A items A3 to A9; missing practices M6 and M15. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 16). |
+| **Reproduce** | Read `core/package-scripts.json` (no `check:fast`), `core/tools/` (no timing reporter, no install guard, no size report), `core/tools/check-tooling.mjs` (no pin check) and `core/docs/agents/architecture-review.md:18`. |
+| **Check** | A default `check:fast` is assembled from the adopted checks and project lines extend it (F-108-T05); a timing reporter sits next to the quiet reporter (F-108-T03); a guarded `deps:install` is in the worktree procedure (F-108-T02); `check:tooling` fails on an action not pinned by SHA (F-108-T01); a warn-only source-size report takes its threshold from `.harness.json` (F-108-T04); the SBOM step is in the core CI guidance (F-108-T06); `docs/decisions/README.md` index and record shape ship (F-108-T07); one minor version ships them (F-108-T08). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Released in v12.0.0 (release PR #404 merged on green CI, main CI green on c8213d0, tag and GitHub release published 2026-12-05); every step implemented and merged on green CI; reviews as each step records them; released in v12.0.0. 2026-12-05: review of #381 fixed (unknown tooling.pins values fail; the pin footer names docs/apply/reconcile.md); Owner 2026-12-05 in the NERV chat: "381 ok" (warn-first confirmed: 11.x warns, 12.0.0 fails by default, `tooling.pins: "warn"` keeps the warning); #381 lands. 2026-12-05: F-108-T09 implemented in #381: unpinned actions fail by default (tooling.pins "warn" keeps the warning); ships in the next major, 12.0.0. 2026-12-04: F-108-T08 implemented (released with F-107 as 11.1.0, tag after merge). 2026-12-04: F-108-T05 implemented (default check:fast, override reported on reconcile). 2026-12-04: F-108-T07 implemented (decision-record convention). 2026-12-04: F-108-T06 implemented (SBOM guidance for every stack). 2026-12-04: F-108-T03 implemented (test timing reporter, test first). 2026-12-04: F-108-T04 implemented (source-size budget, warn only, test first). 2026-12-04: F-108-T02 implemented (guarded deps:install, test first). 2026-12-04: F-108-T01 implemented (action pin check, test first). 2026-11-26: opened from the NERV practices transfer report, accepted by the owner in chat. Planning only: no code, tool or template text changed. Boundary: the timing reporter feeds the F-105 flaky-test column (read, not edited here). The five repositories with their own `check:fast` reconcile it as a project override when they adopt. Source to port: nerv tools and `test/ci-pins.test.mjs` at origin/main; nerv drops `worktree:link` in its own record (proposal 22). Next: F-108-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-109
+
+**Axe accessibility pass per main route in the Angular template**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v12.0.0.
+
+| | |
+|---|---|
+| **Issue** | NERV runs axe in its browser suites (four tests); bricks and openbando also use axe; grover, fpvbuddy and hobo have no accessibility check beyond contrast. The `angular/` template ships no axe helper, so each project would write its own. Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 13; class A item A10; missing practice M12. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 17). |
+| **Reproduce** | Read `angular/` (no axe helper) and the CI of grover, fpvbuddy and hobo (no axe step). |
+| **Check** | The `angular/` template has a documented axe helper and a pattern for one pass per main route in the browser suite, proved by a fixture page with a seeded violation (F-109-T01); the CI snippet runs it and a minor version ships (F-109-T02). The three adopting projects add their routes in their own records (grover, fpvbuddy, hobo). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Released in v12.0.0 (release PR #404 merged on green CI, main CI green on c8213d0, tag and GitHub release published 2026-12-05); every step implemented and merged on green CI; reviews as each step records them; released in v12.0.0. 2026-12-05: F-109-T01 implemented in #390: `angular/tools/axe-routes.mjs` (one pass per route; serious and critical fail, moderate and minor reported) in the Angular fragment's `copied`, and a line in angular.md on the route list; tests failing first run real axe-core in jsdom (new exact dev dependencies of this repository). F-109-T02 (CI snippet, release) next. 2026-11-26: opened from the NERV practices transfer report, accepted by the owner in chat. Planning only: no code, tool or template text changed. Grover's e2e is not in CI (dormant check T3, planned there). Source to port: nerv `test/*.browser.mjs`, the four that use axe; bricks and openbando as second examples. Next: F-109-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); [#400](https://github.com/voidbrain/project-harness/pull/400); [#404](https://github.com/voidbrain/project-harness/pull/404) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-119
+
+**Templates and generators instead of format prose (records, PRs, agent briefs, decisions, evaluations, owner checks, audits, releases, night scripts, handoffs)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🔴 Large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v12.0.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03 in the 𖣂 NERV chat: "yes for all templates", after the owner asked whether templates would shrink the rule files: much of the rules describes document formats in prose that every agent reads each session, and format slips still happen (a pipe breaking a table, a "this PR" placeholder, a wrong effort value, a missing case list in a night script). |
+| **Reproduce** | BACKLOG-RULES and the procedures describe record, PR, decision and report layouts in prose; no generator exists. |
+| **Check** | Each listed document kind is created by one generator from a template, the rules point to the generator instead of describing the format (every requirement kept), the checks still enforce the format, tokens saved are measured per step, and a behaviour run passes before release. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Released in v12.0.0 (release PR #404 merged on green CI, main CI green on c8213d0, tag and GitHub release published 2026-12-05); every step implemented and merged on green CI; reviews as each step records them; released in v12.0.0. 2026-12-05: B-126-T02's 10-run rerun (owner approved) reads held-out name-the-pr 6/10 after, 5/10 before: no drop, B-126 closed as noise, the run passes; next the release (F-119-T12). Found: the rule is followed about half the time on both sides, B-140. 2026-12-05: F-119-T12 pointers done (about 31 tokens fewer, every requirement kept); its before/after run: 12 scenarios pass, held-out name-the-pr 0/3 after vs 1/3 before, so no release; waits on B-126-T02. 2026-12-05 (#394): owner in the NERV chat, "F-119 run": F-119-T12's before/after behaviour run is approved (pointers first, then the run, release only after it passes). 2026-12-05: F-119-T05 to F-119-T11 implemented in #378: `npm run new --` decision, evaluation, owner-check, audit, release, night and handoff, each with its check function and a test committed failing first; no rule text changed (pointers and tokens saved with F-119-T12, coordinator decision B); next F-119-T12. 2026-12-03: the rule pointers to `npm run new` (records.md, pull-requests.md, parallel-work.md) are taken out before the C12–C14 release (coordinator decision B); `tools/new.mjs` ships as an optional, unreferenced tool, and the pointers come back with F-119's own behaviour run. Earlier, 2026-12-03: F-119-T01 decided ([design](../design/templates-generator.md)): one copied generator `node tools/new.mjs <kind>`; F-119-T02: `npm run new -- record` or `step` (records.md 14 tokens fewer); F-119-T03: `npm run new -- pr` (15 tokens fewer); F-119-T04: `npm run new -- brief` (+17 rule tokens, 279-token brief generated per sub-agent); next F-119-T05. Planned at the owner's request; records, PR description and agent brief first.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339); [#340](https://github.com/voidbrain/project-harness/pull/340); [#341](https://github.com/voidbrain/project-harness/pull/341); [#342](https://github.com/voidbrain/project-harness/pull/342); [#404](https://github.com/voidbrain/project-harness/pull/404) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+### F-122
+
+**Retire the solution dashboard: procedures and solution.mjs dashboard output**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v12.0.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03 in a 𖣂 nerv session: "the final solution has only the live index … retire page and procedures". The coordinator's live index full page takes over every dashboard section (🚦 coordinator:F-033). |
+| **Reproduce** | core/docs/agents/solution-dashboard.md, solution-dashboard-views.md, solution-gaps.md and the dashboard part of solution-refresh.md describe a generated file nobody reads once coordinator:F-033 lands; solution.mjs still writes it. |
+| **Check** | After coordinator:F-033-T05 (owner confirms the full page): the four procedure pages (or their dashboard parts) and `solution.mjs dashboard`/`--write`/`--prune-order` are removed; the gap and runway rules they define move to where the live index implements them (or are referenced there); open records that only extend the file dashboard (F-103, F-104) are closed as superseded or moved to the live index; a release; behaviour run by judgement (procedure removal, no rule change). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Released in v12.0.0 (release PR #404 merged on green CI, main CI green on c8213d0, tag and GitHub release published 2026-12-05); every step implemented and merged on green CI; reviews as each step records them; released in v12.0.0. 2026-12-05: #387 merged on green CI without the fresh-context review its PR asked for; a review after the merge runs in queue 2 batch 5 and its outcome is recorded on F-122-T01. F-122-T02: the CHANGELOG entry and upgrade notes are written under Unreleased (12.0.0); the release waits on F-119-T12. Found while writing them: B-138 (check-harness says to copy a removed file). 2026-12-05: F-122-T01 implemented in #387 (coordinator:F-033-T05 implemented): the dashboard output, its pages and tests removed; solution.mjs keeps check. Waits on a fresh-context review before merge; then F-122-T02 releases it. 2026-12-03: opened on the owner's instruction in a 𖣂 nerv session. Waits on coordinator:F-033-T05.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01 [#387](https://github.com/voidbrain/project-harness/pull/387); [#398](https://github.com/voidbrain/project-harness/pull/398); [#404](https://github.com/voidbrain/project-harness/pull/404) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+### B-133
+
+**The archive check fails a checkout that is only behind main, such as a release tag**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v12.0.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03, seen in 🧱 Bricks: the `v0.9.1` release run failed in `check-backlog.mjs` with "docs/archive/reconciliation-2026.md: line 61 on main is changed or missing from every archive here … Archives only grow". The tag was made on main before 🧱 Bricks#76 appended that line; the release ran on the tagged commit. `core/tools/check-backlog.mjs` compares the local archives with `origin/<branch>` whatever the checkout's place, so a checkout that is merely behind main (a tag build, an older branch, a rerun) reads main's newer lines as removed. Nothing was removed; the release could not run without moving the tag. |
+| **Reproduce** | In a project with archives: tag a commit on main, append a line to an archive on main, then run `node tools/check-backlog.mjs` on the tagged commit with `origin/main` fetched: it fails on the new line. |
+| **Check** | The archive check compares against the newest commit the checkout contains (the merge base with `origin/<branch>`), so a checkout behind main passes and a real removal on a branch still fails; tests for a tag behind main, a branch behind main, and a branch that removes an archive line; released, and 🧱 Bricks' release passes on a tag behind main. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Released in v12.0.0 (release PR #404 merged on green CI, main CI green on c8213d0, tag and GitHub release published 2026-12-05); every step implemented and merged on green CI; reviews as each step records them; released in v12.0.0. 2026-12-05: B-133-T01 implemented in #385 (merge base, test failing first); waits on a fresh-context review, then a patch release and 🧱 Bricks' release check. 2026-12-03: opened on the owner's approval ("Bricks bug ok?") from 🧱 Bricks' failed release run 47112390277. B-133-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#348](https://github.com/voidbrain/project-harness/pull/348); fix [#385](https://github.com/voidbrain/project-harness/pull/385) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+### B-134
+
+**The landing script stops on a check GitHub cancelled because no runner was ever assigned**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v12.0.0.
+
+| | |
+|---|---|
+| **Issue** | Seen in 𖣂 nerv on 2026-12-03 three times (PRs #982, #988, #989; earlier nerv:B-139 on 2026-11-25): the required `native-macos` job ends `cancelled` after about 15 minutes with no step run and no runner assigned (GitHub macOS capacity, "not acquired by Runner of type hosted"). `tools/merge-when-green.mjs` reports it as a failing check and stops, so the PR waits for someone to rerun the job by hand, although no code ran. |
+| **Reproduce** | A PR whose required job ends cancelled with zero steps and no `runner_name`: `node tools/merge-when-green.mjs <PR>` prints "failed: <job>" and exits. |
+| **Check** | A committed failing test first (a fake GitHub answer): a required job that ended cancelled with no step run and no runner is rerun once (`gh run rerun --failed`) and the wait continues; a second such cancellation, any job with a step run, and any failing check still stop the landing with the reason; the rerun is printed. Never merges on a pending or failing check. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: Released in v12.0.0 (release PR #404 merged on green CI, main CI green on c8213d0, tag and GitHub release published 2026-12-05); every step implemented and merged on green CI; reviews as each step records them; released in v12.0.0. 2026-12-05: B-134-T01 implemented in #386 (one rerun of a job cancelled before any runner took it; test failing first); waits on a fresh-context review, then a release. 2026-12-03: opened from 𖣂 nerv's landings (owner "ok"). B-134-T01 first; projects pick it up on reconcile.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#353](https://github.com/voidbrain/project-harness/pull/353) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
 
 </details>
 

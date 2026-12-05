@@ -4,7 +4,7 @@
   "parent": "F-119",
   "title": "Template and generator: PR description",
   "goal": "PR description is created from a template instead of described in prose",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Replaces the pull-request body rules (records named, evidence, owner words, what to check); a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
     "2026-12-03: `npm run new -- pr …` prints a signed description with Records, Evidence (Test: or No test:), owner words and what to check; checkPrBody refuses a body without them or with a \"this PR\" placeholder; test in tools/test-new.mjs committed failing first; core pull-requests.md 1,335 → 1,320 tokens (15 saved), every requirement kept",
@@ -34,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

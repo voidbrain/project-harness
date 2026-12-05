@@ -4,7 +4,7 @@
   "parent": "F-108",
   "title": "Test timing reporter",
   "goal": "Per-file start, finish and wall time, naming files a killed run never finished",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`core/tools/test-timing-reporter.mjs` is a Node test reporter that prints per-file wall time and lists files that started and never finished; the quiet reporter stays the default",
     "Output is a stable line format the F-105 flaky-test column can read (documented, not wired here)",
@@ -33,10 +33,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "The report's 2 h; the reporter is small, the fixtures are the cost. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 2 h; the reporter is small, the fixtures are the cost. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },

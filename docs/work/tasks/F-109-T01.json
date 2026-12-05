@@ -4,7 +4,7 @@
   "parent": "F-109",
   "title": "Axe helper and per-route pattern for the Angular template",
   "goal": "A helper that fails a browser test on serious or critical axe violations of a route",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`angular/` ships `axe` helper code and a documented pattern: one pass per route listed by the project, failing on serious and critical violations, reporting moderate ones",
     "A fixture page with a missing form label proves the helper fails; a clean page passes",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "The report's 3 h split in two: the helper and fixtures here. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 3 h split in two: the helper and fixtures here. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },

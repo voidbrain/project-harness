@@ -4,7 +4,7 @@
   "parent": "F-108",
   "title": "Unpinned actions fail by default in the next major",
   "goal": "Make the action pin check fail by default once a major release allows adopters to be required to change files",
-  "status": "implemented",
+  "status": "closed",
   "dependsOn": [
     "F-108-T08"
   ],
@@ -39,10 +39,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "One default flip, one test and a CHANGELOG line. Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "One default flip, one test and a CHANGELOG line. Estimated 2026-12-04 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },

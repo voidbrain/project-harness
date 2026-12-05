@@ -4,7 +4,7 @@
   "parent": "F-106",
   "title": "Release the audit and Dependabot template",
   "goal": "The change ships in a template tag and adopters see it as a reconcile row",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "VERSION, CHANGELOG and the reconcile list name the new files and the `audit.dependencies` setting",
     "Released as a minor version with the next template tag; `check:template`, `test:tools` and `check:backlog` pass; the change touches none of the F-102 files",
@@ -35,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "The usual release steps of a small template change. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The usual release steps of a small template change. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

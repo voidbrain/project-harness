@@ -4,7 +4,7 @@
   "parent": "F-108",
   "title": "Action pin check in check:tooling",
   "goal": "check:tooling fails on a workflow action not pinned by a 40-character SHA",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Every `uses:` in `.github/workflows/*.yml` must be `owner/repo@<40 hex>` (local `./` actions and `docker://` digests allowed); a trailing version comment is allowed",
     "Fixtures: all pinned, tag-pinned, branch-pinned, local action, reusable workflow",
@@ -31,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "The report's 1 h plus failing-first fixtures; all nine repositories already comply, so no adoption fixes. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 1 h plus failing-first fixtures; all nine repositories already comply, so no adoption fixes. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },

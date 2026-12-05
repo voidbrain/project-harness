@@ -4,7 +4,7 @@
   "parent": "F-119",
   "title": "Template and generator: Audit report",
   "goal": "Audit report is created from a template instead of described in prose",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Replaces the audit report section layout; a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
     "2026-12-05, implemented: `npm run new -- audit --topic T --baseline SHA [--areas …]` writes docs/audits/<date>-T.md with every section audit.md requires and the .audit.json manifest with each area's result, evidence and limits empty, so the existing check:audits refuses the pair until the review is written (the generator never claims a review); checkAuditReport names a missing or unwritten section. Test committed failing first in tools/test-new.mjs (core/tools/new.mjs, copied to tools/new.mjs). No rule text changed yet: as for F-119-T02 to T04 (coordinator decision B), the pointer to the generator and the tokens saved come with F-119-T12's behaviour run"
@@ -34,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 0.75,
+    "agentHours": 0,
     "baselineAgentHours": 0.75,
     "estimateAgentHours": 0.75
   },

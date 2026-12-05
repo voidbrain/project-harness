@@ -4,7 +4,7 @@
   "parent": "F-108",
   "title": "Guarded install in the worktree procedure",
   "goal": "`deps:install` refuses `npm ci` through a symlinked node_modules",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`core/tools/install-deps.mjs` refuses to run when `node_modules` is a symlink (message names the fix) and otherwise runs `npm ci`; `deps:install` is in `package-scripts.json`",
     "The parallel-work procedure says to run `npm run deps:install` in every worktree and never to link `node_modules`",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "The report's 1 h plus a symlink fixture. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 1 h plus a symlink fixture. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },

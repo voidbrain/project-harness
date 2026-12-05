@@ -4,7 +4,7 @@
   "parent": "F-119",
   "title": "Template and generator: Decision page (`decision:new`)",
   "goal": "Decision page (`decision:new`) is created from a template instead of described in prose",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Replaces the decision and design page layout prose; a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
     "2026-12-05, implemented: `npm run new -- decision --subject S --title T --context C --decision D --by WHO --rejected R…` writes docs/decisions/S.md with Context, Decision (who and date), Rejected options, Supersedes and Date, refuses to overwrite, and lists it in docs/decisions/README.md's index; checkDecision names a missing section or a decision without who and when. Test committed failing first in tools/test-new.mjs (core/tools/new.mjs, copied to tools/new.mjs). No rule text changed yet: as for F-119-T02 to T04 (coordinator decision B), the pointer to the generator and the tokens saved come with F-119-T12's behaviour run"
@@ -34,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 0.75,
+    "agentHours": 0,
     "baselineAgentHours": 0.75,
     "estimateAgentHours": 0.75
   },

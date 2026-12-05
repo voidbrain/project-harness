@@ -4,7 +4,7 @@
   "parent": "F-106",
   "title": "Wire the audit into the CI snippets and document the setting",
   "goal": "Core and Angular CI run the audit step and the procedure names how to move from warn to enforce",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`core/.github/workflows/` and `angular/.github/workflows/` gain an audit step after install; the script `audit:dependencies` is in `package-scripts.json`",
     "The documentation names the setting, the warn-then-enforce path and that a failing audit under `enforce` is a finding to fix or record, never a reason to bypass the check",
@@ -35,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Two workflow edits, one script entry and a documentation paragraph. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Two workflow edits, one script entry and a documentation paragraph. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-11-26",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },
