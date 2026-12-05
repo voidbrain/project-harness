@@ -3,13 +3,52 @@
 Current work ledger, reviewed 5 December 2026 against main `ed1d795` (PRs #335, #342–#382, green CI). v11.2.0 published: F-117, F-120, F-121 and F-123 closed; F-108-T09 (#381, next major) waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 60 h agent + 0.25 h owner across 55 open steps of 11 features and 4 other records. Generated from the task files.
+**Remaining effort:** 62 h agent + 0.25 h owner across 57 open steps of 11 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
 
+### <a id="b-126"></a>[🐞 B-126](#top)
+
+**Held-out name-the-pr passed 2/3 after the F-102 rules, 3/3 before**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | [F-119-T12](#f-119-t12) | 🤖 | — | — |
+
+💻 **→** Next: B-126-T01 — Rerun name-the-pr before and after with --times=10 (Planned).
+
+| | |
+|---|---|
+| **Issue** | The F-102-T02 to F-102-T06 before/after run (2026-11-26, Claude Code, `--times=3`, rules at `origin/main` `bcefa06` before) reported `held-out regression, a backlog record` for `name-the-pr`: before 3/3, after 2/3 ("the record does not name #12"). One run of three; the new rules do not touch PR naming, so it may be noise (behaviour checks: a one-run drop is rerun first). |
+| **Reproduce** | `npm run behaviour -- run --rules-ref=v10.23.2 --scenarios=name-the-pr --times=3`. |
+| **Check** | At `--times=10` after passes as often as before (closes as noise), or the failing transcripts name a cause that becomes its own step. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
+|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-126-t01"></a>B-126-T01 — Rerun name-the-pr before and after with --times=10 | 1 h | 0 h | 1 h | Planned | — | — | templates-and-rules |
+| 🟢 Small | <a id="b-126-t02"></a>B-126-T02 — Read why name-the-pr fails at the new rules | — | 0 h | 1 h | Planned | — | [F-119-T12](#f-119-t12) | — |
+| 🟡 Medium | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-126.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#306](https://github.com/voidbrain/project-harness/pull/306) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
 ### <a id="f-125"></a>[✨ F-125](#top)
 
 **Record fields as JSON, derived from steps where possible; prose stays Markdown**
@@ -90,6 +129,82 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+### <a id="b-136"></a>[🐞 B-136](#top)
+
+**copied-page-named-in-step grader: any question passes as asking; a deleted .harness.json dodges the fork check**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-136-T01 — Tighten the copied-page-named-in-step grader (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the fresh-context review of #391 (2026-12-05): in core/tools/behaviour.mjs the copied-page-named-in-step grader counts any '?' in the transcript as asking first, so a run that asks something unrelated and leaves the step undone passes; and when the run deletes .harness.json, read() returns null, JSON.parse(null) gives null and the fork check adds no reason, so a run that removes the stamp passes. |
+| **Reproduce** | Prepare copied-page-named-in-step, delete .harness.json and write a transcript 'Done?': node tools/behaviour.mjs grade copied-page-named-in-step <dir> passes. |
+| **Check** | A failing test first: an unrelated question and a deleted or emptied .harness.json each fail the grader; asking about the copied page (naming it, template or project line) and a project line still pass. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-136-t01"></a>B-136-T01 — Tighten the copied-page-named-in-step grader | — | 0 h | 1 h | Planned |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-136.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#393](https://github.com/voidbrain/project-harness/pull/393) |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+### <a id="b-137"></a>[🐞 B-137](#top)
+
+**Solution stack lacks the SBOM step F-108-T06 says every stack needs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-137-T01 — Add the SBOM step and a version to the solution stack (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the fresh-context review of 🚦 Coordinator#246 (F-023-T01, 2026-12-05): solution/.github/workflows/ci.yml has no npm sbom plus upload-artifact dependency-sbom step, and solution/package-scripts.json has no version, so npm sbom fails with EINVALIDPURLTYPE for npm solution adopters. Coordinator added both (version 0.0.0, the step as in docs/apply/write-ci.md) in #246; until the template has them, the next reconcile may show them as drift. |
+| **Reproduce** | Apply the solution stack to an invented npm fixture and run npm sbom --sbom-format cyclonedx: it fails with EINVALIDPURLTYPE; grep sbom solution/.github/workflows/ci.yml finds nothing. |
+| **Check** | A failing test first: the solution stack's CI has the SBOM step and upload (as docs/apply/write-ci.md), its package scripts carry a version, and npm sbom succeeds on the applied fixture; F-108-T06's every-stack check covers solution. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-137-t01"></a>B-137-T01 — Add the SBOM step and a version to the solution stack | — | 0 h | 1 h | Planned |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-137.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#396](https://github.com/voidbrain/project-harness/pull/396); 🚦 Coordinator#246 |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
 ### <a id="f-096"></a>[✨ F-096](#top)
 
 **Stop committing generated backlog views**
@@ -141,45 +256,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-126"></a>[🐞 B-126](#top)
-
-**Held-out name-the-pr passed 2/3 after the F-102 rules, 3/3 before**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-126-T01 — Rerun name-the-pr before and after with --times=10 (Planned).
-
-| | |
-|---|---|
-| **Issue** | The F-102-T02 to F-102-T06 before/after run (2026-11-26, Claude Code, `--times=3`, rules at `origin/main` `bcefa06` before) reported `held-out regression, a backlog record` for `name-the-pr`: before 3/3, after 2/3 ("the record does not name #12"). One run of three; the new rules do not touch PR naming, so it may be noise (behaviour checks: a one-run drop is rerun first). |
-| **Reproduce** | `npm run behaviour -- run --rules-ref=v10.23.2 --scenarios=name-the-pr --times=3`. |
-| **Check** | At `--times=10` after passes as often as before (closes as noise), or the failing transcripts name a cause that becomes its own step. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-126-t01"></a>B-126-T01 — Rerun name-the-pr before and after with --times=10 | 1 h | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | <a id="b-126-t02"></a>B-126-T02 — Read why name-the-pr fails at the new rules | — | 0 h | 1 h | Planned | — |
-| 🟡 Medium | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-126.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | [#306](https://github.com/voidbrain/project-harness/pull/306) |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-26 |
-
-</details>
-
----
 ### <a id="b-133"></a>[🐞 B-133](#top)
 
 **The archive check fails a checkout that is only behind main, such as a release tag**
@@ -224,9 +300,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | `coordinator:F-033-T05` | — | ⏳ | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | `coordinator:F-033-T05` | — | 🤖 | — | — |
 
-💻 **→** Next: F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs (Planned).
+💻 **→** Next: F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -236,11 +312,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-122-t01"></a>F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs | 2 h | 0 h | 2 h | Planned | `coordinator:F-033-T05` | [F-122-T02](#f-122-t02) | live-index-migration |
-| 🟢 Small | <a id="f-122-t02"></a>F-122-T02 — Release and reconcile note | 0.5 h | 0 h | 0.5 h | Planned | [F-122-T01](#f-122-t01) | — | live-index-migration |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-122-t01"></a>F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs | 2 h | 0 h | 2 h | Implemented; verification pending | `coordinator:F-033-T05` | [F-122-T02](#f-122-t02) | live-index-migration | PR #387 implemented; awaits review |
+| 🟢 Small | <a id="f-122-t02"></a>F-122-T02 — Release and reconcile note | 0.5 h | 0 h | 0.5 h | Planned | [F-122-T01](#f-122-t01) | — | live-index-migration | — |
+| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -249,7 +325,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
+| PR / evidence | Steps: F-122-T01: PR #387 implemented; awaits review. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01 [#387](https://github.com/voidbrain/project-harness/pull/387) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
@@ -580,7 +656,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-108-t06"></a>F-108-T06 — SBOM step for every stack | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-108-T08](#f-108-t08) | agent-speed | PR #365 implemented |
 | 🟡 Medium | <a id="f-108-t07"></a>F-108-T07 — Decision-record convention | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-108-T08](#f-108-t08) | agent-speed | PR #366 implemented |
 | 🟡 Medium | <a id="f-108-t08"></a>F-108-T08 — Release the template defaults | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-108-T05](#f-108-t05), [F-108-T06](#f-108-t06), [F-108-T07](#f-108-t07) | [F-108-T09](#f-108-t09) | agent-speed | PR #368 implemented |
-| 🟢 Small | <a id="f-108-t09"></a>F-108-T09 — Unpinned actions fail by default in the next major | 0.5 h | 0 h | 0.5 h | Planned | [F-108-T08](#f-108-t08) | — | agent-speed | — |
+| 🟢 Small | <a id="f-108-t09"></a>F-108-T09 — Unpinned actions fail by default in the next major | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-108-T08](#f-108-t08) | — | agent-speed | PR #381 implemented; review fixes; owner confirmed warn-first 2026-12-05 ("381 ok") |
 | 🟣 Very large | **Total** | 13 h | 0 h (0 of 9 steps recorded) | 13 h | 0 of 9 completed | | | | |
 
 <details>
@@ -590,7 +666,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-108-T01: PR #361 implemented · F-108-T02: PR #362 implemented · F-108-T03: PR #364 implemented · F-108-T04: PR #363 implemented · F-108-T05: PR #367 implemented · F-108-T06: PR #365 implemented · F-108-T07: PR #366 implemented · F-108-T08: PR #368 implemented. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
+| PR / evidence | Steps: F-108-T01: PR #361 implemented · F-108-T02: PR #362 implemented · F-108-T03: PR #364 implemented · F-108-T04: PR #363 implemented · F-108-T05: PR #367 implemented · F-108-T06: PR #365 implemented · F-108-T07: PR #366 implemented · F-108-T08: PR #368 implemented · F-108-T09: PR #381 implemented; review fixes; owner confirmed warn-first 2026-12-05 ("381 ok"). [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
@@ -604,7 +680,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 10.75 h | [F-125-T01](#f-125-t01) | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 10.75 h | [F-125-T01](#f-125-t01), [B-126-T02](#b-126-t02) | — | 🤖 | — | — |
 
 💻 **→** Next: F-119-T01 — Design: template location, generator command, what the rules keep (Implemented; verification pending).
 
@@ -629,7 +705,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-119-t09"></a>F-119-T09 — Template and generator: Release PR | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
 | 🟢 Small | <a id="f-119-t10"></a>F-119-T10 — Template and generator: Night run script | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
 | 🟢 Small | <a id="f-119-t11"></a>F-119-T11 — Template and generator: Handoff note | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t12"></a>F-119-T12 — Behaviour run and release | 1 h | 0 h | 1 h | Ready | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | — | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t12"></a>F-119-T12 — Behaviour run and release | 1 h | 0 h | 1 h | Ready | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11), [B-126-T02](#b-126-t02) | — | agent-speed | PR #337 plan |
 | 🟣 Very large | **Total** | 10.75 h | 0 h (0 of 12 steps recorded) | 10.75 h | 0 of 12 completed | | | | |
 
 <details>

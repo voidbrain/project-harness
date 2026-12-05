@@ -2,7 +2,7 @@
 
 <!-- harness: Fill from the actual solution. The coordinator is a separate repository even for a small multi-repository solution. Do not create or repair component repositories while applying this profile unless the user authorized that work. -->
 
-This repository owns solution outcomes, architecture, shared contracts and integration acceptance. Components own implementation and their own backlogs. The [manifest](../.solution.json) names sources; the [solution backlog](BACKLOG.md) owns integration status; [solution-profile guidance](agents/solution-profile.md) defines aggregation. A dashboard is generated evidence, not an editable second ledger.
+This repository owns solution outcomes, architecture, shared contracts and integration acceptance. Components own implementation and their own backlogs. The [manifest](../.solution.json) names sources; the [solution backlog](BACKLOG.md) owns integration status; [solution-profile guidance](agents/solution-profile.md) defines how they link. The views across repositories are the live index's, derived from the owning backlogs; nobody edits a view to change a status.
 
 ## Components and contracts
 
@@ -16,7 +16,7 @@ This repository owns solution outcomes, architecture, shared contracts and integ
 
 Use ordinary B-/F- IDs in this repository's backlog. A solution record's Issue, next action and closure describe coordination, contracts or integration owned here. Add `| Components | component:F-001, other:B-002 |` to its metadata table to link implementation work. Use exact manifest IDs. A component may link back using a `Solution` metadata field; do not copy statuses or histories between ledgers.
 
-The owner's order across repositories, if any, is [solution-order.json](solution-order.json) (solution profile, "Solution order", holds the rules). Replace the example with real references, or remove `order` from .solution.json if the owner sets none. Run `node tools/solution.mjs check` for local snapshots. Run `node tools/solution.mjs dashboard --write` to refresh the dashboard. Add `--remote` to resolve component refs through GitHub; configure an appropriately scoped `GH_TOKEN` locally for private repositories. Never commit credentials. Check in a dashboard only after reviewing its revisions, local-change indicators and problems. Failed sources remain Unknown and produce a failing exit status, even when a partial dashboard is written. The coordinator-only procedures: [solution refresh](agents/solution-refresh.md) (refresh, verification, adoption in CI), [solution dashboard](agents/solution-dashboard.md) (how the dashboard reads each backlog), [solution dashboard views](agents/solution-dashboard-views.md) (owner view, runway, layout, audits section) and [solution gaps](agents/solution-gaps.md) (the gap review).
+The owner's order across repositories, if any, is [solution-order.json](solution-order.json) (solution profile, "Solution order", holds the rules). Replace the example with real references, or remove `order` from .solution.json if the owner sets none. Run `node tools/solution.mjs check` for local snapshots. Add `--remote` to resolve component refs through GitHub; configure an appropriately scoped `GH_TOKEN` locally for private repositories. Never commit credentials. Failed sources produce a failing exit status. The coordinator-only procedure: [solution refresh](agents/solution-refresh.md) (verification, how backlogs are read, the live index, adoption in CI).
 
 ## MCP and execution environments
 
