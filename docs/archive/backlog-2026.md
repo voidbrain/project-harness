@@ -5362,7 +5362,7 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟣 Very large |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat: closed, not built. The live index serves gap kinds (coordinator:F-033-T10); this record's three kinds are planned there as coordinator:F-033-T14, and solution.mjs retires with the dashboard file (coordinator:F-033-T06).
+💻 **→ Human action required: No**<br />Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat (PR #375): closed, not built. The live index serves gap kinds (coordinator:F-033-T10); this record's three kinds are planned there as coordinator:F-033-T14, and solution.mjs retires with the dashboard file (coordinator:F-033-T06).
 
 | | |
 |---|---|
@@ -5373,7 +5373,7 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat: closed, not built. The live index serves gap kinds (coordinator:F-033-T10); this record's three kinds are planned there as coordinator:F-033-T14, and solution.mjs retires with the dashboard file (coordinator:F-033-T06). 2026-11-26: opened from the coordinator's proposal ([cross-project-audit-checks.md](https://github.com/voidbrain/coordinator/blob/main/docs/proposals/cross-project-audit-checks.md)), which the owner approved taking to the harness in chat on 2026-11-26 (planning only; no tool or template text changed). Next: F-104-T01. The delivered-but-still-open case stays a hand check (needs PRs and code, not backlogs). The coordinator adopts each release as a later reconcile in its own backlog, not as a step here.
+**Next action / closure evidence:** Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat (PR #375): closed, not built. The live index serves gap kinds (coordinator:F-033-T10); this record's three kinds are planned there as coordinator:F-033-T14, and solution.mjs retires with the dashboard file (coordinator:F-033-T06). 2026-11-26: opened from the coordinator's proposal ([cross-project-audit-checks.md](https://github.com/voidbrain/coordinator/blob/main/docs/proposals/cross-project-audit-checks.md)), which the owner approved taking to the harness in chat on 2026-11-26 (planning only; no tool or template text changed). Next: F-104-T01. The delivered-but-still-open case stays a hand check (needs PRs and code, not backlogs). The coordinator adopts each release as a later reconcile in its own backlog, not as a step here.
 
 **Estimates:** No remaining effort.
 
@@ -5396,7 +5396,7 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟣 Very large |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat: closed, not built here. The shared-asset checks (UI that skips the UI library, logic that skips shared domain code, model-facing work with no evaluation case) move to the live index's gap review as coordinator:F-033-T17, because solution.mjs retires with the dashboard file (coordinator:F-033-T06).
+💻 **→ Human action required: No**<br />Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat (PR #375): closed, not built here. The shared-asset checks (UI that skips the UI library, logic that skips shared domain code, model-facing work with no evaluation case) move to the live index's gap review as coordinator:F-033-T17, because solution.mjs retires with the dashboard file (coordinator:F-033-T06).
 
 | | |
 |---|---|
@@ -5407,7 +5407,7 @@ The harness owns reusable development accounting. Evaluation usage remains owned
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat: closed, not built here. The shared-asset checks (UI that skips the UI library, logic that skips shared domain code, model-facing work with no evaluation case) move to the live index's gap review as coordinator:F-033-T17, because solution.mjs retires with the dashboard file (coordinator:F-033-T06). 2026-11-26: opened from the coordinator's proposal ([shared-asset-checks.md](https://github.com/voidbrain/coordinator/blob/main/docs/proposals/shared-asset-checks.md)), which the owner approved taking to the harness in chat on 2026-11-26 (planning only; no tool or template text changed). Next: F-103-T01. Scope: generic only, the template names no library; duplication stays a hand read. The coordinator adopts each release as a later reconcile in its own backlog, not as a step here.
+**Next action / closure evidence:** Closed 2026-12-05: Owner decision 2026-12-05 in the NERV chat (PR #375): closed, not built here. The shared-asset checks (UI that skips the UI library, logic that skips shared domain code, model-facing work with no evaluation case) move to the live index's gap review as coordinator:F-033-T17, because solution.mjs retires with the dashboard file (coordinator:F-033-T06). 2026-11-26: opened from the coordinator's proposal ([shared-asset-checks.md](https://github.com/voidbrain/coordinator/blob/main/docs/proposals/shared-asset-checks.md)), which the owner approved taking to the harness in chat on 2026-11-26 (planning only; no tool or template text changed). Next: F-103-T01. Scope: generic only, the template names no library; duplication stays a hand read. The coordinator adopts each release as a later reconcile in its own backlog, not as a step here.
 
 **Estimates:** No remaining effort.
 
