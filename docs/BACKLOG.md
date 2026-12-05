@@ -261,9 +261,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | `coordinator:F-033-T05` | — | ⏳ | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | `coordinator:F-033-T05` | — | 🤖 | — | — |
 
-💻 **→** Next: F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs (Planned).
+💻 **→** Next: F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -273,11 +273,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-122-t01"></a>F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs | 2 h | 0 h | 2 h | Planned | `coordinator:F-033-T05` | [F-122-T02](#f-122-t02) | live-index-migration |
-| 🟢 Small | <a id="f-122-t02"></a>F-122-T02 — Release and reconcile note | 0.5 h | 0 h | 0.5 h | Planned | [F-122-T01](#f-122-t01) | — | live-index-migration |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-122-t01"></a>F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs | 2 h | 0 h | 2 h | Implemented; verification pending | `coordinator:F-033-T05` | [F-122-T02](#f-122-t02) | live-index-migration | PR #387 implemented; awaits review |
+| 🟢 Small | <a id="f-122-t02"></a>F-122-T02 — Release and reconcile note | 0.5 h | 0 h | 0.5 h | Planned | [F-122-T01](#f-122-t01) | — | live-index-migration | — |
+| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -286,7 +286,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Plan: [#344](https://github.com/voidbrain/project-harness/pull/344) |
+| PR / evidence | Steps: F-122-T01: PR #387 implemented; awaits review. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01 [#387](https://github.com/voidbrain/project-harness/pull/387) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
