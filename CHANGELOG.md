@@ -7,6 +7,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 ## Unreleased (next major, 12.0.0)
 
 - **Unpinned workflow actions fail by default** (F-108-T09). Major: a project with an action pinned to a tag or branch fails `check:tooling` until it pins each one to a full commit SHA (`owner/repo@<40 hex> # vX.Y.Z`; docs/apply/reconcile.md, "Updating GitHub Actions pins"), or sets `tooling.pins: "warn"` in `.harness.json` to keep 11.1.0's warning. `tooling.pins: "fail"` is now the default and can be removed; any other value fails `check:tooling` with `tooling.pins must be "warn" or "fail"`, and the failure for an unpinned action points to the pin update procedure.
+- **Dependency audit in CI** (F-106-T01, T02). Minor: a new copied tool and a note. `tools/dependency-audit.mjs` (`deps:audit`) runs `npm audit --omit=dev --audit-level=high`; `audit.dependencies` in `.harness.json` is `warn` (default: prints high and critical findings, passes), `enforce` (fails on one, and on an answer it cannot read) or `off`; an unreadable answer is unknown, never clean. The Angular CI snippet runs it after the install. `check:tooling` notes a CI that does not run `deps:audit`, fails on it under `enforce`, and fails on an unknown `audit.dependencies` value. **Upgrade notes**: copy `tools/dependency-audit.mjs` and `tools/check-tooling.mjs`, add the `tools/dependency-audit.mjs` entry to `copied` and the `deps:audit` script, and add `npm run deps:audit` to CI after the install (docs/apply/write-tools.md, "Dependency audit").
 
 ## 11.2.0, 2026-12-05
 

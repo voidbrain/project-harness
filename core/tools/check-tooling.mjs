@@ -27,6 +27,13 @@ if (existsSync(join(root, '.harness.json')))
     problems.push('.harness.json is not valid JSON: the tooling settings cannot be read.');
   }
 const settings = stamp.tooling ?? {};
+// F-106-T02: the dependency audit's setting; its own problems get their own hint below.
+const audit = stamp.audit?.dependencies ?? 'warn';
+const auditProblems = [];
+if (!['warn', 'enforce', 'off'].includes(audit))
+  auditProblems.push(
+    `audit.dependencies must be "warn", "enforce" or "off" in .harness.json, not ${JSON.stringify(audit)}.`,
+  );
 let success = '';
 
 if (settings.exempt !== undefined) {
@@ -65,12 +72,11 @@ if (settings.exempt !== undefined) {
   if (names.format === names.lint)
     problems.push('tooling.format and tooling.lint name the same script: both are required.');
   if (!problems.length) success = `Tooling: "${names.format}" and "${names.lint}" exist and run in CI.`;
-  const audit = stamp.audit?.dependencies ?? 'warn';
   if (audit !== 'off' && !reached.has('deps:audit')) {
     const missing =
-      'No CI workflow runs "npm run deps:audit": known vulnerabilities in production dependencies go unseen (docs/apply/write-tools.md).';
-    if (audit === 'enforce') problems.push(missing);
-    else console.log(`! ${missing}`);
+      'No CI workflow runs "npm run deps:audit": known vulnerabilities in production dependencies go unseen.';
+    if (audit === 'enforce') auditProblems.push(missing);
+    else console.log(`! ${missing} See docs/apply/write-tools.md, "Dependency audit".`);
   }
 }
 
@@ -116,11 +122,13 @@ if (!['yml', 'yaml'].some((ext) => existsSync(join(root, `.github/dependabot.${e
   console.log(
     '! No .github/dependabot.yml: pinned workflow actions never receive updates. Copy core/.github/dependabot.yml (docs/apply/write-tools.md).',
   );
+problems.push(...auditProblems);
 if (!problems.length && success) console.log(success);
 if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);
-  if (problems.length > pinsFail)
+  if (problems.length > pinsFail + auditProblems.length)
     console.error('See APPLY.md, "Lint and format config". The harness requires both for every stack.');
   if (pinsFail) console.error('See docs/apply/reconcile.md, "Updating GitHub Actions pins".');
+  if (auditProblems.length) console.error('See docs/apply/write-tools.md, "Dependency audit".');
   process.exitCode = 1;
 }

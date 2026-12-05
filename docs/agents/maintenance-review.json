@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-05T12:46:54.079Z",
+  "reviewed": "2026-12-05T12:50:26.947Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -50,7 +50,7 @@
     "docs/apply/where.md": "4f2fa586512e38ea7aed006e22fc3b6c91ea1f19a16eec6fb896ccbebd047ab8",
     "docs/apply/write-ci.md": "8d2e2116cc4f8b73917a4ed5e642edf0dd9975588a4644a2eb12a252759e5a96",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
-    "docs/apply/write-tools.md": "8e59dddd682973b4c61e2de68de9d7be1d991d2c78351603e16f61932d35a834",
+    "docs/apply/write-tools.md": "b17e424e33cb888fc11a7834bf556f3e1876b7e46fa7b6d3c8a50812b600aeec",
     "docs/backlog/closure.md": "621d7de170f1cf91b1fdbcbe5024f298a1c72f8fb754af8bae3a1c282d5a3ce1",
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
