@@ -1305,7 +1305,7 @@ test('merge-when-green: a job cancelled before any runner took it is rerun once;
 d="${dir}"
 case "$1 $2" in
   "api graphql") echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0;;
-  "run rerun") echo "rerun $3 $4" >> "$d/log"; exit 0;;
+  "run rerun") if [ -f "$d/refuse" ]; then echo "HTTP 403: run is still in progress" >&2; exit 1; fi; echo "rerun $3 $4" >> "$d/log"; exit 0;;
   "pr merge") echo "merge $3" >> "$d/log"; exit 0;;
   "pr view") n=$(cat "$d/n" 2>/dev/null || echo 1); f="$d/views/$n.json"; [ -f "$f" ] && echo $((n+1)) > "$d/n" || f="$d/views/last.json"; cat "$f"; exit 0;;
 esac
@@ -1384,6 +1384,26 @@ esac
   assert.equal(r.code, 3, r.out);
   assert.match(r.out, /#7: failed: test, native-macos/);
   assert.equal(log(), '');
+  // review of #386: right after the rerun GitHub can still show the old cancelled job: that waits, it is not "again"
+  r = scenario(
+    [
+      [ok, cancelled(15, 25)],
+      [ok, cancelled(15, 25)],
+      [ok, cancelled(15, 25)],
+      [ok, cancelled(15, 25)],
+    ],
+    [ok, { name: 'native-macos', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+    { 25: unstarted },
+  );
+  assert.equal(r.code, 0, r.out);
+  assert.equal(log(), 'rerun 15 --failed\nmerge 7\n');
+  // review of #386: GitHub refusing the rerun is a clean stop with its own message, not a crash
+  write(dir, { refuse: '' });
+  r = scenario([], [ok, cancelled(16, 26)], { 26: unstarted });
+  rmSync(join(dir, 'refuse'));
+  assert.equal(r.code, 3, r.out);
+  assert.match(r.out, /#7: failed: native-macos \(GitHub refused the rerun: HTTP 403: run is still in progress\)/);
+  assert.doesNotMatch(r.out, /\n\s+at /);
 });
 
 test('merge-when-green: checks pending for ten rounds read GitHub status and name an Actions outage (F-121-T01)', (t) => {
