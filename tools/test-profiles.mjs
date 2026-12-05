@@ -2297,6 +2297,7 @@ test('F-109-T01: axe per route reports moderate and minor violations without fai
   const report = axeReport([v]);
   assert.equal(report.failed, false);
   assert.match(report.text, /^\/list: reported region \(moderate\): p/m);
+});
 
 // F-106-T01: the dependency audit reads `npm audit --omit=dev --audit-level=high --json`; warn by default, enforce or
 // off by `audit.dependencies`; an answer it cannot read is unknown, never clean. A fake npm prints invented payloads.
