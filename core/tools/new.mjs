@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { settings } from './work-items.mjs';
+import { AUDIT_AREAS } from './check-audits.mjs';
 
 const PRIORITY = { P1: '🔺 P1', P2: '🔶 P2', P3: '🔹 P3' };
 const HUMAN = ['No', 'Procedure', 'Decision', 'Both'];
@@ -403,6 +404,77 @@ export function ownerCheck(args) {
   return text;
 }
 
+// An audit report and its scope manifest (F-119-T08; audit.md, "Dated outputs"): docs/audits/<date>-<topic>.md with
+// every section the report includes, and the .audit.json with each area's result, evidence and limits left empty, so
+// check:audits refuses the pair until the review is written: the generator never claims a review.
+const AUDIT_SECTIONS = [
+  'Baseline',
+  'Scope and method',
+  'Results',
+  'Findings',
+  'Recommendations',
+  'Backlog references',
+  'Checks performed',
+  'Deferred work',
+  'Limits',
+];
+const TO_WRITE = '_To write._';
+export function checkAuditReport(text) {
+  const s = sections(text);
+  return AUDIT_SECTIONS.flatMap((k) =>
+    !s[k] ? [`no ${k} section`] : s[k].includes(TO_WRITE) ? [`${k} is not written yet`] : [],
+  );
+}
+export function audit(root, args, now = new Date()) {
+  const o = options(args, ['topic', 'baseline', 'areas']);
+  const topic = one(o, 'topic');
+  if (!SUBJECT.test(topic)) throw Error('--topic is lowercase kebab, as in --topic harness-review');
+  const baseline = one(o, 'baseline');
+  if (!/^[0-9a-f]{40}$/.test(baseline)) throw Error('--baseline is the full commit SHA reviewed');
+  const areas = o.areas ? one(o, 'areas').split(',') : AUDIT_AREAS;
+  const unknown = areas.filter((a) => !AUDIT_AREAS.includes(a));
+  if (unknown.length || new Set(areas).size !== areas.length)
+    throw Error(`--areas takes distinct areas of ${AUDIT_AREAS.join(', ')}`);
+  const kind = areas.length === AUDIT_AREAS.length ? 'full' : 'scoped';
+  const reviewed = now.toISOString();
+  const name = `docs/audits/${reviewed.slice(0, 10)}-${topic}`;
+  const body = {
+    Baseline: `Commit \`${baseline}\`; ${kind} audit (${areas.join(', ')}).`,
+    Results: [
+      '| Area | Result | Evidence | Limits |',
+      '|---|---|---|---|',
+      ...areas.map((a) => `| ${a} | ${TO_WRITE} | ${TO_WRITE} | ${TO_WRITE} |`),
+    ].join('\n'),
+  };
+  const text = [
+    `# Audit: ${topic}, ${reviewed.slice(0, 10)}`,
+    '',
+    ...AUDIT_SECTIONS.flatMap((k) => [`## ${k}`, '', body[k] ?? TO_WRITE, '']),
+  ].join('\n');
+  const report = join(root, `${name}.md`),
+    manifest = join(root, `${name}.audit.json`);
+  for (const f of [report, manifest]) if (existsSync(f)) throw Error(`${f} exists`);
+  mkdirSync(join(root, 'docs/audits'), { recursive: true });
+  writeFileSync(report, text);
+  const empty = { result: '', evidence: '', limits: '' };
+  writeFileSync(
+    manifest,
+    JSON.stringify(
+      {
+        schemaVersion: 1,
+        kind,
+        reviewed,
+        baseline,
+        report: `${name}.md`,
+        areas: Object.fromEntries(areas.map((a) => [a, { ...empty }])),
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  return { report, manifest };
+}
+
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
@@ -416,6 +488,7 @@ const USAGE = `node tools/new.mjs <kind> [options]
              writes docs/evaluations/<date>-S.md
   owner-check --title T (--on MACHINE --run CMD --expect E)… [--look L --expect E]…
              prints the owner's copy-paste steps, each with its expected result
+  audit --topic T --baseline SHA [--areas code,tests…]  writes the dated report and manifest to fill in
 Then run npm run work:build and the checks (record, step).`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -434,6 +507,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(`Wrote ${evaluation(process.cwd(), [target, ...rest]).file}.`);
     } else if (kind === 'owner-check') {
       process.stdout.write(ownerCheck([target, ...rest]));
+    } else if (kind === 'audit') {
+      const a = audit(process.cwd(), [target, ...rest]);
+      console.log(`Wrote ${a.report} and ${a.manifest}; check:audits refuses them until every area is filled.`);
     } else if (kind === 'step') {
       console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
     } else {
