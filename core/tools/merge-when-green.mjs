@@ -19,6 +19,9 @@
 // waiting", once per incident; otherwise it says the checks are still pending. It keeps waiting either way and never
 // merges on pending.
 // Every check counts, not only the required ones: a failing optional check (code scanning, say) still stops it.
+// One exception (B-134): when every failing check is a job GitHub cancelled before any runner took it (no step ran, no
+// runner named; hosted macOS capacity, say), nothing of the PR ran: its run is rerun once (`gh run rerun --failed`) and
+// the wait goes on. The same job cancelled again, a job that ran, or any other failing check still stops it.
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
 // base (GitHub's "update branch": a merge commit, never a force-push) and merges only once the new head's checks pass.
@@ -101,6 +104,19 @@ const readIncident = async () => {
     return undefined; // the status page is advice, never a reason to stop
   }
 };
+// B-134: the workflow run of a check GitHub cancelled before any runner took it, or null; the job is read from the
+// check's details URL (…/actions/runs/<run>/job/<job>).
+const unstartedRun = (c) => {
+  const m = /\/actions\/runs\/(\d+)\/job\/(\d+)/.exec(c.detailsUrl ?? '');
+  if (String(c.conclusion).toUpperCase() !== 'CANCELLED' || !m) return null;
+  try {
+    const job = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/actions/jobs/${m[2]}`));
+    return !job.runner_name && !(job.steps ?? []).length ? m[1] : null;
+  } catch {
+    return null; // unreadable: a failure like any other
+  }
+};
+const rerun = new Set(); // `${pr}\0${check name}` rerun once already
 const failedAt = new Map(),
   updatedFrom = new Map(),
   waitedOn = new Map();
@@ -182,7 +198,23 @@ for (;;) {
     const failed = checks.filter((c) => outcome(c) === 'fail').map((c) => c.name || c.context);
     // a failure counts when seen twice on the same commit: just after a push, GitHub can still report the last run
     if (failed.length && failedAt.get(pr) === p.headRefOid) {
-      console.log(`#${pr}: failed: ${failed.join(', ')}`);
+      const runs = failed.map((name, i) =>
+        rerun.has(`${pr}\0${name}`) ? null : unstartedRun(checks.filter((c) => outcome(c) === 'fail')[i]),
+      );
+      if (runs.every(Boolean)) {
+        for (const run of new Set(runs)) gh('run', 'rerun', run, '--failed', ...(repoSlug ? ['--repo', repoSlug] : []));
+        for (const name of failed) {
+          rerun.add(`${pr}\0${name}`);
+          console.log(`#${pr}: ${name} was cancelled before any runner took it; rerunning it once`);
+        }
+        failedAt.delete(pr);
+        left.push(pr);
+        continue;
+      }
+      const named = failed.map((name) =>
+        rerun.has(`${pr}\0${name}`) ? `${name} (cancelled again after one rerun)` : name,
+      );
+      console.log(`#${pr}: failed: ${named.join(', ')}`);
       process.exit(3);
     }
     if (failed.length) {
