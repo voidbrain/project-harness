@@ -265,3 +265,44 @@ test('new.mjs audit writes a dated report and manifest that fail check:audits un
   assert.throws(() => audit(root, ['--topic', 'x', '--baseline', 'a'.repeat(40), '--areas', 'code,ui']), /--areas/);
   assert.deepEqual(checkAuditReport('# Invented\n\n## Findings\n\nNone.\n').length, 8);
 });
+
+test('new.mjs release bumps every version stamp and adds the dated CHANGELOG entry; check:template passes', async (t) => {
+  const { release, checkRelease } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  const old = readFileSync(join(root, 'VERSION'), 'utf8').trim();
+  const [major, minor] = old.split('.').map(Number);
+  const next = `${major}.${minor + 1}.0`;
+  release(
+    root,
+    [
+      '--version',
+      next,
+      '--headline',
+      'An invented change',
+      '--summary',
+      'Minor: an invented tool.',
+      '--record',
+      'F-119',
+    ],
+    '2099-01-02',
+  );
+  assert.deepEqual(checkRelease(root), []);
+  assert.match(
+    readFileSync(join(root, 'CHANGELOG.md'), 'utf8'),
+    new RegExp(
+      `^## ${next}, 2099-01-02\\n\\n- \\*\\*An invented change\\*\\* \\(F-119\\)\\. Minor: an invented tool\\.$`,
+      'm',
+    ),
+  );
+  assert.equal(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].version, next);
+  assert.match(
+    readFileSync(join(root, 'docs/work/records/F-119.md'), 'utf8'),
+    new RegExp(`2099-01-02: release ${next} prepared`),
+  );
+  const r = node(root, 'tools/check-template.mjs');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.throws(() => release(root, ['--version', old, '--headline', 'h', '--summary', 's']), /newer/);
+  // hand-made wrong: VERSION moved without its CHANGELOG entry
+  writeFileSync(join(root, 'VERSION'), `${major + 1}.0.0\n`);
+  assert.match(checkRelease(root).join('; '), /newest CHANGELOG entry/);
+});
