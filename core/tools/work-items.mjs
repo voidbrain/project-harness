@@ -1336,13 +1336,13 @@ export function nextSteps(root, config, limit = 10) {
 }
 
 // F-096-T02: with workItems.views "built" a view git tracks, or would track, is refused.
-function assertViewUncommitted(root) {
+function assertViewUncommitted(root, views = 'built') {
   const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   if (git('rev-parse', '--is-inside-work-tree').status !== 0) return; // not in git: nothing to commit it to
   if (git('ls-files', '--error-unmatch', '--', 'docs/BACKLOG.md').status === 0)
-    throw Error('workItems.views is "built" but docs/BACKLOG.md is tracked by git: git rm --cached docs/BACKLOG.md');
+    throw Error(`workItems.views is "${views}" but docs/BACKLOG.md is tracked by git: git rm --cached docs/BACKLOG.md`);
   if (git('check-ignore', '-q', '--', 'docs/BACKLOG.md').status !== 0)
-    throw Error('workItems.views is "built" but docs/BACKLOG.md is not ignored by git: add it to .gitignore');
+    throw Error(`workItems.views is "${views}" but docs/BACKLOG.md is not ignored by git: add it to .gitignore`);
 }
 // F-096-T04: the readers of docs/BACKLOG.md (check-backlog, check-freshness, the dependency, queue and maintenance
 // checks, reconcile-draft) call these first. With built views the ledger is a build output: they read a fresh build,
@@ -1354,7 +1354,7 @@ export function builtLedger(root = process.cwd()) {
 export function buildView(root = process.cwd()) {
   const ledger = builtLedger(root);
   if (ledger === null) return false;
-  assertViewUncommitted(root);
+  assertViewUncommitted(root, settings(root).views);
   writeFileSync(join(root, 'docs/BACKLOG.md'), ledger);
   return true;
 }
@@ -1365,7 +1365,7 @@ export function checkWorkItems(root = process.cwd()) {
   let actual = expected;
   if (localViews(config)) {
     // Checks run on the sources and a fresh build: what is on disk is replaced, never read.
-    assertViewUncommitted(root);
+    assertViewUncommitted(root, config.views);
     writeFileSync(join(root, 'docs/BACKLOG.md'), expected);
   } else if (
     normalizeLedger(expected) !== normalizeLedger((actual = readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8')))

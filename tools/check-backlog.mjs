@@ -77,6 +77,11 @@ const sourceLines = (file, text) => {
     return text;
   }
 };
+// [file, line] pairs, so an error names the source file a line is in
+const pairs = (file, text) =>
+  sourceLines(file, text)
+    .split('\n')
+    .map((line) => [file, line]);
 const sourcesAt = (ref) =>
   (git('ls-tree', '-r', '--name-only', ref, '--', ...sourceDirs) ?? '')
     .split('\n')
@@ -302,28 +307,28 @@ const mainBacklog = new Set(mainText.split('\n'));
 // a quoted mention ("this PR", `this PR`) talks about the placeholder, it is not one
 const placeholder = /(?<!["“`'])\bthis PR\b(?!["”`'])/i;
 // F-123-T02: with live views the placeholder is looked for in the sources, where it is written
-const sourceText = liveViews
-  ? sourceDirs
-      .flatMap((d) =>
-        existsSync(resolve(root, d))
-          ? readdirSync(resolve(root, d)).map((f) => sourceLines(f, readFileSync(resolve(root, d, f), 'utf8')))
-          : [],
-      )
-      .join('\n')
-  : text;
-const stale = sourceText.split('\n').filter((line) => placeholder.test(line) && mainBacklog.has(line));
+const sourcePairs = liveViews
+  ? sourceDirs.flatMap((d) =>
+      existsSync(resolve(root, d))
+        ? readdirSync(resolve(root, d)).flatMap((f) =>
+            pairs(`${d.replace(/\/$/, '')}/${f}`, readFileSync(resolve(root, d, f), 'utf8')),
+          )
+        : [],
+    )
+  : text.split('\n').map((line) => ['docs/BACKLOG.md', line]);
+const stale = sourcePairs.filter(([, line]) => placeholder.test(line) && mainBacklog.has(line));
 assert(
   !stale.length,
-  `docs/BACKLOG.md: ${stale.length} line(s) already on ${branch} still say "this PR": name the merged PR instead (BACKLOG-RULES, Review procedure 7). First: "${stale[0]?.slice(0, 100)}"`,
+  `${stale[0]?.[0]}: ${stale.length} line(s) already on ${branch} still say "this PR": name the merged PR instead (BACKLOG-RULES, Review procedure 7). First: "${stale[0]?.[1].slice(0, 100)}"`,
 );
 // On a PR's CI run the number is known: a placeholder the branch adds fails there, before it can reach the default
 // branch, where it would fail every other PR (openbando, twice). Write the number right after opening the PR.
 const prNumber = process.env.PR_NUMBER || process.env.GITHUB_REF?.match(/^refs\/pull\/(\d+)\//)?.[1];
 if (prNumber) {
-  const added = sourceText.split('\n').filter((line) => placeholder.test(line) && !mainBacklog.has(line));
+  const added = sourcePairs.filter(([, line]) => placeholder.test(line) && !mainBacklog.has(line));
   assert(
     !added.length,
-    `docs/BACKLOG.md: ${added.length} line(s) this branch adds say "this PR": write #${prNumber} instead (BACKLOG-RULES, Review procedure 7). First: "${added[0]?.slice(0, 100)}"`,
+    `${added[0]?.[0]}: ${added.length} line(s) this branch adds say "this PR": write #${prNumber} instead (BACKLOG-RULES, Review procedure 7). First: "${added[0]?.[1].slice(0, 100)}"`,
   );
 }
 // Keep "## Other changes" concise (BACKLOG-RULES, "When to update and review"): at most 2 paragraphs and 1000 chars

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-05T08:52:58.113Z",
+  "reviewed": "2026-12-05T09:11:30.986Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -15,14 +15,14 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "3b49a89012da4cf80bd717f38d5a780f9a9b12f128f86cc3f2064cdb18213a56",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
-    "core/tools/check-freshness.mjs": "7fdc533812dc6b7a07a5ac0055443e252795b9e69a40d2b6cf4a8b82ba5c9a0c",
+    "core/tools/check-freshness.mjs": "78848e3bef1e49747c7fc160f7dadaecad396680ec2dad14e094ea82504a3e1f",
     "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
     "core/tools/friction.mjs": "0b9956d4a2d1aa8a56d2def0f209faf1e8013f15c73a3dbd06b60ba25be0c3f9",
     "core/tools/maintenance.mjs": "16ae6a475056b5701c708627878b79a7d587fabcd1434d85dc427366ea17ff4d",
     "core/tools/work-usage.mjs": "780c9ca35d2057e6ac86ca1f6168a8e315622919215dc317ae6238e875bcf023",
-    "docs/BACKLOG-RULES.md": "6a2abafd89f02fe709c718909f9b05436b74e4f00d1af873c40b66fca69afa0d",
+    "docs/BACKLOG-RULES.md": "abf023ce8d6fb198075dac812d521615ebf08a2d2224e4e661e7e17c55872e3a",
     "docs/agents/architecture-review.md": "57abe578e5ece99658b97e45f79cb83149506374d0937683862115207143bff2",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f8d75d85ccdb849b3eb9a46edd1a3112f100c6078b5cca51435d4552fa76aa2f",
@@ -60,7 +60,7 @@
     "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
     "docs/backlog/feature-plans.md": "f2377140ce4f2f38b449516498dd5ff6ba58ca04287aa92381a1029f7416f85b",
     "docs/backlog/human-action.md": "8c1e2e47da82dae9b6b533988d73d10bbeaa06e0c613fbd4e6d0e58e939c66ae",
-    "docs/backlog/ledger-header.md": "4dd8812beb438eb2fa8f70539c32da9e51c7bee61a245893b2e4989a9ba0424c",
+    "docs/backlog/ledger-header.md": "fd567f899c50abc9980af3351d5f475db62df57c52299e2d2021dd08b7d48996",
     "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "a11052ebfd1481397a9382a524e788b042202f35227e2433ee715edd10c99b28",
@@ -69,7 +69,7 @@
     "docs/backlog/steps.md": "21fc9c5c872bb16ada649253b3317482e1531c14f116babfae4d87b29b7ee2a8",
     "tools/task-claims.mjs": "f22fa98ed34d2914b3c5572353f8352a2a84a77b81e30316575f4b7d7aa17272",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "0e32ce43b80f9ac5fb9b437fec86539c5f1d651df6b21b6e5b35a272f4aacecb"
+    "tools/work-items.mjs": "022e9a83917b3af093460f98ff6a5cf7c93779e45545b618e99100e28f0a30b7"
   },
   "measurements": {
     "samples": 3,
@@ -128,7 +128,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "docs/BACKLOG-RULES.md",
-      "evidence": "F-123-T02, owner-approved 2026-12-05 (\"F-123 go\"): the opt-in workItems.views \"live\" setting. BACKLOG-RULES, ledger-header and session-start gain one sentence each on the setting: no header and no published ledger, and check:freshness matches merged PRs to their steps. Projects without the setting are unchanged. Tests committed failing first. No requirement removed."
+      "evidence": "F-123-T02, owner-approved 2026-12-05 (\"F-123 go\"): the opt-in workItems.views \"live\" setting. BACKLOG-RULES, ledger-header and session-start gain one sentence each on the setting. After the review of #380, live views keep every reconciliation requirement: failed CI, commits without a PR, archives searched, a warning for a shallow clone, and archive closed ones. Projects without the setting are unchanged. Tests committed failing first. No requirement removed."
     }
   ]
 }

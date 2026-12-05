@@ -45,6 +45,16 @@ const branch =
 const tip = git('rev-parse', '--verify', '--quiet', `origin/${branch}`) ? `origin/${branch}` : branch;
 if (tip === branch) warn(`No origin/${branch}: comparing with the local ${branch}, which may be behind GitHub.`);
 
+const gh = (...args) => {
+  try {
+    return (
+      execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15_000 }).trim() ||
+      null
+    );
+  } catch {
+    return null;
+  }
+};
 // 1. the backlog header names the default-branch commit it was last reconciled against
 const backlog = new URL('../docs/BACKLOG.md', import.meta.url);
 // F-123-T02: with workItems.views "live" there is no header: a merged PR is matched to the step that names it
@@ -67,9 +77,14 @@ const header = live
         .find((l) => l.startsWith('Current work ledger'))
     : undefined;
 const sha = header?.match(/against [^\s`]+ `([0-9a-f]{7,40})`/)?.[1];
-if (live) {
+if (live && git('rev-parse', '--is-shallow-repository') === 'true')
+  warn(
+    `Shallow clone: the PRs merged in the last ${limit(stamp.freshness?.days, 14)} day(s) cannot be read; fetch the full history (git fetch --unshallow).`,
+  );
+else if (live) {
   // Merged PRs of the last freshness.days days (default 14) on the default branch's first-parent line. A PR that
-  // only records evidence (records, steps, archive, audits) is exempt.
+  // only records evidence (records, steps, archive, audits) is exempt. The reconciliation log records a failed check
+  // or a commit without a PR once reviewed, as the built path's reconciliation does.
   const days = limit(stamp.freshness?.days, 14);
   const now = process.env.FRESHNESS_TODAY ? Date.parse(process.env.FRESHNESS_TODAY) : Date.now();
   const since = Math.floor((now - days * 86_400_000) / 1000);
@@ -84,27 +99,83 @@ if (live) {
         return [];
       }
     });
-  const recordText = files(dir('records', 'docs/work/records'))
+  const archive = files(fileURLToPath(new URL('../docs/archive/', import.meta.url))).filter((f) => f.endsWith('.md'));
+  const log = archive
+    .filter((f) => /reconciliation-\d{4}\.md$/.test(f))
     .map((f) => readFileSync(f, 'utf8'))
     .join('\n');
+  const recordText = [...files(dir('records', 'docs/work/records')), ...archive]
+    .map((f) => readFileSync(f, 'utf8'))
+    .join('\n');
+  const names = (text, pr) => new RegExp(`(?<![\\w/])#${pr}\\b|/pull/${pr}\\b`).test(text);
   const evidenceOnly = (merge) =>
     (git('diff', '--name-only', `${merge}^1`, merge)?.split('\n').filter(Boolean) ?? ['?']).every((f) =>
       /^docs\/(BACKLOG\.md|archive\/|audits\/|work\/)/.test(f),
     );
+  const merged = [],
+    commits = [];
   for (const line of git('log', '--first-parent', '--format=%H %ct %s', tip)?.split('\n').filter(Boolean) ?? []) {
     const [hash, time] = line.split(' ');
     if (Number(time) < since) break;
-    const pr = line.match(/^\S+ \d+ Merge pull request #(\d+)/)?.[1] ?? line.match(/\(#(\d+)\)$/)?.[1];
-    if (!pr || evidenceOnly(hash)) continue;
+    // the root commit creates the repository: no PR could have reviewed it
+    if (git('rev-parse', '--verify', '--quiet', `${hash}^1`) === null || evidenceOnly(hash)) continue;
+    const pr =
+      line.match(/^\S+ \d+ Merge pull request #(\d+)/)?.[1] ??
+      line.match(/\(#(\d+)\)$/)?.[1] ??
+      gh('api', `repos/{owner}/{repo}/commits/${hash}/pulls`, '--jq', '.[0].number // empty');
+    if (!pr) {
+      if (!log.includes(hash.slice(0, 7))) commits.push(hash.slice(0, 7));
+      continue;
+    }
+    merged.push(pr);
     const naming = steps.filter((t) => (t.prs ?? []).some((p) => String(p.pr) === pr));
     const open = naming.filter((t) => ['planned', 'ready'].includes(t.status)).map((t) => t.id);
     if (open.length)
       warn(
         `Merged #${pr} names open step ${open.join(', ')}: mark ${open.length > 1 ? 'each' : 'it'} implemented, or record why it stays open.`,
       );
-    else if (!naming.length && !new RegExp(`(?<![\\w/])#${pr}\\b|/pull/${pr}\\b`).test(recordText))
+    else if (!naming.length && !names(recordText, pr))
       warn(`Merged #${pr} is named by no step or record: name it in the step it implements.`);
   }
+  // each merged PR's CI, in one gh call; a failed one is due until the reconciliation log names it
+  const date = new Date(since * 1000).toISOString().slice(0, 10);
+  const listed = gh(
+    'pr',
+    'list',
+    '--state',
+    'merged',
+    '--base',
+    branch,
+    '--search',
+    `merged:>=${date}`,
+    '--limit',
+    '500',
+    '--json',
+    'number,statusCheckRollup',
+  );
+  const failed = new Set(
+    (listed ? JSON.parse(listed) : [])
+      .filter((p) =>
+        (p.statusCheckRollup ?? []).some((c) =>
+          ['FAILURE', 'CANCELLED', 'TIMED_OUT', 'ACTION_REQUIRED', 'ERROR', 'STARTUP_FAILURE'].includes(
+            String(c.conclusion || c.state || '').toUpperCase(),
+          ),
+        ),
+      )
+      .map((p) => String(p.number)),
+  );
+  for (const pr of merged.filter((p) => failed.has(p) && !names(log, p)))
+    warn(
+      `Merged #${pr} failed CI: read it (npm run ci:status -- ${pr}), then record the outcome in docs/archive/reconciliation-<year>.md.`,
+    );
+  if (!listed && merged.length)
+    infos.push(
+      'The CI of the merged PRs could not be read (gh unavailable): read it with npm run ci:status -- <number>.',
+    );
+  if (commits.length)
+    warn(
+      `${commits.length} commit(s) with no PR found (${commits.join(', ')}): review them (git show <hash>), then record the review in docs/archive/reconciliation-<year>.md.`,
+    );
 } else if (!sha)
   warn(`The backlog header names no ${branch} commit ("against ${branch} \`<sha>\`"): reconcile it against ${branch}.`);
 else if (git('cat-file', '-e', `${sha}^{commit}`) === null)
@@ -121,16 +192,6 @@ else {
   // every commit on the branch's first-parent line changed the default branch, whatever its message says: a merge
   // commit ("Merge pull request #N"), a squash merge ("Title (#N)"), or a rebase merge or direct push with no number,
   // which gh looks up when it can; a commit no PR is found for is listed by its hash
-  const gh = (...args) => {
-    try {
-      return (
-        execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15_000 }).trim() ||
-        null
-      );
-    } catch {
-      return null;
-    }
-  };
   const landed =
     git('log', '--first-parent', '--format=%H %ct %s', `${sha}..${tip}`)?.split('\n').filter(Boolean) ?? [];
   const prs = new Set(),
