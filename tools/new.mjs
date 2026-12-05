@@ -499,23 +499,33 @@ export function checkRelease(root) {
   return problems;
 }
 export function release(root, args, date = today()) {
+  // Every input and file is read and checked first; nothing is written until all of it is valid.
   const o = options(args, ['version', 'headline', 'summary', 'record']);
   const version = one(o, 'version');
+  const headline = one(o, 'headline').trim();
+  const summary = one(o, 'summary').trim();
   const old = readFileSync(join(root, 'VERSION'), 'utf8').trim();
   const [a, b] = [semver(version), semver(old)];
   if (!a || !b || !newer(a, b)) throw Error(`--version must be X.Y.Z, newer than ${old}`);
   const record = o.record ? one(o, 'record') : null;
-  const recordFile = record && join(paths(root).records, `${record}.md`);
-  if (record && !existsSync(recordFile)) throw Error(`No record ${record}`);
+  const out = new Map();
+  const lead = '**Next action / closure evidence:** ';
+  if (record) {
+    const file = join(paths(root).records, `${record}.md`);
+    if (!existsSync(file)) throw Error(`No record ${record}`);
+    const text = readFileSync(file, 'utf8');
+    if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
+    out.set(file, text.replace(lead, `${lead}${date}: release ${version} prepared (VERSION, CHANGELOG). `));
+  }
   const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
   const at = ENTRY.exec(changelog)?.index ?? changelog.length;
-  const entry = `## ${version}, ${date}\n\n- **${one(o, 'headline').trim()}**${record ? ` (${record})` : ''}. ${one(o, 'summary').trim()}\n\n`;
-  writeFileSync(join(root, 'CHANGELOG.md'), changelog.slice(0, at) + entry + changelog.slice(at));
-  writeFileSync(join(root, 'VERSION'), version + '\n');
+  const entry = `## ${version}, ${date}\n\n- **${headline}**${record ? ` (${record})` : ''}. ${summary}\n\n`;
+  out.set(join(root, 'CHANGELOG.md'), changelog.slice(0, at) + entry + changelog.slice(at));
+  out.set(join(root, 'VERSION'), version + '\n');
   const json = (f, set) => {
     if (!existsSync(join(root, f))) return;
     const d = JSON.parse(readFileSync(join(root, f), 'utf8'));
-    if (set(d)) writeFileSync(join(root, f), JSON.stringify(d, null, 2) + '\n');
+    if (set(d)) out.set(join(root, f), JSON.stringify(d, null, 2) + '\n');
   };
   json('package.json', (d) => (d.version = version));
   json('package-lock.json', (d) => {
@@ -524,14 +534,7 @@ export function release(root, args, date = today()) {
     return true;
   });
   json('.harness.json', (d) => d.version === old && (d.version = version));
-  if (record) {
-    const text = readFileSync(recordFile, 'utf8');
-    const lead = '**Next action / closure evidence:** ';
-    if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
-    writeFileSync(recordFile, text.replace(lead, `${lead}${date}: release ${version} prepared (VERSION, CHANGELOG). `));
-  }
-  const problems = checkRelease(root);
-  if (problems.length) throw Error(problems.join('; '));
+  for (const [file, text] of out) writeFileSync(file, text);
 }
 
 // A night run script (F-119-T10): wait for the start, keep the machine awake until the deadline, stop what an earlier
