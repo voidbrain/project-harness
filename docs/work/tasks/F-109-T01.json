@@ -4,7 +4,7 @@
   "parent": "F-109",
   "title": "Axe helper and per-route pattern for the Angular template",
   "goal": "A helper that fails a browser test on serious or critical axe violations of a route",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`angular/` ships `axe` helper code and a documented pattern: one pass per route listed by the project, failing on serious and critical violations, reporting moderate ones",
     "A fixture page with a missing form label proves the helper fails; a clean page passes",
@@ -40,5 +40,11 @@
   },
   "areas": [
     "templates-and-rules"
+  ],
+  "prs": [
+    {
+      "pr": 390,
+      "note": "implemented; awaits review"
+    }
   ]
 }
