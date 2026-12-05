@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-05T09:11:30.986Z",
+  "reviewed": "2026-12-05T09:51:32.799Z",
   "policy": "3b4b0b936d65570f2da0f1c3046a4ec318ff3ddaff7b2735fd418518f73c962f",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -15,7 +15,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "3b49a89012da4cf80bd717f38d5a780f9a9b12f128f86cc3f2064cdb18213a56",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
-    "core/tools/check-freshness.mjs": "78848e3bef1e49747c7fc160f7dadaecad396680ec2dad14e094ea82504a3e1f",
+    "core/tools/check-freshness.mjs": "b925940ff990cf1edb78cb5b752b9300a90e1ff5a01e92ae12d5b5f0bc9f5764",
     "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
@@ -128,7 +128,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "docs/BACKLOG-RULES.md",
-      "evidence": "F-123-T02, owner-approved 2026-12-05 (\"F-123 go\"): the opt-in workItems.views \"live\" setting. BACKLOG-RULES, ledger-header and session-start gain one sentence each on the setting. After the review of #380, live views keep every reconciliation requirement: failed CI, commits without a PR, archives searched, a warning for a shallow clone, and archive closed ones. Projects without the setting are unchanged. Tests committed failing first. No requirement removed."
+      "evidence": "F-123-T02, owner-approved 2026-12-05 (\"F-123 go\"): the opt-in workItems.views \"live\" setting. BACKLOG-RULES, ledger-header and session-start gain one sentence each on the setting. After the review of #380, live views keep every reconciliation requirement: failed CI, commits without a PR, archives searched, a warning for a shallow clone, and archive closed ones. Projects without the setting are unchanged. Tests committed failing first. No requirement removed. Second review of #380 (2026-12-05): a step closed by a direct push is due under live views (the no-PR exemption matches built views), and session-start and the output name the freshness.days window; a finding older than it is not reported. A test in tools/test-tools.mjs was committed failing first. No requirement removed."
     }
   ]
 }
