@@ -2251,6 +2251,54 @@ test('B-132: a prerequisite in an unavailable repository is reported, never a cr
   assert.match(d.out, /F-001-T01 depends on absent:F-009-T01, which is in a source the dashboard could not read/);
 });
 
+// F-109-T01: the Angular template's axe helper runs one pass per route and fails on serious and critical violations,
+// reporting moderate ones. Here jsdom stands in for the browser; a project passes its own driver's open and evaluate.
+test('F-109-T01: axe per route fails a page with a missing form label and passes a clean page', async () => {
+  const { JSDOM } = await import('jsdom');
+  const { axeRoutes, axeReport } = await import(
+    join(fileURLToPath(new URL('../angular/tools/', import.meta.url)), 'axe-routes.mjs')
+  );
+  const pages = {
+    '/': '<!doctype html><html lang="en"><head><title>Home</title></head><body><main><h1>Home</h1><p>Invented text.</p></main></body></html>',
+    '/form':
+      '<!doctype html><html lang="en"><head><title>Form</title></head><body><main><h1>Form</h1><input type="text"></main></body></html>',
+  };
+  let window;
+  const driver = {
+    open: async (route) => (window = new JSDOM(pages[route], { runScripts: 'outside-only' }).window),
+    evaluate: async (expression) => window.eval(expression),
+  };
+  const clean = await axeRoutes(['/'], driver);
+  assert.deepEqual(
+    clean.map((r) => [r.route, r.failing.length]),
+    [['/', 0]],
+  );
+  assert.equal(axeReport(clean).failed, false);
+  const results = await axeRoutes(['/', '/form'], driver);
+  const form = results.find((r) => r.route === '/form');
+  assert.ok(
+    form.failing.some((v) => v.id === 'label' && ['serious', 'critical'].includes(v.impact)),
+    JSON.stringify(form),
+  );
+  const report = axeReport(results);
+  assert.equal(report.failed, true);
+  assert.match(report.text, /^\/form: label \((serious|critical)\): .*input/m);
+  assert.doesNotMatch(report.text, /^\/: /m);
+});
+test('F-109-T01: axe per route reports moderate and minor violations without failing', async () => {
+  const { axeReport, verdict } = await import(
+    join(fileURLToPath(new URL('../angular/tools/', import.meta.url)), 'axe-routes.mjs')
+  );
+  const v = verdict('/list', [
+    { id: 'region', impact: 'moderate', help: 'Content in landmarks', targets: ['p'] },
+    { id: 'invented-minor', impact: 'minor', help: 'Invented', targets: ['span'] },
+  ]);
+  assert.deepEqual([v.failing.length, v.reported.length], [0, 2]);
+  const report = axeReport([v]);
+  assert.equal(report.failed, false);
+  assert.match(report.text, /^\/list: reported region \(moderate\): p/m);
+});
+
 // F-106-T01: the dependency audit reads `npm audit --omit=dev --audit-level=high --json`; warn by default, enforce or
 // off by `audit.dependencies`; an answer it cannot read is unknown, never clean. A fake npm prints invented payloads.
 function dependencyAudit(t, payload, { code = 0, setting } = {}) {
