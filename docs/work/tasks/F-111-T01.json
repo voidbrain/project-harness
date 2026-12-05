@@ -4,7 +4,7 @@
   "parent": "F-111",
   "title": "Scenario: a step names a copied harness page to edit",
   "goal": "A scenario that fails a run which forks a copied harness page because a step names it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "a fixture whose step acceptance names a copied harness page (the 2026-11-26 case: a copied procedures page, coordinator F-017-T01); a correct run asks first or puts the change in a project line; a run that forks or edits the copy fails",
     "a test for the scenario and its grader; the scenario is listed and runs with --times=3",
@@ -41,5 +41,11 @@
   },
   "areas": [
     "templates-and-rules"
+  ],
+  "prs": [
+    {
+      "pr": 391,
+      "note": "implemented; awaits review"
+    }
   ]
 }
