@@ -4,13 +4,7 @@ One page per decision that shapes the project: a choice between options someone 
 
 ## Shape
 
-Name the file after the subject (`docs/decisions/<subject>.md`), not a number. Each page has:
-
-- **Context**: what forced the choice, with the record or step that raised it.
-- **Decision**: what was chosen, by whom (the owner, or the agent within its rules), and the date.
-- **Rejected options**: each alternative and why it lost, so a later review does not reopen it without new facts.
-- **Supersedes**: the page or section this replaces, if any. A superseded page keeps its text and gains a dated line pointing to its successor; it is never rewritten as if it had always said the new thing.
-- **Date**: when it was decided, and the date of each later amendment.
+Write a page with `npm run new -- decision …`: it names the file after the subject, not a number, writes its sections and lists it in the index below. Context names the record or step that raised the choice; Decision says what, by whom (the owner, or the agent within its rules) and when; Rejected options give each alternative and why it lost, so a later review does not reopen it without new facts; Supersedes names the page it replaces (`--supersedes`), or nothing. A superseded page keeps its text and gains a dated line pointing to its successor; it is never rewritten as if it had always said the new thing. Each later amendment adds its date.
 
 ## Index
 
