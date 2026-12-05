@@ -1,9 +1,9 @@
 # Project harness backlog
 
-Current work ledger, reviewed 5 December 2026 against main `ed1d795` (PRs #335, #342–#382, green CI). v11.2.0 published: F-117, F-120, F-121 and F-123 closed; F-108-T09 (#381, next major) waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 5 December 2026 against main `05a7447` (PRs #381–#396, green CI). The next release, 12.0.0 (F-108-T09, F-122), waits on F-119-T12; F-106-T01, F-109-T01 and F-122-T01 merged without their fresh-context review, reviewed after the merge. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 62 h agent + 0.25 h owner across 57 open steps of 11 features and 6 other records. Generated from the task files.
+**Remaining effort:** 63.5 h agent + 0.25 h owner across 59 open steps of 11 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -205,6 +205,82 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+### <a id="b-138"></a>[🐞 B-138](#top)
+
+**check-harness says to copy a template file the release removed**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-138-T01 — Report a copied file the template removed as removed, with a failing fixture first (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 writing F-122-T02's upgrade notes: when a release deletes a copied file from the template (F-122 removes core/docs/agents/solution-dashboard.md, solution-dashboard-views.md and solution-gaps.md), tools/check-harness.mjs compares the project's copy with the missing source and warns 'template vX updated it; copy <source> from the template', a file that no longer exists. The project is told to do the impossible instead of deleting the copy. |
+| **Reproduce** | In a test project stamped on a tag that copies core/docs/agents/solution-gaps.md, point at a later tag that removed it (any tag after F-122 ships) and run node tools/check-harness.mjs: it prints the 'updated it; copy' warning for a source the tag does not have. |
+| **Check** | A copied file whose source is absent at the latest tag is reported as removed by the template (delete it and drop it from copied, see the CHANGELOG), never as an update to copy; a fixture test in tools/test-tools.mjs fails on the current tool and passes after; --strict still fails until the copy is gone. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-138-t01"></a>B-138-T01 — Report a copied file the template removed as removed, with a failing fixture first | — | 0 h | 1 h | Planned |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-138.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#398](https://github.com/voidbrain/project-harness/pull/398) |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+### <a id="b-139"></a>[🐞 B-139](#top)
+
+**deps:audit reads a large npm audit answer as unknown**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-139-T01 — Read a large npm audit answer, with a failing fixture first (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the post-merge review of #388 (F-106-T01): core/tools/dependency-audit.mjs runs npm audit through spawnSync with the default 1 MB maxBuffer. A project whose audit answer is larger (many moderate findings) gets ENOBUFS, reads unknown and is told to run it again online, so a real critical finding is never shown and enforce fails for the wrong reason. |
+| **Reproduce** | Put a fake npm first on PATH that prints a valid 1.5 MB npm audit --json answer with one critical and 4000 moderate findings, then run node core/tools/dependency-audit.mjs: it prints 'Dependency audit unknown … (spawnSync npm ENOBUFS)'. |
+| **Check** | A fixture with an answer over 1 MB and one critical finding reports the critical finding (exit 1 under enforce, 0 under warn); the test fails on the current tool first; the buffer limit follows the neighbouring tools (ci-status.mjs, backlog-index.mjs). |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-139-t01"></a>B-139-T01 — Read a large npm audit answer, with a failing fixture first | — | 0 h | 0.5 h | Planned | PR #398 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-139.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-139-T01: PR #398 recorded. — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
 ### <a id="f-096"></a>[✨ F-096](#top)
 
 **Stop committing generated backlog views**
@@ -294,13 +370,62 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+### <a id="f-119"></a>[✨ F-119](#top)
+
+**Templates and generators instead of format prose (records, PRs, agent briefs, decisions, evaluations, owner checks, audits, releases, night scripts, handoffs)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 10.75 h | [F-125-T01](#f-125-t01), [B-126-T02](#b-126-t02) | [F-109-T02](#f-109-t02), [F-122-T02](#f-122-t02) | 🤖 | — | — |
+
+💻 **→** Next: F-119-T01 — Design: template location, generator command, what the rules keep (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03 in the 𖣂 NERV chat: "yes for all templates", after the owner asked whether templates would shrink the rule files: much of the rules describes document formats in prose that every agent reads each session, and format slips still happen (a pipe breaking a table, a "this PR" placeholder, a wrong effort value, a missing case list in a night script). |
+| **Reproduce** | BACKLOG-RULES and the procedures describe record, PR, decision and report layouts in prose; no generator exists. |
+| **Check** | Each listed document kind is created by one generator from a template, the rules point to the generator instead of describing the format (every requirement kept), the checks still enforce the format, tokens saved are measured per step, and a behaviour run passes before release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Design: template location, generator command, what the rules keep | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | agent-speed | PR #337 plan |
+| 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — Template and generator: Records and steps (&#96;work:new&#96;) | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Template and generator: PR description | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t04"></a>F-119-T04 — Template and generator: Agent brief | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
+| 🟢 Small | <a id="f-119-t05"></a>F-119-T05 — Template and generator: Decision page (&#96;decision:new&#96;) | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
+| 🟢 Small | <a id="f-119-t06"></a>F-119-T06 — Template and generator: Evaluation report | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
+| 🟢 Small | <a id="f-119-t07"></a>F-119-T07 — Template and generator: Owner check steps | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
+| 🟢 Small | <a id="f-119-t08"></a>F-119-T08 — Template and generator: Audit report | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
+| 🟢 Small | <a id="f-119-t09"></a>F-119-T09 — Template and generator: Release PR | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
+| 🟢 Small | <a id="f-119-t10"></a>F-119-T10 — Template and generator: Night run script | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
+| 🟢 Small | <a id="f-119-t11"></a>F-119-T11 — Template and generator: Handoff note | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
+| 🟢 Small | <a id="f-119-t12"></a>F-119-T12 — Behaviour run and release | 1 h | 0 h | 1 h | Ready | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11), [B-126-T02](#b-126-t02) | [F-109-T02](#f-109-t02), [F-122-T02](#f-122-t02) | agent-speed | PR #337 plan; PR #397 pointers and run result (draft) |
+| 🟣 Very large | **Total** | 10.75 h | 0 h (0 of 12 steps recorded) | 10.75 h | 0 of 12 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-119.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan; PR #378 implemented · F-119-T06: PR #337 plan; PR #378 implemented · F-119-T07: PR #337 plan; PR #378 implemented · F-119-T08: PR #337 plan; PR #378 implemented · F-119-T09: PR #337 plan; PR #378 implemented · F-119-T10: PR #337 plan; PR #378 implemented · F-119-T11: PR #337 plan; PR #378 implemented · F-119-T12: PR #337 plan; PR #397 pointers and run result (draft). Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339); [#340](https://github.com/voidbrain/project-harness/pull/340); [#341](https://github.com/voidbrain/project-harness/pull/341); [#342](https://github.com/voidbrain/project-harness/pull/342) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
 ### <a id="f-122"></a>[✨ F-122](#top)
 
 **Retire the solution dashboard: procedures and solution.mjs dashboard output**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | `coordinator:F-033-T05` | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | [F-119-T12](#f-119-t12), `coordinator:F-033-T05` | — | 🤖 | — | — |
 
 💻 **→** Next: F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs (Implemented; verification pending).
 
@@ -315,7 +440,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-122-t01"></a>F-122-T01 — Remove the dashboard procedures and the dashboard output of solution.mjs | 2 h | 0 h | 2 h | Implemented; verification pending | `coordinator:F-033-T05` | [F-122-T02](#f-122-t02) | live-index-migration | PR #387 implemented; awaits review |
-| 🟢 Small | <a id="f-122-t02"></a>F-122-T02 — Release and reconcile note | 0.5 h | 0 h | 0.5 h | Planned | [F-122-T01](#f-122-t01) | — | live-index-migration | — |
+| 🟢 Small | <a id="f-122-t02"></a>F-122-T02 — Release and reconcile note | 0.5 h | 0 h | 0.5 h | Planned | [F-122-T01](#f-122-t01), [F-119-T12](#f-119-t12) | — | live-index-migration | — |
 | 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
 
 <details>
@@ -325,7 +450,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-122-T01: PR #387 implemented; awaits review. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01 [#387](https://github.com/voidbrain/project-harness/pull/387) |
+| PR / evidence | Steps: F-122-T01: PR #387 implemented; awaits review. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); T01 [#387](https://github.com/voidbrain/project-harness/pull/387); [#398](https://github.com/voidbrain/project-harness/pull/398) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
@@ -392,8 +517,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-106-t01"></a>F-106-T01 — Dependency audit tool, warn first and enforce by setting | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-106-T02](#f-106-t02) | templates-and-rules | PR #388 implemented; awaits review |
+| 🟢 Small | <a id="f-106-t02"></a>F-106-T02 — Wire the audit into the CI snippets and document the setting | 1 h | 0 h | 1 h | Implemented; verification pending | [F-106-T01](#f-106-t01) | [F-106-T04](#f-106-t04) | templates-and-rules | — |
 | 🟢 Small | <a id="f-106-t03"></a>F-106-T03 — Dependabot config for GitHub Actions and a tooling note | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-106-T04](#f-106-t04) | templates-and-rules | PR #389 implemented; awaits review |
-| 🟢 Small | <a id="f-106-t02"></a>F-106-T02 — Wire the audit into the CI snippets and document the setting | 1 h | 0 h | 1 h | Planned | [F-106-T01](#f-106-t01) | [F-106-T04](#f-106-t04) | templates-and-rules | — |
 | 🟢 Small | <a id="f-106-t04"></a>F-106-T04 — Release the audit and Dependabot template | 1 h | 0 h | 1 h | Planned | [F-106-T02](#f-106-t02), [F-106-T03](#f-106-t03) | — | templates-and-rules | — |
 | 🔴 Large | **Total** | 5 h | 0 h (0 of 4 steps recorded) | 5 h | 0 of 4 completed | | | | |
 
@@ -404,7 +529,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-106-T01: PR #388 implemented; awaits review · F-106-T03: PR #389 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); T01 [#388](https://github.com/voidbrain/project-harness/pull/388) |
+| PR / evidence | Steps: F-106-T01: PR #388 implemented; awaits review · F-106-T03: PR #389 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); T01 [#388](https://github.com/voidbrain/project-harness/pull/388); [#399](https://github.com/voidbrain/project-harness/pull/399) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
@@ -503,7 +628,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | [F-119-T12](#f-119-t12) | — | 🤖 | — | — |
 
 💻 **→** Next: F-109-T01 — Axe helper and per-route pattern for the Angular template (Implemented; verification pending).
 
@@ -518,7 +643,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-109-t01"></a>F-109-T01 — Axe helper and per-route pattern for the Angular template | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-109-T02](#f-109-t02) | templates-and-rules | PR #390 implemented; awaits review |
-| 🟢 Small | <a id="f-109-t02"></a>F-109-T02 — CI wiring and release of the axe template | 1 h | 0 h | 1 h | Planned | [F-109-T01](#f-109-t01) | — | templates-and-rules | — |
+| 🟢 Small | <a id="f-109-t02"></a>F-109-T02 — CI wiring and release of the axe template | 1 h | 0 h | 1 h | Implemented; verification pending | [F-109-T01](#f-109-t01), [F-119-T12](#f-119-t12) | — | templates-and-rules | — |
 | 🟡 Medium | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | | | |
 
 <details>
@@ -528,7 +653,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-109-T01: PR #390 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307) |
+| PR / evidence | Steps: F-109-T01: PR #390 implemented; awaits review. [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; [#307](https://github.com/voidbrain/project-harness/pull/307); [#400](https://github.com/voidbrain/project-harness/pull/400) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
@@ -670,55 +795,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
-
-</details>
-
----
-### <a id="f-119"></a>[✨ F-119](#top)
-
-**Templates and generators instead of format prose (records, PRs, agent briefs, decisions, evaluations, owner checks, audits, releases, night scripts, handoffs)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 10.75 h | [F-125-T01](#f-125-t01), [B-126-T02](#b-126-t02) | — | 🤖 | — | — |
-
-💻 **→** Next: F-119-T01 — Design: template location, generator command, what the rules keep (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-03 in the 𖣂 NERV chat: "yes for all templates", after the owner asked whether templates would shrink the rule files: much of the rules describes document formats in prose that every agent reads each session, and format slips still happen (a pipe breaking a table, a "this PR" placeholder, a wrong effort value, a missing case list in a night script). |
-| **Reproduce** | BACKLOG-RULES and the procedures describe record, PR, decision and report layouts in prose; no generator exists. |
-| **Check** | Each listed document kind is created by one generator from a template, the rules point to the generator instead of describing the format (every requirement kept), the checks still enforce the format, tokens saved are measured per step, and a behaviour run passes before release. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-119-t01"></a>F-119-T01 — Design: template location, generator command, what the rules keep | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11) | agent-speed | PR #337 plan |
-| 🟡 Medium | <a id="f-119-t02"></a>F-119-T02 — Template and generator: Records and steps (&#96;work:new&#96;) | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
-| 🟢 Small | <a id="f-119-t03"></a>F-119-T03 — Template and generator: PR description | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
-| 🟢 Small | <a id="f-119-t04"></a>F-119-T04 — Template and generator: Agent brief | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan |
-| 🟢 Small | <a id="f-119-t05"></a>F-119-T05 — Template and generator: Decision page (&#96;decision:new&#96;) | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t06"></a>F-119-T06 — Template and generator: Evaluation report | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t07"></a>F-119-T07 — Template and generator: Owner check steps | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t08"></a>F-119-T08 — Template and generator: Audit report | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t09"></a>F-119-T09 — Template and generator: Release PR | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t10"></a>F-119-T10 — Template and generator: Night run script | 1 h | 0 h | 1 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t11"></a>F-119-T11 — Template and generator: Handoff note | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-119-T01](#f-119-t01), [F-125-T01](#f-125-t01) | [F-119-T12](#f-119-t12) | agent-speed | PR #337 plan; PR #378 implemented |
-| 🟢 Small | <a id="f-119-t12"></a>F-119-T12 — Behaviour run and release | 1 h | 0 h | 1 h | Ready | [F-119-T02](#f-119-t02), [F-119-T03](#f-119-t03), [F-119-T04](#f-119-t04), [F-119-T05](#f-119-t05), [F-119-T06](#f-119-t06), [F-119-T07](#f-119-t07), [F-119-T08](#f-119-t08), [F-119-T09](#f-119-t09), [F-119-T10](#f-119-t10), [F-119-T11](#f-119-t11), [B-126-T02](#b-126-t02) | — | agent-speed | PR #337 plan; PR #397 pointers and run result (draft) |
-| 🟣 Very large | **Total** | 10.75 h | 0 h (0 of 12 steps recorded) | 10.75 h | 0 of 12 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-119.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-119-T01: PR #337 plan · F-119-T02: PR #337 plan · F-119-T03: PR #337 plan · F-119-T04: PR #337 plan · F-119-T05: PR #337 plan; PR #378 implemented · F-119-T06: PR #337 plan; PR #378 implemented · F-119-T07: PR #337 plan; PR #378 implemented · F-119-T08: PR #337 plan; PR #378 implemented · F-119-T09: PR #337 plan; PR #378 implemented · F-119-T10: PR #337 plan; PR #378 implemented · F-119-T11: PR #337 plan; PR #378 implemented · F-119-T12: PR #337 plan; PR #397 pointers and run result (draft). Plan: [#337](https://github.com/voidbrain/project-harness/pull/337); [#338](https://github.com/voidbrain/project-harness/pull/338); [#339](https://github.com/voidbrain/project-harness/pull/339); [#340](https://github.com/voidbrain/project-harness/pull/340); [#341](https://github.com/voidbrain/project-harness/pull/341); [#342](https://github.com/voidbrain/project-harness/pull/342) |
-| Opened | 2026-12-03 |
-| Verification | Pending |
-| Reviewed | 2026-12-03 |
 
 </details>
 
