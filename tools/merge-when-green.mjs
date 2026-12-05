@@ -21,7 +21,8 @@
 // Every check counts, not only the required ones: a failing optional check (code scanning, say) still stops it.
 // One exception (B-134): when every failing check is a job GitHub cancelled before any runner took it (no step ran, no
 // runner named; hosted macOS capacity, say), nothing of the PR ran: its run is rerun once (`gh run rerun --failed`) and
-// the wait goes on. The same job cancelled again, a job that ran, or any other failing check still stops it.
+// the wait goes on. The same job cancelled again, a job that ran, a rerun GitHub refuses, or any other failing check
+// still stops it (exit 3).
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
 // base (GitHub's "update branch": a merge commit, never a force-push) and merges only once the new head's checks pass.
@@ -116,7 +117,7 @@ const unstartedRun = (c) => {
     return null; // unreadable: a failure like any other
   }
 };
-const rerun = new Set(); // `${pr}\0${check name}` rerun once already
+const rerun = new Map(); // `${pr}\0${check name}` rerun once already → the cancelled job's details URL
 const failedAt = new Map(),
   updatedFrom = new Map(),
   waitedOn = new Map();
@@ -198,15 +199,30 @@ for (;;) {
     const failed = checks.filter((c) => outcome(c) === 'fail').map((c) => c.name || c.context);
     // a failure counts when seen twice on the same commit: just after a push, GitHub can still report the last run
     if (failed.length && failedAt.get(pr) === p.headRefOid) {
-      const runs = failed.map((name, i) =>
-        rerun.has(`${pr}\0${name}`) ? null : unstartedRun(checks.filter((c) => outcome(c) === 'fail')[i]),
-      );
+      const failing = checks.filter((c) => outcome(c) === 'fail');
+      // just after a rerun GitHub can still show the job it replaced: wait for the new one (review of #386)
+      if (failing.every((c) => c.detailsUrl && rerun.get(`${pr}\0${failed[failing.indexOf(c)]}`) === c.detailsUrl)) {
+        left.push(pr);
+        continue;
+      }
+      const runs = failed.map((name, i) => (rerun.has(`${pr}\0${name}`) ? null : unstartedRun(failing[i])));
       if (runs.every(Boolean)) {
-        for (const run of new Set(runs)) gh('run', 'rerun', run, '--failed', ...(repoSlug ? ['--repo', repoSlug] : []));
-        for (const name of failed) {
-          rerun.add(`${pr}\0${name}`);
-          console.log(`#${pr}: ${name} was cancelled before any runner took it; rerunning it once`);
+        try {
+          for (const run of new Set(runs))
+            gh('run', 'rerun', run, '--failed', ...(repoSlug ? ['--repo', repoSlug] : []));
+        } catch (e) {
+          // a refused rerun (the run still in progress, a network error) stops, saying so (review of #386)
+          const why = String(e.stderr || e.message)
+            .trim()
+            .split('\n')
+            .pop();
+          console.log(`#${pr}: failed: ${failed.join(', ')} (GitHub refused the rerun: ${why})`);
+          process.exit(3);
         }
+        failed.forEach((name, i) => {
+          rerun.set(`${pr}\0${name}`, failing[i].detailsUrl);
+          console.log(`#${pr}: ${name} was cancelled before any runner took it; rerunning it once`);
+        });
         failedAt.delete(pr);
         left.push(pr);
         continue;
