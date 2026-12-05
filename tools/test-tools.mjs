@@ -2282,3 +2282,31 @@ test('procedures name only npm scripts that adoption provides (core/package-scri
     assert.ok(tool && existsSync(join(root, 'core', tool)), `${name} runs a core tool: ${command}`);
   }
 });
+
+// B-133: the archive check compares with the newest commit the checkout contains, so a checkout behind main (a tag
+// build, an older branch) passes, and a branch that removes or edits a line it has still fails.
+test('check-backlog: a checkout behind main passes the archive check; a branch that removes an archive line fails', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const archive = (...rows) => `# Archive\n\n${rows.join('\n')}\n`;
+  write(dir, { 'docs/BACKLOG.md': '# Backlog\n', 'docs/archive/log.md': archive('First entry.') });
+  commitAll(dir, 'archive');
+  publish(t, dir);
+  git(dir, 'tag', 'v1.0.0');
+  git(dir, 'branch', '-q', 'older');
+  write(dir, { 'docs/archive/log.md': archive('First entry.', 'Second entry, added on main later.') });
+  commitAll(dir, 'later');
+  git(dir, 'push', '-q', 'origin', 'main');
+  git(dir, 'checkout', '-q', 'v1.0.0');
+  let r = run(dir, 'check-backlog.mjs');
+  assert.equal(r.code, 0, r.out);
+  git(dir, 'checkout', '-q', 'older');
+  r = run(dir, 'check-backlog.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, { 'docs/archive/log.md': archive('First entry, rewritten.') });
+  commitAll(dir, 'rewrite');
+  r = run(dir, 'check-backlog.mjs');
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /log\.md: line 3 on main is changed or missing from every archive here: "First entry\."/);
+});
