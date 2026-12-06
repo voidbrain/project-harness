@@ -455,7 +455,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-112-T02: PR #335 release 10.28.0. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335); [#343](https://github.com/voidbrain/project-harness/pull/343); [#403](https://github.com/voidbrain/project-harness/pull/403) |
+| PR / evidence | Steps: F-112-T02: PR #335 release 10.28.0. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335); [#343](https://github.com/voidbrain/project-harness/pull/343); [#403](https://github.com/voidbrain/project-harness/pull/403); [#410](https://github.com/voidbrain/project-harness/pull/410) |
 | Components | coordinator:F-020 |
 | Opened | 2026-11-26 |
 | Verification | Pending |
