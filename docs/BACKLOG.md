@@ -587,7 +587,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-128-T01: PR #407 F-128-T01 · F-128-T02: PR #407 F-128-T02. [#407](https://github.com/voidbrain/project-harness/pull/407) (F-128-T01, F-128-T02) |
+| PR / evidence | Steps: F-128-T01: PR #407 F-128-T01 · F-128-T02: PR #407 F-128-T02. [#407](https://github.com/voidbrain/project-harness/pull/407) (F-128-T01, F-128-T02), [#408](https://github.com/voidbrain/project-harness/pull/408) (closing sweep) |
 | Opened | 2026-12-06 |
 | Verification | Automated CI · 2026-12-06 · Closed 2026-12-06: F-128-T01 and F-128-T02 merged in #407 (CI run 47689895377 green); Batches and Handover sections added to core/docs/agents/parallel-work.md and docs/agents/parallel-work.md. |
 | Reviewed | 2026-12-06 |
