@@ -4,9 +4,10 @@
   "parent": "F-116",
   "title": "C14: search the backlogs before proposing a record",
   "goal": "core AGENTS.md Work tracking states it once",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "core and root AGENTS.md carry the line; always-loaded rules stay within budget after F-115"
+    "core and root AGENTS.md carry the line; always-loaded rules stay within budget after F-115",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged on main, green main CI run 47692344431 (AGENTS rule within budget)."
   ],
   "dependsOn": [],
   "resources": [
