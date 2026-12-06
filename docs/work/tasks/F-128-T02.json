@@ -4,7 +4,7 @@
   "parent": "F-128",
   "title": "Add Handover section to parallel-work procedure",
   "goal": "Queue handovers between agents at batch boundaries are documented in the template",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "core/docs/agents/parallel-work.md (and mirrored docs/agents/parallel-work.md) adds a Handover section covering batch-boundary transfer, outgoing handover note contents, incoming AGENTS/session-start precedence, takeover confirmation, and one agent per queue/repository batch",
     "npm run check:rules and all project-harness checks pass"
@@ -32,7 +32,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Recorded and implemented 2026-12-06 (owner approved).",
+    "basis": "Recorded and implemented 2026-12-06 (owner approved). Closed 2026-12-06 (Batch #3 closing sweep): project-harness#407 merged on green CI (run 47689895377).",
     "reviewed": "2026-12-06",
     "agentHours": 0,
     "ownerHours": 0,
