@@ -554,7 +554,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-111-T01: PR #391 implemented; awaits review. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#401](https://github.com/voidbrain/project-harness/pull/401); [#402](https://github.com/voidbrain/project-harness/pull/402) |
+| PR / evidence | Steps: F-111-T01: PR #391 implemented; awaits review. [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#401](https://github.com/voidbrain/project-harness/pull/401); [#402](https://github.com/voidbrain/project-harness/pull/402), [#409](https://github.com/voidbrain/project-harness/pull/409) (verify sweep) |
 | Components | coordinator:F-020 |
 | Opened | 2026-11-26 |
 | Verification | Automated CI · 2026-12-06 · Closed 2026-12-06 (Batch #4 verify sweep): all three scenarios (F-111-T01 #391, F-111-T02 #401, F-111-T03 #402) closed on green main CI run 47692344431. |
