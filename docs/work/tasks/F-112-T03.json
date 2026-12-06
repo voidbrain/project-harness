@@ -4,9 +4,10 @@
   "parent": "F-112",
   "title": "Owner: drop the friction requirement, or reword only",
   "goal": "The owner picks (a) or (b) for F-112-T01",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "🧑 The owner answers F-112-T01's question: (a) maintenance.requireMeasurement off by default and no rule-change suggestions from friction numbers, the log kept as a reconcile timer; or (b) the requirement kept and the page reworded only. The answer and its date are recorded on F-112"
+    "🧑 The owner answers F-112-T01's question: (a) maintenance.requireMeasurement off by default and no rule-change suggestions from friction numbers, the log kept as a reconcile timer; or (b) the requirement kept and the page reworded only. The answer and its date are recorded on F-112",
+    "Closed 2026-12-06: owner approved option (a) ('approve drop') — recorded on F-112; F-112-T01 unblocked."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "estimate": "0.25 h owner",
     "basis": "Estimated 2026-12-05. Not a measurement.",
     "reviewed": "2026-12-05",
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "agentHours": 0,
     "ownerKind": "decision"
   },
