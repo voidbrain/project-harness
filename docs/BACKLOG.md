@@ -231,11 +231,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-128-t01"></a>F-128-T01 — Add Batches section to parallel-work procedure | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-128-T02](#f-128-t02) |
-| 🟢 Small | <a id="f-128-t02"></a>F-128-T02 — Add Handover section to parallel-work procedure | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-128-T01](#f-128-t01) | — |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-128-t01"></a>F-128-T01 — Add Batches section to parallel-work procedure | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-128-T02](#f-128-t02) | PR #407 F-128-T01 |
+| 🟢 Small | <a id="f-128-t02"></a>F-128-T02 — Add Handover section to parallel-work procedure | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-128-T01](#f-128-t01) | — | PR #407 F-128-T02 |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -244,7 +244,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Pending |
+| PR / evidence | Steps: F-128-T01: PR #407 F-128-T01 · F-128-T02: PR #407 F-128-T02. [#407](https://github.com/voidbrain/project-harness/pull/407) (F-128-T01, F-128-T02) |
 | Opened | 2026-12-06 |
 | Verification | Pending |
 | Reviewed | 2026-12-06 |
