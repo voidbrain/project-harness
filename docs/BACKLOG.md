@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 28.75 h agent + 1 h owner across 33 open steps of 8 features and 6 other records. Generated from the task files.
+**Remaining effort:** 28.75 h agent + 1 h owner across 31 open steps of 7 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -213,45 +213,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-128"></a>[✨ F-128](#top)
-
-**Parallel-work procedure: closed batches, closing sweeps and agent handovers**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-128-T01 — Add Batches section to parallel-work procedure (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner approved 2026-12-06 ("I'd also add the batch rule ok. and clean every end", "there should be a handover rule", and closing eligible parent records in closing/verify sweeps): the parallel-work procedure covers landing queues and claims, but does not define closed agent batches, closing sweeps, end-of-batch clean-up and reporting, or agent-to-agent queue handovers. |
-| **Reproduce** | Read `core/docs/agents/parallel-work.md`: there is no "Batches" or "Handover" section. |
-| **Check** | `core/docs/agents/parallel-work.md` and its mirrored `docs/agents/parallel-work.md` include the "Batches" (including closing-sweep parent-record closure) and "Handover" sections with every owner-approved requirement; all repository checks (`check:fast`, `check:rules`, `check:work`, `test`) pass. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-128-t01"></a>F-128-T01 — Add Batches section to parallel-work procedure | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-128-T02](#f-128-t02) | PR #407 F-128-T01 |
-| 🟢 Small | <a id="f-128-t02"></a>F-128-T02 — Add Handover section to parallel-work procedure | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-128-T01](#f-128-t01) | — | PR #407 F-128-T02 |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-128.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-128-T01: PR #407 F-128-T01 · F-128-T02: PR #407 F-128-T02. [#407](https://github.com/voidbrain/project-harness/pull/407) (F-128-T01, F-128-T02) |
-| Opened | 2026-12-06 |
-| Verification | Pending |
-| Reviewed | 2026-12-06 |
-
-</details>
-
----
 ### <a id="f-126"></a>[✨ F-126](#top)
 
 **A step can wait for a date: notBefore**
@@ -584,6 +545,52 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+### <a id="f-128"></a>[✨ F-128](#top)
+
+**Parallel-work procedure: closed batches, closing sweeps and agent handovers**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔵 Closed | ◻️ P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Closed 2026-12-06: F-128-T01 and F-128-T02 merged in #407 (CI run 47689895377 green); Batches and Handover sections added to core/docs/agents/parallel-work.md and docs/agents/parallel-work.md.
+
+| | |
+|---|---|
+| **Issue** | Owner approved 2026-12-06 ("I'd also add the batch rule ok. and clean every end", "there should be a handover rule", and closing eligible parent records in closing/verify sweeps): the parallel-work procedure covers landing queues and claims, but does not define closed agent batches, closing sweeps, end-of-batch clean-up and reporting, or agent-to-agent queue handovers. |
+| **Reproduce** | Read `core/docs/agents/parallel-work.md`: there is no "Batches" or "Handover" section. |
+| **Check** | `core/docs/agents/parallel-work.md` and its mirrored `docs/agents/parallel-work.md` include the "Batches" (including closing-sweep parent-record closure) and "Handover" sections with every owner-approved requirement; all repository checks (`check:fast`, `check:rules`, `check:work`, `test`) pass. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 1 h | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-128-t01"></a>F-128-T01 — Add Batches section to parallel-work procedure | 0.5 h | 0 h | Completed | PR #407 F-128-T01 |
+| — | <a id="f-128-t02"></a>F-128-T02 — Add Handover section to parallel-work procedure | 0.5 h | 0 h | Completed | PR #407 F-128-T02 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-128.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-128-T01: PR #407 F-128-T01 · F-128-T02: PR #407 F-128-T02. [#407](https://github.com/voidbrain/project-harness/pull/407) (F-128-T01, F-128-T02), [#408](https://github.com/voidbrain/project-harness/pull/408) (closing sweep) |
+| Opened | 2026-12-06 |
+| Verification | Automated CI · 2026-12-06 · Closed 2026-12-06: F-128-T01 and F-128-T02 merged in #407 (CI run 47689895377 green); Batches and Handover sections added to core/docs/agents/parallel-work.md and docs/agents/parallel-work.md. |
+| Reviewed | 2026-12-06 |
 
 </details>
 
