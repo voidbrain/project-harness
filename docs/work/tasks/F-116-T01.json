@@ -4,10 +4,11 @@
   "parent": "F-116",
   "title": "C13: reconcile the harness only once the template backlog is empty",
   "goal": "session-start states the condition and check-harness says when the reconcile waits",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "session-start \"Harness release\" states it, with the safety or privacy exception",
-    "check-harness names the open record count or the safety fix; fixture test in tools/test-tools.mjs"
+    "check-harness names the open record count or the safety fix; fixture test in tools/test-tools.mjs",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged on main, green main CI run 47692344431 (session-start rule and check-harness fixture test)."
   ],
   "dependsOn": [],
   "resources": [
