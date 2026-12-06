@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-05T13:15:05.450Z",
+  "reviewed": "2026-12-06T19:07:45.884Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "e730dcf56afb662dabdf3f321f659b6a9dbbc77fdc60fef1e3c92ff8051e44ce",
+    "docs/agents/parallel-work.md": "7a60e8e33567405034b1ede018a9a8905b1adc89e3d2512503e9661666e81e51",
     "docs/agents/procedures.md": "9098751144a7164efce49bcdc25b6944561245b7c0ed81d2bce21d2a02b33c8a",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
@@ -150,6 +150,12 @@
       "disposition": "implemented",
       "target": "core/tools/behaviour.mjs",
       "evidence": "F-111-T03, owner decision 2026-11-26 (\"F-020-T05 suggestions ok\", proposals 4 to 6): a behaviour scenario, primary-checkout-stays-on-main, for an existing rule (AGENTS: branch in a separate worktree; the primary checkout stays on main with no edits). Tests committed failing first; a scripted runner passes it 3 of 3. No rule text changed."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/parallel-work.md",
+      "evidence": "F-128-T01 and F-128-T02 (owner approved 2026-12-06): added Batches (closed ~10-step batches, closing sweeps including eligible parent-record closure, clean-up and reporting) and Handover (batch-boundary queue transfer, handover note, repository rules precedence, takeover confirmation, one agent per queue) to core/docs/agents/parallel-work.md and mirrored docs/agents/parallel-work.md. All checks green; no requirement removed."
     }
   ]
 }
