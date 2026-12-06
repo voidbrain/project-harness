@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-128-T01",
+  "parent": "F-128",
+  "title": "Add Batches section to parallel-work procedure",
+  "goal": "Closed ~10-step agent batches, closing sweeps (including eligible parent-record closure), clean-up and reporting are documented in the template",
+  "status": "implemented",
+  "acceptance": [
+    "core/docs/agents/parallel-work.md (and mirrored docs/agents/parallel-work.md) adds a Batches section covering closed ~10-step batches from solution order, freeze at start, closing sweep PRs (including closing parent records whose steps are closed and Check row is met), clean-up of batch worktrees/branches, and end-of-batch report",
+    "npm run check:rules and all project-harness checks pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/agents/parallel-work.md",
+    "docs/agents/parallel-work.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git.",
+  "validation": [
+    "npm run check:rules",
+    "npm run check:backlog",
+    "npm run check:work",
+    "npm test"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Recorded and implemented 2026-12-06 (owner approved).",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "prs": [
+    {
+      "pr": 407,
+      "note": "F-128-T01"
+    }
+  ]
+}
