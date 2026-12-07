@@ -197,7 +197,7 @@ if (existsSync(registry)) {
       }
       // Bounded on both sides with $ as a word character: isOwner$ is not isOwner, and state$ matches itself.
       const defines = new RegExp(
-        `(?<![\\w$])(?:function|const|let|var|class|interface|type|enum)\\s+(${e.names.map((n) => n.replace(/\$/g, '\\$')).join('|')})(?![\\w$])`,
+        `(?<![\\w$])(?:function|const|let|var|class|interface|type|enum)\\s+(${e.names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w$])`,
         'g',
       );
       for (const file of app.filter((f) => f !== own && /\.(ts|mjs)$/.test(f)))
