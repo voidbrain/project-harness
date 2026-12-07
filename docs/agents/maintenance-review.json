@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-07T08:21:36.312Z",
+  "reviewed": "2026-12-07T12:57:31.593Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "1d826c475524418c082f9a34913dbd03cf70f534338eeb6118a17e4f1db8809d",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "7a60e8e33567405034b1ede018a9a8905b1adc89e3d2512503e9661666e81e51",
+    "docs/agents/parallel-work.md": "d4192653b1ccab33a5cbebd59edb4f3fab4d4098fd402205f5741cb49b4d49fb",
     "docs/agents/procedures.md": "9098751144a7164efce49bcdc25b6944561245b7c0ed81d2bce21d2a02b33c8a",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
@@ -63,10 +63,10 @@
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records.md": "cd544a2fb9116b48ca4185b17834593e886a292ae1de6e41750279b533309d47",
     "docs/backlog/review.md": "ef87c07f91c8bf43b56d200dc3ab5d32326fcc35d13733e99a0da2cf5c094d2a",
-    "docs/backlog/steps.md": "21fc9c5c872bb16ada649253b3317482e1531c14f116babfae4d87b29b7ee2a8",
+    "docs/backlog/steps.md": "b6f7c6f11422e2a652da11265b03d99367605f128905bb772f89d4e14e003222",
     "tools/task-claims.mjs": "2aeed0d73651c8dbe23376b5f71a9ce20d2c4d70e4b6c98f540d35caa74c3276",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "b3d3f37af2bf9ad4b4a1df2196d8f2aa0203c8e9a8c702ab227d58732c6b1ddc"
+    "tools/work-items.mjs": "2a6e586ae3ec365b2f85797384014c3ac0c5980927d6238d5ebd489b6d9e54c5"
   },
   "measurements": {
     "samples": 3,
@@ -125,7 +125,7 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
-      "evidence": "F-125-T03 (#412): renderLedger reads a record kept as <ID>.json plus prose <ID>.md, derives status, priority cue, size and next from the steps and refuses authored derived fields, unknown fields, tables or <details> in the prose and a JSON without its prose; task-claims and check-freshness read the JSON form too. Tests in tools/test-work-items.mjs, tools/test-backlog-index.mjs and tools/test-tools.mjs committed failing first; fresh-context review findings fixed. Records still in the Markdown form read as before. No requirement removed."
+      "evidence": "F-127-T01 (#413): an optional step `category` (code, docs, research, evaluation, owner-check, night-run, purchase, hardware) validated by taskCatalog; workItems.categoryRequired (boolean, checked in settings()) makes check:work and new.mjs refuse an open step without one, verified and closed steps exempt; new.mjs --category on record and step, refused before writing. Documented in docs/agents/parallel-work.md and docs/backlog/steps.md. Tests in tools/test-work-items.mjs and tools/test-new.mjs committed failing first; fresh-context review findings fixed; the index column is F-127-T04. Optional field, no requirement removed."
     }
   ]
 }
