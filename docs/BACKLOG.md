@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 22.5 h agent + 0.5 h owner across 27 open steps of 8 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 24 h agent + 0.5 h owner across 28 open steps of 9 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -42,6 +42,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-130-T01: PR #416 · F-130-T02: PR #416. [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+### <a id="f-131"></a>[✨ F-131](#top)
+
+**Every periodic procedure a project runs is declared with an interval, so it comes due**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-131-T01 — Periodic procedures are declared in reviews, and check:freshness finds an undeclared one (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (𖣂 NERV session): "schedule procedures too", then "all projects". The cross-project audit and gap review had no interval and last ran 2026-11-26; project-only procedures (𖣂 NERV's models review, night-run review, Gauntlet runs) are listed in prose only. The template already schedules any review declared as `reviews.<name>.days` (maintenance.md; check:freshness reports it, a solution coordinator's project_health shows it), but nothing asks a project to declare its own periodic procedures there, so a project-only procedure never comes due. |
+| **Reproduce** | Write a project procedure that runs every week without a `reviews` entry: check:freshness never reports it due. |
+| **Check** | `F-131-T01`: maintenance.md and the procedure index say every periodic procedure, project-only ones included, is declared in `reviews.<name>` (days, dir, doc); check:freshness lists a procedure page under docs/agents that names an interval but has no declaration. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-131-t01"></a>F-131-T01 — Periodic procedures are declared in reviews, and check:freshness finds an undeclared one | — | 0 h | 1.5 h | Planned | PR #416 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-131.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-131-T01: PR #416. [#416](https://github.com/voidbrain/project-harness/pull/416) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
