@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-130-T01",
+  "parent": "F-130",
+  "title": "The audit's code area and the architecture review look for code written twice and code in the wrong domain",
+  "goal": "Duplication is an audit item next to dead code",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 (𖣂 NERV session): \"add a procedure to find code duplication, wrong domains etc. in project and cross project\", then, told the dead-code check exists: \"that was not looking for duplicated too?\" and \"ok\" to extending the existing audit and check instead of a new procedure",
+    "audit.md, code area: besides dead or unreachable code and unused exports, \"the same concept or block written more than once in this project, and code in a domain another repository owns (the solution's domain map)\"; architecture-review.md names the same",
+    "Cross-project duplication and domains stay with the solution coordinator's gap review and cross-project audit: linked, not copied",
+    "The Angular stack page names component size and single responsibility as audit items; released with the template"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/agents/audit.md",
+    "docs/agents/audit.md",
+    "core/docs/agents/architecture-review.md",
+    "docs/agents/architecture-review.md",
+    "angular/docs/agents/angular.md",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 416
+    }
+  ]
+}

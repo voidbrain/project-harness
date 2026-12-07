@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-130-T02",
+  "parent": "F-130",
+  "title": "check:conventions: a registered concept defined again outside its module",
+  "goal": "The check that finds unused exports also finds a second definition",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 (𖣂 NERV session): \"add a procedure to find code duplication, wrong domains etc. in project and cross project\", then, told the dead-code check exists: \"that was not looking for duplicated too?\" and \"ok\" to extending the existing audit and check instead of a new procedure",
+    "angular/tools/check-conventions.mjs reads an optional concept registry (docs/entities.json: concept, its module, the names that define it) and reports each definition of a listed name outside its module, next to \"exported but never used\"",
+    "No registry: nothing new is checked. Tests committed failing first on invented sources"
+  ],
+  "dependsOn": [
+    "F-130-T01"
+  ],
+  "resources": [
+    "angular/tools/check-conventions.mjs",
+    "tools/check-conventions.mjs",
+    "angular/docs/agents/angular.md",
+    "tools/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 416
+    }
+  ]
+}

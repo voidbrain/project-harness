@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-129-T01",
+  "parent": "F-129",
+  "title": "check:overlap: close matches among open steps, settled by a relates note",
+  "goal": "An overlapping, superseding or contradicting step is seen before it is built",
+  "status": "planned",
+  "acceptance": [
+    "core/tools/overlap.mjs compares the title, goal and acceptance of each open step added or changed on the branch with every other open step (word overlap after stop words; threshold in .harness.json) and lists the close matches with both IDs",
+    "An optional `relates` list on a step (`{ \"step\": ID or repo:ID, \"kind\": \"overlaps\" | \"supersedes\" | \"contradicts\" | \"distinct\", \"why\": text }`) settles a match; `supersedes` asks that the other step be closed or rewritten in the same change",
+    "With a solution, open steps of the other repositories come from the live index; without one, this repository only",
+    "Tests committed failing first on invented steps: a duplicate is caught, a distinct pair passes with its note, an unrelated step passes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/overlap.mjs",
+    "core/tools/work-items.mjs",
+    "tools/**",
+    "core/docs/backlog/steps.md",
+    "docs/backlog/steps.md",
+    "tools/test-overlap.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 3.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 416
+    }
+  ]
+}
