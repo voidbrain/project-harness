@@ -2,26 +2,21 @@
   "version": 1,
   "id": "F-129-T03",
   "parent": "F-129",
-  "title": "Procedure: review planned work for contradictions, overlaps and duplications, in a project and across the solution",
+  "title": "Backlog review: look for overlapping, superseded and contradicting open steps in this project",
   "goal": "Before a step is planned or a queue is filled, overlapping, superseded and contradicting work is found and settled",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-07 (in a 𖣂 NERV session): \"this went against so many harness rules i dont even undestand how was possible. separation of competence and concepts between coordinator, harness, bricks, nerv and openbando, fpvbuddy, hobo, ... solid and dry, angular best principels. … add a procedure to find contraddictions, overlaps and duplications, in project and cross project. add a procedure to find code duplication, wrong domains etc. in project and cross project.\"",
-    "core/docs/agents/planned-work-review.md: when (before recording a record or step, before filling a queue or batch, at every audit's backlog area, at a solution refresh), how (search titles, goals, acceptance and decisions of this repository and, with a solution, every component through the live index; compare with what is already built, not only with what is planned), and what each finding becomes (merge, supersede with the reason in both, contradiction to the owner as a Decision, distinct with a relates note)",
-    "Linked from AGENTS (procedure table and the search-before-proposing line), the procedure index, BACKLOG-RULES and the audit backlog area; check:rules passes"
+    "One paragraph in docs/backlog/review.md (no new procedure page): before recording a step or filling a queue, and in the audit's backlog area, compare it with the open steps and what is already built in this repository; each finding is merged, superseded with its reason in both, sent to the owner as a Decision, or marked distinct",
+    "Across repositories: the solution coordinator's cross-project audit (stale cross-references, plans against later decisions) and gap review, linked, not copied",
+    "check:rules passes"
   ],
   "dependsOn": [
     "F-129-T01"
   ],
   "resources": [
-    "core/docs/agents/planned-work-review.md",
-    "docs/agents/planned-work-review.md",
-    "core/AGENTS.md",
-    "AGENTS.md",
-    "core/docs/agents/procedures.md",
-    "docs/agents/procedures.md",
-    "core/docs/BACKLOG-RULES.md",
-    "docs/BACKLOG-RULES.md",
+    "core/docs/backlog/review.md",
+    "docs/backlog/review.md",
     "core/docs/agents/audit.md",
     "docs/agents/audit.md"
   ],
@@ -37,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
+    "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
     "reviewed": "2026-12-07",
-    "agentHours": 1.5
+    "agentHours": 0.5
   },
   "category": "docs",
   "prs": [
