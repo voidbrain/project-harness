@@ -33,6 +33,11 @@ Parallel agents build in parallel; they land one at a time. Landing several PRs 
 - **Clean up.** Remove the batch's worktrees and merged branches, local and remote, only those the batch created.
 - **Report.** Report per step: its PR and status, the follow-ups, changed test expectations and owner questions.
 
+## Where a queue lives
+
+- A project names where its agent queues live in a project line. Which steps a queue holds is a plan: it lives in git (the solution order or the project's order file) and changes by PR. Progress (running, done, questions) is operational state, kept by a tool. Who holds a step is the claims branch.
+- Queue data is JSON or a tool's store; prose (the handover note, the report) is Markdown. A queue links each repository's AGENTS.md and copies none of its rules.
+
 ## Handover
 
 - **Batch boundary only.** A queue moves to another agent only at a batch boundary, once the outgoing agent's batch has its closing sweep, clean-up and report done.

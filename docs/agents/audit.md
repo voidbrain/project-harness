@@ -18,14 +18,14 @@ Pin the actual baseline commit and state changed files, inputs, external depende
 
 | Area ID | Required inspection |
 |---|---|
-| code | Bugs, incomplete paths/stubs/TODOs, dead or unreachable code, unused exports/dependencies, error handling, resource cleanup and compatibility. Confirm dynamic/framework uses before removing apparently unused code. |
+| code | Bugs, incomplete paths/stubs/TODOs, dead or unreachable code, unused exports/dependencies, error handling, resource cleanup and compatibility. Confirm dynamic/framework uses before removing apparently unused code. Code written twice: one concept (a type, a rule, a state word, a component) defined in more than one module, or a block repeated, and code in a domain another repository owns (the solution's domain map). Across repositories the solution coordinator's gap review and cross-project audit look; report their findings by link. |
 | logic | Requirements versus behavior; invariants, boundaries, invalid input, state transitions, save/import/undo, coordinates/data contracts and interactions between modules. Trace representative end-to-end paths, not only isolated helpers. |
 | tests | Assertion quality, regression tests, missing branches/workflows, skipped/flaky checks, meaningful coverage and static/security results. Unit, browser, visual and real-device evidence are distinct. |
 | documentation | README, architecture/area notes, commands, guides/clips, examples, generated outputs and design/art/style guidance versus actual behavior. Regenerating text is not rerecording media. |
 | harness | Rule conflicts/duplication, copied/forked/adapted drift, ownership, authorization, tool behavior, impact/coupling maps, measurement/review evidence and justified rule/tool/skill improvements. |
 | security | Privacy/secrets/metadata, trust boundaries, input validation, permission handling and supply-chain/external access. Record required live checks not performed; a metadata check is not a security audit. |
 | delivery | Build/CI/deploy/release status, reproducibility, runtime/dependency versions and external services/data. Check actual runs and skipped jobs; merge is not release. |
-| backlog | Findings, ownership, evidence, states, next actions, dependencies, human requirements, estimates and closable work. Never duplicate an existing ID for the same behavior. |
+| backlog | Findings, ownership, evidence, states, next actions, dependencies, human requirements, estimates and closable work. Never duplicate an existing ID for the same behavior. Open steps that overlap, supersede or contradict each other ([backlog review](../backlog/review.md), "Overlapping plans"). |
 
 Every full report covers all eight. Scoped reports declare their subset. For each area use checked, not-applicable with a reason, or blocked with a named dependency. Checked means the review was performed, not that all observed defects are fixed. Blocked never counts as freshly completed. Record method, evidence, exclusions and residual risks for every area.
 

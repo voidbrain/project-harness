@@ -4,12 +4,13 @@
   "parent": "F-130",
   "title": "The audit's code area and the architecture review look for code written twice and code in the wrong domain",
   "goal": "Duplication is an audit item next to dead code",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-07 (𖣂 NERV session): \"add a procedure to find code duplication, wrong domains etc. in project and cross project\", then, told the dead-code check exists: \"that was not looking for duplicated too?\" and \"ok\" to extending the existing audit and check instead of a new procedure",
     "audit.md, code area: besides dead or unreachable code and unused exports, \"the same concept or block written more than once in this project, and code in a domain another repository owns (the solution's domain map)\"; architecture-review.md names the same",
     "Cross-project duplication and domains stay with the solution coordinator's gap review and cross-project audit: linked, not copied",
-    "The Angular stack page names component size and single responsibility as audit items; released with the template"
+    "The Angular stack page names component size and single responsibility as audit items; released with the template",
+    "2026-12-07, implemented: the audit's code area names code written twice (a concept defined in more than one module, a repeated block) and code in another repository's domain, with cross-repository duplication left to the coordinator's gap review and cross-project audit by link; architecture-review.md names the same; the Angular page makes a component that redraws another's, or grows past one responsibility, an audit finding. Core and copies identical; check:template, check:rules and format:check pass"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +33,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
     "reviewed": "2026-12-07",
-    "agentHours": 1
+    "agentHours": 0,
+    "estimateAgentHours": 1
   },
   "category": "docs",
   "prs": [

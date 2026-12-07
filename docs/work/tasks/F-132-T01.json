@@ -4,11 +4,12 @@
   "parent": "F-132",
   "title": "parallel-work.md: where a queue lives and in what format",
   "goal": "Agent queues are data a project can see and review, not a private Markdown file",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-07 (𖣂 NERV session), on an agent queue kept as a 44 KB hand-edited Markdown file outside every repository: \"do we need more appropriate folders? organizaion? is md needed to be read by humans too? is the best file format btwn agents?\", then \"ok\" to: a project names its queue store; data in JSON, prose in Markdown",
     "core/docs/agents/parallel-work.md and its copy: a project names its queue store in a project line; queue contents (which steps, which queue) are plans in git, progress is operational state, holders are the claims branch; data as JSON or through a tool, prose (the handover note) in Markdown; a queue links each repository's AGENTS.md and copies no rules",
-    "check:rules passes; released with the template"
+    "check:rules passes; released with the template",
+    "2026-12-07, implemented: parallel-work.md \"Where a queue lives\": a project names its queue store in a project line; queue contents are plans in git, progress operational state, holders the claims branch; data JSON or a tool, prose Markdown; a queue links AGENTS.md and copies no rules. Core and copy identical; checks pass"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
     "reviewed": "2026-12-07",
-    "agentHours": 0.5
+    "agentHours": 0,
+    "estimateAgentHours": 0.5
   },
   "category": "docs",
   "prs": [
