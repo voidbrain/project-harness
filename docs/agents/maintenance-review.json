@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-07T16:46:34.787Z",
+  "reviewed": "2026-12-07T17:44:44.094Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "0df78b6ff190ab2f6be416bf3531a0136b7dade01092c873d75068e370fabd30",
+    "docs/agents/parallel-work.md": "2cc423d45c9e0d75c16ee450b3bcce6a50a7bf130b0dfa83b91a35446b1c3f2b",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
@@ -62,11 +62,11 @@
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records.md": "cd544a2fb9116b48ca4185b17834593e886a292ae1de6e41750279b533309d47",
-    "docs/backlog/review.md": "c46c680a93612f1115aec74b59604f7fb81e1b95a560a4b797052fdf2687debc",
-    "docs/backlog/steps.md": "0eae189a04b55afc2d2d1521f763d33c5cae0b7fd6e1ea2a13c47ddaa88a75fa",
+    "docs/backlog/review.md": "31e5355b18733bd5b4dac6c3428cc3aceab03026b9ac306f955c29630dba9046",
+    "docs/backlog/steps.md": "b4ad75fae5f709254813e8a3b743c9c4c4d558df6683f1b4389472942663b86c",
     "tools/task-claims.mjs": "2aeed0d73651c8dbe23376b5f71a9ce20d2c4d70e4b6c98f540d35caa74c3276",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "2a6e586ae3ec365b2f85797384014c3ac0c5980927d6238d5ebd489b6d9e54c5"
+    "tools/work-items.mjs": "fcf621027efba25080486883d7ddb8f27e77435e5f27ad765fe5236c0643fd48"
   },
   "measurements": {
     "samples": 3,
@@ -124,14 +124,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/check-freshness.mjs",
-      "evidence": "F-131-T01 (#419): check:freshness warns about a project page under docs/agents naming a run interval with no reviews.<name>.doc; template pages skipped; `<!-- harness: not a periodic procedure -->` silences a page. Test in tools/test-tools.mjs committed failing first; fresh-context review findings fixed (skip cases now exercised, N-day needs a review word). Warning only; no requirement removed."
+      "target": "core/tools/overlap.mjs",
+      "evidence": "F-129-T01/T02 (#420): check:overlap shows each added or reworded step's 3 nearest open steps and fails only on unsettled near-copies and on a supersedes whose older step is open; new.mjs shows the same neighbours; optional `relates` validated in work-items.mjs. Fresh-context review fixes: an unreadable base warns and passes; a malformed step file is skipped (check:work reports it); steps.md names the template exemption's limit and the fetch it needs. Tests committed failing first. Adds a check; no requirement removed."
     },
     {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "core/docs/backlog/review.md",
-      "evidence": "F-129-T03, F-130-T01, F-132-T01 (#419): backlog review 'Overlapping plans'; the audit code area and architecture review name code written twice and code in another repository's domain; parallel work 'Where a queue lives'; maintenance.md and procedures.md: every periodic procedure is declared in reviews. Text added only, no requirement removed."
+      "target": "core/docs/backlog/steps.md",
+      "evidence": "F-129-T02 (#420): steps.md 'Overlapping steps', parallel-work.md fields and backlog review.md name check:overlap and the four relates kinds; CI runs check:overlap. Text added only."
     }
   ]
 }

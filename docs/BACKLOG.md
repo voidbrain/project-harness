@@ -3,13 +3,53 @@
 Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 21 h agent + 0.5 h owner across 29 open steps of 10 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 16.5 h agent + 0.5 h owner across 29 open steps of 10 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
 
+### <a id="f-129"></a>[✨ F-129](#top)
+
+**Planned work is checked for overlaps, supersedings and contradictions before a step is added or started**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-129-T01 — check:overlap: close matches among open steps, settled by a relates note (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "do we need a more detailed check in planned work to find contradictions, supersedings and overlapping?". The same day an agent proposed splitting nerv F-164-T12 into steps that repeated three open steps (nerv F-164-T63, F-164-T81, F-173-T06) and a field the harness already has (`runner`); only the owner caught it. Rule review covers duplicate rules, nothing covers open steps. |
+| **Reproduce** | Add a step whose goal another open step already covers: no check notices. |
+| **Check** | `F-129-T03`: a paragraph in the backlog review, in-project, linking the coordinator's cross-project audit (owner 2026-12-07: "add a procedure to find contraddictions, overlaps and duplications, in project and cross project"). `F-129-T01`: `npm run check:overlap` compares each new or changed open step with every open step (this repository, and the solution's through the live index when present) and lists close matches; a step that names `relates` (`overlaps`, `supersedes`, `contradicts` or `distinct`, with the other step and a reason) passes. `F-129-T02`: `npm run new` runs it before writing, the backlog rules name it, and it runs in CI. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | 3.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-129-T02](#f-129-t02), [F-129-T03](#f-129-t03) | one-version | PR #416; PR #418; PR #420 |
+| 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | 1 h | 0 h | 0 h | Implemented; verification pending | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418; PR #420 |
+| 🟢 Small | <a id="f-129-t03"></a>F-129-T03 — Backlog review: look for overlapping, superseded and contradicting open steps in this project | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418; PR #419 |
+| 🟢 Small | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 0 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-129.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-129-T01: PR #416; PR #418; PR #420 · F-129-T02: PR #416; PR #418; PR #420 · F-129-T03: PR #416; PR #418; PR #419. [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
 ### <a id="f-131"></a>[✨ F-131](#top)
 
 **Every periodic procedure a project runs is declared with an interval, so it comes due**
@@ -80,46 +120,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-130-T01: PR #416; PR #418; PR #419 · F-130-T02: PR #416; PR #418. [#416](https://github.com/voidbrain/project-harness/pull/416) |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
-
-</details>
-
----
-### <a id="f-129"></a>[✨ F-129](#top)
-
-**Planned work is checked for overlaps, supersedings and contradictions before a step is added or started**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-129-T01 — check:overlap: close matches among open steps, settled by a relates note (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "do we need a more detailed check in planned work to find contradictions, supersedings and overlapping?". The same day an agent proposed splitting nerv F-164-T12 into steps that repeated three open steps (nerv F-164-T63, F-164-T81, F-173-T06) and a field the harness already has (`runner`); only the owner caught it. Rule review covers duplicate rules, nothing covers open steps. |
-| **Reproduce** | Add a step whose goal another open step already covers: no check notices. |
-| **Check** | `F-129-T03`: a paragraph in the backlog review, in-project, linking the coordinator's cross-project audit (owner 2026-12-07: "add a procedure to find contraddictions, overlaps and duplications, in project and cross project"). `F-129-T01`: `npm run check:overlap` compares each new or changed open step with every open step (this repository, and the solution's through the live index when present) and lists close matches; a step that names `relates` (`overlaps`, `supersedes`, `contradicts` or `distinct`, with the other step and a reason) passes. `F-129-T02`: `npm run new` runs it before writing, the backlog rules name it, and it runs in CI. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | — | 0 h | 3.5 h | Planned | — | [F-129-T02](#f-129-t02), [F-129-T03](#f-129-t03) | one-version | PR #416; PR #418 |
-| 🟢 Small | <a id="f-129-t03"></a>F-129-T03 — Backlog review: look for overlapping, superseded and contradicting open steps in this project | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418; PR #419 |
-| 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | — | 0 h | 1 h | Planned | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418 |
-| 🔴 Large | **Total** | 0.5 h (1 of 3 steps) | 0 h (0 of 3 steps recorded) | 4.5 h | 0 of 3 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-129.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-129-T01: PR #416; PR #418 · F-129-T02: PR #416; PR #418 · F-129-T03: PR #416; PR #418; PR #419. [#416](https://github.com/voidbrain/project-harness/pull/416) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |

@@ -3188,6 +3188,40 @@ test('F-114: an optional areas list on a step tags project areas, shown in an Ar
   ])
     assert.throws(() => (step('F-001-T01', { areas }), taskCatalog(root, planned)), /Invalid areas/);
 });
+// F-129-T01: an optional `relates` list settles a close match found by check:overlap.
+test('F-129-T01: a step may say how it relates to another; a malformed note is refused', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  const ok = [
+    { step: 'F-001-T02', kind: 'distinct', why: 'One draws, the other stores' },
+    { step: 'other-repo:F-009-T01', kind: 'supersedes', why: 'Replaces the older plan' },
+  ];
+  step('F-001-T01', { relates: ok });
+  assert.deepEqual(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').relates, ok);
+  for (const relates of [
+    [],
+    'F-001-T02',
+    [{ step: 'F-001-T02', kind: 'similar', why: 'x' }],
+    [{ step: 'F-001-T02', kind: 'overlaps', why: '' }],
+    [{ step: 'F-001', kind: 'overlaps', why: 'x' }],
+    [{ step: 'F-001-T01', kind: 'overlaps', why: 'itself' }],
+    [{ step: 'F-001-T02', kind: 'overlaps', why: 'x', extra: 1 }],
+  ])
+    assert.throws(() => (step('F-001-T01', { relates }), taskCatalog(root, planned)), /Invalid relates/);
+});
+
 test('F-127-T01: an optional category on a step, one of eight; required once the project records it migrated', (t) => {
   const root = fixture(t);
   migrateLedger(root, config);
