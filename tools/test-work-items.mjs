@@ -3188,3 +3188,125 @@ test('F-114: an optional areas list on a step tags project areas, shown in an Ar
   ])
     assert.throws(() => (step('F-001-T01', { areas }), taskCatalog(root, planned)), /Invalid areas/);
 });
+// F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.
+function jsonRecord(t, data = {}) {
+  const root = dir(t),
+    planned = { ...config, featurePlans: true };
+  json(join(root, '.harness.json'), { workItems: { ...planned, views: 'built' } });
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  profiles(root);
+  json(join(root, config.records, 'F-001.json'), {
+    version: 1,
+    id: 'F-001',
+    kind: 'feature',
+    title: 'Invented feature',
+    priority: 'P2',
+    opened: '2026-12-01',
+    reviewed: '2026-12-07',
+    ...data,
+  });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    '# F-001\n\n## Issue\n\nAn invented issue.\n\n## Reproduce\n\nInvented steps.\n\n## Check\n\nAn invented check.\n\n## Notes\n\n2026-12-07: opened.\n',
+  );
+  const effort = { size: 'small', estimate: '2 h', basis: 'Fixture', reviewed: '2026-12-07', agentHours: 2 };
+  const step = (id, more = {}) => json(join(root, config.tasks, id + '.json'), { ...task(id), effort, ...more });
+  step('F-001-T01');
+  return { root, planned, step, effort };
+}
+const summaryOf = (out) => /\| (🔴|🟠|🟡|🟢|🟣|🔵) (\w+) \| ([^|]+) \| ([^|]+) \|/.exec(out).slice(1);
+test('F-125-T03: a JSON record renders with status, priority cue and size derived from its steps', (t) => {
+  const { root, planned, step, effort } = jsonRecord(t);
+  const out = renderLedger(root, planned);
+  assert.deepEqual(summaryOf(out), ['🔴', 'Open', '🔶 P2', '🟡 Medium']);
+  assert.match(out, /\*\*Invented feature\*\*/);
+  assert.match(out, /\| \*\*Check\*\* \| An invented check\. \|/);
+  assert.match(out, /💻 \*\*→\*\* Next: F-001-T01 — One bounded change \(Ready\)\./);
+  step('F-001-T01', { status: 'implemented', effort: { ...effort, agentHours: 0 } });
+  assert.equal(summaryOf(renderLedger(root, planned))[1], 'Implemented');
+  json(join(root, config.records, 'F-001.json'), {
+    ...JSON.parse(readFileSync(join(root, config.records, 'F-001.json'), 'utf8')),
+    verification: { date: '2026-12-07', method: 'Test', result: 'pass', evidence: 'CI run 1' },
+  });
+  assert.equal(summaryOf(renderLedger(root, planned))[1], 'Verified');
+  const held = jsonRecord(t, { hold: { state: 'Blocked', why: 'waits on an invented vendor' } });
+  assert.deepEqual(summaryOf(renderLedger(held.root, held.planned)).slice(0, 3), ['🟣', 'Blocked', '◻️ P2']);
+  // check:work builds and accepts the JSON form beside the Markdown form.
+  assert.equal(checkWorkItems(root).records, 1);
+});
+test('F-125-T03: an authored derived value, an unknown field and a table in the prose are refused', (t) => {
+  for (const [field, value] of [
+    ['status', 'Open'],
+    ['effort', '🟢 Small'],
+    ['size', 'small'],
+    ['remaining', '2 h'],
+    ['dependsOn', ['F-002']],
+    ['unlocks', []],
+    ['human', 'No'],
+    ['next', 'F-001-T01'],
+    ['signal', '🔴'],
+  ]) {
+    const { root, planned } = jsonRecord(t, { [field]: value });
+    assert.throws(() => renderLedger(root, planned), new RegExp(`F-001: ${field} is derived from the steps`));
+  }
+  const unknown = jsonRecord(t, { colour: 'red' });
+  assert.throws(() => renderLedger(unknown.root, unknown.planned), /F-001: unknown field colour/);
+  for (const data of [{ priority: 'P4' }, { kind: 'bug' }, { opened: '2026-13-01' }, { id: 'F-002' }]) {
+    const bad = jsonRecord(t, data);
+    assert.throws(() => renderLedger(bad.root, bad.planned), /F-001:/);
+  }
+  const table = jsonRecord(t);
+  const prose = join(table.root, config.records, 'F-001.md');
+  writeFileSync(prose, readFileSync(prose, 'utf8') + '\n| Field | Value |\n|---|---|\n');
+  assert.throws(() => renderLedger(table.root, table.planned), /F-001\.md: prose holds a table/);
+  const alone = jsonRecord(t);
+  rmSync(join(alone.root, config.records, 'F-001.md'));
+  assert.throws(() => renderLedger(alone.root, alone.planned), /F-001\.json needs its prose file F-001\.md/);
+});
+// F-125-T03 review: every invalid field and prose shape is refused with the record named.
+test('F-125-T03: invalid hold, verification, lists, title, dates and prose shapes are refused', (t) => {
+  for (const data of [
+    { hold: { state: 'Paused', why: 'x' } },
+    { hold: { state: 'Blocked' } },
+    { verification: { date: '2026-12-07', method: 'Test', result: 'pass' } },
+    { verification: { date: 'today', method: 'Test', result: 'pass', evidence: 'x' } },
+    { components: 'core/tools/work-items.mjs' },
+    { decisions: [''] },
+    { title: 'Two\nlines' },
+    { reviewed: '2026-02-30' },
+  ]) {
+    const bad = jsonRecord(t, data);
+    assert.throws(() => renderLedger(bad.root, bad.planned), /F-001: /, JSON.stringify(data));
+  }
+  const nul = jsonRecord(t);
+  writeFileSync(join(nul.root, config.records, 'F-001.json'), 'null');
+  assert.throws(() => renderLedger(nul.root, nul.planned), /F-001: version must be 1/);
+  const prose = (text) => {
+    const r = jsonRecord(t);
+    writeFileSync(join(r.root, config.records, 'F-001.md'), text);
+    return () => renderLedger(r.root, r.planned);
+  };
+  assert.throws(prose('# F-002\n\n## Issue\n\nx\n'), /F-001\.md: prose starts with "# F-001"/);
+  assert.throws(
+    prose('# F-001\n\n## Issue\n\nx\n\n<details>\n<summary>x</summary>\n\nx\n\n</details>\n'),
+    /F-001\.md: prose holds a status line or <details>/,
+  );
+  assert.throws(prose('# F-001\n\n## Issue\n\nx\n\n## Check\n\nx\n'), /F-001\.md: missing ## Reproduce/);
+  // A backslash and a pipe in the prose stay literal in the table cell.
+  assert.match(
+    prose('# F-001\n\n## Issue\n\nC:\\dir | x\n\n## Reproduce\n\ny\n\n## Check\n\nz\n')(),
+    /\| \*\*Issue\*\* \| C:\\\\dir \\\| x \|/,
+  );
+  // Windows line endings read like Unix ones.
+  const crlf = prose('# F-001\r\n\r\n## Issue\r\n\r\nx\r\n\r\n## Reproduce\r\n\r\ny\r\n\r\n## Check\r\n\r\nz\r\n');
+  assert.match(crlf(), /\| \*\*Reproduce\*\* \| y \|/);
+});
+test("F-125-T03 review: a claim reads a JSON record's hold like the Markdown status", (t) => {
+  const { root } = jsonRecord(t, { hold: { state: 'Blocked', why: 'an invented vendor' } });
+  const r = spawnSync(
+    process.execPath,
+    [resolve('core/tools/task-claims.mjs'), 'acquire', '--task', 'F-001-T01', '--owner', 'agent'],
+    { cwd: root, encoding: 'utf8' },
+  );
+  assert.match(r.stderr, /Parent needs human\/prerequisite\/status review/);
+});

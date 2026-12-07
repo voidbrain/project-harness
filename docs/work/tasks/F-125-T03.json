@@ -4,7 +4,7 @@
   "parent": "F-125",
   "title": "Reader, schema and derived fields in work-items and backlog-index",
   "goal": "Tools read the JSON and derive the rest",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Tests committed failing first; an authored derived value is refused; the live index builder reads both forms during migration"
   ],
@@ -33,12 +33,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "4 h",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-07 in about 1.5 h.",
     "reviewed": "2026-12-03",
-    "agentHours": 4,
+    "agentHours": 0,
     "baselineAgentHours": 4,
-    "estimateAgentHours": 4
+    "estimateAgentHours": 4,
+    "actualAgentHours": 1.5,
+    "actualSource": "stated"
   },
   "areas": [
     "live-index-migration"

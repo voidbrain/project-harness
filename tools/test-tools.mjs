@@ -409,6 +409,17 @@ test('check-freshness: merge-commit and squash merges are both found; a records-
 
 // F-123-T02: with workItems.views "live" there is no ledger header: freshness warns for a merged PR whose named step is
 // still open, and for a merged PR no step or record names.
+// F-125-T03 review: under live views a record kept as JSON plus prose counts as an open record.
+test('check-freshness: with live views, an open record kept as JSON is open (F-125-T03)', (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { workItems: live } });
+  write(dir, {
+    'docs/areas.json': JSON.stringify({ areas: [] }),
+    'docs/work/records/F-001.json': JSON.stringify({ version: 1, id: 'F-001', kind: 'feature' }),
+    'docs/work/records/F-001.md': '# F-001\n\n## Issue\n\nx\n',
+  });
+  assert.doesNotMatch(freshness(dir).out, /no backlog record is open/);
+});
 test('check-freshness: with live views, merged PRs are matched to their steps, not to a header', (t) => {
   const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
   const dir = freshProject(t, { stamp: { freshness: { auditDays: 7 }, workItems: live } });

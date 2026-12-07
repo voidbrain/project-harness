@@ -958,14 +958,139 @@ function queueRank(root, config, plannedTasks = null) {
   sorted.forEach(place);
   return new Map(out.map((r, i) => [r.id + '.md', i]));
 }
+// F-125-T03: a record kept as `<ID>.json` (the fields a person decides) and `<ID>.md` (prose under ## Issue, ## Reproduce,
+// ## Check and ## Notes). Status, size, human action, next, depends on and unlocks are computed from the steps and
+// never authored; the record is rendered in the Markdown form, so every reader of that form reads both during migration.
+const RECORD_FIELDS = new Set([
+  'version',
+  'id',
+  'kind',
+  'title',
+  'priority',
+  'opened',
+  'hold',
+  'components',
+  'decisions',
+  'verification',
+  'reviewed',
+]);
+const DERIVED_FIELDS = [
+  'status',
+  'signal',
+  'size',
+  'effort',
+  'remaining',
+  'agentHours',
+  'ownerHours',
+  'dependsOn',
+  'unlocks',
+  'human',
+  'humanAction',
+  'next',
+  'estimates',
+];
+const isDay = (d) =>
+  typeof d === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  Number.isFinite(Date.parse(d)) &&
+  new Date(d).toISOString().startsWith(d);
+function jsonRecord(root, config, id, steps) {
+  const read = readJSON(local(root, `${config.records}/${id}.json`));
+  const data = read && typeof read === 'object' && !Array.isArray(read) ? read : {};
+  const bad = (why) => {
+    throw Error(`${id}: ${why} (docs/work/records/${id}.json)`);
+  };
+  for (const key of Object.keys(data)) {
+    if (DERIVED_FIELDS.includes(key)) bad(`${key} is derived from the steps; remove it`);
+    if (!RECORD_FIELDS.has(key)) bad(`unknown field ${key}`);
+  }
+  if (data.version !== 1) bad('version must be 1');
+  if (data.id !== id) bad(`id must be ${id}`);
+  if (data.kind !== (id.startsWith('B-') ? 'bug' : 'feature'))
+    bad(`kind must be ${id.startsWith('B-') ? 'bug' : 'feature'}`);
+  if (typeof data.title !== 'string' || !data.title.trim() || data.title.includes('\n')) bad('title must be one line');
+  if (!/^P[123]$/.test(data.priority)) bad('priority must be P1, P2 or P3');
+  for (const key of ['opened', 'reviewed']) if (!isDay(data[key])) bad(`${key} must be a YYYY-MM-DD date`);
+  const hold = data.hold ?? null;
+  if (hold !== null && (!['Blocked', 'Investigate'].includes(hold.state) || typeof hold.why !== 'string' || !hold.why))
+    bad('hold must be {state: "Blocked" or "Investigate", why}');
+  for (const key of ['components', 'decisions'])
+    if (data[key] !== undefined && (!Array.isArray(data[key]) || data[key].some((v) => typeof v !== 'string' || !v)))
+      bad(`${key} must be a list of paths or links`);
+  const v = data.verification ?? null;
+  if (v !== null && (!isDay(v.date) || ['method', 'result', 'evidence'].some((k) => typeof v[k] !== 'string' || !v[k])))
+    bad('verification must be {date, method, result, evidence}');
+  const proseFile = `${config.records}/${id}.md`;
+  const prose = readFileSync(local(root, proseFile), 'utf8').replace(/\r\n/g, '\n');
+  if (!prose.startsWith(`# ${id}\n`)) throw Error(`${id}.md: prose starts with "# ${id}"`);
+  if (/^\s*\|/m.test(prose)) throw Error(`${id}.md: prose holds a table; its fields belong in ${id}.json`);
+  if (/<details>|Human action required/.test(prose)) throw Error(`${id}.md: prose holds a status line or <details>`);
+  const sections = new Map(
+    [...prose.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].map((m) => [m[1].trim(), m[2].trim()]),
+  );
+  const cellText = (name) => {
+    const text = sections.get(name);
+    if (!text) throw Error(`${id}.md: missing ## ${name}`);
+    return text
+      .replace(/\\/g, '\\\\')
+      .replace(/\|/g, '\\|')
+      .replace(/\s*\n\s*/g, ' ');
+  };
+  const status =
+    hold?.state ??
+    (v
+      ? 'Verified'
+      : steps.length && steps.every((t) => t.status !== 'planned' && t.status !== 'ready')
+        ? 'Implemented'
+        : 'Open');
+  const cues = { Open: '🔴', Investigate: '🟠', Implemented: '🟡', Verified: '🟢', Blocked: '🟣' };
+  const marker = status === 'Blocked' ? '◻️' : { P1: '🔺', P2: '🔶', P3: '🔹' }[data.priority];
+  const open = steps.filter((t) => t.status !== 'closed');
+  const size = recordSize(steps) ?? (open.length ? stepSize(open.at(-1)) : '🟢 Small');
+  const notes = [hold && `${hold.state}: ${hold.why}`, sections.get('Notes')?.replace(/\s*\n\s*/g, ' ')].filter(
+    Boolean,
+  );
+  const list = (key) => (data[key]?.length ? data[key].join(', ') : '—');
+  return (
+    `### ${id}\n\n**${data.title}**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n` +
+    `| ${cues[status]} | ${marker} ${data.priority} | ${status} | ${size} |\n\n` +
+    `💻 **→ Human action required: No**<br />Next: from tasks.\n\n| | |\n|---|---|\n` +
+    `| **Issue** | ${cellText('Issue')} |\n| **Reproduce** | ${cellText('Reproduce')} |\n| **Check** | ${cellText('Check')} |\n\n` +
+    `<details>\n<summary>Next action, estimates and evidence</summary>\n\n` +
+    `**Next action / closure evidence:** ${notes.join(' ') || '—'}\n\n**Estimates:** from the steps.\n\n` +
+    `| Field | Value |\n|---|---|\n| PR / evidence | — |\n| Components | ${list('components')} |\n` +
+    `| Decisions | ${list('decisions')} |\n| Opened | ${data.opened} |\n` +
+    `| Verification | ${v ? [v.date, v.method, v.result, v.evidence].join(' · ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|') : 'Pending'} |\n` +
+    `| Reviewed | ${data.reviewed} |\n\n</details>\n\n---\n\n`
+  );
+}
+// The Markdown form of an active record: its source file, or the rendering of its JSON form (F-125-T03).
+export function recordText(root, config, file, tasks) {
+  const id = file.slice(0, -3);
+  if (!existsSync(local(root, `${config.records}/${id}.json`)))
+    return readFileSync(local(root, config.records + '/' + file), 'utf8');
+  // Without plans (taskCatalog reading the record IDs) the steps are not loaded yet. With plans but without
+  // featurePlans, renderLedger refuses the "Next: from tasks." line this form renders.
+  return jsonRecord(
+    root,
+    config,
+    id,
+    (tasks ?? []).filter((t) => t.parent === id),
+  );
+}
 export function renderLedger(root, config, withPlans = true) {
   repositorySetting(config);
   const layout = readJSON(local(root, config.layout));
   if (layout.version !== 1 || !Array.isArray(layout.segments)) throw Error('Invalid ledger layout');
   const dir = local(root, config.records),
-    files = existsSync(dir) ? readdirSync(dir).sort() : [],
+    sources = existsSync(dir) ? readdirSync(dir).sort() : [],
+    files = sources.filter((f) => f.endsWith('.md')),
     seen = new Set();
-  for (const file of files) if (!/^[BF]-\d{3}\.md$/.test(file)) throw Error('Unknown record source: ' + file);
+  for (const file of sources)
+    if (!/^[BF]-\d{3}\.(?:md|json)$/.test(file)) throw Error('Unknown record source: ' + file);
+  for (const file of sources)
+    if (file.endsWith('.json') && !files.includes(file.slice(0, -5) + '.md'))
+      throw Error(`${file} needs its prose file ${file.slice(0, -5)}.md`);
   const referenceText =
     layout.segments
       .filter((s) => typeof s.text === 'string')
@@ -1015,7 +1140,7 @@ export function renderLedger(root, config, withPlans = true) {
       if (groups.some((g) => seen.has(g))) throw Error('Duplicate record group');
       for (const g of groups) seen.add(g);
       for (const file of ordered.filter((f) => groups.includes(f[0]))) {
-        const text = readFileSync(local(root, config.records + '/' + file), 'utf8');
+        const text = recordText(root, config, file, stepsOf?.all ?? plannedTasks);
         if (
           !text.startsWith('### ' + file.slice(0, -3) + '\n') ||
           /^### [BF]-\d{3}$/m.test(text.slice(text.indexOf('\n') + 1))
@@ -1461,7 +1586,13 @@ export function checkWorkItems(root = process.cwd()) {
     )
     .map((t) => t.id);
   const recordsDir = local(root, config.records);
-  const active = new Set(existsSync(recordsDir) ? readdirSync(recordsDir).map((f) => f.slice(0, -3)) : []);
+  const active = new Set(
+    existsSync(recordsDir)
+      ? readdirSync(recordsDir)
+          .filter((f) => f.endsWith('.md'))
+          .map((f) => f.slice(0, -3))
+      : [],
+  );
   const recordLevelDependencies = [...active].sort().flatMap((id) => {
     const row = /^\| *Depends on *\| *(.*?) *\|$/m.exec(readFileSync(join(recordsDir, id + '.md'), 'utf8'));
     return row
@@ -1477,7 +1608,7 @@ export function checkWorkItems(root = process.cwd()) {
   const stepsOf = new Map();
   for (const t of catalog.tasks) stepsOf.set(t.parent, [...(stepsOf.get(t.parent) ?? []), t]);
   const proseBlockers = [...active].sort().flatMap((id) => {
-    const text = readFileSync(join(recordsDir, id + '.md'), 'utf8');
+    const text = recordText(root, config, id + '.md', catalog.tasks);
     const next = /^\*\*Next action \/ closure evidence:\*\* *(.*)$/m.exec(text)?.[1] ?? '';
     // The newest entry, so history is not read as current: entries start with a date ("YYYY-MM-DD:", "**YYYY-MM-DD:**"
     // or "YYYY-MM-DD —"); the entry with the latest date counts, wherever it stands. Undated text counts whole.

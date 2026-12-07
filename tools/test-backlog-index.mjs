@@ -636,3 +636,23 @@ test('F-110-T03: CI reads every page of check runs', (t) => {
   assert.equal(r.status, 0, r.stderr);
   assert.ok(JSON.parse(dump(root, 'x.db')).tables.prs.every((p) => p.ci === 'failure'));
 });
+
+test('F-125-T03: a record kept as JSON plus prose gives the same rows as its Markdown form', (t) => {
+  const root = temp(t),
+    repo = join(root, 'alpha'),
+    files = { ...sourceOwned };
+  files['docs/work/records/B-002.json'] = {
+    version: 1,
+    id: 'B-002',
+    kind: 'bug',
+    title: 'Invented bug',
+    priority: 'P1',
+    opened: '2026-11-26',
+    reviewed: '2026-11-26',
+  };
+  files['docs/work/records/B-002.md'] =
+    '# B-002\n\n## Issue\n\nAn issue.\n\n## Reproduce\n\nSteps.\n\n## Check\n\nA check.\n';
+  const commit = repository(repo, files);
+  build(root, 'index.db', 'alpha', repo);
+  assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
+});
