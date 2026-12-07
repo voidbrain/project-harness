@@ -29,6 +29,8 @@ export const TASK_CATEGORIES = Object.freeze([
 // F-095-T01: a step of another repository, `<repo>:<STEP-ID>`, where <repo> is a solution manifest ID. This repository
 // never resolves it: it is an external prerequisite that waits until the step records it in `externalMet`.
 export const EXTERNAL_STEP = /^([a-z][a-z0-9-]*):([BF]-\d{3}-T\d{2})$/;
+// F-129-T01: how a step relates to one that looks alike (check:overlap).
+export const RELATES_KINDS = Object.freeze(['overlaps', 'supersedes', 'contradicts', 'distinct']);
 // The prerequisites a step still waits on: every dependsOn entry except external ones the step records as met.
 export const waitsOn = (t) => (t.dependsOn ?? []).filter((d) => !(t.externalMet ?? []).includes(d));
 // An external step reference, linked to the other repository's ledger row when workItems.externalRepositories names
@@ -1332,6 +1334,7 @@ export function taskCatalog(root, config) {
       'runner',
       'areas',
       'category',
+      'relates',
     ];
     if (
       Object.keys(t).some((k) => !allowed.includes(k)) ||
@@ -1394,6 +1397,29 @@ export function taskCatalog(root, config) {
       throw Error(`Invalid category (one of ${TASK_CATEGORIES.join(', ')}): ${file}`);
     if (config.categoryRequired && t.category === undefined && !['verified', 'closed'].includes(t.status))
       throw Error(`${t.id}: a step names its category (workItems.categoryRequired): ${file}`);
+    // F-129-T01: how this step relates to another that looks alike (check:overlap): overlaps, supersedes, contradicts or
+    // distinct, with why; the other step is one of this repository or <repo>:<STEP-ID>.
+    if (
+      t.relates !== undefined &&
+      (!Array.isArray(t.relates) ||
+        !t.relates.length ||
+        t.relates.length > 32 ||
+        t.relates.some(
+          (r) =>
+            !r ||
+            typeof r !== 'object' ||
+            Object.keys(r).some((k) => !['step', 'kind', 'why'].includes(k)) ||
+            typeof r.step !== 'string' ||
+            (!TASK.test(r.step) && !EXTERNAL_STEP.test(r.step)) ||
+            r.step === t.id ||
+            !RELATES_KINDS.includes(r.kind) ||
+            typeof r.why !== 'string' ||
+            !r.why.trim() ||
+            r.why.length > 500,
+        ) ||
+        new Set(t.relates.map((r) => r.step)).size !== t.relates.length)
+    )
+      throw Error(`Invalid relates (a list of { step, kind: ${RELATES_KINDS.join(' | ')}, why }): ${file}`);
     // F-066: the step's PRs (number and a short note) and its review, so a step PR never edits the record source.
     if (
       t.prs !== undefined &&
