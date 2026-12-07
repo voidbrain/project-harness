@@ -2036,7 +2036,27 @@ test('F-130-T02: check-conventions reports a registered name defined outside its
   assert.match(
     r.out,
     /docs\/entities\.json: entity x needs file \(a source file\) and names \(a list of identifiers\)/,
-  );
+  ); // Review: a folder or a file outside the source folders is not a module.
+  write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'y', file: 'src', names: ['isOwner'] }] } });
+  assert.match(run(dir, 'check-conventions.mjs').out, /entity y needs file \(a source file\)/);
+  // Review: a malformed registry is named, never a crash or a silent pass.
+  for (const bad of ['{bad', '{"entities":{"a":1}}', '{"entities":[null]}', '{"entities":"xy"}']) {
+    writeFileSync(join(dir, 'docs/entities.json'), bad);
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, bad);
+    assert.match(r.out, /docs\/entities\.json must hold an entities list of objects/, bad);
+  }
+  // Review: a name is bounded on both sides, $ included.
+  write(dir, {
+    'docs/entities.json': {
+      version: 1,
+      entities: [{ id: 's', file: 'src/core/steps.ts', names: ['isOwner', 'state$'] }],
+    },
+    'src/app/forecast.ts': 'const isOwner$ = 1;\nconst state$ = 2;\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.doesNotMatch(r.out, /forecast\.ts:1/);
+  assert.match(r.out, /forecast\.ts:2: state\$ defines s again/);
 });
 
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
