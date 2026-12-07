@@ -3,7 +3,7 @@
 Current work ledger, reviewed 7 December 2026 against main `d70ff23` (PRs #405–#422, green CI). v12.2.0 published: F-129 to F-132 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 16 h agent + 0.5 h owner across 21 open steps of 6 features and 7 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 17.5 h agent + 0.5 h owner across 22 open steps of 6 features and 8 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -557,6 +557,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
+
+</details>
+
+---
+### <a id="b-142"></a>[🐞 B-142](#top)
+
+**Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-142-T01 — Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-07 (found closing B-141): open js/regex-injection on core/tools/work-usage.mjs:975 and its tools copy (the task check builds a RegExp from opts.item; already limited to unallocated or a B-/F- ID on the line before, so not exploitable, but flagged), and js/bad-code-sanitization on tools/test-work-items.mjs:236 and tools/test-profiles.mjs:431, open since 2026-12-05. A project copying work-usage.mjs inherits the alert. |
+| **Reproduce** | gh api repos/voidbrain/project-harness/code-scanning/alerts?state=open |
+| **Check** | B-142-T01: the task check compares strings instead of building a regex, the two tests stop generating code from strings, a failing test first where behaviour changes; the six alerts close on main without a dismissal |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-142-t01"></a>B-142-T01 — Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests | — | 0 h | 1.5 h | Planned | PR #425 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-142.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-142-T01: PR #425. — |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
 
 </details>
 
