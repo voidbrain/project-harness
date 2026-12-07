@@ -180,10 +180,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-141-t01"></a>B-141-T01 — new.mjs breaks a table cell on a backslash before a pipe; two patterns escape too little (CodeQL) | — | 0 h | 1 h | Implemented; verification pending |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-141-t01"></a>B-141-T01 — new.mjs breaks a table cell on a backslash before a pipe; two patterns escape too little (CodeQL) | — | 0 h | 1 h | Implemented; verification pending | PR #424 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -192,7 +192,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-141-T01: PR #424. — |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
