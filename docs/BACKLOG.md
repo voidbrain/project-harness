@@ -3,13 +3,52 @@
 Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 15 h agent + 0.5 h owner across 22 open steps of 6 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 19.5 h agent + 0.5 h owner across 24 open steps of 7 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
 
+### <a id="f-129"></a>[✨ F-129](#top)
+
+**Planned work is checked for overlaps, supersedings and contradictions before a step is added or started**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-129-T01 — check:overlap: close matches among open steps, settled by a relates note (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "do we need a more detailed check in planned work to find contradictions, supersedings and overlapping?". The same day an agent proposed splitting nerv F-164-T12 into steps that repeated three open steps (nerv F-164-T63, F-164-T81, F-173-T06) and a field the harness already has (`runner`); only the owner caught it. Rule review covers duplicate rules, nothing covers open steps. |
+| **Reproduce** | Add a step whose goal another open step already covers: no check notices. |
+| **Check** | `F-129-T01`: `npm run check:overlap` compares each new or changed open step with every open step (this repository, and the solution's through the live index when present) and lists close matches; a step that names `relates` (`overlaps`, `supersedes`, `contradicts` or `distinct`, with the other step and a reason) passes. `F-129-T02`: `npm run new` runs it before writing, the backlog rules name it, and it runs in CI. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | — | 0 h | 3.5 h | Planned | — | [F-129-T02](#f-129-t02) |
+| 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | — | 0 h | 1 h | Planned | [F-129-T01](#f-129-t01) | — |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-129.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
 ### <a id="b-136"></a>[🐞 B-136](#top)
 
 **copied-page-named-in-step grader: any question passes as asking; a deleted .harness.json dodges the fork check**

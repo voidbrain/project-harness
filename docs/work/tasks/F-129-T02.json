@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-129-T02",
+  "parent": "F-129",
+  "title": "new.mjs runs the overlap check, the rules name it, CI runs it",
+  "goal": "No step is added without its matches being seen",
+  "status": "planned",
+  "acceptance": [
+    "`npm run new -- record|step` prints the close matches before writing and asks for a relates note on each",
+    "BACKLOG-RULES and docs/backlog/steps.md say when to run it and what each kind means; the CI snippet runs check:overlap; released with the template"
+  ],
+  "dependsOn": [
+    "F-129-T01"
+  ],
+  "resources": [
+    "core/tools/new.mjs",
+    "core/docs/BACKLOG-RULES.md",
+    "docs/BACKLOG-RULES.md",
+    "core/docs/backlog/steps.md",
+    "docs/backlog/steps.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": []
+}
