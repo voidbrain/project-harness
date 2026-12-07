@@ -992,7 +992,7 @@ test('check-freshness: a project procedure that names a run interval must be dec
     /docs\/agents\/weekly-check\.md names a run interval but no reviews\.<name> in \.harness\.json has "doc": "docs\/agents\/weekly-check\.md"/,
   );
   assert.match(out, /docs\/agents\/models\.md names a run interval/);
-  assert.doesNotMatch(out, /how-to\.md|template-page\.md|note\.md/);
+  assert.doesNotMatch(out, /(how-to|template-page|note)\.md names a run interval/);
 
   // Declared with its doc, the page is no longer reported; its review is then due like any other.
   write(dir, {

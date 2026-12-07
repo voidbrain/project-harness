@@ -4,12 +4,13 @@
   "parent": "F-131",
   "title": "Periodic procedures are declared in reviews, and check:freshness finds an undeclared one",
   "goal": "No periodic procedure goes quiet because nobody declared it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-07 (𖣂 NERV session): \"schedule procedures too\", then \"all projects\". The cross-project audit and gap review had no interval and last ran 2026-11-26; project-only procedures (𖣂 NERV's models review, night-run review, Gauntlet runs) are listed in prose only.",
     "maintenance.md and procedures.md: every periodic procedure the project runs, its own included, is declared as reviews.<name> (days, dir, doc), with no new mechanism",
     "check:freshness warns about a page under docs/agents that names a run interval (\"every N days\", \"weekly\", \"monthly\", \"periodic\") and no reviews entry naming it as doc; tests committed failing first on invented pages",
-    "Released with the template; upgrade notes ask each project to declare its own"
+    "Released with the template; upgrade notes ask each project to declare its own",
+    "2026-12-07, implemented: check:freshness (4c) warns about a project page under docs/agents that names a run interval (\"every N days\", \"N-day\", \"every day/week/month\", \"runs weekly\", \"once a month\") with no reviews.<name>.doc pointing to it; template pages (copied, forked, adapted) are skipped; `<!-- harness: not a periodic procedure -->` silences a page. Test tools/test-tools.mjs committed failing first. maintenance.md and procedures.md say every periodic procedure is declared. On the real repositories it reports only nerv docs/agents/models-review.md (\"Every 30 days\"); bare \"daily\"/\"weekly\" were dropped after they matched two harness pages that describe no schedule"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,10 +35,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
     "reviewed": "2026-12-07",
-    "agentHours": 1.5
+    "agentHours": 0,
+    "estimateAgentHours": 1.5
   },
   "category": "code",
   "prs": [
@@ -46,6 +48,9 @@
     },
     {
       "pr": 418
+    },
+    {
+      "pr": 419
     }
   ],
   "areas": [
