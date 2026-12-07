@@ -3,13 +3,52 @@
 Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 21 h agent + 0.5 h owner across 29 open steps of 10 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 19.5 h agent + 0.5 h owner across 29 open steps of 10 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
 
+### <a id="f-130"></a>[✨ F-130](#top)
+
+**The audit's code area and check:conventions also look for code written twice and code in the wrong domain**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "this went against so many harness rules i dont even undestand how was possible. separation of competence and concepts between coordinator, harness, bricks, nerv and openbando, fpvbuddy, hobo, ... solid and dry, angular best principels. … add a procedure to find contraddictions, overlaps and duplications, in project and cross project. add a procedure to find code duplication, wrong domains etc. in project and cross project." In 𖣂 NERV a step is drawn by 13 templates, the owner-step test is written 9 times, there are 7 step-state vocabularies and 4 draft stores (nerv docs/entities.json, F-184-T01); one Angular component is 3017 lines against "small and focused on a single responsibility". The harness asks for single responsibility across repositories (backlog/ownership.md) and the audit's code area looks for dead code, and the audit's code area looks for dead code and unused exports, not for code written twice in one project. Across projects the coordinator's gap review, cross-project audit and domain map already look (last run 2026-11-26); NERV still ran harness 10.27.0. |
+| **Reproduce** | Run an audit on a project with a concept implemented in several places or a component owning another repository's domain: no area or check reports it. |
+| **Check** | `F-130-T01`: the audit's code area, the architecture review and the Angular page name duplication and wrong domains, cross-project left to the coordinator's gap review and cross-project audit (linked); `F-130-T02`: check:conventions reports a registered concept defined outside its module. No new procedure or tool (owner "ok", 2026-12-07). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-130-t01"></a>F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-130-T02](#f-130-t02) | one-version | PR #416; PR #418; PR #419 |
+| 🟢 Small | <a id="f-130-t02"></a>F-130-T02 — check:conventions: a registered concept defined again outside its module | 1.5 h | 0 h | 0 h | Implemented; verification pending | [F-130-T01](#f-130-t01) | — | one-version | PR #416; PR #418 |
+| 🟢 Small | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-130.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-130-T01: PR #416; PR #418; PR #419 · F-130-T02: PR #416; PR #418. [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
 ### <a id="f-131"></a>[✨ F-131](#top)
 
 **Every periodic procedure a project runs is declared with an interval, so it comes due**
@@ -41,45 +80,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-131-T01: PR #416; PR #418; PR #419. [#416](https://github.com/voidbrain/project-harness/pull/416) |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
-
-</details>
-
----
-### <a id="f-130"></a>[✨ F-130](#top)
-
-**The audit's code area and check:conventions also look for code written twice and code in the wrong domain**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "this went against so many harness rules i dont even undestand how was possible. separation of competence and concepts between coordinator, harness, bricks, nerv and openbando, fpvbuddy, hobo, ... solid and dry, angular best principels. … add a procedure to find contraddictions, overlaps and duplications, in project and cross project. add a procedure to find code duplication, wrong domains etc. in project and cross project." In 𖣂 NERV a step is drawn by 13 templates, the owner-step test is written 9 times, there are 7 step-state vocabularies and 4 draft stores (nerv docs/entities.json, F-184-T01); one Angular component is 3017 lines against "small and focused on a single responsibility". The harness asks for single responsibility across repositories (backlog/ownership.md) and the audit's code area looks for dead code, and the audit's code area looks for dead code and unused exports, not for code written twice in one project. Across projects the coordinator's gap review, cross-project audit and domain map already look (last run 2026-11-26); NERV still ran harness 10.27.0. |
-| **Reproduce** | Run an audit on a project with a concept implemented in several places or a component owning another repository's domain: no area or check reports it. |
-| **Check** | `F-130-T01`: the audit's code area, the architecture review and the Angular page name duplication and wrong domains, cross-project left to the coordinator's gap review and cross-project audit (linked); `F-130-T02`: check:conventions reports a registered concept defined outside its module. No new procedure or tool (owner "ok", 2026-12-07). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-130-t01"></a>F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-130-T02](#f-130-t02) | one-version | PR #416; PR #418; PR #419 |
-| 🟡 Medium | <a id="f-130-t02"></a>F-130-T02 — check:conventions: a registered concept defined again outside its module | — | 0 h | 1.5 h | Planned | [F-130-T01](#f-130-t01) | — | one-version | PR #416; PR #418 |
-| 🟡 Medium | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-130.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-130-T01: PR #416; PR #418; PR #419 · F-130-T02: PR #416; PR #418. [#416](https://github.com/voidbrain/project-harness/pull/416) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |

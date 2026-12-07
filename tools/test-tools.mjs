@@ -2026,7 +2026,7 @@ test('F-130-T02: check-conventions reports a registered name defined outside its
   );
   assert.match(r.out, /src\/app\/forecast\.ts:2: Step defines owner-step again/);
   assert.doesNotMatch(r.out, /forecast\.ts:3/);
-  assert.doesNotMatch(r.out, /src\/core\/steps\.ts/);
+  assert.doesNotMatch(r.out, /src\/core\/steps\.ts:\d/, 'the owning file may define them');
   // A malformed registry entry is named, not ignored.
   write(dir, {
     'docs/entities.json': { version: 1, entities: [{ id: 'x', file: 'src/core/steps.ts', names: 'isOwner' }] },

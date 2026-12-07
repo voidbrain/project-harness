@@ -162,6 +162,42 @@ for (const file of app.filter((f) => f.endsWith('.ts'))) {
   }
 }
 
+// F-130-T02: one version of each thing. An optional concept registry, docs/entities.json, gives an entity the `file` that
+// owns it and the `names` that define it (its own and known copies); a listed name declared in any other source file is a
+// second version. An entity without them, or no registry, checks nothing.
+const registry = join(root, 'docs/entities.json');
+if (existsSync(registry)) {
+  const entities = JSON.parse(readFileSync(registry, 'utf8')).entities ?? [];
+  const IDENT = /^[A-Za-z_$][\w$]*$/;
+  for (const e of entities) {
+    if (e.file === undefined && e.names === undefined) continue;
+    if (
+      typeof e.file !== 'string' ||
+      !existsSync(join(root, e.file)) ||
+      !Array.isArray(e.names) ||
+      !e.names.length ||
+      e.names.some((n) => typeof n !== 'string' || !IDENT.test(n))
+    ) {
+      problems.push(
+        `docs/entities.json: entity ${e.id} needs file (a source file) and names (a list of identifiers)`,
+      );
+      continue;
+    }
+    const own = join(root, e.file);
+    const defines = new RegExp(
+      `\\b(?:function|const|let|var|class|interface|type|enum)\\s+(${e.names.map((n) => n.replace(/\$/g, '\\$')).join('|')})\\b`,
+      'g',
+    );
+    for (const file of app.filter((f) => f !== own && /\.(ts|mjs)$/.test(f)))
+      for (const m of text[file].matchAll(defines))
+        report(
+          file,
+          m.index,
+          `${m[1]} defines ${e.id} again: import it from ${e.file} (docs/entities.json)`,
+        );
+  }
+}
+
 if (problems.length) {
   console.error(problems.join('\n'));
   console.error(
