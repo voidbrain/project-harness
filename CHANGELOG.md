@@ -4,6 +4,15 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.1.0, 2026-12-07
+
+- **Steps name their category; records can be kept as JSON; batches and handover rules** (F-127). Minor: optional fields, a new optional record form and new rules text; nothing a project must change to keep passing. Per change below.
+
+- **Steps name their category** (F-127-T01, F-127-T04). Minor. A step JSON may carry `category`: `code`, `docs`, `research`, `evaluation`, `owner-check`, `night-run`, `purchase` or `hardware`; `check:work` refuses any other value. `npm run new -- record|step … --category C` writes it. A project that has given every open step one sets `workItems.categoryRequired: true`; from then on `check:work` and `npm run new` refuse an open step without one (verified and closed steps keep what they had), and a non-boolean value is refused. The backlog index carries it as `steps.category` (string, or null), an additive column: an index file written before it reads null and gains it on the next build.
+- **Records can be kept as JSON data plus Markdown prose** (F-125-T03). Minor, optional. A record may be `<ID>.json` (its data) plus `<ID>.md` (prose only); status, priority cue, size, human action and next are derived from its steps, and an authored derived field, an unknown field, a table or `<details>` in the prose, or a JSON without its prose is refused. Task claims and check:freshness read both forms. Records kept as Markdown read as before; the rules text for the JSON form follows with F-125-T05.
+- **Batches and handover rules** (F-128-T01, F-128-T02). Minor. `docs/agents/parallel-work.md` gains "Batches" (closed batches of about 10 steps from the solution order, frozen at start, each ending with a closing sweep, clean-up and a report) and "Handover".
+- **Upgrade notes**: copy `tools/work-items.mjs`, `tools/new.mjs`, `tools/backlog-index.mjs`, `tools/task-claims.mjs`, `tools/check-freshness.mjs`, `docs/agents/parallel-work.md` and `docs/backlog/steps.md`. Nothing else is required; set `workItems.categoryRequired` only once every open step names its category. Skills to re-read: none; no published skill needs uploading.
+
 ## 12.0.0, 2026-12-05
 
 - **Unpinned actions fail; the solution dashboard retires; dependency audit and axe pass in CI; rule text points to the generators**. Major: a project with a workflow action not pinned to a commit SHA fails check:tooling (F-108-T09), and a coordinator's solution:dashboard script stops working (F-122). Upgrade notes per change below.
