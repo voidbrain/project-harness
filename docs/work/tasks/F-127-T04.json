@@ -4,10 +4,11 @@
   "parent": "F-127",
   "title": "The backlog index carries a step's category",
   "goal": "Live index views can show and group steps by category",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "backlog-index.mjs carries steps.category (string or null) in its table and rows, like steps.runner",
-    "A test covers a step with and without a category"
+    "A test covers a step with and without a category",
+    "2026-12-07, implemented: tools/backlog-index.mjs adds steps.category (string or null) as an additive column, as steps.areas was; documented in docs/backlog/steps.md; test committed failing first (tools/test-backlog-index.mjs)"
   ],
   "dependsOn": [
     "F-127-T01"
@@ -30,7 +31,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
     "reviewed": "2026-12-07",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": []
