@@ -3188,3 +3188,78 @@ test('F-114: an optional areas list on a step tags project areas, shown in an Ar
   ])
     assert.throws(() => (step('F-001-T01', { areas }), taskCatalog(root, planned)), /Invalid areas/);
 });
+// F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.
+function jsonRecord(t, data = {}) {
+  const root = dir(t),
+    planned = { ...config, featurePlans: true };
+  json(join(root, '.harness.json'), { workItems: { ...planned, views: 'built' } });
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  profiles(root);
+  json(join(root, config.records, 'F-001.json'), {
+    version: 1,
+    id: 'F-001',
+    kind: 'feature',
+    title: 'Invented feature',
+    priority: 'P2',
+    opened: '2026-12-01',
+    reviewed: '2026-12-07',
+    ...data,
+  });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    '# F-001\n\n## Issue\n\nAn invented issue.\n\n## Reproduce\n\nInvented steps.\n\n## Check\n\nAn invented check.\n\n## Notes\n\n2026-12-07: opened.\n',
+  );
+  const effort = { size: 'small', estimate: '2 h', basis: 'Fixture', reviewed: '2026-12-07', agentHours: 2 };
+  const step = (id, more = {}) => json(join(root, config.tasks, id + '.json'), { ...task(id), effort, ...more });
+  step('F-001-T01');
+  return { root, planned, step, effort };
+}
+const summaryOf = (out) => /\| (🔴|🟠|🟡|🟢|🟣|🔵) (\w+) \| ([^|]+) \| ([^|]+) \|/.exec(out).slice(1);
+test('F-125-T03: a JSON record renders with status, priority cue and size derived from its steps', (t) => {
+  const { root, planned, step, effort } = jsonRecord(t);
+  const out = renderLedger(root, planned);
+  assert.deepEqual(summaryOf(out), ['🔴', 'Open', '🔶 P2', '🟡 Medium']);
+  assert.match(out, /\*\*Invented feature\*\*/);
+  assert.match(out, /\| \*\*Check\*\* \| An invented check\. \|/);
+  assert.match(out, /💻 \*\*→\*\* Next: F-001-T01 — One bounded change \(Ready\)\./);
+  step('F-001-T01', { status: 'implemented', effort: { ...effort, agentHours: 0 } });
+  assert.equal(summaryOf(renderLedger(root, planned))[1], 'Implemented');
+  json(join(root, config.records, 'F-001.json'), {
+    ...JSON.parse(readFileSync(join(root, config.records, 'F-001.json'), 'utf8')),
+    verification: { date: '2026-12-07', method: 'Test', result: 'pass', evidence: 'CI run 1' },
+  });
+  assert.equal(summaryOf(renderLedger(root, planned))[1], 'Verified');
+  const held = jsonRecord(t, { hold: { state: 'Blocked', why: 'waits on an invented vendor' } });
+  assert.deepEqual(summaryOf(renderLedger(held.root, held.planned)).slice(0, 3), ['🟣', 'Blocked', '◻️ P2']);
+  // check:work builds and accepts the JSON form beside the Markdown form.
+  assert.equal(checkWorkItems(root).records, 1);
+});
+test('F-125-T03: an authored derived value, an unknown field and a table in the prose are refused', (t) => {
+  for (const [field, value] of [
+    ['status', 'Open'],
+    ['effort', '🟢 Small'],
+    ['size', 'small'],
+    ['remaining', '2 h'],
+    ['dependsOn', ['F-002']],
+    ['unlocks', []],
+    ['human', 'No'],
+    ['next', 'F-001-T01'],
+    ['signal', '🔴'],
+  ]) {
+    const { root, planned } = jsonRecord(t, { [field]: value });
+    assert.throws(() => renderLedger(root, planned), new RegExp(`F-001: ${field} is derived from the steps`));
+  }
+  const unknown = jsonRecord(t, { colour: 'red' });
+  assert.throws(() => renderLedger(unknown.root, unknown.planned), /F-001: unknown field colour/);
+  for (const data of [{ priority: 'P4' }, { kind: 'bug' }, { opened: '2026-13-01' }, { id: 'F-002' }]) {
+    const bad = jsonRecord(t, data);
+    assert.throws(() => renderLedger(bad.root, bad.planned), /F-001:/);
+  }
+  const table = jsonRecord(t);
+  const prose = join(table.root, config.records, 'F-001.md');
+  writeFileSync(prose, readFileSync(prose, 'utf8') + '\n| Field | Value |\n|---|---|\n');
+  assert.throws(() => renderLedger(table.root, table.planned), /F-001\.md: prose holds a table/);
+  const alone = jsonRecord(t);
+  rmSync(join(alone.root, config.records, 'F-001.md'));
+  assert.throws(() => renderLedger(alone.root, alone.planned), /F-001\.json needs its prose file F-001\.md/);
+});
