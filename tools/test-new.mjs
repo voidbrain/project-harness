@@ -95,6 +95,34 @@ test('new.mjs record and step write sources that pass check:work and check:backl
   assert.notEqual(checks(root)[1].status, 0);
 });
 
+test('new.mjs keeps a backslash before a pipe inside its table cell (CodeQL js/incomplete-sanitization)', (t) => {
+  const root = copy(t);
+  const made = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    'Backslash',
+    '--issue',
+    'Path a\\|b',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--hours',
+    '0.5',
+  );
+  assert.equal(made.status, 0, made.stderr);
+  const id = /Wrote (F-\d{3})/.exec(made.stdout)?.[1];
+  const row = readFileSync(join(root, 'docs/work/records', id + '.md'), 'utf8')
+    .split('\n')
+    .find((l) => l.startsWith('| **Issue** |'));
+  // An escaped backslash, then an escaped pipe: the row keeps its two cells.
+  assert.equal(row, '| **Issue** | Path a\\\\\\|b |');
+  for (const r of checks(root)) assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test('new.mjs refuses what the checks would refuse, before writing anything', (t) => {
   const root = copy(t);
   for (const args of [
