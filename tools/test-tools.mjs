@@ -973,6 +973,42 @@ test('check-freshness: periodic reviews follow reviews.<name>.days from dated re
   assert.match(fresh.out, /^Fresh:/);
 });
 
+// F-131-T01: a project's own procedure page that names a run interval comes due only once it is declared in reviews.
+test('check-freshness: a project procedure that names a run interval must be declared in reviews (F-131-T01)', (t) => {
+  const page = (body) => `# Invented review\n\n${body}\n`;
+  const dir = freshProject(t, {
+    stamp: { copied: { 'docs/agents/template-page.md': 'core/docs/agents/template-page.md' } },
+  });
+  write(dir, {
+    'docs/agents/weekly-check.md': page('Run it every 7 days and write docs/reviews/weekly-check/<date>.md.'),
+    'docs/agents/models.md': page('The 30-day models review.'),
+    'docs/agents/how-to.md': page('Steps to follow once.'),
+    'docs/agents/template-page.md': page('Monthly, as the template says.'),
+    'docs/agents/note.md': page('<!-- harness: not a periodic procedure -->\nAnswers weekly questions.'),
+  });
+  const out = freshness(dir).out;
+  assert.match(
+    out,
+    /docs\/agents\/weekly-check\.md names a run interval but no reviews\.<name> in \.harness\.json has "doc": "docs\/agents\/weekly-check\.md"/,
+  );
+  assert.match(out, /docs\/agents\/models\.md names a run interval/);
+  assert.doesNotMatch(out, /how-to\.md|template-page\.md|note\.md/);
+
+  // Declared with its doc, the page is no longer reported; its review is then due like any other.
+  write(dir, {
+    '.harness.json': {
+      copied: { 'docs/agents/template-page.md': 'core/docs/agents/template-page.md' },
+      reviews: {
+        'weekly-check': { days: 7, doc: 'docs/agents/weekly-check.md' },
+        models: { days: 30, doc: 'docs/agents/models.md' },
+      },
+    },
+  });
+  const declared = freshness(dir).out;
+  assert.doesNotMatch(declared, /names a run interval/);
+  assert.match(declared, /Review "weekly-check" \(none\) is missing \(limit 7/);
+});
+
 test('check-freshness: periodic reviews reject future, invalid, non-report files, and bad configs (F-083-T03)', (t) => {
   // Future date and unparsable date beside a valid stale/missing report never hide a due review
   const dir = freshProject(t, {
