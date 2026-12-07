@@ -269,12 +269,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
-|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-127-t01"></a>F-127-T01 — Task schema: an optional category field, validated | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-127-T02](#f-127-t02) | 🤖 |
-| 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Planned | [F-127-T01](#f-127-t01) | [F-127-T03](#f-127-t03) | ⏳ 🤖 |
-| 🟢 Small | <a id="f-127-t03"></a>F-127-T03 — Owner: confirm the proposed categories before they are written | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-127-T02](#f-127-t02) | — | ⏳ 🤔 |
-| 🟡 Medium | **Total** | 3 h | 0 h (0 of 3 steps recorded) | 1.5 h agent + 0.5 h owner | 0 of 3 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
+|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-127-t01"></a>F-127-T01 — Task schema: an optional category field, validated | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-127-T02](#f-127-t02) | 🤖 | PR #413 |
+| 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Planned | [F-127-T01](#f-127-t01) | [F-127-T03](#f-127-t03) | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-127-t03"></a>F-127-T03 — Owner: confirm the proposed categories before they are written | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-127-T02](#f-127-t02) | — | ⏳ 🤔 | — |
+| 🟡 Medium | **Total** | 3 h | 0 h (0 of 3 steps recorded) | 1.5 h agent + 0.5 h owner | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -283,7 +283,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#406](https://github.com/voidbrain/project-harness/pull/406) |
+| PR / evidence | Steps: F-127-T01: PR #413. [#406](https://github.com/voidbrain/project-harness/pull/406) |
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
