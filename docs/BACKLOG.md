@@ -31,7 +31,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-130-t01"></a>F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-130-T02](#f-130-t02) | one-version | PR #416; PR #418; PR #419 |
-| 🟢 Small | <a id="f-130-t02"></a>F-130-T02 — check:conventions: a registered concept defined again outside its module | 1.5 h | 0 h | 0 h | Implemented; verification pending | [F-130-T01](#f-130-t01) | — | one-version | PR #416; PR #418 |
+| 🟢 Small | <a id="f-130-t02"></a>F-130-T02 — check:conventions: a registered concept defined again outside its module | 1.5 h | 0 h | 0 h | Implemented; verification pending | [F-130-T01](#f-130-t01) | — | one-version | PR #416; PR #418; PR #421 |
 | 🟢 Small | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | | |
 
 <details>
@@ -41,7 +41,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-130-T01: PR #416; PR #418; PR #419 · F-130-T02: PR #416; PR #418. [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| PR / evidence | Steps: F-130-T01: PR #416; PR #418; PR #419 · F-130-T02: PR #416; PR #418; PR #421. [#416](https://github.com/voidbrain/project-harness/pull/416) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
