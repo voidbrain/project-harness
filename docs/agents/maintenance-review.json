@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-07T12:57:31.593Z",
+  "reviewed": "2026-12-07T12:57:47.078Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -63,7 +63,7 @@
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records.md": "cd544a2fb9116b48ca4185b17834593e886a292ae1de6e41750279b533309d47",
     "docs/backlog/review.md": "ef87c07f91c8bf43b56d200dc3ab5d32326fcc35d13733e99a0da2cf5c094d2a",
-    "docs/backlog/steps.md": "b6f7c6f11422e2a652da11265b03d99367605f128905bb772f89d4e14e003222",
+    "docs/backlog/steps.md": "0eae189a04b55afc2d2d1521f763d33c5cae0b7fd6e1ea2a13c47ddaa88a75fa",
     "tools/task-claims.mjs": "2aeed0d73651c8dbe23376b5f71a9ce20d2c4d70e4b6c98f540d35caa74c3276",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
     "tools/work-items.mjs": "2a6e586ae3ec365b2f85797384014c3ac0c5980927d6238d5ebd489b6d9e54c5"
@@ -124,8 +124,8 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/work-items.mjs",
-      "evidence": "F-127-T01 (#413): an optional step `category` (code, docs, research, evaluation, owner-check, night-run, purchase, hardware) validated by taskCatalog; workItems.categoryRequired (boolean, checked in settings()) makes check:work and new.mjs refuse an open step without one, verified and closed steps exempt; new.mjs --category on record and step, refused before writing. Documented in docs/agents/parallel-work.md and docs/backlog/steps.md. Tests in tools/test-work-items.mjs and tools/test-new.mjs committed failing first; fresh-context review findings fixed; the index column is F-127-T04. Optional field, no requirement removed."
+      "target": "core/tools/backlog-index.mjs",
+      "evidence": "F-127-T04 (#414): the backlog index adds steps.category (string, or null), an additive column read as null from an older file and added on the next build, as steps.areas was; documented in docs/backlog/steps.md. Test in tools/test-backlog-index.mjs committed failing first; mechanical review passed. Builds on F-127-T01 (#413). No requirement removed."
     }
   ]
 }

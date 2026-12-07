@@ -106,6 +106,7 @@ const sourceOwned = {
     status: 'planned',
     runner: 'owner',
     areas: ['design', 'work-graph'],
+    category: 'owner-check',
     dependsOn: ['F-001-T01'],
     effort: effort({ ownerHours: 0.5, ownerKind: 'decision' }),
   }),
@@ -114,6 +115,7 @@ const sourceOwned = {
     status: 'ready',
     runner: 'night',
     areas: ['backend'],
+    category: 'code',
     dependsOn: ['beta:F-003-T01'],
     effort: effort({ agentHours: 1 }),
   }),
@@ -172,6 +174,7 @@ const expectedSourceOwned = (commit) => ({
         owner_hours: null,
         runner: 'night',
         areas: '["backend"]',
+        category: 'code',
         file: 'docs/work/tasks/B-002-T01.json',
       },
       {
@@ -185,6 +188,7 @@ const expectedSourceOwned = (commit) => ({
         owner_hours: null,
         runner: null,
         areas: null,
+        category: null,
         file: 'docs/work/tasks/F-001-T01.json',
       },
       {
@@ -198,6 +202,7 @@ const expectedSourceOwned = (commit) => ({
         owner_hours: 0.5,
         runner: 'owner',
         areas: '["design","work-graph"]',
+        category: 'owner-check',
         file: 'docs/work/tasks/F-001-T02.json',
       },
     ],
@@ -307,6 +312,8 @@ test('F-114: an index file written on 10.26.0 (with runner, without areas) dumps
   const before = JSON.parse(dump(root, 'index.db')).tables.steps[0];
   assert.equal(before.runner, 'agent');
   assert.equal(before.areas, null);
+  // F-127-T04: so is the category column, added the same way.
+  assert.equal(before.category, null);
   build(root, 'index.db', 'alpha', repo);
   assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
 });

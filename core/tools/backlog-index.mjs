@@ -25,6 +25,7 @@ const TABLES = {
     'file',
     'runner',
     'areas',
+    'category',
   ],
   depends_on: ['repo', 'item', 'target', 'file'],
   prs: ['repo', 'item', 'number', 'state', 'merged_at', 'ci', 'file'],
@@ -179,6 +180,8 @@ export function readSnapshot(dir, repo, ownerName) {
       file,
       runner: t.runner ?? null,
       areas: t.areas?.length ? JSON.stringify(t.areas) : null,
+      // F-127-T04: the step's kind of work, null before the project gives it one.
+      category: t.category ?? null,
     });
     for (const target of t.dependsOn) rows.depends_on.push({ repo, item: t.id, target, file });
     for (const p of t.prs ?? [])
