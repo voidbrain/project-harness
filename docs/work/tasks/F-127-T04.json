@@ -4,7 +4,7 @@
   "parent": "F-127",
   "title": "The backlog index carries a step's category",
   "goal": "Live index views can show and group steps by category",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "backlog-index.mjs carries steps.category (string or null) in its table and rows, like steps.runner",
     "A test covers a step with and without a category",

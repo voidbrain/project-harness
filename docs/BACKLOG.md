@@ -1,132 +1,15 @@
 # Project harness backlog
 
-Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 7 December 2026 against main `d70ff23` (PRs #405–#422, green CI). v12.2.0 published: F-129 to F-132 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 15 h agent + 0.5 h owner across 29 open steps of 10 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 15 h agent + 0.5 h owner across 20 open steps of 6 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
 
-### <a id="f-129"></a>[✨ F-129](#top)
-
-**Planned work is checked for overlaps, supersedings and contradictions before a step is added or started**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-129-T01 — check:overlap: close matches among open steps, settled by a relates note (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "do we need a more detailed check in planned work to find contradictions, supersedings and overlapping?". The same day an agent proposed splitting nerv F-164-T12 into steps that repeated three open steps (nerv F-164-T63, F-164-T81, F-173-T06) and a field the harness already has (`runner`); only the owner caught it. Rule review covers duplicate rules, nothing covers open steps. |
-| **Reproduce** | Add a step whose goal another open step already covers: no check notices. |
-| **Check** | `F-129-T03`: a paragraph in the backlog review, in-project, linking the coordinator's cross-project audit (owner 2026-12-07: "add a procedure to find contraddictions, overlaps and duplications, in project and cross project"). `F-129-T01`: `npm run check:overlap` compares each new or changed open step with every open step (this repository, and the solution's through the live index when present) and lists close matches; a step that names `relates` (`overlaps`, `supersedes`, `contradicts` or `distinct`, with the other step and a reason) passes. `F-129-T02`: `npm run new` runs it before writing, the backlog rules name it, and it runs in CI. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | 3.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-129-T02](#f-129-t02), [F-129-T03](#f-129-t03) | one-version | PR #416; PR #418; PR #420 |
-| 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | 1 h | 0 h | 0 h | Implemented; verification pending | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418; PR #420 |
-| 🟢 Small | <a id="f-129-t03"></a>F-129-T03 — Backlog review: look for overlapping, superseded and contradicting open steps in this project | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418; PR #419 |
-| 🟢 Small | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 0 h | 0 of 3 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-129.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-129-T01: PR #416; PR #418; PR #420 · F-129-T02: PR #416; PR #418; PR #420 · F-129-T03: PR #416; PR #418; PR #419. [#416](https://github.com/voidbrain/project-harness/pull/416) |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
-
-</details>
-
----
-### <a id="f-130"></a>[✨ F-130](#top)
-
-**The audit's code area and check:conventions also look for code written twice and code in the wrong domain**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "this went against so many harness rules i dont even undestand how was possible. separation of competence and concepts between coordinator, harness, bricks, nerv and openbando, fpvbuddy, hobo, ... solid and dry, angular best principels. … add a procedure to find contraddictions, overlaps and duplications, in project and cross project. add a procedure to find code duplication, wrong domains etc. in project and cross project." In 𖣂 NERV a step is drawn by 13 templates, the owner-step test is written 9 times, there are 7 step-state vocabularies and 4 draft stores (nerv docs/entities.json, F-184-T01); one Angular component is 3017 lines against "small and focused on a single responsibility". The harness asks for single responsibility across repositories (backlog/ownership.md) and the audit's code area looks for dead code, and the audit's code area looks for dead code and unused exports, not for code written twice in one project. Across projects the coordinator's gap review, cross-project audit and domain map already look (last run 2026-11-26); NERV still ran harness 10.27.0. |
-| **Reproduce** | Run an audit on a project with a concept implemented in several places or a component owning another repository's domain: no area or check reports it. |
-| **Check** | `F-130-T01`: the audit's code area, the architecture review and the Angular page name duplication and wrong domains, cross-project left to the coordinator's gap review and cross-project audit (linked); `F-130-T02`: check:conventions reports a registered concept defined outside its module. No new procedure or tool (owner "ok", 2026-12-07). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-130-t01"></a>F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-130-T02](#f-130-t02) | one-version | PR #416; PR #418; PR #419 |
-| 🟢 Small | <a id="f-130-t02"></a>F-130-T02 — check:conventions: a registered concept defined again outside its module | 1.5 h | 0 h | 0 h | Implemented; verification pending | [F-130-T01](#f-130-t01) | — | one-version | PR #416; PR #418; PR #421 |
-| 🟢 Small | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-130.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-130-T01: PR #416; PR #418; PR #419 · F-130-T02: PR #416; PR #418; PR #421. [#416](https://github.com/voidbrain/project-harness/pull/416) |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
-
-</details>
-
----
-### <a id="f-131"></a>[✨ F-131](#top)
-
-**Every periodic procedure a project runs is declared with an interval, so it comes due**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-131-T01 — Periodic procedures are declared in reviews, and check:freshness finds an undeclared one (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-07 (𖣂 NERV session): "schedule procedures too", then "all projects". The cross-project audit and gap review had no interval and last ran 2026-11-26; project-only procedures (𖣂 NERV's models review, night-run review, Gauntlet runs) are listed in prose only. The template already schedules any review declared as `reviews.<name>.days` (maintenance.md; check:freshness reports it, a solution coordinator's project_health shows it), but nothing asks a project to declare its own periodic procedures there, so a project-only procedure never comes due. |
-| **Reproduce** | Write a project procedure that runs every week without a `reviews` entry: check:freshness never reports it due. |
-| **Check** | `F-131-T01`: maintenance.md and the procedure index say every periodic procedure, project-only ones included, is declared in `reviews.<name>` (days, dir, doc); check:freshness lists a procedure page under docs/agents that names an interval but has no declaration. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-131-t01"></a>F-131-T01 — Periodic procedures are declared in reviews, and check:freshness finds an undeclared one | 1.5 h | 0 h | 0 h | Implemented; verification pending | one-version | PR #416; PR #418; PR #419 |
-| 🟢 Small | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-131.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-131-T01: PR #416; PR #418; PR #419. [#416](https://github.com/voidbrain/project-harness/pull/416) |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
-
-</details>
-
----
 ### <a id="b-136"></a>[🐞 B-136](#top)
 
 **copied-page-named-in-step grader: any question passes as asking; a deleted .harness.json dodges the fork check**
@@ -330,44 +213,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-132"></a>[✨ F-132](#top)
-
-**Parallel work names where a project keeps its agent queues, as data, not a hand-edited file**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-132-T01 — parallel-work.md: where a queue lives and in what format (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-07 (𖣂 NERV session), on an agent queue kept as a 44 KB hand-edited Markdown file outside every repository: "do we need more appropriate folders? organizaion? is md needed to be read by humans too? is the best file format btwn agents?", then "ok" to: a project names its queue store; data in JSON, prose in Markdown. parallel-work.md (F-128, "Handover") says the handover note goes "in the queue file" without saying where it lives or its format, so queues ended up as Markdown outside version control, repeating each repository's AGENTS.md rules. |
-| **Reproduce** | Read core/docs/agents/parallel-work.md, "Batches" and "Handover": no location or format for the queue. |
-| **Check** | `F-132-T01`: parallel-work.md says a project names its queue store in a project line (git for queue contents, an operational store for progress, the claims branch for holders), keeps queue data as JSON or in a tool and prose in Markdown, and links each repository's AGENTS.md instead of copying rules into a queue. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-132-t01"></a>F-132-T01 — parallel-work.md: where a queue lives and in what format | 0.5 h | 0 h | 0 h | Implemented; verification pending | one-version | PR #417; PR #418; PR #419 |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-132.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-132-T01: PR #417; PR #418; PR #419. [#417](https://github.com/voidbrain/project-harness/pull/417) |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
-
-</details>
-
----
 ### <a id="f-126"></a>[✨ F-126](#top)
 
 **A step can wait for a date: notBefore**
@@ -414,7 +259,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h agent + 0.5 h owner | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-127-T01 — Task schema: an optional category field, validated (Implemented; verification pending).
+💻 **→** Next: F-127-T02 — Migration tool: propose a category for every open step (Planned).
 
 | | |
 |---|---|
@@ -426,11 +271,18 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
 |---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-127-t01"></a>F-127-T01 — Task schema: an optional category field, validated | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-127-T02](#f-127-t02), [F-127-T04](#f-127-t04) | 🤖 | PR #413 |
-| 🟢 Small | <a id="f-127-t04"></a>F-127-T04 — The backlog index carries a step's category | — | 0 h | 0 h | Implemented; verification pending | [F-127-T01](#f-127-t01) | — | 🤖 | PR #414 |
-| 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Planned | [F-127-T01](#f-127-t01) | [F-127-T03](#f-127-t03) | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Planned | — | [F-127-T03](#f-127-t03) | 🤖 | — |
 | 🟢 Small | <a id="f-127-t03"></a>F-127-T03 — Owner: confirm the proposed categories before they are written | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-127-T02](#f-127-t02) | — | ⏳ 🤔 | — |
-| 🟡 Medium | **Total** | 3 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 1.5 h agent + 0.5 h owner | 0 of 4 completed | | | | |
+| 🟡 Medium | **Total** | 3 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 1.5 h agent + 0.5 h owner | 2 of 4 completed | | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-127-t01"></a>F-127-T01 — Task schema: an optional category field, validated | 1.5 h | 0 h | Completed | PR #413 |
+| — | <a id="f-127-t04"></a>F-127-T04 — The backlog index carries a step's category | — | 0 h | Completed | PR #414 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>

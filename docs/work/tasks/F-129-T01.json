@@ -4,7 +4,7 @@
   "parent": "F-129",
   "title": "check:overlap: close matches among open steps, settled by a relates note",
   "goal": "An overlapping, superseding or contradicting step is seen before it is built",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "core/tools/overlap.mjs compares the title, goal and acceptance of each open step added or changed on the branch with every other open step (word overlap after stop words; threshold in .harness.json) and lists the close matches with both IDs",
     "An optional `relates` list on a step (`{ \"step\": ID or repo:ID, \"kind\": \"overlaps\" | \"supersedes\" | \"contradicts\" | \"distinct\", \"why\": text }`) settles a match; `supersedes` asks that the other step be closed or rewritten in the same change",
@@ -33,7 +33,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-07.",
     "reviewed": "2026-12-07",
     "agentHours": 0,
     "estimateAgentHours": 3.5

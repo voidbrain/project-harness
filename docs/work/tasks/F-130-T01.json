@@ -4,7 +4,7 @@
   "parent": "F-130",
   "title": "The audit's code area and the architecture review look for code written twice and code in the wrong domain",
   "goal": "Duplication is an audit item next to dead code",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-07 (𖣂 NERV session): \"add a procedure to find code duplication, wrong domains etc. in project and cross project\", then, told the dead-code check exists: \"that was not looking for duplicated too?\" and \"ok\" to extending the existing audit and check instead of a new procedure",
     "audit.md, code area: besides dead or unreachable code and unused exports, \"the same concept or block written more than once in this project, and code in a domain another repository owns (the solution's domain map)\"; architecture-review.md names the same",
@@ -34,7 +34,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-07.",
     "reviewed": "2026-12-07",
     "agentHours": 0,
     "estimateAgentHours": 1
