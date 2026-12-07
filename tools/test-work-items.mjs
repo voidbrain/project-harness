@@ -3263,3 +3263,45 @@ test('F-125-T03: an authored derived value, an unknown field and a table in the 
   rmSync(join(alone.root, config.records, 'F-001.md'));
   assert.throws(() => renderLedger(alone.root, alone.planned), /F-001\.json needs its prose file F-001\.md/);
 });
+// F-125-T03 review: every invalid field and prose shape is refused with the record named.
+test('F-125-T03: invalid hold, verification, lists, title, dates and prose shapes are refused', (t) => {
+  for (const data of [
+    { hold: { state: 'Paused', why: 'x' } },
+    { hold: { state: 'Blocked' } },
+    { verification: { date: '2026-12-07', method: 'Test', result: 'pass' } },
+    { verification: { date: 'today', method: 'Test', result: 'pass', evidence: 'x' } },
+    { components: 'core/tools/work-items.mjs' },
+    { decisions: [''] },
+    { title: 'Two\nlines' },
+    { reviewed: '2026-02-30' },
+  ]) {
+    const bad = jsonRecord(t, data);
+    assert.throws(() => renderLedger(bad.root, bad.planned), /F-001: /, JSON.stringify(data));
+  }
+  const nul = jsonRecord(t);
+  writeFileSync(join(nul.root, config.records, 'F-001.json'), 'null');
+  assert.throws(() => renderLedger(nul.root, nul.planned), /F-001: version must be 1/);
+  const prose = (text) => {
+    const r = jsonRecord(t);
+    writeFileSync(join(r.root, config.records, 'F-001.md'), text);
+    return () => renderLedger(r.root, r.planned);
+  };
+  assert.throws(prose('# F-002\n\n## Issue\n\nx\n'), /F-001\.md: prose starts with "# F-001"/);
+  assert.throws(
+    prose('# F-001\n\n## Issue\n\nx\n\n<details>\n<summary>x</summary>\n\nx\n\n</details>\n'),
+    /F-001\.md: prose holds a status line or <details>/,
+  );
+  assert.throws(prose('# F-001\n\n## Issue\n\nx\n\n## Check\n\nx\n'), /F-001\.md: missing ## Reproduce/);
+  // Windows line endings read like Unix ones.
+  const crlf = prose('# F-001\r\n\r\n## Issue\r\n\r\nx\r\n\r\n## Reproduce\r\n\r\ny\r\n\r\n## Check\r\n\r\nz\r\n');
+  assert.match(crlf(), /\| \*\*Reproduce\*\* \| y \|/);
+});
+test("F-125-T03 review: a claim reads a JSON record's hold like the Markdown status", (t) => {
+  const { root } = jsonRecord(t, { hold: { state: 'Blocked', why: 'an invented vendor' } });
+  const r = spawnSync(
+    process.execPath,
+    [resolve('core/tools/task-claims.mjs'), 'acquire', '--task', 'F-001-T01', '--owner', 'agent'],
+    { cwd: root, encoding: 'utf8' },
+  );
+  assert.match(r.stderr, /Parent needs human\/prerequisite\/status review/);
+});

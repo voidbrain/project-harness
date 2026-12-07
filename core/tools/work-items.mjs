@@ -995,11 +995,12 @@ const isDay = (d) =>
   Number.isFinite(Date.parse(d)) &&
   new Date(d).toISOString().startsWith(d);
 function jsonRecord(root, config, id, steps) {
-  const data = readJSON(local(root, `${config.records}/${id}.json`));
+  const read = readJSON(local(root, `${config.records}/${id}.json`));
+  const data = read && typeof read === 'object' && !Array.isArray(read) ? read : {};
   const bad = (why) => {
     throw Error(`${id}: ${why} (docs/work/records/${id}.json)`);
   };
-  for (const key of Object.keys(data ?? {})) {
+  for (const key of Object.keys(data)) {
     if (DERIVED_FIELDS.includes(key)) bad(`${key} is derived from the steps; remove it`);
     if (!RECORD_FIELDS.has(key)) bad(`unknown field ${key}`);
   }
@@ -1020,7 +1021,7 @@ function jsonRecord(root, config, id, steps) {
   if (v !== null && (!isDay(v.date) || ['method', 'result', 'evidence'].some((k) => typeof v[k] !== 'string' || !v[k])))
     bad('verification must be {date, method, result, evidence}');
   const proseFile = `${config.records}/${id}.md`;
-  const prose = readFileSync(local(root, proseFile), 'utf8');
+  const prose = readFileSync(local(root, proseFile), 'utf8').replace(/\r\n/g, '\n');
   if (!prose.startsWith(`# ${id}\n`)) throw Error(`${id}.md: prose starts with "# ${id}"`);
   if (/^\s*\|/m.test(prose)) throw Error(`${id}.md: prose holds a table; its fields belong in ${id}.json`);
   if (/<details>|Human action required/.test(prose)) throw Error(`${id}.md: prose holds a status line or <details>`);
@@ -1061,7 +1062,7 @@ function jsonRecord(root, config, id, steps) {
   );
 }
 // The Markdown form of an active record: its source file, or the rendering of its JSON form (F-125-T03).
-function recordText(root, config, file, tasks) {
+export function recordText(root, config, file, tasks) {
   const id = file.slice(0, -3);
   if (!existsSync(local(root, `${config.records}/${id}.json`)))
     return readFileSync(local(root, config.records + '/' + file), 'utf8');

@@ -404,7 +404,8 @@ function hasOpenRoadmapMilestone(markdown) {
   const backlogText = live
     ? existsSync(recordsDir)
       ? readdirSync(recordsDir)
-          .map((f) => readFileSync(join(recordsDir, f), 'utf8'))
+          // F-125-T03: a record kept as JSON is active until work:close archives it, so it counts as open.
+          .map((f) => (f.endsWith('.json') ? `### ${f.slice(0, -5)}\n` : readFileSync(join(recordsDir, f), 'utf8')))
           .join('\n')
       : ''
     : existsSync(backlog)
