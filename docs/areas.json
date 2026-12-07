@@ -1,6 +1,10 @@
 {
   "areas": [
     {
+      "id": "one-version",
+      "title": "One version: no repeated code, rules or plans"
+    },
+    {
       "id": "live-index-migration",
       "title": "Projects on the live index"
     },
