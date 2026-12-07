@@ -28,11 +28,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-130-t01"></a>F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain | — | 0 h | 1 h | Planned | — | [F-130-T02](#f-130-t02) | PR #416 |
-| 🟡 Medium | <a id="f-130-t02"></a>F-130-T02 — check:conventions: a registered concept defined again outside its module | — | 0 h | 1.5 h | Planned | [F-130-T01](#f-130-t01) | — | PR #416 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-130-t01"></a>F-130-T01 — The audit's code area and the architecture review look for code written twice and code in the wrong domain | — | 0 h | 1 h | Planned | — | [F-130-T02](#f-130-t02) | one-version | PR #416 |
+| 🟡 Medium | <a id="f-130-t02"></a>F-130-T02 — check:conventions: a registered concept defined again outside its module | — | 0 h | 1.5 h | Planned | [F-130-T01](#f-130-t01) | — | one-version | PR #416 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -67,10 +67,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-131-t01"></a>F-131-T01 — Periodic procedures are declared in reviews, and check:freshness finds an undeclared one | — | 0 h | 1.5 h | Planned | PR #416 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-131-t01"></a>F-131-T01 — Periodic procedures are declared in reviews, and check:freshness finds an undeclared one | — | 0 h | 1.5 h | Planned | one-version | PR #416 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -105,12 +105,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | — | 0 h | 3.5 h | Planned | — | [F-129-T02](#f-129-t02), [F-129-T03](#f-129-t03) | PR #416 |
-| 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | — | 0 h | 1 h | Planned | [F-129-T01](#f-129-t01) | — | PR #416 |
-| 🟢 Small | <a id="f-129-t03"></a>F-129-T03 — Backlog review: look for overlapping, superseded and contradicting open steps in this project | — | 0 h | 0.5 h | Planned | [F-129-T01](#f-129-t01) | — | PR #416 |
-| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 5 h | 0 of 3 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | — | 0 h | 3.5 h | Planned | — | [F-129-T02](#f-129-t02), [F-129-T03](#f-129-t03) | one-version | PR #416 |
+| 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | — | 0 h | 1 h | Planned | [F-129-T01](#f-129-t01) | — | one-version | PR #416 |
+| 🟢 Small | <a id="f-129-t03"></a>F-129-T03 — Backlog review: look for overlapping, superseded and contradicting open steps in this project | — | 0 h | 0.5 h | Planned | [F-129-T01](#f-129-t01) | — | one-version | PR #416 |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 5 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -348,10 +348,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-132-t01"></a>F-132-T01 — parallel-work.md: where a queue lives and in what format | — | 0 h | 0.5 h | Planned | PR #417 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-132-t01"></a>F-132-T01 — parallel-work.md: where a queue lives and in what format | — | 0 h | 0.5 h | Planned | one-version | PR #417 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
