@@ -110,6 +110,8 @@ export function settings(root = process.cwd()) {
   if (!config?.enabled) return null;
   if (config.order !== undefined && !['id', 'queue'].includes(config.order)) throw Error('Invalid workItems.order');
   if (config.estimation !== undefined) estimationSettings(config.estimation);
+  if (config.categoryRequired !== undefined && typeof config.categoryRequired !== 'boolean')
+    throw Error('Invalid workItems.categoryRequired: true once every step names its category');
   if (config.featurePlans !== undefined && typeof config.featurePlans !== 'boolean')
     throw Error('Invalid featurePlans setting');
   if (config.views !== undefined && !['committed', 'built', 'live'].includes(config.views))
@@ -1270,8 +1272,6 @@ export function overlaps(a, b) {
   );
 }
 export function taskCatalog(root, config) {
-  if (config.categoryRequired !== undefined && typeof config.categoryRequired !== 'boolean')
-    throw Error('Invalid workItems.categoryRequired: true once every step names its category');
   const ledger = renderLedger(root, config, false),
     parents = new Set(
       [...ledger.matchAll(/^### (?:<a id="[fb]-\d+"><\/a>)?(?:\[(?:✨|🐞) )?([BF]-\d{3})(?:\]\(#top\))?$/gm)].map(
@@ -1388,10 +1388,11 @@ export function taskCatalog(root, config) {
         'Invalid areas (non-empty list of up to 16 unique lowercase kebab labels of up to 40 characters): ' + file,
       );
     // F-127-T01: what kind of work the step is (nerv docs/decisions/workshop-v2.md §1, owner decision 2026-12-02);
-    // optional until the project records with workItems.categoryRequired that its steps carry one.
+    // optional until the project records with workItems.categoryRequired that its open steps carry one; verified and
+    // closed steps are history and keep what they had.
     if (t.category !== undefined && !TASK_CATEGORIES.includes(t.category))
       throw Error(`Invalid category (one of ${TASK_CATEGORIES.join(', ')}): ${file}`);
-    if (config.categoryRequired && t.category === undefined)
+    if (config.categoryRequired && t.category === undefined && !['verified', 'closed'].includes(t.status))
       throw Error(`${t.id}: a step names its category (workItems.categoryRequired): ${file}`);
     // F-066: the step's PRs (number and a short note) and its review, so a step PR never edits the record source.
     if (

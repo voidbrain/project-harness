@@ -145,6 +145,14 @@ test('F-127-T01: new.mjs takes --category, checks it, and requires it once the p
   const missing = node(root, 'tools/new.mjs', 'step', id, '--title', 'Five', '--acceptance', 'a');
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /--category is required/);
+  // The record path refuses too, before writing the record (review of harness#413).
+  const before = readdirSync(join(root, 'docs/work/records')).length;
+  for (const more of [[], ['--category', 'design']]) {
+    const r = rec(...more);
+    assert.equal(r.status, 1, more.join(' '));
+    assert.match(r.stderr, /--category is (required|one of)/);
+  }
+  assert.equal(readdirSync(join(root, 'docs/work/records')).length, before);
 });
 
 test('new.mjs pr prints a signed description naming records and evidence; a hand-made one without them fails', async () => {

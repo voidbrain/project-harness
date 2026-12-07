@@ -3226,7 +3226,13 @@ test('F-127-T01: an optional category on a step, one of eight; required once the
   assert.throws(() => taskCatalog(root, migrated), /F-001-T01: a step names its category/);
   step('F-001-T01', { category: 'docs' });
   assert.equal(taskCatalog(root, migrated).tasks.length, 1);
-  assert.throws(() => taskCatalog(root, { ...planned, categoryRequired: 'yes' }), /Invalid workItems.categoryRequired/);
+  // History stays as it was: a closed or verified step needs no category (review of harness#413).
+  step('F-001-T02', { status: 'closed', effort: { ...effort, agentHours: 0 } });
+  step('F-001-T03', { status: 'verified', effort: { ...effort, agentHours: 0 } });
+  assert.equal(taskCatalog(root, migrated).tasks.length, 3);
+  // The setting's type is checked where it is read, so every tool agrees.
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: { ...planned, categoryRequired: 'false' } }));
+  assert.throws(() => settings(root), /Invalid workItems.categoryRequired/);
 });
 // F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.
 function jsonRecord(t, data = {}) {
