@@ -981,10 +981,10 @@ test('check-freshness: a project procedure that names a run interval must be dec
   });
   write(dir, {
     'docs/agents/weekly-check.md': page('Run it every 7 days and write docs/reviews/weekly-check/<date>.md.'),
-    'docs/agents/models.md': page('The 30-day models review.'),
-    'docs/agents/how-to.md': page('Steps to follow once.'),
-    'docs/agents/template-page.md': page('Monthly, as the template says.'),
-    'docs/agents/note.md': page('<!-- harness: not a periodic procedure -->\nAnswers weekly questions.'),
+    'docs/agents/models.md': page('A 30-day review of the models.'),
+    'docs/agents/how-to.md': page('Steps to follow once; tokens expire after a 7-day window.'),
+    'docs/agents/template-page.md': page('Run it every 30 days, as the template says.'),
+    'docs/agents/note.md': page('<!-- harness: not a periodic procedure -->\nTokens last every 7 days.'),
   });
   const out = freshness(dir).out;
   assert.match(

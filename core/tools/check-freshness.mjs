@@ -561,7 +561,7 @@ if (stamp.reviews !== undefined) {
         : [],
     );
     const interval =
-      /\bevery \d+ days?\b|\b\d+[- ]day\b|\bevery (?:day|week|month)\b|\b(?:runs?|run it|once a) (?:daily|weekly|monthly|day|week|month)\b/i;
+      /\bevery \d+ days?\b|\b\d+[- ]day (?:review|run|check|audit|cadence)\b|\bevery (?:day|week|month)\b|\b(?:runs?|run it|once a) (?:daily|weekly|monthly|day|week|month)\b/i;
     for (const entry of readdirSync(agentsDir, { withFileTypes: true })) {
       if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
       const path = `docs/agents/${entry.name}`;
