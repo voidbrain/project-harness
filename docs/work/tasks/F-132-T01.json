@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-132-T01",
+  "parent": "F-132",
+  "title": "parallel-work.md: where a queue lives and in what format",
+  "goal": "Agent queues are data a project can see and review, not a private Markdown file",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 (𖣂 NERV session), on an agent queue kept as a 44 KB hand-edited Markdown file outside every repository: \"do we need more appropriate folders? organizaion? is md needed to be read by humans too? is the best file format btwn agents?\", then \"ok\" to: a project names its queue store; data in JSON, prose in Markdown",
+    "core/docs/agents/parallel-work.md and its copy: a project names its queue store in a project line; queue contents (which steps, which queue) are plans in git, progress is operational state, holders are the claims branch; data as JSON or through a tool, prose (the handover note) in Markdown; a queue links each repository's AGENTS.md and copies no rules",
+    "check:rules passes; released with the template"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/agents/parallel-work.md",
+    "docs/agents/parallel-work.md",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 0.5
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 417
+    }
+  ]
+}
