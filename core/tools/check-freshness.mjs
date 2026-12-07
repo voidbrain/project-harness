@@ -543,6 +543,38 @@ if (stamp.reviews !== undefined) {
   }
 }
 
+// 4c. F-131-T01: a project's own procedure page that names a run interval is declared in reviews.<name>.doc, so it
+// comes due like the other reviews. Pages copied from the template are skipped (their reviews are opt-in settings);
+// a page that only mentions an interval says so with `<!-- harness: not a periodic procedure -->`.
+{
+  const agentsDir = new URL('../docs/agents/', import.meta.url);
+  if (existsSync(agentsDir)) {
+    const fromTemplate = new Set(
+      ['copied', 'forked', 'adapted'].flatMap((k) => {
+        const v = stamp[k];
+        return Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v) : [];
+      }),
+    );
+    const declared = new Set(
+      stamp.reviews && typeof stamp.reviews === 'object' && !Array.isArray(stamp.reviews)
+        ? Object.values(stamp.reviews).flatMap((c) => (c && typeof c.doc === 'string' ? [c.doc] : []))
+        : [],
+    );
+    const interval =
+      /\bevery \d+ days?\b|\b\d+[- ]day (?:review|run|check|audit|cadence)\b|\bevery (?:day|week|month)\b|\b(?:runs?|run it|once a) (?:daily|weekly|monthly|day|week|month)\b/i;
+    for (const entry of readdirSync(agentsDir, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+      const path = `docs/agents/${entry.name}`;
+      if (fromTemplate.has(path) || declared.has(path)) continue;
+      const text = readFileSync(new URL(entry.name, agentsDir), 'utf8');
+      if (text.includes('<!-- harness: not a periodic procedure -->') || !interval.test(text)) continue;
+      warn(
+        `${path} names a run interval but no reviews.<name> in .harness.json has "doc": "${path}": declare it ({ "days": N, "doc": "${path}" }) so it comes due (docs/agents/maintenance.md, periodic reviews), or mark the page <!-- harness: not a periodic procedure -->.`,
+      );
+    }
+  }
+}
+
 for (const i of infos) console.log(i);
 if (!notes.length && !infos.length)
   console.log(

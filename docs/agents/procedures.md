@@ -15,6 +15,7 @@ This index links authoritative procedures; it does not duplicate or replace them
 | Change a source with derived outputs | [Change impact](change-impact.md) | Regenerated affected outputs or an owned justified deferral |
 | Select local/CI verification | [Verification selection](verification.md) | Affected checks and actual evidence; full checks when required |
 | Change tests/coverage | [Coverage guide](coverage-guide.md) | Meaningful assertion/coverage scope, separate browser/device limits |
+| Run a periodic procedure, or add one | [Maintenance guidance](maintenance.md), periodic reviews: each is declared in `reviews.<name>` (days, dir, doc) | A dated report under its dir; `check:freshness` reports it due |
 | Reconcile the harness or review governing rules | [Maintenance guidance](maintenance.md), [rule review](rule-review.md) | Requirement-preserving review, measurements and tested outcomes |
 | Run the agent-behaviour checks or measure a rule change | [Behaviour checks](behaviour-checks.md) | Per-scenario before/after counts; held-out drops and new failures as records |
 | Set up/change stack or use MCP | [MCP guidance](mcp.md) | Useful capabilities, actual connection state and authorized setup |

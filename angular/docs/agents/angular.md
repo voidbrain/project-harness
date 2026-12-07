@@ -29,6 +29,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 ### Components
 
 - Keep components small and focused on a single responsibility
+- A component that draws what another component already draws, or grows past one responsibility, is a finding of the audit's code area: reuse the shared one (the design system first) or split it
 - Use `input()` and `output()` functions instead of decorators
 - Use `model()` for two-way bound properties with `[(prop)]` syntax instead of pairing `input()` with `output()`
 - Use `computed()` for derived state

@@ -10,7 +10,7 @@ For each material choice record:
 |---|---|
 | What problem and constraints does this solve now? | Current requirements, measured behavior and explicit limits |
 | What assumptions justified the existing decision? | Original decision/source and whether those assumptions still hold |
-| Which contradictions or duplicated responsibilities exist? | Named code/docs/contracts and concrete conflicting behavior |
+| Which contradictions or duplicated responsibilities exist? | Named code/docs/contracts and concrete conflicting behavior; a concept defined in more than one module or repository, and code in another repository's domain |
 | Which alternatives are viable, including previously rejected ones? | Current primary sources, compatibility and a representative experiment when needed |
 | Why retain or change? | Reliability/security/operability/cost benefit versus migration, failure and maintenance cost |
 | What would cause reconsideration? | Observable trigger, owner and expected evidence |
