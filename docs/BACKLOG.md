@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 19.5 h agent + 0.5 h owner across 24 open steps of 7 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 27.5 h agent + 0.5 h owner across 28 open steps of 8 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,7 +16,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🔴 Large | 6 h | — | [F-130-T03](#f-130-t03) | 🤖 | — | — |
 
 💻 **→** Next: F-129-T01 — check:overlap: close matches among open steps, settled by a relates note (Planned).
 
@@ -24,15 +24,16 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|
 | **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "do we need a more detailed check in planned work to find contradictions, supersedings and overlapping?". The same day an agent proposed splitting nerv F-164-T12 into steps that repeated three open steps (nerv F-164-T63, F-164-T81, F-173-T06) and a field the harness already has (`runner`); only the owner caught it. Rule review covers duplicate rules, nothing covers open steps. |
 | **Reproduce** | Add a step whose goal another open step already covers: no check notices. |
-| **Check** | `F-129-T01`: `npm run check:overlap` compares each new or changed open step with every open step (this repository, and the solution's through the live index when present) and lists close matches; a step that names `relates` (`overlaps`, `supersedes`, `contradicts` or `distinct`, with the other step and a reason) passes. `F-129-T02`: `npm run new` runs it before writing, the backlog rules name it, and it runs in CI. |
+| **Check** | `F-129-T03`: the planned-work review procedure (owner 2026-12-07: "add a procedure to find contraddictions, overlaps and duplications, in project and cross project"). `F-129-T01`: `npm run check:overlap` compares each new or changed open step with every open step (this repository, and the solution's through the live index when present) and lists close matches; a step that names `relates` (`overlaps`, `supersedes`, `contradicts` or `distinct`, with the other step and a reason) passes. `F-129-T02`: `npm run new` runs it before writing, the backlog rules name it, and it runs in CI. |
 
 **Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | — | 0 h | 3.5 h | Planned | — | [F-129-T02](#f-129-t02) | PR #416 |
+| 🟡 Medium | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | — | 0 h | 3.5 h | Planned | — | [F-129-T02](#f-129-t02), [F-129-T03](#f-129-t03) | PR #416 |
 | 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | — | 0 h | 1 h | Planned | [F-129-T01](#f-129-t01) | — | PR #416 |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | | |
+| 🟡 Medium | <a id="f-129-t03"></a>F-129-T03 — Procedure: review planned work for contradictions, overlaps and duplications, in a project and across the solution | — | 0 h | 1.5 h | Planned | [F-129-T01](#f-129-t01) | [F-130-T03](#f-130-t03) | PR #416 |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6 h | 0 of 3 completed | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -41,7 +42,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-129-T01: PR #416 · F-129-T02: PR #416. [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| PR / evidence | Steps: F-129-T01: PR #416 · F-129-T02: PR #416 · F-129-T03: PR #416. [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+### <a id="f-130"></a>[✨ F-130](#top)
+
+**Code is reviewed for duplication and wrong domains, in a project and across the solution, by a procedure and a check**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🔴 Large | 6.5 h | [F-129-T03](#f-129-t03) | — | 🤖 | — | — |
+
+💻 **→** Next: F-130-T01 — Procedure: code structure review for duplication and wrong domains (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "this went against so many harness rules i dont even undestand how was possible. separation of competence and concepts between coordinator, harness, bricks, nerv and openbando, fpvbuddy, hobo, ... solid and dry, angular best principels. … add a procedure to find contraddictions, overlaps and duplications, in project and cross project. add a procedure to find code duplication, wrong domains etc. in project and cross project." In 𖣂 NERV a step is drawn by 13 templates, the owner-step test is written 9 times, there are 7 step-state vocabularies and 4 draft stores (nerv docs/entities.json, F-184-T01); one Angular component is 3017 lines against "small and focused on a single responsibility". The harness asks for single responsibility across repositories (backlog/ownership.md) and the audit's code area looks for dead code, but nothing looks for code written twice or placed in the wrong repository, and NERV still ran harness 10.27.0. |
+| **Reproduce** | Run an audit on a project with a concept implemented in several places or a component owning another repository's domain: no area or check reports it. |
+| **Check** | `F-130-T01`: the procedure `docs/agents/code-structure-review.md`; `F-130-T02`: `npm run check:duplication` (repeated blocks and repeated definitions of a registered concept, in a project and, with a solution, across components); `F-130-T03`: the audit's code and harness areas and the stack pages call both. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-130-t01"></a>F-130-T01 — Procedure: code structure review for duplication and wrong domains | — | 0 h | 2 h | Planned | — | [F-130-T02](#f-130-t02), [F-130-T03](#f-130-t03) | PR #416 |
+| 🟡 Medium | <a id="f-130-t02"></a>F-130-T02 — check:duplication: repeated blocks and repeated concept definitions, in a project and across components | — | 0 h | 3.5 h | Planned | [F-130-T01](#f-130-t01) | [F-130-T03](#f-130-t03) | PR #416 |
+| 🟢 Small | <a id="f-130-t03"></a>F-130-T03 — The audit, the architecture review and the stack pages call both reviews | — | 0 h | 1 h | Planned | [F-130-T01](#f-130-t01), [F-130-T02](#f-130-t02), [F-129-T03](#f-129-t03) | — | PR #416 |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6.5 h | 0 of 3 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-130.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-130-T01: PR #416 · F-130-T02: PR #416 · F-130-T03: PR #416. [#416](https://github.com/voidbrain/project-harness/pull/416) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |

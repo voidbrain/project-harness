@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-130-T02",
+  "parent": "F-130",
+  "title": "check:duplication: repeated blocks and repeated concept definitions, in a project and across components",
+  "goal": "Duplication is seen by a check, not only by the owner",
+  "status": "planned",
+  "acceptance": [
+    "core/tools/duplication.mjs reports repeated token blocks above a threshold in the configured source paths (no network, no new dependency), and definitions of a registered concept outside its module (from the project's concept registry)",
+    "With a solution, it reads the components' checkouts named in the solution manifest and reports a concept defined in more than one repository",
+    "Warns by default; `duplication.enforce` makes it fail; tests committed failing first on invented sources"
+  ],
+  "dependsOn": [
+    "F-130-T01"
+  ],
+  "resources": [
+    "core/tools/duplication.mjs",
+    "tools/duplication.mjs",
+    "tools/test-duplication.mjs",
+    "core/docs/agents/code-structure-review.md",
+    "docs/agents/code-structure-review.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 3.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 416
+    }
+  ]
+}

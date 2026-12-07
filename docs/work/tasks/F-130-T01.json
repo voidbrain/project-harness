@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-130-T01",
+  "parent": "F-130",
+  "title": "Procedure: code structure review for duplication and wrong domains",
+  "goal": "An agent finds code written twice, a concept with several definitions and code in the wrong repository before adding more",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 (in a 𖣂 NERV session): \"this went against so many harness rules i dont even undestand how was possible. separation of competence and concepts between coordinator, harness, bricks, nerv and openbando, fpvbuddy, hobo, ... solid and dry, angular best principels. … add a procedure to find contraddictions, overlaps and duplications, in project and cross project. add a procedure to find code duplication, wrong domains etc. in project and cross project.\"",
+    "core/docs/agents/code-structure-review.md: when (before adding a component, module or concept; at every audit's code area; at an architecture review), what (one definition per concept with its owner module; repeated blocks; components past the stack's size and single-responsibility rules; a domain owned by another repository, as the solution profile names them: harness rules and tools, coordinator index and contracts, design system components, product data and wiring), and what each finding becomes (a merge step in the owning repository, a move to the owning repository through its backlog, or a recorded reason to keep apart)",
+    "Projects keep a concept registry as data (docs/entities.json in 𖣂 NERV as the first example): concept, its source of truth, its one module, its users",
+    "Linked from AGENTS (procedure table and Checks before you finish), the procedure index, architecture-review and audit; check:rules passes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/agents/code-structure-review.md",
+    "docs/agents/code-structure-review.md",
+    "core/AGENTS.md",
+    "AGENTS.md",
+    "core/docs/agents/procedures.md",
+    "docs/agents/procedures.md",
+    "core/docs/agents/architecture-review.md",
+    "docs/agents/architecture-review.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 2
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 416
+    }
+  ]
+}
