@@ -30,8 +30,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | 3.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-129-T02](#f-129-t02), [F-129-T03](#f-129-t03) | one-version | PR #416; PR #418 |
-| 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | 1 h | 0 h | 0 h | Implemented; verification pending | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418 |
+| 🟢 Small | <a id="f-129-t01"></a>F-129-T01 — check:overlap: close matches among open steps, settled by a relates note | 3.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-129-T02](#f-129-t02), [F-129-T03](#f-129-t03) | one-version | PR #416; PR #418; PR #420 |
+| 🟢 Small | <a id="f-129-t02"></a>F-129-T02 — new.mjs runs the overlap check, the rules name it, CI runs it | 1 h | 0 h | 0 h | Implemented; verification pending | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418; PR #420 |
 | 🟢 Small | <a id="f-129-t03"></a>F-129-T03 — Backlog review: look for overlapping, superseded and contradicting open steps in this project | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-129-T01](#f-129-t01) | — | one-version | PR #416; PR #418; PR #419 |
 | 🟢 Small | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 0 h | 0 of 3 completed | | | | |
 
@@ -42,7 +42,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-129-T01: PR #416; PR #418 · F-129-T02: PR #416; PR #418 · F-129-T03: PR #416; PR #418; PR #419. [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| PR / evidence | Steps: F-129-T01: PR #416; PR #418; PR #420 · F-129-T02: PR #416; PR #418; PR #420 · F-129-T03: PR #416; PR #418; PR #419. [#416](https://github.com/voidbrain/project-harness/pull/416) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
