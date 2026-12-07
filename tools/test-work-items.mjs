@@ -2405,7 +2405,7 @@ test('F-094: nameRecordPr appends the link once, replaces "this PR" and a dash, 
   assert.deepEqual(changed, [`${config.records}/F-001.md`]);
   assert.match(
     readFileSync(file, 'utf8'),
-    new RegExp(`^\\| PR / evidence \\| #9; ${prLink(13).replace(/[[\]().]/g, '\\$&')} \\|$`, 'm'),
+    new RegExp(`^\\| PR / evidence \\| #9; ${prLink(13).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\|$`, 'm'),
   );
   assert.deepEqual(nameRecordPr(root, config, ['F-001'], 13, 'o/r').changed, [], 'a second run changes nothing');
   writeFileSync(

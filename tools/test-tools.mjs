@@ -2142,7 +2142,7 @@ test('F-098-T04: with sourceDirs, only the named folders are app code; without i
   let r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 1, r.out);
   for (const file of ['tools/helper.ts', 'tools/src/stray.ts', 'e2e/src/page.ts'])
-    assert.match(r.out, new RegExp(`${file.replace(/[./]/g, '\\$&')}:1: use input`), r.out);
+    assert.match(r.out, new RegExp(`${file.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}:1: use input`), r.out);
   // With the setting, only files inside a named folder, by their path from the repository root.
   write(dir, { '.harness.json': { conventions: { sourceDirs: ['apps/client/src'] } } });
   r = run(dir, 'check-conventions.mjs');
