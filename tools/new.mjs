@@ -101,6 +101,7 @@ export function step(root, parent, args, date = today()) {
 
 // F-129-T02: the open steps a new step may repeat, to read now; check:overlap shows them again on the PR.
 function showNeighbours(id) {
+  // A step file another tool left malformed is skipped by load(); check:work names it.
   const { steps } = load(pathToFileURL(process.cwd() + '/'));
   const made = steps.find((s) => s.id === id);
   const near = made ? neighbours(steps, [made]).get(id).slice(0, NEIGHBOURS) : [];

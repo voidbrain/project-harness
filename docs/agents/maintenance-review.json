@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-07T17:38:36.314Z",
+  "reviewed": "2026-12-07T17:44:44.094Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -63,7 +63,7 @@
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records.md": "cd544a2fb9116b48ca4185b17834593e886a292ae1de6e41750279b533309d47",
     "docs/backlog/review.md": "31e5355b18733bd5b4dac6c3428cc3aceab03026b9ac306f955c29630dba9046",
-    "docs/backlog/steps.md": "31ec82de385e13e86d039c498f5820e773bf2c16d1dc11e5df12b023f89bd7f8",
+    "docs/backlog/steps.md": "b4ad75fae5f709254813e8a3b743c9c4c4d558df6683f1b4389472942663b86c",
     "tools/task-claims.mjs": "2aeed0d73651c8dbe23376b5f71a9ce20d2c4d70e4b6c98f540d35caa74c3276",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
     "tools/work-items.mjs": "fcf621027efba25080486883d7ddb8f27e77435e5f27ad765fe5236c0643fd48"
@@ -125,13 +125,13 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/overlap.mjs",
-      "evidence": "F-129-T01/T02: check:overlap shows each added or reworded step's 3 nearest open steps (TF-IDF over title, goal, acceptance) and fails only on unsettled near-copies (overlap.threshold, default 0.6) and on a supersedes whose older step is open; new.mjs shows the same neighbours; optional step `relates` validated in work-items.mjs. Owner 2026-12-07 chose this over the planned word threshold after measurement on nerv. Tests committed failing first. Adds a check; no requirement removed."
+      "evidence": "F-129-T01/T02 (#420): check:overlap shows each added or reworded step's 3 nearest open steps and fails only on unsettled near-copies and on a supersedes whose older step is open; new.mjs shows the same neighbours; optional `relates` validated in work-items.mjs. Fresh-context review fixes: an unreadable base warns and passes; a malformed step file is skipped (check:work reports it); steps.md names the template exemption's limit and the fetch it needs. Tests committed failing first. Adds a check; no requirement removed."
     },
     {
       "kind": "rule",
       "disposition": "implemented",
       "target": "core/docs/backlog/steps.md",
-      "evidence": "F-129-T02: steps.md 'Overlapping steps', parallel-work.md fields and backlog review.md name check:overlap and the four relates kinds; CI runs check:overlap. Text added only."
+      "evidence": "F-129-T02 (#420): steps.md 'Overlapping steps', parallel-work.md fields and backlog review.md name check:overlap and the four relates kinds; CI runs check:overlap. Text added only."
     }
   ]
 }

@@ -36,12 +36,16 @@ export function load(root) {
   const tasksDir = String(harness.workItems?.tasks ?? 'docs/work/tasks').replace(/\/+$/, '');
   const given = harness.overlap?.threshold;
   const dir = at(`${tasksDir}/`);
-  const steps = existsSync(dir)
-    ? readdirSync(dir)
-        .filter((f) => /^[BF]-\d{3}-T\d{2}\.json$/.test(f))
-        .map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')))
-    : [];
-  return { tasksDir, steps, threshold: typeof given === 'number' && given > 0 && given <= 1 ? given : 0.6 };
+  const skipped = [];
+  const steps = [];
+  if (existsSync(dir))
+    for (const f of readdirSync(dir).filter((f) => /^[BF]-\d{3}-T\d{2}\.json$/.test(f)))
+      try {
+        steps.push(JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+      } catch {
+        skipped.push(f); // check:work reports it
+      }
+  return { tasksDir, steps, skipped, threshold: typeof given === 'number' && given > 0 && given <= 1 ? given : 0.6 };
 }
 
 /**
@@ -119,15 +123,24 @@ function changedSince(root, base, tasksDir, byId) {
 }
 
 export function check(root, { all = false, base = 'origin/main' } = {}) {
-  const { tasksDir, steps, threshold } = load(root);
+  const { tasksDir, steps, skipped, threshold } = load(root);
   const byId = new Map(steps.map((s) => [s.id, s]));
   const open = steps.filter((s) => !CLOSED.includes(s.status));
   const lines = [],
     findings = [];
+  for (const f of skipped) lines.push(`check:overlap: ${f} is not valid JSON; skipped (check:work reports it).`);
   let changed = null;
   if (!all) {
     changed = changedSince(root, base, tasksDir, byId);
-    if (!changed) lines.push(`check:overlap: ${base} is not readable here; comparing every open step.`);
+    // Without the base this branch's steps cannot be told from the backlog's: warn and pass, never fail every PR.
+    if (!changed)
+      return {
+        ok: true,
+        lines: [
+          ...lines,
+          `check:overlap: ${base} is not readable here: fetch it (CI: fetch-depth 0) to check this branch's steps, or run --all.`,
+        ],
+      };
   }
   const NOTE = '({ "step": "...", "kind": "overlaps" | "supersedes" | "contradicts" | "distinct", "why": "..." })';
   const subjects = open.filter((s) => !changed || changed.has(s.id));
