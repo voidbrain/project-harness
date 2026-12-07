@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { settings } from './work-items.mjs';
+import { settings, TASK_CATEGORIES } from './work-items.mjs';
 import { AUDIT_AREAS } from './check-audits.mjs';
 
 const PRIORITY = { P1: '🔺 P1', P2: '🔶 P2', P3: '🔹 P3' };
@@ -55,8 +55,14 @@ export function nextId(root, kind) {
 }
 
 export function step(root, parent, args, date = today()) {
-  const o = options(args, ['title', 'goal', 'acceptance', 'depends', 'hours']);
+  const o = options(args, ['title', 'goal', 'acceptance', 'depends', 'hours', 'category']);
   const { records, tasks } = paths(root);
+  // F-127-T01: the step's kind of work; required once the project records workItems.categoryRequired.
+  const category = o.category?.at(-1);
+  if (category === undefined && settings(root)?.categoryRequired)
+    throw Error(`--category is required (one of ${TASK_CATEGORIES.join(', ')})`);
+  if (category !== undefined && !TASK_CATEGORIES.includes(category))
+    throw Error(`--category is one of ${TASK_CATEGORIES.join(', ')}`);
   if (!/^[BF]-\d{3}$/.test(parent) || !existsSync(join(records, parent + '.md')))
     throw Error(`No record ${parent} to add a step to`);
   const taken = existsSync(tasks) ? readdirSync(tasks).filter((f) => f.startsWith(parent + '-T')) : [];
@@ -83,6 +89,7 @@ export function step(root, parent, args, date = today()) {
       reviewed: date,
       agentHours: hours,
     },
+    ...(category === undefined ? {} : { category }),
     prs: [],
   };
   const file = join(tasks, id + '.json');
@@ -94,7 +101,18 @@ export function step(root, parent, args, date = today()) {
 // A record and its first step (every record has a T01 step); its next action reads "from tasks".
 export function record(root, kind, args, date = today()) {
   if (!['B', 'F'].includes(kind)) throw Error('record takes B (bug) or F (feature)');
-  const o = options(args, ['title', 'priority', 'human', 'issue', 'reproduce', 'check', 'next', 'step', 'hours']);
+  const o = options(args, [
+    'title',
+    'priority',
+    'human',
+    'issue',
+    'reproduce',
+    'check',
+    'next',
+    'step',
+    'hours',
+    'category',
+  ]);
   const priority = one(o, 'priority', 'P3');
   if (!PRIORITY[priority]) throw Error('--priority is P1, P2 or P3');
   const human = one(o, 'human', 'No');
@@ -105,6 +123,12 @@ export function record(root, kind, args, date = today()) {
   const id = nextId(root, kind);
   const hours = hoursOf(o);
   const stepTitle = one(o, 'step', title);
+  const category = o.category ? ['--category', one(o, 'category')] : [];
+  // F-127-T01: refuse a missing or unknown category before writing the record.
+  if (!category.length && settings(root)?.categoryRequired)
+    throw Error(`--category is required (one of ${TASK_CATEGORIES.join(', ')})`);
+  if (category.length && !TASK_CATEGORIES.includes(category[1]))
+    throw Error(`--category is one of ${TASK_CATEGORIES.join(', ')}`);
   const text = `### ${id}
 
 **${title}**
@@ -142,7 +166,12 @@ ${human === 'No' ? '💻' : '🧑'} **→ Human action required: ${human}**<br /
   const file = join(paths(root).records, id + '.md');
   if (existsSync(file)) throw Error(`${file} exists`);
   writeFileSync(file, text);
-  const first = step(root, id, ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours)], date);
+  const first = step(
+    root,
+    id,
+    ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours), ...category],
+    date,
+  );
   return { id, file, step: first.id };
 }
 
@@ -665,8 +694,10 @@ export function handoff(args, date = today()) {
 
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
-             [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
-  step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H]  writes the next step of <ID>
+             [--next N] [--step "first step title"] [--hours H] [--category C]   writes the record and its T01 step
+  step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H] [--category C]
+             writes the next step of <ID>; C is code, docs, research, evaluation, owner-check, night-run, purchase or
+             hardware, required once workItems.categoryRequired is true
   pr --ids ID,… --summary S (--test T… | --no-test N…) --agent A [--change C…] [--owner O…] [--verify V…]
              [--review R…]                                         prints the PR description
   brief --repo OWNER/NAME --task T [--land yes|no] [--report R]  prints the standard sub-agent rules

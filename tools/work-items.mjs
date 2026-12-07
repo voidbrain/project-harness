@@ -15,6 +15,17 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 export const TASK = /^[BF]-\d{3}-T\d{2}$/;
+/** F-127-T01: the kinds of work a step can be (nerv docs/decisions/workshop-v2.md §1). */
+export const TASK_CATEGORIES = Object.freeze([
+  'code',
+  'docs',
+  'research',
+  'evaluation',
+  'owner-check',
+  'night-run',
+  'purchase',
+  'hardware',
+]);
 // F-095-T01: a step of another repository, `<repo>:<STEP-ID>`, where <repo> is a solution manifest ID. This repository
 // never resolves it: it is an external prerequisite that waits until the step records it in `externalMet`.
 export const EXTERNAL_STEP = /^([a-z][a-z0-9-]*):([BF]-\d{3}-T\d{2})$/;
@@ -99,6 +110,8 @@ export function settings(root = process.cwd()) {
   if (!config?.enabled) return null;
   if (config.order !== undefined && !['id', 'queue'].includes(config.order)) throw Error('Invalid workItems.order');
   if (config.estimation !== undefined) estimationSettings(config.estimation);
+  if (config.categoryRequired !== undefined && typeof config.categoryRequired !== 'boolean')
+    throw Error('Invalid workItems.categoryRequired: true once every step names its category');
   if (config.featurePlans !== undefined && typeof config.featurePlans !== 'boolean')
     throw Error('Invalid featurePlans setting');
   if (config.views !== undefined && !['committed', 'built', 'live'].includes(config.views))
@@ -1318,6 +1331,7 @@ export function taskCatalog(root, config) {
       'externalMet',
       'runner',
       'areas',
+      'category',
     ];
     if (
       Object.keys(t).some((k) => !allowed.includes(k)) ||
@@ -1373,6 +1387,13 @@ export function taskCatalog(root, config) {
       throw Error(
         'Invalid areas (non-empty list of up to 16 unique lowercase kebab labels of up to 40 characters): ' + file,
       );
+    // F-127-T01: what kind of work the step is (nerv docs/decisions/workshop-v2.md §1, owner decision 2026-12-02);
+    // optional until the project records with workItems.categoryRequired that its open steps carry one; verified and
+    // closed steps are history and keep what they had.
+    if (t.category !== undefined && !TASK_CATEGORIES.includes(t.category))
+      throw Error(`Invalid category (one of ${TASK_CATEGORIES.join(', ')}): ${file}`);
+    if (config.categoryRequired && t.category === undefined && !['verified', 'closed'].includes(t.status))
+      throw Error(`${t.id}: a step names its category (workItems.categoryRequired): ${file}`);
     // F-066: the step's PRs (number and a short note) and its review, so a step PR never edits the record source.
     if (
       t.prs !== undefined &&

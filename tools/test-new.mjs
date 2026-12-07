@@ -93,6 +93,68 @@ test('new.mjs refuses what the checks would refuse, before writing anything', (t
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
 });
 
+test('F-127-T01: new.mjs takes --category, checks it, and requires it once the project records categoryRequired', (t) => {
+  const root = copy(t);
+  const rec = (...more) =>
+    node(
+      root,
+      'tools/new.mjs',
+      'record',
+      'F',
+      '--title',
+      'Invented',
+      '--issue',
+      'i',
+      '--reproduce',
+      'r',
+      '--check',
+      'c',
+      ...more,
+    );
+  const made = rec('--category', 'docs');
+  assert.equal(made.status, 0, made.stderr);
+  const [, id, first] = /Wrote (F-\d{3}) and (F-\d{3}-T01)/.exec(made.stdout) ?? [];
+  const read = (step) => JSON.parse(readFileSync(join(root, 'docs/work/tasks', step + '.json'), 'utf8'));
+  assert.equal(read(first).category, 'docs');
+  const next = node(
+    root,
+    'tools/new.mjs',
+    'step',
+    id,
+    '--title',
+    'Two',
+    '--acceptance',
+    'a',
+    '--category',
+    'owner-check',
+  );
+  assert.equal(next.status, 0, next.stderr);
+  assert.equal(read(`${id}-T02`).category, 'owner-check');
+  // Without --category the field stays absent; an unknown one is refused before anything is written.
+  const plain = node(root, 'tools/new.mjs', 'step', id, '--title', 'Three', '--acceptance', 'a');
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.equal(read(`${id}-T03`).category, undefined);
+  const bad = node(root, 'tools/new.mjs', 'step', id, '--title', 'Four', '--acceptance', 'a', '--category', 'design');
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /--category is one of code, docs, research/);
+  assert.equal(existsSync(join(root, 'docs/work/tasks', `${id}-T04.json`)), false);
+  // Once the project records it has migrated, --category is required.
+  const harness = join(root, '.harness.json');
+  const h = JSON.parse(readFileSync(harness, 'utf8'));
+  writeFileSync(harness, JSON.stringify({ ...h, workItems: { ...h.workItems, categoryRequired: true } }, null, 2));
+  const missing = node(root, 'tools/new.mjs', 'step', id, '--title', 'Five', '--acceptance', 'a');
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /--category is required/);
+  // The record path refuses too, before writing the record (review of harness#413).
+  const before = readdirSync(join(root, 'docs/work/records')).length;
+  for (const more of [[], ['--category', 'design']]) {
+    const r = rec(...more);
+    assert.equal(r.status, 1, more.join(' '));
+    assert.match(r.stderr, /--category is (required|one of)/);
+  }
+  assert.equal(readdirSync(join(root, 'docs/work/records')).length, before);
+});
+
 test('new.mjs pr prints a signed description naming records and evidence; a hand-made one without them fails', async () => {
   const { pr, checkPrBody } = await import('../core/tools/new.mjs');
   const body = pr([

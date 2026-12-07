@@ -3188,6 +3188,52 @@ test('F-114: an optional areas list on a step tags project areas, shown in an Ar
   ])
     assert.throws(() => (step('F-001-T01', { areas }), taskCatalog(root, planned)), /Invalid areas/);
 });
+test('F-127-T01: an optional category on a step, one of eight; required once the project records it migrated', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  for (const category of [
+    'code',
+    'docs',
+    'research',
+    'evaluation',
+    'owner-check',
+    'night-run',
+    'purchase',
+    'hardware',
+  ]) {
+    step('F-001-T01', { category });
+    assert.equal(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').category, category);
+  }
+  // Refused: any other value, a wrong type, an empty string.
+  for (const category of ['Code', 'design', '', null, 7, ['code']])
+    assert.throws(() => (step('F-001-T01', { category }), taskCatalog(root, planned)), /Invalid category/);
+  // Optional until the project records that it has migrated.
+  step('F-001-T01');
+  assert.equal(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').category, undefined);
+  const migrated = { ...planned, categoryRequired: true };
+  assert.throws(() => taskCatalog(root, migrated), /F-001-T01: a step names its category/);
+  step('F-001-T01', { category: 'docs' });
+  assert.equal(taskCatalog(root, migrated).tasks.length, 1);
+  // History stays as it was: a closed or verified step needs no category (review of harness#413).
+  step('F-001-T02', { status: 'closed', effort: { ...effort, agentHours: 0 } });
+  step('F-001-T03', { status: 'verified', effort: { ...effort, agentHours: 0 } });
+  assert.equal(taskCatalog(root, migrated).tasks.length, 3);
+  // The setting's type is checked where it is read, so every tool agrees.
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: { ...planned, categoryRequired: 'false' } }));
+  assert.throws(() => settings(root), /Invalid workItems.categoryRequired/);
+});
 // F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.
 function jsonRecord(t, data = {}) {
   const root = dir(t),
