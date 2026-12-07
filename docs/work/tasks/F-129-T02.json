@@ -4,10 +4,11 @@
   "parent": "F-129",
   "title": "new.mjs runs the overlap check, the rules name it, CI runs it",
   "goal": "No step is added without its matches being seen",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`npm run new -- record|step` prints the close matches before writing and asks for a relates note on each",
-    "BACKLOG-RULES and docs/backlog/steps.md say when to run it and what each kind means; the CI snippet runs check:overlap; released with the template"
+    "BACKLOG-RULES and docs/backlog/steps.md say when to run it and what each kind means; the CI snippet runs check:overlap; released with the template",
+    "2026-12-07, implemented: new.mjs record and step print the 3 nearest open steps after writing (test in tools/test-new.mjs committed failing first; the fixture's git now runs without automatic gc, whose detached run failed the cleanup); docs/backlog/steps.md \"Overlapping steps\", parallel-work.md fields and backlog review.md name the check and the four kinds; check:overlap in the template's scripts and in both CI workflows. Released with 12.2.0"
   ],
   "dependsOn": [
     "F-129-T01"
@@ -31,10 +32,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
     "reviewed": "2026-12-07",
-    "agentHours": 1
+    "agentHours": 0,
+    "estimateAgentHours": 1
   },
   "category": "code",
   "prs": [

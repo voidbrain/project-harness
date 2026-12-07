@@ -1,5 +1,6 @@
-// F-129-T01: check:overlap lists open steps that look alike (title, goal and acceptance, after stop words) until a
-// `relates` note on either settles the pair; `supersedes` asks that the other step be closed or rewritten. Invented steps.
+// F-129-T01 (owner 2026-12-07 chose "show neighbours"): check:overlap shows each added or reworded step's nearest open
+// steps to read, and fails only on a near-copy no `relates` note settles and on a `supersedes` whose old step is still
+// open. Invented steps.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
@@ -24,12 +25,29 @@ const CARD = step(
   'The graph, the Gantt and the calendar draw each step with one shared card component',
   ['bx-step-card renders a step in five sizes', 'The graph, Gantt and calendar use the card'],
 );
-const CARD_AGAIN = step(
-  'F-002-T01',
-  'Step card in five sizes for graph, Gantt and calendar',
-  'Draw each step with one shared card component in the graph, the Gantt and the calendar',
-  ['A step card renders in five sizes', 'Graph, Gantt and calendar draw through the card'],
+// A near-copy: the same step written again.
+const CARD_AGAIN = step('F-002-T01', 'One step card drawn in five sizes', CARD.goal, [
+  'bx-step-card renders a step in five sizes',
+  'The graph, Gantt and calendar use the card',
+]);
+// The same idea in other words: not a near-copy, but the nearest open step to read.
+const REWORDED = step(
+  'F-005-T01',
+  'Every view draws a work item through a single tile',
+  'Timeline bars, calendar blocks and graph boxes become one tile component in several sizes',
+  ['One tile, several sizes', 'The calendar and the graph use the tile'],
 );
+const FILLER = [
+  step('F-006-T01', 'Translate the settings page', 'Italian labels for every setting', [
+    'Each label has an Italian text',
+  ]),
+  step('F-007-T01', 'Retry a failed upload', 'An upload that fails is tried again three times', [
+    'Three retries, then an error',
+  ]),
+  step('F-008-T01', 'Export the ledger as CSV', 'The owner downloads the ledger', [
+    'A CSV file with one row per entry',
+  ]),
+];
 const BACKUP = step('F-003-T01', 'Rotate the backup keys', 'Old keys stop working after a week', [
   'A key older than seven days is refused',
 ]);
@@ -48,7 +66,7 @@ const run = (root, ...args) =>
   spawnSync(process.execPath, ['tools/overlap.mjs', ...args], { cwd: root, encoding: 'utf8' });
 
 test('F-129-T01: a duplicate is caught with both IDs; an unrelated step is not', (t) => {
-  const r = run(project(t, [CARD, CARD_AGAIN, BACKUP]), '--all');
+  const r = run(project(t, [CARD, CARD_AGAIN, BACKUP, ...FILLER]), '--all');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /F-001-T01 and F-002-T01 look alike/);
   assert.doesNotMatch(r.stdout, /F-003-T01/);
@@ -59,7 +77,7 @@ test('F-129-T01: a relates note on either step settles the pair', (t) => {
     [{ ...CARD, relates: [{ step: 'F-002-T01', kind: 'distinct', why: 'One draws, the other plans' }] }, CARD_AGAIN],
     [CARD, { ...CARD_AGAIN, relates: [{ step: 'F-001-T01', kind: 'overlaps', why: 'Merged into one later' }] }],
   ]) {
-    const r = run(project(t, [a, b, BACKUP]), '--all');
+    const r = run(project(t, [a, b, BACKUP, ...FILLER]), '--all');
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.doesNotMatch(r.stdout, /look alike/);
   }
@@ -70,21 +88,21 @@ test('F-129-T01: supersedes asks that the other step be closed or rewritten', (t
     ...CARD_AGAIN,
     relates: [{ step: 'F-001-T01', kind: 'supersedes', why: 'The shared card replaces it' }],
   };
-  const open = run(project(t, [CARD, newer]), '--all');
+  const open = run(project(t, [CARD, newer, ...FILLER]), '--all');
   assert.equal(open.status, 1);
   assert.match(open.stdout, /F-002-T01 supersedes F-001-T01, still open: close it or rewrite it/);
-  const closed = run(project(t, [{ ...CARD, status: 'closed' }, newer]), '--all');
+  const closed = run(project(t, [{ ...CARD, status: 'closed' }, newer, ...FILLER]), '--all');
   assert.equal(closed.status, 0, closed.stdout);
 });
 
 test('F-129-T01: verified and closed steps are history and never compared', (t) => {
-  const r = run(project(t, [{ ...CARD, status: 'verified' }, CARD_AGAIN]), '--all');
+  const r = run(project(t, [{ ...CARD, status: 'verified' }, CARD_AGAIN, ...FILLER]), '--all');
   assert.equal(r.status, 0, r.stdout);
 });
 
 test('F-129-T01: by default only steps added or changed since the base are compared, with every open step', (t) => {
   const old = { ...BACKUP, id: 'F-004-T01', parent: 'F-004' };
-  const root = project(t, [CARD, BACKUP, old]);
+  const root = project(t, [CARD, BACKUP, old, ...FILLER]);
   const git = (...a) =>
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd: root });
   git('init', '-q', '-b', 'main');
@@ -100,10 +118,40 @@ test('F-129-T01: by default only steps added or changed since the base are compa
   assert.equal(r.status, 1);
   assert.match(r.stdout, /F-001-T01 and F-002-T01 look alike/);
   assert.doesNotMatch(r.stdout, /F-004-T01/);
-  // The threshold comes from .harness.json.
+});
+
+test('F-129-T01: a duplicate in other words is shown among the nearest steps to read, and does not fail', (t) => {
+  const root = project(t, [CARD, BACKUP, ...FILLER]);
+  const git = (...a) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd: root });
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-qm', 'base');
+  git('switch', '-q', '-c', 'feature');
+  writeFileSync(join(root, 'docs/work/tasks/F-005-T01.json'), JSON.stringify(REWORDED));
+  git('add', '-A');
+  git('commit', '-qm', 'add');
+  const r = run(root, '--base', 'main');
+  assert.equal(r.status, 0, r.stdout);
+  const shown = r.stdout.split('\n');
+  const at = shown.findIndex((l) => l.includes('F-005-T01 "Every view draws'));
+  assert.ok(at >= 0, r.stdout);
+  assert.match(
+    shown[at + 1],
+    /^ {2}F-001-T01 {2}0\.\d\d {2}One step card drawn in five sizes$/,
+    'the card step is nearest',
+  );
+  // The threshold comes from .harness.json: set low, the reworded duplicate fails too.
   writeFileSync(
     join(root, '.harness.json'),
-    JSON.stringify({ workItems: { tasks: 'docs/work/tasks' }, overlap: { threshold: 0.99 } }),
+    JSON.stringify({ workItems: { tasks: 'docs/work/tasks' }, overlap: { threshold: 0.05 } }),
   );
-  assert.equal(run(root, '--base', 'main').status, 0);
+  assert.equal(run(root, '--base', 'main').status, 1);
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: { tasks: 'docs/work/tasks' } }));
+  // A status edit is not a rewording: nothing to read.
+  git('switch', '-q', '-c', 'status');
+  writeFileSync(join(root, 'docs/work/tasks/F-005-T01.json'), JSON.stringify({ ...REWORDED, status: 'implemented' }));
+  git('add', '-A');
+  git('commit', '-qm', 'status');
+  assert.doesNotMatch(run(root, '--base', 'feature').stdout, /nearest/);
 });

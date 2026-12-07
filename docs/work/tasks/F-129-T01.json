@@ -4,12 +4,12 @@
   "parent": "F-129",
   "title": "check:overlap: close matches among open steps, settled by a relates note",
   "goal": "An overlapping, superseding or contradicting step is seen before it is built",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "core/tools/overlap.mjs compares the title, goal and acceptance of each open step added or changed on the branch with every other open step (word overlap after stop words; threshold in .harness.json) and lists the close matches with both IDs",
     "An optional `relates` list on a step (`{ \"step\": ID or repo:ID, \"kind\": \"overlaps\" | \"supersedes\" | \"contradicts\" | \"distinct\", \"why\": text }`) settles a match; `supersedes` asks that the other step be closed or rewritten in the same change",
-    "With a solution, open steps of the other repositories come from the live index; without one, this repository only",
-    "Tests committed failing first on invented steps: a duplicate is caught, a distinct pair passes with its note, an unrelated step passes"
+    "Tests committed failing first on invented steps: a duplicate is caught, a distinct pair passes with its note, an unrelated step passes",
+    "2026-12-07, implemented as the owner chose that day: measured on nerv, a word-overlap threshold missed the three duplicates found by hand (0.18-0.38) while flagging dozens of templated look-alikes (0.5-1.0); ranked from each new step's side the duplicate came 1st, 3rd and 2nd. Owner: \"Show neighbours\". core/tools/overlap.mjs: TF-IDF cosine over title, goal and acceptance; shows each added or reworded step's 3 nearest open steps; fails only on a near-copy (overlap.threshold, default 0.6) no relates note settles and on a supersedes whose older step is open; steps from one template naming different records are not compared. `relates` validated by work-items.mjs. Owner: \"Leave to coordinator\": other repositories' steps are not read here; the coordinator's cross-project audit looks (coordinator F-039). Tests tools/test-overlap.mjs and tools/test-work-items.mjs committed failing first. On origin/main --all lists 19 near-copies in nerv, none in project-harness, coordinator or bricks"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +32,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
     "reviewed": "2026-12-07",
-    "agentHours": 3.5
+    "agentHours": 0,
+    "estimateAgentHours": 3.5
   },
   "category": "code",
   "prs": [

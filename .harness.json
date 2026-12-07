@@ -53,6 +53,7 @@
     "tools/work-items.mjs": "core/tools/work-items.mjs",
     "tools/new.mjs": "core/tools/new.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
+    "tools/overlap.mjs": "core/tools/overlap.mjs",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",
     "docs/agents/parallel-work-plans.md": "core/docs/agents/parallel-work-plans.md",
@@ -226,7 +227,8 @@
         "docs/work/**",
         "docs/agents/model-profiles.json",
         "core/tools/work-items.mjs",
-        "core/tools/task-claims.mjs"
+        "core/tools/task-claims.mjs",
+        "core/tools/overlap.mjs"
       ],
       "then": "Regenerate the source-owned backlog and validate explicit tasks, profile evidence and claim contracts.",
       "run": "node tools/work-items.mjs build && node tools/work-items.mjs check",

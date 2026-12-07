@@ -2,9 +2,10 @@
 // Each kind is one template below; the checks (check:work, check:backlog) still enforce every format.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { settings, TASK_CATEGORIES } from './work-items.mjs';
 import { AUDIT_AREAS } from './check-audits.mjs';
+import { load, neighbours, NEIGHBOURS } from './overlap.mjs';
 
 const PRIORITY = { P1: '🔺 P1', P2: '🔶 P2', P3: '🔹 P3' };
 const HUMAN = ['No', 'Procedure', 'Decision', 'Both'];
@@ -96,6 +97,16 @@ export function step(root, parent, args, date = today()) {
   if (existsSync(file)) throw Error(`${file} exists`);
   writeFileSync(file, JSON.stringify(task, null, 2) + '\n');
   return { id, file };
+}
+
+// F-129-T02: the open steps a new step may repeat, to read now; check:overlap shows them again on the PR.
+function showNeighbours(id) {
+  const { steps } = load(pathToFileURL(process.cwd() + '/'));
+  const made = steps.find((s) => s.id === id);
+  const near = made ? neighbours(steps, [made]).get(id).slice(0, NEIGHBOURS) : [];
+  if (!near.length) return;
+  console.log('Nearest open steps to read (a relates note settles one this repeats):');
+  for (const { step: s, score } of near) console.log(`  ${s.id}  ${score.toFixed(2)}  ${s.title}`);
 }
 
 // A record and its first step (every record has a T01 step); its next action reads "from tasks".
@@ -722,6 +733,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (kind === 'record') {
       const r = record(process.cwd(), target, rest);
       console.log(`Wrote ${r.id} and ${r.step}.`);
+      showNeighbours(r.step);
     } else if (kind === 'brief') {
       process.stdout.write(brief([target, ...rest]));
     } else if (kind === 'pr') {
@@ -743,7 +755,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     } else if (kind === 'handoff') {
       process.stdout.write(handoff([target, ...rest]));
     } else if (kind === 'step') {
-      console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
+      const made = step(process.cwd(), target, rest);
+      console.log(`Wrote ${made.id}.`);
+      showNeighbours(made.id);
     } else {
       console.log(USAGE);
       process.exitCode = kind ? 1 : 0;

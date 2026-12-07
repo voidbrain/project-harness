@@ -26,7 +26,22 @@ function copy(t) {
   }
   copyFileSync(join(repo, 'core/tools/new.mjs'), join(root, 'tools/new.mjs'));
   const git = (...a) =>
-    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd: root });
+    // No automatic gc or maintenance: a detached background gc still writing in .git fails the cleanup (ENOTEMPTY).
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@example.invalid',
+        '-c',
+        'gc.auto=0',
+        '-c',
+        'maintenance.auto=false',
+        ...a,
+      ],
+      { cwd: root },
+    );
   git('init', '-q');
   git('add', '-A');
   git('commit', '-qm', 'fixture');
