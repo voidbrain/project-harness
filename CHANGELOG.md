@@ -4,6 +4,18 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.2.0, 2026-12-07
+
+- **Overlapping plans, code written twice and undeclared periodic procedures are found**. F-129 to F-132. Minor: a new check and optional fields; nothing a project must change to keep passing.
+
+- **Steps added or reworded are compared with the open steps** (F-129-T01, F-129-T02). Minor. `npm run check:overlap` lists the three nearest open steps for each step a branch adds or rewords (word similarity over title, goal and acceptance) and fails on a near-copy at or above `overlap.threshold` (default 0.6) and on a `supersedes` whose older step is still open. A step may carry `relates`: `[{step, kind: overlaps|supersedes|contradicts|distinct, why}]`, checked by `check:work`. `npm run new -- step` prints the neighbours. CI runs it in core and angular. Existing near-copies are not flagged until a step is reworded.
+- **Backlog review looks for overlapping plans** (F-129-T03). Minor. `docs/backlog/review.md`, "Overlapping plans"; `docs/backlog/steps.md`, "Overlapping steps".
+- **Code written twice and code in the wrong domain** (F-130-T01, F-130-T02). Minor. The audit's code area and the architecture review look for both. In Angular projects, `check:conventions` reads an optional `docs/entities.json` (`entities[].file` and `names`) and reports a listed name declared in another source file; a malformed registry is reported.
+- **Periodic procedures are declared** (F-131-T01). Minor. `check:freshness` warns when a project `docs/agents` page names a run interval and no `reviews.<name>.doc` points to it; `<!-- harness: not a periodic procedure -->` silences a false match.
+- **Where a queue lives** (F-132-T01). Minor. `docs/agents/parallel-work.md`, "Where a queue lives": agent queues are data (JSON) in the project, not a hand-edited page.
+- **Skills**: re-read apply-harness (it names `.harness.json`); no published skill changed.
+- **Upgrade notes**: copy `tools/overlap.mjs` (new), `tools/work-items.mjs`, `tools/new.mjs`, `tools/check-freshness.mjs`, and in Angular projects `tools/check-conventions.mjs`; add the `check:overlap` script from `package-scripts.json` and a CI step running it (Angular: the template `ci.yml`; it needs `fetch-depth: 0` to read `origin/main`), and list `tools/overlap.mjs` in `.harness.json` `copied`; copy the changed pages (`docs/agents/audit.md`, `architecture-review.md`, `maintenance.md`, `parallel-work.md`, `procedures.md`, `docs/backlog/review.md`, `steps.md`, `angular.md`). Run `npm run check:overlap -- --all` once to see near-copies already in the backlog and settle them with `relates` or a merge.
+
 ## 12.1.0, 2026-12-07
 
 - **Steps name their category; records can be kept as JSON; batches and handover rules** (F-127). Minor: optional fields, a new optional record form and new rules text; nothing a project must change to keep passing. Per change below.
