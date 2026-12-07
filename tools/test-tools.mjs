@@ -1984,6 +1984,81 @@ test('Angular default checks follow the installed workspace version, not a cross
   }
 });
 
+// F-130-T02: with a concept registry (docs/entities.json: each entity's `file` and the `names` that define it), a listed
+// name defined in any other source file is reported; an entity without them, or no registry, checks nothing new.
+test('F-130-T02: check-conventions reports a registered name defined outside its module', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts':
+      'export function isOwnersStep(s) { return s.lane === "owner"; }\nexport interface Step { id: string }\n',
+    'src/app/plan.ts': 'import { isOwnersStep } from "../core/steps";\nconst mine = isOwnersStep;\n',
+  });
+  // No registry: nothing new is checked.
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, {
+    'docs/entities.json': {
+      version: 1,
+      entities: [
+        { id: 'owner-step', module: 'prose', file: 'src/core/steps.ts', names: ['isOwnersStep', 'isOwner', 'Step'] },
+        { id: 'draft', module: 'none yet' },
+      ],
+    },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // A second definition elsewhere, under the listed name or a listed alias, is reported with the module to import.
+  write(dir, {
+    'src/app/forecast.ts':
+      'const isOwner = (s) => s.owner;\nexport type Step = { id: string };\n// function isOwnersStep in a comment\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(
+    r.out,
+    /src\/app\/forecast\.ts:1: isOwner defines owner-step again: import it from src\/core\/steps\.ts \(docs\/entities\.json\)/,
+  );
+  assert.match(r.out, /src\/app\/forecast\.ts:2: Step defines owner-step again/);
+  assert.doesNotMatch(r.out, /forecast\.ts:3/);
+  assert.doesNotMatch(r.out, /src\/core\/steps\.ts:\d/, 'the owning file may define them');
+  // A malformed registry entry is named, not ignored.
+  write(dir, {
+    'docs/entities.json': { version: 1, entities: [{ id: 'x', file: 'src/core/steps.ts', names: 'isOwner' }] },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(
+    r.out,
+    /docs\/entities\.json: entity x needs file \(a source file\) and names \(a list of identifiers\)/,
+  ); // Review: a folder or a file outside the source folders is not a module.
+  write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'y', file: 'src', names: ['isOwner'] }] } });
+  assert.match(run(dir, 'check-conventions.mjs').out, /entity y needs file \(a source file\)/);
+  // Review: a malformed registry is named, never a crash or a silent pass.
+  for (const bad of ['{bad', '{"entities":{"a":1}}', '{"entities":[null]}', '{"entities":"xy"}']) {
+    writeFileSync(join(dir, 'docs/entities.json'), bad);
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, bad);
+    assert.match(r.out, /docs\/entities\.json must hold an entities list of objects/, bad);
+  }
+  // Review: a name is bounded on both sides, $ included.
+  write(dir, {
+    'docs/entities.json': {
+      version: 1,
+      entities: [{ id: 's', file: 'src/core/steps.ts', names: ['isOwner', 'state$'] }],
+    },
+    'src/app/forecast.ts': 'const isOwner$ = 1;\nconst state$ = 2;\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.doesNotMatch(r.out, /forecast\.ts:1/);
+  assert.match(r.out, /forecast\.ts:2: state\$ defines s again/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
