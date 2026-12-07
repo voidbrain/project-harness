@@ -155,3 +155,19 @@ test('F-129-T01: a duplicate in other words is shown among the nearest steps to 
   git('commit', '-qm', 'status');
   assert.doesNotMatch(run(root, '--base', 'feature').stdout, /nearest/);
 });
+
+test('F-129-T01 review: an unreadable base warns and passes; a malformed step file is skipped', (t) => {
+  // No git at all: the branch's own steps cannot be told apart, so nothing fails.
+  const r = run(project(t, [CARD, CARD_AGAIN, ...FILLER]));
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(
+    r.stdout,
+    /origin\/main is not readable here: fetch it \(CI: fetch-depth 0\) to check this branch's steps/,
+  );
+  const root = project(t, [CARD, CARD_AGAIN, ...FILLER]);
+  writeFileSync(join(root, 'docs/work/tasks/F-009-T01.json'), '{');
+  const all = run(root, '--all');
+  assert.equal(all.status, 1, all.stderr);
+  assert.match(all.stdout, /F-001-T01 and F-002-T01 look alike/);
+  assert.match(all.stdout, /F-009-T01\.json is not valid JSON; skipped \(check:work reports it\)/);
+});
