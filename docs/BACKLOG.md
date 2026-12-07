@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 20.5 h agent + 0.5 h owner across 21 open steps of 6 features and 6 other records. Generated from the task files.
+**Remaining effort:** 16.5 h agent + 0.5 h owner across 21 open steps of 6 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -297,9 +297,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 9 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-125-T03 — Reader, schema and derived fields in work-items and backlog-index (Planned).
+💻 **→** Next: F-125-T03 — Reader, schema and derived fields in work-items and backlog-index (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -311,10 +311,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 0 h | 4 h | Planned | — | [F-125-T04](#f-125-t04) | live-index-migration | 🤖 | — |
+| 🟢 Small | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 1.5 h so far (stated) | 0 h | Implemented; verification pending | — | [F-125-T04](#f-125-t04) | live-index-migration | 🤖 | — |
 | 🟡 Medium | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | 3 h | Planned | [F-125-T03](#f-125-t03) | [F-125-T05](#f-125-t05) | live-index-migration | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2 h | 0 h | 2 h | Planned | [F-125-T04](#f-125-t04) | — | live-index-migration | ⏳ 🤖 | — |
-| 🟣 Very large | **Total** | 10.5 h | 0 h (0 of 5 steps recorded) | 9 h | 2 of 5 completed | | | | | |
+| 🔴 Large | **Total** | 10.5 h | 1.5 h (1 of 5 steps recorded) | 5 h | 2 of 5 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
 
