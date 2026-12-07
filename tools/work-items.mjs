@@ -1031,7 +1031,10 @@ function jsonRecord(root, config, id, steps) {
   const cellText = (name) => {
     const text = sections.get(name);
     if (!text) throw Error(`${id}.md: missing ## ${name}`);
-    return text.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ');
+    return text
+      .replace(/\\/g, '\\\\')
+      .replace(/\|/g, '\\|')
+      .replace(/\s*\n\s*/g, ' ');
   };
   const status =
     hold?.state ??
@@ -1057,7 +1060,7 @@ function jsonRecord(root, config, id, steps) {
     `**Next action / closure evidence:** ${notes.join(' ') || '—'}\n\n**Estimates:** from the steps.\n\n` +
     `| Field | Value |\n|---|---|\n| PR / evidence | — |\n| Components | ${list('components')} |\n` +
     `| Decisions | ${list('decisions')} |\n| Opened | ${data.opened} |\n` +
-    `| Verification | ${v ? [v.date, v.method, v.result, v.evidence].join(' · ').replace(/\|/g, '\\|') : 'Pending'} |\n` +
+    `| Verification | ${v ? [v.date, v.method, v.result, v.evidence].join(' · ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|') : 'Pending'} |\n` +
     `| Reviewed | ${data.reviewed} |\n\n</details>\n\n---\n\n`
   );
 }

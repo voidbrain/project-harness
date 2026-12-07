@@ -3292,6 +3292,11 @@ test('F-125-T03: invalid hold, verification, lists, title, dates and prose shape
     /F-001\.md: prose holds a status line or <details>/,
   );
   assert.throws(prose('# F-001\n\n## Issue\n\nx\n\n## Check\n\nx\n'), /F-001\.md: missing ## Reproduce/);
+  // A backslash and a pipe in the prose stay literal in the table cell.
+  assert.match(
+    prose('# F-001\n\n## Issue\n\nC:\\dir | x\n\n## Reproduce\n\ny\n\n## Check\n\nz\n')(),
+    /\| \*\*Issue\*\* \| C:\\\\dir \\\| x \|/,
+  );
   // Windows line endings read like Unix ones.
   const crlf = prose('# F-001\r\n\r\n## Issue\r\n\r\nx\r\n\r\n## Reproduce\r\n\r\ny\r\n\r\n## Check\r\n\r\nz\r\n');
   assert.match(crlf(), /\| \*\*Reproduce\*\* \| y \|/);
