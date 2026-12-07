@@ -29,6 +29,7 @@
   "verification:plan": "node tools/verification.mjs",
   "work:build": "node tools/work-items.mjs build",
   "check:work": "node tools/work-items.mjs check",
+  "check:overlap": "node tools/overlap.mjs",
   "work:tasks": "node tools/work-items.mjs tasks",
   "work:next": "node tools/work-items.mjs next",
   "work:claims": "node tools/task-claims.mjs",

@@ -81,6 +81,9 @@ jobs:
       - name: Backlog records and layout
         run: npm run check:backlog
 
+      - name: Steps added or reworded are not near-copies of open steps (F-129)
+        run: npm run check:overlap
+
       - name: The PR names itself in a record (skips pushes and bots)
         run: npm run check:pr-record
 
