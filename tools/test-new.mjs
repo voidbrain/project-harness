@@ -547,3 +547,46 @@ test('checkOwnerCheck: every numbered step needs its Expected line, whatever its
     'step 2 has no Expected: line after its block',
   ]);
 });
+
+// F-129-T02: writing a step shows its nearest open steps to read, and how to settle one that repeats it.
+test('new.mjs step shows the nearest open steps it may repeat', (t) => {
+  const root = copy(t);
+  copyFileSync(join(repo, 'core/tools/overlap.mjs'), join(root, 'tools/overlap.mjs'));
+  const first = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    'Invented tile for every view',
+    '--issue',
+    'Each view draws its own box',
+    '--reproduce',
+    'Open two views.',
+    '--check',
+    'One tile everywhere.',
+    '--hours',
+    '1',
+  );
+  assert.equal(first.status, 0, first.stderr);
+  const parent = /Wrote (F-\d{3})/.exec(first.stdout)[1];
+  const made = node(
+    root,
+    'tools/new.mjs',
+    'step',
+    parent,
+    '--title',
+    'Invented tile drawn in every view',
+    '--acceptance',
+    'Every view draws the invented tile',
+    '--hours',
+    '1',
+  );
+  assert.equal(made.status, 0, made.stderr);
+  assert.match(
+    made.stdout,
+    new RegExp(
+      `Nearest open steps to read \\(a relates note settles one this repeats\\):\\n {2}${parent}-T01 {2}\\d\\.\\d\\d {2}`,
+    ),
+  );
+});
