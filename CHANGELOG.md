@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.2.1, 2026-12-07
+
+- **new.mjs keeps a backslash before a pipe in a table cell**. B-141. Patch: a fix that needs no action beyond copying tools/new.mjs.
+- **What changed** (B-141): `npm run new -- record` escaped a pipe in a table cell but not a backslash, so text with a backslash before a pipe split the cell; it now escapes the backslash first. `checkHandoff` escapes every regex character in a section label, not only parentheses. Closes the code-scanning alerts js/incomplete-sanitization on `new.mjs` (a project that copies it saw them fail its CodeQL check, as NERV#1248 did).
+- **Upgrade notes**: copy `tools/new.mjs`. Skills to re-read: none; no published skill changed.
+
 ## 12.2.0, 2026-12-07
 
 - **Overlapping plans, code written twice and undeclared periodic procedures are found**. F-129 to F-132. Minor: a new check and optional fields; nothing a project must change to keep passing.
