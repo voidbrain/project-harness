@@ -3,7 +3,7 @@
 Current work ledger, reviewed 5 December 2026 against main `c8213d0` (PRs #397–#404, green CI). v12.0.0 published: F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 16.5 h agent + 0.5 h owner across 21 open steps of 6 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 15 h agent + 0.5 h owner across 21 open steps of 6 features and 6 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -257,9 +257,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h agent + 0.5 h owner | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h agent + 0.5 h owner | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-127-T01 — Task schema: an optional category field, validated (Planned).
+💻 **→** Next: F-127-T01 — Task schema: an optional category field, validated (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -271,10 +271,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
 |---|---|---|---|---|---|---|---|:---:|
-| 🟡 Medium | <a id="f-127-t01"></a>F-127-T01 — Task schema: an optional category field, validated | 1.5 h | 0 h | 1.5 h | Planned | — | [F-127-T02](#f-127-t02) | 🤖 |
+| 🟢 Small | <a id="f-127-t01"></a>F-127-T01 — Task schema: an optional category field, validated | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-127-T02](#f-127-t02) | 🤖 |
 | 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Planned | [F-127-T01](#f-127-t01) | [F-127-T03](#f-127-t03) | ⏳ 🤖 |
 | 🟢 Small | <a id="f-127-t03"></a>F-127-T03 — Owner: confirm the proposed categories before they are written | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-127-T02](#f-127-t02) | — | ⏳ 🤔 |
-| 🟡 Medium | **Total** | 3 h | 0 h (0 of 3 steps recorded) | 3 h agent + 0.5 h owner | 0 of 3 completed | | | |
+| 🟡 Medium | **Total** | 3 h | 0 h (0 of 3 steps recorded) | 1.5 h agent + 0.5 h owner | 0 of 3 completed | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
