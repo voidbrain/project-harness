@@ -4,7 +4,7 @@
   "parent": "F-127",
   "title": "Task schema: an optional category field, validated",
   "goal": "A step can say what kind of work it is",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The task JSON takes an optional category: code, docs, research, evaluation, owner-check, night-run, purchase or hardware (nerv docs/decisions/workshop-v2.md §1 (owner decision 2026-12-02)); check:work refuses any other value; `npm run new` asks for it; documented in the backlog rules",
     "Once a project records that it has migrated, check:work fails on a step without a category",

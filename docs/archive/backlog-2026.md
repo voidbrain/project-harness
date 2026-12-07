@@ -11,6 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 4 | 0 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -5911,6 +5912,145 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-07"></a>
+## Closed 2026-12-07
+
+### F-129
+
+**Planned work is checked for overlaps, supersedings and contradictions before a step is added or started**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-07: released in v12.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "do we need a more detailed check in planned work to find contradictions, supersedings and overlapping?". The same day an agent proposed splitting nerv F-164-T12 into steps that repeated three open steps (nerv F-164-T63, F-164-T81, F-173-T06) and a field the harness already has (`runner`); only the owner caught it. Rule review covers duplicate rules, nothing covers open steps. |
+| **Reproduce** | Add a step whose goal another open step already covers: no check notices. |
+| **Check** | `F-129-T03`: a paragraph in the backlog review, in-project, linking the coordinator's cross-project audit (owner 2026-12-07: "add a procedure to find contraddictions, overlaps and duplications, in project and cross project"). `F-129-T01`: `npm run check:overlap` compares each new or changed open step with every open step (this repository, and the solution's through the live index when present) and lists close matches; a step that names `relates` (`overlaps`, `supersedes`, `contradicts` or `distinct`, with the other step and a reason) passes. `F-129-T02`: `npm run new` runs it before writing, the backlog rules name it, and it runs in CI. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-07: merged PRs #420, #419 and release #422, green CI on main d70ff23; released in v12.2.0. 2026-12-07: released in 12.2.0 (#422); closes when the tag v12.2.0 is on GitHub. 2026-12-07: recorded from the owner's question. F-129-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### F-130
+
+**The audit's code area and check:conventions also look for code written twice and code in the wrong domain**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-07: released in v12.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (in a 𖣂 NERV session): "this went against so many harness rules i dont even undestand how was possible. separation of competence and concepts between coordinator, harness, bricks, nerv and openbando, fpvbuddy, hobo, ... solid and dry, angular best principels. … add a procedure to find contraddictions, overlaps and duplications, in project and cross project. add a procedure to find code duplication, wrong domains etc. in project and cross project." In 𖣂 NERV a step is drawn by 13 templates, the owner-step test is written 9 times, there are 7 step-state vocabularies and 4 draft stores (nerv docs/entities.json, F-184-T01); one Angular component is 3017 lines against "small and focused on a single responsibility". The harness asks for single responsibility across repositories (backlog/ownership.md) and the audit's code area looks for dead code, and the audit's code area looks for dead code and unused exports, not for code written twice in one project. Across projects the coordinator's gap review, cross-project audit and domain map already look (last run 2026-11-26); NERV still ran harness 10.27.0. |
+| **Reproduce** | Run an audit on a project with a concept implemented in several places or a component owning another repository's domain: no area or check reports it. |
+| **Check** | `F-130-T01`: the audit's code area, the architecture review and the Angular page name duplication and wrong domains, cross-project left to the coordinator's gap review and cross-project audit (linked); `F-130-T02`: check:conventions reports a registered concept defined outside its module. No new procedure or tool (owner "ok", 2026-12-07). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-07: merged PRs #419, #421 and release #422, green CI on main d70ff23; released in v12.2.0. 2026-12-07: released in 12.2.0 (#422); closes when the tag v12.2.0 is on GitHub. 2026-12-07: recorded from the owner's message. 2026-12-07: cut to two steps extending the existing audit and check (the coordinator's gap review, cross-project audit and domain map already cover the cross-project part; the audit's code area covered dead code, not duplication). F-130-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### F-131
+
+**Every periodic procedure a project runs is declared with an interval, so it comes due**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-07: released in v12.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (𖣂 NERV session): "schedule procedures too", then "all projects". The cross-project audit and gap review had no interval and last ran 2026-11-26; project-only procedures (𖣂 NERV's models review, night-run review, Gauntlet runs) are listed in prose only. The template already schedules any review declared as `reviews.<name>.days` (maintenance.md; check:freshness reports it, a solution coordinator's project_health shows it), but nothing asks a project to declare its own periodic procedures there, so a project-only procedure never comes due. |
+| **Reproduce** | Write a project procedure that runs every week without a `reviews` entry: check:freshness never reports it due. |
+| **Check** | `F-131-T01`: maintenance.md and the procedure index say every periodic procedure, project-only ones included, is declared in `reviews.<name>` (days, dir, doc); check:freshness lists a procedure page under docs/agents that names an interval but has no declaration. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-07: merged PRs #419 and release #422, green CI on main d70ff23; released in v12.2.0. 2026-12-07: released in 12.2.0 (#422); closes when the tag v12.2.0 is on GitHub. 2026-12-07: recorded. F-131-T01 next; each project declares its own on reconcile.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#416](https://github.com/voidbrain/project-harness/pull/416) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### F-132
+
+**Parallel work names where a project keeps its agent queues, as data, not a hand-edited file**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-07: released in v12.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (𖣂 NERV session), on an agent queue kept as a 44 KB hand-edited Markdown file outside every repository: "do we need more appropriate folders? organizaion? is md needed to be read by humans too? is the best file format btwn agents?", then "ok" to: a project names its queue store; data in JSON, prose in Markdown. parallel-work.md (F-128, "Handover") says the handover note goes "in the queue file" without saying where it lives or its format, so queues ended up as Markdown outside version control, repeating each repository's AGENTS.md rules. |
+| **Reproduce** | Read core/docs/agents/parallel-work.md, "Batches" and "Handover": no location or format for the queue. |
+| **Check** | `F-132-T01`: parallel-work.md says a project names its queue store in a project line (git for queue contents, an operational store for progress, the claims branch for holders), keeps queue data as JSON or in a tool and prose in Markdown, and links each repository's AGENTS.md instead of copying rules into a queue. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-07: merged PRs #417, #419 and release #422, green CI on main d70ff23; released in v12.2.0. 2026-12-07: released in 12.2.0 (#422); closes when the tag v12.2.0 is on GitHub. 2026-12-07: recorded. F-132-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#417](https://github.com/voidbrain/project-harness/pull/417) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
 
 </details>
 

@@ -4,7 +4,7 @@
   "parent": "F-129",
   "title": "new.mjs runs the overlap check, the rules name it, CI runs it",
   "goal": "No step is added without its matches being seen",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "`npm run new -- record|step` prints the close matches before writing and asks for a relates note on each",
     "BACKLOG-RULES and docs/backlog/steps.md say when to run it and what each kind means; the CI snippet runs check:overlap; released with the template",
@@ -33,7 +33,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-07.",
     "reviewed": "2026-12-07",
     "agentHours": 0,
     "estimateAgentHours": 1

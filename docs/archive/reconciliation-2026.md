@@ -281,3 +281,7 @@ PRs [#381](https://github.com/voidbrain/project-harness/pull/381) and [#384](htt
 ## 2026-12-05 — v12.0.0 published (main `c8213d0`, logged in #405)
 
 [#397](https://github.com/voidbrain/project-harness/pull/397) to [#404](https://github.com/voidbrain/project-harness/pull/404) merged on green CI (main CI green on `c8213d0`) and [v12.0.0](https://github.com/voidbrain/project-harness/releases/tag/v12.0.0) is published. Records: #397: F-119-T12, B-126 (closed as noise), B-140 recorded; #398: F-122-T02, B-138, B-139 recorded; #399: F-106-T02; #400: F-109-T02; #401, #402: F-111-T02, F-111-T03 (each with a fresh-context review; F-111 stays open until a real-model run, which needs the owner's approval); #403: F-112-T01 waits on the owner (F-112-T03); #404: the release. F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed and archived on the tag.
+
+## 2026-12-07 — v12.2.0 published (main `d70ff23`, logged in #423)
+
+PRs #405, #406, #407, #408, #409, #410, #411, #412, #413, #414, #415, #416, #417, #418, #419, #420, #421, #422 merged on green CI. #405: no record; #406: F-127; #407: F-128; #408: F-128; #409: F-111; #410: F-112; #411: F-125; #412: F-125; #413: no record; #414: no record; #415: F-127; #416: F-129, F-130, F-131; #417: F-132; #418: no record; #419: F-129, F-130, F-131, F-132; #420: F-129; #421: F-130; #422: F-129, F-130, F-131, F-132.
