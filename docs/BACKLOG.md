@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `bf6b0d9` (PRs #424–#426, green CI). v12.2.1 and v12.2.2 published: B-141 and B-143 closed; B-142 open; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 17.5 h agent + 0.5 h owner across 22 open steps of 6 features and 8 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 15.5 h agent + 0.5 h owner across 22 open steps of 6 features and 8 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -219,9 +219,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-126-T01 — notBefore on steps: schema, check, views (Planned).
+💻 **→** Next: F-126-T01 — notBefore on steps: schema, check, views (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -233,8 +233,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | PRs |
 |---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-126-t01"></a>F-126-T01 — notBefore on steps: schema, check, views | — | 0 h | 2 h | Planned | PR #354 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+| 🟢 Small | <a id="f-126-t01"></a>F-126-T01 — notBefore on steps: schema, check, views | 2 h | 0 h | 0 h | Implemented; verification pending | PR #354 recorded |
+| 🟢 Small | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>

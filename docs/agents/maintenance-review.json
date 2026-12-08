@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-07T17:44:44.094Z",
+  "reviewed": "2026-12-08T14:29:18.856Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -12,7 +12,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "e92662882969613f258abba6bf5dc2db5c6dc670608427dccdea29f3ccfcf2b7",
     "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
-    "core/tools/check-freshness.mjs": "68082ae861b376be86fc11d2028de7b55ebd04692178c24c58f7bfb938d5f93c",
+    "core/tools/check-freshness.mjs": "048dee4c24d1dd890d2391758724f80a65f6995be4cf6ed65cf2a2921450c6d3",
     "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
@@ -63,10 +63,10 @@
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records.md": "cd544a2fb9116b48ca4185b17834593e886a292ae1de6e41750279b533309d47",
     "docs/backlog/review.md": "31e5355b18733bd5b4dac6c3428cc3aceab03026b9ac306f955c29630dba9046",
-    "docs/backlog/steps.md": "b4ad75fae5f709254813e8a3b743c9c4c4d558df6683f1b4389472942663b86c",
+    "docs/backlog/steps.md": "908f86b233a701b3d7661eced658019dea3f94f104ab498f76288f1e242548a0",
     "tools/task-claims.mjs": "2aeed0d73651c8dbe23376b5f71a9ce20d2c4d70e4b6c98f540d35caa74c3276",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "fcf621027efba25080486883d7ddb8f27e77435e5f27ad765fe5236c0643fd48"
+    "tools/work-items.mjs": "f7de6f097b3ed66ff9e40e511a9b5aed5549cb69c2e6018d9419ae02d8ef9989"
   },
   "measurements": {
     "samples": 3,
@@ -124,14 +124,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/overlap.mjs",
-      "evidence": "F-129-T01/T02 (#420): check:overlap shows each added or reworded step's 3 nearest open steps and fails only on unsettled near-copies and on a supersedes whose older step is open; new.mjs shows the same neighbours; optional `relates` validated in work-items.mjs. Fresh-context review fixes: an unreadable base warns and passes; a malformed step file is skipped (check:work reports it); steps.md names the template exemption's limit and the fetch it needs. Tests committed failing first. Adds a check; no requirement removed."
+      "target": "core/tools/work-items.mjs",
+      "evidence": "12.3.0 (F-126-T01): optional notBefore on steps; the ledger stays static (Planned, 'not before <date>'); backlog-index.mjs carries steps.not_before; check-freshness.mjs names a date that has come; test:tools 492/492"
     },
     {
       "kind": "rule",
       "disposition": "implemented",
       "target": "core/docs/backlog/steps.md",
-      "evidence": "F-129-T02 (#420): steps.md 'Overlapping steps', parallel-work.md fields and backlog review.md name check:overlap and the four relates kinds; CI runs check:overlap. Text added only."
+      "evidence": "notBefore documented with the ledger, freshness and index behaviour (12.3.0)"
     }
   ]
 }

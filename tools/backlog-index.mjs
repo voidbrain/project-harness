@@ -26,6 +26,7 @@ const TABLES = {
     'runner',
     'areas',
     'category',
+    'not_before',
   ],
   depends_on: ['repo', 'item', 'target', 'file'],
   prs: ['repo', 'item', 'number', 'state', 'merged_at', 'ci', 'file'],
@@ -182,6 +183,8 @@ export function readSnapshot(dir, repo, ownerName) {
       areas: t.areas?.length ? JSON.stringify(t.areas) : null,
       // F-127-T04: the step's kind of work, null before the project gives it one.
       category: t.category ?? null,
+      // F-126-T01: the date the step waits for; the live views compare it with today.
+      not_before: t.notBefore ?? null,
     });
     for (const target of t.dependsOn) rows.depends_on.push({ repo, item: t.id, target, file });
     for (const p of t.prs ?? [])
