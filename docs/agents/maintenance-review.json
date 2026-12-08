@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-08T15:33:47.344Z",
+  "reviewed": "2026-12-08T15:48:07.415Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "2cc423d45c9e0d75c16ee450b3bcce6a50a7bf130b0dfa83b91a35446b1c3f2b",
+    "docs/agents/parallel-work.md": "dc2cda40fbd4f8dca9cc11729518745152eb9a95457528459fd0f25cecb99819",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "20edef109354858933477c5284ff91a16179a3aad85346fd1bb44b4e80bdb195",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "908f86b233a701b3d7661eced658019dea3f94f104ab498f76288f1e242548a0",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "dd133b1d738c02f583c2124073212c9ceb11ba0efe944a5e6c59da91d0b26d19"
+    "tools/work-items.mjs": "e9c67aa1c8156c32f87ac961eef40527f78907a0ae2a545a50d5fdea71df0085"
   },
   "measurements": {
     "samples": 3,
@@ -125,7 +125,13 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
-      "evidence": "F-125-T04: work-items migrate converts Markdown records to JSON fields and prose (a diff check refuses any lost word; a refused render rolls every record back); close archives a JSON record in its rendered form; the prose check ignores inline code. This repository's 14 active records migrated; F-111 and F-128 (closed 2026-12-06, left active) archived first. Release with the rules text in F-125-T05"
+      "evidence": "F-125-T04: work-items migrate converts Markdown records to JSON fields and prose; a diff check, an owner-cue check (B-140-T02 added), unknown-section and repeated-field refusals and a full rollback keep every word; close archives a JSON record in its rendered form; new.mjs release writes into ## Notes. This repository's 14 active records migrated; F-111 and F-128 archived first. Fresh-context review findings fixed. Rules text and release in F-125-T05"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/parallel-work.md",
+      "evidence": "F-125-T04: the migrate line says it converts records once they are files"
     }
   ]
 }

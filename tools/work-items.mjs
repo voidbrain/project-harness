@@ -1054,12 +1054,18 @@ function jsonRecord(root, config, id, steps) {
   const prose = readFileSync(local(root, proseFile), 'utf8').replace(/\r\n/g, '\n');
   if (!prose.startsWith(`# ${id}\n`)) throw Error(`${id}.md: prose starts with "# ${id}"`);
   if (/^\s*\|/m.test(prose)) throw Error(`${id}.md: prose holds a table; its fields belong in ${id}.json`);
-  // F-125-T04: inline code is prose about them (`<details>`), not one.
-  if (/<details>|Human action required/.test(prose.replace(/`[^`\n]*`/g, '')))
+  // F-125-T04: `<details>` as inline code is prose about it (an escaped backtick opens no code span); a status line
+  // is refused anywhere.
+  const outsideCode = prose.replace(/\\`/g, '').replace(/`[^`\n]*`/g, '');
+  if (/<details>/.test(outsideCode) || /Human action required/.test(prose))
     throw Error(`${id}.md: prose holds a status line or <details>`);
-  const sections = new Map(
-    [...prose.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].map((m) => [m[1].trim(), m[2].trim()]),
-  );
+  const found = [...prose.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].map((m) => [m[1].trim(), m[2].trim()]);
+  // F-125-T04 review: the rendered record shows only these sections, so another or a repeated one would lose words.
+  for (const [i, [name]] of found.entries()) {
+    if (!['Issue', 'Reproduce', 'Check', 'Notes'].includes(name)) throw Error(`${id}.md: unknown section ${name}`);
+    if (found.findIndex(([n]) => n === name) !== i) throw Error(`${id}.md: repeated section ${name}`);
+  }
+  const sections = new Map(found);
   const cellText = (name) => {
     const text = sections.get(name);
     if (!text) throw Error(`${id}.md: missing ## ${name}`);
@@ -1115,6 +1121,25 @@ export function recordText(root, config, file, tasks) {
 // is kept, in a field or as a note, and a record whose conversion would lose one is refused. Nothing is written unless
 // every record converts.
 const RECORD_STATES = ['Open', 'Investigate', 'Implemented', 'Verified', 'Blocked'];
+// A list cell's entries: split at ", " outside links and code.
+function splitList(value) {
+  const out = [];
+  let depth = 0,
+    code = false,
+    start = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i];
+    if (c === '`') code = !code;
+    else if (!code && (c === '[' || c === '(')) depth++;
+    else if (!code && (c === ']' || c === ')')) depth--;
+    else if (!code && depth === 0 && c === ',' && value[i + 1] === ' ') {
+      out.push(value.slice(start, i).trim());
+      start = i + 2;
+    }
+  }
+  out.push(value.slice(start).trim());
+  return out.filter(Boolean);
+}
 const wordsOf = (text) =>
   new Set(
     text
@@ -1133,6 +1158,7 @@ function markdownToJson(id, source, steps) {
   let title = null,
     summary = null,
     human = null,
+    cue = 'No',
     inDetails = false;
   const prose = {},
     fields = new Map(),
@@ -1148,12 +1174,17 @@ function markdownToJson(id, source, steps) {
     else if (title === null && (m = /^\*\*(.+)\*\*$/.exec(line))) title = m[1];
     else if (summary === null && (m = /^\| \S+ \| \S+ (P[123]) \| (\w+) \| [^|]+ \|$/.exec(line)))
       summary = { priority: m[1], status: m[2] };
-    else if ((m = /Human action required: [^*]*\*\*<br \/>(.*)$/.exec(line))) human = m[1].trim();
-    else if ((m = /^\| \*\*(Issue|Reproduce|Check)\*\* \| (.*) \|$/.exec(line))) prose[m[1]] = cell(m[2]);
+    else if ((m = /Human action required: ([^*]*)\*\*<br \/>(.*)$/.exec(line))) {
+      cue = m[1].trim();
+      human = m[2].trim();
+    } else if ((m = /^\| \*\*(Issue|Reproduce|Check)\*\* \| (.*) \|$/.exec(line))) prose[m[1]] = cell(m[2]);
     else if ((m = /^\*\*Next action \/ closure evidence:\*\* (.*)$/.exec(line))) {
       if (m[1].trim() !== '—') notes.push(m[1].trim());
     } else if (/^\*\*Estimates:\*\*/.test(line)) continue;
-    else if (inDetails && (m = /^\| ([^|]+?) \| (.*) \|$/.exec(line))) fields.set(m[1].trim(), cell(m[2]));
+    else if (inDetails && (m = /^\| ([^|]+?) \| (.*) \|$/.exec(line))) {
+      if (fields.has(m[1].trim())) fail(`${m[1].trim()} appears twice`);
+      fields.set(m[1].trim(), cell(m[2]));
+    } else if (/^#/.test(line.trim())) fail(`a heading the conversion does not know: ${line.slice(0, 60)}`);
     else if (/^\s*\|/.test(line)) fail(`a table row the conversion does not know: ${line.slice(0, 60)}`);
     else notes.push(line.trim());
     seen.push(line);
@@ -1162,6 +1193,11 @@ function markdownToJson(id, source, steps) {
   if (!summary) fail('no summary row');
   for (const name of ['Issue', 'Reproduce', 'Check']) if (!prose[name]) fail(`no ${name} row`);
   if (summary.status === 'Closed') fail('Closed; close it with work-items close first');
+  // F-125-T04 review: the owner's part is derived from the steps, so a cue no open step backs would be lost.
+  if (cue !== 'No' && !steps.some((t) => t.status !== 'closed' && t.status !== 'verified' && t.effort?.ownerKind))
+    fail(
+      `Human action required: ${cue}, but no open step names effort.ownerKind; record the owner's part as a step first`,
+    );
   if (!RECORD_STATES.includes(summary.status)) fail(`unknown status ${summary.status}`);
   const next = human && human !== 'Next: from tasks.' ? human : null;
   const data = { version: 1, id, kind: id.startsWith('B-') ? 'bug' : 'feature', title, priority: summary.priority };
@@ -1178,7 +1214,7 @@ function markdownToJson(id, source, steps) {
   for (const key of ['Components', 'Decisions']) {
     const value = fields.get(key);
     fields.delete(key);
-    if (value && value !== '—') data[key.toLowerCase()] = value.split(/,\s+/);
+    if (value && value !== '—') data[key.toLowerCase()] = splitList(value);
   }
   const verification = fields.get('Verification') ?? 'Pending';
   fields.delete('Verification');
@@ -1235,18 +1271,18 @@ export function migrateRecords(root, config) {
     ),
   }));
   const sources = new Map(ids.map((id) => [id, readFileSync(join(dir, id + '.md'), 'utf8')]));
-  for (const { id, data, md } of out) {
-    writeFileSync(join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n');
-    writeFileSync(join(dir, id + '.md'), md);
-  }
-  // The ledger is derived: rebuilt here, as close rebuilds it. If the reader refuses a converted record, every record
-  // goes back to its Markdown form.
+  // The ledger is derived: rebuilt here, as close rebuilds it. If a write fails or the reader refuses a converted
+  // record, every record goes back to its Markdown form.
   try {
+    for (const { id, data, md } of out) {
+      writeFileSync(join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n');
+      writeFileSync(join(dir, id + '.md'), md);
+    }
     if (ids.length) writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
   } catch (e) {
     for (const [id, text] of sources) {
       writeFileSync(join(dir, id + '.md'), text);
-      unlinkSync(join(dir, id + '.json'));
+      if (existsSync(join(dir, id + '.json'))) unlinkSync(join(dir, id + '.json'));
     }
     throw e;
   }

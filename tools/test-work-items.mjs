@@ -3453,7 +3453,7 @@ test("F-125-T03 review: a claim reads a JSON record's hold like the Markdown sta
 
 // F-125-T04: `work-items migrate` on a repository whose records are already files converts each Markdown record to its
 // JSON fields and prose; nothing written by a person is lost, derived values are dropped, and close reads both forms.
-function markdownRecord(t, { status = 'Open', next = 'from tasks.', rows = [], extra = '' } = {}) {
+function markdownRecord(t, { status = 'Open', next = 'from tasks.', rows = [], extra = '', cue = 'No' } = {}) {
   const root = closable(t, { status: 'ready' });
   const planned = { ...config, featurePlans: true };
   json(join(root, '.harness.json'), { workItems: planned });
@@ -3476,7 +3476,7 @@ function markdownRecord(t, { status = 'Open', next = 'from tasks.', rows = [], e
       '|:---:|---|---|---|',
       `| 🔴 | 🔺 P1 | ${status} | 🟢 Small |`,
       '',
-      `💻 **→ Human action required: No**<br />Next: ${next}`,
+      `${cue === 'No' ? '💻' : '🧑'} **→ Human action required: ${cue}**<br />Next: ${next}`,
       '',
       '| | |',
       '|---|---|',
@@ -3602,9 +3602,48 @@ test('F-125-T04: migrate refuses a closed record, a verification it cannot read,
   assert.equal(readFileSync(join(raw.root, config.records, 'F-001.md'), 'utf8'), before);
   assert.equal(existsSync(join(raw.root, config.records, 'F-001.json')), false);
   assert.equal(existsSync(join(raw.root, config.records, 'B-001.json')), false);
-  // The same words as code are prose about them, and convert.
-  const code = markdownRecord(t, { extra: '\nNo more `<details>` or `Human action required` lines.' });
+  // `<details>` as code is prose about it, and converts; an escaped backtick is no code span.
+  const code = markdownRecord(t, { extra: '\nNo more `<details>` lines.' });
   assert.deepEqual(migrateRecords(code.root, code.planned).converted, ['B-001', 'F-001']);
+  const escaped = markdownRecord(t, { extra: '\nSee \\`<details>\\` here.' });
+  assert.throws(() => migrateRecords(escaped.root, escaped.planned), /prose holds a status line or <details>/);
+});
+
+// F-125-T04 review: what the steps cannot say, and what the reader would drop, is refused instead of lost.
+test('F-125-T04: an owner cue no step backs, a stray heading and a repeated field are refused', (t) => {
+  const owed = markdownRecord(t, { cue: 'Both' });
+  assert.throws(
+    () => migrateRecords(owed.root, owed.planned),
+    /F-001: Human action required: Both, but no open step names effort\.ownerKind/,
+  );
+  json(join(owed.root, config.tasks, 'F-001-T02.json'), {
+    ...task('F-001-T02'),
+    status: 'planned',
+    effort: {
+      size: 'small',
+      estimate: '0.25 h owner',
+      basis: 'Fixture',
+      reviewed: '2026-11-20',
+      agentHours: 0,
+      ownerHours: 0.25,
+      ownerKind: 'both',
+    },
+  });
+  assert.deepEqual(migrateRecords(owed.root, owed.planned).converted, ['B-001', 'F-001']);
+  const heading = markdownRecord(t, { extra: '\n## Owner aside\n\nInvented words.' });
+  assert.throws(() => migrateRecords(heading.root, heading.planned), /F-001: a heading the conversion does not know/);
+  const twice = markdownRecord(t, { rows: ['| Opened | 2026-11-01 |'] });
+  assert.throws(() => migrateRecords(twice.root, twice.planned), /F-001: Opened appears twice/);
+  const links = markdownRecord(t, { rows: ['| Components | [a, b](x.md), `c.ts` |'] });
+  migrateRecords(links.root, links.planned);
+  assert.deepEqual(recordJson(links.root).components, ['[a, b](x.md)', '`c.ts`']);
+  // The reader refuses prose sections it does not render, and a repeated one, instead of dropping their words.
+  for (const extra of ['\n## Owner aside\n\nInvented.\n', '\n## Notes\n\nA second notes section.\n']) {
+    const { root, planned } = jsonRecord(t);
+    const prose = join(root, config.records, 'F-001.md');
+    writeFileSync(prose, readFileSync(prose, 'utf8') + extra);
+    assert.throws(() => renderLedger(root, planned), /F-001\.md: (unknown|repeated) section/);
+  }
 });
 
 test('F-125-T04: close archives a JSON record in the Markdown form and removes both files', async (t) => {

@@ -565,8 +565,8 @@ export function release(root, args, date = today()) {
     if (existsSync(join(paths(root).records, `${record}.json`)))
       out.set(
         file,
-        text.includes('\n## Notes\n\n')
-          ? text.replace('\n## Notes\n\n', () => `\n## Notes\n\n${said}\n\n`)
+        /^## Notes[ \t]*\r?\n/m.test(text)
+          ? text.replace(/^## Notes[ \t]*\r?\n(?:[ \t]*\r?\n)?/m, () => `## Notes\n\n${said}\n\n`)
           : `${text.trimEnd()}\n\n## Notes\n\n${said}\n`,
       );
     else if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);

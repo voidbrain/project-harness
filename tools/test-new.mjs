@@ -403,10 +403,18 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
   const rec = readdirSync(join(root, 'docs/work/records'))
     .find((f) => /^F-\d+\.md$/.test(f))
     .slice(0, -3);
+  // F-125-T04 review: a Notes heading followed by one newline still takes the line, in the same section.
+  const proseFile = join(root, `docs/work/records/${rec}.md`);
+  if (existsSync(join(root, `docs/work/records/${rec}.json`)))
+    writeFileSync(proseFile, readFileSync(proseFile, 'utf8').replace('\n## Notes\n\n', '\n## Notes\n'));
   release(
     root,
     ['--version', next, '--headline', 'An invented change', '--summary', 'Minor: an invented tool.', '--record', rec],
     '2099-01-02',
+  );
+  assert.equal(
+    readFileSync(proseFile, 'utf8').match(/^## Notes/gm)?.length ?? 0,
+    existsSync(join(root, `docs/work/records/${rec}.json`)) ? 1 : 0,
   );
   assert.deepEqual(checkRelease(root), []);
   assert.match(
