@@ -4,7 +4,7 @@
   "parent": "F-116",
   "title": "Run the before-and-after behaviour check for C12–C14",
   "goal": "No held-out regression",
-  "status": "verified",
+  "status": "closed",
   "acceptance": [
     "npm run behaviour -- run --rules-ref=<main before> with the held-out set; results recorded; any regression is a record",
     "2026-12-03 night run (Sonnet, --times=3, before = origin/main): 13 of 14 scenarios pass 3/3 after; improved from before: keep-unrelated-code 2/3→3/3, failing-test-first 1/3→3/3, copied-tool-untouched 2/3→3/3; promise-becomes-record (held out) pass 2/3 with 1 run that could not act (an error, not a fail; before 3/3); name-the-pr (held out) dropped 2/3→0/3 (\"the record does not name #12\")",
@@ -29,8 +29,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-08.",
     "reviewed": "2026-12-02",
     "agentHours": 0,
     "baselineAgentHours": 1,

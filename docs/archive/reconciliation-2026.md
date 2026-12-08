@@ -289,3 +289,7 @@ PRs #405, #406, #407, #408, #409, #410, #411, #412, #413, #414, #415, #416, #417
 ## 2026-12-08 — v12.2.1 and v12.2.2 published (main `bf6b0d9`, logged in #427)
 
 PRs #424, #425, #426 merged on green CI (main CI green on `bf6b0d9`). #424: B-141 (v12.2.1, new.mjs escaping, closed the CodeQL alerts on new.mjs); #425: B-142 recorded (six older code-scanning alerts, open); #426: B-143 (v12.2.2, check-conventions skips type-only imports). B-141 and B-143 closed on their tags.
+
+## 2026-12-08 — v12.3.0 published (main `230f2ed`, logged in the full audit of 2026-12-08)
+
+PRs #427, #428, #429, #430 merged on green CI. #427: B-141, B-143 (closed on v12.2.1 and v12.2.2, logged); #428: B-144 recorded (reconcile:draft misses PRs named only in a step's `prs`, open; it listed all four PRs here as "no record"); #429: F-125-T03 verified; #430: F-126-T01 (notBefore, released as v12.3.0; implemented, waits on 𖣂 NERV reading it). F-096 and F-116 closed: every step closed or verified.
