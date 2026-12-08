@@ -42,5 +42,11 @@
   },
   "areas": [
     "live-index-migration"
+  ],
+  "prs": [
+    {
+      "pr": 435,
+      "note": "rules text and new.mjs; behaviour run and release follow"
+    }
   ]
 }
