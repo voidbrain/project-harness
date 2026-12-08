@@ -307,7 +307,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-125-T03 — Reader, schema and derived fields in work-items and backlog-index (Implemented; verification pending).
+💻 **→** Next: F-125-T04 — Migrate command and this repository migrated (Planned).
 
 | | |
 |---|---|
@@ -319,17 +319,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 1.5 h so far (stated) | 0 h | Implemented; verification pending | — | [F-125-T04](#f-125-t04) | live-index-migration | 🤖 | — |
-| 🟡 Medium | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | 3 h | Planned | [F-125-T03](#f-125-t03) | [F-125-T05](#f-125-t05) | live-index-migration | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | 3 h | Planned | — | [F-125-T05](#f-125-t05) | live-index-migration | 🤖 | — |
 | 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2 h | 0 h | 2 h | Planned | [F-125-T04](#f-125-t04) | — | live-index-migration | ⏳ 🤖 | — |
-| 🔴 Large | **Total** | 10.5 h | 1.5 h (1 of 5 steps recorded) | 5 h | 2 of 5 completed | | | | | |
+| 🔴 Large | **Total** | 10.5 h | 1.5 h (1 of 5 steps recorded) | 5 h | 3 of 5 completed | | | | | |
 
-<details><summary>Done steps (2)</summary>
+<details><summary>Done steps (3)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-125-t01"></a>F-125-T01 — Design: record JSON fields, what is derived from steps, migration path | 1.5 h | 0 h | Completed | PR #352 prose-only rule; PR #357 design |
 | — | <a id="f-125-t02"></a>F-125-T02 — Owner: approve the record JSON design | 0 h | 0 h | Completed | — |
+| 🟢 Small | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 1.5 h (stated) | Verified | PR #412 |
 
 </details>
 
@@ -340,7 +340,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-125-T01: PR #352 prose-only rule; PR #357 design. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); [#411](https://github.com/voidbrain/project-harness/pull/411); F-125-T03: [#412](https://github.com/voidbrain/project-harness/pull/412) |
+| PR / evidence | Steps: F-125-T01: PR #352 prose-only rule; PR #357 design · F-125-T03: PR #412. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); [#411](https://github.com/voidbrain/project-harness/pull/411); F-125-T03: [#412](https://github.com/voidbrain/project-harness/pull/412) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
