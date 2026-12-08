@@ -560,8 +560,21 @@ export function release(root, args, date = today()) {
     const file = join(paths(root).records, `${record}.md`);
     if (!existsSync(file)) throw Error(`No record ${record}`);
     const text = readFileSync(file, 'utf8');
-    if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
-    out.set(file, text.replace(lead, `${lead}${date}: release ${version} prepared (VERSION, CHANGELOG). `));
+    const said = `${date}: release ${version} prepared (VERSION, CHANGELOG).`;
+    // F-125-T04: a record kept as JSON and prose takes the line first in its ## Notes.
+    if (existsSync(join(paths(root).records, `${record}.json`)))
+      out.set(
+        file,
+        /^## Notes[ \t]*\r?\n/m.test(text)
+          ? text.replace(/^## Notes[ \t]*\r?\n(?:[ \t]*\r?\n)?/m, () => `## Notes\n\n${said}\n\n`)
+          : `${text.trimEnd()}\n\n## Notes\n\n${said}\n`,
+      );
+    else if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
+    else
+      out.set(
+        file,
+        text.replace(lead, () => `${lead}${said} `),
+      );
   }
   const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
   const at = ENTRY.exec(changelog)?.index ?? changelog.length;

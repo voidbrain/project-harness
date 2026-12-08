@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-125",
+  "kind": "feature",
+  "title": "Record fields as JSON, derived from steps where possible; prose stays Markdown",
+  "priority": "P2",
+  "opened": "2026-12-03",
+  "reviewed": "2026-12-03"
+}

@@ -1054,10 +1054,18 @@ function jsonRecord(root, config, id, steps) {
   const prose = readFileSync(local(root, proseFile), 'utf8').replace(/\r\n/g, '\n');
   if (!prose.startsWith(`# ${id}\n`)) throw Error(`${id}.md: prose starts with "# ${id}"`);
   if (/^\s*\|/m.test(prose)) throw Error(`${id}.md: prose holds a table; its fields belong in ${id}.json`);
-  if (/<details>|Human action required/.test(prose)) throw Error(`${id}.md: prose holds a status line or <details>`);
-  const sections = new Map(
-    [...prose.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].map((m) => [m[1].trim(), m[2].trim()]),
-  );
+  // F-125-T04: `<details>` as inline code is prose about it (an escaped backtick opens no code span); a status line
+  // is refused anywhere.
+  const outsideCode = prose.replace(/\\`/g, '').replace(/`[^`\n]*`/g, '');
+  if (/<details>/.test(outsideCode) || /Human action required/.test(prose))
+    throw Error(`${id}.md: prose holds a status line or <details>`);
+  const found = [...prose.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].map((m) => [m[1].trim(), m[2].trim()]);
+  // F-125-T04 review: the rendered record shows only these sections, so another or a repeated one would lose words.
+  for (const [i, [name]] of found.entries()) {
+    if (!['Issue', 'Reproduce', 'Check', 'Notes'].includes(name)) throw Error(`${id}.md: unknown section ${name}`);
+    if (found.findIndex(([n]) => n === name) !== i) throw Error(`${id}.md: repeated section ${name}`);
+  }
+  const sections = new Map(found);
   const cellText = (name) => {
     const text = sections.get(name);
     if (!text) throw Error(`${id}.md: missing ## ${name}`);
@@ -1107,6 +1115,178 @@ export function recordText(root, config, file, tasks) {
     id,
     (tasks ?? []).filter((t) => t.parent === id),
   );
+}
+// F-125-T04: `work-items migrate`, once the records are files, converts each Markdown record to its JSON fields and
+// prose. Derived values (signal, status, size, the human-action cue, the Estimates line) are dropped; every other word
+// is kept, in a field or as a note, and a record whose conversion would lose one is refused. Nothing is written unless
+// every record converts.
+const RECORD_STATES = ['Open', 'Investigate', 'Implemented', 'Verified', 'Blocked'];
+// A list cell's entries: split at ", " outside links and code.
+function splitList(value) {
+  const out = [];
+  let depth = 0,
+    code = false,
+    start = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i];
+    if (c === '`') code = !code;
+    else if (!code && (c === '[' || c === '(')) depth++;
+    else if (!code && (c === ']' || c === ')')) depth--;
+    else if (!code && depth === 0 && c === ',' && value[i + 1] === ' ') {
+      out.push(value.slice(start, i).trim());
+      start = i + 2;
+    }
+  }
+  out.push(value.slice(start).trim());
+  return out.filter(Boolean);
+}
+const wordsOf = (text) =>
+  new Set(
+    text
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean),
+  );
+function markdownToJson(id, source, steps) {
+  const text = source.replace(/\r\n/g, '\n');
+  const fail = (why) => {
+    throw Error(`${id}: ${why}`);
+  };
+  const lines = text.split('\n');
+  if (lines[0] !== `### ${id}`) fail(`starts with "### ${id}"`);
+  const cell = (c) => c.trim().replace(/\\\|/g, '|');
+  let title = null,
+    summary = null,
+    human = null,
+    cue = 'No',
+    inDetails = false;
+  const prose = {},
+    fields = new Map(),
+    notes = [],
+    seen = [];
+  for (const line of lines.slice(1)) {
+    let m;
+    if (!line.trim() || line === '---' || /^\|\s*(?:\|\s*)+$/.test(line) || /^\|[\s:|-]+\|$/.test(line)) continue;
+    if (/^\| (?:Signal \| Priority \| Status \| Effort|Field \| Value) \|$/.test(line)) continue;
+    if (line === '<details>') inDetails = true;
+    else if (line === '</details>') inDetails = false;
+    else if (/^<summary>.*<\/summary>$/.test(line)) continue;
+    else if (title === null && (m = /^\*\*(.+)\*\*$/.exec(line))) title = m[1];
+    else if (summary === null && (m = /^\| \S+ \| \S+ (P[123]) \| (\w+) \| [^|]+ \|$/.exec(line)))
+      summary = { priority: m[1], status: m[2] };
+    else if ((m = /Human action required: ([^*]*)\*\*<br \/>(.*)$/.exec(line))) {
+      cue = m[1].trim();
+      human = m[2].trim();
+    } else if ((m = /^\| \*\*(Issue|Reproduce|Check)\*\* \| (.*) \|$/.exec(line))) prose[m[1]] = cell(m[2]);
+    else if ((m = /^\*\*Next action \/ closure evidence:\*\* (.*)$/.exec(line))) {
+      if (m[1].trim() !== '—') notes.push(m[1].trim());
+    } else if (/^\*\*Estimates:\*\*/.test(line)) continue;
+    else if (inDetails && (m = /^\| ([^|]+?) \| (.*) \|$/.exec(line))) {
+      if (fields.has(m[1].trim())) fail(`${m[1].trim()} appears twice`);
+      fields.set(m[1].trim(), cell(m[2]));
+    } else if (/^#/.test(line.trim())) fail(`a heading the conversion does not know: ${line.slice(0, 60)}`);
+    else if (/^\s*\|/.test(line)) fail(`a table row the conversion does not know: ${line.slice(0, 60)}`);
+    else notes.push(line.trim());
+    seen.push(line);
+  }
+  if (!title) fail('no **title** line');
+  if (!summary) fail('no summary row');
+  for (const name of ['Issue', 'Reproduce', 'Check']) if (!prose[name]) fail(`no ${name} row`);
+  if (summary.status === 'Closed') fail('Closed; close it with work-items close first');
+  // F-125-T04 review: the owner's part is derived from the steps, so a cue no open step backs would be lost.
+  if (cue !== 'No' && !steps.some((t) => t.status !== 'closed' && t.status !== 'verified' && t.effort?.ownerKind))
+    fail(
+      `Human action required: ${cue}, but no open step names effort.ownerKind; record the owner's part as a step first`,
+    );
+  if (!RECORD_STATES.includes(summary.status)) fail(`unknown status ${summary.status}`);
+  const next = human && human !== 'Next: from tasks.' ? human : null;
+  const data = { version: 1, id, kind: id.startsWith('B-') ? 'bug' : 'feature', title, priority: summary.priority };
+  for (const key of ['Opened', 'Reviewed']) {
+    if (!isDay(fields.get(key))) fail(`${key} is not a YYYY-MM-DD date`);
+    data[key.toLowerCase()] = fields.get(key);
+    fields.delete(key);
+  }
+  if (['Blocked', 'Investigate'].includes(summary.status)) {
+    const why = next?.replace(/^Next: /, '') || notes[0];
+    if (!why) fail(`${summary.status} without a reason in Next or the evidence line`);
+    data.hold = { state: summary.status, why };
+  } else if (next) notes.unshift(next);
+  for (const key of ['Components', 'Decisions']) {
+    const value = fields.get(key);
+    fields.delete(key);
+    if (value && value !== '—') data[key.toLowerCase()] = splitList(value);
+  }
+  const verification = fields.get('Verification') ?? 'Pending';
+  fields.delete('Verification');
+  const parts = verification.split(' · ');
+  if (parts.length === 4 && isDay(parts[0]) && parts.every(Boolean))
+    data.verification = { date: parts[0], method: parts[1], result: parts[2], evidence: parts[3] };
+  else if (summary.status === 'Verified')
+    fail(`Verification "${verification}" is not date · method · result · evidence`);
+  else if (verification !== 'Pending') notes.push(`Verification: ${verification}`);
+  for (const [key, value] of fields) if (value !== '—') notes.push(`${key}: ${value}`);
+  const md =
+    `# ${id}\n\n## Issue\n\n${prose.Issue}\n\n## Reproduce\n\n${prose.Reproduce}\n\n## Check\n\n${prose.Check}\n` +
+    (notes.length ? `\n## Notes\n\n${notes.join('\n\n')}\n` : '');
+  // The diff check: every word a person wrote is in the JSON or the prose.
+  const derived = text
+    .replace(/^\| \S+ \| \S+ P[123] \| \w+ \| [^|]+ \|$/m, '')
+    .replace(/^\S* ?\*\*→ Human action required: [^*]*\*\*<br \/>(?:Next: from tasks\.)?/m, '')
+    .replace(/^\*\*Estimates:\*\*.*$/m, '')
+    .replace(/<summary>.*<\/summary>/, '');
+  const kept = wordsOf(JSON.stringify(data) + '\n' + md);
+  const labels = wordsOf(
+    'Signal Priority Status Effort Field Value Issue Reproduce Check Next action closure evidence ' +
+      'details Opened Reviewed Components Decisions Verification Pending PR',
+  );
+  const lost = [...wordsOf(derived)].filter((w) => !kept.has(w) && !labels.has(w));
+  if (lost.length) fail(`the conversion would lose: ${lost.slice(0, 10).join(', ')}`);
+  const status =
+    data.hold?.state ??
+    (data.verification
+      ? 'Verified'
+      : steps.length && steps.every((t) => t.status !== 'planned' && t.status !== 'ready')
+        ? 'Implemented'
+        : 'Open');
+  return {
+    data,
+    md,
+    change: status === summary.status ? null : `${id}: ${summary.status} → ${status} (from its steps)`,
+  };
+}
+export function migrateRecords(root, config) {
+  if (!config.featurePlans) throw Error('Records as JSON need featurePlans: their Next line comes from the steps');
+  const dir = local(root, config.records);
+  const ids = readdirSync(dir)
+    .filter((f) => /^[BF]-\d{3}\.md$/.test(f) && !existsSync(join(dir, f.slice(0, -3) + '.json')))
+    .map((f) => f.slice(0, -3))
+    .sort();
+  const tasks = taskCatalog(root, config).tasks;
+  const out = ids.map((id) => ({
+    id,
+    ...markdownToJson(
+      id,
+      readFileSync(join(dir, id + '.md'), 'utf8'),
+      tasks.filter((t) => t.parent === id),
+    ),
+  }));
+  const sources = new Map(ids.map((id) => [id, readFileSync(join(dir, id + '.md'), 'utf8')]));
+  // The ledger is derived: rebuilt here, as close rebuilds it. If a write fails or the reader refuses a converted
+  // record, every record goes back to its Markdown form.
+  try {
+    for (const { id, data, md } of out) {
+      writeFileSync(join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n');
+      writeFileSync(join(dir, id + '.md'), md);
+    }
+    if (ids.length) writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
+  } catch (e) {
+    for (const [id, text] of sources) {
+      writeFileSync(join(dir, id + '.md'), text);
+      if (existsSync(join(dir, id + '.json'))) unlinkSync(join(dir, id + '.json'));
+    }
+    throw e;
+  }
+  return { converted: ids, status: out.map((r) => r.change).filter(Boolean) };
 }
 export function renderLedger(root, config, withPlans = true) {
   repositorySetting(config);
@@ -1754,7 +1934,12 @@ export async function closeRecord(
   if (!existsSync(recordFile)) throw Error(`No active record ${id} in ${config.records}`);
   const archiveRel = `docs/archive/backlog-${day.slice(0, 4)}.md`;
   const archiveFile = local(root, archiveRel);
-  let text = readFileSync(recordFile, 'utf8');
+  // F-125-T04: a record kept as JSON and prose is archived in its rendered Markdown form.
+  const jsonFile = local(root, `${config.records}/${id}.json`);
+  const asJson = existsSync(jsonFile);
+  let text = asJson
+    ? recordText(root, config, id + '.md', taskCatalog(root, config).tasks)
+    : readFileSync(recordFile, 'utf8');
   // Only a record whose cue says no human action is waiting may close (cues: No, Procedure, Decision, Both).
   // A reopened record closes again: the archive keeps every closed copy, it only grows.
   const cue = /^.*Human action required:.*$/m.exec(text)?.[0] ?? '';
@@ -1813,6 +1998,7 @@ export async function closeRecord(
   // Steps first (a rerun skips closed ones), then the archive, then the active record; the ledger is derived.
   writeFileSync(archiveFile, archive);
   unlinkSync(recordFile);
+  if (asJson) unlinkSync(jsonFile);
   try {
     writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
   } catch (e) {
@@ -2131,6 +2317,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         config = settings(root);
       if (!config) {
         console.log('Work items not adopted');
+      } else if (command === 'migrate' && existsSync(local(root, config.records))) {
+        // F-125-T04: the ledger is already records: convert each Markdown record to JSON and prose.
+        const done = migrateRecords(root, config);
+        console.log(
+          `Converted ${done.converted.length} record(s) to JSON and prose${done.status.length ? '; status now from the steps:\n' + done.status.join('\n') : ''}`,
+        );
       } else if (command === 'migrate')
         console.log('Migrated ' + migrateLedger(root, config) + ' records without changing the ledger');
       else if (command === 'next') console.log(nextSteps(root, config, limit ? Number(limit) : undefined).join('\n'));

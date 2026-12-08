@@ -6,7 +6,8 @@
   "goal": "Projects adopt it",
   "status": "planned",
   "acceptance": [
-    "BACKLOG-RULES and steps.md describe the JSON fields and derived values; a behaviour run before and after; a major or minor release as the rules decide"
+    "BACKLOG-RULES and steps.md describe the JSON fields and derived values; a behaviour run before and after; a major or minor release as the rules decide",
+    "2026-12-08, found in F-125-T04: new.mjs record still writes a new record in the Markdown form, so a migrated repository mixes the forms until migrate runs again; make it write <ID>.json and prose once the repository has JSON records, with a test"
   ],
   "dependsOn": [
     "F-125-T04"
@@ -31,12 +32,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h",
+    "estimate": "2.5 h agent",
     "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-03",
-    "agentHours": 2,
+    "reviewed": "2026-12-08",
+    "agentHours": 2.5,
     "baselineAgentHours": 2,
-    "estimateAgentHours": 2
+    "estimateAgentHours": 2.5
   },
   "areas": [
     "live-index-migration"

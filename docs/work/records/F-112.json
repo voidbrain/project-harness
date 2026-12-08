@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "F-112",
+  "kind": "feature",
+  "title": "Harness changes from the F-020 owner decisions: drop the friction logs as evidence, write the behaviour-run rule",
+  "priority": "P3",
+  "opened": "2026-11-26",
+  "reviewed": "2026-11-26",
+  "components": [
+    "coordinator:F-020"
+  ]
+}

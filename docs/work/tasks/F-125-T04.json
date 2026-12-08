@@ -4,9 +4,11 @@
   "parent": "F-125",
   "title": "Migrate command and this repository migrated",
   "goal": "The path works on a real backlog",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "work-items migrate converts every record here; no prose lost (diff check); checks green"
+    "work-items migrate converts every record here; no prose lost (diff check); checks green",
+    "2026-12-08, implemented: once the records are files, `work-items migrate` converts each Markdown record to <ID>.json (title, kind, priority, opened, reviewed, hold, components, decisions, verification) and <ID>.md prose (Issue, Reproduce, Check, Notes). Next, the evidence line, PR / evidence and any other row or stray text become Notes. Derived values (signal, status, size, human-action cue, Estimates) are dropped. A diff check refuses a record that would lose a word; a closed record, an unreadable verification and a repository without featurePlans are refused; if the reader refuses a converted record, every record goes back. Status changes are reported. close archives a JSON record in its rendered form and removes both files. The prose check ignores inline code. new.mjs release writes its dated line first in a JSON record's ## Notes. This repository: F-111 and F-128 (closed 2026-12-06 but left active) archived, then 14 records migrated (F-096, F-116, F-126 now read Implemented from their steps). Tests failing first: 4 F-125-T04 cases in tools/test-work-items.mjs",
+    "2026-12-08, fresh-context review fixes: a Human action cue that no open step backs with effort.ownerKind is refused (B-140's 'Both' became owner step B-140-T02); the reader refuses an unknown or repeated ## section instead of dropping it, and migrate refuses a stray heading; a field row given twice is refused; Components split outside links and code; writes roll back fully on any failure; inline code relaxes only <details> (escaped backticks open no code span); release finds ## Notes with one newline or CRLF. Kept as known limits: the diff check counts each distinct word once; three-column rows in the evidence table become flat Notes lines"
   ],
   "dependsOn": [
     "F-125-T03"
@@ -33,14 +35,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3 h",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-03",
-    "agentHours": 3,
+    "reviewed": "2026-12-08",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3
   },
   "areas": [
     "live-index-migration"
+  ],
+  "prs": [
+    {
+      "pr": 431
+    }
   ]
 }

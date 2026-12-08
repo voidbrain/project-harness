@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
   migrateLedger,
+  migrateRecords,
   renderLedger,
   sizeOfHours,
   taskCatalog,
@@ -3448,4 +3449,217 @@ test("F-125-T03 review: a claim reads a JSON record's hold like the Markdown sta
     { cwd: root, encoding: 'utf8' },
   );
   assert.match(r.stderr, /Parent needs human\/prerequisite\/status review/);
+});
+
+// F-125-T04: `work-items migrate` on a repository whose records are already files converts each Markdown record to its
+// JSON fields and prose; nothing written by a person is lost, derived values are dropped, and close reads both forms.
+function markdownRecord(t, { status = 'Open', next = 'from tasks.', rows = [], extra = '', cue = 'No' } = {}) {
+  const root = closable(t, { status: 'ready' });
+  const planned = { ...config, featurePlans: true };
+  json(join(root, '.harness.json'), { workItems: planned });
+  // The bug in the shared fixture, written out in full: its only step is closed, so it reads Implemented.
+  writeFileSync(
+    join(root, config.records, 'B-001.md'),
+    readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
+      .replace('### F-001', '### B-001')
+      .replace('**Feature**', '**An invented bug**')
+      .replace('| 🔶 P2 |', '| 🔹 P3 |'),
+  );
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    [
+      '### F-001',
+      '',
+      '**An invented feature | with a bar**',
+      '',
+      '| Signal | Priority | Status | Effort |',
+      '|:---:|---|---|---|',
+      `| 🔴 | 🔺 P1 | ${status} | 🟢 Small |`,
+      '',
+      `${cue === 'No' ? '💻' : '🧑'} **→ Human action required: ${cue}**<br />Next: ${next}`,
+      '',
+      '| | |',
+      '|---|---|',
+      '| **Issue** | Something \\| broken. See [notes](../../reviews/x.md). |',
+      '| **Reproduce** | Invented steps. |',
+      '| **Check** | An invented check. |',
+      '',
+      '<details>',
+      '<summary>Next action, estimates and evidence</summary>',
+      '',
+      '**Next action / closure evidence:** 2026-11-21: waiting on the invented vendor quote.',
+      '',
+      '**Estimates:** Small. Not a measurement.',
+      '',
+      '| Field | Value |',
+      '|---|---|',
+      '| PR / evidence | #9 |',
+      ...rows,
+      '| Opened | 2026-11-20 |',
+      '| Verification | Pending |',
+      '| Reviewed | 2026-11-22 |',
+      '',
+      '</details>',
+      extra,
+      '',
+      '---',
+      '',
+    ].join('\n'),
+  );
+  return { root, planned };
+}
+const recordJson = (root) => JSON.parse(readFileSync(join(root, config.records, 'F-001.json'), 'utf8'));
+const recordProse = (root) => readFileSync(join(root, config.records, 'F-001.md'), 'utf8');
+
+test('F-125-T04: migrate turns a Markdown record into JSON fields and prose, once', (t) => {
+  const { root, planned } = markdownRecord(t, {
+    next: 'ask the invented vendor first.',
+    rows: ['| Components | `src/a.ts`, [b](../../b.md) |', '| Budget | 40 EUR |'],
+    extra: '\nA stray invented paragraph.',
+  });
+  assert.deepEqual(migrateRecords(root, planned), { converted: ['B-001', 'F-001'], status: [] });
+  assert.deepEqual(recordJson(root), {
+    version: 1,
+    id: 'F-001',
+    kind: 'feature',
+    title: 'An invented feature | with a bar',
+    priority: 'P1',
+    opened: '2026-11-20',
+    reviewed: '2026-11-22',
+    components: ['`src/a.ts`', '[b](../../b.md)'],
+  });
+  const prose = recordProse(root);
+  assert.match(prose, /^# F-001\n\n## Issue\n\nSomething \| broken\. See \[notes\]\(\.\.\/\.\.\/reviews\/x\.md\)\.\n/);
+  assert.match(prose, /\n## Reproduce\n\nInvented steps\.\n\n## Check\n\nAn invented check\.\n/);
+  // Next, the evidence line, PR / evidence, an unknown row and stray text all stay, as Notes.
+  for (const kept of [
+    'Next: ask the invented vendor first.',
+    '2026-11-21: waiting on the invented vendor quote.',
+    'PR / evidence: #9',
+    'Budget: 40 EUR',
+    'A stray invented paragraph.',
+  ])
+    assert.ok(prose.includes(kept), kept);
+  // Derived values are not carried: status, signal, size, the human-action cue and the estimates line.
+  assert.doesNotMatch(prose, /Small|Human action|Estimates|🔴|<details>/);
+  assert.match(renderLedger(root, planned), /\| 🔴 Open \| 🔺 P1 \| 🟢 Small \|/);
+  assert.equal(checkWorkItems(root).records, 2);
+  // A second run has nothing left to convert.
+  assert.deepEqual(migrateRecords(root, planned), { converted: [], status: [] });
+});
+
+test('F-125-T04: a held record keeps its hold, a verified one its verification, and a status change is reported', (t) => {
+  const blocked = markdownRecord(t, { status: 'Blocked', next: 'waits on the invented vendor.' });
+  migrateRecords(blocked.root, blocked.planned);
+  assert.deepEqual(recordJson(blocked.root).hold, { state: 'Blocked', why: 'waits on the invented vendor.' });
+  const verified = markdownRecord(t, {
+    status: 'Verified',
+    rows: [],
+  });
+  const file = join(verified.root, config.records, 'F-001.md');
+  writeFileSync(
+    file,
+    readFileSync(file, 'utf8').replace(
+      '| Verification | Pending |',
+      '| Verification | 2026-11-22 · Test · pass · CI run 7 |',
+    ),
+  );
+  migrateRecords(verified.root, verified.planned);
+  assert.deepEqual(recordJson(verified.root).verification, {
+    date: '2026-11-22',
+    method: 'Test',
+    result: 'pass',
+    evidence: 'CI run 7',
+  });
+  // Implemented by its author, but its step is still ready: the steps decide, and the change is reported.
+  const said = markdownRecord(t, { status: 'Implemented' });
+  assert.deepEqual(migrateRecords(said.root, said.planned).status, ['F-001: Implemented → Open (from its steps)']);
+});
+
+test('F-125-T04: migrate refuses a closed record, a verification it cannot read, and a repository without feature plans', (t) => {
+  const closed = markdownRecord(t, { status: 'Closed' });
+  assert.throws(
+    () => migrateRecords(closed.root, closed.planned),
+    /F-001: Closed; close it with work-items close first/,
+  );
+  assert.equal(existsSync(join(closed.root, config.records, 'F-001.json')), false, 'nothing written');
+  const odd = markdownRecord(t, { status: 'Verified' });
+  const file = join(odd.root, config.records, 'F-001.md');
+  writeFileSync(
+    file,
+    readFileSync(file, 'utf8').replace('| Verification | Pending |', '| Verification | looked fine |'),
+  );
+  assert.throws(
+    () => migrateRecords(odd.root, odd.planned),
+    /F-001: Verification "looked fine" is not date · method · result · evidence/,
+  );
+  const plain = markdownRecord(t);
+  assert.throws(() => migrateRecords(plain.root, config), /featurePlans/);
+  // Prose the reader refuses: nothing stays written, the Markdown record is back as it was.
+  const raw = markdownRecord(t, { extra: '\nSee <details> here.' });
+  const before = readFileSync(join(raw.root, config.records, 'F-001.md'), 'utf8');
+  assert.throws(() => migrateRecords(raw.root, raw.planned), /F-001\.md: prose holds a status line or <details>/);
+  assert.equal(readFileSync(join(raw.root, config.records, 'F-001.md'), 'utf8'), before);
+  assert.equal(existsSync(join(raw.root, config.records, 'F-001.json')), false);
+  assert.equal(existsSync(join(raw.root, config.records, 'B-001.json')), false);
+  // `<details>` as code is prose about it, and converts; an escaped backtick is no code span.
+  const code = markdownRecord(t, { extra: '\nNo more `<details>` lines.' });
+  assert.deepEqual(migrateRecords(code.root, code.planned).converted, ['B-001', 'F-001']);
+  const escaped = markdownRecord(t, { extra: '\nSee \\`<details>\\` here.' });
+  assert.throws(() => migrateRecords(escaped.root, escaped.planned), /prose holds a status line or <details>/);
+});
+
+// F-125-T04 review: what the steps cannot say, and what the reader would drop, is refused instead of lost.
+test('F-125-T04: an owner cue no step backs, a stray heading and a repeated field are refused', (t) => {
+  const owed = markdownRecord(t, { cue: 'Both' });
+  assert.throws(
+    () => migrateRecords(owed.root, owed.planned),
+    /F-001: Human action required: Both, but no open step names effort\.ownerKind/,
+  );
+  json(join(owed.root, config.tasks, 'F-001-T02.json'), {
+    ...task('F-001-T02'),
+    status: 'planned',
+    effort: {
+      size: 'small',
+      estimate: '0.25 h owner',
+      basis: 'Fixture',
+      reviewed: '2026-11-20',
+      agentHours: 0,
+      ownerHours: 0.25,
+      ownerKind: 'both',
+    },
+  });
+  assert.deepEqual(migrateRecords(owed.root, owed.planned).converted, ['B-001', 'F-001']);
+  const heading = markdownRecord(t, { extra: '\n## Owner aside\n\nInvented words.' });
+  assert.throws(() => migrateRecords(heading.root, heading.planned), /F-001: a heading the conversion does not know/);
+  const twice = markdownRecord(t, { rows: ['| Opened | 2026-11-01 |'] });
+  assert.throws(() => migrateRecords(twice.root, twice.planned), /F-001: Opened appears twice/);
+  const links = markdownRecord(t, { rows: ['| Components | [a, b](x.md), `c.ts` |'] });
+  migrateRecords(links.root, links.planned);
+  assert.deepEqual(recordJson(links.root).components, ['[a, b](x.md)', '`c.ts`']);
+  // The reader refuses prose sections it does not render, and a repeated one, instead of dropping their words.
+  for (const extra of ['\n## Owner aside\n\nInvented.\n', '\n## Notes\n\nA second notes section.\n']) {
+    const { root, planned } = jsonRecord(t);
+    const prose = join(root, config.records, 'F-001.md');
+    writeFileSync(prose, readFileSync(prose, 'utf8') + extra);
+    assert.throws(() => renderLedger(root, planned), /F-001\.md: (unknown|repeated) section/);
+  }
+});
+
+test('F-125-T04: close archives a JSON record in the Markdown form and removes both files', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  json(join(root, config.tasks, 'F-001-T01.json'), {
+    ...task(),
+    status: 'implemented',
+    effort: { size: 'small', estimate: '0 remaining', basis: 'Fixture.', reviewed: '2026-11-20', agentHours: 0 },
+  });
+  migrateRecords(root, planned);
+  await closeRecord(root, planned, 'F-001', closeOptions);
+  assert.equal(existsSync(join(root, config.records, 'F-001.json')), false);
+  assert.equal(existsSync(join(root, config.records, 'F-001.md')), false);
+  const archive = readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8');
+  assert.match(archive, /## Closed 2026-11-24\n\n### F-001\n\n\*\*An invented feature \| with a bar\*\*/);
+  assert.match(archive, /\| 🔵 \| ◻️ P1 \| Closed \|/);
+  assert.match(archive, /closure evidence:\*\* Closed 2026-11-24: Merged in #9 with green CI\./);
+  assert.match(archive, /\[notes\]\(\.\.\/reviews\/x\.md\)/, 'links are relocated to the archive');
 });
