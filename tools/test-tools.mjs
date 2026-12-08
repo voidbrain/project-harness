@@ -2000,7 +2000,7 @@ test('F-130-T02: check-conventions reports a registered name defined outside its
     'src/app/plan.ts': 'import { isOwnersStep } from "../core/steps";\nconst mine = isOwnersStep;\n',
     // B-143: a type-only import or re-export names the type; it does not define it again.
     'src/app/types.ts':
-      'import { type Step, isOwnersStep } from "../core/steps";\nimport {\n  type Step as Card,\n} from "../core/steps";\nexport { type Step } from "../core/steps";\nexport type { Step as Row } from "../core/steps";\nconst one: Step | Card = { id: "a" };\n',
+      'import { type Step, isOwnersStep } from "../core/steps";\nimport {\n  type Step as Card,\n} from "../core/steps";\nexport { type Step } from "../core/steps";\nexport type { Step as Row } from "../core/steps";\nimport Steps, { type Step as Item } from "../core/steps";\nconst one: Step | Card = { id: "a" };\n',
   });
   // No registry: nothing new is checked.
   let r = run(dir, 'check-conventions.mjs');
