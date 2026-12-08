@@ -26,7 +26,7 @@ import {
   publishHooks,
 } from '../core/tools/work-items.mjs';
 import { archiveRecap } from '../core/tools/archive-recap.mjs';
-import { transition, claimOperation, parseClaimArgs } from '../core/tools/task-claims.mjs';
+import { transition, claimOperation, parseClaimArgs, readyToClaim } from '../core/tools/task-claims.mjs';
 const sha = 'a'.repeat(40),
   config = {
     enabled: true,
@@ -3268,6 +3268,65 @@ test('F-127-T01: an optional category on a step, one of eight; required once the
   writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: { ...planned, categoryRequired: 'false' } }));
   assert.throws(() => settings(root), /Invalid workItems.categoryRequired/);
 });
+// F-126-T01: a step can wait for a date. The ledger is a committed view, so it never reads the clock: an open step with
+// notBefore shows as waiting with its date, and no list offers it as ready; the live views compare the date with today.
+test('F-126-T01: notBefore is a date; the ledger shows the step waiting for it and never offers it as ready', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  // Refused: anything but a real YYYY-MM-DD date.
+  for (const notBefore of ['2026-13-01', '2026-02-30', '15 Dec', '', 20261215, null, '2026-12-15T00:00'])
+    assert.throws(() => (step('F-001-T01', { notBefore }), taskCatalog(root, planned)), /Invalid notBefore/);
+  step('F-001-T01', { notBefore: '2026-12-15' });
+  step('F-001-T02');
+  assert.equal(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').notBefore, '2026-12-15');
+  const out = renderLedger(root, planned);
+  // The dated step is never Ready and names its date in Depends on (the Status words stay the five solution.mjs reads);
+  // it sorts after the step that can move, and Next skips it.
+  assert.match(out, /F-001-T01 — One bounded change \|[^\n]*\| Planned \| not before 2026-12-15 \| — \|/);
+  assert.doesNotMatch(out, /F-001-T01 — [^\n]*\| Ready \|/);
+  assert.ok(out.indexOf('F-001-T02 — ') < out.indexOf('F-001-T01 — '));
+  assert.match(out, /Next: F-001-T02 — /);
+  assert.deepEqual(
+    nextSteps(root, planned)
+      .filter((l) => /^F-/.test(l))
+      .map((l) => l.split(' ')[0]),
+    ['F-001-T02'],
+  );
+  // Alone, the dated step is still named next (as Planned), but work:next does not offer it.
+  step('F-001-T02', { status: 'closed', effort: { ...effort, agentHours: 0 } });
+  const alone = renderLedger(root, planned);
+  assert.match(alone, /Next: F-001-T01 — One bounded change \(Planned\)/);
+  assert.doesNotMatch(nextSteps(root, planned).join('\n'), /F-001-T01/);
+  // History keeps its date and stops waiting once the step is done.
+  step('F-001-T01', { notBefore: '2026-12-15', status: 'closed', effort: { ...effort, agentHours: 0 } });
+  assert.doesNotMatch(renderLedger(root, planned), /not before/);
+});
+// F-126-T01 review: a claim compares the step's date with today, so a step no list offers cannot be claimed either.
+test('F-126-T01: a ready step cannot be claimed before its notBefore date', () => {
+  const tasks = [
+    { id: 'F-001-T01', status: 'closed', dependsOn: [] },
+    { id: 'F-001-T02', status: 'ready', dependsOn: ['F-001-T01'], notBefore: '2026-12-15' },
+    { id: 'F-001-T03', status: 'ready', dependsOn: ['F-001-T02'] },
+  ];
+  const at = (day) => Date.parse(day + 'T12:00:00Z');
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-14')), false);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-15')), true);
+  assert.equal(readyToClaim(tasks[2], tasks, at('2026-12-20')), false); // its prerequisite is still open
+  assert.equal(readyToClaim({ ...tasks[1], status: 'planned' }, tasks, at('2026-12-20')), false);
+});
+
 // F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.
 function jsonRecord(t, data = {}) {
   const root = dir(t),

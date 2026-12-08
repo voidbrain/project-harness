@@ -1099,6 +1099,30 @@ test('check-freshness: estimate drift in closed steps asks for a re-estimation (
   );
 });
 
+// F-126-T01: the ledger never reads the clock, so freshness says when a step's date has come.
+test('check-freshness: an open step whose notBefore has come is named; a later date and a closed step are not', (t) => {
+  const dir = freshProject(t, { stamp: { workItems: { enabled: true, tasks: 'docs/work/tasks' } } });
+  const step = (id, status, notBefore) => JSON.stringify({ id, status, notBefore });
+  write(dir, {
+    'docs/work/tasks/F-001-T01.json': step('F-001-T01', 'planned', '2026-10-30'),
+    'docs/work/tasks/F-001-T02.json': step('F-001-T02', 'ready', '2026-11-15'),
+    'docs/work/tasks/F-001-T03.json': step('F-001-T03', 'closed', '2026-10-01'),
+  });
+  const { out } = freshness(dir);
+  assert.match(
+    out,
+    /The date of F-001-T01 has come \(notBefore 2026-10-30\): remove notBefore so the ledger offers it/,
+  );
+  assert.doesNotMatch(out, /F-001-T02|F-001-T03/);
+  // A step file holding null, and an empty or unreadable FRESHNESS_TODAY, never stop the session (review of #430).
+  write(dir, { 'docs/work/tasks/F-001-T04.json': 'null' });
+  for (const today of ['', 'not a date']) {
+    const r = freshness(dir, { FRESHNESS_TODAY: today });
+    assert.doesNotMatch(r.out, /TypeError|RangeError/);
+  }
+  assert.match(freshness(dir).out, /The date of F-001-T01 has come/);
+});
+
 test('check-freshness: declared evaluation dependencies report pending cases and never fail the session', (t) => {
   const node = process.execPath;
   // A pending command: exits with the code in its first argument and prints the rest, one per line.

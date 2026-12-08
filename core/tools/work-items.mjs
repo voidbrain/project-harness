@@ -33,6 +33,9 @@ export const EXTERNAL_STEP = /^([a-z][a-z0-9-]*):([BF]-\d{3}-T\d{2})$/;
 export const RELATES_KINDS = Object.freeze(['overlaps', 'supersedes', 'contradicts', 'distinct']);
 // The prerequisites a step still waits on: every dependsOn entry except external ones the step records as met.
 export const waitsOn = (t) => (t.dependsOn ?? []).filter((d) => !(t.externalMet ?? []).includes(d));
+// F-126-T01: the date an open step waits for (YYYY-MM-DD), or null. The ledger is a committed view and never reads the
+// clock, so it treats a dated open step as waiting; the live views compare the date with today.
+export const notBeforeOf = (t) => (['planned', 'ready'].includes(t.status) && t.notBefore) || null;
 // An external step reference, linked to the other repository's ledger row when workItems.externalRepositories names
 // its GitHub owner/name, else plain code text.
 const externalRef = (d, externals = {}) => {
@@ -569,6 +572,9 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
     verified: 'Verified',
     closed: 'Completed',
   };
+  // F-126-T01: a dated open step is never Ready; its Depends on cell names the date. The Status words stay the five
+  // that solution.mjs reads, so an older reader still reads a newer ledger.
+  const word = (t) => (notBeforeOf(t) ? states.planned : states[t.status]);
   for (const t of steps) validateEffort(t.effort, t.status);
   // F-066: a step's PRs and review live in its task file; they lead the record's PR / evidence cell.
   const evidenced = steps.filter((t) => t.prs?.length || t.review);
@@ -592,7 +598,10 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
   const finished = new Set(tasks.filter((t) => ['closed', 'verified'].includes(t.status)).map((t) => t.id));
   // F-072 (8.9.0): an owner step whose prerequisites are not all verified or closed is not the owner's turn yet: ⏳
   // in its owner column and the steps it waits on in its Depends on cell; 🤖 marks a step with agent work.
-  const unmet = (t) => (['planned', 'ready'].includes(t.status) ? waitsOn(t).filter((d) => !finished.has(d)) : []);
+  const unmet = (t) => [
+    ...(['planned', 'ready'].includes(t.status) ? waitsOn(t).filter((d) => !finished.has(d)) : []),
+    ...(notBeforeOf(t) ? [`not before ${t.notBefore}`] : []),
+  ];
   // F-074 (8.11.0): one Who cell per step, since a step has one actor (8.10.0): 🤖 agent work, 🧑‍🔧 / 🤔 the owner's
   // procedure or decision linked to its page, ⏳ before the face while the step still waits (agent or owner). A step not yet
   // split shows each actor it has.
@@ -625,7 +634,7 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
   if (NEXT_FROM_TASKS.test(text)) {
     const done = new Set(tasks.filter((t) => ['closed', 'verified'].includes(t.status)).map((t) => t.id));
     const open = steps.filter((t) => !done.has(t.id));
-    const runnable = open.filter((t) => waitsOn(t).every((d) => done.has(d)));
+    const runnable = open.filter((t) => waitsOn(t).every((d) => done.has(d)) && !notBeforeOf(t));
     // An agent step that can start comes first, so a record with agent work stays among the agent candidates.
     const next = runnable.find((t) => who(t).split(' ').includes(AGENT)) ?? runnable[0] ?? open[0];
     const face = next ? who(next) : '';
@@ -633,7 +642,7 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
     const kind = { decision: 'Decision', both: 'Both' }[next?.effort?.ownerKind] ?? 'Procedure';
     text = text.replace(
       NEXT_FROM_TASKS,
-      `${owner ? `🧑 **→ Human action required: ${kind}**<br />` : '$1'}Next: ${owner ? face + ' ' : ''}${next ? `${next.id} — ${cell(next.title)} (${states[next.status]})` : 'all steps closed; verify and close the record'}.`,
+      `${owner ? `🧑 **→ Human action required: ${kind}**<br />` : '$1'}Next: ${owner ? face + ' ' : ''}${next ? `${next.id} — ${cell(next.title)} (${word(next)})` : 'all steps closed; verify and close the record'}.`,
     );
   }
   // F-085 (10.1.0): every open step shows its open prerequisites (Depends on) and the open steps that wait on it
@@ -649,9 +658,11 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
       .filter((u) => pending(u) && u.dependsOn.includes(t.id))
       .map((u) => u.id)
       .sort();
-  const linked = steps.some((t) => pending(t) && (dependsCell(t).length || unlocksCell(t).length));
+  const linked = steps.some((t) => pending(t) && (dependsCell(t).length || unlocksCell(t).length || notBeforeOf(t)));
   const refs = (ids) => ids.map(stepRef).join(', ') || '—';
-  const status = (t) => states[t.status] + (linked ? ` | ${refs(dependsCell(t))} | ${refs(unlocksCell(t))}` : '');
+  const dependsText = (t) =>
+    [...dependsCell(t).map(stepRef), ...(notBeforeOf(t) ? [`not before ${t.notBefore}`] : [])].join(', ') || '—';
+  const status = (t) => word(t) + (linked ? ` | ${dependsText(t)} | ${refs(unlocksCell(t))}` : '');
   // F-113: a Runner column when some open step of the record names who runs it.
   const runners = steps.some((t) => pending(t) && t.runner);
   // F-114: an Areas column when some open step of the record tags project areas.
@@ -834,7 +845,11 @@ function ownerAsks(steps, all) {
   const done = new Set(all.filter((t) => ['verified', 'closed'].includes(t.status)).map((t) => t.id));
   const kinds = steps
     .filter(
-      (t) => ['planned', 'ready'].includes(t.status) && t.effort?.ownerKind && waitsOn(t).every((d) => done.has(d)),
+      (t) =>
+        ['planned', 'ready'].includes(t.status) &&
+        t.effort?.ownerKind &&
+        !notBeforeOf(t) &&
+        waitsOn(t).every((d) => done.has(d)),
     )
     .map((t) => t.effort.ownerKind);
   return [kinds.some((k) => k !== 'decision'), kinds.some((k) => k !== 'procedure')];
@@ -854,7 +869,7 @@ function agentNow(steps, all) {
   );
   if (verify) return AGENT;
   if (!open.length) return '—';
-  return open.some((t) => waitsOn(t).every((d) => done.has(d))) ? AGENT : WAITING;
+  return open.some((t) => waitsOn(t).every((d) => done.has(d)) && !notBeforeOf(t)) ? AGENT : WAITING;
 }
 function summaryTable(text, id, { remaining, size, links, asks = [false, false], agent = null }) {
   const lines = text.split('\n');
@@ -1335,6 +1350,7 @@ export function taskCatalog(root, config) {
       'areas',
       'category',
       'relates',
+      'notBefore',
     ];
     if (
       Object.keys(t).some((k) => !allowed.includes(k)) ||
@@ -1390,6 +1406,14 @@ export function taskCatalog(root, config) {
       throw Error(
         'Invalid areas (non-empty list of up to 16 unique lowercase kebab labels of up to 40 characters): ' + file,
       );
+    if (
+      t.notBefore !== undefined &&
+      (typeof t.notBefore !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(t.notBefore) ||
+        !Number.isFinite(Date.parse(t.notBefore)) ||
+        new Date(t.notBefore).toISOString().slice(0, 10) !== t.notBefore)
+    )
+      throw Error(`Invalid notBefore (a YYYY-MM-DD date): ${file}`);
     // F-127-T01: what kind of work the step is (nerv docs/decisions/workshop-v2.md §1, owner decision 2026-12-02);
     // optional until the project records with workItems.categoryRequired that its open steps carry one; verified and
     // closed steps are history and keep what they had.
@@ -1494,7 +1518,7 @@ export function nextSteps(root, config, limit = 10) {
   const done = new Set(tasks.filter((t) => ['verified', 'closed'].includes(t.status)).map((t) => t.id));
   const rank = (t) => (order.includes(t.parent) ? order.indexOf(t.parent) : order.length);
   const ready = tasks
-    .filter((t) => ['planned', 'ready'].includes(t.status) && waitsOn(t).every((d) => done.has(d)))
+    .filter((t) => ['planned', 'ready'].includes(t.status) && !notBeforeOf(t) && waitsOn(t).every((d) => done.has(d)))
     .sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id, 'en', { numeric: true }));
   const who = (t) => (t.effort?.ownerKind ? `owner (${t.effort.ownerKind})` : 'agent');
   const effort = (t) => t.effort?.estimate ?? (t.effort?.agentHours !== undefined ? `${t.effort.agentHours} h` : '?');
@@ -1608,7 +1632,7 @@ export function checkWorkItems(root = process.cwd()) {
       (t) =>
         t.effort?.ownerKind &&
         !t.ownerLink &&
-        ((['planned', 'ready'].includes(t.status) && waitsOn(t).every((d) => settled.has(d))) ||
+        ((['planned', 'ready'].includes(t.status) && !notBeforeOf(t) && waitsOn(t).every((d) => settled.has(d))) ||
           (t.status === 'implemented' && (t.effort.ownerHours ?? 0) > 0)),
     )
     .map((t) => t.id);
@@ -1619,6 +1643,7 @@ export function checkWorkItems(root = process.cwd()) {
         !['verified', 'closed'].includes(t.status) &&
         (t.effort?.ownerHours ?? 0) > 0 &&
         !t.effort?.ownerKind &&
+        !notBeforeOf(t) &&
         waitsOn(t).every((d) => settled.has(d)),
     )
     .map((t) => t.id);

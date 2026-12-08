@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.3.0, 2026-12-08
+
+- **A step can wait for a date: notBefore**. F-126-T01. Minor: an optional step field, a freshness note and an index column; copy work-items.mjs, backlog-index.mjs, check-freshness.mjs, task-claims.mjs and docs/backlog/steps.md
+- **What changed** (F-126-T01): a step may name `notBefore` (`YYYY-MM-DD`), the first day it can start; `check:work` refuses anything but a real date. The ledger never reads the clock (`check:work` compares it with a fresh build), so an open dated step is never `Ready`: its Status reads `Planned`, its Depends on cell says `not before <date>`, it sorts after the steps that can move, and the next line, the record's agent cell, `work:next` and the owner-page checks skip it; `task-claims acquire` refuses it until its date (compared with today, UTC). `check:freshness` names an open step whose date has come, so `notBefore` is removed then. The backlog index carries `steps.not_before`, for the live views to compare with today.
+- **Upgrade notes**: copy `tools/work-items.mjs`, `tools/backlog-index.mjs`, `tools/check-freshness.mjs`, `tools/task-claims.mjs` and `docs/backlog/steps.md`. The status words in the ledger are unchanged, so an older `solution.mjs` still reads a newer ledger. Skills to re-read: none.
+
 ## 12.2.2, 2026-12-08
 
 - **check-conventions does not count a type-only import as a second definition**. B-143. Patch: copy tools/check-conventions.mjs in Angular projects.
