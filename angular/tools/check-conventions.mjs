@@ -183,8 +183,9 @@ if (existsSync(registry)) {
     // B-143: `import { type X }` and `export { type X } from` name X, they do not define it; their lists are blanked
     // (line breaks kept, so reported lines stay right).
     const specifiersBlanked = (code) =>
-      code.replace(/\b(?:import|export)\s+(?:type\s+)?\{[^}]*\}\s*from\s*['"][^'"]*['"]/g, (m) =>
-        m.replace(/[^\n]/g, ' '),
+      code.replace(
+        /\b(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{[^}]*\}\s*from\s*['"][^'"]*['"]/g,
+        (m) => m.replace(/[^\n]/g, ' '),
       );
     for (const e of entities) {
       if (e.file === undefined && e.names === undefined) continue;
