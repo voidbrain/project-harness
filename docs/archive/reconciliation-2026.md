@@ -285,3 +285,7 @@ PRs [#381](https://github.com/voidbrain/project-harness/pull/381) and [#384](htt
 ## 2026-12-07 — v12.2.0 published (main `d70ff23`, logged in #423)
 
 PRs #405, #406, #407, #408, #409, #410, #411, #412, #413, #414, #415, #416, #417, #418, #419, #420, #421, #422 merged on green CI. #405: no record; #406: F-127; #407: F-128; #408: F-128; #409: F-111; #410: F-112; #411: F-125; #412: F-125; #413: no record; #414: no record; #415: F-127; #416: F-129, F-130, F-131; #417: F-132; #418: no record; #419: F-129, F-130, F-131, F-132; #420: F-129; #421: F-130; #422: F-129, F-130, F-131, F-132.
+
+## 2026-12-08 — v12.2.1 and v12.2.2 published (main `bf6b0d9`, logged in this PR)
+
+PRs #424, #425, #426 merged on green CI (main CI green on `bf6b0d9`). #424: B-141 (v12.2.1, new.mjs escaping, closed the CodeQL alerts on new.mjs); #425: B-142 recorded (six older code-scanning alerts, open); #426: B-143 (v12.2.2, check-conventions skips type-only imports). B-141 and B-143 closed on their tags.

@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 4 | 0 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 4 | 2 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -6051,6 +6051,76 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+## Closed 2026-12-08
+
+### B-141
+
+**new.mjs breaks a table cell on a backslash before a pipe; two patterns escape too little (CodeQL)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-08: released in v12.2.1.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-07: code scanning has open js/incomplete-sanitization alerts on core/tools/new.mjs and tools/new.mjs (lines 13 and 686) and two tests; NERV#1248 failed CodeQL on its copy. cell() escaped a pipe but not a backslash, so text with a backslash before a pipe split the table cell; checkHandoff escaped only parentheses in a label. |
+| **Reproduce** | npm run new -- record F --issue 'Path a\\\|b' …: the Issue row reads a\\\\\|b |
+| **Check** | B-141-T01: the test that fails first passes; the four alerts close on main; release 12.2.1 |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-08: #424 merged, main CI green, tag v12.2.1; released in v12.2.1. 2026-12-07: opened; first step B-141-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### B-143
+
+**check-conventions counts a type-only import as a second definition of a registered name**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-08: released in v12.2.2.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-08, found by NERV F-184-T02 filling docs/entities.json: the F-130-T02 entity check matched 'type WorkGraphNode' inside 'import { type WorkGraphNode } from …' and reported ten false copies (every inline type import of a registered type). |
+| **Reproduce** | A registry naming Step and a file with import { type Step } from '../core/steps': check:conventions reports Step defines owner-step again |
+| **Check** | B-143-T01: the fixture with inline, renamed and re-exported type imports fails first, then passes; release 12.2.2 |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-08: #426 merged, main CI green, tag v12.2.2; released in v12.2.2. 2026-12-08: opened; first step B-143-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
 
 </details>
 

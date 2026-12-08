@@ -1,9 +1,9 @@
 # Project harness backlog
 
-Current work ledger, reviewed 7 December 2026 against main `d70ff23` (PRs #405–#422, green CI). v12.2.0 published: F-129 to F-132 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 8 December 2026 against main `bf6b0d9` (PRs #424–#426, green CI). v12.2.1 and v12.2.2 published: B-141 and B-143 closed; B-142 open; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 18.5 h agent + 0.5 h owner across 23 open steps of 6 features and 9 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 16.5 h agent + 0.5 h owner across 21 open steps of 6 features and 7 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -158,82 +158,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
-
-</details>
-
----
-### <a id="b-141"></a>[🐞 B-141](#top)
-
-**new.mjs breaks a table cell on a backslash before a pipe; two patterns escape too little (CodeQL)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-141-T01 — new.mjs breaks a table cell on a backslash before a pipe; two patterns escape too little (CodeQL) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-07: code scanning has open js/incomplete-sanitization alerts on core/tools/new.mjs and tools/new.mjs (lines 13 and 686) and two tests; NERV#1248 failed CodeQL on its copy. cell() escaped a pipe but not a backslash, so text with a backslash before a pipe split the table cell; checkHandoff escaped only parentheses in a label. |
-| **Reproduce** | npm run new -- record F --issue 'Path a\\\|b' …: the Issue row reads a\\\\\|b |
-| **Check** | B-141-T01: the test that fails first passes; the four alerts close on main; release 12.2.1 |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-141-t01"></a>B-141-T01 — new.mjs breaks a table cell on a backslash before a pipe; two patterns escape too little (CodeQL) | — | 0 h | 1 h | Implemented; verification pending | PR #424 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-141.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-141-T01: PR #424. — |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
-
-</details>
-
----
-### <a id="b-143"></a>[🐞 B-143](#top)
-
-**check-conventions counts a type-only import as a second definition of a registered name**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-143-T01 — check-conventions counts a type-only import as a second definition of a registered name (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-08, found by NERV F-184-T02 filling docs/entities.json: the F-130-T02 entity check matched 'type WorkGraphNode' inside 'import { type WorkGraphNode } from …' and reported ten false copies (every inline type import of a registered type). |
-| **Reproduce** | A registry naming Step and a file with import { type Step } from '../core/steps': check:conventions reports Step defines owner-step again |
-| **Check** | B-143-T01: the fixture with inline, renamed and re-exported type imports fails first, then passes; release 12.2.2 |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-143-t01"></a>B-143-T01 — check-conventions counts a type-only import as a second definition of a registered name | — | 0 h | 1 h | Implemented; verification pending | PR #426 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-143.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-143-T01: PR #426. — |
-| Opened | 2026-12-08 |
-| Verification | Pending |
-| Reviewed | 2026-12-08 |
 
 </details>
 
