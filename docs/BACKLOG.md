@@ -329,7 +329,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|
 | — | <a id="f-125-t01"></a>F-125-T01 — Design: record JSON fields, what is derived from steps, migration path | 1.5 h | 0 h | Completed | PR #352 prose-only rule; PR #357 design |
 | — | <a id="f-125-t02"></a>F-125-T02 — Owner: approve the record JSON design | 0 h | 0 h | Completed | — |
-| 🟢 Small | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 1.5 h (stated) | Verified | PR #412 |
+| 🟢 Small | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 1.5 h (stated) | Verified | PR #412; PR #429 |
 
 </details>
 
@@ -340,7 +340,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-125-T01: PR #352 prose-only rule; PR #357 design · F-125-T03: PR #412. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); [#411](https://github.com/voidbrain/project-harness/pull/411); F-125-T03: [#412](https://github.com/voidbrain/project-harness/pull/412) |
+| PR / evidence | Steps: F-125-T01: PR #352 prose-only rule; PR #357 design · F-125-T03: PR #412; PR #429. Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); [#411](https://github.com/voidbrain/project-harness/pull/411); F-125-T03: [#412](https://github.com/voidbrain/project-harness/pull/412) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
