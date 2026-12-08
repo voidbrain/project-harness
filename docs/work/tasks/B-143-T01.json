@@ -4,7 +4,7 @@
   "parent": "B-143",
   "title": "check-conventions counts a type-only import as a second definition of a registered name",
   "goal": "check-conventions counts a type-only import as a second definition of a registered name",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-143-T01: the fixture with inline, renamed and re-exported type imports fails first, then passes; release 12.2.2"
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement. Closed 2026-12-08.",
     "reviewed": "2026-12-08",
-    "agentHours": 1
+    "agentHours": 0
   },
   "prs": [
     {
