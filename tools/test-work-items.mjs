@@ -26,7 +26,7 @@ import {
   publishHooks,
 } from '../core/tools/work-items.mjs';
 import { archiveRecap } from '../core/tools/archive-recap.mjs';
-import { transition, claimOperation, parseClaimArgs } from '../core/tools/task-claims.mjs';
+import { transition, claimOperation, parseClaimArgs, readyToClaim } from '../core/tools/task-claims.mjs';
 const sha = 'a'.repeat(40),
   config = {
     enabled: true,
@@ -3304,7 +3304,7 @@ test('F-126-T01: notBefore is a date; the ledger shows the step waiting for it a
       .map((l) => l.split(' ')[0]),
     ['F-001-T02'],
   );
-  // Alone, the dated step is still named next, but the record has no agent work that can start now.
+  // Alone, the dated step is still named next (as Planned), but work:next does not offer it.
   step('F-001-T02', { status: 'closed', effort: { ...effort, agentHours: 0 } });
   const alone = renderLedger(root, planned);
   assert.match(alone, /Next: F-001-T01 — One bounded change \(Planned\)/);
@@ -3313,6 +3313,20 @@ test('F-126-T01: notBefore is a date; the ledger shows the step waiting for it a
   step('F-001-T01', { notBefore: '2026-12-15', status: 'closed', effort: { ...effort, agentHours: 0 } });
   assert.doesNotMatch(renderLedger(root, planned), /not before/);
 });
+// F-126-T01 review: a claim compares the step's date with today, so a step no list offers cannot be claimed either.
+test('F-126-T01: a ready step cannot be claimed before its notBefore date', () => {
+  const tasks = [
+    { id: 'F-001-T01', status: 'closed', dependsOn: [] },
+    { id: 'F-001-T02', status: 'ready', dependsOn: ['F-001-T01'], notBefore: '2026-12-15' },
+    { id: 'F-001-T03', status: 'ready', dependsOn: ['F-001-T02'] },
+  ];
+  const at = (day) => Date.parse(day + 'T12:00:00Z');
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-14')), false);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-15')), true);
+  assert.equal(readyToClaim(tasks[2], tasks, at('2026-12-20')), false); // its prerequisite is still open
+  assert.equal(readyToClaim({ ...tasks[1], status: 'planned' }, tasks, at('2026-12-20')), false);
+});
+
 // F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.
 function jsonRecord(t, data = {}) {
   const root = dir(t),

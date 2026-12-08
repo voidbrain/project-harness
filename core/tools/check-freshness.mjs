@@ -350,12 +350,13 @@ if (
   }
 }
 
-// 3e. dates that have come (F-126-T01): the ledger never reads the clock, so an open step whose notBefore is today or
+// 3d. dates that have come (F-126-T01): the ledger never reads the clock, so an open step whose notBefore is today or
 // earlier still reads as waiting there until notBefore is removed.
 if (stamp.workItems?.enabled) {
   const tasksDir = fileURLToPath(new URL(`../${stamp.workItems.tasks ?? 'docs/work/tasks'}/`, import.meta.url));
-  const today = new Date(process.env.FRESHNESS_TODAY ?? Date.now()).toISOString().slice(0, 10);
-  for (const f of existsSync(tasksDir)
+  const at = process.env.FRESHNESS_TODAY ? Date.parse(process.env.FRESHNESS_TODAY) : Date.now();
+  const today = Number.isFinite(at) ? new Date(at).toISOString().slice(0, 10) : null;
+  for (const f of today && existsSync(tasksDir)
     ? readdirSync(tasksDir)
         .filter((f) => f.endsWith('.json'))
         .sort()
@@ -366,14 +367,14 @@ if (stamp.workItems?.enabled) {
     } catch {
       continue; // check:work reports an unreadable step
     }
-    if (['planned', 'ready'].includes(t.status) && typeof t.notBefore === 'string' && t.notBefore <= today)
+    if (['planned', 'ready'].includes(t?.status) && typeof t.notBefore === 'string' && t.notBefore <= today)
       warn(
         `The date of ${t.id} has come (notBefore ${t.notBefore}): remove notBefore so the ledger offers it, then rebuild the views.`,
       );
   }
 }
 
-// 3d. empty backlog and no area (F-082, F-107-T05)
+// 3e. empty backlog and no area (F-082, F-107-T05)
 function hasOpenBacklogRecord(markdown) {
   const sections = markdown.split(/^### /m).slice(1);
   for (const section of sections) {

@@ -1114,6 +1114,13 @@ test('check-freshness: an open step whose notBefore has come is named; a later d
     /The date of F-001-T01 has come \(notBefore 2026-10-30\): remove notBefore so the ledger offers it/,
   );
   assert.doesNotMatch(out, /F-001-T02|F-001-T03/);
+  // A step file holding null, and an empty or unreadable FRESHNESS_TODAY, never stop the session (review of #430).
+  write(dir, { 'docs/work/tasks/F-001-T04.json': 'null' });
+  for (const today of ['', 'not a date']) {
+    const r = freshness(dir, { FRESHNESS_TODAY: today });
+    assert.doesNotMatch(r.out, /TypeError|RangeError/);
+  }
+  assert.match(freshness(dir).out, /The date of F-001-T01 has come/);
 });
 
 test('check-freshness: declared evaluation dependencies report pending cases and never fail the session', (t) => {

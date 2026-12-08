@@ -1406,9 +1406,6 @@ export function taskCatalog(root, config) {
       throw Error(
         'Invalid areas (non-empty list of up to 16 unique lowercase kebab labels of up to 40 characters): ' + file,
       );
-    // F-127-T01: what kind of work the step is (nerv docs/decisions/workshop-v2.md §1, owner decision 2026-12-02);
-    // optional until the project records with workItems.categoryRequired that its open steps carry one; verified and
-    // closed steps are history and keep what they had.
     if (
       t.notBefore !== undefined &&
       (typeof t.notBefore !== 'string' ||
@@ -1417,6 +1414,9 @@ export function taskCatalog(root, config) {
         new Date(t.notBefore).toISOString().slice(0, 10) !== t.notBefore)
     )
       throw Error(`Invalid notBefore (a YYYY-MM-DD date): ${file}`);
+    // F-127-T01: what kind of work the step is (nerv docs/decisions/workshop-v2.md §1, owner decision 2026-12-02);
+    // optional until the project records with workItems.categoryRequired that its open steps carry one; verified and
+    // closed steps are history and keep what they had.
     if (t.category !== undefined && !TASK_CATEGORIES.includes(t.category))
       throw Error(`Invalid category (one of ${TASK_CATEGORIES.join(', ')}): ${file}`);
     if (config.categoryRequired && t.category === undefined && !['verified', 'closed'].includes(t.status))
@@ -1643,6 +1643,7 @@ export function checkWorkItems(root = process.cwd()) {
         !['verified', 'closed'].includes(t.status) &&
         (t.effort?.ownerHours ?? 0) > 0 &&
         !t.effort?.ownerKind &&
+        !notBeforeOf(t) &&
         waitsOn(t).every((d) => settled.has(d)),
     )
     .map((t) => t.id);
