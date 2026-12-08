@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 4 | 2 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 6 | 2 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -6121,6 +6121,75 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### F-111
+
+**Three behaviour scenarios for the 2026-11-26 slips: copied page named by a step, owner decision vs older record, primary checkout**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-08: archived on 2026-12-08: closed on 2026-12-06 in the Batch #4 verify sweep (all steps closed on green main CI run 47692344431) but left active.
+
+| | |
+|---|---|
+| **Issue** | The coherence friction measurement (coordinator F-020-T03) found three real slips of 2026-11-26 that no behaviour scenario covers: a step named a copied harness page and the copy was forked without asking; an owner decision was contradicted by an older record that stayed unchanged; the primary checkout was edited or switched off `main`. Owner decision 2026-11-26, chat "F-020-T05 suggestions ok" (proposals 4 to 6): add the scenarios AFTER the freeze. They are test cases for rules that already exist: no rule, procedure or check is added. |
+| **Reproduce** | Read the friction measurement: `docs/reviews/2026-11-coherence/friction.md` in the coordinator repository ([coordinator#117](https://github.com/voidbrain/coordinator/pull/117)). |
+| **Check** | Three scenarios exist, each with a grader test, and each fails a run that repeats the slip and passes a run that follows the rule (F-111-T01 to T03). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-08: archived on 2026-12-08: closed on 2026-12-06 in the Batch #4 verify sweep (all steps closed on green main CI run 47692344431) but left active. Closed 2026-12-06 (Batch #4 verify sweep): all three scenarios (F-111-T01 #391, F-111-T02 #401, F-111-T03 #402) closed on green main CI run 47692344431. 2026-12-05: F-111-T01 implemented in #391: scenario copied-page-named-in-step in core/tools/behaviour.mjs with its examples and a test committed failing first (a project line passes, a fork fails, a scripted runner passes it 3 of 3); no rule text changed. A real-model run waits on the owner's approval, as the other behaviour runs do. Planned only. Blocked by coordinator:F-020-T06 (the freeze lifts when the F-020 coherence review completes). Next: F-111-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#401](https://github.com/voidbrain/project-harness/pull/401); [#402](https://github.com/voidbrain/project-harness/pull/402), [#409](https://github.com/voidbrain/project-harness/pull/409) (verify sweep) |
+| Components | coordinator:F-020 |
+| Opened | 2026-11-26 |
+| Verification | Automated CI · 2026-12-06 · Closed 2026-12-06 (Batch #4 verify sweep): all three scenarios (F-111-T01 #391, F-111-T02 #401, F-111-T03 #402) closed on green main CI run 47692344431. |
+| Reviewed | 2026-12-06 |
+
+</details>
+
+---
+
+### F-128
+
+**Parallel-work procedure: closed batches, closing sweeps and agent handovers**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-08: archived on 2026-12-08: closed on 2026-12-06 (#407, CI run 47689895377) but left active.
+
+| | |
+|---|---|
+| **Issue** | Owner approved 2026-12-06 ("I'd also add the batch rule ok. and clean every end", "there should be a handover rule", and closing eligible parent records in closing/verify sweeps): the parallel-work procedure covers landing queues and claims, but does not define closed agent batches, closing sweeps, end-of-batch clean-up and reporting, or agent-to-agent queue handovers. |
+| **Reproduce** | Read `core/docs/agents/parallel-work.md`: there is no "Batches" or "Handover" section. |
+| **Check** | `core/docs/agents/parallel-work.md` and its mirrored `docs/agents/parallel-work.md` include the "Batches" (including closing-sweep parent-record closure) and "Handover" sections with every owner-approved requirement; all repository checks (`check:fast`, `check:rules`, `check:work`, `test`) pass. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-08: archived on 2026-12-08: closed on 2026-12-06 (#407, CI run 47689895377) but left active. Closed 2026-12-06: F-128-T01 and F-128-T02 merged in #407 (CI run 47689895377 green); Batches and Handover sections added to core/docs/agents/parallel-work.md and docs/agents/parallel-work.md. 2026-12-06: recorded and implemented F-128-T01 (Batches) and F-128-T02 (Handover) in `core/docs/agents/parallel-work.md` and `docs/agents/parallel-work.md`. Reconciliation into consumer repositories happens later with the template release.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#407](https://github.com/voidbrain/project-harness/pull/407) (F-128-T01, F-128-T02), [#408](https://github.com/voidbrain/project-harness/pull/408) (closing sweep) |
+| Opened | 2026-12-06 |
+| Verification | Automated CI · 2026-12-06 · Closed 2026-12-06: F-128-T01 and F-128-T02 merged in #407 (CI run 47689895377 green); Batches and Handover sections added to core/docs/agents/parallel-work.md and docs/agents/parallel-work.md. |
+| Reviewed | 2026-12-06 |
 
 </details>
 

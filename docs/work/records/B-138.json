@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-138",
+  "kind": "bug",
+  "title": "check-harness says to copy a template file the release removed",
+  "priority": "P2",
+  "opened": "2026-12-05",
+  "reviewed": "2026-12-05"
+}

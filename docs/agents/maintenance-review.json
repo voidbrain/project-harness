@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-08T14:38:53.700Z",
+  "reviewed": "2026-12-08T15:33:47.344Z",
   "policy": "c38de5bfe1b8bdc411c9d5c2d1d649419b874bf82be5d14b0f84f71f209c90da",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "908f86b233a701b3d7661eced658019dea3f94f104ab498f76288f1e242548a0",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "bf78e24bf86197e916f7ad7246bfc876b629c59ceab40abb14e677c1443e5fde"
+    "tools/work-items.mjs": "dd133b1d738c02f583c2124073212c9ceb11ba0efe944a5e6c59da91d0b26d19"
   },
   "measurements": {
     "samples": 3,
@@ -125,13 +125,7 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
-      "evidence": "12.3.0 (F-126-T01): optional notBefore on steps; the ledger stays static (Planned, 'not before <date>'); backlog-index.mjs carries steps.not_before; check-freshness.mjs names a date that has come; task-claims.mjs refuses a claim before the date (review of #430); test:tools 493/493"
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "core/docs/backlog/steps.md",
-      "evidence": "notBefore documented with the ledger, freshness and index behaviour (12.3.0)"
+      "evidence": "F-125-T04: work-items migrate converts Markdown records to JSON fields and prose (a diff check refuses any lost word; a refused render rolls every record back); close archives a JSON record in its rendered form; the prose check ignores inline code. This repository's 14 active records migrated; F-111 and F-128 (closed 2026-12-06, left active) archived first. Release with the rules text in F-125-T05"
     }
   ]
 }
