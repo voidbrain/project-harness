@@ -3,7 +3,7 @@
 Current work ledger, reviewed 7 December 2026 against main `d70ff23` (PRs #405–#422, green CI). v12.2.0 published: F-129 to F-132 closed; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 17.5 h agent + 0.5 h owner across 22 open steps of 6 features and 8 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 18.5 h agent + 0.5 h owner across 23 open steps of 6 features and 9 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -196,6 +196,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
+
+</details>
+
+---
+### <a id="b-143"></a>[🐞 B-143](#top)
+
+**check-conventions counts a type-only import as a second definition of a registered name**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-143-T01 — check-conventions counts a type-only import as a second definition of a registered name (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-08, found by NERV F-184-T02 filling docs/entities.json: the F-130-T02 entity check matched 'type WorkGraphNode' inside 'import { type WorkGraphNode } from …' and reported ten false copies (every inline type import of a registered type). |
+| **Reproduce** | A registry naming Step and a file with import { type Step } from '../core/steps': check:conventions reports Step defines owner-step again |
+| **Check** | B-143-T01: the fixture with inline, renamed and re-exported type imports fails first, then passes; release 12.2.2 |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-143-t01"></a>B-143-T01 — check-conventions counts a type-only import as a second definition of a registered name | — | 0 h | 1 h | Implemented; verification pending |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-143.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
 
 </details>
 

@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.2.2, 2026-12-08
+
+- **check-conventions does not count a type-only import as a second definition**. B-143. Patch: copy tools/check-conventions.mjs in Angular projects.
+- **What changed** (B-143): the F-130-T02 entity check matched `type X` inside `import { type X } from …` (and `export { type X } from …`) as a definition, so every inline type import of a registered type was reported as a copy. Import and re-export lists are now skipped; reported line numbers are unchanged.
+- **Upgrade notes**: Angular projects copy `tools/check-conventions.mjs`. Skills to re-read: none.
+
 ## 12.2.1, 2026-12-07
 
 - **new.mjs keeps a backslash before a pipe in a table cell**. B-141. Patch: a fix that needs no action beyond copying tools/new.mjs.
