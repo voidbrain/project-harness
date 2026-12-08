@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.4.0, 2026-12-08
+
+- **Records as JSON and prose: work-items migrate converts them; inline code is not a details block** (F-125). F-125-T04. Minor: an optional command and a new optional record format; nothing a project must change to keep passing. What changed: once a project's records are files, node tools/work-items.mjs migrate converts each Markdown record to <ID>.json (title, kind, priority, opened, reviewed, hold, components, decisions, verification) and <ID>.md prose (Issue, Reproduce, Check, Notes); the reader keeps or refuses owner cues, unknown sections, repeated fields and Notes, never loses them; the record check reads a details tag written as inline code as prose, so a record that only mentions it no longer fails (a project index that read such a record dropped the whole repository: coordinator B-019); new.mjs release writes its line into a JSON-and-prose record's Notes. Upgrade notes: copy tools/work-items.mjs and tools/new.mjs, and docs/agents/parallel-work.md; run migrate only when the project chooses the new format. Skills to re-read: none.
+
 ## 12.3.0, 2026-12-08
 
 - **A step can wait for a date: notBefore**. F-126-T01. Minor: an optional step field, a freshness note and an index column; copy work-items.mjs, backlog-index.mjs, check-freshness.mjs, task-claims.mjs and docs/backlog/steps.md
