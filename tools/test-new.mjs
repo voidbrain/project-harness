@@ -198,7 +198,9 @@ test('F-125-T05: once a repository keeps records as JSON, new.mjs record writes 
   assert.equal(readdirSync(dir).length, before);
   // Hand-made wrong: a table in the prose is refused by check:work.
   writeFileSync(join(dir, id + '.md'), readFileSync(join(dir, id + '.md'), 'utf8') + '\n| a | b |\n');
-  assert.notEqual(checks(root)[0].status, 0);
+  const refused = node(root, 'tools/work-items.mjs', 'check');
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr + refused.stdout, /prose holds a table/);
 });
 
 test('new.mjs refuses what the checks would refuse, before writing anything', (t) => {

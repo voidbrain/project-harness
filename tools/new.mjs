@@ -141,6 +141,38 @@ export function record(root, kind, args, date = today()) {
     throw Error(`--category is required (one of ${TASK_CATEGORIES.join(', ')})`);
   if (category.length && !TASK_CATEGORIES.includes(category[1]))
     throw Error(`--category is one of ${TASK_CATEGORIES.join(', ')}`);
+  // F-125-T05: once the repository keeps a record as JSON, a new one is JSON and prose too, so the forms do not mix.
+  const dir = paths(root).records;
+  if (existsSync(dir) && readdirSync(dir).some((f) => /^[BF]-\d{3}\.json$/.test(f))) {
+    if (human !== 'No')
+      throw Error(
+        "--human: a JSON record's owner part comes from its steps; record it as a step with effort.ownerKind",
+      );
+    const file = join(dir, id + '.md');
+    if (existsSync(file)) throw Error(`${file} exists`);
+    const data = {
+      version: 1,
+      id,
+      kind: kind === 'B' ? 'bug' : 'feature',
+      title,
+      priority,
+      opened: date,
+      reviewed: date,
+    };
+    const next = one(o, 'next', `opened; first step ${id}-T01.`).trim();
+    const prose =
+      `# ${id}\n\n## Issue\n\n${one(o, 'issue').trim()}\n\n## Reproduce\n\n${one(o, 'reproduce').trim()}\n\n` +
+      `## Check\n\n${one(o, 'check').trim()}\n\n## Notes\n\n${date}: ${next}\n`;
+    writeFileSync(join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n');
+    writeFileSync(file, prose);
+    const first = step(
+      root,
+      id,
+      ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours), ...category],
+      date,
+    );
+    return { id, file, step: first.id };
+  }
   const text = `### ${id}
 
 **${title}**
