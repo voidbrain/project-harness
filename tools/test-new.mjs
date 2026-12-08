@@ -53,9 +53,18 @@ function checks(root) {
   assert.equal(build.status, 0, build.stderr);
   return [node(root, 'tools/work-items.mjs', 'check'), node(root, 'tools/check-backlog.mjs')];
 }
+// A repository still on Markdown records: this one's records and steps removed, so no record is kept as JSON.
+function markdownOnly(root) {
+  for (const dir of ['docs/work/records', 'docs/work/tasks'])
+    for (const f of readdirSync(join(root, dir))) if (/^[BF]-\d{3}/.test(f)) rmSync(join(root, dir, f));
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qam', 'markdown only'], {
+    cwd: root,
+  });
+}
 
 test('new.mjs record and step write sources that pass check:work and check:backlog', (t) => {
   const root = copy(t);
+  markdownOnly(root);
   const made = node(
     root,
     'tools/new.mjs',
@@ -97,6 +106,7 @@ test('new.mjs record and step write sources that pass check:work and check:backl
 
 test('new.mjs keeps a backslash before a pipe inside its table cell (CodeQL js/incomplete-sanitization)', (t) => {
   const root = copy(t);
+  markdownOnly(root);
   const made = node(
     root,
     'tools/new.mjs',
@@ -121,6 +131,74 @@ test('new.mjs keeps a backslash before a pipe inside its table cell (CodeQL js/i
   // An escaped backslash, then an escaped pipe: the row keeps its two cells.
   assert.equal(row, '| **Issue** | Path a\\\\\\|b |');
   for (const r of checks(root)) assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('F-125-T05: once a repository keeps records as JSON, new.mjs record writes <ID>.json and its prose', (t) => {
+  const root = copy(t);
+  const made = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'B',
+    '--title',
+    'An invented bug',
+    '--issue',
+    'Asked | twice',
+    '--reproduce',
+    'Run it.',
+    '--check',
+    'It works.',
+    '--priority',
+    'P2',
+    '--next',
+    'look first',
+    '--hours',
+    '0.5',
+  );
+  assert.equal(made.status, 0, made.stderr);
+  const id = /Wrote (B-\d{3})/.exec(made.stdout)?.[1];
+  assert.ok(id, made.stdout);
+  const dir = join(root, 'docs/work/records');
+  const data = JSON.parse(readFileSync(join(dir, id + '.json'), 'utf8'));
+  const today = new Date().toISOString().slice(0, 10);
+  assert.deepEqual(data, {
+    version: 1,
+    id,
+    kind: 'bug',
+    title: 'An invented bug',
+    priority: 'P2',
+    opened: today,
+    reviewed: today,
+  });
+  assert.equal(
+    readFileSync(join(dir, id + '.md'), 'utf8'),
+    `# ${id}\n\n## Issue\n\nAsked | twice\n\n## Reproduce\n\nRun it.\n\n## Check\n\nIt works.\n\n## Notes\n\n${today}: look first\n`,
+  );
+  for (const r of checks(root)) assert.equal(r.status, 0, r.stdout + r.stderr);
+  // The owner's part of a JSON record comes from its steps, so a human cue is refused before anything is written.
+  const before = readdirSync(dir).length;
+  const human = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    't',
+    '--issue',
+    'i',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--human',
+    'Decision',
+  );
+  assert.equal(human.status, 1);
+  assert.match(human.stderr, /ownerKind/);
+  assert.equal(readdirSync(dir).length, before);
+  // Hand-made wrong: a table in the prose is refused by check:work.
+  writeFileSync(join(dir, id + '.md'), readFileSync(join(dir, id + '.md'), 'utf8') + '\n| a | b |\n');
+  assert.notEqual(checks(root)[0].status, 0);
 });
 
 test('new.mjs refuses what the checks would refuse, before writing anything', (t) => {
