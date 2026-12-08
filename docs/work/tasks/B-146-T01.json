@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "B-146-T01",
+  "parent": "B-146",
+  "title": "Name the enforced audit failure as an error",
+  "goal": "Name the enforced audit failure as an error",
+  "status": "planned",
+  "acceptance": [
+    "B-146-T01: a failing test first; an enforced due audit prints an error (::error in --github) naming the due areas and the command that clears it; exit code unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 0.5
+  },
+  "prs": []
+}

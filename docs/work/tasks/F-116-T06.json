@@ -4,7 +4,7 @@
   "parent": "F-116",
   "title": "Minor release of C12–C14",
   "goal": "Tagged after the run passes",
-  "status": "verified",
+  "status": "closed",
   "acceptance": [
     "CHANGELOG, VERSION, tag and GitHub release",
     "check:rule-load within budgets: the audit route is 29 tokens over after the C14 line; move text to its owning page before the release",
@@ -30,8 +30,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-08.",
     "reviewed": "2026-12-02",
     "agentHours": 0,
     "baselineAgentHours": 1,

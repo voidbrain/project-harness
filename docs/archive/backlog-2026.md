@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 4 | 2 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 6 | 2 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -6121,6 +6121,75 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### F-096
+
+**Stop committing generated backlog views**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟣 Very large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-08: 2026-12-08 full audit: every step closed or verified (T01 and T06 closed, T02 to T05 verified); nothing open.
+
+| | |
+|---|---|
+| **Issue** | Projects with source-owned work items commit generated views (`docs/BACKLOG.md`, recaps, totals) next to the sources they are built from. Every PR that touches a step regenerates them, so parallel PRs conflict on the generated file when their sources do not, and `merge-backlog.mjs` exists largely for that. Solution coordinators read the committed view on GitHub. Proposed by a solution coordinator, 2026-11-24. |
+| **Reproduce** | Open two PRs that each change a different step file and rebuild the ledger: the second conflicts on `docs/BACKLOG.md` once the first merges. |
+| **Check** | After the owner's decision: two PRs changing different steps merge without a conflict on a generated file; CI checks the sources and a fresh build; the published view keeps record links resolving; a coordinator reads it at a resolved commit or rebuilds it; one transition release ships both before committed views stop. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-08: 2026-12-08 full audit: every step closed or verified (T01 and T06 closed, T02 to T05 verified); nothing open. 2026-11-24: opened at the owner's instruction from the coordinator's proposal 2. It changes how every project works, so F-096-T01 is an owner decision on [the options page](../design/generated-views-decision-2026-11-24.md); nothing else starts before it. 2026-11-24: the owner chose option B (a generated `backlog-views` branch and a CI artifact on each PR) with the proposed answers to the three sub-questions, which the owner can still change; F-096-T01 closed. The plan already follows option B. 2026-11-25: F-096-T02 implemented: `workItems.views` (`committed`, the default, or `built`); with `built` the ledger is ignored by git, `work-items check` refuses a tracked or unignored ledger and writes a fresh build that the backlog checks then read; `work:pr` no longer commits it; the CI templates run `work-items check` before the backlog checks. Tests: `tools/test-work-items.mjs` "F-096-T02: …" (both modes; two PRs changing different records merge without a conflict). Not released: the transition release is F-096-T06. Review (design reviewer, fresh context, 2026-11-25): no blockers; fixed here: the work-items step now runs before the maintenance check (which reads the ledger), and a built view never chooses the header among same-day reconcile entries (test "F-096-T02: with built views, the header never follows the view on disk"). Left to F-096-T04, which owns them: check-backlog's comparison with `origin/main:docs/BACKLOG.md` (empty in built mode, so the stale "this PR" check weakens), check-freshness's header, and the dependency, queue, reconcile-draft and merge-backlog readers outside CI. 2026-11-25: F-096-T02 verified (#260 merged on green CI). F-096-T03 stopped before publishing: the `GITHUB_TOKEN` cannot be limited to one branch and the template's shipped workflows must stay `contents: read` (`check-template` check 5), so how CI may write `backlog-views` is an owner decision ([options](../design/backlog-views-publish-permission-2026-11-25.md)); the PR artifact part does not wait on it. 2026-11-25: the owner chose option A ([decision](../design/backlog-views-publish-permission-2026-11-25.md)). F-096-T03 implemented: `work-items publish` writes the checked-out tree plus the built ledger as a child of the previous `backlog-views` commit and pushes it as a fast-forward (no change, no commit); the new `core/.github/workflows/backlog-views.yml` runs it on push to `main` only, the one job with `contents: write`, which `check-template` allows and nothing else; the Angular CI template attaches the built ledger to each run as the `backlog-views` artifact. Tests: `tools/test-work-items.mjs` "F-096-T03: …"; the workflow contract was checked against six mutations (a PR trigger, a force-push, a second writing job, another concurrency group, an extra permission, a secret), each refused. Review (design reviewer, fresh context, 2026-11-25): two blockers, fixed: `check-template` now requires the publisher's exact reviewed text (comments aside), so no other trigger, job, scope, step or expression passes; should-fix fixed: the branch is listed by its exact ref, and a rerun of an older `main` run does not publish over newer views (tests "F-096-T03: publishViews matches its branch exactly …"). Left to their steps: copying `backlog-views.yml` in the adoption notes (F-096-T06), the solution CI artifact (F-096-T05). 2026-11-25: F-096-T03 verified (#262 merged on green CI). F-096-T04 implemented: with built views every ledger reader builds a fresh view before reading (`check-backlog`, `check-freshness`, the dependency, queue and maintenance checks; `reconcile-draft` in memory, as it never writes), a built view is never an input to its rebuild (the recap carry-over is skipped), and `check-backlog` compares with the published `origin/backlog-views` ledger instead of `main`'s; session start, review step 1 and pull requests say so; `merge-backlog` is left for hand-written ledgers; the README template links the published view. `core/AGENTS.md` names no ledger link, so it is unchanged. Test: `tools/test-work-items.mjs` "F-096-T04: …" runs each reader as copied against a stale view. The agent-behaviour rerun the impact map asks for (review step 1 changed) runs on the owner's runner: `npm run behaviour -- run --runner="<agent command>"`. Review (design reviewer, fresh context, 2026-11-25): no blockers; should-fix fixed: the test now proves `reconcile-draft` finds the built header, `check-freshness` reports a view it cannot build and goes on, and `check-backlog` says when `origin/backlog-views` is missing. The AGENTS part of the acceptance holds without a change: `core/AGENTS.md` links only BACKLOG-RULES, never the ledger. 2026-11-25: F-096-T05 implemented: for a repository whose stamp at the resolved commit sets built views, `solution.mjs` reads the publication of exactly that commit from `backlog-views` (locally as last fetched, remotely through GitHub) or, locally, rebuilds it in memory with the coordinator's own `tools/work-items.mjs`; the Source table names the way and the commit; a view obtained neither way makes the source Unknown with the reason. Record links point to the publication, or to the record source when rebuilt. The solution CI template runs `work-items check` first and attaches the built view. Tests: `tools/test-profiles.mjs` "F-096-T05: …"; two older remote mocks now answer 404 for the component's `.harness.json`, which the reader asks for (deliberate requirement change). Review (design reviewer, fresh context, 2026-11-25): no blockers; should-fix fixed with failing-first tests: a publication is trusted only when its tree is the source tree plus the ledger (locally `git diff`, remotely the trees API), the remote search pages through the newest 1,000 publications, and the CI condition also requires `workItems.enabled`; an invalid stamp is named. 2026-11-25: F-096-T05 verified (#270 green). F-096-T06: the transition release 10.14.0 ships every part opt-in, with adoption notes in `docs/apply/built-views.md` and the CHANGELOG reconcile step for projects and coordinators. Remaining in F-096-T06: the later major release that stops committing views; when it ships is the owner's call. The owner's agent-behaviour rerun (review step 1 changed) is still due. 2026-11-26: the owner chose Claude Code (`claude -p`) as the behaviour runner (coordinator audit 2026-11-26, proposal 4) and the template's `.harness.json` `behaviour.runner` now names it (B-124 PR); the rerun is still the owner's to start: it is a paid campaign (10 scenarios x `behaviour.times` 3 = 30 agent runs, doubled with `--rules-ref`), not started here: `npm run behaviour -- run`. Review (design reviewer, fresh context, 2026-11-25): no blockers; should-fix fixed: going back also deletes the publishing workflow, the moved F-078 paragraph is back in `optional-b.md`, the `work:build` script is named, the first publication and the README link's 404 until then are stated, the ledger and its publisher land in one PR, and the CI steps name the `id: views` gate. 2026-11-25: owner decision on the major release that stops committing views (F-096-T06): ship it only when (1) the template backlog is empty and every project has reconciled to the latest release, and (2) NERV has run with `workItems.views: "built"` for about 10 merged PRs with no view incident (missing or stale view, broken link, check failure, coordinator misreading).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#253](https://github.com/voidbrain/project-harness/pull/253); [#260](https://github.com/voidbrain/project-harness/pull/260); [#261](https://github.com/voidbrain/project-harness/pull/261); [#262](https://github.com/voidbrain/project-harness/pull/262); [#264](https://github.com/voidbrain/project-harness/pull/264); [#270](https://github.com/voidbrain/project-harness/pull/270); [#271](https://github.com/voidbrain/project-harness/pull/271); [#272](https://github.com/voidbrain/project-harness/pull/272) |
+| Opened | 2026-11-24 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
+### F-116
+
+**coordinator:F-020 policy changes C12, C13, C14: behaviour runs for rule changes, reconcile when the template backlog is empty, search before proposing**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-08: 2026-12-08 full audit: every step closed or verified (T01 to T04 closed, T05 and T06 verified); released in v10.28.0.
+
+| | |
+|---|---|
+| **Issue** | The owner accepted C12, C13 and C14 of the coordinator's coherence review (2026-12-02, chat "F-020 ok"). They are rule changes: C12 a behaviour run is required for a rule change and the PR says which kind (also F-112-T02); C13 projects reconcile a harness release only once the template backlog is empty, a safety or privacy fix at once (`check-harness` says when it waits); C14 search the backlogs before proposing a record and cite the existing ID. Rule review, "Before and after a rule change": one before-and-after run with the held-out set before the release. |
+| **Reproduce** | Before: none of the three rules is written in the template (they lived in agent memory only). |
+| **Check** | The rules are written once each (behaviour-checks, session-start, core AGENTS.md "Work tracking"); the `check-harness` fixture test passes; a scenario for C14 exists; the before-and-after run shows no held-out regression; then a minor release. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-08: 2026-12-08 full audit: every step closed or verified (T01 to T04 closed, T05 and T06 verified); released in v10.28.0. 2026-12-03: released as v10.28.0 (#335, tag on main `5533527`, GitHub release published); F-116-T05 behaviour run recorded on its step. Earlier, 2026-12-02: F-116-T03 implemented in #335 (`search-before-proposing` scenario, its grader proven by fixture tests; not run with an agent). F-116-T04 closed: the owner answered "Sonnet, at night" in chat, so F-116-T05 runs on Sonnet from the coordinator's night script, night of 2026-12-03/04, about 78 sessions. Earlier, 2026-12-02: F-116-T01 and F-116-T02 implemented in the PR that opens this record, not released. Next: F-116-T03 (C14 scenario), then F-116-T04, the behaviour run: it waits for the owner's OK because it spends many agent sessions (every scenario, `behaviour.times` runs, before and after). No release until it passes.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | coordinator:F-020 proposals C12–C14; [#335](https://github.com/voidbrain/project-harness/pull/335); [#343](https://github.com/voidbrain/project-harness/pull/343) |
+| Components | coordinator:F-020, project-harness:F-112 |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
 
 </details>
 
