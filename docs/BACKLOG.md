@@ -233,7 +233,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | PRs |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-126-t01"></a>F-126-T01 — notBefore on steps: schema, check, views | 2 h | 0 h | 0 h | Implemented; verification pending | PR #354 recorded |
+| 🟢 Small | <a id="f-126-t01"></a>F-126-T01 — notBefore on steps: schema, check, views | 2 h | 0 h | 0 h | Implemented; verification pending | PR #354 recorded; PR #430 |
 | 🟢 Small | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
 
 <details>
@@ -243,7 +243,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-126-T01: PR #354 recorded. — |
+| PR / evidence | Steps: F-126-T01: PR #354 recorded; PR #430. — |
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |
