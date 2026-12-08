@@ -148,6 +148,17 @@ export function record(root, kind, args, date = today()) {
       throw Error(
         "--human: a JSON record's owner part comes from its steps; record it as a step with effort.ownerKind",
       );
+    // Each value is one line, as migrate writes it, and holds nothing check:work refuses in prose.
+    const prose = {};
+    for (const key of ['issue', 'reproduce', 'check', 'next']) {
+      const value = (key === 'next' ? one(o, key, `opened; first step ${id}-T01.`) : one(o, key))
+        .trim()
+        .replace(/\s*\n\s*/g, ' ');
+      const outsideCode = value.replace(/\\`/g, '').replace(/`[^`\n]*`/g, '');
+      if (/^\|/.test(value) || /Human action required/.test(value) || /<details>/.test(outsideCode))
+        throw Error(`--${key} holds what a JSON record's prose refuses (a leading |, a status line or <details>)`);
+      prose[key] = value;
+    }
     const file = join(dir, id + '.md');
     if (existsSync(file)) throw Error(`${file} exists`);
     const data = {
@@ -159,12 +170,11 @@ export function record(root, kind, args, date = today()) {
       opened: date,
       reviewed: date,
     };
-    const next = one(o, 'next', `opened; first step ${id}-T01.`).trim();
-    const prose =
-      `# ${id}\n\n## Issue\n\n${one(o, 'issue').trim()}\n\n## Reproduce\n\n${one(o, 'reproduce').trim()}\n\n` +
-      `## Check\n\n${one(o, 'check').trim()}\n\n## Notes\n\n${date}: ${next}\n`;
+    const text =
+      `# ${id}\n\n## Issue\n\n${prose.issue}\n\n## Reproduce\n\n${prose.reproduce}\n\n` +
+      `## Check\n\n${prose.check}\n\n## Notes\n\n${date}: ${prose.next}\n`;
     writeFileSync(join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n');
-    writeFileSync(file, prose);
+    writeFileSync(file, text);
     const first = step(
       root,
       id,

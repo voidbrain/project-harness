@@ -195,7 +195,34 @@ test('F-125-T05: once a repository keeps records as JSON, new.mjs record writes 
   );
   assert.equal(human.status, 1);
   assert.match(human.stderr, /ownerKind/);
+  // Values that would break the prose are refused before anything is written; headings and line breaks are flattened.
+  for (const [key, value] of [
+    ['--issue', '| a | b |'],
+    ['--check', 'Human action required: Decision'],
+    ['--reproduce', 'see <details>'],
+  ]) {
+    const args = { '--issue': 'i', '--reproduce': 'r', '--check': 'c', [key]: value };
+    const r = node(root, 'tools/new.mjs', 'record', 'F', '--title', 't', ...Object.entries(args).flat());
+    assert.equal(r.status, 1, key);
+  }
   assert.equal(readdirSync(dir).length, before);
+  const flat = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    'Flat',
+    '--issue',
+    'one\n## Notes\ntwo',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+  );
+  assert.equal(flat.status, 0, flat.stderr);
+  const flatId = /Wrote (F-\d{3})/.exec(flat.stdout)?.[1];
+  assert.match(readFileSync(join(dir, flatId + '.md'), 'utf8'), /## Issue\n\none ## Notes two\n/);
   // Hand-made wrong: a table in the prose is refused by check:work.
   writeFileSync(join(dir, id + '.md'), readFileSync(join(dir, id + '.md'), 'utf8') + '\n| a | b |\n');
   const refused = node(root, 'tools/work-items.mjs', 'check');
