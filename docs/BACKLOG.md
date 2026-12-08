@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `bf6b0d9` (PRs #424–#426, green CI). v12.2.1 and v12.2.2 published: B-141 and B-143 closed; B-142 open; F-112-T03 waits on the owner. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 16.5 h agent + 0.5 h owner across 21 open steps of 6 features and 7 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 17.5 h agent + 0.5 h owner across 22 open steps of 6 features and 8 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -420,6 +420,44 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |
+
+</details>
+
+---
+### <a id="b-144"></a>[🐞 B-144](#top)
+
+**reconcile:draft reports a PR named only in a step's prs as named by no record**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-144-T01 — reconcile:draft reports a PR named only in a step's prs as named by no record (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-08, NERV reconciliation of #1146–#1253: tools/reconcile-draft.mjs namers() looks for #N or a pull URL in records, step files and archives, but a step file stores its PRs as "prs": [{"pr": N}], so 11 PRs named in step files (e.g. #1240 in F-184-T02) were flagged 'named by no record'. |
+| **Reproduce** | A step with prs [{pr: 7}] and no #7 in any prose: npm run reconcile:draft flags #7 as named by no record |
+| **Check** | B-144-T01: a fixture whose PR is named only in a step's prs fails first; the draft then names that step's record |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-144-t01"></a>B-144-T01 — reconcile:draft reports a PR named only in a step's prs as named by no record | — | 0 h | 1 h | Planned |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-144.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
 
 </details>
 
