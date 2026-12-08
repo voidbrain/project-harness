@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-096",
-  "kind": "feature",
-  "title": "Stop committing generated backlog views",
-  "priority": "P2",
-  "opened": "2026-11-24",
-  "reviewed": "2026-11-25"
-}
