@@ -30,5 +30,10 @@
     "agentHours": 1.5
   },
   "category": "docs",
-  "prs": []
+  "prs": [
+    {
+      "pr": 443,
+      "note": "recorded"
+    }
+  ]
 }

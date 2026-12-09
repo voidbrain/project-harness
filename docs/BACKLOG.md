@@ -537,11 +537,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — Design: the proposals file, its states, and how an answer becomes a PR | — | 0 h | 1.5 h | Planned | — | [F-137-T02](#f-137-t02) |
-| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The proposals file, its check and the audit procedure writing it; release | — | 0 h | 3 h | Planned | [F-137-T01](#f-137-t01) | — |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — Design: the proposals file, its states, and how an answer becomes a PR | — | 0 h | 1.5 h | Planned | — | [F-137-T02](#f-137-t02) | PR #443 recorded |
+| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The proposals file, its check and the audit procedure writing it; release | — | 0 h | 3 h | Planned | [F-137-T01](#f-137-t01) | — | PR #443 recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -550,7 +550,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-137-T01: PR #443 recorded · F-137-T02: PR #443 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
