@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "core/docs/STYLE-GUIDE.md gains a UI families section for projects with UI: each family (a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark) names its shared part, its sizes or variants, and any project-local exception with its reason; the audit's code area reads it",
-    "Released in a minor with F-139-T01 and T02; the projects with UI (NERV, Grover, Hobo, FPVBuddy, Bricks as the library) adopt it on reconcile; NERV's family list comes from its F-178-T06"
+    "Released in a minor with F-139-T01 and T02; the projects with UI (NERV, Grover, Hobo, FPVBuddy, Bricks as the library) adopt it on reconcile; NERV's family list comes from its F-178-T06",
+    "The library's own style guide carries the families too, as the source the consuming projects point at"
   ],
   "dependsOn": [
     "F-139-T01"
