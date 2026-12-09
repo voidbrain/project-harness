@@ -50,6 +50,10 @@
     {
       "pr": 435,
       "note": "rules text and new.mjs; behaviour run and release follow"
+    },
+    {
+      "pr": 436,
+      "note": "release 12.5.0"
     }
   ]
 }
