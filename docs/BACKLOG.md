@@ -28,11 +28,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-136-t01"></a>F-136-T01 — Rules: merge trains in the landing queue, and one PR per queue batch | — | 0 h | 1.5 h | Planned |
-| 🟡 Medium | <a id="f-136-t02"></a>F-136-T02 — merge-when-green --train N: build, check and land a merge train | — | 0 h | 3 h | Planned |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-136-t01"></a>F-136-T01 — Rules: merge trains in the landing queue, and one PR per queue batch | — | 0 h | 1.5 h | Planned | PR #442 recorded |
+| 🟡 Medium | <a id="f-136-t02"></a>F-136-T02 — merge-when-green --train N: build, check and land a merge train | — | 0 h | 3 h | Planned | PR #442 recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -41,7 +41,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-136-T01: PR #442 recorded · F-136-T02: PR #442 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
