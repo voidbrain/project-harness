@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔺 P1 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-136-T01 — Rules: merge trains in the landing queue, and one PR per queue batch (Planned).
+💻 **→** Next: F-136-T01 — Rules: merge trains in the landing queue, and one PR per queue batch (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-136-t01"></a>F-136-T01 — Rules: merge trains in the landing queue, and one PR per queue batch | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #442 recorded |
+| 🟡 Medium | <a id="f-136-t01"></a>F-136-T01 — Rules: merge trains in the landing queue, and one PR per queue batch | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #442 recorded |
 | 🟡 Medium | <a id="f-136-t02"></a>F-136-T02 — merge-when-green --train N: build, check and land a merge train | — | 0 h | 3 h | Planned | templates-and-rules | PR #442 recorded |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | |
 
