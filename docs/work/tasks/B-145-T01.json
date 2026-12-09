@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "id": "B-145-T01",
+  "id": "B-148-T01",
   "parent": "B-145",
   "title": "Land or close the two Dependabot PRs",
   "goal": "Land or close the two Dependabot PRs",
   "status": "planned",
   "acceptance": [
-    "B-145-T01: #383 rebased and green or closed with its reason; #395 landed with its pin recorded in ciActionPins, or closed with its reason; npm audit clean"
+    "B-148-T01: #383 rebased and green or closed with its reason; #395 landed with its pin recorded in ciActionPins, or closed with its reason; npm audit clean"
   ],
   "dependsOn": [],
   "resources": [
