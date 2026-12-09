@@ -11,7 +11,7 @@ const put = (root, path, text) => {
   mkdirSync(join(root, path, '..'), { recursive: true });
   writeFileSync(join(root, path), text);
 };
-test('maintenance fails missing/stale/changed evidence and broken outcomes, reports improvement candidates', () => {
+test('maintenance fails missing/stale/changed evidence and broken outcomes; friction numbers suggest no rule changes (F-112-T01)', () => {
   const root = temp();
   try {
     put(
@@ -32,7 +32,7 @@ test('maintenance fails missing/stale/changed evidence and broken outcomes, repo
     assert.throws(() => maintenance(root, ['review', '--outcomes=.harness/outcomes.json']), /timed workflow/);
     friction(root, ['record', '--operation=reconciliation', '--duration-ms=10', '--conflicts=1']);
     maintenance(root, ['review', '--outcomes=.harness/outcomes.json']);
-    assert.equal(maintenance(root, ['check']).candidates[0].kind, 'tool');
+    assert.equal(maintenance(root, ['check']).candidates, undefined);
     put(root, 'AGENTS.md', 'Changed rules');
     assert.throws(() => maintenance(root, ['check']), /inputs changed/);
     maintenance(root, ['review', '--outcomes=.harness/outcomes.json']);

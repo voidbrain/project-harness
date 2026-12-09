@@ -634,11 +634,8 @@ if (stamp.maintenance?.enabled || Number(String(stamp.version ?? '0').split('.')
         console.log(
           r.enabled === false
             ? 'Maintenance evidence: not enabled.'
-            : `Maintenance evidence: current, reviewed ${String(r.reviewed).slice(0, 10)}; ${r.outcomes?.length ?? 0} outcome(s), ${r.candidates?.length ?? 0} candidate(s).`,
+            : `Maintenance evidence: current, reviewed ${String(r.reviewed).slice(0, 10)}; ${r.outcomes?.length ?? 0} outcome(s).`,
         );
-        // a candidate asks for action, so each is named in full (F-077: quiet never hides what needs doing)
-        for (const c of r.candidates ?? [])
-          console.log(`! Maintenance candidate (${c.operation}, ${c.kind}): ${c.reason}`);
       }
     } catch (e) {
       if (e.stdout) process.stdout.write(e.stdout);

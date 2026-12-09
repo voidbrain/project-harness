@@ -562,9 +562,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | `coordinator:F-020-T06` | — | ⏳ | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | `coordinator:F-020-T06` | — | 🤖 | — | — |
 
-💻 **→** Next: F-112-T01 — Drop the friction logs as evidence for rule changes (Planned).
+💻 **→** Next: F-112-T01 — Drop the friction logs as evidence for rule changes (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -576,7 +576,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Planned | `coordinator:F-020-T06` | — | templates-and-rules | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Implemented; verification pending | `coordinator:F-020-T06` | — | templates-and-rules | 🤖 | — |
 | 🟢 Small | **Total** | 2 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 2 of 3 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
