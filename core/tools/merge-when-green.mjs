@@ -32,15 +32,33 @@
 // (their ten-round notice says so).
 // The limit is per position: a PR ahead is never held for PRs after it, so for a round or two after a merge (PRs ahead
 // reporting mergeable UNKNOWN) more than two can run. A PR whose checks never start holds its place until they do.
-import { execFileSync } from 'node:child_process';
+//
+//   node tools/merge-when-green.mjs --train 5 12 13 14 15 16 17 [--every 60]
+//
+// --train N (F-136-T02; parallel-work.md, Landing queue, "Merge trains"): takes the first N ready PRs of the list (open,
+// not drafts, mergeable, every check passed; the others are named and left; it never waits to fill a train), merges
+// each into a worktree made from the base branch with its own merge commit (a PR that conflicts with the train is left
+// out; a conflict only on the committed ledger is settled by rebuilding it), rebuilds the views once
+// (`node tools/work-items.mjs build`, when `workItems` is enabled with committed views), pushes `train/<numbers>`, opens
+// one PR naming the members, names it in docs/archive/reconciliation-<year>.md, and watches it as above. Once it
+// merges, each member must read merged on GitHub (its head is on the base branch). A failing or conflicting train is
+// closed and split in halves, each landed the same way; a train of one is a plain merge of that PR, and one that
+// fails then goes back to its owner. Exit 0: every member landed; 3: a PR went back to its owner (the others landed);
+// 7: GitHub does not mark a member merged; 1, 4, 5 and 6 as above.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--every'),
   every = at >= 0 && Number.isFinite(Number(args[at + 1])) ? Number(args[at + 1]) : 60;
-let prs = args.filter((a, i) => /^\d+$/.test(a) && args[i - 1] !== '--every');
-if (!prs.length) {
-  console.error('usage: node tools/merge-when-green.mjs <PR number>... [--every seconds]');
+const trainAt = args.indexOf('--train'),
+  trainSize = trainAt >= 0 ? Number(args[trainAt + 1]) : 0;
+let prs = args.filter((a, i) => /^\d+$/.test(a) && !['--every', '--train'].includes(args[i - 1]));
+if (!prs.length || !(Number.isInteger(trainSize) && trainSize >= 0) || (trainAt >= 0 && !trainSize)) {
+  console.error('usage: node tools/merge-when-green.mjs [--train N] <PR number>... [--every seconds]');
   process.exit(64);
 }
 const parseRepo = (raw) => {
@@ -163,6 +181,157 @@ const ghFailed = (pr, e, kind) => {
   console.error(`#${pr}: gh failed ${failures[kind]} times in a row: ${String(e.stderr || e.message).trim()}`);
   process.exit(1);
 };
+// F-136-T02: --train N. The watch of one PR is this tool run on that PR alone, so a train lands exactly as a PR does.
+const watch = (pr) =>
+  spawnSync(process.execPath, [fileURLToPath(import.meta.url), String(pr), '--every', String(every)], {
+    stdio: 'inherit',
+  }).status;
+const run = (cwd, cmd, ...a) =>
+  execFileSync(cmd, a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const committedViews = () => {
+  try {
+    const w = JSON.parse(readFileSync('.harness.json', 'utf8')).workItems;
+    return Boolean(w?.enabled) && (w.views ?? 'committed') === 'committed';
+  } catch {
+    return false; // no settings: no views to rebuild
+  }
+};
+/** Merges the members into a worktree from the base branch, pushes it and opens the train PR; returns its number. */
+const buildTrain = (members) => {
+  const base = members[0].baseRefName,
+    views = committedViews(),
+    dir = mkdtempSync(join(tmpdir(), 'merge-train-'));
+  run('.', 'git', 'fetch', '-q', 'origin', base, ...members.map((m) => `pull/${m.n}/head`));
+  run('.', 'git', 'worktree', 'add', '-q', '--detach', dir, `origin/${base}`);
+  try {
+    const git = (...a) => run(dir, 'git', ...a);
+    const merged = [];
+    for (const m of members) {
+      try {
+        git('merge', '--no-ff', '-q', '-m', `Merge PR #${m.n} (merge train)`, m.headRefOid);
+        merged.push(m);
+        continue;
+      } catch {
+        /* a conflict: settled below when it is only the ledger */
+      }
+      const conflicted = git('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean);
+      if (views && conflicted.length && conflicted.every((f) => f === 'docs/BACKLOG.md')) {
+        git('checkout', '--ours', 'docs/BACKLOG.md'); // rebuilt from every member's sources below
+        git('add', 'docs/BACKLOG.md');
+        git('commit', '-q', '--no-edit');
+        merged.push(m);
+      } else {
+        git('merge', '--abort');
+        console.log(`#${m.n}: conflicts with the train (${conflicted.join(', ')}); left out`);
+      }
+    }
+    if (merged.length < 2) return { members: merged };
+    if (views) {
+      run(dir, process.execPath, 'tools/work-items.mjs', 'build');
+      if (git('status', '--porcelain')) {
+        git('add', '-A');
+        git('commit', '-q', '-m', 'Regenerate the views (merge train)');
+      }
+    }
+    const branch = `train/${merged.map((m) => m.n).join('-')}`,
+      list = merged.map((m) => `#${m.n}`).join(', ');
+    git('push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
+    const date = new Date().toISOString().slice(0, 10),
+      logFile = `docs/archive/reconciliation-${date.slice(0, 4)}.md`;
+    const url = gh(
+      'pr',
+      'create',
+      '--base',
+      base,
+      '--head',
+      branch,
+      '--title',
+      `Merge train: ${list}`,
+      '--body',
+      `Merge train (merge-when-green --train): each PR merged from ${base} with its own merge commit, tested together by one CI run. ${logFile} names it.\n\n${merged.map((m) => `- #${m.n} ${m.title}`).join('\n')}\n`,
+    );
+    const train = Number(/\/pull\/(\d+)/.exec(url)[1]);
+    mkdirSync(join(dir, 'docs/archive'), { recursive: true });
+    const log = join(dir, logFile);
+    const before = existsSync(log) ? readFileSync(log, 'utf8') : `# Reconciliation log ${date.slice(0, 4)}\n`;
+    writeFileSync(
+      log,
+      `${before.trimEnd()}\n\n## ${date} — merge train #${train}\n\nMerge train #${train}: ${list}, merged together from ${base} and tested by one CI run; each PR keeps its own merge commit and its own record names.\n`,
+    );
+    git('add', logFile);
+    git('commit', '-q', '-m', `Name merge train #${train} in the reconciliation log`);
+    git('push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
+    return { members: merged, train };
+  } finally {
+    run('.', 'git', 'worktree', 'remove', '--force', dir);
+  }
+};
+/** Lands the members as one train, splitting a failing one in halves; returns the exit code. */
+const landTrain = async (members) => {
+  if (members.length === 1) {
+    const code = watch(members[0].n);
+    if (code !== 2 && code !== 3) return code;
+    console.log(`#${members[0].n}: broke the train; back to its owner`);
+    return 3;
+  }
+  const built = buildTrain(members);
+  if (!built.train) return built.members.length ? landTrain(built.members) : 0;
+  const code = watch(built.train);
+  if (code === 0) {
+    for (const m of built.members)
+      for (let round = 1; ; round++) {
+        if (JSON.parse(gh('pr', 'view', String(m.n), '--json', 'state')).state === 'MERGED') {
+          console.log(`#${m.n}: merged (train #${built.train})`);
+          break;
+        }
+        if (round >= 10) {
+          console.log(`#${m.n}: in ${m.baseRefName} through train #${built.train}, but GitHub does not mark it merged`);
+          return 7;
+        }
+        await new Promise((r) => setTimeout(r, every * 1000));
+      }
+    return 0;
+  }
+  if (code !== 2 && code !== 3) return code;
+  const half = Math.ceil(built.members.length / 2),
+    halves = [built.members.slice(0, half), built.members.slice(half)];
+  console.log(
+    `train #${built.train} failed; splitting it: ${halves.map((h) => h.map((m) => `#${m.n}`).join(', ')).join(' | ')}`,
+  );
+  gh('pr', 'close', String(built.train), '--delete-branch');
+  const first = await landTrain(halves[0]);
+  if (first !== 0 && first !== 3) return first;
+  const second = await landTrain(halves[1]);
+  return second !== 0 ? second : first;
+};
+if (trainSize) {
+  const ready = [];
+  for (const n of prs) {
+    const p = JSON.parse(
+      gh('pr', 'view', n, '--json', 'state,isDraft,mergeable,headRefOid,baseRefName,title,statusCheckRollup'),
+    );
+    const checks = p.statusCheckRollup ?? [];
+    const why =
+      p.state !== 'OPEN'
+        ? p.state.toLowerCase()
+        : p.isDraft
+          ? 'draft'
+          : p.mergeable === 'CONFLICTING'
+            ? 'conflicts with its base'
+            : checks.some((c) => outcome(c) === 'fail')
+              ? 'a check failed'
+              : !checks.length || checks.some((c) => outcome(c) !== 'pass') || p.mergeable !== 'MERGEABLE'
+                ? 'checks pending'
+                : ready.length && p.baseRefName !== ready[0].baseRefName
+                  ? `based on ${p.baseRefName}, not ${ready[0].baseRefName}`
+                  : '';
+    if (why) console.log(`#${n}: not ready (${why})`);
+    else if (ready.length >= trainSize) console.log(`#${n}: ready; left for the next train`);
+    else ready.push({ ...p, n });
+  }
+  if (!ready.length) console.log('no PR is ready; nothing to land');
+  process.exit(ready.length ? await landTrain(ready) : 0);
+}
 for (;;) {
   const left = [];
   const inCI = []; // B-148: PRs ahead of the current one this round whose checks are running (not drafts, not held)
