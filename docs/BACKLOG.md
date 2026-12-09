@@ -527,20 +527,20 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-137-T01 — Design: the proposals file, its states, and how an answer becomes a PR (Planned).
+💻 **→** Next: F-137-T01 — The proposals block and the task proposals field, validated by check:backlog (Planned).
 
 | | |
 |---|---|
-| **Issue** | 𖣂 NERV:F-164-T11 (owner 2026-12-03, 2026-12-09) lists every project's proposals in its task panel with Accept, Decline, Postpone and Re-evaluate, and sends the answer back as a PR to the owning repository. Today a proposal is prose in an audit report (core/docs/agents/audit-findings.md: value, evidence, cost, risk, alternatives, success criterion), so a dashboard cannot list it, link it or record an answer on it. |
-| **Reproduce** | Read docs/audits/*.md in any harnessed project: proposals are table rows or paragraphs, with no stable ID, no state and no place for the owner's answer. |
-| **Check** | Every harnessed project keeps its proposals in one structured file with stable IDs and a state (open, accepted, declined, postponed until a date); a check validates it; an answer is a one-line change a PR can make; a release ships it |
+| **Issue** | 𖣂 NERV:F-164-T11 lists a step's proposals in its task panel with Accept, Decline and Inspect more (owner 2026-12-03 added Postpone until a date and Re-evaluate), and sends the answers as one PR per panel to the owning repository. The format is already decided in 𖣂 NERV docs/decisions/workshop-v2.md §7 (decided): an optional fenced ` ```proposals ` block in a record or document, one entry per proposal (`id` unique in the record, `title`, `detail`, optional `doc`, `status`, and `decided` and `evidence` once decided), a task `proposals` field pointing at it, and `check:backlog` validating it; "a harness change first (🦺), then the coordinator serves the open proposals per step, then NERV shows them". No harness step built it. |
+| **Reproduce** | Search core/tools and core/docs for a `proposals` block or a task `proposals` field: there is none; check:backlog accepts any text. |
+| **Check** | A record or document can hold a ` ```proposals ` block and a task can point at it, as the decision says; check:backlog fails on a malformed block (missing id or title, duplicate id, unknown status, a decided status without `decided` and `evidence`, a postponed one without its date); the procedures that propose write blocks; a release ships it |
 
 **Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — Design: the proposals file, its states, and how an answer becomes a PR | — | 0 h | 1.5 h | Planned | — | [F-137-T02](#f-137-t02) | PR #443 recorded |
-| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The proposals file, its check and the audit procedure writing it; release | — | 0 h | 3 h | Planned | [F-137-T01](#f-137-t01) | — | PR #443 recorded |
+| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Planned | — | [F-137-T02](#f-137-t02) | PR #443 recorded; PR #444 rewritten to follow the decision |
+| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | 1.5 h | Planned | [F-137-T01](#f-137-t01) | — | PR #443 recorded; PR #444 rewritten to follow the decision |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | | |
 
 <details>
@@ -550,7 +550,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-137-T01: PR #443 recorded · F-137-T02: PR #443 recorded. — |
+| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |

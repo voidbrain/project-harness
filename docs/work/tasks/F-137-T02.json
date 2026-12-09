@@ -2,13 +2,12 @@
   "version": 1,
   "id": "F-137-T02",
   "parent": "F-137",
-  "title": "The proposals file, its check and the audit procedure writing it; release",
-  "goal": "The proposals file, its check and the audit procedure writing it; release",
+  "title": "The procedures that propose write proposals blocks; release",
+  "goal": "The procedures that propose write proposals blocks; release",
   "status": "planned",
   "acceptance": [
-    "core/docs/proposals.json (or the design's name) with stable IDs and states, validated by a check that fails on a missing field, failing test first",
-    "The audit procedure writes its proposals there; existing prose proposals stay where they are",
-    "A release ships it; 𖣂 NERV:F-164-T11 can list it"
+    "The audit (improvement proposals), the improvements review and the decision template write their proposals as a ` ```proposals ` block; existing prose stays as it is",
+    "A release ships F-137; the 🚦 coordinator then serves the open proposals per step and 𖣂 NERV:F-164-T11 shows them"
   ],
   "dependsOn": [
     "F-137-T01"
@@ -28,16 +27,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
     "reviewed": "2026-12-09",
-    "agentHours": 3
+    "agentHours": 1.5
   },
   "category": "code",
   "prs": [
     {
       "pr": 443,
       "note": "recorded"
+    },
+    {
+      "pr": 444,
+      "note": "rewritten to follow the decision"
     }
   ]
 }
