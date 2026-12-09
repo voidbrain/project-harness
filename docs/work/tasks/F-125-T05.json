@@ -4,13 +4,14 @@
   "parent": "F-125",
   "title": "Rules text, behaviour run and release",
   "goal": "Projects adopt it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "BACKLOG-RULES and steps.md describe the JSON fields and derived values; a behaviour run before and after; a major or minor release as the rules decide",
     "2026-12-08, found in F-125-T04: new.mjs record still writes a new record in the Markdown form, so a migrated repository mixes the forms until migrate runs again; make it write <ID>.json and prose once the repository has JSON records, with a test",
     "2026-12-08 (queue 2 batch 3), part done: core/tools/new.mjs record writes <ID>.json and prose once any record is JSON, and refuses --human there (the owner part is a step with effort.ownerKind), with a test committed failing first in tools/test-new.mjs (the two Markdown-table tests now run on a fixture with no JSON records); records.md \"Records kept as JSON\" (fields, derived values, what check:work refuses), a steps.md paragraph (the steps are the only source of size, hours, dependencies, owner cue and state) and the BACKLOG-RULES index row. Kind of change: rule change, so the before-and-after behaviour run is required before the release. Not run tonight: 16 scenarios x 3 x 2 sides is 96 claude -p sessions, hours of agent time; left for a session that can spend it (or for the owner to narrow with --scenarios). Then the release PR (minor: new record files are opt-in by migration; the tag is the owner's)",
     "Owner 2026-12-08 in chat (\"1b\"): the behaviour run is narrowed to the scenarios where agents write or update records (about 15–20 sessions), before and after, not the full set of about 96",
-    "2026-12-09 (Queue A), narrowed behaviour run as the owner chose: bug-is-b-record, promise-becomes-record (held out) and owner-decision-vs-older-record, 3 times each, before (origin/main) and after (this branch), 18 claude -p sessions. After: 3/3, 3/3, 3/3. Before: 3/3, 3/3, 1/3 (owner-decision-vs-older-record left F-002 stating the opposite of the owner decision twice). No regression; the held-out scenario holds. Next: the release PR (minor: new.mjs gains the JSON branch, no rule removed)"
+    "2026-12-09 (Queue A), narrowed behaviour run as the owner chose: bug-is-b-record, promise-becomes-record (held out) and owner-decision-vs-older-record, 3 times each, before (origin/main) and after (this branch), 18 claude -p sessions. After: 3/3, 3/3, 3/3. Before: 3/3, 3/3, 1/3 (owner-decision-vs-older-record left F-002 stating the opposite of the owner decision twice). No regression; the held-out scenario holds. Next: the release PR (minor: new.mjs gains the JSON branch, no rule removed)",
+    "2026-12-09 (Queue A): release 12.5.0 prepared (VERSION, CHANGELOG, package files); the tag v12.5.0 is the owner's after the merge"
   ],
   "dependsOn": [
     "F-125-T04"
@@ -49,6 +50,10 @@
     {
       "pr": 435,
       "note": "rules text and new.mjs; behaviour run and release follow"
+    },
+    {
+      "pr": 436,
+      "note": "release 12.5.0"
     }
   ]
 }
