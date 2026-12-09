@@ -790,10 +790,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-138-t01"></a>F-138-T01 — The marks field: schema, new.mjs --marks, docs and tests | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-138-t01"></a>F-138-T01 — The marks field: schema, new.mjs --marks, docs and tests | — | 0 h | 1 h | Planned | templates-and-rules | PR #449 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -802,7 +802,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-138-T01: PR #449 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
