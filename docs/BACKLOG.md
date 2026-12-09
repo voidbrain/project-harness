@@ -339,7 +339,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-125-T04 — Migrate command and this repository migrated (Implemented; verification pending).
 
@@ -354,7 +354,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-125-T05](#f-125-t05) | live-index-migration | 🤖 | PR #431; PR #434 |
-| 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2.5 h | 0 h | 2.5 h | Planned | [F-125-T04](#f-125-t04) | — | live-index-migration | ⏳ 🤖 | PR #435 rules text and new.mjs; behaviour run and release follow |
+| 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-125-T04](#f-125-t04) | — | live-index-migration | 🤖 | PR #435 rules text and new.mjs; behaviour run and release follow |
 | 🟡 Medium | **Total** | 11 h | 1.5 h (1 of 5 steps recorded) | 2.5 h | 3 of 5 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
