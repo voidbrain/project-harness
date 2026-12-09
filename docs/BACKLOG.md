@@ -488,8 +488,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
 |---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Planned | — | [F-127-T03](#f-127-t03) | 🤖 | — |
-| 🟢 Small | <a id="f-127-t03"></a>F-127-T03 — Owner: confirm the proposed categories before they are written | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-127-T02](#f-127-t02) | — | ⏳ 🤔 | — |
+| 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Planned | — | [F-127-T03](#f-127-t03) | 🤖 | PR #445 closed steps too |
+| 🟢 Small | <a id="f-127-t03"></a>F-127-T03 — Owner: confirm the proposed categories before they are written | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-127-T02](#f-127-t02) | — | ⏳ 🤔 | PR #445 closed steps too |
 | 🟡 Medium | **Total** | 3 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 1.5 h agent + 0.5 h owner | 2 of 4 completed | | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -508,7 +508,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-127-T01: PR #413 · F-127-T04: PR #414. — |
+| PR / evidence | Steps: F-127-T01: PR #413 · F-127-T02: PR #445 closed steps too · F-127-T03: PR #445 closed steps too · F-127-T04: PR #414. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
