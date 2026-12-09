@@ -539,8 +539,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Planned | — | [F-137-T02](#f-137-t02) | PR #443 recorded |
-| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | 1.5 h | Planned | [F-137-T01](#f-137-t01) | — | PR #443 recorded |
+| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Planned | — | [F-137-T02](#f-137-t02) | PR #443 recorded; PR #444 rewritten to follow the decision |
+| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | 1.5 h | Planned | [F-137-T01](#f-137-t01) | — | PR #443 recorded; PR #444 rewritten to follow the decision |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | | |
 
 <details>
@@ -550,7 +550,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-137-T01: PR #443 recorded · F-137-T02: PR #443 recorded. — |
+| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
