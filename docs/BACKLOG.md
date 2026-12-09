@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 26 h agent + 0.75 h owner across 26 open steps of 8 features and 12 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 30.5 h agent + 0.75 h owner across 28 open steps of 9 features and 12 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -514,6 +514,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### <a id="f-137"></a>[✨ F-137](#top)
+
+**Structured improvement proposals that a dashboard can list and answer**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-137-T01 — Design: the proposals file, its states, and how an answer becomes a PR (Planned).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-164-T11 (owner 2026-12-03, 2026-12-09) lists every project's proposals in its task panel with Accept, Decline, Postpone and Re-evaluate, and sends the answer back as a PR to the owning repository. Today a proposal is prose in an audit report (core/docs/agents/audit-findings.md: value, evidence, cost, risk, alternatives, success criterion), so a dashboard cannot list it, link it or record an answer on it. |
+| **Reproduce** | Read docs/audits/*.md in any harnessed project: proposals are table rows or paragraphs, with no stable ID, no state and no place for the owner's answer. |
+| **Check** | Every harnessed project keeps its proposals in one structured file with stable IDs and a state (open, accepted, declined, postponed until a date); a check validates it; an answer is a one-line change a PR can make; a release ships it |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — Design: the proposals file, its states, and how an answer becomes a PR | — | 0 h | 1.5 h | Planned | — | [F-137-T02](#f-137-t02) | PR #443 recorded |
+| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The proposals file, its check and the audit procedure writing it; release | — | 0 h | 3 h | Planned | [F-137-T01](#f-137-t01) | — | PR #443 recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-137.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-137-T01: PR #443 recorded · F-137-T02: PR #443 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
 
 </details>
 
