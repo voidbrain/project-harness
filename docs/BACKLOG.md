@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 33 h agent + 0.75 h owner across 30 open steps of 10 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 37.5 h agent + 0.75 h owner across 33 open steps of 11 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -592,6 +592,49 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### <a id="f-139"></a>[✨ F-139](#top)
+
+**UI reuse in every project: the shared library first when building, one drawing per thing, and a check that refuses a hand-built copy**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, NERV owner in chat after counting NERV's UI (44 components, 26 with no shared-library part, a step drawn at least seven ways while the library's step card goes unused, three side-panel designs): "harness rule about ui recycle". Today angular/docs/agents/angular.md makes a component that draws what another draws an audit finding (caught after the fact), docs/entities.json checks listed names, and the gap review (F-103) lists unused shared assets; nothing stops the copy when it is written. NERV planned its own check (NERV F-178-T02). |
+| **Reproduce** | In NERV, a new component hand-builds a tablist and a step card although bricks ships bx-tabs and bx-step-card: every check passes. |
+| **Check** | F-139-T01 the rule, F-139-T02 the check (from NERV F-178-T02, for every project with a shared UI library), F-139-T03 the UI families section of the style guide; a minor release; NERV, Grover, Hobo and FPVBuddy adopt it on reconcile |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-139-t01"></a>F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason | — | 0 h | 1 h | Planned | — | [F-139-T02](#f-139-t02), [F-139-T03](#f-139-t03) | templates-and-rules | PR #450 recorded |
+| 🟡 Medium | <a id="f-139-t02"></a>F-139-T02 — check:conventions refuses a component that hand-builds what the shared UI library provides | — | 0 h | 2.5 h | Planned | [F-139-T01](#f-139-t01) | — | templates-and-rules | PR #450 recorded |
+| 🟢 Small | <a id="f-139-t03"></a>F-139-T03 — The style guide's UI families: each family of drawn things names its one shared part | — | 0 h | 1 h | Planned | [F-139-T01](#f-139-t01) | — | templates-and-rules | PR #450 recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 4.5 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-139.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-139-T01: PR #450 recorded · F-139-T02: PR #450 recorded · F-139-T03: PR #450 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |

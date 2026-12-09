@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-139-T02",
+  "parent": "F-139",
+  "title": "check:conventions refuses a component that hand-builds what the shared UI library provides",
+  "goal": "check:conventions refuses a component that hand-builds what the shared UI library provides",
+  "status": "planned",
+  "acceptance": [
+    "Generalised from NERV F-178-T02: a project whose .harness.json names a shared UI library (sharedAssets, with a role map: tablist, switch, dialog, disclosure, sortable list, chart, step card, panel shell → the library's part) fails check:conventions when a component hand-builds one of those roles instead of using the part, unless sharedAssets skips list it with a reason",
+    "Tests committed failing first with fixtures (a hand-built tablist fails, the library's tabs pass, a listed skip passes); NERV's F-178-T02 then adopts this check instead of its own"
+  ],
+  "dependsOn": [
+    "F-139-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 450,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
