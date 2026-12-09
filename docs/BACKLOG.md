@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 19.5 h agent + 0.75 h owner across 23 open steps of 6 features and 12 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 21.5 h agent + 0.75 h owner across 24 open steps of 7 features and 12 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -757,6 +757,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-134-T01: PR #437. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### <a id="f-135"></a>[✨ F-135](#top)
+
+**Every project's CI runs the archive recap check**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-135-T01 — CI requires the archive recap check in every project (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-09 in chat, on 🚦 Coordinator B-016-T01 ("archive check dunno, for all?"; then "questions ok both"): the archive recap check (core/tools/archive-recap.mjs, npm run check:archive-recap) runs in CI in every project, not only the Coordinator. The template has no shared ci.yml, so each project's CI must carry it, and check:tooling (or the same kind of check) refuses a project whose CI does not |
+| **Reproduce** | A project's CI workflow without check:archive-recap passes every template check today |
+| **Check** | A failing test first: a fixture project whose CI lacks check:archive-recap fails the check; APPLY.md and the reconcile steps say to add it; released, and each project adds it on its next reconcile |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-135-t01"></a>F-135-T01 — CI requires the archive recap check in every project | — | 0 h | 2 h | Planned | PR #440 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-135.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-135-T01: PR #440. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
