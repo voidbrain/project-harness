@@ -35,5 +35,10 @@
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },
-  "prs": []
+  "prs": [
+    {
+      "pr": 445,
+      "note": "closed steps too"
+    }
+  ]
 }

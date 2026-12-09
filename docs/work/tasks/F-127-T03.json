@@ -36,5 +36,10 @@
     "ownerHours": 0.5,
     "ownerKind": "decision"
   },
-  "prs": []
+  "prs": [
+    {
+      "pr": 445,
+      "note": "closed steps too"
+    }
+  ]
 }
