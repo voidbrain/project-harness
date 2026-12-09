@@ -293,3 +293,7 @@ PRs #424, #425, #426 merged on green CI (main CI green on `bf6b0d9`). #424: B-14
 ## 2026-12-08 — v12.3.0 published (main `230f2ed`, logged in the full audit of 2026-12-08)
 
 PRs #427, #428, #429, #430 merged on green CI. #427: B-141, B-143 (closed on v12.2.1 and v12.2.2, logged); #428: B-144 recorded (reconcile:draft misses PRs named only in a step's `prs`, open; it listed all four PRs here as "no record"); #429: F-125-T03 verified; #430: F-126-T01 (notBefore, released as v12.3.0; implemented, waits on 𖣂 NERV reading it). F-096 and F-116 closed: every step closed or verified.
+
+## 2026-12-09 — areas pass
+
+[#448](https://github.com/voidbrain/project-harness/pull/448): each open step without an area takes the area of its record (owner 2026-12-09, NERV chat); the lasting fix is project-harness:B-150.

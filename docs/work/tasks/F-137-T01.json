@@ -42,5 +42,8 @@
       "pr": 444,
       "note": "rewritten to follow the decision"
     }
+  ],
+  "areas": [
+    "live-index-migration"
   ]
 }
