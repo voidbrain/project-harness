@@ -26,6 +26,8 @@
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
 // base (GitHub's "update branch": a merge commit, never a force-push) and merges only once the new head's checks pass.
+// At most two PRs are in CI at once (B-148): a behind PR is updated only while fewer than two open PRs are ahead of it
+// in the list, so the first two warm up and the rest wait their turn instead of all queueing CI runs together.
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
@@ -121,6 +123,7 @@ const rerun = new Map(); // `${pr}\0${check name}` rerun once already → the ca
 const failedAt = new Map(),
   updatedFrom = new Map(),
   waitedOn = new Map();
+const heldBack = new Set(); // PRs told once that they wait for a CI slot (B-148)
 const queued = new Set(),
   leftQueue = new Set();
 const queueQuery =
@@ -280,6 +283,14 @@ for (;;) {
           failures.compare = 0;
         } catch (e) {
           ghFailed(pr, e, 'compare');
+          left.push(pr);
+          continue;
+        }
+        // B-148: at most two PRs in CI (parallel-work.md, Landing queue): `left` holds the open PRs ahead of this one
+        // this round, so a PR behind its base is updated only while fewer than two are ahead of it
+        if (behind > 0 && left.length >= 2) {
+          if (!heldBack.has(pr)) console.log(`#${pr}: two PRs ahead of it are in CI; waiting before updating it`);
+          heldBack.add(pr);
           left.push(pr);
           continue;
         }
