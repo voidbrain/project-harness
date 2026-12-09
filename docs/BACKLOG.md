@@ -30,8 +30,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-136-t01"></a>F-136-T01 — Rules: merge trains in the landing queue, and one PR per queue batch | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #442 recorded |
-| 🟡 Medium | <a id="f-136-t02"></a>F-136-T02 — merge-when-green --train N: build, check and land a merge train | — | 0 h | 3 h | Implemented; verification pending | templates-and-rules | PR #442 recorded |
+| 🟡 Medium | <a id="f-136-t01"></a>F-136-T01 — Rules: merge trains in the landing queue, and one PR per queue batch | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #442 recorded; PR #453 batch 9 |
+| 🟡 Medium | <a id="f-136-t02"></a>F-136-T02 — merge-when-green --train N: build, check and land a merge train | — | 0 h | 3 h | Implemented; verification pending | templates-and-rules | PR #442 recorded; PR #453 batch 9 |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | |
 
 <details>
@@ -41,7 +41,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-136-T01: PR #442 recorded · F-136-T02: PR #442 recorded. — |
+| PR / evidence | Steps: F-136-T01: PR #442 recorded; PR #453 batch 9 · F-136-T02: PR #442 recorded; PR #453 batch 9. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -955,7 +955,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-134-t01"></a>F-134-T01 — Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #437 |
+| 🟡 Medium | <a id="f-134-t01"></a>F-134-T01 — Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #437; PR #453 batch 9 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -965,7 +965,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-134-T01: PR #437. — |
+| PR / evidence | Steps: F-134-T01: PR #437; PR #453 batch 9. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
