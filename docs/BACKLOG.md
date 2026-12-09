@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 18 h agent + 0.75 h owner across 22 open steps of 6 features and 11 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 19.5 h agent + 0.75 h owner across 23 open steps of 6 features and 12 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -328,6 +328,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |
+
+</details>
+
+---
+
+### <a id="b-148"></a>[🐞 B-148](#top)
+
+**merge-when-green updates every behind PR in its list at once, past the two-in-CI rule**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-148-T01 — The lander keeps at most two PRs in CI (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV, 2026-12-09 about 06:00: `node tools/merge-when-green.mjs` with 27 green PRs updated all 27 branches within minutes, so 27 CI runs queued together; nothing merged for over 90 minutes while the runners worked through them, and every merge then left the others behind again. parallel-work.md, Landing queue, says at most two PRs in CI: the one being merged and the next one warming up |
+| **Reproduce** | Give the tool several PRs that are behind the base; each is updated in its first pass, not only the next two |
+| **Check** | B-148-T01: a failing test first with three behind PRs: the tool updates only the first two, and the third only once the first has merged or stopped |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-148-t01"></a>B-148-T01 — The lander keeps at most two PRs in CI | — | 0 h | 1.5 h | Planned | PR #439 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-148.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-148-T01: PR #439. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
 
 </details>
 
