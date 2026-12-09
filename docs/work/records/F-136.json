@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-136",
+  "kind": "feature",
+  "title": "Merge trains, and one PR per queue batch",
+  "priority": "P1",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

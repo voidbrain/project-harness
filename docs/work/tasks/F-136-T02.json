@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "F-136-T02",
+  "parent": "F-136",
+  "title": "merge-when-green --train N: build, check and land a merge train",
+  "goal": "merge-when-green --train N: build, check and land a merge train",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-09: \"merge train ok. rule for all\". With --train N the lander merges the next N ready PRs (in order, skipping drafts, held, conflicting or failing ones) into a branch from the default branch, each with its own merge commit, regenerates the views through the project's hook, opens one PR naming its members (and the reconciliation log entry), lands it when every check passes, and confirms GitHub marks each member merged; a failing train is split in halves to find the PR that broke it, which goes back to its owner; tests on fake gh and git first (failing first); fresh-context review before merge"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": []
+}
