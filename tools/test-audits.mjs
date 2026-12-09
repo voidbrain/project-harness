@@ -93,3 +93,30 @@ test('audit reports cannot escape through symlinks', () =>
     symlinkSync('/etc/hosts', file);
     assert.throws(() => auditStatus(root, now), /escapes/);
   }));
+test('F-134-T01: an optional findings list, each with an id, its text and its evidence (a path, a URL or null)', () =>
+  fixture((root) => {
+    const row = report(root, 'findings', 'scoped', '2026-10-31T00:00:00.000Z', { code: value() });
+    const path = join(root, 'docs/audits/2026-10-31-findings.audit.json');
+    const finding = (extra = {}) => ({ id: 'A-1', text: 'An invented finding', evidence: 'src/a.ts', ...extra });
+    for (const findings of [
+      [],
+      [finding(), finding({ id: 'A-2', evidence: null }), finding({ id: 'A-3', evidence: 'https://example.com/x' })],
+    ]) {
+      writeFileSync(path, JSON.stringify({ ...row, findings }));
+      assert.equal(auditStatus(root, now).areas.code.status, 'fresh');
+    }
+    for (const findings of [
+      {},
+      [finding({ id: '' })],
+      [finding({ id: undefined })],
+      [finding({ text: ' ' })],
+      [finding({ text: undefined })],
+      [finding({ evidence: '' })],
+      [finding({ evidence: undefined })],
+      [finding(), finding({ text: 'Another' })],
+      ['A-1'],
+    ]) {
+      writeFileSync(path, JSON.stringify({ ...row, findings }));
+      assert.throws(() => auditStatus(root, now), /finding/i, JSON.stringify(findings));
+    }
+  }));
