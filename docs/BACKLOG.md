@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 32 h agent + 0.75 h owner across 29 open steps of 9 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 33 h agent + 0.75 h owner across 30 open steps of 10 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -767,6 +767,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### <a id="f-138"></a>[✨ F-138](#top)
+
+**A step can mark a key moment: an optional marks field that dates a rule, format, process, release or tool change when the step closes**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-138-T01 — The marks field: schema, new.mjs --marks, docs and tests (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, NERV owner in chat on the trend charts (NERV F-199, coordinator F-043): "what defines key moments?", then "ok all" to the proposal that a step tagged as a rule, format or process change becomes a chart mark the day it closes, so key moments come from the work itself and need no hand-kept list. |
+| **Reproduce** | A step that changes a rule (for example the merge-train rule, F-136) has no field that says so; a trend chart cannot find the day it took effect. |
+| **Check** | F-138-T01: an optional step field marks, one of rule, format, process, release, tool, with a one-line label; work-items validates it; new.mjs step and record take --marks; documented in docs/backlog/steps.md; a test committed failing first; released in a minor; the coordinator reads it in F-043-T02 |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-138-t01"></a>F-138-T01 — The marks field: schema, new.mjs --marks, docs and tests | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-138.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
 
 </details>
 
