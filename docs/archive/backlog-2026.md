@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 2 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 3 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -6258,6 +6258,44 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-06 |
 | Verification | Automated CI · 2026-12-06 · Closed 2026-12-06: F-128-T01 and F-128-T02 merged in #407 (CI run 47689895377 green); Batches and Handover sections added to core/docs/agents/parallel-work.md and docs/agents/parallel-work.md. |
 | Reviewed | 2026-12-06 |
+
+</details>
+
+---
+
+## Closed 2026-12-09
+
+### B-149
+
+**new.mjs creates step T100, which work-items refuses as an invalid task filename**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Duplicate of B-147 (the same defect, recorded earlier: new.mjs writes a 100th step that check:work refuses); the work continues in B-147.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, in NERV: node tools/new.mjs step F-164 wrote docs/work/tasks/F-164-T100.json because F-164 already had T01 to T99; then check:fast failed with 'Invalid task filename' (tools/work-items.mjs: TASK = /^[BF]-\\d{3}-T\\d{2}$/). A step ID has two digits by design, so a record holds at most 99 steps; new.mjs does not know the limit. |
+| **Reproduce** | In a project with a record that has T99, run node tools/new.mjs step <record> …: it writes T100, and check:fast fails. |
+| **Check** | B-149-T01: a test committed failing first; new.mjs step refuses past T99 with one line that says the record has used its 99 step numbers and to continue in a new record (naming the command), and writes nothing; BACKLOG-RULES says a record holds at most 99 steps; released in a patch |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Duplicate of B-147 (the same defect, recorded earlier: new.mjs writes a 100th step that check:work refuses); the work continues in B-147. 2026-12-09: opened; first step B-149-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
 
 </details>
 
