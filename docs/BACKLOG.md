@@ -578,10 +578,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-140-t01"></a>F-140-T01 — Major release: workItems.views defaults to built; committed views become the explicit opt-out | — | 0 h | 2 h | Planned | `nerv:F-200-T01` | — | templates-and-rules |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-140-t01"></a>F-140-T01 — Major release: workItems.views defaults to built; committed views become the explicit opt-out | — | 0 h | 2 h | Planned | `nerv:F-200-T01` | — | templates-and-rules | PR #452 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -590,7 +590,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-140-T01: PR #452 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
