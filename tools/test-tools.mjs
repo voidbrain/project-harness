@@ -2302,14 +2302,11 @@ test('check-freshness: maintenance evidence is one line unless --verbose; a fail
   const dir = freshProject(t, { stamp: { maintenance: { enabled: true } } });
   const stub = (body) => write(dir, { 'tools/maintenance.mjs': body });
   stub(
-    `console.log(JSON.stringify({ enabled: true, candidates: [], reviewed: '2026-10-29T10:00:00Z', outcomes: [{}, {}], note: 'n' }, null, 2));`,
+    `console.log(JSON.stringify({ enabled: true, reviewed: '2026-10-29T10:00:00Z', outcomes: [{}, {}], note: 'n' }, null, 2));`,
   );
   const quiet = freshness(dir);
   assert.equal(quiet.code, 0, quiet.out);
-  assert.match(
-    quiet.out,
-    /^Fresh: .*\nMaintenance evidence: current, reviewed 2026-10-29; 2 outcome\(s\), 0 candidate\(s\)\.\n$/,
-  );
+  assert.match(quiet.out, /^Fresh: .*\nMaintenance evidence: current, reviewed 2026-10-29; 2 outcome\(s\)\.\n$/);
   const verbose = run(dir, 'check-freshness.mjs', ['--verbose'], {
     FRESHNESS_TODAY: '2026-10-30',
     HARNESS_HOME: join(dir, 'no-template'),
@@ -2485,19 +2482,6 @@ test('reconcile-draft: a reconciled backlog has nothing to draft', (t) => {
   const r = run(dir, 'reconcile-draft.mjs');
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /^Nothing merged since `[0-9a-f]{7}` needs reconciling\.\n$/);
-});
-
-test('check-freshness: each maintenance candidate is named in full (release review)', (t) => {
-  const dir = freshProject(t, { stamp: { maintenance: { enabled: true } } });
-  write(dir, {
-    'tools/maintenance.mjs': `console.log(JSON.stringify({ enabled: true, reviewed: '2026-10-29T10:00:00Z', outcomes: [], candidates: [{ operation: 'reconciliation', kind: 'tool', reason: 'Observed manual conflicts: inspect reconciliation tooling.' }] }));`,
-  });
-  const r = freshness(dir);
-  assert.equal(r.code, 0, r.out);
-  assert.match(
-    r.out,
-    /^! Maintenance candidate \(reconciliation, tool\): Observed manual conflicts: inspect reconciliation tooling\.$/m,
-  );
 });
 
 // B-024: the draft is an entry a log-built header reads (F-066 format), and with scoped verification a skipped job

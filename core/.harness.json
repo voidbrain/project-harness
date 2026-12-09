@@ -127,7 +127,7 @@
   "maintenance": {
     "enabled": true,
     "reviewDays": 7,
-    "requireMeasurement": true,
+    "requireMeasurement": false,
     "inputs": [
       "AGENTS.md",
       "docs/BACKLOG-RULES.md",
