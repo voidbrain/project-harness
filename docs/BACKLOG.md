@@ -941,9 +941,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-134-T01 — Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it (Planned).
+💻 **→** Next: F-134-T01 — Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -955,7 +955,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-134-t01"></a>F-134-T01 — Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it | — | 0 h | 2 h | Planned | templates-and-rules | PR #437 |
+| 🟡 Medium | <a id="f-134-t01"></a>F-134-T01 — Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #437 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>

@@ -4,7 +4,7 @@
   "parent": "F-134",
   "title": "Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it",
   "goal": "Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "F-134-T01: the audit manifest gains an optional findings list, each item a stable id, its text and its evidence (a repository path or URL, or null); new.mjs audit writes an empty list to fill in; check-audits rejects an item without an id or text and a repeated id; docs/agents/audit.md names it; fixtures fail first; a release"
   ],
