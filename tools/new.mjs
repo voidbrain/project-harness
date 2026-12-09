@@ -141,6 +141,48 @@ export function record(root, kind, args, date = today()) {
     throw Error(`--category is required (one of ${TASK_CATEGORIES.join(', ')})`);
   if (category.length && !TASK_CATEGORIES.includes(category[1]))
     throw Error(`--category is one of ${TASK_CATEGORIES.join(', ')}`);
+  // F-125-T05: once the repository keeps a record as JSON, a new one is JSON and prose too, so the forms do not mix.
+  const dir = paths(root).records;
+  if (existsSync(dir) && readdirSync(dir).some((f) => /^[BF]-\d{3}\.json$/.test(f))) {
+    if (human !== 'No')
+      throw Error(
+        "--human: a JSON record's owner part comes from its steps; record it as a step with effort.ownerKind",
+      );
+    // Each value is one line, as migrate writes it, and holds nothing check:work refuses in prose.
+    const prose = {};
+    for (const key of ['issue', 'reproduce', 'check', 'next']) {
+      const value = (key === 'next' ? one(o, key, `opened; first step ${id}-T01.`) : one(o, key))
+        .trim()
+        .replace(/\s*\n\s*/g, ' ');
+      const outsideCode = value.replace(/\\`/g, '').replace(/`[^`\n]*`/g, '');
+      if (/^\|/.test(value) || /Human action required/.test(value) || /<details>/.test(outsideCode))
+        throw Error(`--${key} holds what a JSON record's prose refuses (a leading |, a status line or <details>)`);
+      prose[key] = value;
+    }
+    const file = join(dir, id + '.md');
+    if (existsSync(file)) throw Error(`${file} exists`);
+    const data = {
+      version: 1,
+      id,
+      kind: kind === 'B' ? 'bug' : 'feature',
+      title,
+      priority,
+      opened: date,
+      reviewed: date,
+    };
+    const text =
+      `# ${id}\n\n## Issue\n\n${prose.issue}\n\n## Reproduce\n\n${prose.reproduce}\n\n` +
+      `## Check\n\n${prose.check}\n\n## Notes\n\n${date}: ${prose.next}\n`;
+    writeFileSync(join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n');
+    writeFileSync(file, text);
+    const first = step(
+      root,
+      id,
+      ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours), ...category],
+      date,
+    );
+    return { id, file, step: first.id };
+  }
   const text = `### ${id}
 
 **${title}**

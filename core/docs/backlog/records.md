@@ -16,6 +16,16 @@ Create a record (with its T01 step) or a step with `npm run new -- record|step â
 - Reviewed is when status/evidence were actually reconciled, not an inferred merge date. Preserve existing dated history; do not invent dates.
 - Whenever you change a record, also read [human action](human-action.md) (the human-action line and the Issue / Reproduce / Check table every record carries, and when the line must change with the record) and [estimates](estimates.md), "Effort" (sizes, rationale, and reassessing effort when scope, dependencies, implementation or verification change).
 
+## Records kept as JSON
+
+A project that ran `node tools/work-items.mjs migrate` on its record files (F-125) keeps each record as two files, and `npm run new -- record` writes new ones the same way once any record is JSON:
+
+- `docs/work/records/<ID>.json` holds only what the steps cannot tell: `version: 1`, `id`, `kind` (`bug` or `feature`), a one-line `title`, `priority` (`P1`, `P2`, `P3`), `opened` and `reviewed` (`YYYY-MM-DD`), and optionally `hold` (`{ "state": "Blocked" | "Investigate", "why": text }`), `components` and `decisions` (lists of paths or links) and `verification` (`{ date, method, result, evidence }`).
+- `docs/work/records/<ID>.md` is prose: `# <ID>`, then `## Issue`, `## Reproduce`, `## Check` and `## Notes` (dated evidence, newest first). No table, emoji status line or `<details>`.
+- Derived, never written: the status (`hold` if set; Verified with `verification`; Implemented when it has steps and none is planned or ready; else Open; Closed through `work-items close`), the signal, size, effort, remaining agent and owner hours, depends on, unlocks, the human-action cue (from the steps' `effort.ownerKind`) and the next action. `check:work` refuses a JSON record that holds one of them, an unknown field, or prose with a table or a status line.
+- The owner's part of a JSON record is a step with `effort.ownerKind`, so `new -- record --human` is refused there. Its Issue, Reproduce, Check and Next values are written as one line each, and a value that starts with `|`, holds a status line or `<details>` is refused before anything is written.
+- The rules above about the signal table, the human-action line and the details block apply to Markdown records; the built ledger, where a project still builds one, renders the same look from the JSON.
+
 ## Visual cues and table integrity
 
 | Cue | Rule |
