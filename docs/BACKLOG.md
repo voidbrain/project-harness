@@ -353,7 +353,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | PRs |
 |---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-148-t01"></a>B-148-T01 — The lander keeps at most two PRs in CI | — | 0 h | 1.5 h | Implemented; verification pending | PR #439 |
+| 🟡 Medium | <a id="b-148-t01"></a>B-148-T01 — The lander keeps at most two PRs in CI | — | 0 h | 1.5 h | Implemented; verification pending | PR #439; PR #441 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
 
 <details>
@@ -363,7 +363,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-148-T01: PR #439. — |
+| PR / evidence | Steps: B-148-T01: PR #439; PR #441. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
