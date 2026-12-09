@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 37.5 h agent + 0.75 h owner across 33 open steps of 11 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 39.5 h agent + 0.75 h owner across 34 open steps of 12 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -555,6 +555,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### <a id="f-140"></a>[✨ F-140](#top)
+
+**Built backlog views by default: every project stops committing docs/BACKLOG.md**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | `nerv:F-200-T01` | — | ⏳ | — | — |
+
+💻 **→** Next: F-140-T01 — Major release: workItems.views defaults to built; committed views become the explicit opt-out (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-10 in chat ("The other eight projects will dismiss too?" then "yes"): 10.14.0 made built views opt-in and announced that a later major release would stop committing them; no step recorded it, and only NERV opted in. The committed ledger is what conflicts between parallel PRs (twice in bricks on 2026-12-09) |
+| **Reproduce** | Two open PRs in bricks that change different records: the second conflicts on docs/BACKLOG.md |
+| **Check** | check-template and the reconcile of one project |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-140-t01"></a>F-140-T01 — Major release: workItems.views defaults to built; committed views become the explicit opt-out | — | 0 h | 2 h | Planned | `nerv:F-200-T01` | — | templates-and-rules | PR #452 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-140.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-140-T01: PR #452 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
 
 </details>
 
