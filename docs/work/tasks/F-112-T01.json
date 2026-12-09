@@ -44,5 +44,10 @@
   },
   "areas": [
     "templates-and-rules"
+  ],
+  "prs": [
+    {
+      "pr": 438
+    }
   ]
 }

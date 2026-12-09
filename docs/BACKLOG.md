@@ -576,7 +576,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Implemented; verification pending | `coordinator:F-020-T06` | — | templates-and-rules | 🤖 | — |
+| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Implemented; verification pending | `coordinator:F-020-T06` | — | templates-and-rules | 🤖 | PR #438 |
 | 🟢 Small | **Total** | 2 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 2 of 3 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -595,7 +595,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-112-T02: PR #335 release 10.28.0. — |
+| PR / evidence | Steps: F-112-T01: PR #438 · F-112-T02: PR #335 release 10.28.0. — |
 | Components | coordinator:F-020 |
 | Decisions | — |
 | Opened | 2026-11-26 |
