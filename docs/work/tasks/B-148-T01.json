@@ -4,9 +4,10 @@
   "parent": "B-148",
   "title": "The lander keeps at most two PRs in CI",
   "goal": "The lander keeps at most two PRs in CI",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-148-T01: a failing test first with three behind PRs: the tool updates only the first two, and the third only once the first has merged or stopped"
+    "B-148-T01: a failing test first with three behind PRs: the tool updates only the first two, and the third only once the first has merged or stopped",
+    "2026-12-09: implemented: core/tools/merge-when-green.mjs updates a behind PR only while fewer than two open PRs are ahead of it in the list (one line per held PR); test \"at most two PRs are in CI\" in tools/test-tools.mjs committed failing first"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,6 +34,9 @@
   "prs": [
     {
       "pr": 439
+    },
+    {
+      "pr": 441
     }
   ]
 }

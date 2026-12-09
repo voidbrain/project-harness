@@ -26,6 +26,12 @@
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
 // base (GitHub's "update branch": a merge commit, never a force-push) and merges only once the new head's checks pass.
+// At most two PRs are in CI at once (B-148): a behind PR is updated only while fewer than two PRs ahead of it in the
+// list have running checks (drafts and held PRs do not count), so two warm up and the rest wait their turn instead of
+// all queueing CI runs together. A held PR waits as long as those two do: it is never updated while they stay pending
+// (their ten-round notice says so).
+// The limit is per position: a PR ahead is never held for PRs after it, so for a round or two after a merge (PRs ahead
+// reporting mergeable UNKNOWN) more than two can run. A PR whose checks never start holds its place until they do.
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
@@ -121,6 +127,7 @@ const rerun = new Map(); // `${pr}\0${check name}` rerun once already → the ca
 const failedAt = new Map(),
   updatedFrom = new Map(),
   waitedOn = new Map();
+const heldBack = new Set(); // PRs told once that they wait for a CI slot (B-148)
 const queued = new Set(),
   leftQueue = new Set();
 const queueQuery =
@@ -158,6 +165,12 @@ const ghFailed = (pr, e, kind) => {
 };
 for (;;) {
   const left = [];
+  const inCI = []; // B-148: PRs ahead of the current one this round whose checks are running (not drafts, not held)
+  /** Keeps the PR for the next round; `ci`: its checks are running, so it takes one of the two CI places. */
+  const wait = (pr, ci) => {
+    left.push(pr);
+    if (ci) inCI.push(pr);
+  };
   for (const pr of prs) {
     let p, q;
     try {
@@ -168,7 +181,7 @@ for (;;) {
       failures.view = 0;
     } catch (e) {
       ghFailed(pr, e, 'view');
-      left.push(pr);
+      wait(pr, false);
       continue;
     }
     if (p.state === 'MERGED') {
@@ -192,7 +205,7 @@ for (;;) {
         console.log(`#${pr}: left the merge queue without merging (its merge-group checks failed, or it was removed)`);
         process.exit(4);
       } else leftQueue.add(pr);
-      left.push(pr);
+      wait(pr, true);
       continue;
     }
     const checks = p.statusCheckRollup ?? [];
@@ -202,7 +215,7 @@ for (;;) {
       const failing = checks.filter((c) => outcome(c) === 'fail');
       // just after a rerun GitHub can still show the job it replaced: wait for the new one (review of #386)
       if (failing.every((c) => c.detailsUrl && rerun.get(`${pr}\0${failed[failing.indexOf(c)]}`) === c.detailsUrl)) {
-        left.push(pr);
+        wait(pr, true);
         continue;
       }
       const runs = failed.map((name, i) => (rerun.has(`${pr}\0${name}`) ? null : unstartedRun(failing[i])));
@@ -224,7 +237,7 @@ for (;;) {
           console.log(`#${pr}: ${name} was cancelled before any runner took it; rerunning it once`);
         });
         failedAt.delete(pr);
-        left.push(pr);
+        wait(pr, true);
         continue;
       }
       const named = failed.map((name) =>
@@ -235,7 +248,7 @@ for (;;) {
     }
     if (failed.length) {
       failedAt.set(pr, p.headRefOid);
-      left.push(pr);
+      wait(pr, false);
       continue;
     }
     failedAt.delete(pr);
@@ -269,7 +282,7 @@ for (;;) {
             updatedFrom.delete(pr);
             waitedOn.delete(pr);
           }
-          left.push(pr);
+          wait(pr, true);
           continue;
         }
         updatedFrom.delete(pr);
@@ -280,7 +293,16 @@ for (;;) {
           failures.compare = 0;
         } catch (e) {
           ghFailed(pr, e, 'compare');
-          left.push(pr);
+          wait(pr, false);
+          continue;
+        }
+        // B-148: at most two PRs in CI (parallel-work.md, Landing queue): a PR behind its base is updated only while
+        // fewer than two PRs ahead of it this round have running checks (drafts and held PRs do not count)
+        if (behind > 0 && inCI.length >= 2) {
+          if (!heldBack.has(pr))
+            console.log(`#${pr}: ${inCI.map((n) => `#${n}`).join(' and ')} are in CI; waiting before updating it`);
+          heldBack.add(pr);
+          wait(pr, false);
           continue;
         }
         if (behind > 0) {
@@ -294,6 +316,7 @@ for (;;) {
               `expected_head_sha=${p.headRefOid}`,
             );
             updatedFrom.set(pr, p.headRefOid);
+            heldBack.delete(pr);
             failures.update = 0;
             console.log(
               `#${pr}: ${behind} commit${behind === 1 ? '' : 's'} behind ${p.baseRefName}; updated the branch, waiting for its checks`,
@@ -306,7 +329,7 @@ for (;;) {
             }
             ghFailed(pr, e, 'update');
           }
-          left.push(pr);
+          wait(pr, updatedFrom.get(pr) === p.headRefOid);
           continue;
         }
       }
@@ -315,7 +338,7 @@ for (;;) {
           gh('pr', 'merge', pr, '--match-head-commit', p.headRefOid);
           queued.add(pr);
           console.log(`#${pr}: queued`);
-          left.push(pr);
+          wait(pr, true);
           continue;
         }
         gh('pr', 'merge', pr, '--merge', '--delete-branch', '--match-head-commit', p.headRefOid);
@@ -325,7 +348,7 @@ for (;;) {
         /* not yet: retry */
       }
     }
-    left.push(pr);
+    wait(pr, pending && !p.isDraft);
   }
   prs = left;
   roundIncident = undefined;
