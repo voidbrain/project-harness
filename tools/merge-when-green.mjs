@@ -30,6 +30,8 @@
 // list have running checks (drafts and held PRs do not count), so two warm up and the rest wait their turn instead of
 // all queueing CI runs together. A held PR waits as long as those two do: it is never updated while they stay pending
 // (their ten-round notice says so).
+// The limit is per position: a PR ahead is never held for PRs after it, so for a round or two after a merge (PRs ahead
+// reporting mergeable UNKNOWN) more than two can run. A PR whose checks never start holds its place until they do.
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
