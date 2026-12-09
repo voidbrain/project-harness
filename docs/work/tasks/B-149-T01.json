@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "B-149-T01",
+  "parent": "B-149",
+  "title": "new.mjs refuses a 100th step and names the way on",
+  "goal": "new.mjs refuses a 100th step and names the way on",
+  "status": "planned",
+  "acceptance": [
+    "B-149-T01: a test committed failing first; new.mjs step refuses past T99 with one line that says the record has used its 99 step numbers and to continue in a new record (naming the command), and writes nothing; BACKLOG-RULES says a record holds at most 99 steps; released in a patch"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": []
+}

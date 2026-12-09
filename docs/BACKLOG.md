@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 30.5 h agent + 0.75 h owner across 28 open steps of 9 features and 12 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 31 h agent + 0.75 h owner across 29 open steps of 9 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -681,6 +681,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+### <a id="b-149"></a>[🐞 B-149](#top)
+
+**new.mjs creates step T100, which work-items refuses as an invalid task filename**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-149-T01 — new.mjs refuses a 100th step and names the way on (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, in NERV: node tools/new.mjs step F-164 wrote docs/work/tasks/F-164-T100.json because F-164 already had T01 to T99; then check:fast failed with 'Invalid task filename' (tools/work-items.mjs: TASK = /^[BF]-\\d{3}-T\\d{2}$/). A step ID has two digits by design, so a record holds at most 99 steps; new.mjs does not know the limit. |
+| **Reproduce** | In a project with a record that has T99, run node tools/new.mjs step <record> …: it writes T100, and check:fast fails. |
+| **Check** | B-149-T01: a test committed failing first; new.mjs step refuses past T99 with one line that says the record has used its 99 step numbers and to continue in a new record (naming the command), and writes nothing; BACKLOG-RULES says a record holds at most 99 steps; released in a patch |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status |
+|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-149-t01"></a>B-149-T01 — new.mjs refuses a 100th step and names the way on | — | 0 h | 0.5 h | Planned |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-149.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
 ### <a id="f-112"></a>[✨ F-112](#top)
 
 **Harness changes from the F-020 owner decisions: drop the friction logs as evidence, write the behaviour-run rule**
