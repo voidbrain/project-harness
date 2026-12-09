@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 37.5 h agent + 0.75 h owner across 33 open steps of 11 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 39.5 h agent + 0.75 h owner across 34 open steps of 11 features and 14 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -447,6 +447,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-150-T01: PR #447 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### <a id="b-151"></a>[🐞 B-151](#top)
+
+**backlog-index drops every record and step of a repository when one record fails the record check**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-151-T01 — backlog-index keeps the other records of a repository when one fails, with a failing fixture first (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by the coordinator queue agent picking coordinator:B-019-T02: readSnapshot in core/tools/backlog-index.mjs renders the whole ledger with work-items renderLedger inside one try; one record that fails the record check throws, so the repository gets one problem row and no records or steps. The coordinator index lost every project-harness step this way on 2026-12-08 (coordinator:B-019). The fix belongs in the copied tools, so it starts here; the coordinator adopts it on its next reconcile. |
+| **Reproduce** | A fixture repository with workItems enabled and two records, one of whose prose holds a status line: node tools/backlog-index.mjs on it writes one problem row for docs/work/records and no records or steps at all. |
+| **Check** | B-151-T01: a fixture with one failing record fails first; the index then keeps every other record and step of that repository and lists the failing record (its file and the reason) as a problem row; a release; coordinator:B-019-T02 then adopts it |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-151-t01"></a>B-151-T01 — backlog-index keeps the other records of a repository when one fails, with a failing fixture first | — | 0 h | 2 h | Planned | templates-and-rules | PR #453 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-151.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-151-T01: PR #453 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
