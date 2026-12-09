@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "A tool proposes a category per open step from what is there (nerv docs/decisions/workshop-v2.md §1 (owner decision 2026-12-02), \"Migration, once\"): runner owner or the record's 🧑 cue to owner-check, runner night to night-run, an evaluation capability to evaluation, else code, docs or research from the resources; it writes a proposal file, never the tasks, and lists each step with its reason",
-    "Tests committed failing first"
+    "Tests committed failing first",
+    "NERV owner 2026-12-09 on the Summary's Types of jobs chart (\"Uncategorised 1376 · 93.3 % — still to categorize or what?\", then \"ok\" to the proposal): the tool also proposes a category for verified and closed steps, so the history and the per-category speed the forecast learns from are not left Uncategorised; NERV had 1272 of its 1347 steps without one on 2026-12-09"
   ],
   "dependsOn": [
     "F-127-T01"

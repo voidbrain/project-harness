@@ -6,7 +6,8 @@
   "goal": "No step is labelled without the owner seeing it",
   "status": "planned",
   "acceptance": [
-    "The owner reads the proposal (one table per project) and answers ok, or names the rows to change; the tool then writes the categories and records the project as migrated"
+    "The owner reads the proposal (one table per project) and answers ok, or names the rows to change; the tool then writes the categories and records the project as migrated",
+    "NERV owner 2026-12-09 (\"ok\"): the owner reads only the open steps row by row; verified and closed steps are written from the tool's rules without a row-by-row check, with one summary line per project (for example \"700 closed steps: 420 code, 180 docs, …\"), since a closed step's category changes no status and is cheap to correct"
   ],
   "dependsOn": [
     "F-127-T02"
