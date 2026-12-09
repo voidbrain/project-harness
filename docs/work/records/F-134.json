@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-134",
+  "kind": "feature",
+  "title": "Audit manifests carry a findings list",
+  "priority": "P3",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}
