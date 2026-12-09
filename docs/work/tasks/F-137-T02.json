@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-137-T02",
+  "parent": "F-137",
+  "title": "The proposals file, its check and the audit procedure writing it; release",
+  "goal": "The proposals file, its check and the audit procedure writing it; release",
+  "status": "planned",
+  "acceptance": [
+    "core/docs/proposals.json (or the design's name) with stable IDs and states, validated by a check that fails on a missing field, failing test first",
+    "The audit procedure writes its proposals there; existing prose proposals stay where they are",
+    "A release ships it; 𖣂 NERV:F-164-T11 can list it"
+  ],
+  "dependsOn": [
+    "F-137-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": []
+}
