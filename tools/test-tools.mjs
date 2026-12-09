@@ -1984,7 +1984,59 @@ if (a[0] === 'api' && a[1] === 'graphql') {
     log.indexOf('update 9') > log.indexOf('merge 7'),
     `9 was updated with two PRs ahead of it in CI:\n${log.join('\n')}`,
   );
-  assert.match(r.out, /#9: two PRs ahead of it are in CI; waiting before updating it/);
+  assert.equal(r.out.match(/#9: #7 and #8 are in CI; waiting before updating it/g)?.length, 1, r.out);
+});
+
+test('merge-when-green: only PRs in CI hold a behind PR back; drafts ahead do not, and a held PR names what it waits for', (t) => {
+  // review of #441: counting every open PR ahead held #9 behind two drafts forever, saying they were in CI
+  const dir = tmp(t);
+  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  // a fake gh: #7 and #8 are green drafts that someone merges by hand after 20 views; #9 is green and behind until
+  // updated (head b9, pending once, then green)
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const fs = require('node:fs'), d = ${JSON.stringify(dir)}, a = process.argv.slice(2);
+const file = (n) => d + '/pr-' + n + '.json';
+const read = (n) => JSON.parse(fs.readFileSync(file(n), 'utf8'));
+const save = (n, p) => fs.writeFileSync(file(n), JSON.stringify(p));
+const log = (line) => fs.appendFileSync(d + '/log', line + '\\n');
+const check = (status, conclusion) => [{ name: 'check', status, conclusion }];
+if (a[0] === 'api' && a[1] === 'graphql') {
+  console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+} else if (a[0] === 'api' && a.includes('PUT')) {
+  const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).match(/pulls\\/(\\d+)/)[1];
+  log('update ' + n);
+  save(n, { ...read(n), headRefOid: 'b' + n, statusCheckRollup: check('IN_PROGRESS', ''), passNext: true });
+} else if (a[0] === 'api') {
+  console.log(JSON.stringify({ behind_by: a[1].split('...').pop().startsWith('a') ? 1 : 0 }));
+} else if (a[1] === 'merge') {
+  log('merge ' + a[2]);
+  save(a[2], { state: 'MERGED' });
+} else {
+  const p = read(a[2]);
+  p.views = (p.views ?? 0) + 1;
+  if (p.isDraft && p.views > 20) { save(a[2], { state: 'MERGED' }); console.log(JSON.stringify({ state: 'MERGED' })); process.exit(0); }
+  console.log(JSON.stringify(p));
+  save(a[2], p.passNext ? { ...p, passNext: false, statusCheckRollup: check('COMPLETED', 'SUCCESS') } : p);
+}
+`,
+    log: '',
+  });
+  execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
+  const green = (n, isDraft) => ({
+    state: 'OPEN',
+    mergeable: 'MERGEABLE',
+    isDraft,
+    headRefOid: 'a' + n,
+    baseRefName: 'main',
+    statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+  });
+  write(dir, { 'pr-7.json': green(7, true), 'pr-8.json': green(8, true), 'pr-9.json': green(9, false) });
+  const env = { GH_REPO: 'octocat/hello-world', PATH: `${join(dir, 'bin')}:${process.env.PATH}` };
+  const r = run(dir, 'merge-when-green.mjs', ['7', '8', '9', '--every', '0'], env);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /waiting before updating/, 'drafts are not in CI');
+  assert.deepEqual(readFileSync(join(dir, 'log'), 'utf8').trim().split('\n'), ['update 9', 'merge 9']);
 });
 
 test('merge-when-green: an update GitHub refuses stops with exit 5; one that never moves the head is asked again', (t) => {
