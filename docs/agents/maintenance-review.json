@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-09T01:56:48.325Z",
+  "reviewed": "2026-12-10T00:25:03.015Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
     "APPLY.md": "4c50cd704c1f5e6365e1433fd138ed497b7309300ac7b98fdf44bf9e53766695",
     "core/AGENTS.md": "eaeb2d6b5c8bfabd6119b1214f75ddcb8eafaf53edb5d3ef529f369762365fad",
-    "core/docs/agents/audit.md": "078f5d00d46626d9ab4008b542dced6cfff1ebb061e559c85b2866f0f52b1d89",
+    "core/docs/agents/audit.md": "8c070e6d0751f32b6371004552d320e77c82815726a8ad47d7ee26f59c5a0d8e",
     "core/docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "e92662882969613f258abba6bf5dc2db5c6dc670608427dccdea29f3ccfcf2b7",
-    "core/tools/check-audits.mjs": "7c9d6ebfdb4e9341b07a80329015fd771d8ab66afb42321d25899b204d826ec8",
+    "core/tools/check-audits.mjs": "f3560c105e3f4ac81d4b194637a0505532df99cf7a49ab0732baf3cab2547e93",
     "core/tools/check-freshness.mjs": "11c8803d89d4230ede43f1412a9fc02832157d91cb1d7ac6b01a43991c6d99da",
     "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
@@ -23,13 +23,13 @@
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f8d75d85ccdb849b3eb9a46edd1a3112f100c6078b5cca51435d4552fa76aa2f",
-    "docs/agents/audit.md": "078f5d00d46626d9ab4008b542dced6cfff1ebb061e559c85b2866f0f52b1d89",
+    "docs/agents/audit.md": "8c070e6d0751f32b6371004552d320e77c82815726a8ad47d7ee26f59c5a0d8e",
     "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "dc2cda40fbd4f8dca9cc11729518745152eb9a95457528459fd0f25cecb99819",
+    "docs/agents/parallel-work.md": "e5421050ae0b33d17a346d6c1f99e702b054d0b11a839b810c81a73db1797e7d",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -122,16 +122,22 @@
   },
   "outcomes": [
     {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "core/tools/maintenance.mjs",
-      "evidence": "F-112-T01 (owner option a, F-112-T03): maintenance.requireMeasurement off by default; the tool no longer turns friction medians into rule, tool or skill candidates and check-freshness no longer prints them; the evidence, outcome and freshness checks of a review are unchanged"
-    },
-    {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "core/docs/agents/rule-review.md",
-      "evidence": "F-112-T01: the friction log measures adoption and reconciliation time, is not evidence for slips or rule cost, and a recent measurement is required only with the setting on"
+      "target": "core/docs/agents/parallel-work.md",
+      "evidence": "F-136-T01: Landing queue describes merge trains (ready PRs up to about 5, own merge commits, views rebuilt once, one CI run, the train named in the reconciliation log, a failing train split in halves); Batches says one PR per batch and how records-only changes travel; check:template and test:tools pass; the review of #453 adds exits 6, 8 and 9 for trains"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-136-T02: --train N builds, lands and splits a merge train; fresh-context review of #453 fixed (member re-check before the train merges, exit 6; conflict left-out exit 8; leftover train branch exit 9; failing trains closed; retries; one push per train); tools/test-merge-train.mjs committed failing first; second round: a rejected train push exits 9 and deletes nothing, a member made a draft stops the train"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-audits.mjs",
+      "evidence": "F-134-T01: the audit manifest's optional findings list (id, text, evidence path, URL or null) is validated; new.mjs audit writes it empty; audit.md names it; fixtures committed failing first"
     }
   ]
 }

@@ -483,6 +483,7 @@ test('new.mjs audit writes a dated report and manifest that fail check:audits un
   const row = JSON.parse(readFileSync(manifest, 'utf8'));
   assert.deepEqual(Object.keys(row.areas), ['code', 'tests']);
   assert.equal(row.kind, 'scoped');
+  assert.deepEqual(row.findings, []); // F-134-T01: a list to fill in
   for (const a of Object.values(row.areas))
     Object.assign(a, { result: 'checked', evidence: 'Read it.', limits: 'None.' });
   writeFileSync(manifest, JSON.stringify(row, null, 2) + '\n');
