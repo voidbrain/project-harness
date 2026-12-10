@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 45 h agent + 0.75 h owner across 40 open steps of 10 features and 20 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 46 h agent + 0.75 h owner across 41 open steps of 10 features and 20 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -682,9 +682,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step (Planned).
+💻 **→** Next: B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -696,8 +696,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #459 batch 2 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+| 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #459 batch 2; PR #463 NERV queue A batch 11 |
+| 🟢 Small | <a id="b-155-t02"></a>B-155-T02 — The record row keeps the dependency on a removed record's step | — | 0 h | 1 h | Planned | — | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -706,7 +707,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-155-T01: PR #459 batch 2. — |
+| PR / evidence | Steps: B-155-T01: PR #459 batch 2; PR #463 NERV queue A batch 11. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |

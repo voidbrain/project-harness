@@ -2,7 +2,16 @@
 // record. The rows come from the readers the solution check and the ledger already use (solution.mjs, work-items.mjs).
 import { DatabaseSync } from 'node:sqlite';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -82,7 +91,9 @@ export function dump(db) {
 // The rows of one snapshot directory (every file at one commit). Each reader failure is a problem row, never no work.
 // B-151: one record that fails the record check costs only that record. When the ledger does not render and the error
 // names a record of this repository, that record is a problem row and the rest is read from a copy without it and its
-// steps; an error that names no record still fails the whole repository.
+// steps; an error that names no record still fails the whole repository. B-155: another step's dependsOn naming a
+// removed record or step is taken out of the copy, so the render does not fail on it, and put back on the step read,
+// so its dependency row stays.
 function renderWithout(dir, config, problem) {
   const render = (root) => ({
     ledger: renderLedger(root, config),
@@ -101,6 +112,7 @@ function renderWithout(dir, config, problem) {
     try {
       cpSync(dir, copy, { recursive: true, filter: (from) => !/(^|\/)\.git$/.test(from) });
       const failed = [];
+      const cut = {};
       for (let error = first, id = named(first); id;) {
         failed.push({ id, message: error.message });
         for (const f of readdirSync(join(copy, config.records)))
@@ -109,9 +121,19 @@ function renderWithout(dir, config, problem) {
           for (const f of readdirSync(join(copy, config.tasks)))
             if (f.startsWith(`${id}-`)) rmSync(join(copy, config.tasks, f));
         ids.delete(id);
+        const gone = (target) => failed.some((f) => target.startsWith(`${f.id}-`));
+        if (existsSync(join(copy, config.tasks)))
+          for (const f of readdirSync(join(copy, config.tasks)).filter((name) => name.endsWith('.json'))) {
+            const file = join(copy, config.tasks, f);
+            const t = JSON.parse(readFileSync(file, 'utf8'));
+            if (!Array.isArray(t.dependsOn) || !t.dependsOn.some(gone)) continue;
+            (cut[t.id] ??= []).push(...t.dependsOn.filter(gone));
+            writeFileSync(file, JSON.stringify({ ...t, dependsOn: t.dependsOn.filter((d) => !gone(d)) }));
+          }
         try {
           const read = render(copy);
           for (const f of failed) problem(`${config.records}/${f.id}.md`, f.message);
+          for (const t of read.tasks) if (cut[t.id]) t.dependsOn = [...(t.dependsOn ?? []), ...cut[t.id]];
           return read;
         } catch (e) {
           error = e;

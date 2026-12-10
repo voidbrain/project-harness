@@ -345,6 +345,39 @@ test('B-151: one failing record is a problem row; the other records and steps st
   assert.match(tables.problems[0].message, /B-003/);
 });
 
+// B-155-T01: a step of another record that waits on the failing record's step keeps its repository in the index: the
+// render no longer fails on the dropped step ("unknown dependency"), and the dependency stays as a row the coordinator
+// can report.
+test('B-155: a step waiting on a failing record step keeps the repository and its dependency row', (t) => {
+  const root = temp(t),
+    repo = join(root, 'alpha'),
+    commit = repository(repo, {
+      ...sourceOwned,
+      'docs/work/tasks/F-001-T02.json': task('F-001-T02', {
+        ...sourceOwned['docs/work/tasks/F-001-T02.json'],
+        dependsOn: ['F-001-T01', 'B-003-T01'],
+      }),
+      'docs/work/records/B-003.md': '### B-003\n\n**Invented broken record**\n\nNo summary table.\n',
+      'docs/work/tasks/B-003-T01.json': task('B-003-T01', {
+        title: 'Broken record step',
+        effort: effort({ agentHours: 1 }),
+      }),
+    });
+  build(root, 'index.db', 'alpha', repo);
+  const { tables } = JSON.parse(dump(root, 'index.db'));
+  const expected = expectedSourceOwned(commit).tables;
+  assert.deepEqual(tables.records, expected.records);
+  assert.deepEqual(tables.steps, expected.steps);
+  assert.deepEqual(
+    tables.depends_on.filter((d) => d.item === 'F-001-T02').map((d) => d.target),
+    ['B-003-T01', 'F-001-T01'],
+  );
+  assert.deepEqual(
+    tables.problems.map((p) => p.file),
+    ['docs/work/records/B-003.md'],
+  );
+});
+
 // B-135-T01: a #N right after another repository's name ("NERV #404", "Harness #350", "nerv PR #405", "gauntlet-protocol
 // #406", "nerv#974") is that repository's PR, not this one's; the names come from the caller (--others: the solution's
 // other repositories). "#12", "PR #12", "Merged #59", "See #60", "F-002 #61", this repository's own name and a link to

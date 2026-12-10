@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.9.2, 2026-12-10
+
+- **The backlog index keeps a repository whose step waits on a failing record's step** (B-155). B-155-T01. Patch: a fix to a copied tool; nothing a project must change. What changed: since B-151 a record that fails the record check is a problem row and the rest of its repository is read again without it and its steps; a step of another record whose dependsOn named the removed record's step then failed that render (unknown dependency), the error named no removable record, so the whole repository left the index again. backlog-index.mjs now takes such a dependency out of the copy it renders and puts it back on the step it read, so the repository stays and the dependency stays as a row the coordinator can report. Limit: the record's own row (status, next action) is still read from that copy, so a record whose step waits on the dropped step can read as ready (B-155-T02). Tests failing first. Upgrade notes: copy tools/backlog-index.mjs. Skills to re-read: none.
+
 ## 12.9.1, 2026-12-10
 
 - **The push guard reads large archives** (B-157). B-157-T01. Patch: a fix to a copied tool and a docs line; nothing a project must change. What changed: guard.mjs read each archive through Node's default 1 MiB buffer, so an archive past it read as empty: an append-only branch was refused with thousands of 'lost' lines (NERV, 2026-12-10), and a change to a large archive could pass unchecked. It now reads up to 256 MiB, and an archive it still cannot read refuses the push with its own reason ('could not read …'), never as lost lines or as nothing. core/docs/backlog/steps.md now says a waiting owner step marks its cell with ⏳ (12.9.0, B-156; it still said 'marks nothing'). Tests failing first. Upgrade notes: copy tools/guard.mjs and docs/backlog/steps.md. Skills to re-read: none.
