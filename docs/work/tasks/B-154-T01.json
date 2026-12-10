@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-154-T01",
+  "parent": "B-154",
+  "title": "Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch",
+  "goal": "Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch",
+  "status": "planned",
+  "acceptance": [
+    "B-154-T01: tests failing first: outside a checkout, or in a checkout whose origin is another GitHub repository, the lander says so once and lands the ready PRs one at a time (a train of one each, no train branch); a train of one never runs the leftover check; in a checkout of the repository, trains as before; a patch release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

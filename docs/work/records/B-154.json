@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-154",
+  "kind": "bug",
+  "title": "The default lander fails outside a checkout of its repository, even for one PR",
+  "priority": "P1",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

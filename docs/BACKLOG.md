@@ -3,12 +3,53 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 38.5 h agent + 0.75 h owner across 34 open steps of 10 features and 15 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 39.5 h agent + 0.75 h owner across 35 open steps of 10 features and 16 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
+
+### <a id="b-154"></a>[🐞 B-154](#top)
+
+**The default lander fails outside a checkout of its repository, even for one PR**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-154-T01 — Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 landing #457 with 12.7.0's lander from the scratchpad (GH_REPO set, no checkout): trains are the default since B-152, and the train path runs git ls-remote origin (the leftover check) before any train, also for a train of one, so the run stopped with exit 1 ('origin' does not appear to be a git repository) after ten tries. Before 12.7.0 a run outside a checkout landed fine (one at a time; a test covers gh outside any checkout). A checkout whose origin is another GitHub repository would build its train from the wrong repository. |
+| **Reproduce** | From a directory that is not a git checkout: GH_REPO=owner/name node tools/merge-when-green.mjs 7 with #7 green: exit 1 after ten failed git ls-remote calls. |
+| **Check** | B-154-T01: tests failing first: outside a checkout, or in a checkout whose origin is another GitHub repository, the lander says so once and lands the ready PRs one at a time (a train of one each, no train branch); a train of one never runs the leftover check; in a checkout of the repository, trains as before; a patch release |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-154-t01"></a>B-154-T01 — Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-154.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
 
 ### <a id="f-136"></a>[✨ F-136](#top)
 
