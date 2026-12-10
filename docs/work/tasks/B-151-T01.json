@@ -4,9 +4,10 @@
   "parent": "B-151",
   "title": "backlog-index keeps the other records of a repository when one fails, with a failing fixture first",
   "goal": "backlog-index keeps the other records of a repository when one fails, with a failing fixture first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-151-T01: a fixture with one failing record fails first; the index then keeps every other record and step of that repository and lists the failing record (its file and the reason) as a problem row; a release; coordinator:B-019-T02 then adopts it"
+    "B-151-T01: a fixture with one failing record fails first; the index then keeps every other record and step of that repository and lists the failing record (its file and the reason) as a problem row; a release; coordinator:B-019-T02 then adopts it",
+    "2026-12-10 (NERV Queue B batch 3): readSnapshot renders the ledger through renderWithout: when the render fails and the error names a record of the repository, that record is a problem row (its file, the reason) and the rest is read from a copy without it and its steps, repeated while the error names another; an error that names no record still fails the repository. Limit: a step elsewhere that depends on a dropped record's step can name its own record in the next error, and that record is dropped too. Test failing first in tools/test-backlog-index.mjs. Release and the coordinator:B-019-T02 adoption follow the review and the tag."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 453,
       "note": "recorded"
+    },
+    {
+      "pr": 457,
+      "note": "batch 3"
     }
   ],
   "areas": [

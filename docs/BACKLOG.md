@@ -518,9 +518,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-151-T01 — backlog-index keeps the other records of a repository when one fails, with a failing fixture first (Planned).
+💻 **→** Next: B-151-T01 — backlog-index keeps the other records of a repository when one fails, with a failing fixture first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -532,7 +532,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-151-t01"></a>B-151-T01 — backlog-index keeps the other records of a repository when one fails, with a failing fixture first | — | 0 h | 2 h | Planned | templates-and-rules | PR #453 recorded |
+| 🟡 Medium | <a id="b-151-t01"></a>B-151-T01 — backlog-index keeps the other records of a repository when one fails, with a failing fixture first | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #453 recorded; PR #457 batch 3 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -542,7 +542,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-151-T01: PR #453 recorded. — |
+| PR / evidence | Steps: B-151-T01: PR #453 recorded; PR #457 batch 3. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -705,7 +705,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-137-T01 — The proposals block and the task proposals field, validated by check:backlog (Planned).
+💻 **→** Next: F-137-T01 — The proposals block and the task proposals field, validated by check:backlog (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -717,7 +717,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Planned | — | [F-137-T02](#f-137-t02) | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision |
+| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Implemented; verification pending | — | [F-137-T02](#f-137-t02) | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 |
 | 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | 1.5 h | Planned | [F-137-T01](#f-137-t01) | — | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | | | |
 
@@ -728,7 +728,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision. — |
+| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -789,9 +789,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-135-T01 — prsIn skips a #N that follows a repository name (Planned).
+💻 **→** Next: B-135-T01 — prsIn skips a #N that follows a repository name (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -803,7 +803,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-135-t01"></a>B-135-T01 — prsIn skips a #N that follows a repository name | — | 0 h | 1 h | Planned | live-index-migration | PR #355 recorded |
+| 🟢 Small | <a id="b-135-t01"></a>B-135-T01 — prsIn skips a #N that follows a repository name | — | 0 h | 1 h | Implemented; verification pending | live-index-migration | PR #355 recorded; PR #457 batch 3 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -813,7 +813,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-135-T01: PR #355 recorded. — |
+| PR / evidence | Steps: B-135-T01: PR #355 recorded; PR #457 batch 3. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-04 |

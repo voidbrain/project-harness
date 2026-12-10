@@ -2,7 +2,7 @@
 // record. The rows come from the readers the solution check and the ledger already use (solution.mjs, work-items.mjs).
 import { DatabaseSync } from 'node:sqlite';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -80,7 +80,52 @@ export function dump(db) {
 }
 
 // The rows of one snapshot directory (every file at one commit). Each reader failure is a problem row, never no work.
-export function readSnapshot(dir, repo, ownerName) {
+// B-151: one record that fails the record check costs only that record. When the ledger does not render and the error
+// names a record of this repository, that record is a problem row and the rest is read from a copy without it and its
+// steps; an error that names no record still fails the whole repository.
+function renderWithout(dir, config, problem) {
+  const render = (root) => ({
+    ledger: renderLedger(root, config),
+    tasks: config.featurePlans ? taskCatalog(root, config).tasks : [],
+  });
+  try {
+    return render(dir);
+  } catch (first) {
+    const recordsDir = join(dir, config.records);
+    const ids = new Set(
+      existsSync(recordsDir) ? readdirSync(recordsDir).map((f) => /^([BF]-\d{3})\.(?:md|json)$/.exec(f)?.[1]) : [],
+    );
+    const named = (e) => [...e.message.matchAll(/\b([BF]-\d{3})\b/g)].map((m) => m[1]).find((id) => ids.has(id));
+    if (!named(first)) throw first;
+    const copy = mkdtempSync(join(tmpdir(), 'backlog-index-'));
+    try {
+      cpSync(dir, copy, { recursive: true, filter: (from) => !/(^|\/)\.git$/.test(from) });
+      const failed = [];
+      for (let error = first, id = named(first); id;) {
+        failed.push({ id, message: error.message });
+        for (const f of readdirSync(join(copy, config.records)))
+          if (f.startsWith(`${id}.`)) rmSync(join(copy, config.records, f));
+        if (existsSync(join(copy, config.tasks)))
+          for (const f of readdirSync(join(copy, config.tasks)))
+            if (f.startsWith(`${id}-`)) rmSync(join(copy, config.tasks, f));
+        ids.delete(id);
+        try {
+          const read = render(copy);
+          for (const f of failed) problem(`${config.records}/${f.id}.md`, f.message);
+          return read;
+        } catch (e) {
+          error = e;
+          id = named(e);
+          if (!id) throw first;
+        }
+      }
+    } finally {
+      rmSync(copy, { recursive: true, force: true });
+    }
+  }
+}
+
+export function readSnapshot(dir, repo, ownerName, others = []) {
   const rows = empty();
   const problem = (file, message) => rows.problems.push({ repo, file, message });
   let layout = 'unknown',
@@ -97,8 +142,7 @@ export function readSnapshot(dir, repo, ownerName) {
   try {
     if (config) {
       layout = 'source-owned';
-      ledger = renderLedger(dir, config);
-      tasks = config.featurePlans ? taskCatalog(dir, config).tasks : [];
+      ({ ledger, tasks } = renderWithout(dir, config, problem));
     } else if (existsSync(join(dir, ledgerFile))) {
       layout = 'authored';
       ledger = readFileSync(join(dir, ledgerFile), 'utf8');
@@ -115,7 +159,13 @@ export function readSnapshot(dir, repo, ownerName) {
       if (m && ownerName && m[1].toLowerCase() === ownerName.toLowerCase()) numbers.push(Number(m[2]));
       return ' ';
     });
-    for (const m of rest.matchAll(/(?<![\w/#])#(\d+)\b/g)) numbers.push(Number(m[1]));
+    // B-135: "NERV #404", "nerv PR #405" or "gauntlet-protocol #53" names another repository's PR: one of `others`
+    // (the solution's other repositories: ids, repository names and labels, given by the caller), any case, right
+    // before the #N or its PR. Any other word counts ("Merged #12", "See #4"; review of #457); "nerv#974" is no bare #N.
+    const own = new Set([repo, ownerName?.split('/')[1]].filter(Boolean).map((n) => n.toLowerCase()));
+    const elsewhere = new Set(others.map((n) => String(n).toLowerCase()).filter((n) => !own.has(n)));
+    for (const m of rest.matchAll(/(?:\b([A-Za-z][\w.-]*)\s+(?:PRs?\s+)?)?(?<![\w/#])#(\d+)\b/g))
+      if (!m[1] || !elsewhere.has(m[1].toLowerCase())) numbers.push(Number(m[2]));
     return [...new Set(numbers)];
   };
   const add = (loaded, archived) => {
@@ -229,7 +279,7 @@ const git = (cwd, ...args) =>
 
 // One commit's files, extracted by `extract` into a temporary directory, read into this repository's rows. A symlink
 // is removed unread (a problem row), so no file outside the snapshot is ever read.
-async function fromSnapshot(db, repo, source, extract, enrich = async () => {}) {
+async function fromSnapshot(db, repo, source, extract, enrich = async () => {}, others = []) {
   const dir = mkdtempSync(join(tmpdir(), 'backlog-index-'));
   try {
     const links = [];
@@ -253,7 +303,7 @@ async function fromSnapshot(db, repo, source, extract, enrich = async () => {}) 
       rows.problems.push({ repo, file: null, message: `unreadable repository: ${e.message}` });
       return write(db, repo, { ...source, layout: 'unreadable' }, rows);
     }
-    const { layout, rows } = readSnapshot(dir, repo, source.owner_name);
+    const { layout, rows } = readSnapshot(dir, repo, source.owner_name, others);
     rows.problems.push(...links);
     if (layout === 'unknown' && !rows.problems.length)
       rows.problems.push({ repo, file: null, message: 'unknown backlog layout: no workItems and no docs/BACKLOG.md' });
@@ -266,7 +316,7 @@ async function fromSnapshot(db, repo, source, extract, enrich = async () => {}) 
 
 // A local checkout: the committed tree at HEAD (local changes are not read). A checkout git cannot read replaces this
 // repository's rows with a problem row: never its earlier rows, never no work.
-export function buildLocal(db, repo, checkout) {
+export function buildLocal(db, repo, checkout, others = []) {
   const source = { repo, owner_name: null, ref: null, commit_sha: null, read_at: new Date().toISOString() };
   try {
     source.commit_sha = git(checkout, 'rev-parse', '--verify', 'HEAD^{commit}');
@@ -282,12 +332,19 @@ export function buildLocal(db, repo, checkout) {
   } catch {
     // no origin: PR links cannot be matched to this repository
   }
-  return fromSnapshot(db, repo, source, (dir) => {
-    const tar = execFileSync('git', ['-C', checkout, 'archive', '--format=tar', source.commit_sha], {
-      maxBuffer: 1024 * 1024 * 1024,
-    });
-    execFileSync('tar', ['-x', '-C', dir], { input: tar });
-  });
+  return fromSnapshot(
+    db,
+    repo,
+    source,
+    (dir) => {
+      const tar = execFileSync('git', ['-C', checkout, 'archive', '--format=tar', source.commit_sha], {
+        maxBuffer: 1024 * 1024 * 1024,
+      });
+      execFileSync('tar', ['-x', '-C', dir], { input: tar });
+    },
+    undefined,
+    others,
+  );
 }
 
 // F-110-T03: the GitHub API, with GH_TOKEN or GITHUB_TOKEN when set; without one, only public data is readable.
@@ -312,7 +369,7 @@ const ciOf = (runs) =>
         : 'success';
 
 // A GitHub repository at a ref: the commit it resolves to, its tarball, then each named PR's state, merge time and CI.
-export async function buildRemote(db, repo, ownerName, ref) {
+export async function buildRemote(db, repo, ownerName, ref, others = []) {
   const source = { repo, owner_name: ownerName, ref, commit_sha: null, read_at: new Date().toISOString() };
   return fromSnapshot(
     db,
@@ -348,11 +405,13 @@ export async function buildRemote(db, repo, ownerName, ref) {
           rows.problems.push({ repo, file: null, message: `#${number}: ${e.message}` });
         }
     },
+    others,
   );
 }
 
 const USAGE =
   'Usage: backlog-index.mjs build --db <file> --repo <id> (--source <checkout> | --remote <owner/name>@<ref>)\n' +
+  "         [--others <the solution's other repositories: ids, names, labels, comma-separated>]\n" +
   '       backlog-index.mjs dump --db <file>';
 function options(list, allowed) {
   const out = {};
@@ -372,12 +431,13 @@ export async function main(argv) {
     return;
   }
   if (mode !== 'build') throw Error(USAGE);
-  const o = options(rest, ['db', 'repo', 'source', 'remote']);
+  const o = options(rest, ['db', 'repo', 'source', 'remote', 'others']);
+  const others = o.others ? o.others.split(',').filter(Boolean) : [];
   if (!o.db || !/^[a-z][a-z0-9-]*$/.test(o.repo ?? '') || 'source' in o === 'remote' in o) throw Error(USAGE);
-  if (o.source) return buildLocal(o.db, o.repo, resolve(o.source));
+  if (o.source) return buildLocal(o.db, o.repo, resolve(o.source), others);
   const m = /^([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)@(\S+)$/.exec(o.remote);
   if (!m || m[1].split('/').some((part) => /^\.+$/.test(part))) throw Error(USAGE);
-  return buildRemote(o.db, o.repo, m[1], m[2]);
+  return buildRemote(o.db, o.repo, m[1], m[2], others);
 }
 
 const direct = (() => {

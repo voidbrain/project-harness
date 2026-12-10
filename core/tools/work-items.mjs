@@ -1531,6 +1531,7 @@ export function taskCatalog(root, config) {
       'category',
       'relates',
       'notBefore',
+      'proposals', // F-137-T01: <path>.md#<anchor>, validated by check:backlog
     ];
     if (
       Object.keys(t).some((k) => !allowed.includes(k)) ||
