@@ -121,7 +121,7 @@ function renderWithout(dir, config, problem) {
           for (const f of readdirSync(join(copy, config.tasks)))
             if (f.startsWith(`${id}-`)) rmSync(join(copy, config.tasks, f));
         ids.delete(id);
-        const gone = (target) => failed.some((f) => target === f.id || target.startsWith(`${f.id}-`));
+        const gone = (target) => failed.some((f) => target.startsWith(`${f.id}-`));
         if (existsSync(join(copy, config.tasks)))
           for (const f of readdirSync(join(copy, config.tasks)).filter((name) => name.endsWith('.json'))) {
             const file = join(copy, config.tasks, f);
