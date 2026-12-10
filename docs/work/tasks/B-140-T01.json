@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-140-T01",
+  "parent": "B-140",
+  "title": "Read the failing name-the-pr transcripts and name the cause",
+  "goal": "Read the failing name-the-pr transcripts and name the cause",
+  "status": "planned",
+  "acceptance": [
+    "The kept transcripts name why a run leaves the PR number out (it never learns the number, it writes the record before the PR exists, it misses the rule, or work:pr is not used); a fix to that cause (tool or rule text) is chosen with the owner, and a rerun at --times=10 passes clearly more often than 5/10."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/behaviour.mjs",
+    "docs/work/records/B-140.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 397,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

@@ -4,12 +4,15 @@
   "parent": "F-122",
   "title": "Release and reconcile note",
   "goal": "Projects adopt the removal",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "A minor release; CHANGELOG names the removed files and that the coordinator's live page replaces them"
+    "A minor release; CHANGELOG names the removed files and that the coordinator's live page replaces them",
+    "2026-12-05, written, not released (queue 2 batch 5): the CHANGELOG entry is under Unreleased, which is the next major (12.0.0, F-108-T09) rather than a minor, and removing the solution:dashboard script is itself a coordinator change; it names the removed pages, commands and script, the live page that replaces them and the upgrade notes. The release waits on F-119-T12 (behaviour run and release of F-119; B-126's name-the-pr result, draft #397), so this step now depends on it; it closes on the 12.0.0 tag. Found: check-harness tells a project to copy a removed template file (B-138)",
+    "2026-12-05: release 12.0.0 prepared (VERSION, CHANGELOG, stamps) in the release PR; closes on the v12.0.0 tag"
   ],
   "dependsOn": [
-    "F-122-T01"
+    "F-122-T01",
+    "F-119-T12"
   ],
   "resources": [
     "CHANGELOG.md",
@@ -31,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },

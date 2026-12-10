@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-136",
+  "kind": "bug",
+  "title": "copied-page-named-in-step grader: any question passes as asking; a deleted .harness.json dodges the fork check",
+  "priority": "P2",
+  "opened": "2026-12-05",
+  "reviewed": "2026-12-05"
+}

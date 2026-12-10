@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-151",
+  "kind": "bug",
+  "title": "backlog-index drops every record and step of a repository when one record fails the record check",
+  "priority": "P2",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

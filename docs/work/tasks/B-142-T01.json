@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-142-T01",
+  "parent": "B-142",
+  "title": "Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests",
+  "goal": "Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests",
+  "status": "planned",
+  "acceptance": [
+    "B-142-T01: the task check compares strings instead of building a regex, the two tests stop generating code from strings, a failing test first where behaviour changes; the six alerts close on main without a dismissal"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 1.5
+  },
+  "prs": [
+    {
+      "pr": 425
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

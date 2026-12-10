@@ -1,7 +1,16 @@
 // F-119: documents made by tools/new.mjs pass the existing checks, and a hand-made wrong one still fails.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
+import {
+  mkdtempSync,
+  rmSync,
+  readFileSync,
+  writeFileSync,
+  copyFileSync,
+  mkdirSync,
+  existsSync,
+  readdirSync,
+} from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -17,7 +26,22 @@ function copy(t) {
   }
   copyFileSync(join(repo, 'core/tools/new.mjs'), join(root, 'tools/new.mjs'));
   const git = (...a) =>
-    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd: root });
+    // No automatic gc or maintenance: a detached background gc still writing in .git fails the cleanup (ENOTEMPTY).
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@example.invalid',
+        '-c',
+        'gc.auto=0',
+        '-c',
+        'maintenance.auto=false',
+        ...a,
+      ],
+      { cwd: root },
+    );
   git('init', '-q');
   git('add', '-A');
   git('commit', '-qm', 'fixture');
@@ -29,9 +53,18 @@ function checks(root) {
   assert.equal(build.status, 0, build.stderr);
   return [node(root, 'tools/work-items.mjs', 'check'), node(root, 'tools/check-backlog.mjs')];
 }
+// A repository still on Markdown records: this one's records and steps removed, so no record is kept as JSON.
+function markdownOnly(root) {
+  for (const dir of ['docs/work/records', 'docs/work/tasks'])
+    for (const f of readdirSync(join(root, dir))) if (/^[BF]-\d{3}/.test(f)) rmSync(join(root, dir, f));
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qam', 'markdown only'], {
+    cwd: root,
+  });
+}
 
 test('new.mjs record and step write sources that pass check:work and check:backlog', (t) => {
   const root = copy(t);
+  markdownOnly(root);
   const made = node(
     root,
     'tools/new.mjs',
@@ -71,6 +104,132 @@ test('new.mjs record and step write sources that pass check:work and check:backl
   assert.notEqual(checks(root)[1].status, 0);
 });
 
+test('new.mjs keeps a backslash before a pipe inside its table cell (CodeQL js/incomplete-sanitization)', (t) => {
+  const root = copy(t);
+  markdownOnly(root);
+  const made = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    'Backslash',
+    '--issue',
+    'Path a\\|b',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--hours',
+    '0.5',
+  );
+  assert.equal(made.status, 0, made.stderr);
+  const id = /Wrote (F-\d{3})/.exec(made.stdout)?.[1];
+  const row = readFileSync(join(root, 'docs/work/records', id + '.md'), 'utf8')
+    .split('\n')
+    .find((l) => l.startsWith('| **Issue** |'));
+  // An escaped backslash, then an escaped pipe: the row keeps its two cells.
+  assert.equal(row, '| **Issue** | Path a\\\\\\|b |');
+  for (const r of checks(root)) assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('F-125-T05: once a repository keeps records as JSON, new.mjs record writes <ID>.json and its prose', (t) => {
+  const root = copy(t);
+  const made = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'B',
+    '--title',
+    'An invented bug',
+    '--issue',
+    'Asked | twice',
+    '--reproduce',
+    'Run it.',
+    '--check',
+    'It works.',
+    '--priority',
+    'P2',
+    '--next',
+    'look first',
+    '--hours',
+    '0.5',
+  );
+  assert.equal(made.status, 0, made.stderr);
+  const id = /Wrote (B-\d{3})/.exec(made.stdout)?.[1];
+  assert.ok(id, made.stdout);
+  const dir = join(root, 'docs/work/records');
+  const data = JSON.parse(readFileSync(join(dir, id + '.json'), 'utf8'));
+  const today = new Date().toISOString().slice(0, 10);
+  assert.deepEqual(data, {
+    version: 1,
+    id,
+    kind: 'bug',
+    title: 'An invented bug',
+    priority: 'P2',
+    opened: today,
+    reviewed: today,
+  });
+  assert.equal(
+    readFileSync(join(dir, id + '.md'), 'utf8'),
+    `# ${id}\n\n## Issue\n\nAsked | twice\n\n## Reproduce\n\nRun it.\n\n## Check\n\nIt works.\n\n## Notes\n\n${today}: look first\n`,
+  );
+  for (const r of checks(root)) assert.equal(r.status, 0, r.stdout + r.stderr);
+  // The owner's part of a JSON record comes from its steps, so a human cue is refused before anything is written.
+  const before = readdirSync(dir).length;
+  const human = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    't',
+    '--issue',
+    'i',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--human',
+    'Decision',
+  );
+  assert.equal(human.status, 1);
+  assert.match(human.stderr, /ownerKind/);
+  // Values that would break the prose are refused before anything is written; headings and line breaks are flattened.
+  for (const [key, value] of [
+    ['--issue', '| a | b |'],
+    ['--check', 'Human action required: Decision'],
+    ['--reproduce', 'see <details>'],
+  ]) {
+    const args = { '--issue': 'i', '--reproduce': 'r', '--check': 'c', [key]: value };
+    const r = node(root, 'tools/new.mjs', 'record', 'F', '--title', 't', ...Object.entries(args).flat());
+    assert.equal(r.status, 1, key);
+  }
+  assert.equal(readdirSync(dir).length, before);
+  const flat = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    'Flat',
+    '--issue',
+    'one\n## Notes\ntwo',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+  );
+  assert.equal(flat.status, 0, flat.stderr);
+  const flatId = /Wrote (F-\d{3})/.exec(flat.stdout)?.[1];
+  assert.match(readFileSync(join(dir, flatId + '.md'), 'utf8'), /## Issue\n\none ## Notes two\n/);
+  // Hand-made wrong: a table in the prose is refused by check:work.
+  writeFileSync(join(dir, id + '.md'), readFileSync(join(dir, id + '.md'), 'utf8') + '\n| a | b |\n');
+  const refused = node(root, 'tools/work-items.mjs', 'check');
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr + refused.stdout, /prose holds a table/);
+});
+
 test('new.mjs refuses what the checks would refuse, before writing anything', (t) => {
   const root = copy(t);
   for (const args of [
@@ -82,6 +241,68 @@ test('new.mjs refuses what the checks would refuse, before writing anything', (t
   ])
     assert.equal(node(root, 'tools/new.mjs', ...args).status, 1, args.join(' '));
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
+});
+
+test('F-127-T01: new.mjs takes --category, checks it, and requires it once the project records categoryRequired', (t) => {
+  const root = copy(t);
+  const rec = (...more) =>
+    node(
+      root,
+      'tools/new.mjs',
+      'record',
+      'F',
+      '--title',
+      'Invented',
+      '--issue',
+      'i',
+      '--reproduce',
+      'r',
+      '--check',
+      'c',
+      ...more,
+    );
+  const made = rec('--category', 'docs');
+  assert.equal(made.status, 0, made.stderr);
+  const [, id, first] = /Wrote (F-\d{3}) and (F-\d{3}-T01)/.exec(made.stdout) ?? [];
+  const read = (step) => JSON.parse(readFileSync(join(root, 'docs/work/tasks', step + '.json'), 'utf8'));
+  assert.equal(read(first).category, 'docs');
+  const next = node(
+    root,
+    'tools/new.mjs',
+    'step',
+    id,
+    '--title',
+    'Two',
+    '--acceptance',
+    'a',
+    '--category',
+    'owner-check',
+  );
+  assert.equal(next.status, 0, next.stderr);
+  assert.equal(read(`${id}-T02`).category, 'owner-check');
+  // Without --category the field stays absent; an unknown one is refused before anything is written.
+  const plain = node(root, 'tools/new.mjs', 'step', id, '--title', 'Three', '--acceptance', 'a');
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.equal(read(`${id}-T03`).category, undefined);
+  const bad = node(root, 'tools/new.mjs', 'step', id, '--title', 'Four', '--acceptance', 'a', '--category', 'design');
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /--category is one of code, docs, research/);
+  assert.equal(existsSync(join(root, 'docs/work/tasks', `${id}-T04.json`)), false);
+  // Once the project records it has migrated, --category is required.
+  const harness = join(root, '.harness.json');
+  const h = JSON.parse(readFileSync(harness, 'utf8'));
+  writeFileSync(harness, JSON.stringify({ ...h, workItems: { ...h.workItems, categoryRequired: true } }, null, 2));
+  const missing = node(root, 'tools/new.mjs', 'step', id, '--title', 'Five', '--acceptance', 'a');
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /--category is required/);
+  // The record path refuses too, before writing the record (review of harness#413).
+  const before = readdirSync(join(root, 'docs/work/records')).length;
+  for (const more of [[], ['--category', 'design']]) {
+    const r = rec(...more);
+    assert.equal(r.status, 1, more.join(' '));
+    assert.match(r.stderr, /--category is (required|one of)/);
+  }
+  assert.equal(readdirSync(join(root, 'docs/work/records')).length, before);
 });
 
 test('new.mjs pr prints a signed description naming records and evidence; a hand-made one without them fails', async () => {
@@ -262,6 +483,7 @@ test('new.mjs audit writes a dated report and manifest that fail check:audits un
   const row = JSON.parse(readFileSync(manifest, 'utf8'));
   assert.deepEqual(Object.keys(row.areas), ['code', 'tests']);
   assert.equal(row.kind, 'scoped');
+  assert.deepEqual(row.findings, []); // F-134-T01: a list to fill in
   for (const a of Object.values(row.areas))
     Object.assign(a, { result: 'checked', evidence: 'Read it.', limits: 'None.' });
   writeFileSync(manifest, JSON.stringify(row, null, 2) + '\n');
@@ -285,31 +507,34 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
   const old = readFileSync(join(root, 'VERSION'), 'utf8').trim();
   const [major, minor] = old.split('.').map(Number);
   const next = `${major}.${minor + 1}.0`;
+  // any active record of the copy: the repository's own records close over time
+  const rec = readdirSync(join(root, 'docs/work/records'))
+    .find((f) => /^F-\d+\.md$/.test(f))
+    .slice(0, -3);
+  // F-125-T04 review: a Notes heading followed by one newline still takes the line, in the same section.
+  const proseFile = join(root, `docs/work/records/${rec}.md`);
+  if (existsSync(join(root, `docs/work/records/${rec}.json`)))
+    writeFileSync(proseFile, readFileSync(proseFile, 'utf8').replace('\n## Notes\n\n', '\n## Notes\n'));
   release(
     root,
-    [
-      '--version',
-      next,
-      '--headline',
-      'An invented change',
-      '--summary',
-      'Minor: an invented tool.',
-      '--record',
-      'F-119',
-    ],
+    ['--version', next, '--headline', 'An invented change', '--summary', 'Minor: an invented tool.', '--record', rec],
     '2099-01-02',
+  );
+  assert.equal(
+    readFileSync(proseFile, 'utf8').match(/^## Notes/gm)?.length ?? 0,
+    existsSync(join(root, `docs/work/records/${rec}.json`)) ? 1 : 0,
   );
   assert.deepEqual(checkRelease(root), []);
   assert.match(
     readFileSync(join(root, 'CHANGELOG.md'), 'utf8'),
     new RegExp(
-      `^## ${next}, 2099-01-02\\n\\n- \\*\\*An invented change\\*\\* \\(F-119\\)\\. Minor: an invented tool\\.$`,
+      `^## ${next}, 2099-01-02\\n\\n- \\*\\*An invented change\\*\\* \\(${rec}\\)\\. Minor: an invented tool\\.$`,
       'm',
     ),
   );
   assert.equal(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].version, next);
   assert.match(
-    readFileSync(join(root, 'docs/work/records/F-119.md'), 'utf8'),
+    readFileSync(join(root, `docs/work/records/${rec}.md`), 'utf8'),
     new RegExp(`2099-01-02: release ${next} prepared`),
   );
   const r = node(root, 'tools/check-template.mjs');
@@ -480,4 +705,47 @@ test('checkOwnerCheck: every numbered step needs its Expected line, whatever its
   assert.deepEqual(checkOwnerCheck(page([ok, '## 2. Restart the invented service\n\nRun it again.'])), [
     'step 2 has no Expected: line after its block',
   ]);
+});
+
+// F-129-T02: writing a step shows its nearest open steps to read, and how to settle one that repeats it.
+test('new.mjs step shows the nearest open steps it may repeat', (t) => {
+  const root = copy(t);
+  copyFileSync(join(repo, 'core/tools/overlap.mjs'), join(root, 'tools/overlap.mjs'));
+  const first = node(
+    root,
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    'Invented tile for every view',
+    '--issue',
+    'Each view draws its own box',
+    '--reproduce',
+    'Open two views.',
+    '--check',
+    'One tile everywhere.',
+    '--hours',
+    '1',
+  );
+  assert.equal(first.status, 0, first.stderr);
+  const parent = /Wrote (F-\d{3})/.exec(first.stdout)[1];
+  const made = node(
+    root,
+    'tools/new.mjs',
+    'step',
+    parent,
+    '--title',
+    'Invented tile drawn in every view',
+    '--acceptance',
+    'Every view draws the invented tile',
+    '--hours',
+    '1',
+  );
+  assert.equal(made.status, 0, made.stderr);
+  assert.match(
+    made.stdout,
+    new RegExp(
+      `Nearest open steps to read \\(a relates note settles one this repeats\\):\\n {2}${parent}-T01 {2}\\d\\.\\d\\d {2}`,
+    ),
+  );
 });

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-137-T02",
+  "parent": "F-137",
+  "title": "The procedures that propose write proposals blocks; release",
+  "goal": "The procedures that propose write proposals blocks; release",
+  "status": "planned",
+  "acceptance": [
+    "The audit (improvement proposals), the improvements review and the decision template write their proposals as a ` ```proposals ` block; existing prose stays as it is",
+    "A release ships F-137; the 🚦 coordinator then serves the open proposals per step and 𖣂 NERV:F-164-T11 shows them"
+  ],
+  "dependsOn": [
+    "F-137-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 443,
+      "note": "recorded"
+    },
+    {
+      "pr": 444,
+      "note": "rewritten to follow the decision"
+    }
+  ],
+  "areas": [
+    "live-index-migration"
+  ]
+}

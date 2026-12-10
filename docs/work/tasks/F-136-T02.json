@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-136-T02",
+  "parent": "F-136",
+  "title": "merge-when-green --train N: build, check and land a merge train",
+  "goal": "merge-when-green --train N: build, check and land a merge train",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-09: \"merge train ok. rule for all\". With --train N the lander merges the next N ready PRs (in order, skipping drafts, held, conflicting or failing ones) into a branch from the default branch, each with its own merge commit, regenerates the views through the project's hook, opens one PR naming its members (and the reconciliation log entry), lands it when every check passes, and confirms GitHub marks each member merged; a failing train is split in halves to find the PR that broke it, which goes back to its owner; tests on fake gh and git first (failing first); fresh-context review before merge",
+    "Owner 2026-12-09 (\"automatic handling with train is going to be default, correct?\"): yes. Trains are the default way the lander lands; it never waits to fill a train (it takes the ready PRs, up to N; a train of one is a plain merge); per-PR buttons in a project UI are for exceptions"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 442,
+      "note": "recorded"
+    },
+    {
+      "pr": 453,
+      "note": "batch 9"
+    }
+  ],
+  "review": "fresh-context review of PR #453 (2026-12-10): one blocker and four findings, fixed with tests committed failing first (91e1f8f): the train merges only while each member is open on the head merged into it (else closed unmerged, exit 6); a PR left out for a conflict exits 8 once the rest landed; a train branch left by an earlier run stops the next run (exit 9, nothing deleted: it may be another lander's), every failing train is closed and its branch deleted, and the train's gh and remote calls retry as the single-PR path does; the train pushes once with its predicted PR number in the reconciliation log (one CI run; a follow-up commit only when the number was taken); CHANGELOG 12.6.0 dated 2026-12-10 with the new exit codes; second round (3953a09 failing first): a push rejected because another lander's train branch appeared is never retried and exits 9 without deleting that branch (the branch is the run's only after its push succeeds), and a member made a draft mid-train stops it, exit 6",
+  "areas": [
+    "templates-and-rules"
+  ]
+}

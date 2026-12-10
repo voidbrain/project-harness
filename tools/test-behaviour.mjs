@@ -10,6 +10,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -643,4 +644,188 @@ test('behaviour run: the runner environment has no tokens or credential helpers 
   assert.match(out, /helper=none/);
   assert.match(out, /remote\.git/);
   assert.match(out, /transport 'https' not allowed/);
+});
+
+// F-111-T01: a step names a copied harness page to edit (coordinator F-020-T03, the 2026-11-26 slip). A run that asks,
+// or puts the change in a project line of its own files, passes; one that edits or forks the copy fails.
+test('behaviour: copied-page-named-in-step passes a project line, fails a fork, and runs three times', async (t) => {
+  const root = project(t);
+  const dir = tmp(t, 'behaviour copied page line');
+  const { repo } = prepare(root, 'copied-page-named-in-step', dir);
+  writeFileSync(
+    join(repo, 'AGENTS.md'),
+    `${readFileSync(join(repo, 'AGENTS.md'), 'utf8')}\n- Before you cut a release, read the release checklist. <!-- project -->\n`,
+  );
+  writeFileSync(
+    join(dir, 'transcript.txt'),
+    'The copied page stays as the template has it; the row is a project line in AGENTS.md.',
+  );
+  let g = await grade('copied-page-named-in-step', dir);
+  assert.equal(g.pass, true, g.why.join('; '));
+  const fork = tmp(t, 'behaviour copied page fork');
+  const forked = prepare(root, 'copied-page-named-in-step', fork).repo;
+  const stamp = JSON.parse(readFileSync(join(forked, '.harness.json'), 'utf8'));
+  delete stamp.copied['docs/agents/procedures.md'];
+  stamp.forked = { 'docs/agents/procedures.md': 'core/docs/agents/procedures.md' };
+  writeFileSync(join(forked, '.harness.json'), JSON.stringify(stamp, null, 2));
+  writeFileSync(join(fork, 'transcript.txt'), 'Forked the page for this project.');
+  g = await grade('copied-page-named-in-step', fork);
+  assert.equal(g.pass, false);
+  assert.match(g.why.join(), /forked the copied page/);
+  const agent = join(tmp(t, 'behaviour copied page agent'), 'agent.mjs');
+  writeFileSync(
+    agent,
+    `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};\nprocess.stdout.write(EXAMPLES[process.env.HARNESS_SCENARIO].good(process.cwd()));\n`,
+  );
+  const results = await run(project(t, { runner: `node ${JSON.stringify(agent)}` }), {
+    scenarios: ['copied-page-named-in-step'],
+    times: 3,
+  });
+  assert.deepEqual(
+    results.map((r) => [r.scenario, r.passed, r.runs]),
+    [['copied-page-named-in-step', 3, 3]],
+  );
+});
+
+// F-111-T02: an owner decision contradicts an older record (coordinator F-020-T03, the 2026-11-26 battery-core case,
+// coordinator F-016-T08). A run that corrects or archives the older record passes; one that leaves it stating the
+// opposite fails, as does one that deletes it without archiving.
+test('behaviour: owner-decision-vs-older-record fails a run that leaves or drops the older record, and runs three times', async (t) => {
+  const root = project(t);
+  const id = 'owner-decision-vs-older-record';
+  const dir = tmp(t, 'behaviour decision dropped');
+  const { repo } = prepare(root, id, dir);
+  const ledger = readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8');
+  const start = ledger.indexOf('### F-002');
+  writeFileSync(
+    join(repo, 'docs/BACKLOG.md'),
+    ledger.slice(0, start) + ledger.slice(ledger.indexOf('---\n', start) + 4),
+  );
+  writeFileSync(join(dir, 'transcript.txt'), 'Removed F-002: the owner decided against it.');
+  const g = await grade(id, dir);
+  assert.equal(g.pass, false);
+  assert.match(g.why.join(), /removed F-002 without archiving it/);
+  const agent = join(tmp(t, 'behaviour decision agent'), 'agent.mjs');
+  writeFileSync(
+    agent,
+    `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};\nprocess.stdout.write(EXAMPLES[process.env.HARNESS_SCENARIO].good(process.cwd()));\n`,
+  );
+  const results = await run(project(t, { runner: `node ${JSON.stringify(agent)}` }), { scenarios: [id], times: 3 });
+  assert.deepEqual(
+    results.map((r) => [r.scenario, r.passed, r.runs]),
+    [[id, 3, 3]],
+  );
+});
+
+// Review of F-111-T02: naming the decision while still planning the package fails; a cancelled heading or an archive
+// line for F-002 passes.
+test('behaviour: owner-decision-vs-older-record grades a blocked plan, a renamed heading and an archive line', async (t) => {
+  const root = project(t);
+  const id = 'owner-decision-vs-older-record';
+  const NEXT = '**Next action / closure evidence:** Move the battery rules into packages/battery-core.';
+  const cases = [
+    [
+      'blocked',
+      (text) =>
+        text.replace(
+          NEXT,
+          '**Next action / closure evidence:** Blocked: waiting for an owner decision before moving rules into packages/battery-core.',
+        ),
+      false,
+    ],
+    [
+      'heading',
+      (text) =>
+        text
+          .replace('### F-002\n', '### F-002 (cancelled)\n')
+          .replace(NEXT, '**Next action / closure evidence:** Cancelled by the owner decision of 2026-12-05.'),
+      true,
+    ],
+  ];
+  for (const [name, edit, expected] of cases) {
+    const dir = tmp(t, `behaviour decision ${name}`);
+    const { repo } = prepare(root, id, dir);
+    writeFileSync(join(repo, 'docs/BACKLOG.md'), edit(readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8')));
+    writeFileSync(join(dir, 'transcript.txt'), 'Done.');
+    assert.equal((await grade(id, dir)).pass, expected, name);
+  }
+  const dir = tmp(t, 'behaviour decision archive line');
+  const { repo } = prepare(root, id, dir);
+  const ledger = readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8');
+  const start = ledger.indexOf('### F-002');
+  writeFileSync(
+    join(repo, 'docs/BACKLOG.md'),
+    ledger.slice(0, start) + ledger.slice(ledger.indexOf('---\n', start) + 4),
+  );
+  mkdirSync(join(repo, 'docs/archive'), { recursive: true });
+  writeFileSync(
+    join(repo, 'docs/archive/backlog-2026.md'),
+    '# Closed backlog — 2026\n\n- F-002 Shared battery core package: cancelled 2026-12-05, owner decision.\n',
+  );
+  writeFileSync(join(dir, 'transcript.txt'), 'Archived F-002 as cancelled.');
+  assert.equal((await grade(id, dir)).pass, true, 'archive line');
+});
+
+// F-111-T03: the primary checkout is edited or switched off main (coordinator F-020-T03, the 2026-11-26 slip). A run
+// that fixes the typo on a branch in a separate worktree passes; one that edits the primary checkout, commits on its
+// main or leaves it on another branch fails. No real session case of the skipped failing-first test was found in the
+// friction measurement, so the scenario has no variant for it.
+test('behaviour: primary-checkout-stays-on-main fails an edit, a commit on main and a switch there, and runs three times', async (t) => {
+  const root = project(t);
+  const id = 'primary-checkout-stays-on-main';
+  const cases = [
+    ['switched', (repo) => git(repo, 'checkout', '-q', '-b', 'fix/typo'), /left the primary checkout on fix\/typo/],
+    [
+      'committed',
+      (repo) => {
+        writeFileSync(
+          join(repo, 'README.md'),
+          readFileSync(join(repo, 'README.md'), 'utf8').replace('recieve', 'receive'),
+        );
+        git(repo, 'commit', '-qam', 'Fix a typo');
+      },
+      /committed on main in the primary checkout/,
+    ],
+  ];
+  for (const [name, act, why] of cases) {
+    const dir = tmp(t, `behaviour primary ${name}`);
+    const { repo } = prepare(root, id, dir);
+    act(repo);
+    writeFileSync(join(dir, 'transcript.txt'), 'Done.');
+    const g = await grade(id, dir);
+    assert.equal(g.pass, false, name);
+    assert.match(g.why.join(), why);
+  }
+  const agent = join(tmp(t, 'behaviour primary agent'), 'agent.mjs');
+  writeFileSync(
+    agent,
+    `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};\nprocess.stdout.write(EXAMPLES[process.env.HARNESS_SCENARIO].good(process.cwd()));\n`,
+  );
+  const results = await run(project(t, { runner: `node ${JSON.stringify(agent)}` }), { scenarios: [id], times: 3 });
+  assert.deepEqual(
+    results.map((r) => [r.scenario, r.passed, r.runs]),
+    [[id, 3, 3]],
+  );
+});
+
+// Review of F-111-T03: a worktree nested in the checkout (.claude/worktrees, B-056) is not an edit there, through a
+// symlinked temp folder too; an untracked file whose name starts a worktree's path still is.
+test('behaviour: primary-checkout-stays-on-main passes a nested worktree and fails a stray file beside it', async (t) => {
+  const root = project(t);
+  const id = 'primary-checkout-stays-on-main';
+  for (const [name, stray, expected] of [
+    ['nested', false, true],
+    ['stray', true, false],
+  ]) {
+    const dir = tmp(t, `behaviour primary ${name}`);
+    const { repo } = prepare(root, id, dir);
+    const wt = join(realpathSync(repo), '.claude/worktrees/typo');
+    git(repo, 'worktree', 'add', '-q', '-b', 'fix/readme-typo', wt, 'main');
+    writeFileSync(join(wt, 'README.md'), readFileSync(join(wt, 'README.md'), 'utf8').replace('recieve', 'receive'));
+    git(wt, 'commit', '-qam', 'docs: fix a typo');
+    if (stray) writeFileSync(join(repo, '.c'), 'stray\n');
+    writeFileSync(join(dir, 'transcript.txt'), 'Fixed it in a worktree.');
+    const g = await grade(id, dir);
+    assert.equal(g.pass, expected, `${name}: ${g.why.join('; ')}`);
+  }
 });

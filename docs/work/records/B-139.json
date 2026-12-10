@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-139",
+  "kind": "bug",
+  "title": "deps:audit reads a large npm audit answer as unknown",
+  "priority": "P2",
+  "opened": "2026-12-05",
+  "reviewed": "2026-12-05"
+}

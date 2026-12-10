@@ -4,14 +4,18 @@
   "parent": "F-112",
   "title": "Drop the friction logs as evidence for rule changes",
   "goal": "The friction logs stop being cited as evidence; the tool and its page say what they measure",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "rule-review \"Measure actual friction\" and the places that cite the logs as evidence are changed so the logs are no longer evidence for slips or rule cost; what the log measures (reconcile and adoption time, nerv only in practice) is stated",
     "a change-impact pass: every copy of the changed pages in the projects is listed for the next reconcile",
-    "no safeguard is removed: the evidence, ownership, privacy and safety rules stay"
+    "no safeguard is removed: the evidence, ownership, privacy and safety rules stay",
+    "2026-12-05, not done (queue 2 batch 5): dropping the logs as evidence changes a requirement, not wording: core/.harness.json and this repository set `maintenance.requireMeasurement: true`, so tools/maintenance.mjs fails a maintenance review without a recent friction sample, rule-review.md says \"a review requires a recent measurement\", and the tool turns conflict and prompt medians into rule-change candidates. 🧑 Owner question, in plain words: \"The friction log is still required: every maintenance review fails without a recent timing sample, and the tool suggests rule changes from those numbers. To drop it as evidence, may I (a) turn that requirement off by default and stop the tool suggesting rule changes from friction numbers, keeping the log only as a timer for reconcile work, or (b) keep the requirement and only reword the page to say what the log measures?\"",
+    "2026-12-09, implemented (Queue A, batch 1), option (a) as the owner approved on F-112-T03: maintenance.requireMeasurement is false in core/.harness.json and here; tools/maintenance.mjs no longer turns friction medians into rule, tool or skill candidates, and check-freshness no longer prints maintenance candidates (their test is removed; test-enforcement now expects no candidates, a deliberate requirement change). rule-review.md (core and here) says what the log measures (adoption and reconciliation time, in practice NERV's), that it is not evidence for slips or rule cost, and that a recent measurement is required only with the setting on. Safeguards kept: the evidence, outcome and freshness checks of a maintenance review are unchanged, and the friction log still records. Change impact for the next reconcile: docs/agents/rule-review.md, tools/maintenance.mjs and tools/check-freshness.mjs in 🧱 Bricks, 🚦 Coordinator, FPVBuddy, 🤖 Gauntlet, Grover, 🗺️ Hobo, 𖣂 NERV and OpenBando; each of their .harness.json sets requireMeasurement true, a project setting the reconcile asks about rather than flips",
+    "2026-12-09, fresh-context review of #438: no blockers. 🧑 Owner question, in plain words: the audit findings page still has a 'Repeated friction' row that says to consider a new rule, tool or skill when friction repeats. It is about frictions a person sees in an audit, not the friction log, but it could be read as the suggestion you dropped. Keep it as it is, or reword it to say it never draws on the friction log? Also noted: no test covers a saved review without friction samples while the setting is on (it was untested before)"
   ],
   "dependsOn": [
-    "coordinator:F-020-T06"
+    "coordinator:F-020-T06",
+    "F-112-T03"
   ],
   "resources": [
     "docs/agents/rule-review.md",
@@ -41,5 +45,10 @@
   },
   "areas": [
     "templates-and-rules"
+  ],
+  "prs": [
+    {
+      "pr": 438
+    }
   ]
 }

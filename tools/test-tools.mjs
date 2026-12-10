@@ -409,6 +409,17 @@ test('check-freshness: merge-commit and squash merges are both found; a records-
 
 // F-123-T02: with workItems.views "live" there is no ledger header: freshness warns for a merged PR whose named step is
 // still open, and for a merged PR no step or record names.
+// F-125-T03 review: under live views a record kept as JSON plus prose counts as an open record.
+test('check-freshness: with live views, an open record kept as JSON is open (F-125-T03)', (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { workItems: live } });
+  write(dir, {
+    'docs/areas.json': JSON.stringify({ areas: [] }),
+    'docs/work/records/F-001.json': JSON.stringify({ version: 1, id: 'F-001', kind: 'feature' }),
+    'docs/work/records/F-001.md': '# F-001\n\n## Issue\n\nx\n',
+  });
+  assert.doesNotMatch(freshness(dir).out, /no backlog record is open/);
+});
 test('check-freshness: with live views, merged PRs are matched to their steps, not to a header', (t) => {
   const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
   const dir = freshProject(t, { stamp: { freshness: { auditDays: 7 }, workItems: live } });
@@ -962,6 +973,42 @@ test('check-freshness: periodic reviews follow reviews.<name>.days from dated re
   assert.match(fresh.out, /^Fresh:/);
 });
 
+// F-131-T01: a project's own procedure page that names a run interval comes due only once it is declared in reviews.
+test('check-freshness: a project procedure that names a run interval must be declared in reviews (F-131-T01)', (t) => {
+  const page = (body) => `# Invented review\n\n${body}\n`;
+  const dir = freshProject(t, {
+    stamp: { copied: { 'docs/agents/template-page.md': 'core/docs/agents/template-page.md' } },
+  });
+  write(dir, {
+    'docs/agents/weekly-check.md': page('Run it every 7 days and write docs/reviews/weekly-check/<date>.md.'),
+    'docs/agents/models.md': page('A 30-day review of the models.'),
+    'docs/agents/how-to.md': page('Steps to follow once; tokens expire after a 7-day window.'),
+    'docs/agents/template-page.md': page('Run it every 30 days, as the template says.'),
+    'docs/agents/note.md': page('<!-- harness: not a periodic procedure -->\nTokens last every 7 days.'),
+  });
+  const out = freshness(dir).out;
+  assert.match(
+    out,
+    /docs\/agents\/weekly-check\.md names a run interval but no reviews\.<name> in \.harness\.json has "doc": "docs\/agents\/weekly-check\.md"/,
+  );
+  assert.match(out, /docs\/agents\/models\.md names a run interval/);
+  assert.doesNotMatch(out, /(how-to|template-page|note)\.md names a run interval/);
+
+  // Declared with its doc, the page is no longer reported; its review is then due like any other.
+  write(dir, {
+    '.harness.json': {
+      copied: { 'docs/agents/template-page.md': 'core/docs/agents/template-page.md' },
+      reviews: {
+        'weekly-check': { days: 7, doc: 'docs/agents/weekly-check.md' },
+        models: { days: 30, doc: 'docs/agents/models.md' },
+      },
+    },
+  });
+  const declared = freshness(dir).out;
+  assert.doesNotMatch(declared, /names a run interval/);
+  assert.match(declared, /Review "weekly-check" \(none\) is missing \(limit 7/);
+});
+
 test('check-freshness: periodic reviews reject future, invalid, non-report files, and bad configs (F-083-T03)', (t) => {
   // Future date and unparsable date beside a valid stale/missing report never hide a due review
   const dir = freshProject(t, {
@@ -1050,6 +1097,30 @@ test('check-freshness: estimate drift in closed steps asks for a re-estimation (
     freshness(project({ ratio: 'x' }, 2)).out,
     /Estimate calibration could not run: Invalid workItems\.estimation/,
   );
+});
+
+// F-126-T01: the ledger never reads the clock, so freshness says when a step's date has come.
+test('check-freshness: an open step whose notBefore has come is named; a later date and a closed step are not', (t) => {
+  const dir = freshProject(t, { stamp: { workItems: { enabled: true, tasks: 'docs/work/tasks' } } });
+  const step = (id, status, notBefore) => JSON.stringify({ id, status, notBefore });
+  write(dir, {
+    'docs/work/tasks/F-001-T01.json': step('F-001-T01', 'planned', '2026-10-30'),
+    'docs/work/tasks/F-001-T02.json': step('F-001-T02', 'ready', '2026-11-15'),
+    'docs/work/tasks/F-001-T03.json': step('F-001-T03', 'closed', '2026-10-01'),
+  });
+  const { out } = freshness(dir);
+  assert.match(
+    out,
+    /The date of F-001-T01 has come \(notBefore 2026-10-30\): remove notBefore so the ledger offers it/,
+  );
+  assert.doesNotMatch(out, /F-001-T02|F-001-T03/);
+  // A step file holding null, and an empty or unreadable FRESHNESS_TODAY, never stop the session (review of #430).
+  write(dir, { 'docs/work/tasks/F-001-T04.json': 'null' });
+  for (const today of ['', 'not a date']) {
+    const r = freshness(dir, { FRESHNESS_TODAY: today });
+    assert.doesNotMatch(r.out, /TypeError|RangeError/);
+  }
+  assert.match(freshness(dir).out, /The date of F-001-T01 has come/);
 });
 
 test('check-freshness: declared evaluation dependencies report pending cases and never fail the session', (t) => {
@@ -1853,6 +1924,121 @@ if (a[0] === 'api' && a[1] === 'graphql') {
   assert.ok(log.length >= 10 && log.every((l) => l.startsWith('compare ')), log.join('\n'));
 });
 
+test('merge-when-green: at most two PRs are in CI; a third behind PR is updated only once one ahead has merged', (t) => {
+  // B-148: given 27 behind PRs, it updated all 27 at once, so 27 CI runs queued together (parallel-work.md, Landing
+  // queue: at most two PRs in CI)
+  const dir = tmp(t);
+  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  // a fake gh: pr-<n>.json per PR; an update moves that PR to head b<n> with a pending check that passes on its next
+  // view; compare answers behind 1 for a<n> and 0 for b<n>; a merge marks the PR merged
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const fs = require('node:fs'), d = ${JSON.stringify(dir)}, a = process.argv.slice(2);
+const file = (n) => d + '/pr-' + n + '.json';
+const read = (n) => JSON.parse(fs.readFileSync(file(n), 'utf8'));
+const save = (n, p) => fs.writeFileSync(file(n), JSON.stringify(p));
+const log = (line) => fs.appendFileSync(d + '/log', line + '\\n');
+const check = (status, conclusion) => [{ name: 'check', status, conclusion }];
+if (a[0] === 'api' && a[1] === 'graphql') {
+  console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+} else if (a[0] === 'api' && a.includes('PUT')) {
+  const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).match(/pulls\\/(\\d+)/)[1];
+  log('update ' + n);
+  save(n, { ...read(n), headRefOid: 'b' + n, statusCheckRollup: check('IN_PROGRESS', ''), passNext: true });
+} else if (a[0] === 'api') {
+  console.log(JSON.stringify({ behind_by: a[1].split('...').pop().startsWith('a') ? 1 : 0 }));
+} else if (a[1] === 'merge') {
+  log('merge ' + a[2]);
+  save(a[2], { state: 'MERGED' });
+} else {
+  const p = read(a[2]);
+  console.log(JSON.stringify(p));
+  if (p.passNext) save(a[2], { ...p, passNext: false, statusCheckRollup: check('COMPLETED', 'SUCCESS') });
+}
+`,
+    log: '',
+  });
+  execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
+  const green = (n) => ({
+    state: 'OPEN',
+    mergeable: 'MERGEABLE',
+    isDraft: false,
+    headRefOid: 'a' + n,
+    baseRefName: 'main',
+    statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+  });
+  write(dir, { 'pr-7.json': green(7), 'pr-8.json': green(8), 'pr-9.json': green(9) });
+  const env = { GH_REPO: 'octocat/hello-world', PATH: `${join(dir, 'bin')}:${process.env.PATH}` };
+  const r = run(dir, 'merge-when-green.mjs', ['7', '8', '9', '--every', '0'], env);
+  assert.equal(r.code, 0, r.out);
+  const log = readFileSync(join(dir, 'log'), 'utf8').trim().split('\n');
+  assert.deepEqual(
+    log.filter((l) => l.startsWith('update')),
+    ['update 7', 'update 8', 'update 9'],
+  );
+  assert.deepEqual(
+    log.filter((l) => l.startsWith('merge')),
+    ['merge 7', 'merge 8', 'merge 9'],
+  );
+  assert.ok(
+    log.indexOf('update 9') > log.indexOf('merge 7'),
+    `9 was updated with two PRs ahead of it in CI:\n${log.join('\n')}`,
+  );
+  assert.equal(r.out.match(/#9: #7 and #8 are in CI; waiting before updating it/g)?.length, 1, r.out);
+});
+
+test('merge-when-green: only PRs in CI hold a behind PR back; drafts ahead do not, and a held PR names what it waits for', (t) => {
+  // review of #441: counting every open PR ahead held #9 behind two drafts forever, saying they were in CI
+  const dir = tmp(t);
+  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  // a fake gh: #7 and #8 are green drafts that someone merges by hand after 20 views; #9 is green and behind until
+  // updated (head b9, pending once, then green)
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const fs = require('node:fs'), d = ${JSON.stringify(dir)}, a = process.argv.slice(2);
+const file = (n) => d + '/pr-' + n + '.json';
+const read = (n) => JSON.parse(fs.readFileSync(file(n), 'utf8'));
+const save = (n, p) => fs.writeFileSync(file(n), JSON.stringify(p));
+const log = (line) => fs.appendFileSync(d + '/log', line + '\\n');
+const check = (status, conclusion) => [{ name: 'check', status, conclusion }];
+if (a[0] === 'api' && a[1] === 'graphql') {
+  console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+} else if (a[0] === 'api' && a.includes('PUT')) {
+  const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).match(/pulls\\/(\\d+)/)[1];
+  log('update ' + n);
+  save(n, { ...read(n), headRefOid: 'b' + n, statusCheckRollup: check('IN_PROGRESS', ''), passNext: true });
+} else if (a[0] === 'api') {
+  console.log(JSON.stringify({ behind_by: a[1].split('...').pop().startsWith('a') ? 1 : 0 }));
+} else if (a[1] === 'merge') {
+  log('merge ' + a[2]);
+  save(a[2], { state: 'MERGED' });
+} else {
+  const p = read(a[2]);
+  p.views = (p.views ?? 0) + 1;
+  if (p.isDraft && p.views > 20) { save(a[2], { state: 'MERGED' }); console.log(JSON.stringify({ state: 'MERGED' })); process.exit(0); }
+  console.log(JSON.stringify(p));
+  save(a[2], p.passNext ? { ...p, passNext: false, statusCheckRollup: check('COMPLETED', 'SUCCESS') } : p);
+}
+`,
+    log: '',
+  });
+  execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
+  const green = (n, isDraft) => ({
+    state: 'OPEN',
+    mergeable: 'MERGEABLE',
+    isDraft,
+    headRefOid: 'a' + n,
+    baseRefName: 'main',
+    statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+  });
+  write(dir, { 'pr-7.json': green(7, true), 'pr-8.json': green(8, true), 'pr-9.json': green(9, false) });
+  const env = { GH_REPO: 'octocat/hello-world', PATH: `${join(dir, 'bin')}:${process.env.PATH}` };
+  const r = run(dir, 'merge-when-green.mjs', ['7', '8', '9', '--every', '0'], env);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /waiting before updating/, 'drafts are not in CI');
+  assert.deepEqual(readFileSync(join(dir, 'log'), 'utf8').trim().split('\n'), ['update 9', 'merge 9']);
+});
+
 test('merge-when-green: an update GitHub refuses stops with exit 5; one that never moves the head is asked again', (t) => {
   const dir = tmp(t);
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
@@ -1935,6 +2121,84 @@ test('Angular default checks follow the installed workspace version, not a cross
     assert.equal(/standalone: true is the default/.test(r.out), major >= 20, r.out);
     assert.equal(/OnPush is the default/.test(r.out), major >= 22, r.out);
   }
+});
+
+// F-130-T02: with a concept registry (docs/entities.json: each entity's `file` and the `names` that define it), a listed
+// name defined in any other source file is reported; an entity without them, or no registry, checks nothing new.
+test('F-130-T02: check-conventions reports a registered name defined outside its module', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts':
+      'export function isOwnersStep(s) { return s.lane === "owner"; }\nexport interface Step { id: string }\n',
+    'src/app/plan.ts': 'import { isOwnersStep } from "../core/steps";\nconst mine = isOwnersStep;\n',
+    // B-143: a type-only import or re-export names the type; it does not define it again.
+    'src/app/types.ts':
+      'import { type Step, isOwnersStep } from "../core/steps";\nimport {\n  type Step as Card,\n} from "../core/steps";\nexport { type Step } from "../core/steps";\nexport type { Step as Row } from "../core/steps";\nimport Steps, { type Step as Item } from "../core/steps";\nconst one: Step | Card = { id: "a" };\n',
+  });
+  // No registry: nothing new is checked.
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, {
+    'docs/entities.json': {
+      version: 1,
+      entities: [
+        { id: 'owner-step', module: 'prose', file: 'src/core/steps.ts', names: ['isOwnersStep', 'isOwner', 'Step'] },
+        { id: 'draft', module: 'none yet' },
+      ],
+    },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // A second definition elsewhere, under the listed name or a listed alias, is reported with the module to import.
+  write(dir, {
+    'src/app/forecast.ts':
+      'const isOwner = (s) => s.owner;\nexport type Step = { id: string };\n// function isOwnersStep in a comment\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(
+    r.out,
+    /src\/app\/forecast\.ts:1: isOwner defines owner-step again: import it from src\/core\/steps\.ts \(docs\/entities\.json\)/,
+  );
+  assert.match(r.out, /src\/app\/forecast\.ts:2: Step defines owner-step again/);
+  assert.doesNotMatch(r.out, /forecast\.ts:3/);
+  assert.doesNotMatch(r.out, /src\/core\/steps\.ts:\d/, 'the owning file may define them');
+  // A malformed registry entry is named, not ignored.
+  write(dir, {
+    'docs/entities.json': { version: 1, entities: [{ id: 'x', file: 'src/core/steps.ts', names: 'isOwner' }] },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(
+    r.out,
+    /docs\/entities\.json: entity x needs file \(a source file\) and names \(a list of identifiers\)/,
+  ); // Review: a folder or a file outside the source folders is not a module.
+  write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'y', file: 'src', names: ['isOwner'] }] } });
+  assert.match(run(dir, 'check-conventions.mjs').out, /entity y needs file \(a source file\)/);
+  // Review: a malformed registry is named, never a crash or a silent pass.
+  for (const bad of ['{bad', '{"entities":{"a":1}}', '{"entities":[null]}', '{"entities":"xy"}']) {
+    writeFileSync(join(dir, 'docs/entities.json'), bad);
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, bad);
+    assert.match(r.out, /docs\/entities\.json must hold an entities list of objects/, bad);
+  }
+  // Review: a name is bounded on both sides, $ included.
+  write(dir, {
+    'docs/entities.json': {
+      version: 1,
+      entities: [{ id: 's', file: 'src/core/steps.ts', names: ['isOwner', 'state$'] }],
+    },
+    'src/app/forecast.ts': 'const isOwner$ = 1;\nconst state$ = 2;\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.doesNotMatch(r.out, /forecast\.ts:1/);
+  assert.match(r.out, /forecast\.ts:2: state\$ defines s again/);
 });
 
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
@@ -2020,7 +2284,7 @@ test('F-098-T04: with sourceDirs, only the named folders are app code; without i
   let r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 1, r.out);
   for (const file of ['tools/helper.ts', 'tools/src/stray.ts', 'e2e/src/page.ts'])
-    assert.match(r.out, new RegExp(`${file.replace(/[./]/g, '\\$&')}:1: use input`), r.out);
+    assert.match(r.out, new RegExp(`${file.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}:1: use input`), r.out);
   // With the setting, only files inside a named folder, by their path from the repository root.
   write(dir, { '.harness.json': { conventions: { sourceDirs: ['apps/client/src'] } } });
   r = run(dir, 'check-conventions.mjs');
@@ -2153,14 +2417,11 @@ test('check-freshness: maintenance evidence is one line unless --verbose; a fail
   const dir = freshProject(t, { stamp: { maintenance: { enabled: true } } });
   const stub = (body) => write(dir, { 'tools/maintenance.mjs': body });
   stub(
-    `console.log(JSON.stringify({ enabled: true, candidates: [], reviewed: '2026-10-29T10:00:00Z', outcomes: [{}, {}], note: 'n' }, null, 2));`,
+    `console.log(JSON.stringify({ enabled: true, reviewed: '2026-10-29T10:00:00Z', outcomes: [{}, {}], note: 'n' }, null, 2));`,
   );
   const quiet = freshness(dir);
   assert.equal(quiet.code, 0, quiet.out);
-  assert.match(
-    quiet.out,
-    /^Fresh: .*\nMaintenance evidence: current, reviewed 2026-10-29; 2 outcome\(s\), 0 candidate\(s\)\.\n$/,
-  );
+  assert.match(quiet.out, /^Fresh: .*\nMaintenance evidence: current, reviewed 2026-10-29; 2 outcome\(s\)\.\n$/);
   const verbose = run(dir, 'check-freshness.mjs', ['--verbose'], {
     FRESHNESS_TODAY: '2026-10-30',
     HARNESS_HOME: join(dir, 'no-template'),
@@ -2336,19 +2597,6 @@ test('reconcile-draft: a reconciled backlog has nothing to draft', (t) => {
   const r = run(dir, 'reconcile-draft.mjs');
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /^Nothing merged since `[0-9a-f]{7}` needs reconciling\.\n$/);
-});
-
-test('check-freshness: each maintenance candidate is named in full (release review)', (t) => {
-  const dir = freshProject(t, { stamp: { maintenance: { enabled: true } } });
-  write(dir, {
-    'tools/maintenance.mjs': `console.log(JSON.stringify({ enabled: true, reviewed: '2026-10-29T10:00:00Z', outcomes: [], candidates: [{ operation: 'reconciliation', kind: 'tool', reason: 'Observed manual conflicts: inspect reconciliation tooling.' }] }));`,
-  });
-  const r = freshness(dir);
-  assert.equal(r.code, 0, r.out);
-  assert.match(
-    r.out,
-    /^! Maintenance candidate \(reconciliation, tool\): Observed manual conflicts: inspect reconciliation tooling\.$/m,
-  );
 });
 
 // B-024: the draft is an entry a log-built header reads (F-066 format), and with scoped verification a skipped job

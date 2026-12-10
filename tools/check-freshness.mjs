@@ -350,7 +350,31 @@ if (
   }
 }
 
-// 3d. empty backlog and no area (F-082, F-107-T05)
+// 3d. dates that have come (F-126-T01): the ledger never reads the clock, so an open step whose notBefore is today or
+// earlier still reads as waiting there until notBefore is removed.
+if (stamp.workItems?.enabled) {
+  const tasksDir = fileURLToPath(new URL(`../${stamp.workItems.tasks ?? 'docs/work/tasks'}/`, import.meta.url));
+  const at = process.env.FRESHNESS_TODAY ? Date.parse(process.env.FRESHNESS_TODAY) : Date.now();
+  const today = Number.isFinite(at) ? new Date(at).toISOString().slice(0, 10) : null;
+  for (const f of today && existsSync(tasksDir)
+    ? readdirSync(tasksDir)
+        .filter((f) => f.endsWith('.json'))
+        .sort()
+    : []) {
+    let t;
+    try {
+      t = JSON.parse(readFileSync(join(tasksDir, f), 'utf8'));
+    } catch {
+      continue; // check:work reports an unreadable step
+    }
+    if (['planned', 'ready'].includes(t?.status) && typeof t.notBefore === 'string' && t.notBefore <= today)
+      warn(
+        `The date of ${t.id} has come (notBefore ${t.notBefore}): remove notBefore so the ledger offers it, then rebuild the views.`,
+      );
+  }
+}
+
+// 3e. empty backlog and no area (F-082, F-107-T05)
 function hasOpenBacklogRecord(markdown) {
   const sections = markdown.split(/^### /m).slice(1);
   for (const section of sections) {
@@ -404,7 +428,8 @@ function hasOpenRoadmapMilestone(markdown) {
   const backlogText = live
     ? existsSync(recordsDir)
       ? readdirSync(recordsDir)
-          .map((f) => readFileSync(join(recordsDir, f), 'utf8'))
+          // F-125-T03: a record kept as JSON is active until work:close archives it, so it counts as open.
+          .map((f) => (f.endsWith('.json') ? `### ${f.slice(0, -5)}\n` : readFileSync(join(recordsDir, f), 'utf8')))
           .join('\n')
       : ''
     : existsSync(backlog)
@@ -542,6 +567,38 @@ if (stamp.reviews !== undefined) {
   }
 }
 
+// 4c. F-131-T01: a project's own procedure page that names a run interval is declared in reviews.<name>.doc, so it
+// comes due like the other reviews. Pages copied from the template are skipped (their reviews are opt-in settings);
+// a page that only mentions an interval says so with `<!-- harness: not a periodic procedure -->`.
+{
+  const agentsDir = new URL('../docs/agents/', import.meta.url);
+  if (existsSync(agentsDir)) {
+    const fromTemplate = new Set(
+      ['copied', 'forked', 'adapted'].flatMap((k) => {
+        const v = stamp[k];
+        return Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v) : [];
+      }),
+    );
+    const declared = new Set(
+      stamp.reviews && typeof stamp.reviews === 'object' && !Array.isArray(stamp.reviews)
+        ? Object.values(stamp.reviews).flatMap((c) => (c && typeof c.doc === 'string' ? [c.doc] : []))
+        : [],
+    );
+    const interval =
+      /\bevery \d+ days?\b|\b\d+[- ]day (?:review|run|check|audit|cadence)\b|\bevery (?:day|week|month)\b|\b(?:runs?|run it|once a) (?:daily|weekly|monthly|day|week|month)\b/i;
+    for (const entry of readdirSync(agentsDir, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+      const path = `docs/agents/${entry.name}`;
+      if (fromTemplate.has(path) || declared.has(path)) continue;
+      const text = readFileSync(new URL(entry.name, agentsDir), 'utf8');
+      if (text.includes('<!-- harness: not a periodic procedure -->') || !interval.test(text)) continue;
+      warn(
+        `${path} names a run interval but no reviews.<name> in .harness.json has "doc": "${path}": declare it ({ "days": N, "doc": "${path}" }) so it comes due (docs/agents/maintenance.md, periodic reviews), or mark the page <!-- harness: not a periodic procedure -->.`,
+      );
+    }
+  }
+}
+
 for (const i of infos) console.log(i);
 if (!notes.length && !infos.length)
   console.log(
@@ -577,11 +634,8 @@ if (stamp.maintenance?.enabled || Number(String(stamp.version ?? '0').split('.')
         console.log(
           r.enabled === false
             ? 'Maintenance evidence: not enabled.'
-            : `Maintenance evidence: current, reviewed ${String(r.reviewed).slice(0, 10)}; ${r.outcomes?.length ?? 0} outcome(s), ${r.candidates?.length ?? 0} candidate(s).`,
+            : `Maintenance evidence: current, reviewed ${String(r.reviewed).slice(0, 10)}; ${r.outcomes?.length ?? 0} outcome(s).`,
         );
-        // a candidate asks for action, so each is named in full (F-077: quiet never hides what needs doing)
-        for (const c of r.candidates ?? [])
-          console.log(`! Maintenance candidate (${c.operation}, ${c.kind}): ${c.reason}`);
       }
     } catch (e) {
       if (e.stdout) process.stdout.write(e.stdout);

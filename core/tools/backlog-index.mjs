@@ -1,5 +1,5 @@
 // F-110: one repository's backlog at one commit, read into a node:sqlite file: a rebuildable cache that never writes a
-// record. The rows come from the readers the dashboard and the ledger already use (solution.mjs, work-items.mjs).
+// record. The rows come from the readers the solution check and the ledger already use (solution.mjs, work-items.mjs).
 import { DatabaseSync } from 'node:sqlite';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
@@ -25,6 +25,8 @@ const TABLES = {
     'file',
     'runner',
     'areas',
+    'category',
+    'not_before',
   ],
   depends_on: ['repo', 'item', 'target', 'file'],
   prs: ['repo', 'item', 'number', 'state', 'merged_at', 'ci', 'file'],
@@ -179,6 +181,10 @@ export function readSnapshot(dir, repo, ownerName) {
       file,
       runner: t.runner ?? null,
       areas: t.areas?.length ? JSON.stringify(t.areas) : null,
+      // F-127-T04: the step's kind of work, null before the project gives it one.
+      category: t.category ?? null,
+      // F-126-T01: the date the step waits for; the live views compare it with today.
+      not_before: t.notBefore ?? null,
     });
     for (const target of t.dependsOn) rows.depends_on.push({ repo, item: t.id, target, file });
     for (const p of t.prs ?? [])

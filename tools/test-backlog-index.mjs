@@ -106,6 +106,7 @@ const sourceOwned = {
     status: 'planned',
     runner: 'owner',
     areas: ['design', 'work-graph'],
+    category: 'owner-check',
     dependsOn: ['F-001-T01'],
     effort: effort({ ownerHours: 0.5, ownerKind: 'decision' }),
   }),
@@ -114,6 +115,8 @@ const sourceOwned = {
     status: 'ready',
     runner: 'night',
     areas: ['backend'],
+    category: 'code',
+    notBefore: '2026-12-15',
     dependsOn: ['beta:F-003-T01'],
     effort: effort({ agentHours: 1 }),
   }),
@@ -142,7 +145,7 @@ const expectedSourceOwned = (commit) => ({
         priority: '🔺 P1',
         effort: '🟢 Small',
         human_action: 'No',
-        next: '💻 → Next: B-002-T01 — Fix the bug (Ready).',
+        next: '💻 → Next: B-002-T01 — Fix the bug (Planned).',
         file: 'docs/work/records/B-002.md',
         archived: 0,
       },
@@ -172,6 +175,8 @@ const expectedSourceOwned = (commit) => ({
         owner_hours: null,
         runner: 'night',
         areas: '["backend"]',
+        category: 'code',
+        not_before: '2026-12-15',
         file: 'docs/work/tasks/B-002-T01.json',
       },
       {
@@ -185,6 +190,8 @@ const expectedSourceOwned = (commit) => ({
         owner_hours: null,
         runner: null,
         areas: null,
+        category: null,
+        not_before: null,
         file: 'docs/work/tasks/F-001-T01.json',
       },
       {
@@ -198,6 +205,8 @@ const expectedSourceOwned = (commit) => ({
         owner_hours: 0.5,
         runner: 'owner',
         areas: '["design","work-graph"]',
+        category: 'owner-check',
+        not_before: null,
         file: 'docs/work/tasks/F-001-T02.json',
       },
     ],
@@ -307,6 +316,8 @@ test('F-114: an index file written on 10.26.0 (with runner, without areas) dumps
   const before = JSON.parse(dump(root, 'index.db')).tables.steps[0];
   assert.equal(before.runner, 'agent');
   assert.equal(before.areas, null);
+  // F-127-T04: so is the category column, added the same way.
+  assert.equal(before.category, null);
   build(root, 'index.db', 'alpha', repo);
   assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
 });
@@ -635,4 +646,24 @@ test('F-110-T03: CI reads every page of check runs', (t) => {
   );
   assert.equal(r.status, 0, r.stderr);
   assert.ok(JSON.parse(dump(root, 'x.db')).tables.prs.every((p) => p.ci === 'failure'));
+});
+
+test('F-125-T03: a record kept as JSON plus prose gives the same rows as its Markdown form', (t) => {
+  const root = temp(t),
+    repo = join(root, 'alpha'),
+    files = { ...sourceOwned };
+  files['docs/work/records/B-002.json'] = {
+    version: 1,
+    id: 'B-002',
+    kind: 'bug',
+    title: 'Invented bug',
+    priority: 'P1',
+    opened: '2026-11-26',
+    reviewed: '2026-11-26',
+  };
+  files['docs/work/records/B-002.md'] =
+    '# B-002\n\n## Issue\n\nAn issue.\n\n## Reproduce\n\nSteps.\n\n## Check\n\nA check.\n';
+  const commit = repository(repo, files);
+  build(root, 'index.db', 'alpha', repo);
+  assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
 });

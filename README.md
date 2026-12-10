@@ -33,6 +33,7 @@ Applying it gives a project:
 | `tools/verification.mjs` | Optional affected-check planner and full-run freshness/provenance; see [selection guide](docs/agents/verification.md). Never launches tests/models. |
 | `tools/backlog-queue.mjs` | Optional work queue: validates explicit per-record order, priority, prerequisite/human lanes and roadmap context, and gives the generated ledger its order (`workItems.order: queue`). No weighted score. |
 | `tools/archive-recap.mjs` | Optional weekly closure index at the top of each yearly backlog archive, with feature/bug counts and links to the first closing section. Original records remain immutable. |
+| `tools/dependency-audit.mjs` | `deps:audit`: `npm audit` of production dependencies for high and critical findings; `audit.dependencies` in `.harness.json` is `warn` (default), `enforce` or `off`, and an answer it cannot read is unknown, never clean. `check:tooling` notes a CI that does not run it. |
 | `tools/lcov-summary.mjs` | LCOV to the standard coverage summary, for test runners that write only LCOV (the Node test runner); adds source files no test loaded at zero, so `coverage-table.mjs` lists them as untested. Optional. |
 | `tools/guard.mjs` | Optional push guard: as a git `pre-push` hook (opt-in, `guard:install`) it refuses a push to the default branch, a force-push and an archive rewrite, citing the rule; an optional Claude Code `PreToolUse` adapter refuses the same before the command runs. `check-harness` reports an adopted guard that is not installed. |
 | `.claude/agents/mechanical-reviewer.md`, `design-reviewer.md` | Reviewer definitions for Claude Code with a pinned model: Haiku for mechanical checks, Opus for design, safety and security; both instructed to report, never edit or merge (pull requests, "Independent review"). |
@@ -63,13 +64,13 @@ MCP support adds capability recommendations and guided setup, not a mandatory ru
 
 ## Solution profiles
 
-For multiple repositories, use a separate coordinator with its own solution backlog, manifest, contracts and integration acceptance; each component retains its own backlog and release criteria. Apply `core/` plus the `solution/` fragment to the coordinator. `node tools/solution.mjs dashboard --write` reads source backlogs into a timestamped Markdown dashboard; `--remote` reads component refs through GitHub at resolved commits. Missing sources remain Unknown and fail visibly; local changes are marked; no component is modified and no combined percentage is invented. See [solution profile](docs/agents/solution-profile.md) and [applying it](APPLY.md).
+For multiple repositories, use a separate coordinator with its own solution backlog, manifest, contracts and integration acceptance; each component retains its own backlog and release criteria. Apply `core/` plus the `solution/` fragment to the coordinator. `node tools/solution.mjs check` reads source backlogs and checks the manifest, the order and component links; `--remote` reads component refs through GitHub at resolved commits. Missing sources fail visibly; local changes are marked; no component is modified. The views across repositories are the coordinator's live index (`tools/backlog-index.mjs` builds its cache). See [solution profile](docs/agents/solution-profile.md) and [applying it](APPLY.md).
 
 | Optional file | Owns |
 |---|---|
 | `solution/` | Coordinator fragment, manifest, optional npm scripts and solution document template. |
-| `tools/solution.mjs` | Source identity/ref checks, qualified component links and a generated dashboard; no semantic ownership inference. |
-| `docs/agents/solution-profile.md` | Solution/component boundaries, source snapshots, dashboard refresh and integration acceptance. |
+| `tools/solution.mjs` | Source identity/ref checks, the order and qualified component links; no semantic ownership inference. |
+| `docs/agents/solution-profile.md` | Solution/component boundaries, source snapshots, the order and integration acceptance. |
 
 ## Shared skills
 

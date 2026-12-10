@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-127-T01",
+  "parent": "F-127",
+  "title": "Task schema: an optional category field, validated",
+  "goal": "A step can say what kind of work it is",
+  "status": "closed",
+  "acceptance": [
+    "The task JSON takes an optional category: code, docs, research, evaluation, owner-check, night-run, purchase or hardware (nerv docs/decisions/workshop-v2.md §1 (owner decision 2026-12-02)); check:work refuses any other value; `npm run new` asks for it; documented in the backlog rules",
+    "Once a project records that it has migrated, check:work fails on a step without a category",
+    "Tests committed failing first; released with the template",
+    "2026-12-07, implemented: optional `category` validated against the eight (TASK_CATEGORIES in tools/work-items.mjs); `workItems.categoryRequired: true` makes check:work and `npm run new` refuse a step without one; `npm run new -- record|step … --category C`; documented in docs/agents/parallel-work.md and docs/backlog/steps.md. Review of harness#413 (fresh context): open steps only need a category (verified and closed keep what they had), the setting's type is checked in settings(), and the record path's refusal is tested; the live index carrying it is F-127-T04. Tests committed failing first (tools/test-work-items.mjs, tools/test-new.mjs). Release: not cut here, because main also holds F-125-T03, which its plan releases with F-125-T05; whether 12.1.0 ships both now is the owner's call"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "prs": [
+    {
+      "pr": 413
+    }
+  ]
+}

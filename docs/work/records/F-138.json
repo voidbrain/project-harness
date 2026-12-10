@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-138",
+  "kind": "feature",
+  "title": "A step can mark a key moment: an optional marks field that dates a rule, format, process, release or tool change when the step closes",
+  "priority": "P3",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}
