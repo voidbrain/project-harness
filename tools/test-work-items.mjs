@@ -881,6 +881,22 @@ test('F-068: a ready owner step marks its record in Procedures and Decisions, be
   assert.equal(row('F-003'), '🧑‍🔧 — 💻');
   assert.equal(row('F-004'), '— 🤔 🧑');
   assert.equal(row('F-005'), '🧑‍🔧 ⏳ 🤔 💻'); // B-156: the ready procedure wins its cell; the waiting decision shows ⏳
+  // B-156 (review of #460): a record whose own line says the owner acts now keeps that face over a waiting step's ⏳;
+  // a notBefore ahead makes an owner step wait too.
+  step('F-004-T01');
+  step('F-004-T02', { ownerKind: 'decision' }, { dependsOn: ['F-004-T01'] });
+  writeFileSync(join(root, config.records, 'B-002.md'), rec('B-002', 2));
+  step('B-002-T01', { ownerKind: 'procedure' }, { notBefore: '2099-01-01' });
+  const again = renderLedger(root, { ...config, order: 'queue' });
+  const rowIn = (id) =>
+    new RegExp(
+      `\\[(?:✨|🐞) ${id}\\]\\(#top\\)[\\s\\S]*?\\| ((?:⏳ )?🧑‍🔧|—) \\| ((?:⏳ )?🤔|—) \\|\\n\\n(🧑|💻) \\*\\*→\\*\\* `,
+    )
+      .exec(again)
+      .slice(1)
+      .join(' ');
+  assert.equal(rowIn('F-004'), '— 🤔 🧑');
+  assert.equal(rowIn('B-002'), '⏳ 🧑‍🔧 — 💻');
   assert.equal(row('B-001'), '— — 💻');
   assert.match(out, /\| Unlocks \| Procedures \| Decisions \|\n/);
   // The authored line still decides the lane: a record an agent can advance stays among the agent candidates, above
