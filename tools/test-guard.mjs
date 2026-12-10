@@ -187,6 +187,20 @@ test('B-157: an archive over 1 MiB is read whole: an append pushes, a change is 
   assert.match(tryGit(dir, ['push', 'origin', 'big-edit']).out, /drops or changes 1 archive line/);
 });
 
+test('B-157: an archive the guard cannot read refuses the push with its own reason', (t) => {
+  const dir = project(t);
+  guard(dir, ['install']);
+  git(dir, 'switch', '-q', '-c', 'unreadable');
+  write(dir, { 'x.txt': 'x\n' });
+  commit(dir, 'work');
+  // the archive's blob is gone from the local repository: ls-tree lists it, git show cannot read it
+  const blob = git(dir, 'rev-parse', 'main:docs/archive/backlog-2026.md').trim();
+  rmSync(join(dir, '.git', 'objects', blob.slice(0, 2), blob.slice(2)));
+  const r = tryGit(dir, ['push', 'origin', 'unreadable']);
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /could not read docs\/archive\/backlog-2026\.md, so it cannot tell what changed/);
+});
+
 test('guard: a branch older than main is not blamed for archive lines main gained since', (t) => {
   const dir = project(t);
   git(dir, 'switch', '-q', '-c', 'old-branch');

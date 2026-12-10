@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-10T10:47:56.756Z",
+  "reviewed": "2026-12-10T11:59:23.235Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -63,7 +63,7 @@
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records.md": "53c174df1c92a42ca3645e4333166326d6821d7a758a580bc4895f029864a926",
     "docs/backlog/review.md": "31e5355b18733bd5b4dac6c3428cc3aceab03026b9ac306f955c29630dba9046",
-    "docs/backlog/steps.md": "714cb573320b4c16f45ad533625df243d4a26e1e50ab94758b1d23db87067841",
+    "docs/backlog/steps.md": "8941ea9b2c14824f401bf7b57dfe1b8fae389d841c2544b7f3feff93381551ae",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
     "tools/work-items.mjs": "58e3a1179b6b90f82da6f6ff9bea3bc007eebcf7cfb80f02a7ae1bf6c5688661"
@@ -124,14 +124,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/work-items.mjs",
-      "evidence": "B-156-T01 (owner decision 2026-12-10): a waiting owner step marks its record's Procedures/Decisions cell with ⏳ before the face; failing tests first (e263ff5, then the reader tests); test-work-items, test-tools, test-backlog-queue, test-profiles 244 of 244."
+      "target": "core/tools/guard.mjs",
+      "evidence": "B-157-T01: archives read up to 256 MiB; an unreadable archive refuses with its own reason; failing tests first; test-guard 9 of 9."
     },
     {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "core/docs/BACKLOG.md",
-      "evidence": "B-156: the ledger description says ⏳ before the face while the owner step still waits."
+      "target": "core/docs/backlog/steps.md",
+      "evidence": "B-156 follow-up: a waiting owner step marks its cell with ⏳ (12.9.0); the old marks-nothing line was stale."
     }
   ]
 }
