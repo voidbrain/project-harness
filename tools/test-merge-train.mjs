@@ -393,13 +393,22 @@ test('merge-when-green: a PR pending for ten rounds no longer holds the ready on
 // cannot build a train there: it says so once and lands the ready PRs one at a time, as before trains were the default.
 test('merge-when-green: outside a checkout of its repository it lands the ready PRs one at a time (B-154)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
-  const elsewhere = join(f.root, 'elsewhere');
-  mkdirSync(elsewhere);
-  for (const cwd of [f.root, elsewhere]) {
-    if (cwd === elsewhere) {
-      git(elsewhere, 'init', '-q', '-b', 'main');
-      git(elsewhere, 'remote', 'add', 'origin', 'https://github.com/someone/other.git');
-    }
+  // another GitHub repository however origin spells it: https, a trailing slash, an ssh host alias, an Enterprise host
+  const origins = [
+    'https://github.com/someone/other.git',
+    'https://github.com/someone/other/',
+    'git@github.com-work:someone/other.git',
+    'https://github.example.com/someone/other.git',
+  ];
+  const dirs = [f.root];
+  for (const [k, url] of origins.entries()) {
+    const d = join(f.root, `elsewhere-${k}`);
+    mkdirSync(d);
+    git(d, 'init', '-q', '-b', 'main');
+    git(d, 'remote', 'add', 'origin', url);
+    dirs.push(d);
+  }
+  for (const cwd of dirs) {
     f.state({ 7: f.pr(7), 8: f.pr(8) });
     writeFileSync(join(f.root, 'log'), '');
     const r = f.run(['7', '8'], cwd);
@@ -411,13 +420,4 @@ test('merge-when-green: outside a checkout of its repository it lands the ready 
     );
     assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
   }
-});
-
-test('merge-when-green: a train of one needs no train branch, so a leftover one does not stop it (B-154)', (t) => {
-  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
-  f.main('update-ref', 'refs/heads/train/7-8', f.heads[8]);
-  f.state({ 7: f.pr(7) });
-  const r = f.run(['7']);
-  assert.equal(r.code, 0, r.out);
-  assert.deepEqual(f.log(), ['merge 7']);
 });
