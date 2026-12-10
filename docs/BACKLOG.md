@@ -16,9 +16,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-154-T01 — Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch (Planned).
+💻 **→** Next: B-154-T01 — Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-154-t01"></a>B-154-T01 — Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | <a id="b-154-t01"></a>B-154-T01 — Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
 
 <details>
