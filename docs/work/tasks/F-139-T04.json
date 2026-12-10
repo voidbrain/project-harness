@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-139-T04",
+  "parent": "F-139",
+  "title": "Hand-built UI is counted, can only go down, and every reconcile lowers it until zero",
+  "goal": "Hand-built UI is counted, can only go down, and every reconcile lowers it until zero",
+  "status": "planned",
+  "acceptance": [
+    "NERV owner 2026-12-10 in chat, after the counts below: \"ARE THERE OTHER BY HANDS!?!?! all projects! force in next reconile, again and again!\". Counts on origin/main that night (outside tests and the library's catalogue): nerv 197 <button>, 44 <input>, 27 <select>, 15 hand-made tabs, 12 <details>, 19 files mapping --bx- tokens by hand, against 88 bricks elements; openbando 241 buttons, 129 inputs, no bricks; grover 78 buttons, 79 inputs, 3 bricks elements; hobo 21 buttons, 13 inputs, 14 selects, no bricks; fpvbuddy 7 buttons, 6 inputs, no bricks",
+    "check:conventions counts each hand-built role the shared library provides (button, input, select, table, dialog, tabs, disclosure, a --bx- token assignment outside the one token map) per file and compares with docs/ui-baseline.json: a count above the baseline fails CI (never a warning); a lower count updates the baseline in the same PR; an exception needs a listed reason per file",
+    "APPLY.md, Reconciling: every reconcile of a project with a UI must lower its total below the previous reconcile's (the reconcile step records both numbers), until zero or every remaining one has a listed reason; a reconcile that cannot lower it is refused by check:freshness until the owner accepts the reason; projects without the library adopt it first (bricks' adoption guide)",
+    "Tests committed failing first; minor release with F-139-T02 and T03"
+  ],
+  "dependsOn": [
+    "F-139-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 454,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
