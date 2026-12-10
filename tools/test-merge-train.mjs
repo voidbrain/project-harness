@@ -1,7 +1,9 @@
 // F-136-T02: merge-when-green --train N builds a merge train from the ready PRs, lands it on one CI run, and splits a
 // failing train in halves to find the PR that broke it. A bare repository stands in for GitHub's git side; a fake gh
 // (in node) keeps the PRs in state.json, marks a train's members merged when the train merges (as GitHub does once
-// their heads are on the base branch) and fails a train's checks when it holds a PR listed in `broken`.
+// their heads are on the base branch) and fails a train's checks when it holds a PR listed in `broken`. `mid` changes
+// members when a train opens (closed, or a new head pushed while the train runs); `race` gives the train a number one
+// past the predicted one, as when someone opens an issue meanwhile.
 // Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,8 +45,16 @@ const log = (line) => fs.appendFileSync(d + '/log', line + '\\n');
 const rgit = (...g) => execFileSync('git', ['--git-dir', remote, ...g], { encoding: 'utf8' }).trim();
 const opt = (name) => a[a.indexOf(name) + 1];
 const check = (ok) => [{ name: 'check', status: 'COMPLETED', conclusion: ok ? 'SUCCESS' : 'FAILURE' }];
-const head = (p) => p.train ? rgit('rev-parse', 'refs/heads/' + p.headRefName) : p.headRefOid;
-if (a[0] === 'api' && a[1] === 'graphql') {
+const head = (p) => {
+  if (!p.train) return p.headRefOid;
+  try { return rgit('rev-parse', 'refs/heads/' + p.headRefName); } catch { return ''; }
+};
+const trains = () => Object.values(st.prs).filter((p) => p.train).length;
+if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullRequests('))) {
+  // the next number: one past the newest issue, PR or discussion
+  const none = { nodes: [] };
+  console.log(JSON.stringify({ data: { repository: { issues: none, discussions: none, pullRequests: { nodes: [{ number: 100 + trains() }] } } } }));
+} else if (a[0] === 'api' && a[1] === 'graphql') {
   console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
 } else if (a[0] === 'api' && a.includes('PUT')) {
   const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).split('/').at(-2);
@@ -57,17 +67,20 @@ if (a[0] === 'api' && a[1] === 'graphql') {
   if (!sha.startsWith('u')) try { rgit('merge-base', '--is-ancestor', 'refs/heads/main', sha); } catch { behind = 1; }
   console.log(JSON.stringify({ behind_by: behind }));
 } else if (a[1] === 'create') {
-  const n = String(101 + Object.values(st.prs).filter((p) => p.train).length);
+  const n = String(101 + trains() + (st.race ? 1 : 0));
   const members = opt('--head').split('/')[1].split('-').map(Number);
   log('create ' + n + ' ' + opt('--head') + ' ' + opt('--title'));
   fs.writeFileSync(d + '/body-' + n, opt('--body'));
   st.prs[n] = { train: members, state: 'OPEN', mergeable: 'MERGEABLE', isDraft: false, headRefName: opt('--head'),
-    baseRefName: 'main', title: opt('--title'), statusCheckRollup: check(!members.some((m) => st.broken.includes(m))) };
+    baseRefName: 'main', title: opt('--title'), statusCheckRollup: check(!members.some((m) => st.broken.includes(m))),
+    createdHead: rgit('rev-parse', 'refs/heads/' + opt('--head')) };
+  for (const [m, change] of Object.entries(st.mid ?? {})) Object.assign(st.prs[m], change);
   save();
   console.log('https://github.com/octocat/hello-world/pull/' + n);
 } else if (a[1] === 'close') {
   log('close ' + a[2] + ' ' + a.slice(3).join(' '));
   st.prs[a[2]].state = 'CLOSED';
+  if (a.includes('--delete-branch')) rgit('update-ref', '-d', 'refs/heads/' + st.prs[a[2]].headRefName);
   save();
 } else if (a[1] === 'merge') {
   const p = st.prs[a[2]];
@@ -139,7 +152,9 @@ const setup = (t, branches, { views = false } = {}) => {
     statusCheckRollup: green,
     ...extra,
   });
-  const state = (prs, broken = [], unmarked = []) => write(root, { 'state.json': { prs, broken, unmarked }, log: '' });
+  const state = (prs, broken = [], unmarked = [], more = {}) =>
+    write(root, { 'state.json': { prs, broken, unmarked, ...more }, log: '' });
+  const saved = () => JSON.parse(readFileSync(join(root, 'state.json'), 'utf8'));
   const run = (args) => {
     const r = spawnSync(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args, '--every', '0'], {
       cwd: dir,
@@ -150,7 +165,7 @@ const setup = (t, branches, { views = false } = {}) => {
   };
   const log = () => readFileSync(join(root, 'log'), 'utf8').trim().split('\n').filter(Boolean);
   const main = (...g) => git(dir, '--git-dir', remote, ...g);
-  return { dir, root, pr, state, run, log, main };
+  return { dir, root, pr, state, saved, run, log, main, heads };
 };
 
 test('merge-when-green --train: merges the ready PRs into one train, lands it on one CI run, confirms each member merged', (t) => {
@@ -179,7 +194,8 @@ test('merge-when-green --train: merges the ready PRs into one train, lands it on
     13: f.pr(13),
   });
   const r = f.run(['--train', '3', '7', '10', '8', '11', '12', '9', '13']);
-  assert.equal(r.code, 0, r.out);
+  // exit 8: #9 was left out for a conflict and goes back to its owner; the rest landed
+  assert.equal(r.code, 8, r.out);
   // not ready ones are named and skipped; a ready one past N waits for the next train; none waits to fill the train
   assert.match(r.out, /#10: not ready \(draft\)/);
   assert.match(r.out, /#11: not ready \(a check failed\)/);
@@ -211,6 +227,8 @@ test('merge-when-green --train: merges the ready PRs into one train, lands it on
   );
   assert.match(r.out, /#7: merged \(train #101\)/);
   assert.match(r.out, /#8: merged \(train #101\)/);
+  // one push: the train's head when its PR opened is what landed, log entry included (one CI run)
+  assert.equal(f.main('rev-parse', 'main'), f.saved().prs[101].createdHead);
   // the checkout the lander runs in is not moved, and the train's worktree is gone
   assert.equal(git(f.dir, 'rev-parse', '--abbrev-ref', 'HEAD'), 'main');
   assert.equal(git(f.dir, 'worktree', 'list').split('\n').length, 1);
@@ -249,4 +267,52 @@ test('merge-when-green --train: a train of one is a plain merge; a member GitHub
   // an invalid size is refused before anything happens
   r = f.run(['--train', '0', '7']);
   assert.equal(r.code, 64, r.out);
+});
+
+test('merge-when-green --train: a member closed, or given a new head, while the train runs stops it unmerged (exit 6)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  const before = f.main('rev-parse', 'main');
+  for (const [mid, said] of [
+    [{ 7: { state: 'CLOSED' } }, /#7: closed during train #101; not merging it/],
+    [{ 8: { headRefOid: 'f'.repeat(40) } }, /#8: a new head was pushed during train #101; not merging it/],
+  ]) {
+    f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { mid });
+    const r = f.run(['--train', '5', '7', '8']);
+    assert.equal(r.code, 6, r.out);
+    assert.match(r.out, said);
+    // the train is closed and its branch deleted; nothing reached main
+    assert.deepEqual(f.log(), [
+      'create 101 train/7-8 Merge train: #7, #8',
+      'close 101 --delete-branch --repo octocat/hello-world',
+    ]);
+    assert.equal(f.main('rev-parse', 'main'), before);
+    assert.equal(f.main('branch', '--list', 'train/*'), '');
+  }
+});
+
+test('merge-when-green --train: a train branch left by an earlier run stops the next one before it pushes (exit 9)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  // a killed run left train/7-8 behind, on a commit the new train does not contain
+  f.main('update-ref', 'refs/heads/train/7-8', f.heads[9]);
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  const r = f.run(['--train', '5', '7', '8']);
+  assert.equal(r.code, 9, r.out);
+  assert.match(r.out, /train\/7-8 is left from an earlier run/);
+  assert.doesNotMatch(r.out, /at .*merge-when-green\.mjs/); // a message, not a stack
+  // nothing pushed, opened or deleted: the leftover may belong to a lander still running
+  assert.deepEqual(f.log(), []);
+  assert.equal(f.main('rev-parse', 'refs/heads/train/7-8'), f.heads[9]);
+});
+
+test('merge-when-green --train: a train whose predicted number was taken names the real one in a follow-up commit', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { race: true });
+  const r = f.run(['--train', '5', '7', '8']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(f.log(), ['create 102 train/7-8 Merge train: #7, #8', 'merge 102']);
+  assert.equal(f.main('log', '-1', '--format=%s', 'main'), 'The merge train is #102, not #101');
+  const year = new Date().toISOString().slice(0, 4);
+  const entry = f.main('show', `main:docs/archive/reconciliation-${year}.md`);
+  assert.match(entry, /merge train #102\n\nMerge train #102: #7, #8/);
+  assert.doesNotMatch(entry, /#101/);
 });
