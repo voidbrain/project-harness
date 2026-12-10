@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-10T08:28:35.259Z",
+  "reviewed": "2026-12-10T10:47:56.756Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "714cb573320b4c16f45ad533625df243d4a26e1e50ab94758b1d23db87067841",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "cd4b10ce6a6d75f2e37ad5e5ff2e300a82029c321290ddc72d37cf3b92447a67"
+    "tools/work-items.mjs": "58e3a1179b6b90f82da6f6ff9bea3bc007eebcf7cfb80f02a7ae1bf6c5688661"
   },
   "measurements": {
     "samples": 3,
@@ -122,16 +122,16 @@
   },
   "outcomes": [
     {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "docs/agents/parallel-work.md",
-      "evidence": "B-154 (#458): the Merge trains rule now says trains are built from a checkout of the repository; outside one the lander lands one at a time without the leftover check, as --one does. Keeps the leftover stop (exit 9) in a checkout, one PR included (review of #458). Tests: tools/test-merge-train.mjs 12 of 12."
-    },
-    {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/merge-when-green.mjs",
-      "evidence": "B-154: inCheckout compares origin's owner/name with the repository however the URL is spelled (trailing slash, ssh alias, Enterprise host); failing test committed first (1de29ff)."
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-156-T01 (owner decision 2026-12-10): a waiting owner step marks its record's Procedures/Decisions cell with ⏳ before the face; failing tests first (e263ff5, then the reader tests); test-work-items, test-tools, test-backlog-queue, test-profiles 244 of 244."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/BACKLOG.md",
+      "evidence": "B-156: the ledger description says ⏳ before the face while the owner step still waits."
     }
   ]
 }

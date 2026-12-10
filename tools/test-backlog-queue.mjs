@@ -203,4 +203,10 @@ test('F-068: in a generated ledger the lane follows the line, not the cells a re
       ['F-002', 'Human action', 'Decision'],
     ],
   );
+  // B-156: ⏳ before a face marks an owner step that still waits; it reads like the face.
+  const waiting = queue(active(generated(record('F-003', { priority: 1 }), '⏳ 🧑‍🔧 | —', '💻')));
+  assert.deepEqual(
+    waiting.map((r) => [r.id, r.lane, r.human]),
+    [['F-003', 'Agent candidates', 'Procedure']],
+  );
 });

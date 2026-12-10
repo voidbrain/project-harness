@@ -145,7 +145,7 @@ export function records(markdown, label, file, archived = false) {
       { '🧑🧑': 'Both', '🧑—': 'Procedure', '—🧑': 'Decision', '——': 'No' }[
         row
           .slice(-2)
-          .map((c, i) => (c === ['🧑‍🔧', '🤔'][i] ? '🧑' : c))
+          .map((c, i) => (c.replace(/^⏳ /, '') === ['🧑‍🔧', '🤔'][i] ? '🧑' : c)) // B-156: ⏳ marks a waiting owner step
           .join('')
       ];
     // F-073 (8.10.0): eight or ten cells with the Agent cell.

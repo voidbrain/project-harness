@@ -1762,6 +1762,10 @@ test('check-backlog: every record has visible recap and estimates, with long act
   // F-068: a 💻 line may stand under 🧑 cells (a ready owner step beside agent work); the 8.0.0–8.2.0 header, Decision,
   // is still read.
   assert.equal(check(generated('🧑 | 🧑', '💻 **→** Check.')).code, 0);
+  // B-156: a waiting owner step marks its cell with ⏳ before the face; it reads like the face.
+  assert.equal(check(generated('⏳ 🧑‍🔧 | ⏳ 🤔', '💻 **→** Check.')).code, 0);
+  assert.equal(check(generated('⏳ 🧑‍🔧 | —', '🧑 **→** Check.')).code, 0);
+  assert.notEqual(check(generated('⏳ | —', '💻 **→** Check.')).code, 0);
   assert.equal(check(generated('— | 🧑', '💻 **→** Check.').replace('| Decisions |', '| Decision |')).code, 0);
   assert.notEqual(check(generated('— | —', '💻 **→** Check.').replace('| Decisions |', '| Decided |')).code, 0);
   assert.equal(

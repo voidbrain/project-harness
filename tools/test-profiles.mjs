@@ -234,6 +234,19 @@ test('F-059: the reader takes the human cue from a generated summary table', (t)
   assert.equal(r.code, 0, r.err);
   assert.equal(recordOf(r.json, 'component', 'F-001').human, 'Decision');
 });
+test('B-156: the reader takes a waiting owner step (⏳ before the face) like the face', (t) => {
+  const generated = record('F-001', { human: 'Decision' })
+    .replace(
+      '| Signal | Priority | Status | Effort |\n|---|---|---|---|',
+      '| Signal | Priority | Status | Effort | Remaining | Procedures | Decisions |\n|---|---|---|---|---|:---:|:---:|',
+    )
+    .replace('| 🟡 Medium |\n', '| 🟡 Medium | 2 h | — | ⏳ 🤔 |\n')
+    .replace('🧑 **→ Human action required: Decision**<br />', '🧑 **→** ');
+  const { home } = solution(t, generated);
+  const r = readJson(home);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(recordOf(r.json, 'component', 'F-001').human, 'Decision');
+});
 test('F-063: the reader takes a generated summary whose Status carries the colour', (t) => {
   const generated = record('F-001', { human: 'Both', status: 'Implemented' })
     .replace(

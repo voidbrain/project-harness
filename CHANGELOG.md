@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.9.0, 2026-12-10
+
+- **A waiting owner step shows its mark** (B-156). B-156-T01 (owner decision 2026-12-10). Minor: the generated ledger changes. What changed: a record's Procedures and Decisions cells now mark an open owner step that still waits on earlier steps or a date with ⏳ before its face (⏳ 🧑‍🔧, ⏳ 🤔); a ready owner step shows the face alone, as before, and wins its cell. A record's own cue (its line says the owner acts now) keeps its face over a waiting step's ⏳. check-backlog, backlog-queue, the solution reader and the backlog index read ⏳ before a face like the face, so a record whose only owner step still waits now counts as Procedure or Decision there (the queue lane still follows the record's line). Before, only a ready owner step marked the record, so a migrated ledger hid owner cues a hand-written one showed. Upgrade notes: copy tools/work-items.mjs, check-backlog.mjs, backlog-queue.mjs and solution.mjs, then rebuild the ledger; records with a waiting owner step gain ⏳ marks. Skills to re-read: none.
+
 ## 12.8.2, 2026-12-10
 
 - **The backlog-views publisher check accepts a pinned action bump** (B-153). Patch: nothing a project must change to keep passing. What changed: check-template compares the reviewed backlog-views publisher with its pinned action commits normalised, so a pin bump (by hand: Dependabot does not watch core/, see B-153-T02) no longer fails the template check, and any other change still does; whoever lands a pin bump confirms the commit is the release tag's (design note, "Pin bumps"); the publisher is on actions/setup-node 7.2.0. Upgrade notes: copy .github/workflows/backlog-views.yml from core/ (setup-node 7.2.0). Skills to re-read: none.
