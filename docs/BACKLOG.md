@@ -28,10 +28,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-154-t01"></a>B-154-T01 — Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-154-t01"></a>B-154-T01 — Outside a checkout of its repository the lander lands one at a time; a train of one needs no train branch | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #458 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -40,7 +40,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-154-T01: PR #458 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
