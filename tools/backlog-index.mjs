@@ -125,7 +125,7 @@ function renderWithout(dir, config, problem) {
   }
 }
 
-export function readSnapshot(dir, repo, ownerName) {
+export function readSnapshot(dir, repo, ownerName, others = []) {
   const rows = empty();
   const problem = (file, message) => rows.problems.push({ repo, file, message });
   let layout = 'unknown',
@@ -159,12 +159,13 @@ export function readSnapshot(dir, repo, ownerName) {
       if (m && ownerName && m[1].toLowerCase() === ownerName.toLowerCase()) numbers.push(Number(m[2]));
       return ' ';
     });
-    // B-135: "NERV #404" or "Harness #350" names another repository's PR: a capitalised word right before the #N
-    // other than PR or this repository's own name ("nerv#974" is already not a bare #N).
-    const own = ownerName?.split('/')[1]?.toLowerCase();
-    for (const m of rest.matchAll(/(?:\b([A-Za-z][\w.-]*)\s+)?(?<![\w/#])#(\d+)\b/g))
-      if (!m[1] || !/^[A-Z]/.test(m[1]) || /^PRs?$/i.test(m[1]) || m[1].toLowerCase() === own)
-        numbers.push(Number(m[2]));
+    // B-135: "NERV #404", "nerv PR #405" or "gauntlet-protocol #53" names another repository's PR: one of `others`
+    // (the solution's other repositories: ids, repository names and labels, given by the caller), any case, right
+    // before the #N or its PR. Any other word counts ("Merged #12", "See #4"; review of #457); "nerv#974" is no bare #N.
+    const own = new Set([repo, ownerName?.split('/')[1]].filter(Boolean).map((n) => n.toLowerCase()));
+    const elsewhere = new Set(others.map((n) => String(n).toLowerCase()).filter((n) => !own.has(n)));
+    for (const m of rest.matchAll(/(?:\b([A-Za-z][\w.-]*)\s+(?:PRs?\s+)?)?(?<![\w/#])#(\d+)\b/g))
+      if (!m[1] || !elsewhere.has(m[1].toLowerCase())) numbers.push(Number(m[2]));
     return [...new Set(numbers)];
   };
   const add = (loaded, archived) => {
@@ -278,7 +279,7 @@ const git = (cwd, ...args) =>
 
 // One commit's files, extracted by `extract` into a temporary directory, read into this repository's rows. A symlink
 // is removed unread (a problem row), so no file outside the snapshot is ever read.
-async function fromSnapshot(db, repo, source, extract, enrich = async () => {}) {
+async function fromSnapshot(db, repo, source, extract, enrich = async () => {}, others = []) {
   const dir = mkdtempSync(join(tmpdir(), 'backlog-index-'));
   try {
     const links = [];
@@ -302,7 +303,7 @@ async function fromSnapshot(db, repo, source, extract, enrich = async () => {}) 
       rows.problems.push({ repo, file: null, message: `unreadable repository: ${e.message}` });
       return write(db, repo, { ...source, layout: 'unreadable' }, rows);
     }
-    const { layout, rows } = readSnapshot(dir, repo, source.owner_name);
+    const { layout, rows } = readSnapshot(dir, repo, source.owner_name, others);
     rows.problems.push(...links);
     if (layout === 'unknown' && !rows.problems.length)
       rows.problems.push({ repo, file: null, message: 'unknown backlog layout: no workItems and no docs/BACKLOG.md' });
@@ -315,7 +316,7 @@ async function fromSnapshot(db, repo, source, extract, enrich = async () => {}) 
 
 // A local checkout: the committed tree at HEAD (local changes are not read). A checkout git cannot read replaces this
 // repository's rows with a problem row: never its earlier rows, never no work.
-export function buildLocal(db, repo, checkout) {
+export function buildLocal(db, repo, checkout, others = []) {
   const source = { repo, owner_name: null, ref: null, commit_sha: null, read_at: new Date().toISOString() };
   try {
     source.commit_sha = git(checkout, 'rev-parse', '--verify', 'HEAD^{commit}');
@@ -331,12 +332,19 @@ export function buildLocal(db, repo, checkout) {
   } catch {
     // no origin: PR links cannot be matched to this repository
   }
-  return fromSnapshot(db, repo, source, (dir) => {
-    const tar = execFileSync('git', ['-C', checkout, 'archive', '--format=tar', source.commit_sha], {
-      maxBuffer: 1024 * 1024 * 1024,
-    });
-    execFileSync('tar', ['-x', '-C', dir], { input: tar });
-  });
+  return fromSnapshot(
+    db,
+    repo,
+    source,
+    (dir) => {
+      const tar = execFileSync('git', ['-C', checkout, 'archive', '--format=tar', source.commit_sha], {
+        maxBuffer: 1024 * 1024 * 1024,
+      });
+      execFileSync('tar', ['-x', '-C', dir], { input: tar });
+    },
+    undefined,
+    others,
+  );
 }
 
 // F-110-T03: the GitHub API, with GH_TOKEN or GITHUB_TOKEN when set; without one, only public data is readable.
@@ -361,7 +369,7 @@ const ciOf = (runs) =>
         : 'success';
 
 // A GitHub repository at a ref: the commit it resolves to, its tarball, then each named PR's state, merge time and CI.
-export async function buildRemote(db, repo, ownerName, ref) {
+export async function buildRemote(db, repo, ownerName, ref, others = []) {
   const source = { repo, owner_name: ownerName, ref, commit_sha: null, read_at: new Date().toISOString() };
   return fromSnapshot(
     db,
@@ -397,11 +405,13 @@ export async function buildRemote(db, repo, ownerName, ref) {
           rows.problems.push({ repo, file: null, message: `#${number}: ${e.message}` });
         }
     },
+    others,
   );
 }
 
 const USAGE =
   'Usage: backlog-index.mjs build --db <file> --repo <id> (--source <checkout> | --remote <owner/name>@<ref>)\n' +
+  "         [--others <the solution's other repositories: ids, names, labels, comma-separated>]\n" +
   '       backlog-index.mjs dump --db <file>';
 function options(list, allowed) {
   const out = {};
@@ -421,12 +431,13 @@ export async function main(argv) {
     return;
   }
   if (mode !== 'build') throw Error(USAGE);
-  const o = options(rest, ['db', 'repo', 'source', 'remote']);
+  const o = options(rest, ['db', 'repo', 'source', 'remote', 'others']);
+  const others = o.others ? o.others.split(',').filter(Boolean) : [];
   if (!o.db || !/^[a-z][a-z0-9-]*$/.test(o.repo ?? '') || 'source' in o === 'remote' in o) throw Error(USAGE);
-  if (o.source) return buildLocal(o.db, o.repo, resolve(o.source));
+  if (o.source) return buildLocal(o.db, o.repo, resolve(o.source), others);
   const m = /^([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)@(\S+)$/.exec(o.remote);
   if (!m || m[1].split('/').some((part) => /^\.+$/.test(part))) throw Error(USAGE);
-  return buildRemote(o.db, o.repo, m[1], m[2]);
+  return buildRemote(o.db, o.repo, m[1], m[2], others);
 }
 
 const direct = (() => {

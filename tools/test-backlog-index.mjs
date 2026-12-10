@@ -37,8 +37,8 @@ function repository(root, files) {
   return git(root, 'rev-parse', 'HEAD');
 }
 const run = (cwd, ...args) => spawnSync(process.execPath, [tool, ...args], { cwd, env, encoding: 'utf8' });
-const build = (cwd, db, repo, source) => {
-  const r = run(cwd, 'build', '--db', db, '--repo', repo, '--source', source);
+const build = (cwd, db, repo, source, ...more) => {
+  const r = run(cwd, 'build', '--db', db, '--repo', repo, '--source', source, ...more);
   assert.equal(r.status, 0, r.stderr);
 };
 const dump = (cwd, db) => {
@@ -345,25 +345,28 @@ test('B-151: one failing record is a problem row; the other records and steps st
   assert.match(tables.problems[0].message, /B-003/);
 });
 
-// B-135-T01: a #N right after another repository's name ("NERV #404", "Harness #350", "nerv#974") is that repository's
-// PR, not this one's; "#12", "PR #12", "#56 and #57" and a link to this repository's PR still count.
+// B-135-T01: a #N right after another repository's name ("NERV #404", "Harness #350", "nerv PR #405", "gauntlet-protocol
+// #406", "nerv#974") is that repository's PR, not this one's; the names come from the caller (--others: the solution's
+// other repositories). "#12", "PR #12", "Merged #59", "See #60", "F-002 #61", this repository's own name and a link to
+// its PR still count (review of #457).
 test('B-135: a #N after another repository name is not this repository PR', (t) => {
   const root = temp(t),
     repo = join(root, 'alpha'),
     field =
-      'NERV #404, nerv#974 and Harness #350; PR #12, #56 and #57, Alpha #58 ([#13](https://github.com/example/alpha/pull/13))';
+      'NERV #404, nerv#974 and Harness #350; nerv PR #405, gauntlet-protocol #406; PR #12, #56 and #57, Alpha #58, ' +
+      'Merged #59, See #60, F-002 #61 ([#13](https://github.com/example/alpha/pull/13))';
   repository(repo, {
     ...sourceOwned,
     'docs/work/records/F-001.md': recordSource('F-001', 'Invented feature', 'Open', '🔶 P2', field),
   });
-  build(root, 'index.db', 'alpha', repo);
+  build(root, 'index.db', 'alpha', repo, '--others', 'nerv,Harness,gauntlet-protocol,alpha');
   const { tables } = JSON.parse(dump(root, 'index.db'));
   assert.deepEqual(
     tables.prs
       .filter((p) => p.item === 'F-001')
       .map((p) => p.number)
       .sort((a, b) => a - b),
-    [12, 13, 56, 57, 58],
+    [12, 13, 56, 57, 58, 59, 60, 61],
   );
 });
 

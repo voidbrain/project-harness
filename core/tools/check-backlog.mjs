@@ -361,15 +361,22 @@ for (let i = 0; i < headings.length; i++) {
 }
 // F-137-T01 (nerv docs/decisions/workshop-v2.md §7): a fenced proposals block in a record source or a document a task
 // names is a JSON list; each proposal has an id unique in its file, a title and a status; accepted or declined names
-// the day it was decided and the owner's words, postponed the day it waits for. A task's proposals field is
+// the day it was decided (the owner's words optional), postponed the day it waits for. A task's proposals field is
 // <path>#<anchor> to a document with a block.
 const proposalProblems = [];
-const day = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+// a real day: 2026-02-31 does not pass (review of #457)
+const day = (v) =>
+  typeof v === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+  !Number.isNaN(Date.parse(v)) &&
+  new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
 const proposalBlocks = (text) => [...text.matchAll(/^```proposals[ \t]*\n([\s\S]*?)^```[ \t]*$/gm)].map((m) => m[1]);
 const checkProposals = (file, text) => {
   const seen = new Set();
-  for (const body of proposalBlocks(text)) {
+  const blocks = proposalBlocks(text);
+  if (blocks.length > 1) proposalProblems.push(`${file}: more than one proposals block`);
+  for (const body of blocks) {
     let list;
     try {
       list = JSON.parse(body);
@@ -395,8 +402,10 @@ const checkProposals = (file, text) => {
         if (p[k] !== undefined && !filled(p[k])) proposalProblems.push(`${at}: ${k} is text`);
       if (!['open', 'accepted', 'declined', 'postponed'].includes(p.status))
         proposalProblems.push(`${at}: unknown status ${p.status}`);
-      if (['accepted', 'declined'].includes(p.status) && !(day(p.decided) && filled(p.evidence)))
-        proposalProblems.push(`${at}: ${p.status} needs decided and evidence (the owner's words)`);
+      // the owner's words are optional: declining needs only the click (nerv workshop-v2.md §7; review of #457)
+      if (['accepted', 'declined'].includes(p.status) && !day(p.decided))
+        proposalProblems.push(`${at}: ${p.status} needs decided (the date)`);
+      if (p.evidence !== undefined && !filled(p.evidence)) proposalProblems.push(`${at}: evidence is text`);
       if (p.status === 'postponed' && !day(p.until)) proposalProblems.push(`${at}: postponed needs until (a date)`);
     }
   }
@@ -417,7 +426,7 @@ if (existsSync(taskDir))
     }
     if (task?.proposals === undefined) continue;
     const m = typeof task.proposals === 'string' ? /^([\w./-]+\.md)#[\w-]+$/.exec(task.proposals) : null;
-    const path = m && !m[1].split('/').includes('..') ? m[1] : null;
+    const path = m && !m[1].startsWith('/') && !m[1].split('/').includes('..') ? m[1] : null; // never outside
     const text = path && existsSync(resolve(root, path)) ? readFileSync(resolve(root, path), 'utf8') : '';
     if (!path) proposalProblems.push(`${task.id ?? f}: proposals is <path>.md#<anchor>, a document of this repository`);
     else if (!proposalBlocks(text).length)

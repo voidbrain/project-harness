@@ -3663,3 +3663,16 @@ test('F-125-T04: close archives a JSON record in the Markdown form and removes b
   assert.match(archive, /closure evidence:\*\* Closed 2026-11-24: Merged in #9 with green CI\./);
   assert.match(archive, /\[notes\]\(\.\.\/reviews\/x\.md\)/, 'links are relocated to the archive');
 });
+
+// F-137-T01 (review of #457): a step may name its proposals document; check:work keeps the step (check:backlog
+// validates the value and the block).
+test('F-137-T01: a step with a proposals field is a valid task', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  json(join(root, config.tasks, 'F-001-T01.json'), { ...task('F-001-T01'), proposals: 'docs/reviews/r.md#proposals' });
+  assert.equal(
+    taskCatalog(root, config).tasks.find((x) => x.id === 'F-001-T01').proposals,
+    'docs/reviews/r.md#proposals',
+  );
+});

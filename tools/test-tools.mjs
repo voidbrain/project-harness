@@ -1262,8 +1262,9 @@ test('check-backlog: proposals blocks and the task proposals field are validated
     'docs/BACKLOG.md': '# Backlog\n',
     'docs/reviews/coherence.md': block(good),
     'docs/work/records/F-001.md':
-      '# F-001\n\n' +
-      block([{ id: 'P1', title: 'A record proposal', status: 'declined', decided: '2026-12-04', evidence: 'no' }]),
+      '# F-001\n\n## Notes\n\n```proposals\n' +
+      JSON.stringify([{ id: 'P1', title: 'A record proposal', status: 'declined', decided: '2026-12-04' }]) +
+      '\n```\n',
     'docs/work/tasks/F-001-T01.json': step('docs/reviews/coherence.md#proposals'),
   });
   assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
@@ -1272,7 +1273,9 @@ test('check-backlog: proposals blocks and the task proposals field are validated
     [[{ id: 'C1', status: 'open' }], /C1: missing title/],
     [[good[0], { ...good[0], title: 'Again' }], /C1: repeated id/],
     [[{ id: 'C1', title: 'T', status: 'maybe' }], /C1: unknown status maybe/],
-    [[{ id: 'C1', title: 'T', status: 'accepted', decided: '2026-12-03' }], /C1: accepted needs decided and evidence/],
+    [[{ id: 'C1', title: 'T', status: 'accepted', evidence: 'yes' }], /C1: accepted needs decided/],
+    [[{ id: 'C1', title: 'T', status: 'accepted', decided: '2026-02-31' }], /C1: accepted needs decided/],
+    [[{ id: 'C1', title: 'T', status: 'declined', decided: '2026-12-03', evidence: ' ' }], /C1: evidence is text/],
     [[{ id: 'C1', title: 'T', status: 'postponed' }], /C1: postponed needs until/],
   ];
   for (const [list, message] of bad) {
@@ -1281,6 +1284,14 @@ test('check-backlog: proposals blocks and the task proposals field are validated
     assert.notEqual(r.code, 0, JSON.stringify(list));
     assert.match(r.out, message);
   }
+  write(dir, { 'docs/reviews/coherence.md': block(good) + block([]) });
+  assert.match(run(dir, 'check-backlog.mjs').out, /coherence\.md: more than one proposals block/);
+  write(dir, { 'docs/reviews/coherence.md': block(good), 'docs/work/tasks/F-001-T01.json': step('/tmp/x.md#a') });
+  assert.match(
+    run(dir, 'check-backlog.mjs').out,
+    /F-001-T01: proposals is <path>\.md#<anchor>, a document of this repository/,
+  );
+  write(dir, { 'docs/work/tasks/F-001-T01.json': step('docs/reviews/coherence.md#proposals') });
   write(dir, { 'docs/reviews/coherence.md': '# Review\n\n```proposals\nnot json\n```\n' });
   assert.match(run(dir, 'check-backlog.mjs').out, /coherence\.md: a proposals block is not a JSON list/);
   write(dir, {
