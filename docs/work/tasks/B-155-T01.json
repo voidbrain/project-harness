@@ -4,9 +4,10 @@
   "parent": "B-155",
   "title": "backlog-index keeps a repository when a step waits on a failing record's step",
   "goal": "backlog-index keeps a repository when a step waits on a failing record's step",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-155-T01: a source-owned fixture where F-001-T01 dependsOn B-003-T01 and B-003 fails the record check, failing first: the index keeps F-001 and its steps, lists B-003 as the problem row, and keeps F-001-T01's dependency on the dropped step instead of failing the render; a release; 🚦 Coordinator:B-019-T02 then closes on its same-repository test (harness code: fresh-context review)"
+    "B-155-T01: a source-owned fixture where F-001-T01 dependsOn B-003-T01 and B-003 fails the record check, failing first: the index keeps F-001 and its steps, lists B-003 as the problem row, and keeps F-001-T01's dependency on the dropped step instead of failing the render; a release; 🚦 Coordinator:B-019-T02 then closes on its same-repository test (harness code: fresh-context review)",
+    "2026-12-10 (NERV Queue A batch 11), implemented: test 'B-155: a step waiting on a failing record step keeps the repository and its dependency row' in tools/test-backlog-index.mjs committed failing first (the repository's records and steps were empty); renderWithout now takes a dependsOn naming a removed record or its step out of the copy it renders and puts it back on the step read, so F-001 and its steps stay, B-003 is the one problem row, and F-001-T02's dependency on B-003-T01 stays as a depends_on row. Release 12.9.2 prepared (VERSION, CHANGELOG); tag after the merge. Harness code: the main session's fresh-context review before it lands; then 🚦 Coordinator:B-019-T02 closes on its same-repository test."
   ],
   "dependsOn": [],
   "resources": [
