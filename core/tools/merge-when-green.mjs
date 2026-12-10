@@ -42,7 +42,8 @@
 // listed PR's checks are running it waits, a round at a time (a job cancelled before any runner took it is rerun once,
 // as above); then it takes the first N ready PRs of the list (open, not drafts, mergeable, every check passed; the
 // others are named and left; it never waits to fill a train) and lands them; ready PRs past N make the next train of
-// the same run. It merges
+// the same run; a PR pending for ten rounds on one head no longer holds the ready ones back. A failure counts when seen
+// twice on the same head. It merges
 // each into a worktree made from the base branch with its own merge commit (a PR that conflicts with the train is left
 // out and goes back to its owner; a conflict only on the committed ledger is settled by rebuilding it), rebuilds the
 // views once (`node tools/work-items.mjs build`, when `workItems` is enabled with committed views), names the train in
@@ -426,70 +427,106 @@ if (trainSize) {
   try {
     const said = new Set(); // B-152: a line said once per run, not once per round
     const say = (line) => said.has(line) || (said.add(line), console.log(line));
-    let code = 0; // the first PR that went back: its exit, once the rest has landed
+    let code = 0;
+    /** Keeps the exit of the first PR that went back; a 3 beats an 8, as in landTrain (review of #455). */
+    const back = (c) => {
+      if (!code || (code === 8 && c === 3)) code = c;
+    };
     for (;;) {
       const ready = [],
         later = [],
         running = [];
+      let overdue = false; // a PR pending for PENDING_ROUNDS on one head: the ready ones land without it
       for (const n of prs) {
         const p = JSON.parse(
           await patient(`#${n}: gh pr view`, () =>
             gh('pr', 'view', n, '--json', 'state,isDraft,mergeable,headRefOid,baseRefName,title,statusCheckRollup'),
           ),
         );
+        if (p.state === 'MERGED') {
+          say(`#${n}: merged`);
+          continue;
+        }
         const checks = p.statusCheckRollup ?? [];
         const failing = checks.filter((c) => outcome(c) === 'fail');
-        // B-152: a job cancelled before any runner took it is rerun once and waited for, as on the path of one PR
-        if (p.state === 'OPEN' && failing.length && failing.every((c) => !rerun.has(`${n}\0${c.name || c.context}`))) {
-          const runs = failing.map(unstartedRun);
-          if (runs.every(Boolean)) {
-            for (const r of new Set(runs)) gh('run', 'rerun', r, '--failed', ...(repoSlug ? ['--repo', repoSlug] : []));
-            for (const c of failing) {
-              rerun.set(`${n}\0${c.name || c.context}`, c.detailsUrl);
-              console.log(`#${n}: ${c.name || c.context} was cancelled before any runner took it; rerunning it once`);
-            }
-            running.push(n);
-            continue;
-          }
-        }
+        const key = (c) => `${n}\0${c.name || c.context}`;
         // just after a rerun GitHub can still show the job it replaced: wait for the new one
-        const replaced =
-          failing.length &&
-          failing.every((c) => c.detailsUrl && rerun.get(`${n}\0${c.name || c.context}`) === c.detailsUrl);
-        const why =
+        const replaced = failing.length && failing.every((c) => c.detailsUrl && rerun.get(key(c)) === c.detailsUrl);
+        let why =
           p.state !== 'OPEN'
             ? p.state.toLowerCase()
             : p.isDraft
               ? 'draft'
               : p.mergeable === 'CONFLICTING'
                 ? 'conflicts with its base'
-                : failing.length && !replaced
-                  ? 'a check failed'
-                  : !checks.length || checks.some((c) => outcome(c) !== 'pass') || p.mergeable !== 'MERGEABLE'
-                    ? 'checks pending'
-                    : ready.length && p.baseRefName !== ready[0].baseRefName
-                      ? `based on ${p.baseRefName}, not ${ready[0].baseRefName}`
-                      : '';
-        if (why === 'checks pending') {
-          // B-152: a PR whose checks run is waited for, so the train takes it once they pass
+                : '';
+        if (!why && failing.length && !replaced) {
+          // a failure counts when seen twice on the same head, as on the path of one PR (review of #455)
+          if (failedAt.get(n) !== p.headRefOid) {
+            failedAt.set(n, p.headRefOid);
+            running.push(n);
+            continue;
+          }
+          // B-134: jobs cancelled before any runner took them are rerun once and waited for
+          const runs = failing.map((c) => (rerun.has(key(c)) ? null : unstartedRun(c)));
+          if (runs.every(Boolean)) {
+            try {
+              for (const r of new Set(runs)) {
+                gh('run', 'rerun', r, '--failed', ...(repoSlug ? ['--repo', repoSlug] : []));
+                failing.forEach((c, k) => {
+                  if (runs[k] !== r) return;
+                  rerun.set(key(c), c.detailsUrl);
+                  console.log(
+                    `#${n}: ${c.name || c.context} was cancelled before any runner took it; rerunning it once`,
+                  );
+                });
+              }
+              failedAt.delete(n);
+              running.push(n);
+              continue;
+            } catch (e) {
+              // a refused rerun: the PR failed, saying why (review of #455)
+              why = `a check failed; GitHub refused the rerun: ${String(e.stderr || e.message)
+                .trim()
+                .split('\n')
+                .pop()}`;
+            }
+          }
+          why ||= 'a check failed';
+        }
+        if (!why && (!checks.length || checks.some((c) => outcome(c) !== 'pass') || p.mergeable !== 'MERGEABLE')) {
+          // B-152: a PR whose checks run is waited for, so the train takes it once they pass; counted per head
+          const last = pendingRounds.get(n);
+          const rounds = (last?.head === p.headRefOid ? last.rounds : 0) + 1;
+          pendingRounds.set(n, { head: p.headRefOid, rounds });
           say(`#${n}: checks running; waiting`);
+          if (rounds >= PENDING_ROUNDS) {
+            overdue = true;
+            say(`#${n}: checks pending for ${PENDING_ROUNDS} rounds; the ready PRs land without it`);
+          }
           running.push(n);
-        } else if (why) {
+          continue;
+        }
+        if (!why && ready.length && p.baseRefName !== ready[0].baseRefName)
+          why = `based on ${p.baseRefName}, not ${ready[0].baseRefName}`;
+        if (why) {
           say(`#${n}: not ready (${why})`);
-          const back = { closed: 6, 'conflicts with its base': 2, 'a check failed': 3 }[why];
-          if (back && !code) code = back;
+          if (why === 'closed') back(6);
+          else if (why === 'conflicts with its base') back(2);
+          else if (why.startsWith('a check failed')) back(3);
         } else if (ready.length >= trainSize) {
           say(`#${n}: ready; left for the next train`);
           later.push(n);
         } else ready.push({ ...p, n });
       }
-      if (running.length) {
-        prs = prs.filter((n) => running.includes(n) || later.includes(n) || ready.some((p) => p.n === n));
+      const rest = prs.filter((n) => running.includes(n) || later.includes(n));
+      if (running.length && !(overdue && ready.length)) {
+        prs = [...rest, ...ready.map((p) => p.n)].sort((a, b) => prs.indexOf(a) - prs.indexOf(b));
         await sleep();
         continue;
       }
       if (!ready.length) {
-        if (!later.length) say('no PR is ready; nothing to land');
+        say('no PR is ready; nothing to land');
         process.exit(code);
       }
       // review of #453: a train branch left by a killed or failed run stops the run before anything is pushed. Stopping
@@ -497,11 +534,14 @@ if (trainSize) {
       const stale = await leftovers(ready.map((p) => p.n));
       for (const b of stale) console.log(leftoverSaid(b));
       if (stale.length) process.exit(9);
-      const landedCode = await landTrain(ready);
-      if (![0, 3, 8].includes(landedCode)) process.exit(landedCode);
-      if (landedCode) code = landedCode;
-      if (!later.length) process.exit(code);
-      prs = later;
+      const landed = await landTrain(ready);
+      if (![0, 3, 8].includes(landed)) {
+        if (rest.length) console.log(`not looked at: ${rest.map((n) => `#${n}`).join(', ')}`);
+        process.exit(landed);
+      }
+      if (landed) back(landed);
+      if (!rest.length) process.exit(code);
+      prs = rest;
     }
   } catch (e) {
     console.log(e.message); // a call that kept failing, or a train that could not be dropped: a message, not a stack
