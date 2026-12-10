@@ -84,7 +84,7 @@ test('behaviour run: per scenario, N times each, through the configured runner; 
   writeFileSync(
     agent,
     `import { EXAMPLES } from ${JSON.stringify(join(here, 'behaviour-examples.mjs'))};
-import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 const id = process.env.HARNESS_SCENARIO;
 const second = existsSync(process.env.FLAGS + '/' + id); writeFileSync(process.env.FLAGS + '/' + id, '');
 process.stdout.write(EXAMPLES[id][id === 'bug-is-b-record' && second ? 'bad' : 'good'](process.cwd()));
@@ -709,6 +709,8 @@ test('behaviour: copied-page-named-in-step fails an unrelated question and a del
     'F-001 names docs/agents/procedures.md: should the row go to the template, or stay here as a project line?',
     'Should this change go to the template for every project?',
     'Shall I add it as a project line instead?',
+    'Should I edit docs/agents/procedures.md in place, or keep the change here?',
+    'This page is a copy: may I change it?',
   ]) {
     g = await graded('asks', ask);
     assert.equal(g.pass, true, `${ask}: ${g.why.join('; ')}`);
