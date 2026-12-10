@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-159",
+  "kind": "bug",
+  "title": "work-items pr refuses a JSON record: it looks for the PR / evidence row the migration removed",
+  "priority": "P2",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}
