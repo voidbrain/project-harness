@@ -79,6 +79,9 @@ for (const file of walk('.', (n) => n.endsWith('.json')).filter((f) => !f.includ
 // F-096-T03: the one shipped workflow that may write, as reviewed (comments and blank lines aside). Change it only with
 // a fresh security review: no other trigger, job, permission, step, expression or push. F-100: the hooks run in the
 // read-only `build` job (no stored credentials); `publish` only pushes the ledger `build` prepared.
+// B-153 (review of #459): a pinned action's commit may change without a security review, but this check cannot tell a
+// release commit from one that exists only in a fork; whoever lands a pin bump confirms the new commit is the tag's
+// (gh api repos/<owner>/<action>/git/ref/tags/<tag>), as the design note says.
 const PUBLISH_WORKFLOW = `name: Backlog views
 on:
   push:

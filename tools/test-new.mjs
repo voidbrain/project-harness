@@ -767,4 +767,11 @@ test('B-153: check-template accepts a pinned action bump in the publisher, not a
   writeFileSync(file, reviewed.replace(pin, 'actions/setup-node@v7'));
   r = node(root, 'tools/check-template.mjs');
   assert.notEqual(r.status, 0, 'a tag instead of a commit still fails');
+  writeFileSync(file, reviewed.replace(pin, `evil/setup-node@${'a'.repeat(40)} # v7.2.0`));
+  r = node(root, 'tools/check-template.mjs');
+  assert.match(
+    r.stdout + r.stderr,
+    /must be exactly the reviewed backlog-views publisher/,
+    'another action still fails',
+  );
 });

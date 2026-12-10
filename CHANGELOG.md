@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 12.8.2, 2026-12-10
 
-- **The backlog-views publisher check accepts a pinned action bump** (B-153). Patch: nothing a project must change to keep passing. What changed: check-template compares the reviewed backlog-views publisher with its pinned action commits normalised, so a Dependabot bump of a pin no longer fails the template check, and any other change still does; the publisher is on actions/setup-node 7.2.0. Upgrade notes: copy .github/workflows/backlog-views.yml from core/ (setup-node 7.2.0). Skills to re-read: none.
+- **The backlog-views publisher check accepts a pinned action bump** (B-153). Patch: nothing a project must change to keep passing. What changed: check-template compares the reviewed backlog-views publisher with its pinned action commits normalised, so a pin bump (by hand: Dependabot does not watch core/, see B-153-T02) no longer fails the template check, and any other change still does; whoever lands a pin bump confirms the commit is the release tag's (design note, "Pin bumps"); the publisher is on actions/setup-node 7.2.0. Upgrade notes: copy .github/workflows/backlog-views.yml from core/ (setup-node 7.2.0). Skills to re-read: none.
 
 ## 12.8.1, 2026-12-10
 

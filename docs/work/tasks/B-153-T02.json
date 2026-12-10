@@ -40,5 +40,6 @@
   ],
   "areas": [
     "templates-and-rules"
-  ]
+  ],
+  "notes": "Owner decision 2026-12-10 (NERV session, in chat: \"Dependabot yes\"): Dependabot also watches the stack template folders (angular/, solution/) and core/; confirm GitHub Actions updates reach workflows outside the root .github before relying on it."
 }
