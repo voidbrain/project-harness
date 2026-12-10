@@ -25,3 +25,7 @@ Choose an option (A proposed). A, B and C relax the template's read-only workflo
 ## Decision
 
 2026-11-25, the owner (relayed by the coordinator session): **option A**. One separate publishing workflow, run on push to `main` only and never on PRs, with a concurrency group, fast-forwarding `refs/heads/backlog-views` only and never forcing; `check-template` allows exactly that job and keeps every other workflow read-only. Implemented in F-096-T03 (`core/.github/workflows/backlog-views.yml`, `work-items publish`).
+
+## Pin bumps (B-153, 2026-12-10)
+
+The template check accepts a new 40-character commit for an action the publisher already uses, so a pin bump needs no fresh security review; any other change still does. The check cannot tell a release commit from one that exists only in a fork of the action's repository, which GitHub would also run. So whoever lands a pin bump in this workflow confirms the new commit is the commit of the named release tag, with `gh api repos/<owner>/<action>/git/ref/tags/<tag>`, and says so in the PR. Checked for #459: `actions/setup-node` v7.2.0 is 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce.

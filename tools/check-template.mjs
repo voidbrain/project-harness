@@ -79,6 +79,9 @@ for (const file of walk('.', (n) => n.endsWith('.json')).filter((f) => !f.includ
 // F-096-T03: the one shipped workflow that may write, as reviewed (comments and blank lines aside). Change it only with
 // a fresh security review: no other trigger, job, permission, step, expression or push. F-100: the hooks run in the
 // read-only `build` job (no stored credentials); `publish` only pushes the ledger `build` prepared.
+// B-153 (review of #459): a pinned action's commit may change without a security review, but this check cannot tell a
+// release commit from one that exists only in a fork; whoever lands a pin bump confirms the new commit is the tag's
+// (gh api repos/<owner>/<action>/git/ref/tags/<tag>), as the design note says.
 const PUBLISH_WORKFLOW = `name: Backlog views
 on:
   push:
@@ -96,7 +99,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
       - name: Build the views and run the publish hooks
@@ -116,7 +119,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
@@ -151,7 +154,9 @@ for (const file of [
       .join('\n')
       .replace(/\n{2,}/g, '\n')
       .trim();
-    if (code !== PUBLISH_WORKFLOW)
+    // B-153-T01: a pinned action's commit may change (a Dependabot bump); the pins are checked as commits below.
+    const unpinned = (text) => text.replace(/(uses: [\w.-]+\/[\w./-]+)@[0-9a-f]{40}\b/g, '$1@<commit>');
+    if (unpinned(code) !== unpinned(PUBLISH_WORKFLOW))
       problems.push(
         `${file}: must be exactly the reviewed backlog-views publisher (owner decision 2026-11-25, option A)`,
       );

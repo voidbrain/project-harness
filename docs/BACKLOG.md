@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 39.5 h agent + 0.75 h owner across 35 open steps of 10 features and 16 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 41.5 h agent + 0.75 h owner across 37 open steps of 10 features and 17 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -594,6 +594,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-155"></a>[🐞 B-155](#top)
+
+**backlog-index: a step that waits on a failing record's step in the same repository drops that repository again**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 adopting 12.8.0 in 🚦 Coordinator:B-019-T02 (and confirmed by its fresh-context review): B-151-T01 removes a record that fails the record check, with its own steps, and renders the rest again. A step of another record in the same repository whose dependsOn names the removed record's step then fails the render ("unknown dependency"), that error names no removable record, so the first error is thrown and the whole repository is dropped again: every record and step of it leaves the index. Harness records often wait on each other, so this is the common case. |
+| **Reproduce** | A source-owned fixture with F-001 (valid, step F-001-T01 dependsOn B-003-T01) and B-003 (no summary table, step B-003-T01); node tools/backlog-index.mjs build: the repository has no records or steps, one problem row. |
+| **Check** | B-155-T01: a test as above, failing first: the index keeps F-001 and its steps, lists B-003 as the problem row, and F-001-T01's dependency on the dropped step is kept (as a dependency row the coordinator can report), not an error; a release; 🚦 Coordinator:B-019-T02 then closes on its same-repository test. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #459 batch 2 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-155.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-155-T01: PR #459 batch 2. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
 ### <a id="f-125"></a>[✨ F-125](#top)
 
 **Record fields as JSON, derived from steps where possible; prose stays Markdown**
@@ -944,47 +985,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
-### <a id="b-153"></a>[🐞 B-153](#top)
-
-**The template's backlog-views publisher pins setup-node 7.1.0, and Dependabot cannot bump it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-10 landing Dependabot #395 (setup-node 7.1.0 to 7.2.0): check-template requires core/.github/workflows/backlog-views.yml to be exactly the reviewed publisher (owner decision 2026-11-25, option A), so the bump in that file failed the template check and was taken back; every other workflow is on 7.2.0. Each future action bump will hit the same wall. |
-| **Reproduce** | Dependabot bumps actions/setup-node in core/.github/workflows/backlog-views.yml: node tools/check-template.mjs fails with 'must be exactly the reviewed backlog-views publisher'. |
-| **Check** | B-153-T01: the reviewed publisher allows a pinned action's commit to change (the check compares the file with its action pins normalised, or reads the reviewed text from one place that a pin bump updates too), with a failing test first; setup-node 7.2.0 in backlog-views.yml; a patch release |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-153-t01"></a>B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 | — | 0 h | 1 h | Planned | templates-and-rules | PR #456 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-153.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-153-T01: PR #456 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
 ### <a id="f-112"></a>[✨ F-112](#top)
 
 **Harness changes from the F-020 owner decisions: drop the friction logs as evidence, write the behaviour-run rule**
@@ -1160,6 +1160,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### <a id="b-153"></a>[🐞 B-153](#top)
+
+**The template's backlog-views publisher pins setup-node 7.1.0, and Dependabot cannot bump it**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 landing Dependabot #395 (setup-node 7.1.0 to 7.2.0): check-template requires core/.github/workflows/backlog-views.yml to be exactly the reviewed publisher (owner decision 2026-11-25, option A), so the bump in that file failed the template check and was taken back; every other workflow is on 7.2.0. Each future action bump will hit the same wall. |
+| **Reproduce** | Dependabot bumps actions/setup-node in core/.github/workflows/backlog-views.yml: node tools/check-template.mjs fails with 'must be exactly the reviewed backlog-views publisher'. |
+| **Check** | B-153-T01: the reviewed publisher allows a pinned action's commit to change (the check compares the file with its action pins normalised, or reads the reviewed text from one place that a pin bump updates too), with a failing test first; setup-node 7.2.0 in backlog-views.yml; a patch release |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-153-t01"></a>B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #456 recorded; PR #459 batch 2 |
+| 🟢 Small | <a id="b-153-t02"></a>B-153-T02 — angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #459 batch 2 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-153.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-153-T01: PR #456 recorded; PR #459 batch 2 · B-153-T02: PR #459 batch 2. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
 
 </details>
 

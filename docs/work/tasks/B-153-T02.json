@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-153-T02",
+  "parent": "B-153",
+  "title": "angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow",
+  "goal": "angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow",
+  "status": "planned",
+  "acceptance": [
+    "Found in B-153-T01 (2026-12-10): angular/.github/workflows/ci.yml and solution/.github/workflows/ci.yml still pin actions/setup-node 949feb2 (v7.1.0) while core and the repository's own workflows are on 8fccf15 (v7.2.0); Dependabot's github-actions entry watches only / , so stack templates outside it do not move. Bump them, and decide (owner) whether Dependabot should also watch the stack template folders",
+    "Owner decision 2026-12-10 (NERV session, in chat: \"Dependabot yes\"): Dependabot also watches the stack template folders (angular/, solution/) and core/; confirm GitHub Actions updates reach workflows outside the root .github before relying on it."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular/.github/workflows/ci.yml",
+    "solution/.github/workflows/ci.yml",
+    ".github/dependabot.yml"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 459,
+      "note": "batch 2"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

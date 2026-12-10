@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.8.2, 2026-12-10
+
+- **The backlog-views publisher check accepts a pinned action bump** (B-153). Patch: nothing a project must change to keep passing. What changed: check-template compares the reviewed backlog-views publisher with its pinned action commits normalised, so a pin bump (by hand: Dependabot does not watch core/, see B-153-T02) no longer fails the template check, and any other change still does; whoever lands a pin bump confirms the commit is the release tag's (design note, "Pin bumps"); the publisher is on actions/setup-node 7.2.0. Upgrade notes: copy .github/workflows/backlog-views.yml from core/ (setup-node 7.2.0). Skills to re-read: none.
+
 ## 12.8.1, 2026-12-10
 
 - **The lander outside a checkout lands one at a time** (B-154). B-154-T01. Patch: a fix to a copied tool; nothing a project must change. What changed: since 12.7.0 trains are the default, and the train path checked for leftover train branches with git ls-remote origin even for a train of one, so a run outside a checkout of its repository (GH_REPO set from another folder) stopped with exit 1. Now, outside a checkout of the repository (or in a checkout whose origin names another owner/name, however the URL is spelled: a trailing slash, an ssh host alias, an Enterprise host), the lander says so once and lands the ready PRs one at a time without the leftover check, as --one does; in a checkout, trains and the leftover stop (exit 9) as before, a train of one included. The rule text in parallel-work.md says so. Tests failing first. Upgrade notes: copy tools/merge-when-green.mjs. Skills to re-read: none.

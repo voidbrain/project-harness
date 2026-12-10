@@ -4,13 +4,17 @@
   "parent": "B-153",
   "title": "The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0",
   "goal": "The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-153-T01: the reviewed publisher allows a pinned action's commit to change (the check compares the file with its action pins normalised, or reads the reviewed text from one place that a pin bump updates too), with a failing test first; setup-node 7.2.0 in backlog-views.yml; a patch release"
+    "B-153-T01: the reviewed publisher allows a pinned action's commit to change (the check compares the file with its action pins normalised, or reads the reviewed text from one place that a pin bump updates too), with a failing test first; setup-node 7.2.0 in backlog-views.yml; a patch release",
+    "2026-12-10 (NERV Queue B batch 4): tools/check-template.mjs compares the publisher with every pinned action commit (owner/repo@<40 hex>) normalised, so a Dependabot bump passes and any other change still fails; the immutable-action check still wants a full commit. core/.github/workflows/backlog-views.yml and the reviewed text are on setup-node 7.2.0 (8fccf15). A test in tools/test-new.mjs (a pin bump passes, a changed command and a tag fail) failed first. Found: angular/ and solution/ ci.yml still pin setup-node 7.1.0 (B-153-T02)."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "tools/check-template.mjs",
+    "core/.github/workflows/backlog-views.yml",
+    "tools/test-new.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -34,6 +38,10 @@
     {
       "pr": 456,
       "note": "recorded"
+    },
+    {
+      "pr": 459,
+      "note": "batch 2"
     }
   ],
   "areas": [

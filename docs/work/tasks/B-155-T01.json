@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-155-T01",
+  "parent": "B-155",
+  "title": "backlog-index keeps a repository when a step waits on a failing record's step",
+  "goal": "backlog-index keeps a repository when a step waits on a failing record's step",
+  "status": "planned",
+  "acceptance": [
+    "B-155-T01: a source-owned fixture where F-001-T01 dependsOn B-003-T01 and B-003 fails the record check, failing first: the index keeps F-001 and its steps, lists B-003 as the problem row, and keeps F-001-T01's dependency on the dropped step instead of failing the render; a release; 🚦 Coordinator:B-019-T02 then closes on its same-repository test (harness code: fresh-context review)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/backlog-index.mjs",
+    "core/tools/work-items.mjs",
+    "tools/test-backlog-index.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 459,
+      "note": "batch 2"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
