@@ -102,9 +102,11 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   save();
 } else {
   const p = st.prs[a[2]];
-  if (st.ripen && st.ripen[a[2]] !== undefined && --st.ripen[a[2]] <= 0) {
-    p.statusCheckRollup = check(true);
-    delete st.ripen[a[2]];
+  if (st.ripen && st.ripen[a[2]] !== undefined) {
+    if (--st.ripen[a[2]] <= 0) {
+      p.statusCheckRollup = check(true);
+      delete st.ripen[a[2]];
+    }
     save();
   }
   console.log(JSON.stringify({ ...p, headRefOid: head(p) }));
@@ -342,9 +344,14 @@ test('merge-when-green: without a flag it waits for running checks, then lands t
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
   const pending = [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }];
   const failing = [{ name: 'check', status: 'COMPLETED', conclusion: 'FAILURE' }];
-  f.state({ 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }), 9: f.pr(9, { statusCheckRollup: failing }) }, [], [], {
-    ripen: { 8: 3 },
-  });
+  f.state(
+    { 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }), 9: f.pr(9, { statusCheckRollup: failing }) },
+    [],
+    [],
+    {
+      ripen: { 8: 3 },
+    },
+  );
   const r = f.run(['7', '8', '9']);
   // #9 failed: named and back to its owner (exit 3) once the rest landed; #8 is waited for, said once
   assert.equal(r.code, 3, r.out);

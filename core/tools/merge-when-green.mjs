@@ -3,9 +3,12 @@
 // conflict or failing check, so a person (or the agent) looks before anything else happens. What the agent may merge
 // on its own is in AGENTS.md ("What the agent does on its own"). Needs a logged-in `gh`.
 //
-//   node tools/merge-when-green.mjs 12 13 [--every 60]
+//   node tools/merge-when-green.mjs 12 13 [--every 60]            lands them in trains (below)
+//   node tools/merge-when-green.mjs --one 12 13 [--every 60]      lands them one at a time, for exceptions
 //
-// Exit 0: every PR merged (before or during the run). 1: GitHub did not answer ten times in a row. 2: one conflicts with
+// B-152: trains are the default (parallel-work.md, Landing queue). The paragraphs up to --train N describe the path of
+// one PR: --one, and the watch of each train and each train of one. Exit codes there:
+// 0: every PR merged (before or during the run). 1: GitHub did not answer ten times in a row. 2: one conflicts with
 // the default branch. 3: a check failed. 4: a PR left the merge queue without merging. 5: GitHub refused to update a
 // PR that is behind its base (a fork that does not allow edits by maintainers, say). 6: a PR was closed without
 // merging (F-120-T01).
@@ -35,8 +38,11 @@
 //
 //   node tools/merge-when-green.mjs --train 5 12 13 14 15 16 17 [--every 60]
 //
-// --train N (F-136-T02; parallel-work.md, Landing queue, "Merge trains"): takes the first N ready PRs of the list (open,
-// not drafts, mergeable, every check passed; the others are named and left; it never waits to fill a train), merges
+// --train N (F-136-T02; parallel-work.md, Landing queue, "Merge trains"; N is 5 without the flag, B-152): while a
+// listed PR's checks are running it waits, a round at a time (a job cancelled before any runner took it is rerun once,
+// as above); then it takes the first N ready PRs of the list (open, not drafts, mergeable, every check passed; the
+// others are named and left; it never waits to fill a train) and lands them; ready PRs past N make the next train of
+// the same run. It merges
 // each into a worktree made from the base branch with its own merge commit (a PR that conflicts with the train is left
 // out and goes back to its owner; a conflict only on the committed ledger is settled by rebuilding it), rebuilds the
 // views once (`node tools/work-items.mjs build`, when `workItems` is enabled with committed views), names the train in
@@ -53,7 +59,8 @@
 // Exit 0: every member landed; 3: a PR went back to its owner (the others landed); 6: a member was closed, made a
 // draft or got a new head while its train ran (the train is closed unmerged); 7: GitHub does not mark a member merged;
 // 8: a PR was left out for a conflict with the train (the others landed; 3 when another also went back); 9: a train
-// branch of another run shares a member (nothing of it deleted); 1, 4 and 5 as above.
+// branch of another run shares a member (nothing of it deleted); 1, 4 and 5 as above. Once the rest has landed, a
+// listed PR that failed a check, conflicts with its base or was closed makes the exit 3, 2 or 6 (B-152).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -63,11 +70,12 @@ import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2);
 const at = args.indexOf('--every'),
   every = at >= 0 && Number.isFinite(Number(args[at + 1])) ? Number(args[at + 1]) : 60;
-const trainAt = args.indexOf('--train'),
-  trainSize = trainAt >= 0 ? Number(args[trainAt + 1]) : 0;
+const one = args.includes('--one'),
+  trainAt = args.indexOf('--train'),
+  trainSize = one ? 0 : trainAt >= 0 ? Number(args[trainAt + 1]) : 5;
 let prs = args.filter((a, i) => /^\d+$/.test(a) && !['--every', '--train'].includes(args[i - 1]));
-if (!prs.length || !(Number.isInteger(trainSize) && trainSize >= 0) || (trainAt >= 0 && !trainSize)) {
-  console.error('usage: node tools/merge-when-green.mjs [--train N] <PR number>... [--every seconds]');
+if (!prs.length || (trainAt >= 0 && (one || !(Number.isInteger(trainSize) && trainSize > 0)))) {
+  console.error('usage: node tools/merge-when-green.mjs [--train N | --one] <PR number>... [--every seconds]');
   process.exit(64);
 }
 const parseRepo = (raw) => {
@@ -195,7 +203,7 @@ const ghFailed = (pr, e, kind) => {
 // F-136-T02: --train N. The watch of one PR is this tool run on that PR alone, so a train lands exactly as a PR does;
 // the watch of a train is given its members' heads, checked again just before it merges (review of #453).
 const watch = (pr, heads) =>
-  spawnSync(process.execPath, [fileURLToPath(import.meta.url), String(pr), '--every', String(every)], {
+  spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--one', String(pr), '--every', String(every)], {
     stdio: 'inherit',
     env: heads ? { ...process.env, MERGE_WHEN_GREEN_TRAIN: JSON.stringify(heads) } : process.env,
   }).status;
@@ -416,38 +424,85 @@ const landTrain = async (members) => {
 };
 if (trainSize) {
   try {
-    const ready = [];
-    for (const n of prs) {
-      const p = JSON.parse(
-        await patient(`#${n}: gh pr view`, () =>
-          gh('pr', 'view', n, '--json', 'state,isDraft,mergeable,headRefOid,baseRefName,title,statusCheckRollup'),
-        ),
-      );
-      const checks = p.statusCheckRollup ?? [];
-      const why =
-        p.state !== 'OPEN'
-          ? p.state.toLowerCase()
-          : p.isDraft
-            ? 'draft'
-            : p.mergeable === 'CONFLICTING'
-              ? 'conflicts with its base'
-              : checks.some((c) => outcome(c) === 'fail')
-                ? 'a check failed'
-                : !checks.length || checks.some((c) => outcome(c) !== 'pass') || p.mergeable !== 'MERGEABLE'
-                  ? 'checks pending'
-                  : ready.length && p.baseRefName !== ready[0].baseRefName
-                    ? `based on ${p.baseRefName}, not ${ready[0].baseRefName}`
-                    : '';
-      if (why) console.log(`#${n}: not ready (${why})`);
-      else if (ready.length >= trainSize) console.log(`#${n}: ready; left for the next train`);
-      else ready.push({ ...p, n });
+    const said = new Set(); // B-152: a line said once per run, not once per round
+    const say = (line) => said.has(line) || (said.add(line), console.log(line));
+    let code = 0; // the first PR that went back: its exit, once the rest has landed
+    for (;;) {
+      const ready = [],
+        later = [],
+        running = [];
+      for (const n of prs) {
+        const p = JSON.parse(
+          await patient(`#${n}: gh pr view`, () =>
+            gh('pr', 'view', n, '--json', 'state,isDraft,mergeable,headRefOid,baseRefName,title,statusCheckRollup'),
+          ),
+        );
+        const checks = p.statusCheckRollup ?? [];
+        const failing = checks.filter((c) => outcome(c) === 'fail');
+        // B-152: a job cancelled before any runner took it is rerun once and waited for, as on the path of one PR
+        if (p.state === 'OPEN' && failing.length && failing.every((c) => !rerun.has(`${n}\0${c.name || c.context}`))) {
+          const runs = failing.map(unstartedRun);
+          if (runs.every(Boolean)) {
+            for (const r of new Set(runs)) gh('run', 'rerun', r, '--failed', ...(repoSlug ? ['--repo', repoSlug] : []));
+            for (const c of failing) {
+              rerun.set(`${n}\0${c.name || c.context}`, c.detailsUrl);
+              console.log(`#${n}: ${c.name || c.context} was cancelled before any runner took it; rerunning it once`);
+            }
+            running.push(n);
+            continue;
+          }
+        }
+        // just after a rerun GitHub can still show the job it replaced: wait for the new one
+        const replaced =
+          failing.length &&
+          failing.every((c) => c.detailsUrl && rerun.get(`${n}\0${c.name || c.context}`) === c.detailsUrl);
+        const why =
+          p.state !== 'OPEN'
+            ? p.state.toLowerCase()
+            : p.isDraft
+              ? 'draft'
+              : p.mergeable === 'CONFLICTING'
+                ? 'conflicts with its base'
+                : failing.length && !replaced
+                  ? 'a check failed'
+                  : !checks.length || checks.some((c) => outcome(c) !== 'pass') || p.mergeable !== 'MERGEABLE'
+                    ? 'checks pending'
+                    : ready.length && p.baseRefName !== ready[0].baseRefName
+                      ? `based on ${p.baseRefName}, not ${ready[0].baseRefName}`
+                      : '';
+        if (why === 'checks pending') {
+          // B-152: a PR whose checks run is waited for, so the train takes it once they pass
+          say(`#${n}: checks running; waiting`);
+          running.push(n);
+        } else if (why) {
+          say(`#${n}: not ready (${why})`);
+          const back = { closed: 6, 'conflicts with its base': 2, 'a check failed': 3 }[why];
+          if (back && !code) code = back;
+        } else if (ready.length >= trainSize) {
+          say(`#${n}: ready; left for the next train`);
+          later.push(n);
+        } else ready.push({ ...p, n });
+      }
+      if (running.length) {
+        prs = prs.filter((n) => running.includes(n) || later.includes(n) || ready.some((p) => p.n === n));
+        await sleep();
+        continue;
+      }
+      if (!ready.length) {
+        if (!later.length) say('no PR is ready; nothing to land');
+        process.exit(code);
+      }
+      // review of #453: a train branch left by a killed or failed run stops the run before anything is pushed. Stopping
+      // is safer than closing it: it may be another lander's live train, and the run deletes only what it created.
+      const stale = await leftovers(ready.map((p) => p.n));
+      for (const b of stale) console.log(leftoverSaid(b));
+      if (stale.length) process.exit(9);
+      const landedCode = await landTrain(ready);
+      if (![0, 3, 8].includes(landedCode)) process.exit(landedCode);
+      if (landedCode) code = landedCode;
+      if (!later.length) process.exit(code);
+      prs = later;
     }
-    if (!ready.length) console.log('no PR is ready; nothing to land');
-    // review of #453: a train branch left by a killed or failed run stops the run before anything is pushed. Stopping
-    // is safer than closing it: it may be another lander's live train, and the run deletes only what it created.
-    const stale = ready.length ? await leftovers(ready.map((p) => p.n)) : [];
-    for (const b of stale) console.log(leftoverSaid(b));
-    process.exit(stale.length ? 9 : ready.length ? await landTrain(ready) : 0);
   } catch (e) {
     console.log(e.message); // a call that kept failing, or a train that could not be dropped: a message, not a stack
     process.exit(1);

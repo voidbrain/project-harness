@@ -1506,7 +1506,10 @@ test('merge-when-green: checks pending for ten rounds read GitHub status and nam
   assert.equal(existsSync(join(dir, 'log')), false, 'never merges on pending');
   write(dir, { n: '0' });
   const other = [{ name: 'Pages degraded', components: [{ name: 'Pages' }] }];
-  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH, MERGE_WHEN_GREEN_STATUS_URL: status(other) });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], {
+    PATH,
+    MERGE_WHEN_GREEN_STATUS_URL: status(other),
+  });
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /outage/);
   assert.match(r.out, /#7: checks pending for 10 rounds/);
