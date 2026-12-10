@@ -3,7 +3,8 @@
 // (in node) keeps the PRs in state.json, marks a train's members merged when the train merges (as GitHub does once
 // their heads are on the base branch) and fails a train's checks when it holds a PR listed in `broken`. `mid` changes
 // members when a train opens (closed, or a new head pushed while the train runs); `race` gives the train a number one
-// past the predicted one, as when someone opens an issue meanwhile.
+// past the predicted one, as when someone opens an issue meanwhile; `plant` ([branch, sha]) makes another lander push
+// that branch while this run predicts its number, just before it pushes.
 // Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,6 +53,7 @@ const head = (p) => {
 const trains = () => Object.values(st.prs).filter((p) => p.train).length;
 if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullRequests('))) {
   // the next number: one past the newest issue, PR or discussion
+  if (st.plant) rgit('update-ref', 'refs/heads/' + st.plant[0], st.plant[1]);
   const none = { nodes: [] };
   console.log(JSON.stringify({ data: { repository: { issues: none, discussions: none, pullRequests: { nodes: [{ number: 100 + trains() }] } } } }));
 } else if (a[0] === 'api' && a[1] === 'graphql') {
@@ -269,12 +271,13 @@ test('merge-when-green --train: a train of one is a plain merge; a member GitHub
   assert.equal(r.code, 64, r.out);
 });
 
-test('merge-when-green --train: a member closed, or given a new head, while the train runs stops it unmerged (exit 6)', (t) => {
+test('merge-when-green --train: a member closed, made a draft or given a new head while the train runs stops it unmerged (exit 6)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
   const before = f.main('rev-parse', 'main');
   for (const [mid, said] of [
     [{ 7: { state: 'CLOSED' } }, /#7: closed during train #101; not merging it/],
     [{ 8: { headRefOid: 'f'.repeat(40) } }, /#8: a new head was pushed during train #101; not merging it/],
+    [{ 8: { isDraft: true } }, /#8: made a draft during train #101; not merging it/],
   ]) {
     f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { mid });
     const r = f.run(['--train', '5', '7', '8']);
@@ -300,6 +303,17 @@ test('merge-when-green --train: a train branch left by an earlier run stops the 
   assert.match(r.out, /train\/7-8 is left from an earlier run/);
   assert.doesNotMatch(r.out, /at .*merge-when-green\.mjs/); // a message, not a stack
   // nothing pushed, opened or deleted: the leftover may belong to a lander still running
+  assert.deepEqual(f.log(), []);
+  assert.equal(f.main('rev-parse', 'refs/heads/train/7-8'), f.heads[9]);
+});
+
+test('merge-when-green --train: a train branch pushed by another lander just before this push is kept (exit 9)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  // after the leftover check, before the push: the push is rejected, never retried, and the branch is not deleted
+  f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { plant: ['train/7-8', f.heads[9]] });
+  const r = f.run(['--train', '5', '7', '8']);
+  assert.equal(r.code, 9, r.out);
+  assert.match(r.out, /train\/7-8 is left from an earlier run/);
   assert.deepEqual(f.log(), []);
   assert.equal(f.main('rev-parse', 'refs/heads/train/7-8'), f.heads[9]);
 });
