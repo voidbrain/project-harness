@@ -516,10 +516,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-152-t01"></a>B-152-T01 — merge-when-green lands in trains by default, waiting for running checks; --one for exceptions | — | 0 h | 2.5 h | Implemented; verification pending | templates-and-rules |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-152-t01"></a>B-152-T01 — merge-when-green lands in trains by default, waiting for running checks; --one for exceptions | — | 0 h | 2.5 h | Implemented; verification pending | templates-and-rules | PR #455 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -528,7 +528,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-152-T01: PR #455 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
