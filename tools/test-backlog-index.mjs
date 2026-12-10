@@ -322,6 +322,51 @@ test('F-114: an index file written on 10.26.0 (with runner, without areas) dumps
   assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
 });
 
+// B-151-T01: one record that fails the record check costs only that record, never the repository's other records and
+// steps; the failing record is a problem row naming its file and the reason.
+test('B-151: one failing record is a problem row; the other records and steps stay', (t) => {
+  const root = temp(t),
+    repo = join(root, 'alpha'),
+    commit = repository(repo, {
+      ...sourceOwned,
+      'docs/work/records/B-003.md': '### B-003\n\n**Invented broken record**\n\nNo summary table.\n',
+      'docs/work/tasks/B-003-T01.json': task('B-003-T01', {
+        title: 'Broken record step',
+        effort: effort({ agentHours: 1 }),
+      }),
+    });
+  build(root, 'index.db', 'alpha', repo);
+  const { tables } = JSON.parse(dump(root, 'index.db'));
+  const expected = expectedSourceOwned(commit).tables;
+  assert.deepEqual(tables.records, expected.records);
+  assert.deepEqual(tables.steps, expected.steps);
+  assert.equal(tables.problems.length, 1);
+  assert.equal(tables.problems[0].file, 'docs/work/records/B-003.md');
+  assert.match(tables.problems[0].message, /B-003/);
+});
+
+// B-135-T01: a #N right after another repository's name ("NERV #404", "Harness #350", "nerv#974") is that repository's
+// PR, not this one's; "#12", "PR #12", "#56 and #57" and a link to this repository's PR still count.
+test('B-135: a #N after another repository name is not this repository PR', (t) => {
+  const root = temp(t),
+    repo = join(root, 'alpha'),
+    field =
+      'NERV #404, nerv#974 and Harness #350; PR #12, #56 and #57, Alpha #58 ([#13](https://github.com/example/alpha/pull/13))';
+  repository(repo, {
+    ...sourceOwned,
+    'docs/work/records/F-001.md': recordSource('F-001', 'Invented feature', 'Open', '🔶 P2', field),
+  });
+  build(root, 'index.db', 'alpha', repo);
+  const { tables } = JSON.parse(dump(root, 'index.db'));
+  assert.deepEqual(
+    tables.prs
+      .filter((p) => p.item === 'F-001')
+      .map((p) => p.number)
+      .sort((a, b) => a - b),
+    [12, 13, 56, 57, 58],
+  );
+});
+
 test('F-110: an authored four-column backlog becomes rows', (t) => {
   const root = temp(t),
     repo = join(root, 'gamma'),

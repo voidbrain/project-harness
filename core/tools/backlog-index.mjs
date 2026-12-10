@@ -2,7 +2,7 @@
 // record. The rows come from the readers the solution check and the ledger already use (solution.mjs, work-items.mjs).
 import { DatabaseSync } from 'node:sqlite';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -80,6 +80,51 @@ export function dump(db) {
 }
 
 // The rows of one snapshot directory (every file at one commit). Each reader failure is a problem row, never no work.
+// B-151: one record that fails the record check costs only that record. When the ledger does not render and the error
+// names a record of this repository, that record is a problem row and the rest is read from a copy without it and its
+// steps; an error that names no record still fails the whole repository.
+function renderWithout(dir, config, problem) {
+  const render = (root) => ({
+    ledger: renderLedger(root, config),
+    tasks: config.featurePlans ? taskCatalog(root, config).tasks : [],
+  });
+  try {
+    return render(dir);
+  } catch (first) {
+    const recordsDir = join(dir, config.records);
+    const ids = new Set(
+      existsSync(recordsDir) ? readdirSync(recordsDir).map((f) => /^([BF]-\d{3})\.(?:md|json)$/.exec(f)?.[1]) : [],
+    );
+    const named = (e) => [...e.message.matchAll(/\b([BF]-\d{3})\b/g)].map((m) => m[1]).find((id) => ids.has(id));
+    if (!named(first)) throw first;
+    const copy = mkdtempSync(join(tmpdir(), 'backlog-index-'));
+    try {
+      cpSync(dir, copy, { recursive: true, filter: (from) => !/(^|\/)\.git$/.test(from) });
+      const failed = [];
+      for (let error = first, id = named(first); id;) {
+        failed.push({ id, message: error.message });
+        for (const f of readdirSync(join(copy, config.records)))
+          if (f.startsWith(`${id}.`)) rmSync(join(copy, config.records, f));
+        if (existsSync(join(copy, config.tasks)))
+          for (const f of readdirSync(join(copy, config.tasks)))
+            if (f.startsWith(`${id}-`)) rmSync(join(copy, config.tasks, f));
+        ids.delete(id);
+        try {
+          const read = render(copy);
+          for (const f of failed) problem(`${config.records}/${f.id}.md`, f.message);
+          return read;
+        } catch (e) {
+          error = e;
+          id = named(e);
+          if (!id) throw first;
+        }
+      }
+    } finally {
+      rmSync(copy, { recursive: true, force: true });
+    }
+  }
+}
+
 export function readSnapshot(dir, repo, ownerName) {
   const rows = empty();
   const problem = (file, message) => rows.problems.push({ repo, file, message });
@@ -97,8 +142,7 @@ export function readSnapshot(dir, repo, ownerName) {
   try {
     if (config) {
       layout = 'source-owned';
-      ledger = renderLedger(dir, config);
-      tasks = config.featurePlans ? taskCatalog(dir, config).tasks : [];
+      ({ ledger, tasks } = renderWithout(dir, config, problem));
     } else if (existsSync(join(dir, ledgerFile))) {
       layout = 'authored';
       ledger = readFileSync(join(dir, ledgerFile), 'utf8');
@@ -115,7 +159,12 @@ export function readSnapshot(dir, repo, ownerName) {
       if (m && ownerName && m[1].toLowerCase() === ownerName.toLowerCase()) numbers.push(Number(m[2]));
       return ' ';
     });
-    for (const m of rest.matchAll(/(?<![\w/#])#(\d+)\b/g)) numbers.push(Number(m[1]));
+    // B-135: "NERV #404" or "Harness #350" names another repository's PR: a capitalised word right before the #N
+    // other than PR or this repository's own name ("nerv#974" is already not a bare #N).
+    const own = ownerName?.split('/')[1]?.toLowerCase();
+    for (const m of rest.matchAll(/(?:\b([A-Za-z][\w.-]*)\s+)?(?<![\w/#])#(\d+)\b/g))
+      if (!m[1] || !/^[A-Z]/.test(m[1]) || /^PRs?$/i.test(m[1]) || m[1].toLowerCase() === own)
+        numbers.push(Number(m[2]));
     return [...new Set(numbers)];
   };
   const add = (loaded, archived) => {

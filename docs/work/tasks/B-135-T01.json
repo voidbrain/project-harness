@@ -4,9 +4,10 @@
   "parent": "B-135",
   "title": "prsIn skips a #N that follows a repository name",
   "goal": "prsIn skips a #N that follows a repository name",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A test with a PR / evidence field naming \"NERV #404\", \"nerv#974\" and \"Harness #350\" yields no PR for this repository, while \"#12\" and a link to this repository's /pull/12 still do; released and reconciled into coordinator, where the Workshop's Source problems no longer list #400 and #404"
+    "A test with a PR / evidence field naming \"NERV #404\", \"nerv#974\" and \"Harness #350\" yields no PR for this repository, while \"#12\" and a link to this repository's /pull/12 still do; released and reconciled into coordinator, where the Workshop's Source problems no longer list #400 and #404",
+    "2026-12-10 (NERV Queue B batch 3): prsIn skips a #N right after a capitalised word other than PR, PRs or this repository's own name (assumption, cheap to undo: \"NERV #404\" and \"Harness #350\" name other repositories, while lowercase words such as \"and\" or \"in\" before #N do not); \"nerv#974\" was already skipped. Test failing first. Release and the coordinator reconcile follow the review and the tag."
   ],
   "dependsOn": [],
   "resources": [
