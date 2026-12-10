@@ -4,7 +4,7 @@
   "parent": "B-156",
   "title": "A waiting owner step marks its record with ⏳ and its face",
   "goal": "A waiting owner step marks its record with ⏳ and its face",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "B-156-T01: failing tests first: an open owner step that waits shows ⏳ 🧑‍🔧 (or ⏳ 🤔) in its record's cell, a ready one 🧑‍🔧 / 🤔 as before (ready wins in a cell); check-backlog and backlog-queue read ⏳ 🧑‍🔧 like 🧑‍🔧; F-068's test changes deliberately (owner decision); docs say so; a minor release"
   ],

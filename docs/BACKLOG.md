@@ -270,7 +270,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
 
 💻 **→** Next: B-140-T01 — Read the failing name-the-pr transcripts and name the cause (Planned).
 
@@ -641,9 +641,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-156-T01 — A waiting owner step marks its record with ⏳ and its face (Planned).
+💻 **→** Next: B-156-T01 — A waiting owner step marks its record with ⏳ and its face (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -655,7 +655,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-156-t01"></a>B-156-T01 — A waiting owner step marks its record with ⏳ and its face | — | 0 h | 1.5 h | Planned | templates-and-rules |
+| 🟡 Medium | <a id="b-156-t01"></a>B-156-T01 — A waiting owner step marks its record with ⏳ and its face | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
 
 <details>
@@ -734,7 +734,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h agent + 0.5 h owner | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h agent + 0.5 h owner | — | — | 🤖 | — | ⏳ 🤔 |
 
 💻 **→** Next: F-127-T02 — Migration tool: propose a category for every open step (Planned).
 

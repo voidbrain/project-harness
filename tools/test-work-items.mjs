@@ -1101,7 +1101,8 @@ test('F-072: an owner step that still waits on earlier steps shows ⏳ before it
   );
   assert.match(out, /F-001-T03 — One bounded change \|[^\n]*\| Ready \| — \| — \| 🤔 \|/);
   // Only the decision is the owner's turn: the summary shows 🤔 alone, and only that step must have a page now.
-  assert.match(out, /\| Procedures \| Decisions \|\n[^\n]*\n\| 🔴 Open \|[^\n]*\| — \| 🤔 \|/);
+  // B-156 (owner decision 2026-12-10, deliberate change): the waiting procedure marks the summary with ⏳.
+  assert.match(out, /\| Procedures \| Decisions \|\n[^\n]*\n\| 🔴 Open \|[^\n]*\| ⏳ 🧑‍🔧 \| 🤔 \|/);
   writeFileSync(join(root, 'docs/BACKLOG.md'), out);
   assert.deepEqual(checkWorkItems(root).ownerStepsWithoutLink, ['F-001-T03']);
   // Once the agent step is done, the procedure is the owner's turn, and no open step has a link: no Depends on / Unlocks columns.
