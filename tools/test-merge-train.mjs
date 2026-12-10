@@ -421,3 +421,13 @@ test('merge-when-green: outside a checkout of its repository it lands the ready 
     assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
   }
 });
+
+test('merge-when-green: in a checkout, one PR that shares a leftover train branch still stops (exit 9; review of #458)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.main('update-ref', 'refs/heads/train/7-8', f.heads[8]);
+  f.state({ 7: f.pr(7) });
+  const r = f.run(['7']);
+  assert.equal(r.code, 9, r.out);
+  assert.match(r.out, /train\/7-8 is left from an earlier run/);
+  assert.deepEqual(f.log(), []);
+});
