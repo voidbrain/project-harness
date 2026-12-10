@@ -749,3 +749,22 @@ test('new.mjs step shows the nearest open steps it may repeat', (t) => {
     ),
   );
 });
+
+// B-153-T01: the reviewed backlog-views publisher allows a pinned action's commit to change (a Dependabot bump), and
+// still refuses any other change to its text; the immutable-action check still wants a full commit.
+test('B-153: check-template accepts a pinned action bump in the publisher, not another change', (t) => {
+  const root = copy(t);
+  const file = join(root, 'core/.github/workflows/backlog-views.yml');
+  const reviewed = readFileSync(file, 'utf8');
+  const pin = /actions\/setup-node@([0-9a-f]{40}) # v[\d.]+/;
+  assert.match(reviewed, pin);
+  writeFileSync(file, reviewed.replaceAll(new RegExp(pin, 'g'), `actions/setup-node@${'a'.repeat(40)} # v9.9.9`));
+  let r = node(root, 'tools/check-template.mjs');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  writeFileSync(file, reviewed.replace('work-items.mjs publish', 'work-items.mjs publish --force'));
+  r = node(root, 'tools/check-template.mjs');
+  assert.match(r.stdout + r.stderr, /must be exactly the reviewed backlog-views publisher/);
+  writeFileSync(file, reviewed.replace(pin, 'actions/setup-node@v7'));
+  r = node(root, 'tools/check-template.mjs');
+  assert.notEqual(r.status, 0, 'a tag instead of a commit still fails');
+});
