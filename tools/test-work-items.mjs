@@ -867,6 +867,12 @@ test('F-068: a ready owner step marks its record in Procedures and Decisions, be
   step('B-001-T01', { ownerKind: 'decision' }, { status: 'implemented' });
   step('B-001-T02', { agentHours: 0 }, { status: 'verified' }); // B-043: a done step keeps no hours
   step('F-005-T03', { ownerKind: 'procedure' }, { dependsOn: ['B-001-T02'] });
+  // B-156 (review of #460): a record whose own line says the owner acts now keeps that face over a waiting step's ⏳;
+  // a notBefore ahead makes an owner step wait too.
+  step('F-004-T01');
+  step('F-004-T02', { ownerKind: 'decision' }, { dependsOn: ['F-004-T01'] });
+  writeFileSync(join(root, config.records, 'B-002.md'), rec('B-002', 2));
+  step('B-002-T01', { ownerKind: 'procedure' }, { notBefore: '2099-01-01' });
   const out = renderLedger(root, { ...config, order: 'queue' });
   const row = (id) =>
     new RegExp(
@@ -881,31 +887,16 @@ test('F-068: a ready owner step marks its record in Procedures and Decisions, be
   assert.equal(row('F-003'), '🧑‍🔧 — 💻');
   assert.equal(row('F-004'), '— 🤔 🧑');
   assert.equal(row('F-005'), '🧑‍🔧 ⏳ 🤔 💻'); // B-156: the ready procedure wins its cell; the waiting decision shows ⏳
-  // B-156 (review of #460): a record whose own line says the owner acts now keeps that face over a waiting step's ⏳;
-  // a notBefore ahead makes an owner step wait too.
-  step('F-004-T01');
-  step('F-004-T02', { ownerKind: 'decision' }, { dependsOn: ['F-004-T01'] });
-  writeFileSync(join(root, config.records, 'B-002.md'), rec('B-002', 2));
-  step('B-002-T01', { ownerKind: 'procedure' }, { notBefore: '2099-01-01' });
-  const again = renderLedger(root, { ...config, order: 'queue' });
-  const rowIn = (id) =>
-    new RegExp(
-      `\\[(?:✨|🐞) ${id}\\]\\(#top\\)[\\s\\S]*?\\| ((?:⏳ )?🧑‍🔧|—) \\| ((?:⏳ )?🤔|—) \\|\\n\\n(🧑|💻) \\*\\*→\\*\\* `,
-    )
-      .exec(again)
-      .slice(1)
-      .join(' ');
-  assert.equal(rowIn('F-004'), '— 🤔 🧑');
-  assert.equal(rowIn('B-002'), '⏳ 🧑‍🔧 — 💻');
   assert.equal(row('B-001'), '— — 💻');
+  assert.equal(row('B-002'), '⏳ 🧑‍🔧 — 💻');
   assert.match(out, /\| Unlocks \| Procedures \| Decisions \|\n/);
   // The authored line still decides the lane: a record an agent can advance stays among the agent candidates, above
   // the record whose own cue waits on a decision.
   const ids = [...out.matchAll(/^### <a id="[fb]-\d+"><\/a>\[(?:✨|🐞) ([BF]-\d{3})\]/gm)].map((m) => m[1]);
-  assert.deepEqual(ids, ['F-001', 'F-002', 'F-003', 'F-005', 'F-004', 'B-001']);
+  assert.deepEqual(ids, ['F-001', 'F-002', 'F-003', 'F-005', 'F-004', 'B-001', 'B-002']);
   writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: { ...config, order: 'queue' } }));
   writeFileSync(join(root, 'docs/BACKLOG.md'), out);
-  assert.equal(checkWorkItems(root).records, 6);
+  assert.equal(checkWorkItems(root).records, 7);
   // Only the three kinds are accepted.
   step('F-002-T01', { ownerKind: 'approval' });
   assert.throws(() => renderLedger(root, { ...config, order: 'queue' }));

@@ -823,7 +823,7 @@ function remainingCell(steps) {
 // The generated summary table (F-059): the authored Signal | Priority | Status | Effort table gains Remaining, Depends
 // on and Unlocks (when the dependency helper is adopted) and the human-action kind as Procedures and Decisions cells
 // (8.0.0: 🧑 where the cue is Procedure, Decision or Both, — otherwise; F-068: also where a ready owner step asks for
-// that kind, so a record an agent can advance still shows what waits on the owner), and the authored human-action
+// that kind, B-156: ⏳ before the face while it waits, so a record an agent can advance still shows what waits on the owner), and the authored human-action
 // line keeps only its icon and sentence. F-063: Signal merges into Status ("🔴 Open"), and Effort is read from the remaining
 // agent hours when every open step is in hours. Record sources keep the authored form.
 export const HUMAN_LINE = /^(🧑|💻) \*\*→ Human action required: (Procedure|Decision|Both|No)\*\*<br \/>(.+)$/m;
@@ -839,7 +839,7 @@ export const humanCells = (kind) => [
   ['Procedure', 'Both'].includes(kind) ? PROCEDURE : '—',
   ['Decision', 'Both'].includes(kind) ? DECISION : '—',
 ];
-// F-068: the kinds asked by a record's ready owner steps: not started (planned or ready; once implemented the owner
+// F-068: the kinds asked by a record's open owner steps (B-156: ⏳ before the face while they wait): not started (planned or ready; once implemented the owner
 // has acted), effort.ownerKind set, every prerequisite step verified or closed, as task-claims reads a prerequisite
 // (one the catalogue does not hold counts as open).
 function ownerAsks(steps, all) {
@@ -870,6 +870,8 @@ function agentNow(steps, all) {
   if (!open.length) return '—';
   return open.some((t) => waitsOn(t).every((d) => done.has(d)) && !notBeforeOf(t)) ? AGENT : WAITING;
 }
+// B-156: a ready owner step's face, else the record's own cue (the owner acts now), else a waiting step's ⏳ mark.
+const ownerCell = (asked, hand) => (asked && !asked.startsWith(WAITING) ? asked : hand !== '—' ? hand : (asked ?? '—'));
 function summaryTable(text, id, { remaining, size, links, asks = [null, null], agent = null }) {
   const lines = text.split('\n');
   const at = lines.findIndex(
@@ -890,6 +892,7 @@ function summaryTable(text, id, { remaining, size, links, asks = [null, null], a
     return text;
   }
   const human = HUMAN_LINE.exec(text);
+  const hand = human ? humanCells(human[2]) : ['—', '—'];
   const extra = [
     ['Remaining', remaining],
     ...(links
@@ -899,8 +902,8 @@ function summaryTable(text, id, { remaining, size, links, asks = [null, null], a
         ]
       : []),
     ...(agent ? [['Agent', agent]] : []),
-    ['Procedures', asks[0] ?? (human ? humanCells(human[2])[0] : '—')],
-    ['Decisions', asks[1] ?? (human ? humanCells(human[2])[1] : '—')],
+    ['Procedures', ownerCell(asks[0], hand[0])],
+    ['Decisions', ownerCell(asks[1], hand[1])],
   ];
   const [signal, priority, status, effort] = lines[at + 2]
     .trim()
