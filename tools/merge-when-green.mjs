@@ -114,18 +114,26 @@ const resolveRepo = () => {
 };
 const repoSlug = resolveRepo();
 // B-154: a train is built in a worktree of the checkout the lander runs in, so it needs a checkout of the repository:
-// an origin that is not another GitHub repository (a local path counts, as in the tests).
+// an origin naming the same owner/name (a local path counts, as in the tests).
 const inCheckout = (() => {
+  let url;
   try {
-    const url = execFileSync('git', ['remote', 'get-url', 'origin'], {
+    url = execFileSync('git', ['remote', 'get-url', 'origin'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    const parsed = parseRepo(url);
-    return !parsed || !repoSlug || parsed.toLowerCase() === repoSlug.toLowerCase();
+    }).trim();
   } catch {
     return false; // not a git checkout, or no origin
   }
+  if (/^(\/|\.|file:)/.test(url)) return true; // a local repository, as in the tests
+  // any remote: compare its last two path parts (owner/name), whatever the host, alias, .git or trailing slash
+  const nwo = url
+    .replace(/\/+$/, '')
+    .replace(/\.git$/, '')
+    .split(/[/:]/)
+    .slice(-2)
+    .join('/');
+  return Boolean(repoSlug) && nwo.toLowerCase() === repoSlug.toLowerCase();
 })();
 const [repoOwner, repoName] = repoSlug ? repoSlug.split('/') : ['{owner}', '{repo}'];
 // Run gh outside any local checkout so `gh pr merge` never fast-forwards a local branch
@@ -549,12 +557,12 @@ if (trainSize) {
       // review of #453: a train branch left by a killed or failed run stops the run before anything is pushed. Stopping
       // is safer than closing it: it may be another lander's live train, and the run deletes only what it created.
       // B-154: outside a checkout of the repository the ready PRs land one at a time (a train of one each)
-      if (ready.length > 1 && !inCheckout)
-        say(`not in a checkout of ${repoSlug ?? 'the repository'}: landing the ready PRs one at a time`);
-      const trains = ready.length > 1 && inCheckout ? [ready] : ready.map((p) => [p]);
+      if (!inCheckout) say(`not in a checkout of ${repoSlug ?? 'the repository'}: landing the ready PRs one at a time`);
+      const trains = inCheckout ? [ready] : ready.map((p) => [p]);
       for (const [k, members] of trains.entries()) {
-        // a train of one is a plain merge: no train branch, so no leftover check (B-154)
-        const stale = members.length > 1 ? await leftovers(members.map((p) => p.n)) : [];
+        // review of #458: in a checkout every train, one PR included, stops on a leftover train branch that shares a
+        // member (it may be another lander's live train); outside one there is no checkout to look from, as with --one
+        const stale = inCheckout ? await leftovers(members.map((p) => p.n)) : [];
         for (const b of stale) console.log(leftoverSaid(b));
         if (stale.length) process.exit(9);
         const landed = await landTrain(members);
