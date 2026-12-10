@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 43 h agent + 0.75 h owner across 38 open steps of 10 features and 18 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 42.5 h agent + 0.75 h owner across 38 open steps of 10 features and 18 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -41,6 +41,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-154-T01: PR #458 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="b-157"></a>[🐞 B-157](#top)
+
+**The push guard reads archives through a 1 MiB buffer and blames a large archive for lost lines**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-157-T01 — The guard reads large archives; an unreadable one refuses with its own reason (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by NERV's Queue A (nerv B-306, #1427): core/tools/guard.mjs reads each archive with execFileSync and Node's default 1 MiB maxBuffer; NERV's docs/archive/backlog-2026.md is now larger, the read throws, gitIn returns null, and the guard refuses an append-only branch with 6491 'lost' lines. Same limit as B-139 in dependency-audit.mjs. |
+| **Reproduce** | An archive over 1 MiB on main; a branch that appends one record; git push: the guard refuses with lost archive lines. |
+| **Check** | B-157-T01: test first (an archive over 1 MiB, an append pushes, a change is still refused), then a large maxBuffer like the neighbouring tools; and an unreadable archive refuses with its own reason, never as lost lines |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-157-t01"></a>B-157-T01 — The guard reads large archives; an unreadable one refuses with its own reason | — | 0 h | 1 h | Implemented; verification pending | PR #461 fix |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-157.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-157-T01: PR #461 fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -625,47 +666,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-155-T01: PR #459 batch 2. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
-### <a id="b-156"></a>[🐞 B-156](#top)
-
-**An owner step that still waits shows no mark in Procedures or Decisions**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-156-T01 — A waiting owner step marks its record with ⏳ and its face (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-10 migrating NERV's records (nerv#1415, F-190-T01): F-004, F-016, F-157 and F-193 lost the 🧑‍🔧 their hand-written ledger showed, because work-items marks Procedures and Decisions only for a ready owner step (F-068: every prerequisite verified or closed, no notBefore ahead). The owner decided on 2026-12-10, in the NERV session: "Show it from the start": a record with an open owner step shows its mark at once, with ⏳ while the step still waits, as the Agent cell and the steps table already do. |
-| **Reproduce** | A record whose only open owner step (ownerKind procedure) depends on an open step: its Procedures cell reads —. |
-| **Check** | B-156-T01: failing tests first: an open owner step that waits shows ⏳ 🧑‍🔧 (or ⏳ 🤔) in its record's cell, a ready one 🧑‍🔧 / 🤔 as before (ready wins in a cell); check-backlog and backlog-queue read ⏳ 🧑‍🔧 like 🧑‍🔧; F-068's test changes deliberately (owner decision); docs say so; a minor release |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-156-t01"></a>B-156-T01 — A waiting owner step marks its record with ⏳ and its face | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #460 fix |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-156.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-156-T01: PR #460 fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |

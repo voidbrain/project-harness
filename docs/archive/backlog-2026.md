@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 3 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 4 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -6296,6 +6296,44 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+## Closed 2026-12-10
+
+### B-156
+
+**An owner step that still waits shows no mark in Procedures or Decisions**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-10: released in v12.9.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 migrating NERV's records (nerv#1415, F-190-T01): F-004, F-016, F-157 and F-193 lost the 🧑‍🔧 their hand-written ledger showed, because work-items marks Procedures and Decisions only for a ready owner step (F-068: every prerequisite verified or closed, no notBefore ahead). The owner decided on 2026-12-10, in the NERV session: "Show it from the start": a record with an open owner step shows its mark at once, with ⏳ while the step still waits, as the Agent cell and the steps table already do. |
+| **Reproduce** | A record whose only open owner step (ownerKind procedure) depends on an open step: its Procedures cell reads —. |
+| **Check** | B-156-T01: failing tests first: an open owner step that waits shows ⏳ 🧑‍🔧 (or ⏳ 🤔) in its record's cell, a ready one 🧑‍🔧 / 🤔 as before (ready wins in a cell); check-backlog and backlog-queue read ⏳ 🧑‍🔧 like 🧑‍🔧; F-068's test changes deliberately (owner decision); docs say so; a minor release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-10: #460 merged green CI after two fresh-context reviews; v12.9.0 released 2026-12-10; steps.md wording in 12.9.1; released in v12.9.0. 2026-12-10: release 12.9.0 prepared (VERSION, CHANGELOG). 2026-12-10: opened; first step B-156-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
 
 </details>
 
