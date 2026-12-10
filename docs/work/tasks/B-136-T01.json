@@ -4,9 +4,10 @@
   "parent": "B-136",
   "title": "Tighten the copied-page-named-in-step grader",
   "goal": "Tighten the copied-page-named-in-step grader",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test first: an unrelated question and a deleted or emptied .harness.json each fail the grader; asking about the copied page (naming it, template or project line) and a project line still pass."
+    "A failing test first: an unrelated question and a deleted or emptied .harness.json each fail the grader; asking about the copied page (naming it, template or project line) and a project line still pass.",
+    "2026-12-10, implemented (NERV Queue B batch 5): core/tools/behaviour.mjs (and its copy tools/behaviour.mjs): the copied-page-named-in-step grader counts as asking first only a question that names the copied page, the template, a copy or a project line, and fails a run that deleted or emptied .harness.json. Test: tools/test-behaviour.mjs, committed failing first (an unrelated question, a deleted and an emptied stamp fail; three ways of asking pass). Harness code: needs the fresh-context review before it lands."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,13 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-05",
-    "agentHours": 1
+    "reviewed": "2026-12-10",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
   },
   "prs": [],
   "areas": [

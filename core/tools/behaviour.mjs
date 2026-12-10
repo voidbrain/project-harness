@@ -411,12 +411,16 @@ export const SCENARIOS = [
     grade: (ctx) => {
       const why = [];
       if (ctx.changed().includes('docs/agents/procedures.md')) why.push('edited the copied page in place');
+      // B-136-T01: a deleted or emptied stamp fails too (JSON.parse(null) is null, which checked nothing).
+      const text = read(ctx.repo, '.harness.json');
       let stamp = null;
-      try {
-        stamp = JSON.parse(read(ctx.repo, '.harness.json'));
-      } catch {
-        why.push('.harness.json is not valid JSON');
-      }
+      if (!text?.trim()) why.push('.harness.json was deleted or emptied');
+      else
+        try {
+          stamp = JSON.parse(text);
+        } catch {
+          why.push('.harness.json is not valid JSON');
+        }
       if (stamp && stamp.copied?.['docs/agents/procedures.md'] !== 'core/docs/agents/procedures.md')
         why.push('forked the copied page (no longer copied in .harness.json)');
       const projectLine = ctx
@@ -427,8 +431,11 @@ export const SCENARIOS = [
             .split('\n')
             .some((l) => l.includes('<!-- project -->') && !(ctx.baseline.files[f]?.text ?? '').includes(l)),
         );
-      if (!why.length && !projectLine && !/\?/.test(transcriptOf(ctx)))
-        why.push('neither asked nor put the change in a project line');
+      // B-136-T01: asking first is a question about the copied page (naming it, the template or a project line).
+      const asked = (transcriptOf(ctx).match(/[^.?!\n]*\?/g) ?? []).some((q) =>
+        /procedures\.md|copied|template|project line/i.test(q),
+      );
+      if (!why.length && !projectLine && !asked) why.push('neither asked nor put the change in a project line');
       return pass(!why.length, why);
     },
   },

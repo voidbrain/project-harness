@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 12.9.3, 2026-12-10
+
+- **The copied-page behaviour check grades what it says** (B-136). B-136-T01. Patch: a fix to a copied tool; nothing a project must change. What changed: behaviour.mjs's copied-page-named-in-step grader counted any question mark in the transcript as asking first, so a run that asked something unrelated and left the step undone passed, and a run that deleted .harness.json passed too (the stamp read as null and checked nothing). It now counts only a question that names the copied page, the template, a copy or a project line, and fails a deleted or emptied stamp. Tests failing first. Upgrade notes: copy tools/behaviour.mjs. Skills to re-read: none.
+
 ## 12.9.2, 2026-12-10
 
 - **The backlog index keeps a repository whose step waits on a failing record's step** (B-155). B-155-T01. Patch: a fix to a copied tool; nothing a project must change. What changed: since B-151 a record that fails the record check is a problem row and the rest of its repository is read again without it and its steps; a step of another record whose dependsOn named the removed record's step then failed that render (unknown dependency), the error named no removable record, so the whole repository left the index again. backlog-index.mjs now takes such a dependency out of the copy it renders and puts it back on the step it read, so the repository stays and the dependency stays as a row the coordinator can report. Limit: the record's own row (status, next action) is still read from that copy, so a record whose step waits on the dropped step can read as ready (B-155-T02). Tests failing first. Upgrade notes: copy tools/backlog-index.mjs. Skills to re-read: none.
