@@ -4,9 +4,10 @@
   "parent": "F-134",
   "title": "Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it",
   "goal": "Audit manifest findings list: id, text, evidence; new.mjs writes it, check-audits validates it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "F-134-T01: the audit manifest gains an optional findings list, each item a stable id, its text and its evidence (a repository path or URL, or null); new.mjs audit writes an empty list to fill in; check-audits rejects an item without an id or text and a repeated id; docs/agents/audit.md names it; fixtures fail first; a release"
+    "F-134-T01: the audit manifest gains an optional findings list, each item a stable id, its text and its evidence (a repository path or URL, or null); new.mjs audit writes an empty list to fill in; check-audits rejects an item without an id or text and a repeated id; docs/agents/audit.md names it; fixtures fail first; a release",
+    "2026-12-10, closed: merged in #453 on green CI after a fresh-context review, released as v12.6.0 (published on GitHub); projects adopt it on their reconcile"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-09",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-10 on the v12.6.0 tag.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [
