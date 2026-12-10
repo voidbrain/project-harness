@@ -165,9 +165,9 @@ const setup = (t, branches, { views = false } = {}) => {
   const state = (prs, broken = [], unmarked = [], more = {}) =>
     write(root, { 'state.json': { prs, broken, unmarked, ...more }, log: '' });
   const saved = () => JSON.parse(readFileSync(join(root, 'state.json'), 'utf8'));
-  const run = (args) => {
+  const run = (args, cwd = dir) => {
     const r = spawnSync(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args, '--every', '0'], {
-      cwd: dir,
+      cwd,
       env: { ...env, GH_REPO: 'octocat/hello-world', PATH: `${join(root, 'bin')}:${process.env.PATH}` },
       encoding: 'utf8',
     });
@@ -387,4 +387,47 @@ test('merge-when-green: a PR pending for ten rounds no longer holds the ready on
   assert.match(r.out, /#8: checks pending for 10 rounds; the ready PRs land without it/);
   // #7 lands alone; #8 lands once its checks pass, updated from main first
   assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
+});
+
+// B-154: a run outside a checkout of its repository (no checkout, or one whose origin is another GitHub repository)
+// cannot build a train there: it says so once and lands the ready PRs one at a time, as before trains were the default.
+test('merge-when-green: outside a checkout of its repository it lands the ready PRs one at a time (B-154)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  // another GitHub repository however origin spells it: https, a trailing slash, an ssh host alias, an Enterprise host
+  const origins = [
+    'https://github.com/someone/other.git',
+    'https://github.com/someone/other/',
+    'git@github.com-work:someone/other.git',
+    'https://github.example.com/someone/other.git',
+  ];
+  const dirs = [f.root];
+  for (const [k, url] of origins.entries()) {
+    const d = join(f.root, `elsewhere-${k}`);
+    mkdirSync(d);
+    git(d, 'init', '-q', '-b', 'main');
+    git(d, 'remote', 'add', 'origin', url);
+    dirs.push(d);
+  }
+  for (const cwd of dirs) {
+    f.state({ 7: f.pr(7), 8: f.pr(8) });
+    writeFileSync(join(f.root, 'log'), '');
+    const r = f.run(['7', '8'], cwd);
+    assert.equal(r.code, 0, r.out);
+    assert.equal(
+      r.out.match(/not in a checkout of octocat\/hello-world: landing the ready PRs one at a time/g)?.length,
+      1,
+      r.out,
+    );
+    assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
+  }
+});
+
+test('merge-when-green: in a checkout, one PR that shares a leftover train branch still stops (exit 9; review of #458)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.main('update-ref', 'refs/heads/train/7-8', f.heads[8]);
+  f.state({ 7: f.pr(7) });
+  const r = f.run(['7']);
+  assert.equal(r.code, 9, r.out);
+  assert.match(r.out, /train\/7-8 is left from an earlier run/);
+  assert.deepEqual(f.log(), []);
 });

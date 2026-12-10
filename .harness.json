@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "12.8.1",
+  "version": "12.8.2",
   "stacks": [
     "core"
   ],
