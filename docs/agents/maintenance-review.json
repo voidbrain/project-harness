@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-10T00:25:03.015Z",
+  "reviewed": "2026-12-10T06:42:42.559Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
-    "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
+    "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
     "APPLY.md": "4c50cd704c1f5e6365e1433fd138ed497b7309300ac7b98fdf44bf9e53766695",
-    "core/AGENTS.md": "eaeb2d6b5c8bfabd6119b1214f75ddcb8eafaf53edb5d3ef529f369762365fad",
+    "core/AGENTS.md": "56157df4655f0b81f3bbcff9b6c6a7722cbc642757a9b41efca21de84073149a",
     "core/docs/agents/audit.md": "8c070e6d0751f32b6371004552d320e77c82815726a8ad47d7ee26f59c5a0d8e",
     "core/docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "e5421050ae0b33d17a346d6c1f99e702b054d0b11a839b810c81a73db1797e7d",
+    "docs/agents/parallel-work.md": "cec9952e7064312361466f838a00090039bb565d695fd79f62fa05246283b6a2",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -122,22 +122,16 @@
   },
   "outcomes": [
     {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "core/docs/agents/parallel-work.md",
-      "evidence": "F-136-T01: Landing queue describes merge trains (ready PRs up to about 5, own merge commits, views rebuilt once, one CI run, the train named in the reconciliation log, a failing train split in halves); Batches says one PR per batch and how records-only changes travel; check:template and test:tools pass; the review of #453 adds exits 6, 8 and 9 for trains"
-    },
-    {
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
-      "evidence": "F-136-T02: --train N builds, lands and splits a merge train; fresh-context review of #453 fixed (member re-check before the train merges, exit 6; conflict left-out exit 8; leftover train branch exit 9; failing trains closed; retries; one push per train); tools/test-merge-train.mjs committed failing first; second round: a rejected train push exits 9 and deletes nothing, a member made a draft stops the train"
+      "evidence": "B-152-T01 (owner 2026-12-10 \"--train default\"): the lander lands in trains by default and --one keeps the one-at-a-time path; tests failing first (9fc2d26), fresh-context review with one blocker and three should-fixes, all fixed (52594fe) and re-reviewed clean; test-merge-train 11/11, single-PR tests 10/10."
     },
     {
-      "kind": "tool",
+      "kind": "rule",
       "disposition": "implemented",
-      "target": "core/tools/check-audits.mjs",
-      "evidence": "F-134-T01: the audit manifest's optional findings list (id, text, evidence path, URL or null) is validated; new.mjs audit writes it empty; audit.md names it; fixtures committed failing first"
+      "target": "core/AGENTS.md",
+      "evidence": "AGENTS.md's landing sentence and parallel-work.md's One lander bullet now say what 12.6.0's Merge trains section already said: trains are the default, --one for exceptions. No behaviour run: the rule itself did not change in 12.7.0, only its wording caught up."
     }
   ]
 }

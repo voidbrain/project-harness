@@ -4,7 +4,8 @@
 // their heads are on the base branch) and fails a train's checks when it holds a PR listed in `broken`. `mid` changes
 // members when a train opens (closed, or a new head pushed while the train runs); `race` gives the train a number one
 // past the predicted one, as when someone opens an issue meanwhile; `plant` ([branch, sha]) makes another lander push
-// that branch while this run predicts its number, just before it pushes.
+// that branch while this run predicts its number, just before it pushes. `ripen` (PR → views) turns a PR's pending
+// checks green after that many views of it (B-152).
 // Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -101,6 +102,13 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   save();
 } else {
   const p = st.prs[a[2]];
+  if (st.ripen && st.ripen[a[2]] !== undefined) {
+    if (--st.ripen[a[2]] <= 0) {
+      p.statusCheckRollup = check(true);
+      delete st.ripen[a[2]];
+    }
+    save();
+  }
   console.log(JSON.stringify({ ...p, headRefOid: head(p) }));
 }
 `;
@@ -184,30 +192,28 @@ test('merge-when-green --train: merges the ready PRs into one train, lands it on
     },
     { views: true },
   );
-  const pending = [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }];
   const failing = [{ name: 'check', status: 'COMPLETED', conclusion: 'FAILURE' }];
   f.state({
     7: f.pr(7),
     10: f.pr(10, { isDraft: true }),
     8: f.pr(8),
     11: f.pr(11, { statusCheckRollup: failing }),
-    12: f.pr(12, { statusCheckRollup: pending }),
     9: f.pr(9),
     13: f.pr(13),
   });
-  const r = f.run(['--train', '3', '7', '10', '8', '11', '12', '9', '13']);
-  // exit 8: #9 was left out for a conflict and goes back to its owner; the rest landed
-  assert.equal(r.code, 8, r.out);
+  const r = f.run(['--train', '3', '7', '10', '8', '11', '9', '13']);
+  // exit 3: #9 was left out for a conflict (8) and #11 failed (3); a 3 beats an 8 (review of #455)
+  assert.equal(r.code, 3, r.out);
   // not ready ones are named and skipped; a ready one past N waits for the next train; none waits to fill the train
   assert.match(r.out, /#10: not ready \(draft\)/);
   assert.match(r.out, /#11: not ready \(a check failed\)/);
-  assert.match(r.out, /#12: not ready \(checks pending\)/);
   assert.match(r.out, /#13: ready; left for the next train/);
   // #9 conflicts with #7 on a.txt: left out; the ledger conflict of #7 and #8 is regenerated, not taken from one side
   assert.match(r.out, /#9: conflicts with the train \(a\.txt\); left out/);
+  // B-152: the next train lands in the same run (#13 alone: a plain merge, updated from main first)
   assert.deepEqual(
     f.log().map((l) => l.split(' ').slice(0, 2).join(' ')),
-    ['create 101', 'merge 101'],
+    ['create 101', 'merge 101', 'update 13', 'merge 13'],
   );
   assert.match(f.log()[0], /^create 101 train\/7-8 Merge train: #7, #8$/);
   const body = readFileSync(join(f.root, 'body-101'), 'utf8');
@@ -215,13 +221,14 @@ test('merge-when-green --train: merges the ready PRs into one train, lands it on
   assert.match(body, /#8 change 8/);
   assert.match(body, /reconciliation-\d{4}\.md/);
   // each member keeps its own merge commit, in order; the views are rebuilt once; the log names the train
-  assert.deepEqual(f.main('log', '--format=%s', '-4', 'main').split('\n'), [
+  assert.deepEqual(f.main('log', '--format=%s', '-4', f.saved().prs[101].createdHead).split('\n'), [
     'Name merge train #101 in the reconciliation log',
     'Regenerate the views (merge train)',
     'Merge PR #8 (merge train)',
     'Merge PR #7 (merge train)',
   ]);
   assert.equal(f.main('show', 'main:docs/BACKLOG.md'), 'built from: .keep, F-007.md, F-008.md');
+  assert.match(r.out, /#13: merged/);
   const year = new Date().toISOString().slice(0, 4);
   assert.match(
     f.main('show', `main:docs/archive/reconciliation-${year}.md`),
@@ -266,8 +273,10 @@ test('merge-when-green --train: a train of one is a plain merge; a member GitHub
   r = f.run(['--train', '5', '7', '8']);
   assert.equal(r.code, 7, r.out);
   assert.match(r.out, /#8: in main through train #101, but GitHub does not mark it merged/);
-  // an invalid size is refused before anything happens
+  // an invalid size, or a size with --one, is refused before anything happens
   r = f.run(['--train', '0', '7']);
+  assert.equal(r.code, 64, r.out);
+  r = f.run(['--one', '--train', '5', '7']);
   assert.equal(r.code, 64, r.out);
 });
 
@@ -329,4 +338,53 @@ test('merge-when-green --train: a train whose predicted number was taken names t
   const entry = f.main('show', `main:docs/archive/reconciliation-${year}.md`);
   assert.match(entry, /merge train #102\n\nMerge train #102: #7, #8/);
   assert.doesNotMatch(entry, /#101/);
+});
+
+test('merge-when-green: without a flag it waits for running checks, then lands the ready PRs as one train (B-152)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  const pending = [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }];
+  const failing = [{ name: 'check', status: 'COMPLETED', conclusion: 'FAILURE' }];
+  f.state(
+    { 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }), 9: f.pr(9, { statusCheckRollup: failing }) },
+    [],
+    [],
+    {
+      ripen: { 8: 3 },
+    },
+  );
+  const r = f.run(['7', '8', '9']);
+  // #9 failed: named and back to its owner (exit 3) once the rest landed; #8 is waited for, said once
+  assert.equal(r.code, 3, r.out);
+  assert.equal(r.out.match(/#8: checks running; waiting/g)?.length, 1, r.out);
+  assert.match(r.out, /#9: not ready \(a check failed\)/);
+  assert.deepEqual(f.log(), ['create 101 train/7-8 Merge train: #7, #8', 'merge 101']);
+  assert.match(r.out, /#8: merged \(train #101\)/);
+});
+
+test('merge-when-green --one: lands the listed PRs one at a time, as before trains (B-152)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  const r = f.run(['--one', '7', '8']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
+});
+
+test('merge-when-green: a PR conflicting with its base or closed is named, the rest land, and the exit says so (B-152)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8, { mergeable: 'CONFLICTING' }), 9: f.pr(9, { state: 'CLOSED' }) });
+  const r = f.run(['7', '8', '9']);
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /#8: not ready \(conflicts with its base\)/);
+  assert.match(r.out, /#9: not ready \(closed\)/);
+  assert.deepEqual(f.log(), ['merge 7']);
+});
+
+test('merge-when-green: a PR pending for ten rounds no longer holds the ready ones back (review of #455)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: [] }) }, [], [], { ripen: { 8: 14 } });
+  const r = f.run(['7', '8']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#8: checks pending for 10 rounds; the ready PRs land without it/);
+  // #7 lands alone; #8 lands once its checks pass, updated from main first
+  assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
 });

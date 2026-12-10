@@ -1320,11 +1320,11 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   };
 
   pr('MERGEABLE', [ok, { name: 'CodeQL', status: 'COMPLETED', conclusion: 'FAILURE' }]); // an optional check failing stops it
-  let r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], { PATH }); // seen twice on the same commit
+  let r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH }); // seen twice on the same commit
   assert.equal(r.code, 3);
   assert.match(r.out, /#7: failed: CodeQL/);
   pr('CONFLICTING', [ok]);
-  r = run(dir, 'merge-when-green.mjs', ['7'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7'], { PATH });
   assert.equal(r.code, 2);
   assert.equal(merged(), '');
   pr('MERGEABLE', [
@@ -1332,21 +1332,21 @@ test('merge-when-green: merges only when every check passed and it can merge; st
     { context: 'legacy', state: 'SUCCESS' },
     { name: 'skipped', status: 'COMPLETED', conclusion: 'SKIPPED' },
   ]);
-  r = run(dir, 'merge-when-green.mjs', ['7'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7'], { PATH });
   assert.equal(r.code, 0, r.out);
   assert.equal(merged(), 'merge 7\n');
   // F-120-T01: a PR merged before or during the run exits 0 with a message; one closed without merging stops it (6)
   pr('MERGED', [ok], { state: 'MERGED' });
-  r = run(dir, 'merge-when-green.mjs', ['7'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7'], { PATH });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#7: merged\n/);
   pr('CLOSED', [ok], { state: 'CLOSED' });
-  r = run(dir, 'merge-when-green.mjs', ['7'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7'], { PATH });
   assert.equal(r.code, 6, r.out);
   assert.match(r.out, /#7: closed without merging/);
   assert.doesNotMatch(r.out, /all done/);
   // the PRs after it are named, not silently dropped (review of #372)
-  r = run(dir, 'merge-when-green.mjs', ['7', '12', '13'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '12', '13'], { PATH });
   assert.equal(r.code, 6, r.out);
   assert.match(r.out, /#7: closed without merging; not looked at: #12, #13/);
   // GitHub times out twice, then answers: the watcher waits and merges; ten failures in a row give up with exit 1
@@ -1356,11 +1356,11 @@ test('merge-when-green: merges only when every check passed and it can merge; st
     log: '',
   });
   pr('MERGEABLE', [ok]);
-  r = run(dir, 'merge-when-green.mjs', ['8', '--every', '0'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '8', '--every', '0'], { PATH });
   assert.equal(r.code, 0, r.out);
   assert.equal(merged(), 'merge 8\n');
   write(dir, { n: '0', fail: '99' });
-  r = run(dir, 'merge-when-green.mjs', ['8', '--every', '0'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '8', '--every', '0'], { PATH });
   assert.equal(r.code, 1);
   assert.match(r.out, /gh failed 10 times in a row: TLS handshake timeout/);
 });
@@ -1409,7 +1409,7 @@ esac
     views.forEach((checks, i) => (files[`views/${i + 1}.json`] = view(checks)));
     for (const [id, job] of Object.entries(jobs)) files[`jobs/${id}.json`] = job;
     write(dir, files);
-    return run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], { PATH });
+    return run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH });
   };
   const log = () => readFileSync(join(dir, 'log'), 'utf8');
   const unstarted = { steps: [], runner_name: null };
@@ -1496,7 +1496,7 @@ test('merge-when-green: checks pending for ten rounds read GitHub status and nam
   const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
   const status = (incidents) => `data:application/json,${encodeURIComponent(JSON.stringify({ incidents }))}`;
   const outage = [{ name: 'Delays in GitHub Actions', components: [{ name: 'Actions' }] }];
-  let r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], {
+  let r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], {
     PATH,
     MERGE_WHEN_GREEN_STATUS_URL: status(outage),
   });
@@ -1506,7 +1506,10 @@ test('merge-when-green: checks pending for ten rounds read GitHub status and nam
   assert.equal(existsSync(join(dir, 'log')), false, 'never merges on pending');
   write(dir, { n: '0' });
   const other = [{ name: 'Pages degraded', components: [{ name: 'Pages' }] }];
-  r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], { PATH, MERGE_WHEN_GREEN_STATUS_URL: status(other) });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], {
+    PATH,
+    MERGE_WHEN_GREEN_STATUS_URL: status(other),
+  });
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /outage/);
   assert.match(r.out, /#7: checks pending for 10 rounds/);
@@ -1529,7 +1532,7 @@ test('merge-when-green: runs gh outside any checkout with --repo so no local bra
   });
   execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
   const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
-  const r = run(dir, 'merge-when-green.mjs', ['9', '--every', '0'], { PATH });
+  const r = run(dir, 'merge-when-green.mjs', ['--one', '9', '--every', '0'], { PATH });
   assert.equal(r.code, 0, r.out);
   const calls = readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n');
   assert.ok(calls.length >= 3, calls.join('\n'));
@@ -1819,7 +1822,7 @@ cat "$d/pr.json"
     'queued.json': q(true),
     'after.json': { ...open, state: 'MERGED' },
   });
-  let r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], { PATH });
+  let r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#7: queued/);
   assert.match(r.out, /#7: merged/);
@@ -1830,7 +1833,7 @@ cat "$d/pr.json"
   rmSync(join(dir, 'after.json'));
   write(dir, { 'pr.json': open, 'queue.json': q(false), 'queued.json': q(true) });
   writeFileSync(join(dir, 'queued.json'), JSON.stringify(q(false)));
-  r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH });
   assert.equal(r.code, 4, r.out);
   assert.match(r.out, /#7: left the merge queue/);
   // already in the queue when the run starts: watched, never queued again, and reported once GitHub merges it
@@ -1845,7 +1848,7 @@ if [ "$2" = merge ]; then printf '%s\\n' "$@" > "$d/merge-args"; exit 0; fi
 if [ -f "$d/seen" ]; then printf '%s' '{"state":"MERGED"}'; else touch "$d/seen"; cat "$d/pr.json"; fi
 `,
   });
-  r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], { PATH });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#7: merged/);
   assert.equal(existsSync(join(dir, 'merge-args')), false);
@@ -1898,7 +1901,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 
   // green against an older main: updated from main (bound to the inspected head, no force), merged on the new head
   write(dir, { 'pr.json': green, 'behind.json': { h1: 3, h2: 0 }, log: '' });
-  let r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], env);
+  let r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], env);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#7: 3 commits behind main; updated the branch, waiting for its checks/);
   let log = lines();
@@ -1909,7 +1912,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 
   // up to date: merged without an update
   write(dir, { 'pr.json': green, 'behind.json': { h1: 0 }, log: '' });
-  r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], env);
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], env);
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(
     lines().map((l) => l.split(' ')[0]),
@@ -1918,7 +1921,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 
   // GitHub never says whether it is behind: never merged, gives up like any other unanswered call (exit 1)
   write(dir, { 'pr.json': green, 'behind.json': { h1: 'fail' }, log: '' });
-  r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], env);
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], env);
   assert.equal(r.code, 1, r.out);
   log = lines();
   assert.ok(log.length >= 10 && log.every((l) => l.startsWith('compare ')), log.join('\n'));
@@ -1969,7 +1972,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
   });
   write(dir, { 'pr-7.json': green(7), 'pr-8.json': green(8), 'pr-9.json': green(9) });
   const env = { GH_REPO: 'octocat/hello-world', PATH: `${join(dir, 'bin')}:${process.env.PATH}` };
-  const r = run(dir, 'merge-when-green.mjs', ['7', '8', '9', '--every', '0'], env);
+  const r = run(dir, 'merge-when-green.mjs', ['--one', '7', '8', '9', '--every', '0'], env);
   assert.equal(r.code, 0, r.out);
   const log = readFileSync(join(dir, 'log'), 'utf8').trim().split('\n');
   assert.deepEqual(
@@ -2033,7 +2036,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
   });
   write(dir, { 'pr-7.json': green(7, true), 'pr-8.json': green(8, true), 'pr-9.json': green(9, false) });
   const env = { GH_REPO: 'octocat/hello-world', PATH: `${join(dir, 'bin')}:${process.env.PATH}` };
-  const r = run(dir, 'merge-when-green.mjs', ['7', '8', '9', '--every', '0'], env);
+  const r = run(dir, 'merge-when-green.mjs', ['--one', '7', '8', '9', '--every', '0'], env);
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /waiting before updating/, 'drafts are not in CI');
   assert.deepEqual(readFileSync(join(dir, 'log'), 'utf8').trim().split('\n'), ['update 9', 'merge 9']);
@@ -2069,13 +2072,13 @@ if (a[0] === 'api' && a[1] === 'graphql') {
   execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
   const env = { GH_REPO: 'octocat/hello-world', PATH: `${join(dir, 'bin')}:${process.env.PATH}` };
   const lines = () => readFileSync(join(dir, 'log'), 'utf8').trim().split('\n').filter(Boolean);
-  let r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], env);
+  let r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], env);
   assert.equal(r.code, 5, r.out);
   assert.match(r.out, /#7: behind main and GitHub refused to update it: .*HTTP 422/);
   assert.deepEqual(lines(), ['update']);
   // accepted, but the head never moves: asked again after ten rounds, never merged (the PR closes in the fake)
   write(dir, { 'update.txt': 'ok', log: '', views: '0' });
-  r = run(dir, 'merge-when-green.mjs', ['7', '--every', '0'], env);
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], env);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#7: the head has not moved after the update; updating again/);
   assert.ok(lines().filter((l) => l === 'update').length >= 2, lines().join('\n'));
@@ -2094,7 +2097,7 @@ printf '%s' '{"state":"OPEN","mergeable":"MERGEABLE","isDraft":false,"headRefOid
 `,
   });
   execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
-  const r = run(dir, 'merge-when-green.mjs', ['7'], { PATH: `${join(dir, 'bin')}:${process.env.PATH}` });
+  const r = run(dir, 'merge-when-green.mjs', ['--one', '7'], { PATH: `${join(dir, 'bin')}:${process.env.PATH}` });
   assert.equal(r.code, 0, r.out);
   assert.match(readFileSync(join(dir, 'merge-args'), 'utf8'), /--match-head-commit\ninspected-head/);
 });
