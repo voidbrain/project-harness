@@ -26,6 +26,10 @@ A project that ran `node tools/work-items.mjs migrate` on its record files (F-12
 - The owner's part of a JSON record is a step with `effort.ownerKind`, so `new -- record --human` is refused there. Its Issue, Reproduce, Check and Next values are written as one line each, and a value that starts with `|`, holds a status line or `<details>` is refused before anything is written.
 - The rules above about the signal table, the human-action line and the details block apply to Markdown records; the built ledger, where a project still builds one, renders the same look from the JSON.
 
+## Proposals
+
+A record or a document may list proposals for the owner to decide (nerv docs/decisions/workshop-v2.md §7) in one fenced ` ```proposals ` block: a JSON list, one object per proposal, with `id` (unique in the file), `title`, optional `detail` (short Markdown) and `doc` (a link), and `status`: `open`, `accepted`, `declined` or `postponed`. An accepted or declined proposal adds `decided` (the date) and `evidence` (the owner's words); a postponed one adds `until` (the date it waits for). `check:backlog` refuses a block that is not such a list, a missing id or title, a repeated id, an unknown field or status, a decision without its date and words, and a postponement without its date. Prose without a block is only prose.
+
 ## Visual cues and table integrity
 
 | Cue | Rule |

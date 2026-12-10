@@ -1238,6 +1238,61 @@ test('check-backlog: the archives may grow anywhere but never lose or change a l
   assert.equal(run(dir, 'check-backlog.mjs').code, 0);
 });
 
+// F-137-T01 (nerv docs/decisions/workshop-v2.md §7): a fenced proposals block in a record or a document is a JSON list of
+// proposals, each with an id unique in its file, a title and a status; a decided one names its date and the owner's
+// words, a postponed one its date; a task's proposals field names the document and its block.
+test('check-backlog: proposals blocks and the task proposals field are validated', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const block = (list) => '# Review\n\n## Proposals\n\n```proposals\n' + JSON.stringify(list, null, 2) + '\n```\n';
+  const good = [
+    {
+      id: 'C1',
+      title: 'Merge two rules',
+      detail: 'Short *Markdown*.',
+      doc: 'docs/reviews/coherence.md',
+      status: 'open',
+    },
+    { id: 'C2', title: 'Drop a check', status: 'accepted', decided: '2026-12-03', evidence: 'yes' },
+    { id: 'C3', title: 'Later', status: 'postponed', until: '2027-01-15' },
+  ];
+  const step = (proposals) => JSON.stringify({ id: 'F-001-T01', parent: 'F-001', proposals });
+  write(dir, {
+    'docs/BACKLOG.md': '# Backlog\n',
+    'docs/reviews/coherence.md': block(good),
+    'docs/work/records/F-001.md':
+      '# F-001\n\n' +
+      block([{ id: 'P1', title: 'A record proposal', status: 'declined', decided: '2026-12-04', evidence: 'no' }]),
+    'docs/work/tasks/F-001-T01.json': step('docs/reviews/coherence.md#proposals'),
+  });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  const bad = [
+    [[{ title: 'No id', status: 'open' }], /C?proposals.*missing id/],
+    [[{ id: 'C1', status: 'open' }], /C1: missing title/],
+    [[good[0], { ...good[0], title: 'Again' }], /C1: repeated id/],
+    [[{ id: 'C1', title: 'T', status: 'maybe' }], /C1: unknown status maybe/],
+    [[{ id: 'C1', title: 'T', status: 'accepted', decided: '2026-12-03' }], /C1: accepted needs decided and evidence/],
+    [[{ id: 'C1', title: 'T', status: 'postponed' }], /C1: postponed needs until/],
+  ];
+  for (const [list, message] of bad) {
+    write(dir, { 'docs/reviews/coherence.md': block(list) });
+    const r = run(dir, 'check-backlog.mjs');
+    assert.notEqual(r.code, 0, JSON.stringify(list));
+    assert.match(r.out, message);
+  }
+  write(dir, { 'docs/reviews/coherence.md': '# Review\n\n```proposals\nnot json\n```\n' });
+  assert.match(run(dir, 'check-backlog.mjs').out, /coherence\.md: a proposals block is not a JSON list/);
+  write(dir, {
+    'docs/reviews/coherence.md': block(good),
+    'docs/work/tasks/F-001-T01.json': step('docs/reviews/missing.md#proposals'),
+  });
+  assert.match(
+    run(dir, 'check-backlog.mjs').out,
+    /F-001-T01: proposals names docs\/reviews\/missing\.md, which has no proposals block/,
+  );
+});
+
 test("check-backlog: a record in a year's archive closed that year", (t) => {
   const dir = tmp(t);
   git(dir, 'init', '-q', '-b', 'main');

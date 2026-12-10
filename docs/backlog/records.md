@@ -16,6 +16,10 @@ Create a record (with its T01 step) or a step with `npm run new -- record|step โ
 - Reviewed is when status/evidence were actually reconciled, not an inferred merge date. Preserve existing dated history; do not invent dates.
 - Whenever you change a record, also read [human action](human-action.md) (the human-action line and the Issue / Reproduce / Check table every record carries, and when the line must change with the record) and [estimates](estimates.md), "Effort" (sizes, rationale, and reassessing effort when scope, dependencies, implementation or verification change).
 
+## Proposals
+
+A record or a document may list proposals for the owner to decide (nerv docs/decisions/workshop-v2.md ยง7) in one fenced ` ```proposals ` block: a JSON list, one object per proposal, with `id` (unique in the file), `title`, optional `detail` (short Markdown) and `doc` (a link), and `status`: `open`, `accepted`, `declined` or `postponed`. An accepted or declined proposal adds `decided` (the date) and `evidence` (the owner's words); a postponed one adds `until` (the date it waits for). `check:backlog` refuses a block that is not such a list, a missing id or title, a repeated id, an unknown field or status, a decision without its date and words, and a postponement without its date. Prose without a block is only prose.
+
 ## Visual cues and table integrity
 
 | Cue | Rule |
