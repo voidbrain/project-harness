@@ -96,7 +96,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
       - name: Build the views and run the publish hooks
@@ -116,7 +116,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
@@ -151,7 +151,9 @@ for (const file of [
       .join('\n')
       .replace(/\n{2,}/g, '\n')
       .trim();
-    if (code !== PUBLISH_WORKFLOW)
+    // B-153-T01: a pinned action's commit may change (a Dependabot bump); the pins are checked as commits below.
+    const unpinned = (text) => text.replace(/(uses: [\w.-]+\/[\w./-]+)@[0-9a-f]{40}\b/g, '$1@<commit>');
+    if (unpinned(code) !== unpinned(PUBLISH_WORKFLOW))
       problems.push(
         `${file}: must be exactly the reviewed backlog-views publisher (owner decision 2026-11-25, option A)`,
       );
