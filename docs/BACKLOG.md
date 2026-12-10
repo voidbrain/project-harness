@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 42.5 h agent + 0.75 h owner across 38 open steps of 10 features and 18 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 45 h agent + 0.75 h owner across 40 open steps of 10 features and 20 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -471,6 +471,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-158"></a>[🐞 B-158](#top)
+
+**merge-when-green gives up on a large PR: the compare answer overflows Node's 1 MiB buffer (ENOBUFS)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 landing nerv #1415 (NERV on 12.9.1, every record migrated to JSON, a few thousand changed files): core/tools/merge-when-green.mjs reads GitHub's compare (repos/…/compare/base...head) through execFileSync with the default 1 MiB maxBuffer only to take behind_by; the answer carries every file's patch, so a large PR or train gets spawnSync gh ENOBUFS ten rounds in a row and the lander exits 1 ('gh failed 10 times in a row') with the PR green and unmerged. Same family as B-157 (guard.mjs) and B-139 (dependency-audit.mjs). |
+| **Reproduce** | Put a fake gh first on PATH whose api repos/…/compare answer is valid JSON over 1 MiB (behind_by 0, many files with patches) and whose pr view answers a green, mergeable PR; run node core/tools/merge-when-green.mjs 1: it prints '#1: gh failed 10 times in a row: spawnSync gh ENOBUFS' instead of merging. |
+| **Check** | B-158-T01: test first (a compare answer over 1 MiB, the PR merges); then the compare call asks only for behind_by (gh api --jq .behind_by) or reads with a large maxBuffer like the neighbouring tools; a train's watch uses the same call. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-158-t01"></a>B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit | — | 0 h | 1 h | Planned | PR #462 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-158.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-158-T01: PR #462 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
 ### <a id="f-126"></a>[✨ F-126](#top)
 
 **A step can wait for a date: notBefore**
@@ -666,6 +707,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-155-T01: PR #459 batch 2. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="b-159"></a>[🐞 B-159](#top)
+
+**work-items pr refuses a JSON record: it looks for the PR / evidence row the migration removed**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-159-T01 — work:pr names the PR in the steps' prs when records are JSON (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 in nerv (on 12.9.1 after work-items migrate): node tools/work-items.mjs pr F-195 -- … stops with 'F-195: no PR / evidence row' because nameRecordPr (core/tools/work-items.mjs) still edits the Markdown table row, which a JSON-and-prose record no longer has; given step IDs it answers 'Name records as B-049 or F-091'. The agent then opens the PR by hand and writes each step's prs entry itself (nerv #1441, #1442), losing the predicted-number and follow-up-commit guarantees of work:pr. |
+| **Reproduce** | In a fixture with records as JSON and prose (after work-items migrate) and one open step, run node core/tools/work-items.mjs pr B-001 -- --title t --body b with a fake gh: it throws 'B-001: no PR / evidence row'. |
+| **Check** | B-159-T01: test first (a JSON record and its open steps; work:pr names the predicted PR in each open step's prs and opens the PR; a taken number gets the follow-up commit); Markdown records keep today's behaviour. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-159-t01"></a>B-159-T01 — work:pr names the PR in the steps' prs when records are JSON | — | 0 h | 1.5 h | Planned | PR #462 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-159.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-159-T01: PR #462 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |

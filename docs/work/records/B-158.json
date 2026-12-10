@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-158",
+  "kind": "bug",
+  "title": "merge-when-green gives up on a large PR: the compare answer overflows Node's 1 MiB buffer (ENOBUFS)",
+  "priority": "P2",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}
