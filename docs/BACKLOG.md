@@ -489,10 +489,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-158-t01"></a>B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit | — | 0 h | 1 h | Planned |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-158-t01"></a>B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit | — | 0 h | 1 h | Planned | PR #462 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -501,7 +501,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-158-T01: PR #462 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -735,10 +735,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-159-t01"></a>B-159-T01 — work:pr names the PR in the steps' prs when records are JSON | — | 0 h | 1.5 h | Planned |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-159-t01"></a>B-159-T01 — work:pr names the PR in the steps' prs when records are JSON | — | 0 h | 1.5 h | Planned | PR #462 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -747,7 +747,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-159-T01: PR #462 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
