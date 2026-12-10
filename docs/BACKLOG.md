@@ -571,10 +571,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Planned | templates-and-rules |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #459 batch 2 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -583,7 +583,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-155-T01: PR #459 batch 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -1144,8 +1144,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-153-t01"></a>B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #456 recorded |
-| 🟢 Small | <a id="b-153-t02"></a>B-153-T02 — angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow | — | 0 h | 0.5 h | Planned | templates-and-rules | — |
+| 🟢 Small | <a id="b-153-t01"></a>B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #456 recorded; PR #459 batch 2 |
+| 🟢 Small | <a id="b-153-t02"></a>B-153-T02 — angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #459 batch 2 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | |
 
 <details>
@@ -1155,7 +1155,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-153-T01: PR #456 recorded. — |
+| PR / evidence | Steps: B-153-T01: PR #456 recorded; PR #459 batch 2 · B-153-T02: PR #459 batch 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
