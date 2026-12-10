@@ -682,9 +682,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step (Planned).
+💻 **→** Next: B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -696,7 +696,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #459 batch 2 |
+| 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #459 batch 2; PR #463 NERV queue A batch 11 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -706,7 +706,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-155-T01: PR #459 batch 2. — |
+| PR / evidence | Steps: B-155-T01: PR #459 batch 2; PR #463 NERV queue A batch 11. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
