@@ -42,6 +42,10 @@
     {
       "pr": 444,
       "note": "rewritten to follow the decision"
+    },
+    {
+      "pr": 457,
+      "note": "batch 3"
     }
   ],
   "areas": [
