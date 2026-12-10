@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 39.5 h agent + 0.75 h owner across 34 open steps of 12 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 42 h agent + 0.75 h owner across 35 open steps of 12 features and 13 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -649,7 +649,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 7 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason (Planned).
 
@@ -664,9 +664,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-139-t01"></a>F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason | — | 0 h | 1 h | Planned | — | [F-139-T02](#f-139-t02), [F-139-T03](#f-139-t03) | templates-and-rules | PR #450 recorded; PR #451 the library too |
-| 🟡 Medium | <a id="f-139-t02"></a>F-139-T02 — check:conventions refuses a component that hand-builds what the shared UI library provides | — | 0 h | 2.5 h | Planned | [F-139-T01](#f-139-t01) | — | templates-and-rules | PR #450 recorded; PR #451 the library too |
+| 🟡 Medium | <a id="f-139-t02"></a>F-139-T02 — check:conventions refuses a component that hand-builds what the shared UI library provides | — | 0 h | 2.5 h | Planned | [F-139-T01](#f-139-t01) | [F-139-T04](#f-139-t04) | templates-and-rules | PR #450 recorded; PR #451 the library too |
 | 🟢 Small | <a id="f-139-t03"></a>F-139-T03 — The style guide's UI families: each family of drawn things names its one shared part | — | 0 h | 1 h | Planned | [F-139-T01](#f-139-t01) | — | templates-and-rules | PR #450 recorded; PR #451 the library too |
-| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 4.5 h | 0 of 3 completed | | | | |
+| 🟡 Medium | <a id="f-139-t04"></a>F-139-T04 — Hand-built UI is counted, can only go down, and every reconcile lowers it until zero | — | 0 h | 2.5 h | Planned | [F-139-T02](#f-139-t02) | — | templates-and-rules | — |
+| 🔴 Large | **Total** | — | 0 h (0 of 4 steps recorded) | 7 h | 0 of 4 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
