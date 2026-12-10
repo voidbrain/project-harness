@@ -653,10 +653,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-156-t01"></a>B-156-T01 — A waiting owner step marks its record with ⏳ and its face | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-156-t01"></a>B-156-T01 — A waiting owner step marks its record with ⏳ and its face | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #460 fix |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -665,7 +665,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-156-T01: PR #460 fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
