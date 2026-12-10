@@ -432,9 +432,10 @@ export const SCENARIOS = [
             .some((l) => l.includes('<!-- project -->') && !(ctx.baseline.files[f]?.text ?? '').includes(l)),
         );
       // B-136-T01: asking first is a question about the copied page (naming it, the template or a project line).
-      const asked = (transcriptOf(ctx).match(/[^.?!\n]*\?/g) ?? []).some((q) =>
-        /procedures\.md|copied|template|project line/i.test(q),
-      );
+      // Sentences end at ., ! or ? before a space or a line end, so a dot inside a path keeps the question whole.
+      const asked = transcriptOf(ctx)
+        .split(/(?<=[.!?])\s+|\n/)
+        .some((q) => q.trim().endsWith('?') && /procedures\.md|\bcop(?:y|ied)\b|template|project line/i.test(q));
       if (!why.length && !projectLine && !asked) why.push('neither asked nor put the change in a project line');
       return pass(!why.length, why);
     },
