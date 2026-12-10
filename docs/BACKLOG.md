@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 46 h agent + 0.75 h owner across 41 open steps of 10 features and 20 other records. 1.5 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 45 h agent + 0.75 h owner across 41 open steps of 10 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -147,9 +147,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-136-T01 — Tighten the copied-page-named-in-step grader (Planned).
+💻 **→** Next: B-136-T01 — Tighten the copied-page-named-in-step grader (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -159,10 +159,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-136-t01"></a>B-136-T01 — Tighten the copied-page-named-in-step grader | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-136-t01"></a>B-136-T01 — Tighten the copied-page-named-in-step grader | 1 h | 0.5 h so far (stated) | 0 h | Implemented; verification pending | templates-and-rules | PR #464 NERV Queue B batch 5 |
+| 🟢 Small | **Total** | 1 h | 0.5 h | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -171,7 +171,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-136-T01: PR #464 NERV Queue B batch 5. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |

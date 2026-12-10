@@ -33,7 +33,12 @@
     "actualAgentHours": 0.5,
     "actualSource": "stated"
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 464,
+      "note": "NERV Queue B batch 5"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
