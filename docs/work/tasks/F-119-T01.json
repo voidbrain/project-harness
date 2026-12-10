@@ -4,7 +4,7 @@
   "parent": "F-119",
   "title": "Design: template location, generator command, what the rules keep",
   "goal": "One way to create every templated document",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-03 in the 𖣂 NERV chat: \"yes for all templates\"",
     "A short decision: templates live in the harness (copied to projects), one generator command (for example `node tools/new.mjs <kind> …`), the checks keep enforcing the format, the rules say \"create X with the generator\" instead of describing the format; a token count of the always-loaded and per-procedure rules before",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

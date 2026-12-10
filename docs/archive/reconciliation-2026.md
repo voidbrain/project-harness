@@ -273,3 +273,27 @@ PR [#347](https://github.com/voidbrain/project-harness/pull/347) adds `docs/area
 ## 2026-12-05 — v11.2.0 published (main `ed1d795`, logged in #384)
 
 [#382](https://github.com/voidbrain/project-harness/pull/382) merged on green CI (main CI green on `ed1d795`) and [v11.2.0](https://github.com/voidbrain/project-harness/releases/tag/v11.2.0) is published. F-117, F-120, F-121 and F-123 closed and archived.
+
+## 2026-12-05 — main `05a7447`
+
+PRs [#381](https://github.com/voidbrain/project-harness/pull/381) and [#384](https://github.com/voidbrain/project-harness/pull/384) to [#396](https://github.com/voidbrain/project-harness/pull/396) merged on green CI. Records: #381: F-108 (T09, next major); #384: the v11.2.0 closures (F-117, F-120, F-121, F-123), logged in the entry above; #385: B-133; #386: B-134; #387: F-122 (T01); #388, #389: F-106 (T01); #390: F-109 (T01); #391, #393: B-136, F-111; #392, #394: B-126, F-119; #396: B-137. #387, #388 and #390 each said "needs a fresh-context review before merge" and merged without one; the review runs after the merge (queue 2 batch 5) and its outcome is recorded on F-122-T01, F-106-T01 and F-109-T01. Open: 🦺 Harness#397 (F-119-T12, draft).
+
+## 2026-12-05 — v12.0.0 published (main `c8213d0`, logged in #405)
+
+[#397](https://github.com/voidbrain/project-harness/pull/397) to [#404](https://github.com/voidbrain/project-harness/pull/404) merged on green CI (main CI green on `c8213d0`) and [v12.0.0](https://github.com/voidbrain/project-harness/releases/tag/v12.0.0) is published. Records: #397: F-119-T12, B-126 (closed as noise), B-140 recorded; #398: F-122-T02, B-138, B-139 recorded; #399: F-106-T02; #400: F-109-T02; #401, #402: F-111-T02, F-111-T03 (each with a fresh-context review; F-111 stays open until a real-model run, which needs the owner's approval); #403: F-112-T01 waits on the owner (F-112-T03); #404: the release. F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed and archived on the tag.
+
+## 2026-12-07 — v12.2.0 published (main `d70ff23`, logged in #423)
+
+PRs #405, #406, #407, #408, #409, #410, #411, #412, #413, #414, #415, #416, #417, #418, #419, #420, #421, #422 merged on green CI. #405: no record; #406: F-127; #407: F-128; #408: F-128; #409: F-111; #410: F-112; #411: F-125; #412: F-125; #413: no record; #414: no record; #415: F-127; #416: F-129, F-130, F-131; #417: F-132; #418: no record; #419: F-129, F-130, F-131, F-132; #420: F-129; #421: F-130; #422: F-129, F-130, F-131, F-132.
+
+## 2026-12-08 — v12.2.1 and v12.2.2 published (main `bf6b0d9`, logged in #427)
+
+PRs #424, #425, #426 merged on green CI (main CI green on `bf6b0d9`). #424: B-141 (v12.2.1, new.mjs escaping, closed the CodeQL alerts on new.mjs); #425: B-142 recorded (six older code-scanning alerts, open); #426: B-143 (v12.2.2, check-conventions skips type-only imports). B-141 and B-143 closed on their tags.
+
+## 2026-12-08 — v12.3.0 published (main `230f2ed`, logged in the full audit of 2026-12-08)
+
+PRs #427, #428, #429, #430 merged on green CI. #427: B-141, B-143 (closed on v12.2.1 and v12.2.2, logged); #428: B-144 recorded (reconcile:draft misses PRs named only in a step's `prs`, open; it listed all four PRs here as "no record"); #429: F-125-T03 verified; #430: F-126-T01 (notBefore, released as v12.3.0; implemented, waits on 𖣂 NERV reading it). F-096 and F-116 closed: every step closed or verified.
+
+## 2026-12-09 — areas pass
+
+[#448](https://github.com/voidbrain/project-harness/pull/448): each open step without an area takes the area of its record (owner 2026-12-09, NERV chat); the lasting fix is project-harness:B-150.

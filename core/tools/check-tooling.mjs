@@ -4,9 +4,12 @@
 //   format   the npm script that checks formatting without writing (default "format:check")
 //   lint     the npm script that lints (default "lint")
 //   exempt   a recorded reason why the repository has no source code to format or lint (replaces both)
-//   pins     "fail" to fail on a workflow action not pinned to a commit SHA (default: warn, until the next major)
+//   pins     "warn" to only warn on a workflow action not pinned to a commit SHA (default: fail, since 12.0.0)
 // Every `uses:` in .github/workflows must be pinned to a full commit SHA (`owner/repo@<40 hex>`, a trailing `# v1.2.3`
 // comment allowed), a local `./` action or a `docker://` image by `@sha256:` digest (F-108-T01): a tag can move.
+// A repository without .github/dependabot.yml gets a note, never a failure: without it the pins never move (F-106-T03).
+// A CI that does not run `npm run deps:audit` gets a note, and fails once `audit.dependencies` is "enforce"; nothing
+// when it is "off" (F-106-T02).
 // Known limits: composite actions under .github/actions are not scanned for pins. it reads npm scripts and workflow text, not what they do. A script that does nothing, a step that
 // cannot fail (`|| true`, `if: false`), a workflow that never runs on pull requests and checks run only inside a
 // composite action or with `--prefix` are not detected. Review covers those.
@@ -24,6 +27,13 @@ if (existsSync(join(root, '.harness.json')))
     problems.push('.harness.json is not valid JSON: the tooling settings cannot be read.');
   }
 const settings = stamp.tooling ?? {};
+// F-106-T02: the dependency audit's setting; its own problems get their own hint below.
+const audit = stamp.audit?.dependencies ?? 'warn';
+const auditProblems = [];
+if (!['warn', 'enforce', 'off'].includes(audit))
+  auditProblems.push(
+    `audit.dependencies must be "warn", "enforce" or "off" in .harness.json, not ${JSON.stringify(audit)}.`,
+  );
 let success = '';
 
 if (settings.exempt !== undefined) {
@@ -62,6 +72,12 @@ if (settings.exempt !== undefined) {
   if (names.format === names.lint)
     problems.push('tooling.format and tooling.lint name the same script: both are required.');
   if (!problems.length) success = `Tooling: "${names.format}" and "${names.lint}" exist and run in CI.`;
+  if (audit !== 'off' && !reached.has('deps:audit')) {
+    const missing =
+      'No CI workflow runs "npm run deps:audit": known vulnerabilities in production dependencies go unseen.';
+    if (audit === 'enforce') auditProblems.push(missing);
+    else console.log(`! ${missing} See docs/apply/write-tools.md, "Dependency audit".`);
+  }
 }
 
 // F-108-T01: actions and reusable workflows pinned to a commit SHA, whatever tooling.exempt says. Lines inside a block
@@ -95,13 +111,24 @@ if (existsSync(workflowDir))
       });
   }
 
-// 11.1.0 is a minor release: unpinned actions fail only with tooling.pins "fail"; otherwise they warn (F-108-T09 makes
-// failing the default in the next major).
-if (settings.pins === 'fail') problems.push(...pinProblems);
+// F-108-T09: unpinned actions fail by default since 12.0.0; tooling.pins "warn" keeps 11.1.0's warning.
+if (settings.pins !== undefined && settings.pins !== 'warn' && settings.pins !== 'fail')
+  problems.push(`tooling.pins must be "warn" or "fail" in .harness.json, not ${JSON.stringify(settings.pins)}.`);
+const pinsFail = settings.pins === 'warn' ? 0 : pinProblems.length;
+if (pinsFail) problems.push(...pinProblems);
 else for (const pin of pinProblems) console.log(`! ${pin}`);
+// F-106-T03: without Dependabot, pinned actions never receive updates (a note, never a failure).
+if (!['yml', 'yaml'].some((ext) => existsSync(join(root, `.github/dependabot.${ext}`))))
+  console.log(
+    '! No .github/dependabot.yml: pinned workflow actions never receive updates. Copy core/.github/dependabot.yml (docs/apply/write-tools.md).',
+  );
+problems.push(...auditProblems);
 if (!problems.length && success) console.log(success);
 if (problems.length) {
   for (const problem of problems) console.error(`✗ ${problem}`);
-  console.error('See APPLY.md, "Lint and format config". The harness requires both for every stack.');
+  if (problems.length > pinsFail + auditProblems.length)
+    console.error('See APPLY.md, "Lint and format config". The harness requires both for every stack.');
+  if (pinsFail) console.error('See docs/apply/reconcile.md, "Updating GitHub Actions pins".');
+  if (auditProblems.length) console.error('See docs/apply/write-tools.md, "Dependency audit".');
   process.exitCode = 1;
 }

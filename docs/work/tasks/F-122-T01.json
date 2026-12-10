@@ -4,11 +4,13 @@
   "parent": "F-122",
   "title": "Remove the dashboard procedures and the dashboard output of solution.mjs",
   "goal": "No template file describes or writes the retired dashboard",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The dashboard pages and their procedure-table rows removed; solution.mjs keeps check (manifest, references) and drops dashboard, --write and --prune-order with their tests (no dead code)",
     "F-103 and F-104 closed as superseded, or rewritten against the live index, with the reason",
-    "check:fast green"
+    "check:fast green",
+    "2026-12-05, implemented (queue 2 batch 3): solution.mjs keeps check, --json and migrate-order (about 1,310 lines removed: dashboard, --write, --prune-order, the owner view, runway, health, gap review and remaining-effort aggregation); 45 dashboard tests removed, the reader and source tests now read `check --json`. The three dashboard pages and their procedure rows are removed; the reading rules move to solution-refresh.md, \"Reading backlogs\"; the B-058 order exception is kept without its tool. F-103 and F-104 were already closed as not built here, by the owner's decision (#375): their checks moved to coordinator:F-033-T14 and F-033-T17",
+    "Review: post-merge design-reviewer (fresh context, 2026-12-05, queue 2 batch 5): no bugs; no dangling references, tools/ and core/tools/ copies identical, check still passes on the coordinator manifest (its old dashboard key is ignored). Nits: docs/design/apply-split-traceability.md:45 quotes the old Dashboard bullet; no test that dashboard, --write and --prune-order are refused"
   ],
   "dependsOn": [
     "coordinator:F-033-T05"
@@ -37,14 +39,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-03",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },
   "areas": [
     "live-index-migration"
+  ],
+  "prs": [
+    {
+      "pr": 387,
+      "note": "implemented; awaits review"
+    }
   ]
 }

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-140-T02",
+  "parent": "B-140",
+  "title": "Choose the fix with the owner",
+  "goal": "Choose the fix with the owner",
+  "status": "planned",
+  "acceptance": [
+    "From B-140-T01's cause, the owner chooses the fix (tool or rule text) and approves the rerun at --times=10 (B-140 Check)"
+  ],
+  "dependsOn": [
+    "B-140-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

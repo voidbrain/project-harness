@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "11.2.0",
+  "version": "12.6.0",
   "stacks": [
     "core"
   ],
@@ -16,6 +16,7 @@
     "tools/check-conflict-markers.mjs": "core/tools/check-conflict-markers.mjs",
     "tools/check-freshness.mjs": "core/tools/check-freshness.mjs",
     "tools/check-tooling.mjs": "core/tools/check-tooling.mjs",
+    "tools/dependency-audit.mjs": "core/tools/dependency-audit.mjs",
     "tools/check-harness.mjs": "core/tools/check-harness.mjs",
     "tools/ci-status.mjs": "core/tools/ci-status.mjs",
     "tools/code-map.mjs": "core/tools/code-map.mjs",
@@ -36,6 +37,7 @@
     "docs/agents/maintenance.md": "core/docs/agents/maintenance.md",
     "tools/maintenance.mjs": "core/tools/maintenance.mjs",
     ".github/workflows/maintenance.yml": "core/.github/workflows/maintenance.yml",
+    ".github/dependabot.yml": "core/.github/dependabot.yml",
     "tools/check-audits.mjs": "core/tools/check-audits.mjs",
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
@@ -51,6 +53,7 @@
     "tools/work-items.mjs": "core/tools/work-items.mjs",
     "tools/new.mjs": "core/tools/new.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
+    "tools/overlap.mjs": "core/tools/overlap.mjs",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",
     "docs/agents/parallel-work-plans.md": "core/docs/agents/parallel-work-plans.md",
@@ -224,7 +227,8 @@
         "docs/work/**",
         "docs/agents/model-profiles.json",
         "core/tools/work-items.mjs",
-        "core/tools/task-claims.mjs"
+        "core/tools/task-claims.mjs",
+        "core/tools/overlap.mjs"
       ],
       "then": "Regenerate the source-owned backlog and validate explicit tasks, profile evidence and claim contracts.",
       "run": "node tools/work-items.mjs build && node tools/work-items.mjs check",
@@ -251,7 +255,7 @@
   "maintenance": {
     "enabled": true,
     "reviewDays": 7,
-    "requireMeasurement": true,
+    "requireMeasurement": false,
     "inputs": [
       "AGENTS.md",
       "docs/BACKLOG-RULES.md",
@@ -298,9 +302,6 @@
       "core/tools/check-rules.mjs",
       "docs/agents/mcp.md",
       "docs/agents/solution-profile.md",
-      "core/docs/agents/solution-dashboard.md",
-      "core/docs/agents/solution-dashboard-views.md",
-      "core/docs/agents/solution-gaps.md",
       "docs/agents/skills.md",
       "docs/agents/skills-discovery.md",
       "docs/agents/audit.md",

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-135",
+  "kind": "bug",
+  "title": "backlog-index counts another repository's PR written in text (\"NERV #404\") as this repository's PR",
+  "priority": "P3",
+  "opened": "2026-12-04",
+  "reviewed": "2026-12-04"
+}

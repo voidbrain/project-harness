@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-126",
+  "kind": "feature",
+  "title": "A step can wait for a date: notBefore",
+  "priority": "P2",
+  "opened": "2026-12-04",
+  "reviewed": "2026-12-04"
+}

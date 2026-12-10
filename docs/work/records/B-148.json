@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-148",
+  "kind": "bug",
+  "title": "merge-when-green updates every behind PR in its list at once, past the two-in-CI rule",
+  "priority": "P2",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

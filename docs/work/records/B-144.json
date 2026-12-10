@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-144",
+  "kind": "bug",
+  "title": "reconcile:draft reports a PR named only in a step's prs as named by no record",
+  "priority": "P3",
+  "opened": "2026-12-08",
+  "reviewed": "2026-12-08"
+}

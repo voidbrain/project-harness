@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-129-T03",
+  "parent": "F-129",
+  "title": "Backlog review: look for overlapping, superseded and contradicting open steps in this project",
+  "goal": "Before a step is planned or a queue is filled, overlapping, superseded and contradicting work is found and settled",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-07 (in a 𖣂 NERV session): \"this went against so many harness rules i dont even undestand how was possible. separation of competence and concepts between coordinator, harness, bricks, nerv and openbando, fpvbuddy, hobo, ... solid and dry, angular best principels. … add a procedure to find contraddictions, overlaps and duplications, in project and cross project. add a procedure to find code duplication, wrong domains etc. in project and cross project.\"",
+    "One paragraph in docs/backlog/review.md (no new procedure page): before recording a step or filling a queue, and in the audit's backlog area, compare it with the open steps and what is already built in this repository; each finding is merged, superseded with its reason in both, sent to the owner as a Decision, or marked distinct",
+    "Across repositories: the solution coordinator's cross-project audit (stale cross-references, plans against later decisions) and gap review, linked, not copied",
+    "check:rules passes",
+    "2026-12-07, implemented: docs/backlog/review.md \"Overlapping plans\" (merge, supersede with the reason in both, Decision to the owner, or kept apart with why; cross-repository findings from the coordinator's cross-project audit and gap review, linked); the audit's backlog area points to it. Core and copy identical; check:template, check:rules and format:check pass"
+  ],
+  "dependsOn": [
+    "F-129-T01"
+  ],
+  "resources": [
+    "core/docs/backlog/review.md",
+    "docs/backlog/review.md",
+    "core/docs/agents/audit.md",
+    "docs/agents/audit.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-07.",
+    "reviewed": "2026-12-07",
+    "agentHours": 0,
+    "estimateAgentHours": 0.5
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 416
+    },
+    {
+      "pr": 418
+    },
+    {
+      "pr": 419
+    }
+  ],
+  "areas": [
+    "one-version"
+  ]
+}

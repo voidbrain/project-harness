@@ -4,15 +4,22 @@
   "parent": "F-108",
   "title": "Unpinned actions fail by default in the next major",
   "goal": "Make the action pin check fail by default once a major release allows adopters to be required to change files",
-  "status": "planned",
+  "status": "closed",
   "dependsOn": [
     "F-108-T08"
   ],
   "acceptance": [
     "From the review of #368 (2026-12-04): 11.1.0 had to stay minor (F-108-T08), so check:tooling only warns on an unpinned action unless `.harness.json` sets `tooling.pins: \"fail\"` (this repository does). In the next major release the default becomes fail, `tooling.pins: \"warn\"` keeps the old behaviour, and the CHANGELOG names the change and how to pin (owner to confirm the warn-first choice; cheap to undo)",
-    "Failing test committed first: a tag-pinned fixture with no setting expects exit 1 against the 11.1.0 tool; the change never edits that test to pass"
+    "Failing test committed first: a tag-pinned fixture with no setting expects exit 1 against the 11.1.0 tool; the change never edits that test to pass",
+    "2026-12-05, implemented in #381 (queue batch 2): check:tooling fails on an unpinned action unless .harness.json sets tooling.pins \"warn\", which keeps 11.1.0's warning; CHANGELOG gains an Unreleased (next major, 12.0.0) entry naming the change and how to pin; docs/apply/write-tools.md updated. The warn-first choice stays as the step proposed (cheap to undo; owner to confirm with the release). The 11.1.0 warn-by-default test is replaced deliberately by two tests (no setting fails, \"warn\" warns), committed failing first. Releasing waits for the next major",
+    "2026-12-05, review of #381 fixed on its branch (tests failing first): a tooling.pins value other than \"warn\" or \"fail\" fails with `tooling.pins must be \"warn\" or \"fail\"`; the unpinned-action footer points to docs/apply/reconcile.md, \"Updating GitHub Actions pins\". The owner confirmed it 2026-12-05 in the NERV chat: \"381 ok\" (11.x warns, 12.0.0 fails by default, `tooling.pins: \"warn\"` keeps the warning); #381 lands through the landing queue"
   ],
-  "prs": [],
+  "prs": [
+    {
+      "pr": 381,
+      "note": "implemented; review fixes; owner confirmed warn-first 2026-12-05 (\"381 ok\")"
+    }
+  ],
   "resources": [
     "core/tools/check-tooling.mjs",
     "tools/test-tooling.mjs",
@@ -32,10 +39,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "One default flip, one test and a CHANGELOG line. Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "One default flip, one test and a CHANGELOG line. Estimated 2026-12-04 at agent speed. Not a measurement. Closed 2026-12-05.",
     "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },

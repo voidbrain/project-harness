@@ -2,14 +2,15 @@
 // Each kind is one template below; the checks (check:work, check:backlog) still enforce every format.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { settings } from './work-items.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { settings, TASK_CATEGORIES } from './work-items.mjs';
 import { AUDIT_AREAS } from './check-audits.mjs';
+import { load, neighbours, NEIGHBOURS } from './overlap.mjs';
 
 const PRIORITY = { P1: '🔺 P1', P2: '🔶 P2', P3: '🔹 P3' };
 const HUMAN = ['No', 'Procedure', 'Decision', 'Both'];
-// A table cell: a literal pipe is escaped and a line break becomes <br /> (a raw one would break the table).
-const cell = (s) => s.trim().replace(/\|/g, '\\|').replace(/\r?\n/g, '<br />');
+// A table cell: a backslash and a literal pipe are escaped and a line break becomes <br /> (a raw one would break the table).
+const cell = (s) => s.trim().replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br />');
 const today = () => new Date().toISOString().slice(0, 10);
 const size = (h) => (h <= 1 ? 'small' : h <= 4 ? 'medium' : 'large');
 function hoursOf(o) {
@@ -55,8 +56,14 @@ export function nextId(root, kind) {
 }
 
 export function step(root, parent, args, date = today()) {
-  const o = options(args, ['title', 'goal', 'acceptance', 'depends', 'hours']);
+  const o = options(args, ['title', 'goal', 'acceptance', 'depends', 'hours', 'category']);
   const { records, tasks } = paths(root);
+  // F-127-T01: the step's kind of work; required once the project records workItems.categoryRequired.
+  const category = o.category?.at(-1);
+  if (category === undefined && settings(root)?.categoryRequired)
+    throw Error(`--category is required (one of ${TASK_CATEGORIES.join(', ')})`);
+  if (category !== undefined && !TASK_CATEGORIES.includes(category))
+    throw Error(`--category is one of ${TASK_CATEGORIES.join(', ')}`);
   if (!/^[BF]-\d{3}$/.test(parent) || !existsSync(join(records, parent + '.md')))
     throw Error(`No record ${parent} to add a step to`);
   const taken = existsSync(tasks) ? readdirSync(tasks).filter((f) => f.startsWith(parent + '-T')) : [];
@@ -83,6 +90,7 @@ export function step(root, parent, args, date = today()) {
       reviewed: date,
       agentHours: hours,
     },
+    ...(category === undefined ? {} : { category }),
     prs: [],
   };
   const file = join(tasks, id + '.json');
@@ -91,10 +99,32 @@ export function step(root, parent, args, date = today()) {
   return { id, file };
 }
 
+// F-129-T02: the open steps a new step may repeat, to read now; check:overlap shows them again on the PR.
+function showNeighbours(id) {
+  // A step file another tool left malformed is skipped by load(); check:work names it.
+  const { steps } = load(pathToFileURL(process.cwd() + '/'));
+  const made = steps.find((s) => s.id === id);
+  const near = made ? neighbours(steps, [made]).get(id).slice(0, NEIGHBOURS) : [];
+  if (!near.length) return;
+  console.log('Nearest open steps to read (a relates note settles one this repeats):');
+  for (const { step: s, score } of near) console.log(`  ${s.id}  ${score.toFixed(2)}  ${s.title}`);
+}
+
 // A record and its first step (every record has a T01 step); its next action reads "from tasks".
 export function record(root, kind, args, date = today()) {
   if (!['B', 'F'].includes(kind)) throw Error('record takes B (bug) or F (feature)');
-  const o = options(args, ['title', 'priority', 'human', 'issue', 'reproduce', 'check', 'next', 'step', 'hours']);
+  const o = options(args, [
+    'title',
+    'priority',
+    'human',
+    'issue',
+    'reproduce',
+    'check',
+    'next',
+    'step',
+    'hours',
+    'category',
+  ]);
   const priority = one(o, 'priority', 'P3');
   if (!PRIORITY[priority]) throw Error('--priority is P1, P2 or P3');
   const human = one(o, 'human', 'No');
@@ -105,6 +135,54 @@ export function record(root, kind, args, date = today()) {
   const id = nextId(root, kind);
   const hours = hoursOf(o);
   const stepTitle = one(o, 'step', title);
+  const category = o.category ? ['--category', one(o, 'category')] : [];
+  // F-127-T01: refuse a missing or unknown category before writing the record.
+  if (!category.length && settings(root)?.categoryRequired)
+    throw Error(`--category is required (one of ${TASK_CATEGORIES.join(', ')})`);
+  if (category.length && !TASK_CATEGORIES.includes(category[1]))
+    throw Error(`--category is one of ${TASK_CATEGORIES.join(', ')}`);
+  // F-125-T05: once the repository keeps a record as JSON, a new one is JSON and prose too, so the forms do not mix.
+  const dir = paths(root).records;
+  if (existsSync(dir) && readdirSync(dir).some((f) => /^[BF]-\d{3}\.json$/.test(f))) {
+    if (human !== 'No')
+      throw Error(
+        "--human: a JSON record's owner part comes from its steps; record it as a step with effort.ownerKind",
+      );
+    // Each value is one line, as migrate writes it, and holds nothing check:work refuses in prose.
+    const prose = {};
+    for (const key of ['issue', 'reproduce', 'check', 'next']) {
+      const value = (key === 'next' ? one(o, key, `opened; first step ${id}-T01.`) : one(o, key))
+        .trim()
+        .replace(/\s*\n\s*/g, ' ');
+      const outsideCode = value.replace(/\\`/g, '').replace(/`[^`\n]*`/g, '');
+      if (/^\|/.test(value) || /Human action required/.test(value) || /<details>/.test(outsideCode))
+        throw Error(`--${key} holds what a JSON record's prose refuses (a leading |, a status line or <details>)`);
+      prose[key] = value;
+    }
+    const file = join(dir, id + '.md');
+    if (existsSync(file)) throw Error(`${file} exists`);
+    const data = {
+      version: 1,
+      id,
+      kind: kind === 'B' ? 'bug' : 'feature',
+      title,
+      priority,
+      opened: date,
+      reviewed: date,
+    };
+    const text =
+      `# ${id}\n\n## Issue\n\n${prose.issue}\n\n## Reproduce\n\n${prose.reproduce}\n\n` +
+      `## Check\n\n${prose.check}\n\n## Notes\n\n${date}: ${prose.next}\n`;
+    writeFileSync(join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n');
+    writeFileSync(file, text);
+    const first = step(
+      root,
+      id,
+      ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours), ...category],
+      date,
+    );
+    return { id, file, step: first.id };
+  }
   const text = `### ${id}
 
 **${title}**
@@ -142,7 +220,12 @@ ${human === 'No' ? '💻' : '🧑'} **→ Human action required: ${human}**<br /
   const file = join(paths(root).records, id + '.md');
   if (existsSync(file)) throw Error(`${file} exists`);
   writeFileSync(file, text);
-  const first = step(root, id, ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours)], date);
+  const first = step(
+    root,
+    id,
+    ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours), ...category],
+    date,
+  );
   return { id, file, step: first.id };
 }
 
@@ -472,6 +555,7 @@ export function audit(root, args, now = Date.now()) {
         baseline,
         report: `${name}.md`,
         areas: Object.fromEntries(areas.map((a) => [a, { ...empty }])),
+        findings: [],
       },
       null,
       2,
@@ -519,8 +603,21 @@ export function release(root, args, date = today()) {
     const file = join(paths(root).records, `${record}.md`);
     if (!existsSync(file)) throw Error(`No record ${record}`);
     const text = readFileSync(file, 'utf8');
-    if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
-    out.set(file, text.replace(lead, `${lead}${date}: release ${version} prepared (VERSION, CHANGELOG). `));
+    const said = `${date}: release ${version} prepared (VERSION, CHANGELOG).`;
+    // F-125-T04: a record kept as JSON and prose takes the line first in its ## Notes.
+    if (existsSync(join(paths(root).records, `${record}.json`)))
+      out.set(
+        file,
+        /^## Notes[ \t]*\r?\n/m.test(text)
+          ? text.replace(/^## Notes[ \t]*\r?\n(?:[ \t]*\r?\n)?/m, () => `## Notes\n\n${said}\n\n`)
+          : `${text.trimEnd()}\n\n## Notes\n\n${said}\n`,
+      );
+    else if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
+    else
+      out.set(
+        file,
+        text.replace(lead, () => `${lead}${said} `),
+      );
   }
   const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
   const at = ENTRY.exec(changelog)?.index ?? changelog.length;
@@ -642,7 +739,8 @@ export function checkHandoff(text) {
     .filter((k) => !new RegExp(`^${k}: \\S`, 'm').test(text))
     .map((k) => `no ${k} line`);
   for (const [, label] of HANDOFF)
-    if (!new RegExp(`^${label.replace(/[()]/g, '\\$&')}:\\n- \\S`, 'm').test(text)) problems.push(`no ${label} list`);
+    if (!new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:\\n- \\S`, 'm').test(text))
+      problems.push(`no ${label} list`);
   return problems;
 }
 export function handoff(args, date = today()) {
@@ -665,8 +763,10 @@ export function handoff(args, date = today()) {
 
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
-             [--next N] [--step "first step title"] [--hours H]   writes the record and its T01 step
-  step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H]  writes the next step of <ID>
+             [--next N] [--step "first step title"] [--hours H] [--category C]   writes the record and its T01 step
+  step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H] [--category C]
+             writes the next step of <ID>; C is code, docs, research, evaluation, owner-check, night-run, purchase or
+             hardware, required once workItems.categoryRequired is true
   pr --ids ID,… --summary S (--test T… | --no-test N…) --agent A [--change C…] [--owner O…] [--verify V…]
              [--review R…]                                         prints the PR description
   brief --repo OWNER/NAME --task T [--land yes|no] [--report R]  prints the standard sub-agent rules
@@ -691,6 +791,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (kind === 'record') {
       const r = record(process.cwd(), target, rest);
       console.log(`Wrote ${r.id} and ${r.step}.`);
+      showNeighbours(r.step);
     } else if (kind === 'brief') {
       process.stdout.write(brief([target, ...rest]));
     } else if (kind === 'pr') {
@@ -712,7 +813,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     } else if (kind === 'handoff') {
       process.stdout.write(handoff([target, ...rest]));
     } else if (kind === 'step') {
-      console.log(`Wrote ${step(process.cwd(), target, rest).id}.`);
+      const made = step(process.cwd(), target, rest);
+      console.log(`Wrote ${made.id}.`);
+      showNeighbours(made.id);
     } else {
       console.log(USAGE);
       process.exitCode = kind ? 1 : 0;

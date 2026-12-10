@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
   migrateLedger,
+  migrateRecords,
   renderLedger,
   sizeOfHours,
   taskCatalog,
@@ -26,7 +27,7 @@ import {
   publishHooks,
 } from '../core/tools/work-items.mjs';
 import { archiveRecap } from '../core/tools/archive-recap.mjs';
-import { transition, claimOperation, parseClaimArgs } from '../core/tools/task-claims.mjs';
+import { transition, claimOperation, parseClaimArgs, readyToClaim } from '../core/tools/task-claims.mjs';
 const sha = 'a'.repeat(40),
   config = {
     enabled: true,
@@ -2405,7 +2406,7 @@ test('F-094: nameRecordPr appends the link once, replaces "this PR" and a dash, 
   assert.deepEqual(changed, [`${config.records}/F-001.md`]);
   assert.match(
     readFileSync(file, 'utf8'),
-    new RegExp(`^\\| PR / evidence \\| #9; ${prLink(13).replace(/[[\]().]/g, '\\$&')} \\|$`, 'm'),
+    new RegExp(`^\\| PR / evidence \\| #9; ${prLink(13).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\|$`, 'm'),
   );
   assert.deepEqual(nameRecordPr(root, config, ['F-001'], 13, 'o/r').changed, [], 'a second run changes nothing');
   writeFileSync(
@@ -3187,4 +3188,478 @@ test('F-114: an optional areas list on a step tags project areas, shown in an Ar
     Array.from({ length: 17 }, (_, i) => `area-${i}`),
   ])
     assert.throws(() => (step('F-001-T01', { areas }), taskCatalog(root, planned)), /Invalid areas/);
+});
+// F-129-T01: an optional `relates` list settles a close match found by check:overlap.
+test('F-129-T01: a step may say how it relates to another; a malformed note is refused', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  const ok = [
+    { step: 'F-001-T02', kind: 'distinct', why: 'One draws, the other stores' },
+    { step: 'other-repo:F-009-T01', kind: 'supersedes', why: 'Replaces the older plan' },
+  ];
+  step('F-001-T01', { relates: ok });
+  assert.deepEqual(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').relates, ok);
+  for (const relates of [
+    [],
+    'F-001-T02',
+    [{ step: 'F-001-T02', kind: 'similar', why: 'x' }],
+    [{ step: 'F-001-T02', kind: 'overlaps', why: '' }],
+    [{ step: 'F-001', kind: 'overlaps', why: 'x' }],
+    [{ step: 'F-001-T01', kind: 'overlaps', why: 'itself' }],
+    [{ step: 'F-001-T02', kind: 'overlaps', why: 'x', extra: 1 }],
+  ])
+    assert.throws(() => (step('F-001-T01', { relates }), taskCatalog(root, planned)), /Invalid relates/);
+});
+
+test('F-127-T01: an optional category on a step, one of eight; required once the project records it migrated', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  for (const category of [
+    'code',
+    'docs',
+    'research',
+    'evaluation',
+    'owner-check',
+    'night-run',
+    'purchase',
+    'hardware',
+  ]) {
+    step('F-001-T01', { category });
+    assert.equal(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').category, category);
+  }
+  // Refused: any other value, a wrong type, an empty string.
+  for (const category of ['Code', 'design', '', null, 7, ['code']])
+    assert.throws(() => (step('F-001-T01', { category }), taskCatalog(root, planned)), /Invalid category/);
+  // Optional until the project records that it has migrated.
+  step('F-001-T01');
+  assert.equal(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').category, undefined);
+  const migrated = { ...planned, categoryRequired: true };
+  assert.throws(() => taskCatalog(root, migrated), /F-001-T01: a step names its category/);
+  step('F-001-T01', { category: 'docs' });
+  assert.equal(taskCatalog(root, migrated).tasks.length, 1);
+  // History stays as it was: a closed or verified step needs no category (review of harness#413).
+  step('F-001-T02', { status: 'closed', effort: { ...effort, agentHours: 0 } });
+  step('F-001-T03', { status: 'verified', effort: { ...effort, agentHours: 0 } });
+  assert.equal(taskCatalog(root, migrated).tasks.length, 3);
+  // The setting's type is checked where it is read, so every tool agrees.
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: { ...planned, categoryRequired: 'false' } }));
+  assert.throws(() => settings(root), /Invalid workItems.categoryRequired/);
+});
+// F-126-T01: a step can wait for a date. The ledger is a committed view, so it never reads the clock: an open step with
+// notBefore shows as waiting with its date, and no list offers it as ready; the live views compare the date with today.
+test('F-126-T01: notBefore is a date; the ledger shows the step waiting for it and never offers it as ready', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  // Refused: anything but a real YYYY-MM-DD date.
+  for (const notBefore of ['2026-13-01', '2026-02-30', '15 Dec', '', 20261215, null, '2026-12-15T00:00'])
+    assert.throws(() => (step('F-001-T01', { notBefore }), taskCatalog(root, planned)), /Invalid notBefore/);
+  step('F-001-T01', { notBefore: '2026-12-15' });
+  step('F-001-T02');
+  assert.equal(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').notBefore, '2026-12-15');
+  const out = renderLedger(root, planned);
+  // The dated step is never Ready and names its date in Depends on (the Status words stay the five solution.mjs reads);
+  // it sorts after the step that can move, and Next skips it.
+  assert.match(out, /F-001-T01 — One bounded change \|[^\n]*\| Planned \| not before 2026-12-15 \| — \|/);
+  assert.doesNotMatch(out, /F-001-T01 — [^\n]*\| Ready \|/);
+  assert.ok(out.indexOf('F-001-T02 — ') < out.indexOf('F-001-T01 — '));
+  assert.match(out, /Next: F-001-T02 — /);
+  assert.deepEqual(
+    nextSteps(root, planned)
+      .filter((l) => /^F-/.test(l))
+      .map((l) => l.split(' ')[0]),
+    ['F-001-T02'],
+  );
+  // Alone, the dated step is still named next (as Planned), but work:next does not offer it.
+  step('F-001-T02', { status: 'closed', effort: { ...effort, agentHours: 0 } });
+  const alone = renderLedger(root, planned);
+  assert.match(alone, /Next: F-001-T01 — One bounded change \(Planned\)/);
+  assert.doesNotMatch(nextSteps(root, planned).join('\n'), /F-001-T01/);
+  // History keeps its date and stops waiting once the step is done.
+  step('F-001-T01', { notBefore: '2026-12-15', status: 'closed', effort: { ...effort, agentHours: 0 } });
+  assert.doesNotMatch(renderLedger(root, planned), /not before/);
+});
+// F-126-T01 review: a claim compares the step's date with today, so a step no list offers cannot be claimed either.
+test('F-126-T01: a ready step cannot be claimed before its notBefore date', () => {
+  const tasks = [
+    { id: 'F-001-T01', status: 'closed', dependsOn: [] },
+    { id: 'F-001-T02', status: 'ready', dependsOn: ['F-001-T01'], notBefore: '2026-12-15' },
+    { id: 'F-001-T03', status: 'ready', dependsOn: ['F-001-T02'] },
+  ];
+  const at = (day) => Date.parse(day + 'T12:00:00Z');
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-14')), false);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-15')), true);
+  assert.equal(readyToClaim(tasks[2], tasks, at('2026-12-20')), false); // its prerequisite is still open
+  assert.equal(readyToClaim({ ...tasks[1], status: 'planned' }, tasks, at('2026-12-20')), false);
+});
+
+// F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.
+function jsonRecord(t, data = {}) {
+  const root = dir(t),
+    planned = { ...config, featurePlans: true };
+  json(join(root, '.harness.json'), { workItems: { ...planned, views: 'built' } });
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  profiles(root);
+  json(join(root, config.records, 'F-001.json'), {
+    version: 1,
+    id: 'F-001',
+    kind: 'feature',
+    title: 'Invented feature',
+    priority: 'P2',
+    opened: '2026-12-01',
+    reviewed: '2026-12-07',
+    ...data,
+  });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    '# F-001\n\n## Issue\n\nAn invented issue.\n\n## Reproduce\n\nInvented steps.\n\n## Check\n\nAn invented check.\n\n## Notes\n\n2026-12-07: opened.\n',
+  );
+  const effort = { size: 'small', estimate: '2 h', basis: 'Fixture', reviewed: '2026-12-07', agentHours: 2 };
+  const step = (id, more = {}) => json(join(root, config.tasks, id + '.json'), { ...task(id), effort, ...more });
+  step('F-001-T01');
+  return { root, planned, step, effort };
+}
+const summaryOf = (out) => /\| (🔴|🟠|🟡|🟢|🟣|🔵) (\w+) \| ([^|]+) \| ([^|]+) \|/.exec(out).slice(1);
+test('F-125-T03: a JSON record renders with status, priority cue and size derived from its steps', (t) => {
+  const { root, planned, step, effort } = jsonRecord(t);
+  const out = renderLedger(root, planned);
+  assert.deepEqual(summaryOf(out), ['🔴', 'Open', '🔶 P2', '🟡 Medium']);
+  assert.match(out, /\*\*Invented feature\*\*/);
+  assert.match(out, /\| \*\*Check\*\* \| An invented check\. \|/);
+  assert.match(out, /💻 \*\*→\*\* Next: F-001-T01 — One bounded change \(Ready\)\./);
+  step('F-001-T01', { status: 'implemented', effort: { ...effort, agentHours: 0 } });
+  assert.equal(summaryOf(renderLedger(root, planned))[1], 'Implemented');
+  json(join(root, config.records, 'F-001.json'), {
+    ...JSON.parse(readFileSync(join(root, config.records, 'F-001.json'), 'utf8')),
+    verification: { date: '2026-12-07', method: 'Test', result: 'pass', evidence: 'CI run 1' },
+  });
+  assert.equal(summaryOf(renderLedger(root, planned))[1], 'Verified');
+  const held = jsonRecord(t, { hold: { state: 'Blocked', why: 'waits on an invented vendor' } });
+  assert.deepEqual(summaryOf(renderLedger(held.root, held.planned)).slice(0, 3), ['🟣', 'Blocked', '◻️ P2']);
+  // check:work builds and accepts the JSON form beside the Markdown form.
+  assert.equal(checkWorkItems(root).records, 1);
+});
+test('F-125-T03: an authored derived value, an unknown field and a table in the prose are refused', (t) => {
+  for (const [field, value] of [
+    ['status', 'Open'],
+    ['effort', '🟢 Small'],
+    ['size', 'small'],
+    ['remaining', '2 h'],
+    ['dependsOn', ['F-002']],
+    ['unlocks', []],
+    ['human', 'No'],
+    ['next', 'F-001-T01'],
+    ['signal', '🔴'],
+  ]) {
+    const { root, planned } = jsonRecord(t, { [field]: value });
+    assert.throws(() => renderLedger(root, planned), new RegExp(`F-001: ${field} is derived from the steps`));
+  }
+  const unknown = jsonRecord(t, { colour: 'red' });
+  assert.throws(() => renderLedger(unknown.root, unknown.planned), /F-001: unknown field colour/);
+  for (const data of [{ priority: 'P4' }, { kind: 'bug' }, { opened: '2026-13-01' }, { id: 'F-002' }]) {
+    const bad = jsonRecord(t, data);
+    assert.throws(() => renderLedger(bad.root, bad.planned), /F-001:/);
+  }
+  const table = jsonRecord(t);
+  const prose = join(table.root, config.records, 'F-001.md');
+  writeFileSync(prose, readFileSync(prose, 'utf8') + '\n| Field | Value |\n|---|---|\n');
+  assert.throws(() => renderLedger(table.root, table.planned), /F-001\.md: prose holds a table/);
+  const alone = jsonRecord(t);
+  rmSync(join(alone.root, config.records, 'F-001.md'));
+  assert.throws(() => renderLedger(alone.root, alone.planned), /F-001\.json needs its prose file F-001\.md/);
+});
+// F-125-T03 review: every invalid field and prose shape is refused with the record named.
+test('F-125-T03: invalid hold, verification, lists, title, dates and prose shapes are refused', (t) => {
+  for (const data of [
+    { hold: { state: 'Paused', why: 'x' } },
+    { hold: { state: 'Blocked' } },
+    { verification: { date: '2026-12-07', method: 'Test', result: 'pass' } },
+    { verification: { date: 'today', method: 'Test', result: 'pass', evidence: 'x' } },
+    { components: 'core/tools/work-items.mjs' },
+    { decisions: [''] },
+    { title: 'Two\nlines' },
+    { reviewed: '2026-02-30' },
+  ]) {
+    const bad = jsonRecord(t, data);
+    assert.throws(() => renderLedger(bad.root, bad.planned), /F-001: /, JSON.stringify(data));
+  }
+  const nul = jsonRecord(t);
+  writeFileSync(join(nul.root, config.records, 'F-001.json'), 'null');
+  assert.throws(() => renderLedger(nul.root, nul.planned), /F-001: version must be 1/);
+  const prose = (text) => {
+    const r = jsonRecord(t);
+    writeFileSync(join(r.root, config.records, 'F-001.md'), text);
+    return () => renderLedger(r.root, r.planned);
+  };
+  assert.throws(prose('# F-002\n\n## Issue\n\nx\n'), /F-001\.md: prose starts with "# F-001"/);
+  assert.throws(
+    prose('# F-001\n\n## Issue\n\nx\n\n<details>\n<summary>x</summary>\n\nx\n\n</details>\n'),
+    /F-001\.md: prose holds a status line or <details>/,
+  );
+  assert.throws(prose('# F-001\n\n## Issue\n\nx\n\n## Check\n\nx\n'), /F-001\.md: missing ## Reproduce/);
+  // A backslash and a pipe in the prose stay literal in the table cell.
+  assert.match(
+    prose('# F-001\n\n## Issue\n\nC:\\dir | x\n\n## Reproduce\n\ny\n\n## Check\n\nz\n')(),
+    /\| \*\*Issue\*\* \| C:\\\\dir \\\| x \|/,
+  );
+  // Windows line endings read like Unix ones.
+  const crlf = prose('# F-001\r\n\r\n## Issue\r\n\r\nx\r\n\r\n## Reproduce\r\n\r\ny\r\n\r\n## Check\r\n\r\nz\r\n');
+  assert.match(crlf(), /\| \*\*Reproduce\*\* \| y \|/);
+});
+test("F-125-T03 review: a claim reads a JSON record's hold like the Markdown status", (t) => {
+  const { root } = jsonRecord(t, { hold: { state: 'Blocked', why: 'an invented vendor' } });
+  const r = spawnSync(
+    process.execPath,
+    [resolve('core/tools/task-claims.mjs'), 'acquire', '--task', 'F-001-T01', '--owner', 'agent'],
+    { cwd: root, encoding: 'utf8' },
+  );
+  assert.match(r.stderr, /Parent needs human\/prerequisite\/status review/);
+});
+
+// F-125-T04: `work-items migrate` on a repository whose records are already files converts each Markdown record to its
+// JSON fields and prose; nothing written by a person is lost, derived values are dropped, and close reads both forms.
+function markdownRecord(t, { status = 'Open', next = 'from tasks.', rows = [], extra = '', cue = 'No' } = {}) {
+  const root = closable(t, { status: 'ready' });
+  const planned = { ...config, featurePlans: true };
+  json(join(root, '.harness.json'), { workItems: planned });
+  // The bug in the shared fixture, written out in full: its only step is closed, so it reads Implemented.
+  writeFileSync(
+    join(root, config.records, 'B-001.md'),
+    readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
+      .replace('### F-001', '### B-001')
+      .replace('**Feature**', '**An invented bug**')
+      .replace('| 🔶 P2 |', '| 🔹 P3 |'),
+  );
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    [
+      '### F-001',
+      '',
+      '**An invented feature | with a bar**',
+      '',
+      '| Signal | Priority | Status | Effort |',
+      '|:---:|---|---|---|',
+      `| 🔴 | 🔺 P1 | ${status} | 🟢 Small |`,
+      '',
+      `${cue === 'No' ? '💻' : '🧑'} **→ Human action required: ${cue}**<br />Next: ${next}`,
+      '',
+      '| | |',
+      '|---|---|',
+      '| **Issue** | Something \\| broken. See [notes](../../reviews/x.md). |',
+      '| **Reproduce** | Invented steps. |',
+      '| **Check** | An invented check. |',
+      '',
+      '<details>',
+      '<summary>Next action, estimates and evidence</summary>',
+      '',
+      '**Next action / closure evidence:** 2026-11-21: waiting on the invented vendor quote.',
+      '',
+      '**Estimates:** Small. Not a measurement.',
+      '',
+      '| Field | Value |',
+      '|---|---|',
+      '| PR / evidence | #9 |',
+      ...rows,
+      '| Opened | 2026-11-20 |',
+      '| Verification | Pending |',
+      '| Reviewed | 2026-11-22 |',
+      '',
+      '</details>',
+      extra,
+      '',
+      '---',
+      '',
+    ].join('\n'),
+  );
+  return { root, planned };
+}
+const recordJson = (root) => JSON.parse(readFileSync(join(root, config.records, 'F-001.json'), 'utf8'));
+const recordProse = (root) => readFileSync(join(root, config.records, 'F-001.md'), 'utf8');
+
+test('F-125-T04: migrate turns a Markdown record into JSON fields and prose, once', (t) => {
+  const { root, planned } = markdownRecord(t, {
+    next: 'ask the invented vendor first.',
+    rows: ['| Components | `src/a.ts`, [b](../../b.md) |', '| Budget | 40 EUR |'],
+    extra: '\nA stray invented paragraph.',
+  });
+  assert.deepEqual(migrateRecords(root, planned), { converted: ['B-001', 'F-001'], status: [] });
+  assert.deepEqual(recordJson(root), {
+    version: 1,
+    id: 'F-001',
+    kind: 'feature',
+    title: 'An invented feature | with a bar',
+    priority: 'P1',
+    opened: '2026-11-20',
+    reviewed: '2026-11-22',
+    components: ['`src/a.ts`', '[b](../../b.md)'],
+  });
+  const prose = recordProse(root);
+  assert.match(prose, /^# F-001\n\n## Issue\n\nSomething \| broken\. See \[notes\]\(\.\.\/\.\.\/reviews\/x\.md\)\.\n/);
+  assert.match(prose, /\n## Reproduce\n\nInvented steps\.\n\n## Check\n\nAn invented check\.\n/);
+  // Next, the evidence line, PR / evidence, an unknown row and stray text all stay, as Notes.
+  for (const kept of [
+    'Next: ask the invented vendor first.',
+    '2026-11-21: waiting on the invented vendor quote.',
+    'PR / evidence: #9',
+    'Budget: 40 EUR',
+    'A stray invented paragraph.',
+  ])
+    assert.ok(prose.includes(kept), kept);
+  // Derived values are not carried: status, signal, size, the human-action cue and the estimates line.
+  assert.doesNotMatch(prose, /Small|Human action|Estimates|🔴|<details>/);
+  assert.match(renderLedger(root, planned), /\| 🔴 Open \| 🔺 P1 \| 🟢 Small \|/);
+  assert.equal(checkWorkItems(root).records, 2);
+  // A second run has nothing left to convert.
+  assert.deepEqual(migrateRecords(root, planned), { converted: [], status: [] });
+});
+
+test('F-125-T04: a held record keeps its hold, a verified one its verification, and a status change is reported', (t) => {
+  const blocked = markdownRecord(t, { status: 'Blocked', next: 'waits on the invented vendor.' });
+  migrateRecords(blocked.root, blocked.planned);
+  assert.deepEqual(recordJson(blocked.root).hold, { state: 'Blocked', why: 'waits on the invented vendor.' });
+  const verified = markdownRecord(t, {
+    status: 'Verified',
+    rows: [],
+  });
+  const file = join(verified.root, config.records, 'F-001.md');
+  writeFileSync(
+    file,
+    readFileSync(file, 'utf8').replace(
+      '| Verification | Pending |',
+      '| Verification | 2026-11-22 · Test · pass · CI run 7 |',
+    ),
+  );
+  migrateRecords(verified.root, verified.planned);
+  assert.deepEqual(recordJson(verified.root).verification, {
+    date: '2026-11-22',
+    method: 'Test',
+    result: 'pass',
+    evidence: 'CI run 7',
+  });
+  // Implemented by its author, but its step is still ready: the steps decide, and the change is reported.
+  const said = markdownRecord(t, { status: 'Implemented' });
+  assert.deepEqual(migrateRecords(said.root, said.planned).status, ['F-001: Implemented → Open (from its steps)']);
+});
+
+test('F-125-T04: migrate refuses a closed record, a verification it cannot read, and a repository without feature plans', (t) => {
+  const closed = markdownRecord(t, { status: 'Closed' });
+  assert.throws(
+    () => migrateRecords(closed.root, closed.planned),
+    /F-001: Closed; close it with work-items close first/,
+  );
+  assert.equal(existsSync(join(closed.root, config.records, 'F-001.json')), false, 'nothing written');
+  const odd = markdownRecord(t, { status: 'Verified' });
+  const file = join(odd.root, config.records, 'F-001.md');
+  writeFileSync(
+    file,
+    readFileSync(file, 'utf8').replace('| Verification | Pending |', '| Verification | looked fine |'),
+  );
+  assert.throws(
+    () => migrateRecords(odd.root, odd.planned),
+    /F-001: Verification "looked fine" is not date · method · result · evidence/,
+  );
+  const plain = markdownRecord(t);
+  assert.throws(() => migrateRecords(plain.root, config), /featurePlans/);
+  // Prose the reader refuses: nothing stays written, the Markdown record is back as it was.
+  const raw = markdownRecord(t, { extra: '\nSee <details> here.' });
+  const before = readFileSync(join(raw.root, config.records, 'F-001.md'), 'utf8');
+  assert.throws(() => migrateRecords(raw.root, raw.planned), /F-001\.md: prose holds a status line or <details>/);
+  assert.equal(readFileSync(join(raw.root, config.records, 'F-001.md'), 'utf8'), before);
+  assert.equal(existsSync(join(raw.root, config.records, 'F-001.json')), false);
+  assert.equal(existsSync(join(raw.root, config.records, 'B-001.json')), false);
+  // `<details>` as code is prose about it, and converts; an escaped backtick is no code span.
+  const code = markdownRecord(t, { extra: '\nNo more `<details>` lines.' });
+  assert.deepEqual(migrateRecords(code.root, code.planned).converted, ['B-001', 'F-001']);
+  const escaped = markdownRecord(t, { extra: '\nSee \\`<details>\\` here.' });
+  assert.throws(() => migrateRecords(escaped.root, escaped.planned), /prose holds a status line or <details>/);
+});
+
+// F-125-T04 review: what the steps cannot say, and what the reader would drop, is refused instead of lost.
+test('F-125-T04: an owner cue no step backs, a stray heading and a repeated field are refused', (t) => {
+  const owed = markdownRecord(t, { cue: 'Both' });
+  assert.throws(
+    () => migrateRecords(owed.root, owed.planned),
+    /F-001: Human action required: Both, but no open step names effort\.ownerKind/,
+  );
+  json(join(owed.root, config.tasks, 'F-001-T02.json'), {
+    ...task('F-001-T02'),
+    status: 'planned',
+    effort: {
+      size: 'small',
+      estimate: '0.25 h owner',
+      basis: 'Fixture',
+      reviewed: '2026-11-20',
+      agentHours: 0,
+      ownerHours: 0.25,
+      ownerKind: 'both',
+    },
+  });
+  assert.deepEqual(migrateRecords(owed.root, owed.planned).converted, ['B-001', 'F-001']);
+  const heading = markdownRecord(t, { extra: '\n## Owner aside\n\nInvented words.' });
+  assert.throws(() => migrateRecords(heading.root, heading.planned), /F-001: a heading the conversion does not know/);
+  const twice = markdownRecord(t, { rows: ['| Opened | 2026-11-01 |'] });
+  assert.throws(() => migrateRecords(twice.root, twice.planned), /F-001: Opened appears twice/);
+  const links = markdownRecord(t, { rows: ['| Components | [a, b](x.md), `c.ts` |'] });
+  migrateRecords(links.root, links.planned);
+  assert.deepEqual(recordJson(links.root).components, ['[a, b](x.md)', '`c.ts`']);
+  // The reader refuses prose sections it does not render, and a repeated one, instead of dropping their words.
+  for (const extra of ['\n## Owner aside\n\nInvented.\n', '\n## Notes\n\nA second notes section.\n']) {
+    const { root, planned } = jsonRecord(t);
+    const prose = join(root, config.records, 'F-001.md');
+    writeFileSync(prose, readFileSync(prose, 'utf8') + extra);
+    assert.throws(() => renderLedger(root, planned), /F-001\.md: (unknown|repeated) section/);
+  }
+});
+
+test('F-125-T04: close archives a JSON record in the Markdown form and removes both files', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  json(join(root, config.tasks, 'F-001-T01.json'), {
+    ...task(),
+    status: 'implemented',
+    effort: { size: 'small', estimate: '0 remaining', basis: 'Fixture.', reviewed: '2026-11-20', agentHours: 0 },
+  });
+  migrateRecords(root, planned);
+  await closeRecord(root, planned, 'F-001', closeOptions);
+  assert.equal(existsSync(join(root, config.records, 'F-001.json')), false);
+  assert.equal(existsSync(join(root, config.records, 'F-001.md')), false);
+  const archive = readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8');
+  assert.match(archive, /## Closed 2026-11-24\n\n### F-001\n\n\*\*An invented feature \| with a bar\*\*/);
+  assert.match(archive, /\| 🔵 \| ◻️ P1 \| Closed \|/);
+  assert.match(archive, /closure evidence:\*\* Closed 2026-11-24: Merged in #9 with green CI\./);
+  assert.match(archive, /\[notes\]\(\.\.\/reviews\/x\.md\)/, 'links are relocated to the archive');
 });

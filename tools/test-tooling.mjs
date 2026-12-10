@@ -1,7 +1,7 @@
 // Fixtures for check-tooling.mjs: a formatter check and a linter must exist as npm scripts and run in CI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -117,7 +117,7 @@ test('check-tooling: one script for both, and a stamp that cannot be read, fail'
 // F-108-T01: every action a workflow uses is pinned to a full commit SHA, so a moved tag cannot change what CI runs.
 const SHA = 'a'.repeat(40);
 const pinned = (uses) => `${CI}      - uses: ${uses}\n`;
-// 11.1.0 is minor: an unpinned action fails only with tooling.pins "fail" (the next major makes it the default).
+// tooling.pins "fail" is the default since 12.0.0 (F-108-T09); these fixtures still set it explicitly.
 const failPins = { tooling: { pins: 'fail' } };
 test('check-tooling: actions pinned to a 40-hex SHA, local actions and docker digests pass', (t) => {
   const r = project(t, {
@@ -165,9 +165,103 @@ test('check-tooling: a flow-style uses is checked; a uses line inside a run bloc
   assert.equal(r.code, 0, r.out);
 });
 
-test('check-tooling: without tooling.pins "fail", an unpinned action warns and passes (11.1.0 is minor)', (t) => {
+// F-108-T09 (deliberate, the next major): an unpinned action fails by default; tooling.pins "warn" keeps 11.1.0's warning.
+test('check-tooling: with no tooling.pins setting, an unpinned action fails', (t) => {
   const r = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': pinned('actions/checkout@v4') });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /ci\.yml:\d+ uses actions\/checkout@v4/);
+});
+
+test('check-tooling: with tooling.pins "warn", an unpinned action warns and passes', (t) => {
+  const r = project(t, {
+    '.harness.json': { tooling: { pins: 'warn' } },
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': pinned('actions/checkout@v4'),
+  });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /^! \.github\/workflows\/ci\.yml:\d+ uses actions\/checkout@v4/m);
   assert.match(r.out, /exist and run in CI/);
+});
+
+// Review of #381: a tooling.pins value other than "warn" or "fail" is reported, never read as one of them.
+test('check-tooling: an unknown tooling.pins value fails and names the setting', (t) => {
+  for (const pins of ['bogus', false, 'Warn']) {
+    const r = project(t, {
+      '.harness.json': { tooling: { pins } },
+      'package.json': { scripts },
+      '.github/workflows/ci.yml': pinned(`actions/checkout@${SHA}`),
+    });
+    assert.equal(r.code, 1, `${JSON.stringify(pins)}: ${r.out}`);
+    assert.match(r.out, /tooling\.pins must be "warn" or "fail"/);
+  }
+});
+
+test('check-tooling: an unpinned action points to the pin update procedure', (t) => {
+  const r = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': pinned('actions/checkout@v4') });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /docs\/apply\/reconcile\.md, "Updating GitHub Actions pins"/);
+  assert.doesNotMatch(r.out, /Lint and format config/);
+});
+
+// F-106-T03: a repository without .github/dependabot.yml gets a note (never a failure): pinned actions never move
+// without it. The template's own file updates GitHub Actions weekly, with no npm version updates.
+test('check-tooling: a repository without .github/dependabot.yml is noted; with it, no note', (t) => {
+  const without = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': CI });
+  assert.equal(without.code, 0, without.out);
+  assert.match(without.out, /^! No \.github\/dependabot\.yml: pinned workflow actions never receive updates/m);
+  const dependabot = readFileSync(fileURLToPath(new URL('../core/.github/dependabot.yml', import.meta.url)), 'utf8');
+  assert.match(dependabot, /package-ecosystem: github-actions\n\s+directory: \/\n\s+schedule:\n\s+interval: weekly/);
+  assert.doesNotMatch(dependabot, /package-ecosystem: npm/);
+  const withFile = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': CI,
+    '.github/dependabot.yml': dependabot,
+  });
+  assert.equal(withFile.code, 0, withFile.out);
+  assert.doesNotMatch(withFile.out, /dependabot/);
+});
+
+// F-106-T02: CI runs the dependency audit (`deps:audit`): a note while a project has not wired it, a failure once it
+// enforces the audit (`audit.dependencies: "enforce"`), nothing when it turned the audit off.
+test('check-tooling: a CI that runs deps:audit passes without a note', (t) => {
+  const r = project(t, {
+    'package.json': { scripts: { ...scripts, 'deps:audit': 'node tools/dependency-audit.mjs' } },
+    '.github/workflows/ci.yml': `${CI}      - run: npm run deps:audit\n`,
+  });
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /deps:audit/);
+});
+
+test('check-tooling: a CI without deps:audit is noted, fails under enforce, and is quiet when the audit is off', (t) => {
+  const files = { 'package.json': { scripts }, '.github/workflows/ci.yml': CI };
+  const warn = project(t, files);
+  assert.equal(warn.code, 0, warn.out);
+  assert.match(warn.out, /^! No CI workflow runs "npm run deps:audit"/m);
+  const enforce = project(t, { ...files, '.harness.json': { audit: { dependencies: 'enforce' } } });
+  assert.equal(enforce.code, 1, enforce.out);
+  assert.match(enforce.out, /✗ No CI workflow runs "npm run deps:audit"/);
+  const off = project(t, { ...files, '.harness.json': { audit: { dependencies: 'off' } } });
+  assert.equal(off.code, 0, off.out);
+  assert.doesNotMatch(off.out, /deps:audit/);
+});
+
+test('check-tooling: an unknown audit.dependencies value fails and names the setting', (t) => {
+  const r = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': CI,
+    '.harness.json': { audit: { dependencies: 'Enforce' } },
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /audit\.dependencies must be "warn", "enforce" or "off" in \.harness\.json, not "Enforce"/);
+});
+
+test('check-tooling: a missing deps:audit step under enforce points to the audit procedure, not the linter one', (t) => {
+  const r = project(t, {
+    'package.json': { scripts },
+    '.github/workflows/ci.yml': CI,
+    '.harness.json': { audit: { dependencies: 'enforce' } },
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /See docs\/apply\/write-tools\.md, "Dependency audit"/);
+  assert.doesNotMatch(r.out, /Lint and format config/);
 });

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-139-T01",
+  "parent": "F-139",
+  "title": "The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason",
+  "goal": "The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason",
+  "status": "planned",
+  "acceptance": [
+    "F-139-T01 the rule, F-139-T02 the check (from NERV F-178-T02, for every project with a shared UI library), F-139-T03 the UI families section of the style guide; a minor release; NERV, Grover, Hobo and FPVBuddy adopt it on reconcile",
+    "core/AGENTS.md (Adding things) and angular/docs/agents/angular.md: before a new component or view, search the shared UI library named in .harness.json sharedAssets and the project's own parts (the style guide's component list); a thing already drawn somewhere is reused or extended, in the library first; a project-local copy is allowed only with a recorded reason (sharedAssets skips); the audit's code area keeps the after-the-fact finding",
+    "Follows docs/agents/rule-review.md (a rule for every project, owner-requested 2026-12-09); check:rules and check:rule-load stay within budget",
+    "Owner 2026-12-09 (\"bricks dont need it?\"): the rule also binds the shared library itself: a new library component is composed of the library's existing parts (its step card, tabs, dialog, listbox, badge) instead of drawing them again. On that day bricks mostly did (bx-calendar and bx-gantt use bx-step-card, bx-river uses bx-tabs and bx-batch-band, bx-search-popover uses bx-listbox, and bx-work-graph draws its cards with bx-step-card); the duplicates are in the consuming projects (NERV draws a step at least seven ways)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 450,
+      "note": "recorded"
+    },
+    {
+      "pr": 451,
+      "note": "the library too"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
