@@ -69,10 +69,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-157-t01"></a>B-157-T01 — The guard reads large archives; an unreadable one refuses with its own reason | — | 0 h | 1 h | Implemented; verification pending |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-157-t01"></a>B-157-T01 — The guard reads large archives; an unreadable one refuses with its own reason | — | 0 h | 1 h | Implemented; verification pending | PR #461 fix |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -81,7 +81,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-157-T01: PR #461 fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
