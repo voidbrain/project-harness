@@ -6,6 +6,9 @@
 //   node tools/merge-when-green.mjs 12 13 [--every 60]            lands them in trains (below)
 //   node tools/merge-when-green.mjs --one 12 13 [--every 60]      lands them one at a time, for exceptions
 //
+// Trains are built in a worktree of the checkout the lander runs in: run it from a checkout of the repository. Outside
+// one (or in a checkout of another GitHub repository) it says so and lands the ready PRs one at a time (B-154).
+//
 // B-152: trains are the default (parallel-work.md, Landing queue). The paragraphs up to --train N describe the path of
 // one PR: --one, and the watch of each train and each train of one. Exit codes there:
 // 0: every PR merged (before or during the run). 1: GitHub did not answer ten times in a row. 2: one conflicts with
@@ -110,6 +113,28 @@ const resolveRepo = () => {
   return null;
 };
 const repoSlug = resolveRepo();
+// B-154: a train is built in a worktree of the checkout the lander runs in, so it needs a checkout of the repository:
+// an origin naming the same owner/name (a local path counts, as in the tests).
+const inCheckout = (() => {
+  let url;
+  try {
+    url = execFileSync('git', ['remote', 'get-url', 'origin'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+  } catch {
+    return false; // not a git checkout, or no origin
+  }
+  if (/^(\/|\.|file:)/.test(url)) return true; // a local repository, as in the tests
+  // any remote: compare its last two path parts (owner/name), whatever the host, alias, .git or trailing slash
+  const nwo = url
+    .replace(/\/+$/, '')
+    .replace(/\.git$/, '')
+    .split(/[/:]/)
+    .slice(-2)
+    .join('/');
+  return Boolean(repoSlug) && nwo.toLowerCase() === repoSlug.toLowerCase();
+})();
 const [repoOwner, repoName] = repoSlug ? repoSlug.split('/') : ['{owner}', '{repo}'];
 // Run gh outside any local checkout so `gh pr merge` never fast-forwards a local branch
 const ghCwd = tmpdir();
@@ -531,15 +556,29 @@ if (trainSize) {
       }
       // review of #453: a train branch left by a killed or failed run stops the run before anything is pushed. Stopping
       // is safer than closing it: it may be another lander's live train, and the run deletes only what it created.
-      const stale = await leftovers(ready.map((p) => p.n));
-      for (const b of stale) console.log(leftoverSaid(b));
-      if (stale.length) process.exit(9);
-      const landed = await landTrain(ready);
-      if (![0, 3, 8].includes(landed)) {
-        if (rest.length) console.log(`not looked at: ${rest.map((n) => `#${n}`).join(', ')}`);
-        process.exit(landed);
+      // B-154: outside a checkout of the repository the ready PRs land one at a time (a train of one each)
+      if (!inCheckout) say(`not in a checkout of ${repoSlug ?? 'the repository'}: landing the ready PRs one at a time`);
+      const trains = inCheckout ? [ready] : ready.map((p) => [p]);
+      for (const [k, members] of trains.entries()) {
+        // review of #458: in a checkout every train, one PR included, stops on a leftover train branch that shares a
+        // member (it may be another lander's live train); outside one there is no checkout to look from, as with --one
+        const stale = inCheckout ? await leftovers(members.map((p) => p.n)) : [];
+        for (const b of stale) console.log(leftoverSaid(b));
+        if (stale.length) process.exit(9);
+        const landed = await landTrain(members);
+        if (![0, 3, 8].includes(landed)) {
+          const left = [
+            ...trains
+              .slice(k + 1)
+              .flat()
+              .map((p) => p.n),
+            ...rest,
+          ];
+          if (left.length) console.log(`not looked at: ${left.map((n) => `#${n}`).join(', ')}`);
+          process.exit(landed);
+        }
+        if (landed) back(landed);
       }
-      if (landed) back(landed);
       if (!rest.length) process.exit(code);
       prs = rest;
     }

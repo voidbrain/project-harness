@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-10T07:56:14.951Z",
+  "reviewed": "2026-12-10T08:28:35.259Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "cec9952e7064312361466f838a00090039bb565d695fd79f62fa05246283b6a2",
+    "docs/agents/parallel-work.md": "7713aa4187a9e240e01980b7dd74759ab917586b41e3b9ea735cd8289c6983ab",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -122,16 +122,16 @@
   },
   "outcomes": [
     {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "core/tools/backlog-index.mjs",
-      "evidence": "B-151-T01 and B-135-T01 (#457): a failing record no longer drops its repository; a #N after another repository's name (given by the caller) is not this repository's PR. Fresh-context review: B-135's capitalised-word rule dropped real refs ('Merged #12'), replaced by named repositories; tests failing first, 21/21."
-    },
-    {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "core/docs/backlog/records.md",
-      "evidence": "F-137-T01 (#457): the proposals block and the task proposals field. Review fixes: check:work accepts the field, the owner's words are optional (nerv workshop-v2 §7), real days only, no path outside the repository, one block per file, a record's block in Notes. No behaviour run: an optional format and its check; one runs with F-137-T02, when procedures start writing blocks."
+      "target": "docs/agents/parallel-work.md",
+      "evidence": "B-154 (#458): the Merge trains rule now says trains are built from a checkout of the repository; outside one the lander lands one at a time without the leftover check, as --one does. Keeps the leftover stop (exit 9) in a checkout, one PR included (review of #458). Tests: tools/test-merge-train.mjs 12 of 12."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "B-154: inCheckout compares origin's owner/name with the repository however the URL is spelled (trailing slash, ssh alias, Enterprise host); failing test committed first (1de29ff)."
     }
   ]
 }
