@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-09T23:46:41.404Z",
+  "reviewed": "2026-12-10T00:18:02.177Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "76d5597a3e4ec651bdd3aefbad2f51537bc5f57b62d0ce91fbb3dd04faf7e8f8",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "1802924775aaeea81408453dab6116e3d0642ecf31886d85942aac6d711ccf34",
+    "docs/agents/parallel-work.md": "473e69efc2903ae16907b2e5f82b6dc5e0bc2577201376780fff4e63ade30c39",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -125,13 +125,13 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "core/docs/agents/parallel-work.md",
-      "evidence": "F-136-T01: Landing queue describes merge trains (ready PRs up to about 5, own merge commits, views rebuilt once, one CI run, the train named in the reconciliation log, a failing train split in halves); Batches says one PR per batch and how records-only changes travel; check:template and test:tools pass"
+      "evidence": "F-136-T01: Landing queue describes merge trains (ready PRs up to about 5, own merge commits, views rebuilt once, one CI run, the train named in the reconciliation log, a failing train split in halves); Batches says one PR per batch and how records-only changes travel; check:template and test:tools pass; the review of #453 adds exits 6, 8 and 9 for trains"
     },
     {
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
-      "evidence": "F-136-T02: --train N builds, lands and splits a merge train; tools/test-merge-train.mjs (bare repository and fake gh) committed failing first; fresh-context review pending before merge"
+      "evidence": "F-136-T02: --train N builds, lands and splits a merge train; fresh-context review of #453 fixed (member re-check before the train merges, exit 6; conflict left-out exit 8; leftover train branch exit 9; failing trains closed; retries; one push per train); tools/test-merge-train.mjs committed failing first"
     },
     {
       "kind": "tool",
