@@ -43,16 +43,17 @@
 // docs/archive/reconciliation-<year>.md under the PR number GitHub will give it (predicted as work:pr does), pushes
 // `train/<numbers>` once (one CI run; a second only when someone took that number meanwhile and a follow-up commit
 // names the real one), opens one PR naming the members, and watches it as above. Just before the train merges, each
-// member must still be open on the head merged into it. Once it merges, each member must read merged on GitHub (its
-// head is on the base branch). A failing or conflicting train is closed and split in halves, each landed the same way;
-// a train of one is a plain merge of that PR, and one that fails then goes back to its owner. Any other failing train
-// is closed and its branch deleted (never a force-push), and GitHub and the remote get the patience of the single-PR
-// path. A train branch on the remote that shares a member (left by a killed or failed run, or another lander's) stops
-// the run before anything is pushed: it may be live, and the run deletes only what it created.
-// Exit 0: every member landed; 3: a PR went back to its owner (the others landed); 6: a member was closed or got a new
-// head while its train ran (the train is closed unmerged); 7: GitHub does not mark a member merged; 8: a PR was left
-// out for a conflict with the train (the others landed; 3 when another also went back); 9: a train branch of an
-// earlier run shares a member (nothing done); 1, 4 and 5 as above.
+// member must still be open, not a draft, on the head merged into it. Once it merges, each member must read merged on
+// GitHub (its head is on the base branch). A failing or conflicting train is closed and split in halves, each landed
+// the same way; a train of one is a plain merge of that PR, and one that fails then goes back to its owner. Any other
+// failing train is closed and its branch deleted (never a force-push), and GitHub and the remote get the patience of
+// the single-PR path. A train branch on the remote that shares a member (left by a killed or failed run, or another
+// lander's) stops the run before anything is pushed, and so does a push rejected because one appeared meanwhile (never
+// retried): it may be live, and the run deletes only what it created.
+// Exit 0: every member landed; 3: a PR went back to its owner (the others landed); 6: a member was closed, made a
+// draft or got a new head while its train ran (the train is closed unmerged); 7: GitHub does not mark a member merged;
+// 8: a PR was left out for a conflict with the train (the others landed; 3 when another also went back); 9: a train
+// branch of another run shares a member (nothing of it deleted); 1, 4 and 5 as above.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -208,6 +209,7 @@ const patient = async (what, call) => {
     try {
       return call();
     } catch (e) {
+      if (e.leftover) throw e; // a rejected push is never retried
       if (n >= 10) throw Error(`${what} failed 10 times in a row: ${String(e.stderr || e.message).trim()}`);
       await sleep();
     }
@@ -235,6 +237,18 @@ const leftovers = async (numbers) =>
           .split('-')
           .some((n) => numbers.includes(n)),
     );
+const leftoverSaid = (b) =>
+  `${b} is left from an earlier run (or another lander is landing it); nothing done. With no lander running, ` +
+  `remove it (gh pr close ${b} --delete-branch, or git push origin --delete ${b} when no PR is open) and run again`;
+/** Pushes the train; a rejected push means another run's branch is there: never retried, never deleted (exit 9). */
+const pushTrain = (git, branch) => {
+  try {
+    git('push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
+  } catch (e) {
+    if (/\[rejected\]/.test(String(e.stderr))) throw Object.assign(Error(leftoverSaid(branch)), { leftover: true });
+    throw e;
+  }
+};
 /** Closes a train's PR and deletes its branch (a deletion, never a force-push), so no failed train stays behind. */
 const dropTrain = async ({ branch, train }) => {
   const view = () => JSON.parse(gh('pr', 'view', String(train), '--json', 'state')).state;
@@ -314,8 +328,8 @@ const buildTrain = async (members, t) => {
     const predicted = await patient('gh api graphql (next number)', nextNumber);
     name(predicted);
     git('commit', '-q', '-m', `Name merge train #${predicted} in the reconciliation log`);
-    t.branch = branch;
-    await patient(`git push ${branch}`, () => git('push', '-q', 'origin', `HEAD:refs/heads/${branch}`));
+    await patient(`git push ${branch}`, () => pushTrain(git, branch));
+    t.branch = branch; // only now is the branch this run's to delete (review of #453)
     const url = await patient('gh pr create', () =>
       gh(
         'pr',
@@ -335,7 +349,7 @@ const buildTrain = async (members, t) => {
       // someone took the number meanwhile: name the real one, at the cost of a second CI run
       name(t.train);
       git('commit', '-q', '-m', `The merge train is #${t.train}, not #${predicted}`);
-      await patient(`git push ${branch}`, () => git('push', '-q', 'origin', `HEAD:refs/heads/${branch}`));
+      await patient(`git push ${branch}`, () => pushTrain(git, branch));
       console.log(`train #${t.train}: #${predicted} was taken meanwhile; a follow-up commit names #${t.train}`);
     }
   } finally {
@@ -356,6 +370,7 @@ const landTrain = async (members) => {
       await buildTrain(members, t);
     } catch (e) {
       console.log(String(e.stderr || e.message).trim());
+      if (e.leftover) return 9; // another run's branch: nothing of it is deleted
       await dropTrain(t);
       return 1;
     }
@@ -431,11 +446,7 @@ if (trainSize) {
     // review of #453: a train branch left by a killed or failed run stops the run before anything is pushed. Stopping
     // is safer than closing it: it may be another lander's live train, and the run deletes only what it created.
     const stale = ready.length ? await leftovers(ready.map((p) => p.n)) : [];
-    for (const b of stale)
-      console.log(
-        `${b} is left from an earlier run (or another lander is landing it); nothing done. With no lander running, ` +
-          `remove it (gh pr close ${b} --delete-branch, or git push origin --delete ${b} when no PR is open) and run again`,
-      );
+    for (const b of stale) console.log(leftoverSaid(b));
     process.exit(stale.length ? 9 : ready.length ? await landTrain(ready) : 0);
   } catch (e) {
     console.log(e.message); // a call that kept failing, or a train that could not be dropped: a message, not a stack
@@ -612,14 +623,15 @@ for (;;) {
           continue;
         }
       }
-      // review of #453: a train merges only while each member is open on the head merged into it
+      // review of #453: a train merges only while each member is open, not a draft, on the head merged into it
       if (trainHeads.length) {
         let changed;
         try {
           changed = trainHeads
             .map(([n, head]) => {
-              const m = JSON.parse(gh('pr', 'view', n, '--json', 'state,headRefOid'));
+              const m = JSON.parse(gh('pr', 'view', n, '--json', 'state,isDraft,headRefOid'));
               if (m.state !== 'OPEN') return `#${n}: ${m.state.toLowerCase()} during train #${pr}`;
+              if (m.isDraft) return `#${n}: made a draft during train #${pr}`;
               return m.headRefOid !== head ? `#${n}: a new head was pushed during train #${pr}` : '';
             })
             .filter(Boolean);
