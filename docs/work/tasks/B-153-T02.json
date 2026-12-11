@@ -4,10 +4,11 @@
   "parent": "B-153",
   "title": "angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow",
   "goal": "angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found in B-153-T01 (2026-12-10): angular/.github/workflows/ci.yml and solution/.github/workflows/ci.yml still pin actions/setup-node 949feb2 (v7.1.0) while core and the repository's own workflows are on 8fccf15 (v7.2.0); Dependabot's github-actions entry watches only / , so stack templates outside it do not move. Bump them, and decide (owner) whether Dependabot should also watch the stack template folders",
-    "Owner decision 2026-12-10 (NERV session, in chat: \"Dependabot yes\"): Dependabot also watches the stack template folders (angular/, solution/) and core/; confirm GitHub Actions updates reach workflows outside the root .github before relying on it."
+    "Owner decision 2026-12-10 (NERV session, in chat: \"Dependabot yes\"): Dependabot also watches the stack template folders (angular/, solution/) and core/; confirm GitHub Actions updates reach workflows outside the root .github before relying on it.",
+    "2026-12-11 (NERV Queue A batch 20), implemented: angular/.github/workflows/ci.yml (both jobs) and solution/.github/workflows/ci.yml pin actions/setup-node 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce (v7.2.0; the tag's commit checked with gh api repos/actions/setup-node/git/ref/tags/v7.2.0). Dependabot (owner decision above): this repository's .github/dependabot.yml now lists directories /, /core/.github/workflows, /angular/.github/workflows and /solution/.github/workflows, and moved from copied to adapted in .harness.json (a project line; projects keep the template's directory /). Confirmation from the source: dependabot-core's github_actions file_fetcher reads a non-root directory's own *.yml files (workflows_dir '.'), so each workflows folder is named, not its parent. Still open: the first weekly Dependabot run after the merge shows whether it reaches them (a check after landing, no code)."
   ],
   "dependsOn": [],
   "resources": [
@@ -37,6 +38,10 @@
     {
       "pr": 459,
       "note": "batch 2"
+    },
+    {
+      "pr": 465,
+      "note": "NERV queue A batch 20"
     }
   ],
   "areas": [

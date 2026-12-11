@@ -185,3 +185,33 @@ test('coverage enforcement cannot hide a regressed folder by removing it from co
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('B-146: an enforced due audit prints an error naming the due areas and what clears it; exit code unchanged', () => {
+  const root = temp();
+  try {
+    mkdirSync(join(root, 'tools'));
+    for (const file of ['check-freshness.mjs', 'impact-map.mjs', 'check-audits.mjs'])
+      copyFileSync(new URL('./' + file, import.meta.url), join(root, 'tools', file));
+    put(root, '.harness.json', JSON.stringify({ version: '2.2.2', audit: { enforce: true } }));
+    const run = (...args) =>
+      spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs'), ...args], { cwd: root, encoding: 'utf8' });
+    let r = run('--github');
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(
+      r.stdout + r.stderr,
+      /^::error title=Audit due::Audit areas due \(7-day interval\): code, .*audit\.enforce.*docs\/audits\/<date>\.md.*npm run check:audits/m,
+    );
+    r = run();
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /^✗ Audit areas due \(7-day interval\): code, .*npm run check:audits/m);
+    // The error counts in the summary (three warnings here, plus the audit), so the summary never reads Fresh beside it.
+    assert.match(r.stdout, /^Freshness: 4 finding\(s\) above/m);
+    assert.doesNotMatch(r.stdout, /^Fresh:/m);
+    put(root, '.harness.json', JSON.stringify({ version: '2.2.2' }));
+    r = run('--github');
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.doesNotMatch(r.stdout + r.stderr, /::error/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

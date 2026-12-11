@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 46 h agent + 0.75 h owner across 42 open steps of 10 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 47 h agent + 0.75 h owner across 43 open steps of 10 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -162,7 +162,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-136-t01"></a>B-136-T01 — Tighten the copied-page-named-in-step grader | 1 h | 0.5 h so far (stated) | 0 h | Implemented; verification pending | templates-and-rules | PR #464 NERV Queue B batch 5 |
-| 🟢 Small | <a id="b-136-t02"></a>B-136-T02 — Count a question that follows its context as asking about the copied page | — | 0 h | 1 h | Planned | — | — |
+| 🟢 Small | <a id="b-136-t02"></a>B-136-T02 — Count a question that follows its context as asking about the copied page | — | 0 h | 1 h | Planned | templates-and-rules | — |
 | 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0.5 h (1 of 2 steps recorded) | 1 h | 0 of 2 completed | | |
 
 <details>
@@ -183,56 +183,15 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-137"></a>[🐞 B-137](#top)
-
-**Solution stack lacks the SBOM step F-108-T06 says every stack needs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-137-T01 — Add the SBOM step and a version to the solution stack (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found by the fresh-context review of 🚦 Coordinator#246 (F-023-T01, 2026-12-05): solution/.github/workflows/ci.yml has no npm sbom plus upload-artifact dependency-sbom step, and solution/package-scripts.json has no version, so npm sbom fails with EINVALIDPURLTYPE for npm solution adopters. Coordinator added both (version 0.0.0, the step as in docs/apply/write-ci.md) in #246; until the template has them, the next reconcile may show them as drift. |
-| **Reproduce** | Apply the solution stack to an invented npm fixture and run npm sbom --sbom-format cyclonedx: it fails with EINVALIDPURLTYPE; grep sbom solution/.github/workflows/ci.yml finds nothing. |
-| **Check** | A failing test first: the solution stack's CI has the SBOM step and upload (as docs/apply/write-ci.md), its package scripts carry a version, and npm sbom succeeds on the applied fixture; F-108-T06's every-stack check covers solution. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-137-t01"></a>B-137-T01 — Add the SBOM step and a version to the solution stack | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-137.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-05 |
-| Verification | Pending |
-| Reviewed | 2026-12-05 |
-
-</details>
-
----
-
 ### <a id="b-138"></a>[🐞 B-138](#top)
 
 **check-harness says to copy a template file the release removed**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-138-T01 — Report a copied file the template removed as removed, with a failing fixture first (Planned).
+💻 **→** Next: B-138-T01 — Report a copied file the template removed as removed, with a failing fixture first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -242,10 +201,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-138-t01"></a>B-138-T01 — Report a copied file the template removed as removed, with a failing fixture first | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-138-t01"></a>B-138-T01 — Report a copied file the template removed as removed, with a failing fixture first | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #465 NERV queue A batch 20 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -254,7 +213,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-138-T01: PR #465 NERV queue A batch 20. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
@@ -271,9 +230,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-139-T01 — Read a large npm audit answer, with a failing fixture first (Planned).
+💻 **→** Next: B-139-T01 — Read a large npm audit answer, with a failing fixture first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -285,7 +244,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-139-t01"></a>B-139-T01 — Read a large npm audit answer, with a failing fixture first | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #398 recorded |
+| 🟢 Small | <a id="b-139-t01"></a>B-139-T01 — Read a large npm audit answer, with a failing fixture first | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #398 recorded; PR #465 NERV queue A batch 20 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -295,7 +254,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-139-T01: PR #398 recorded. — |
+| PR / evidence | Steps: B-139-T01: PR #398 recorded; PR #465 NERV queue A batch 20. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
@@ -356,7 +315,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-146-T01 — Name the enforced audit failure as an error (Planned).
+💻 **→** Next: B-146-T01 — Name the enforced audit failure as an error (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -368,7 +327,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-146-t01"></a>B-146-T01 — Name the enforced audit failure as an error | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #432 |
+| 🟢 Small | <a id="b-146-t01"></a>B-146-T01 — Name the enforced audit failure as an error | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #432; PR #465 NERV queue A batch 20 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -378,7 +337,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-146-T01: PR #432. — |
+| PR / evidence | Steps: B-146-T01: PR #432; PR #465 NERV queue A batch 20. — |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
@@ -394,7 +353,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-147-T01 — Refuse or support the 100th step (Planned).
+💻 **→** Next: B-147-T01 — Refuse or support the 100th step (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -406,7 +365,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-147-t01"></a>B-147-T01 — Refuse or support the 100th step | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #433 |
+| 🟢 Small | <a id="b-147-t01"></a>B-147-T01 — Refuse or support the 100th step | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #433; PR #465 NERV queue A batch 20 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -416,7 +375,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-147-T01: PR #433. — |
+| PR / evidence | Steps: B-147-T01: PR #433; PR #465 NERV queue A batch 20. — |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
@@ -490,10 +449,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-158-t01"></a>B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit | — | 0 h | 1 h | Planned | PR #462 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-158-t01"></a>B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit | — | 0 h | 1 h | Planned | templates-and-rules | PR #462 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -554,6 +513,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-137"></a>[🐞 B-137](#top)
+
+**Solution stack lacks the SBOM step F-108-T06 says every stack needs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-137-T01 — Add the SBOM step and a version to the solution stack (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Found by the fresh-context review of 🚦 Coordinator#246 (F-023-T01, 2026-12-05): solution/.github/workflows/ci.yml has no npm sbom plus upload-artifact dependency-sbom step, and solution/package-scripts.json has no version, so npm sbom fails with EINVALIDPURLTYPE for npm solution adopters. Coordinator added both (version 0.0.0, the step as in docs/apply/write-ci.md) in #246; until the template has them, the next reconcile may show them as drift. |
+| **Reproduce** | Apply the solution stack to an invented npm fixture and run npm sbom --sbom-format cyclonedx: it fails with EINVALIDPURLTYPE; grep sbom solution/.github/workflows/ci.yml finds nothing. |
+| **Check** | A failing test first: the solution stack's CI has the SBOM step and upload (as docs/apply/write-ci.md), its package scripts carry a version, and npm sbom succeeds on the applied fixture; F-108-T06's every-stack check covers solution. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-137-t01"></a>B-137-T01 — Add the SBOM step and a version to the solution stack | — | 0 h | 1 h | Implemented; verification pending | — | [B-137-T02](#b-137-t02) | templates-and-rules | PR #465 NERV queue A batch 20 |
+| 🟢 Small | <a id="b-137-t02"></a>B-137-T02 — An applied solution fixture runs npm sbom and carries a version | — | 0 h | 1 h | Planned | [B-137-T01](#b-137-t01) | — | templates-and-rules | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-137.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-137-T01: PR #465 NERV queue A batch 20. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
 ### <a id="b-148"></a>[🐞 B-148](#top)
 
 **merge-when-green updates every behind PR in its list at once, past the two-in-CI rule**
@@ -601,21 +602,21 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-150-T01 — new.mjs takes an area, inherits its record's, and refuses without one (Planned).
+💻 **→** Next: B-150-T01 — new.mjs takes an area, inherits its record's, and refuses without one (Implemented; verification pending).
 
 | | |
 |---|---|
 | **Issue** | 2026-12-09, in NERV: 162 steps (124 h left) sat in the area misc, because a step's area lives in its task file (areas) and new.mjs record and new.mjs step take no area; every step created after docs/areas.json was set up fell into misc and made it NERV's largest area. NERV gave its open steps the area of their record by hand. |
 | **Reproduce** | In a project with docs/areas.json, run node tools/new.mjs step <record> … : the task file has no areas. |
-| **Check** | B-150-T01: a test committed failing first; new.mjs record and step take --area (one of docs/areas.json); a new step without --area takes the area of its record's other steps; when the project has docs/areas.json and none can be found, new.mjs refuses and lists the areas; check:backlog warns on an open step with no area in such a project; released in a patch |
+| **Check** | B-150-T01: a test committed failing first; new.mjs record and step take --area (one of docs/areas.json); a new step without --area takes the area of its record's other steps; when the project has docs/areas.json and none can be found, new.mjs refuses and lists the areas; check:backlog warns on an open step with no area in such a project; released in a minor (12.10.0: new.mjs refuses a record or step without an area where docs/areas.json exists) |
 
 **Steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-150-t01"></a>B-150-T01 — new.mjs takes an area, inherits its record's, and refuses without one | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #447 recorded |
+| 🟡 Medium | <a id="b-150-t01"></a>B-150-T01 — new.mjs takes an area, inherits its record's, and refuses without one | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #447 recorded; PR #465 NERV queue A batch 20 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -625,7 +626,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-150-T01: PR #447 recorded. — |
+| PR / evidence | Steps: B-150-T01: PR #447 recorded; PR #465 NERV queue A batch 20. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -698,7 +699,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #459 batch 2; PR #463 NERV queue A batch 11 |
-| 🟢 Small | <a id="b-155-t02"></a>B-155-T02 — The record row keeps the dependency on a removed record's step | — | 0 h | 1 h | Planned | — | — |
+| 🟢 Small | <a id="b-155-t02"></a>B-155-T02 — The record row keeps the dependency on a removed record's step | — | 0 h | 1 h | Planned | templates-and-rules | — |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | |
 
 <details>
@@ -737,10 +738,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-159-t01"></a>B-159-T01 — work:pr names the PR in the steps' prs when records are JSON | — | 0 h | 1.5 h | Planned | PR #462 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-159-t01"></a>B-159-T01 — work:pr names the PR in the steps' prs when records are JSON | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #462 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1037,9 +1038,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-144-T01 — reconcile:draft reports a PR named only in a step's prs as named by no record (Planned).
+💻 **→** Next: B-144-T01 — reconcile:draft reports a PR named only in a step's prs as named by no record (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1051,7 +1052,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-144-t01"></a>B-144-T01 — reconcile:draft reports a PR named only in a step's prs as named by no record | — | 0 h | 1 h | Planned | templates-and-rules | PR #428 |
+| 🟢 Small | <a id="b-144-t01"></a>B-144-T01 — reconcile:draft reports a PR named only in a step's prs as named by no record | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #428; PR #465 NERV queue A batch 20 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -1061,7 +1062,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-144-T01: PR #428. — |
+| PR / evidence | Steps: B-144-T01: PR #428; PR #465 NERV queue A batch 20. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-08 |
@@ -1296,7 +1297,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 (Implemented; verification pending).
 
@@ -1311,7 +1312,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-153-t01"></a>B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #456 recorded; PR #459 batch 2 |
-| 🟢 Small | <a id="b-153-t02"></a>B-153-T02 — angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #459 batch 2 |
+| 🟢 Small | <a id="b-153-t02"></a>B-153-T02 — angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #459 batch 2; PR #465 NERV queue A batch 20 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | |
 
 <details>
@@ -1321,7 +1322,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-153-T01: PR #456 recorded; PR #459 batch 2 · B-153-T02: PR #459 batch 2. — |
+| PR / evidence | Steps: B-153-T01: PR #456 recorded; PR #459 batch 2 · B-153-T02: PR #459 batch 2; PR #465 NERV queue A batch 20. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |

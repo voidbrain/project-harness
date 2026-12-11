@@ -17,7 +17,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 
 const repo = process.cwd();
 // A copy of this repository's tracked files with the template's new.mjs, so the real checks run on it.
-function copy(t) {
+// B-150: { areas: false } drops docs/areas.json, for tests of what new.mjs writes in a project that plans without areas.
+function copy(t, { areas = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'harness new '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const f of execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8' }).split('\n').filter(Boolean)) {
@@ -25,6 +26,7 @@ function copy(t) {
     copyFileSync(join(repo, f), join(root, f));
   }
   copyFileSync(join(repo, 'core/tools/new.mjs'), join(root, 'tools/new.mjs'));
+  if (!areas) rmSync(join(root, 'docs/areas.json'));
   const git = (...a) =>
     // No automatic gc or maintenance: a detached background gc still writing in .git fails the cleanup (ENOTEMPTY).
     execFileSync(
@@ -63,7 +65,7 @@ function markdownOnly(root) {
 }
 
 test('new.mjs record and step write sources that pass check:work and check:backlog', (t) => {
-  const root = copy(t);
+  const root = copy(t, { areas: false });
   markdownOnly(root);
   const made = node(
     root,
@@ -105,7 +107,7 @@ test('new.mjs record and step write sources that pass check:work and check:backl
 });
 
 test('new.mjs keeps a backslash before a pipe inside its table cell (CodeQL js/incomplete-sanitization)', (t) => {
-  const root = copy(t);
+  const root = copy(t, { areas: false });
   markdownOnly(root);
   const made = node(
     root,
@@ -134,7 +136,7 @@ test('new.mjs keeps a backslash before a pipe inside its table cell (CodeQL js/i
 });
 
 test('F-125-T05: once a repository keeps records as JSON, new.mjs record writes <ID>.json and its prose', (t) => {
-  const root = copy(t);
+  const root = copy(t, { areas: false });
   const made = node(
     root,
     'tools/new.mjs',
@@ -244,7 +246,7 @@ test('new.mjs refuses what the checks would refuse, before writing anything', (t
 });
 
 test('F-127-T01: new.mjs takes --category, checks it, and requires it once the project records categoryRequired', (t) => {
-  const root = copy(t);
+  const root = copy(t, { areas: false });
   const rec = (...more) =>
     node(
       root,
@@ -709,7 +711,7 @@ test('checkOwnerCheck: every numbered step needs its Expected line, whatever its
 
 // F-129-T02: writing a step shows its nearest open steps to read, and how to settle one that repeats it.
 test('new.mjs step shows the nearest open steps it may repeat', (t) => {
-  const root = copy(t);
+  const root = copy(t, { areas: false });
   copyFileSync(join(repo, 'core/tools/overlap.mjs'), join(root, 'tools/overlap.mjs'));
   const first = node(
     root,
@@ -774,4 +776,57 @@ test('B-153: check-template accepts a pinned action bump in the publisher, not a
     /must be exactly the reviewed backlog-views publisher/,
     'another action still fails',
   );
+});
+
+test('B-147: new.mjs refuses a 100th step, names the way on and writes nothing', (t) => {
+  const root = copy(t);
+  const last = JSON.parse(readFileSync(join(root, 'docs/work/tasks/B-147-T01.json'), 'utf8'));
+  writeFileSync(
+    join(root, 'docs/work/tasks/B-147-T99.json'),
+    JSON.stringify({ ...last, id: 'B-147-T99' }, null, 2) + '\n',
+  );
+  execFileSync('git', ['add', '-A'], { cwd: root });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'T99'], {
+    cwd: root,
+  });
+  const r = node(root, 'tools/new.mjs', 'step', 'B-147', '--title', 'one more', '--acceptance', 'a');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /B-147 has used its 99 step numbers.*new record.*node tools\/new\.mjs record/);
+  assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
+});
+
+// B-150: a step's area lives in its task file; new.mjs takes --area, inherits the record's, refuses a wrong or missing one.
+test('B-150: new.mjs takes --area, a step inherits its record area, a wrong or missing one is refused', (t) => {
+  const root = copy(t);
+  const task = (id) => JSON.parse(readFileSync(join(root, `docs/work/tasks/${id}.json`), 'utf8'));
+  const clean = () => assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
+  const add = (...args) => node(root, 'tools/new.mjs', ...args);
+  let r = add('step', 'B-139', '--title', 'x', '--acceptance', 'a', '--area', 'nowhere');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /--area is one of docs\/areas\.json's areas: one-version, .*templates-and-rules/);
+  clean();
+  r = add('record', 'B', '--title', 'x', '--issue', 'i', '--reproduce', 'r', '--check', 'c');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /--area is required.*one-version, /);
+  clean();
+  r = add('step', 'B-139', '--title', 'inherits', '--acceptance', 'a');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.deepEqual(task('B-139-T02').areas, ['templates-and-rules']);
+  r = add('step', 'B-139', '--title', 'given', '--acceptance', 'a', '--area', 'agent-speed');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.deepEqual(task('B-139-T03').areas, ['agent-speed']);
+  r = add('record', 'B', '--title', 'y', '--issue', 'i', '--reproduce', 'r', '--check', 'c', '--area', 'one-version');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const made = r.stdout.match(/([BF]-\d{3}-T01)/)[1];
+  assert.deepEqual(task(made).areas, ['one-version']);
+  const bare = task('B-139-T01');
+  delete bare.areas;
+  bare.status = 'planned'; // an open step: this branch marks B-139-T01 implemented
+  writeFileSync(join(root, 'docs/work/tasks/B-139-T01.json'), JSON.stringify(bare, null, 2) + '\n');
+  for (const id of ['B-139-T02', 'B-139-T03']) rmSync(join(root, `docs/work/tasks/${id}.json`));
+  r = add('step', 'B-139', '--title', 'none', '--acceptance', 'a');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /--area is required.*templates-and-rules/);
+  r = node(root, 'tools/check-backlog.mjs');
+  assert.match(r.stdout, /B-139-T01: an open step with no area/);
 });

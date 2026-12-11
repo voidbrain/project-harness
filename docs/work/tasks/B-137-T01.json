@@ -4,13 +4,17 @@
   "parent": "B-137",
   "title": "Add the SBOM step and a version to the solution stack",
   "goal": "Add the SBOM step and a version to the solution stack",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test first: the solution stack's CI has the SBOM step and upload (as docs/apply/write-ci.md), its package scripts carry a version, and npm sbom succeeds on the applied fixture; F-108-T06's every-stack check covers solution."
+    "A failing test first: the solution stack's CI has the SBOM step and upload (as docs/apply/write-ci.md), its package scripts carry a version, and npm sbom succeeds on the applied fixture; F-108-T06's every-stack check covers solution.",
+    "2026-12-11 (NERV Queue A batch 20), implemented: check-template's every-stack SBOM check now covers solution/.github/workflows/ci.yml, committed failing first ('generate and upload a CycloneDX SBOM artifact'); the solution CI template runs npm ci, npm sbom --sbom-format cyclonedx and the pinned dependency-sbom upload, each when package-lock.json exists (a coordinator with no lock file skips them, as write-ci.md says). Assumption (cheap to undo): solution/package-scripts.json holds scripts only and the stack ships no package.json, so the version goes where npm reads it: docs/apply/optional-a.md tells a Node coordinator with a lock file to give package.json a version (0.0.0 will do). Evidence, by hand on an invented fixture (npm 11, lock file only): npm sbom exits 1 with EINVALIDPURLTYPE without a version and 0 with version 0.0.0. Harness code: the main session's fresh-context review before it lands.",
+    "2026-12-11 (main session, fresh-context review of #465): two parts of the acceptance are not tested: npm sbom on an applied solution fixture (checked by hand only) and the version in the stack's package scripts (a sentence in docs/apply/optional-a.md); the template test covers the workflow text. Kept implemented; the missing applied-fixture test is recorded as B-137-T02"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "solution/.github/workflows/ci.yml",
+    "tools/check-template.mjs",
+    "docs/apply/optional-a.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -29,8 +33,14 @@
     "reviewed": "2026-12-05",
     "agentHours": 1
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 465,
+      "note": "NERV queue A batch 20"
+    }
+  ],
   "areas": [
     "templates-and-rules"
-  ]
+  ],
+  "category": "code"
 }

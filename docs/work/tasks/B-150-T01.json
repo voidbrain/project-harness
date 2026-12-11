@@ -4,9 +4,11 @@
   "parent": "B-150",
   "title": "new.mjs takes an area, inherits its record's, and refuses without one",
   "goal": "new.mjs takes an area, inherits its record's, and refuses without one",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-150-T01: a test committed failing first; new.mjs record and step take --area (one of docs/areas.json); a new step without --area takes the area of its record's other steps; when the project has docs/areas.json and none can be found, new.mjs refuses and lists the areas; check:backlog warns on an open step with no area in such a project; released in a patch"
+    "B-150-T01: a test committed failing first; new.mjs record and step take --area (one of docs/areas.json); a new step without --area takes the area of its record's other steps; when the project has docs/areas.json and none can be found, new.mjs refuses and lists the areas; check:backlog warns on an open step with no area in such a project; released in a minor (12.10.0: new.mjs refuses a record or step without an area where docs/areas.json exists)",
+    "2026-12-11 (NERV Queue A batch 20), implemented: test 'B-150: new.mjs takes --area, a step inherits its record area, a wrong or missing one is refused' in tools/test-new.mjs committed failing first; new.mjs record and step take --area (one of docs/areas.json's ids, else refused with the list, before anything is written); a step without it takes the areas of its record's newest step that has some; with docs/areas.json and none to take it refuses and lists the areas; check:backlog warns on a planned or ready step with no area in such a project; usage text and docs/backlog/steps.md say so. Deliberate requirement change: five older test-new.mjs tests that write records with no area now run on a copy without docs/areas.json (copy with areas false); the fixture's B-139-T01 is set planned in the new test, since this branch marks it implemented. This repository's three open steps without an area (B-155-T02, B-158-T01, B-159-T01) get templates-and-rules. Release: a patch as the record asks, though a project with docs/areas.json now passes --area for a new record (named in the CHANGELOG). Harness code: the main session's fresh-context review before it lands.",
+    "2026-12-11 (main session, fresh-context review of #465): released as a minor, not a patch: new.mjs refuses a record or step without --area where docs/areas.json exists (about 50 checkouts), while check:backlog only warns"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +36,10 @@
     {
       "pr": 447,
       "note": "recorded"
+    },
+    {
+      "pr": 465,
+      "note": "NERV queue A batch 20"
     }
   ],
   "areas": [

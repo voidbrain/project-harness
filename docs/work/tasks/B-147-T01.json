@@ -4,13 +4,16 @@
   "parent": "B-147",
   "title": "Refuse or support the 100th step",
   "goal": "Refuse or support the 100th step",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-147-T01: a failing test first; new.mjs refuses a 100th step with a clear message (open a follow-up record), or the ID format takes three digits everywhere; decide which with the owner if it changes the format"
+    "B-147-T01: a failing test first; new.mjs refuses a 100th step with a clear message (open a follow-up record), or the ID format takes three digits everywhere; decide which with the owner if it changes the format",
+    "2026-12-11 (NERV Queue A batch 20), implemented as refuse (the format stays two digits, so no owner decision; the design 🦺 Harness:B-149-T01 named before it closed as this record's duplicate): test 'B-147: new.mjs refuses a 100th step, names the way on and writes nothing' in tools/test-new.mjs committed failing first (it wrote B-147-T100); new.mjs step now refuses past T99 with one line ('<ID> has used its 99 step numbers: continue in a new record (node tools/new.mjs record …) that names <ID>') and writes nothing; docs/backlog/feature-plans.md says a record holds at most 99 steps. Harness code: the main session's fresh-context review before it lands."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/tools/new.mjs",
+    "tools/test-new.mjs",
+    "core/docs/backlog/feature-plans.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -32,9 +35,14 @@
   "prs": [
     {
       "pr": 433
+    },
+    {
+      "pr": 465,
+      "note": "NERV queue A batch 20"
     }
   ],
   "areas": [
     "templates-and-rules"
-  ]
+  ],
+  "category": "code"
 }

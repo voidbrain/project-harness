@@ -417,6 +417,13 @@ if (existsSync(recordDir))
   for (const f of readdirSync(recordDir).filter((f) => f.endsWith('.md')))
     checkProposals(`docs/work/records/${f}`, readFileSync(resolve(recordDir, f), 'utf8'));
 const named = new Set();
+// B-150: a project that plans by area (docs/areas.json) gives each open step one; new.mjs inherits its record's.
+let areaIds = [];
+try {
+  areaIds = JSON.parse(readFileSync(resolve(root, 'docs/areas.json'), 'utf8')).areas.map((a) => a.id);
+} catch {
+  // no areas: nothing to warn about
+}
 if (existsSync(taskDir))
   for (const f of readdirSync(taskDir).filter((f) => f.endsWith('.json'))) {
     let task;
@@ -425,6 +432,10 @@ if (existsSync(taskDir))
     } catch {
       continue; // check:work reports a task file that is not JSON
     }
+    if (areaIds.length && ['planned', 'ready'].includes(task?.status) && !task.areas?.length)
+      warnings.push(
+        `${task.id ?? f}: an open step with no area; give it one of docs/areas.json's areas (areas, or new.mjs step --area).`,
+      );
     if (task?.proposals === undefined) continue;
     const m = typeof task.proposals === 'string' ? /^([\w./-]+\.md)#[\w-]+$/.exec(task.proposals) : null;
     const path = m && !m[1].startsWith('/') && !m[1].split('/').includes('..') ? m[1] : null; // never outside

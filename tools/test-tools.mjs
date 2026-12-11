@@ -227,6 +227,29 @@ test('check-harness: a copy that only another stack receives is named for deleti
   assert.match(coordinator.out, /^Harness: on template v1\.1\.0; copied files match it\.\n$/);
 });
 
+// B-138: a copied file whose source the latest release removed is named for deletion, never as an update to copy.
+test('check-harness: a copy the latest release removed is named as removed and fails --strict until it is gone', (t) => {
+  const home = template(t);
+  git(home, 'rm', '-q', 'core/tools/demo.mjs');
+  write(home, { VERSION: '1.2.0\n' });
+  commitAll(home, '1.2.0');
+  git(home, 'tag', '-a', 'v1.2.0', '-m', '1.2.0');
+  git(home, 'push', '-q', '--follow-tags', 'origin', 'main');
+  const dir = project(t, home);
+  let r = harness(dir, home, ['--strict']);
+  assert.equal(r.code, 1, r.out);
+  assert.match(
+    r.out,
+    /tools\/demo\.mjs: template v1\.2\.0 removed core\/tools\/demo\.mjs: delete it and drop it from "copied" in \.harness\.json/,
+  );
+  assert.doesNotMatch(r.out, /updated it; copy/);
+  rmSync(join(dir, 'tools/demo.mjs'));
+  const stamp = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8'));
+  write(dir, { '.harness.json': { ...stamp, version: '1.2.0', copied: {} } });
+  r = harness(dir, home, ['--strict']);
+  assert.equal(r.code, 0, r.out);
+});
+
 test('check-harness: --strict fails only when a copied file differs or the template is missing', (t) => {
   const home = template(t);
   const dir = project(t, home);
@@ -2662,6 +2685,37 @@ process.stdout.write(JSON.stringify({ title: 'Change ' + n, statusCheckRollup: r
   assert.doesNotMatch(r.out, /#5/, 'a records-only PR needs no reconciling');
   assert.match(r.out, /PRs #2, #3, #4 merged; 2 of 3 on green CI\. #2: F-001; #3: B-001; #4: no record\./);
   assert.match(r.out, /Then move the backlog header to main `[0-9a-f]{7}`\./);
+});
+
+// B-144: a step file names its PRs as "prs": [{ "pr": N }], not as #N; that names the step's record too.
+test('reconcile-draft: a PR named only in a step file prs field names that record', (t) => {
+  const dir = freshProject(t);
+  cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
+  land(dir, { pr: 7, files: { 'src/a.txt': 'a\n' } });
+  write(dir, {
+    'docs/work/records/F-001.md': '### F-001\n\nNo PR in the prose.\n',
+    'docs/work/tasks/F-001-T01.json': { id: 'F-001-T01', parent: 'F-001', prs: [{ pr: 7, note: 'batch 1' }] },
+    'docs/work/tasks/F-002-T01.json': {
+      id: 'F-002-T01',
+      parent: 'F-002',
+      prs: [{ pr: 70 }],
+      effort: { agentHours: 7 },
+    },
+  });
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === '--version') { console.log('gh version fixture'); process.exit(0); }
+if (a[0] !== 'pr') process.exit(1);
+process.stdout.write(JSON.stringify({ title: 'Change 7', statusCheckRollup: [{ conclusion: 'SUCCESS' }] }));
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  git(dir, 'remote', 'set-url', 'origin', 'https://github.com/fixture-owner/fixture-repo.git');
+  const r = run(dir, 'reconcile-draft.mjs', [], { PATH: `${join(dir, 'bin')}:${env.PATH}` });
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /named by no record/);
+  assert.match(r.out, /#7: F-001\./);
 });
 
 test('reconcile-draft: a reconciled backlog has nothing to draft', (t) => {
