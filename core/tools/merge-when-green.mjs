@@ -191,12 +191,18 @@ if (!process.env.MERGE_WHEN_GREEN_PARENT) {
     console.log(`${why}: one landing queue per repository, so this run lands nothing`);
     process.exit(10);
   };
+  // a lander runs under that PID: a PID that ended, belongs to another user or now runs something else is stale
   const alive = (pid) => {
     try {
       process.kill(pid, 0);
-      return true;
-    } catch (e) {
-      return e.code === 'EPERM';
+      return /merge-when-green/.test(
+        execFileSync('ps', ['-o', 'command=', '-p', String(pid)], {
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+        }),
+      );
+    } catch {
+      return false;
     }
   };
   if (!take()) {
@@ -205,7 +211,7 @@ if (!process.env.MERGE_WHEN_GREEN_PARENT) {
       refuse(`the landing queue's lock ${lock} cannot be read (a lander may be writing it; remove it if none runs)`);
     if (alive(held.pid))
       refuse(
-        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'}; give it these PRs once it ends, or start one lander with all of them`,
+        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${lock}); give it these PRs once it ends, or start one lander with all of them`,
       );
     // a stale lock is moved away under a unique name: only the lander whose move succeeded takes over
     const away = `${lock}.stale-${process.pid}-${Date.now()}`;
