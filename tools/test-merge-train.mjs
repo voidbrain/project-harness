@@ -475,7 +475,8 @@ test('merge-when-green --expect: merges only the expected head or its own update
   r = f.run(['7', '8', '--expect', `7=${other}`, '--expect', `8=${f.heads[8]}`]);
   assert.equal(r.code, 6, r.out);
   assert.match(r.out, /#7: not ready \(its head is not the one --expect named\)/);
-  assert.deepEqual(f.log(), ['merge 8']);
+  // main moved in the runs above, so the train of one (8) is updated first: its own update merge lands
+  assert.deepEqual(f.log(), ['update 8', 'merge 8']);
   // a malformed --expect, or one naming a PR not in the list, is refused before anything runs
   for (const bad of ['7=abc', `9=${other}`, '7']) assert.equal(f.run(['7', '--expect', bad]).code, 64, bad);
 });

@@ -65,8 +65,18 @@
 // 8: a PR was left out for a conflict with the train (the others landed; 3 when another also went back); 9: a train
 // branch of another run shares a member (nothing of it deleted); 1, 4 and 5 as above. Once the rest has landed, a
 // listed PR that failed a check, conflicts with its base or was closed makes the exit 3, 2 or 6 (B-152).
+//
+//   node tools/merge-when-green.mjs 12 13 --expect 12=<sha> [--expect 13=<sha>]
+//
+// F-141-T01: one landing queue per repository. Every lander takes a lock under the repository's git common directory
+// (outside a checkout, one per repository in the temporary folder); a lander started while another runs for the same
+// repository lands nothing: it names the running lander's PID and PRs and exits 10 (give it the PRs once it ends, or
+// start one lander with all of them). The watches a lander starts are its own. A lock whose lander has ended is taken
+// over. --expect <pr>=<sha> (a full SHA, the PR in the list): that PR merges only on that head, or on the lander's own
+// update-branch merge of it (first parent that head, second the base); any other head stops it with exit 6 (--one), or
+// leaves it out of the train and makes the exit 6.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,8 +88,17 @@ const one = args.includes('--one'),
   trainAt = args.indexOf('--train'),
   trainSize = one ? 0 : trainAt >= 0 ? Number(args[trainAt + 1]) : 5;
 let prs = args.filter((a, i) => /^\d+$/.test(a) && !['--every', '--train'].includes(args[i - 1]));
-if (!prs.length || (trainAt >= 0 && (one || !(Number.isInteger(trainSize) && trainSize > 0)))) {
-  console.error('usage: node tools/merge-when-green.mjs [--train N | --one] <PR number>... [--every seconds]');
+// F-141-T01: --expect <pr>=<sha>, the head each named PR may merge on
+const expectArgs = args.flatMap((a, i) => (a === '--expect' ? [args[i + 1] ?? ''] : []));
+const expected = new Map(expectArgs.map((e) => e.split('=')));
+if (
+  !prs.length ||
+  (trainAt >= 0 && (one || !(Number.isInteger(trainSize) && trainSize > 0))) ||
+  expectArgs.some((e) => !/^\d+=[0-9a-f]{40}$/.test(e) || !prs.includes(e.split('=')[0]))
+) {
+  console.error(
+    'usage: node tools/merge-when-green.mjs [--train N | --one] <PR number>... [--expect <PR>=<sha>]... [--every seconds]',
+  );
   process.exit(64);
 }
 const parseRepo = (raw) => {
@@ -136,6 +155,72 @@ const inCheckout = (() => {
   return Boolean(repoSlug) && nwo.toLowerCase() === repoSlug.toLowerCase();
 })();
 const [repoOwner, repoName] = repoSlug ? repoSlug.split('/') : ['{owner}', '{repo}'];
+// F-141-T01: one landing queue per repository (header); a lander's own watches carry its PID and skip the lock
+if (!process.env.MERGE_WHEN_GREEN_PARENT) {
+  let common = '';
+  try {
+    if (inCheckout)
+      common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }).trim();
+  } catch {
+    /* not a checkout after all: the temporary folder's lock */
+  }
+  const lock = common
+    ? join(common, 'merge-when-green.lock')
+    : join(tmpdir(), `merge-when-green-${String(repoSlug ?? 'unknown').replace('/', '-')}.lock`);
+  const take = () => {
+    try {
+      writeFileSync(lock, JSON.stringify({ pid: process.pid, prs }), { flag: 'wx' });
+      return true;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      return false;
+    }
+  };
+  const alive = (pid) => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch (e) {
+      return e.code === 'EPERM';
+    }
+  };
+  if (!take()) {
+    let held = null;
+    try {
+      held = JSON.parse(readFileSync(lock, 'utf8'));
+    } catch {
+      /* unreadable: left by a lander that ended mid-write */
+    }
+    if (held && Number.isInteger(held.pid) && alive(held.pid)) {
+      console.log(
+        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'}: one landing queue per repository, so this run lands nothing; give it these PRs once it ends, or start one lander with all of them`,
+      );
+      process.exit(10);
+    }
+    rmSync(lock, { force: true });
+    if (!take()) {
+      console.log('another lander took the landing queue just now; this run lands nothing');
+      process.exit(10);
+    }
+  }
+  process.on('exit', () => rmSync(lock, { force: true }));
+}
+/** F-141-T01: the PR's head is the one --expect named, or this lander's own update-branch merge of it. */
+const expectedHead = (pr, head) => {
+  const want = expected.get(String(pr));
+  if (!want || head === want) return true;
+  try {
+    const parents = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/commits/${head}`)).parents.map((c) => c.sha);
+    if (parents.length !== 2 || parents[0] !== want || ownUpdates.get(String(pr)) !== want) return false;
+  } catch {
+    return false;
+  }
+  expected.set(String(pr), head); // a later update of this branch is a merge of this head
+  return true;
+};
 // Run gh outside any local checkout so `gh pr merge` never fast-forwards a local branch
 const ghCwd = tmpdir();
 const gh = (...a) => {
@@ -187,6 +272,7 @@ const unstartedRun = (c) => {
 const rerun = new Map(); // `${pr}\0${check name}` rerun once already → the cancelled job's details URL
 const failedAt = new Map(),
   updatedFrom = new Map(),
+  ownUpdates = new Map(), // F-141-T01: PR → the head this run last updated the branch from (kept after the update)
   waitedOn = new Map();
 const heldBack = new Set(); // PRs told once that they wait for a CI slot (B-148)
 const queued = new Set(),
@@ -229,10 +315,25 @@ const ghFailed = (pr, e, kind) => {
 // F-136-T02: --train N. The watch of one PR is this tool run on that PR alone, so a train lands exactly as a PR does;
 // the watch of a train is given its members' heads, checked again just before it merges (review of #453).
 const watch = (pr, heads) =>
-  spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--one', String(pr), '--every', String(every)], {
-    stdio: 'inherit',
-    env: heads ? { ...process.env, MERGE_WHEN_GREEN_TRAIN: JSON.stringify(heads) } : process.env,
-  }).status;
+  spawnSync(
+    process.execPath,
+    [
+      fileURLToPath(import.meta.url),
+      '--one',
+      String(pr),
+      '--every',
+      String(every),
+      ...(expected.has(String(pr)) ? ['--expect', `${pr}=${expected.get(String(pr))}`] : []),
+    ],
+    {
+      stdio: 'inherit',
+      env: {
+        ...process.env,
+        MERGE_WHEN_GREEN_PARENT: String(process.pid),
+        ...(heads ? { MERGE_WHEN_GREEN_TRAIN: JSON.stringify(heads) } : {}),
+      },
+    },
+  ).status;
 const run = (cwd, cmd, ...a) =>
   execFileSync(cmd, a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sleep = () => new Promise((r) => setTimeout(r, every * 1000));
@@ -532,11 +633,12 @@ if (trainSize) {
           running.push(n);
           continue;
         }
+        if (!why && !expectedHead(n, p.headRefOid)) why = 'its head is not the one --expect named';
         if (!why && ready.length && p.baseRefName !== ready[0].baseRefName)
           why = `based on ${p.baseRefName}, not ${ready[0].baseRefName}`;
         if (why) {
           say(`#${n}: not ready (${why})`);
-          if (why === 'closed') back(6);
+          if (why === 'closed' || why.startsWith('its head is not')) back(6);
           else if (why === 'conflicts with its base') back(2);
           else if (why.startsWith('a check failed')) back(3);
         } else if (ready.length >= trainSize) {
@@ -618,6 +720,11 @@ for (;;) {
       console.log(
         `#${pr}: closed without merging${rest.length ? `; not looked at: ${rest.map((n) => `#${n}`).join(', ')}` : ''}`,
       );
+      process.exit(6);
+    }
+    // F-141-T01: only on the head --expect named, or on this run's own update-branch merge of it
+    if (!expectedHead(pr, p.headRefOid)) {
+      console.log(`#${pr}: its head ${p.headRefOid.slice(0, 7)} is not the one --expect named; not merging it`);
       process.exit(6);
     }
     // a PR already in the queue (queued by an earlier run or a person) is only watched, never queued again
@@ -740,6 +847,7 @@ for (;;) {
               `expected_head_sha=${p.headRefOid}`,
             );
             updatedFrom.set(pr, p.headRefOid);
+            ownUpdates.set(String(pr), p.headRefOid);
             heldBack.delete(pr);
             failures.update = 0;
             console.log(
