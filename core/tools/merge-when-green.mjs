@@ -68,8 +68,8 @@
 //
 //   node tools/merge-when-green.mjs 12 13 --expect 12=<sha> [--expect 13=<sha>]
 //
-// F-141-T01: one landing queue per repository. Every lander takes a lock under the repository's git common directory
-// (outside a checkout, one per repository in the temporary folder); a lander started while another runs for the same
+// F-141-T01: one landing queue per repository. Every lander takes one lock per repository on the machine
+// ($XDG_CACHE_HOME, or ~/.cache, merge-when-green/<owner>-<repo>.lock), in any clone, worktree or folder; a lander started while another runs for the same
 // repository lands nothing: it names the running lander's PID and PRs and exits 10 (give it the PRs once it ends, or
 // start one lander with all of them). The watches a lander starts are its own. A lock whose lander has ended is taken
 // over. --expect <pr>=<sha> (a full SHA, the PR in the list): that PR merges only on that head, or on the lander's own
@@ -77,7 +77,7 @@
 // leaves it out of the train and makes the exit 6.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -157,19 +157,10 @@ const inCheckout = (() => {
 const [repoOwner, repoName] = repoSlug ? repoSlug.split('/') : ['{owner}', '{repo}'];
 // F-141-T01: one landing queue per repository (header); a lander's own watches carry its PID and skip the lock
 if (!process.env.MERGE_WHEN_GREEN_PARENT) {
-  let common = '';
-  try {
-    if (inCheckout)
-      common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      }).trim();
-  } catch {
-    /* not a checkout after all: the temporary folder's lock */
-  }
-  const lock = common
-    ? join(common, 'merge-when-green.lock')
-    : join(tmpdir(), `merge-when-green-${String(repoSlug ?? 'unknown').replace('/', '-')}.lock`);
+  // one lock per repository on this machine, whatever clone, worktree or folder the lander runs in (review of #468)
+  const lockDir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'merge-when-green');
+  mkdirSync(lockDir, { recursive: true });
+  const lock = join(lockDir, `${String(repoSlug ?? 'unknown').toLowerCase().replace('/', '-')}.lock`);
   const take = () => {
     try {
       writeFileSync(lock, JSON.stringify({ pid: process.pid, prs }), { flag: 'wx' });
