@@ -532,3 +532,26 @@ test('merge-when-green: separate clones of one repository and a lander outside a
   assert.ok(existsSync(f.lock), 'the lock sits in the machine-wide cache folder');
   assert.deepEqual(f.log(), []);
 });
+
+test('merge-when-green: SIGTERM to a lander ends the watch it started, then releases the lock (review of #468)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  // a train of one: the lander starts its watch of #7 (--one), whose checks never end
+  f.state({ 7: f.pr(7) }, [], [], { childPending: true });
+  const lander = f.start(['7', '--every', '1']);
+  const watching = () => f.viewed().find((l) => l.endsWith(' child'));
+  await until(watching);
+  const child = Number(watching().split(' ')[1]);
+  t.after(() => {
+    try {
+      process.kill(child, 'SIGKILL');
+    } catch {
+      /* ended */
+    }
+  });
+  assert.ok(existsSync(f.lock));
+  lander.c.kill('SIGTERM');
+  const end = await lander.ended;
+  assert.throws(() => process.kill(child, 0), /ESRCH/, 'the watch ended with its lander');
+  assert.equal(existsSync(f.lock), false, 'the lock is released');
+  assert.equal(end.code, 143, lander.out());
+});
