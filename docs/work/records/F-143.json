@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-143",
+  "kind": "feature",
+  "title": "Evaluate Chrome's modern-web-guidance as a shared skill for the coding agents",
+  "priority": "P3",
+  "opened": "2026-12-11",
+  "reviewed": "2026-12-11"
+}
