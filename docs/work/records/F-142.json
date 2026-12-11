@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-142",
+  "kind": "feature",
+  "title": "A new project starts as a working whole: Bricks shell, CI, a Gauntlet pack, its Coordinator entry and queue wired with the Harness",
+  "priority": "P3",
+  "opened": "2026-12-11",
+  "reviewed": "2026-12-11"
+}
