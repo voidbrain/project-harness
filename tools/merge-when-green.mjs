@@ -75,7 +75,7 @@
 // over. --expect <pr>=<sha> (a full SHA, the PR in the list): that PR merges only on that head, or on the lander's own
 // update-branch merge of it (first parent that head, second the base); any other head stops it with exit 6 (--one), or
 // leaves it out of the train and makes the exit 6.
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -160,7 +160,12 @@ if (!process.env.MERGE_WHEN_GREEN_PARENT) {
   // one lock per repository on this machine, whatever clone, worktree or folder the lander runs in (review of #468)
   const lockDir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'merge-when-green');
   mkdirSync(lockDir, { recursive: true });
-  const lock = join(lockDir, `${String(repoSlug ?? 'unknown').toLowerCase().replace('/', '-')}.lock`);
+  const lock = join(
+    lockDir,
+    `${String(repoSlug ?? 'unknown')
+      .toLowerCase()
+      .replace('/', '-')}.lock`,
+  );
   const take = () => {
     try {
       writeFileSync(lock, JSON.stringify({ pid: process.pid, prs }), { flag: 'wx' });
@@ -305,26 +310,43 @@ const ghFailed = (pr, e, kind) => {
 };
 // F-136-T02: --train N. The watch of one PR is this tool run on that PR alone, so a train lands exactly as a PR does;
 // the watch of a train is given its members' heads, checked again just before it merges (review of #453).
+// A signal to the lander goes to the watch it started: the lander waits for it to end, then exits and releases the
+// lock (review of #468).
+let watching = null,
+  stopping = null;
+for (const sig of ['SIGINT', 'SIGTERM'])
+  process.on(sig, () => {
+    stopping = sig;
+    if (watching) watching.kill(sig);
+    else process.exit(sig === 'SIGINT' ? 130 : 143);
+  });
 const watch = (pr, heads) =>
-  spawnSync(
-    process.execPath,
-    [
-      fileURLToPath(import.meta.url),
-      '--one',
-      String(pr),
-      '--every',
-      String(every),
-      ...(expected.has(String(pr)) ? ['--expect', `${pr}=${expected.get(String(pr))}`] : []),
-    ],
-    {
-      stdio: 'inherit',
-      env: {
-        ...process.env,
-        MERGE_WHEN_GREEN_PARENT: String(process.pid),
-        ...(heads ? { MERGE_WHEN_GREEN_TRAIN: JSON.stringify(heads) } : {}),
+  new Promise((resolve) => {
+    watching = spawn(
+      process.execPath,
+      [
+        fileURLToPath(import.meta.url),
+        '--one',
+        String(pr),
+        '--every',
+        String(every),
+        ...(expected.has(String(pr)) ? ['--expect', `${pr}=${expected.get(String(pr))}`] : []),
+      ],
+      {
+        stdio: 'inherit',
+        env: {
+          ...process.env,
+          MERGE_WHEN_GREEN_PARENT: String(process.pid),
+          ...(heads ? { MERGE_WHEN_GREEN_TRAIN: JSON.stringify(heads) } : {}),
+        },
       },
-    },
-  ).status;
+    );
+    watching.on('exit', (code) => {
+      watching = null;
+      if (stopping) process.exit(stopping === 'SIGINT' ? 130 : 143);
+      resolve(code ?? 1);
+    });
+  });
 const run = (cwd, cmd, ...a) =>
   execFileSync(cmd, a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sleep = () => new Promise((r) => setTimeout(r, every * 1000));
@@ -485,7 +507,7 @@ const buildTrain = async (members, t) => {
 /** Lands the members as one train, splitting a failing one in halves; returns the exit code. */
 const landTrain = async (members) => {
   if (members.length === 1) {
-    const code = watch(members[0].n);
+    const code = await watch(members[0].n);
     if (code !== 2 && code !== 3) return code;
     console.log(`#${members[0].n}: broke the train; back to its owner`);
     return 3;
@@ -501,7 +523,7 @@ const landTrain = async (members) => {
       return 1;
     }
     if (!t.train) return t.members.length ? landTrain(t.members) : 0;
-    const code = watch(t.train, Object.fromEntries(t.members.map((m) => [m.n, m.headRefOid])));
+    const code = await watch(t.train, Object.fromEntries(t.members.map((m) => [m.n, m.headRefOid])));
     if (code === 0) {
       for (const m of t.members)
         for (let round = 1; ; round++) {
