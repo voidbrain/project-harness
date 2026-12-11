@@ -775,3 +775,20 @@ test('B-153: check-template accepts a pinned action bump in the publisher, not a
     'another action still fails',
   );
 });
+
+test('B-147: new.mjs refuses a 100th step, names the way on and writes nothing', (t) => {
+  const root = copy(t);
+  const last = JSON.parse(readFileSync(join(root, 'docs/work/tasks/B-147-T01.json'), 'utf8'));
+  writeFileSync(
+    join(root, 'docs/work/tasks/B-147-T99.json'),
+    JSON.stringify({ ...last, id: 'B-147-T99' }, null, 2) + '\n',
+  );
+  execFileSync('git', ['add', '-A'], { cwd: root });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'T99'], {
+    cwd: root,
+  });
+  const r = node(root, 'tools/new.mjs', 'step', 'B-147', '--title', 'one more', '--acceptance', 'a');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /B-147 has used its 99 step numbers.*new record.*node tools\/new\.mjs record/);
+  assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
+});
