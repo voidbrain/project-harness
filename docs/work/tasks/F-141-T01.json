@@ -34,7 +34,12 @@
     "agentHours": 2.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 467,
+      "note": "recorded (NERV Queue B batch 7)"
+    }
+  ],
   "areas": [
     "agent-speed"
   ],
