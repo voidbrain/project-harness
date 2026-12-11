@@ -475,18 +475,25 @@ test('merge-when-green: a second lander on the same repository lands nothing and
   f.state({ 7: f.pr(7) });
   const lock = f.lock;
   mkdirSync(dirname(lock), { recursive: true });
-  // a running lander (this test's own process stands in for it) holds the repository's landing queue
-  writeFileSync(lock, JSON.stringify({ pid: process.pid, prs: ['5', '6'] }));
+  // a running lander (a process whose command names merge-when-green stands in for it) holds the landing queue
+  const standIn = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'merge-when-green-stand-in']);
+  t.after(() => standIn.kill('SIGKILL'));
+  writeFileSync(lock, JSON.stringify({ pid: standIn.pid, prs: ['5', '6'] }));
   const r = f.run(['7']);
   assert.equal(r.code, 10, r.out);
-  assert.match(r.out, new RegExp(`another lander \\(PID ${process.pid}\\) is landing #5, #6`));
+  assert.match(r.out, new RegExp(`another lander \\(PID ${standIn.pid}\\) is landing #5, #6`));
+  assert.ok(r.out.includes(lock), 'the refusal names the lock file');
   assert.deepEqual(f.log(), []);
-  // a lock left by a lander that ended is taken over; the run removes its own lock when it ends
-  writeFileSync(lock, JSON.stringify({ pid: 2 ** 22 + 7, prs: ['5'] }));
-  const again = f.run(['--one', '7']);
-  assert.equal(again.code, 0, again.out);
-  assert.deepEqual(f.log(), ['merge 7']);
-  assert.throws(() => readFileSync(lock), /ENOENT/);
+  // a lock left by a lander that ended is taken over, and so is one whose PID now belongs to an unrelated process
+  // (this test's own); the run removes its own lock when it ends
+  for (const pid of [2 ** 22 + 7, process.pid]) {
+    f.state({ 7: f.pr(7) });
+    writeFileSync(lock, JSON.stringify({ pid, prs: ['5'] }));
+    const again = f.run(['--one', '7']);
+    assert.equal(again.code, 0, again.out);
+    assert.deepEqual(f.log(), ['merge 7']);
+    assert.throws(() => readFileSync(lock), /ENOENT/);
+  }
 });
 
 test('merge-when-green --expect: merges only the expected head or its own update of it (F-141-T01)', (t) => {
