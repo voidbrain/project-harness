@@ -9,8 +9,8 @@
 // Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,13 +62,19 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
 } else if (a[0] === 'api' && a.includes('PUT')) {
   const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).split('/').at(-2);
   log('update ' + n);
-  Object.assign(st.prs[n], { headRefOid: 'u' + n, statusCheckRollup: check(!st.broken.includes(Number(n))) });
+  Object.assign(st.prs[n], { headRefOid: 'u' + n, updatedFrom: st.prs[n].headRefOid, updatedBase: rgit('rev-parse', 'refs/heads/main'), statusCheckRollup: check(!st.broken.includes(Number(n))) });
   save();
+} else if (a[0] === 'api' && /\\/commits\\/\\w+$/.test(a[1])) {
+  // a commit's parents: an update-branch merge commit has the PR's old head first, then the base it merged from, and
+  // GitHub (web-flow) as committer; \`forge\` makes it a hand-made one (another second parent, or another committer)
+  const sha = a[1].split('/').pop(), p = Object.values(st.prs).find((x) => x.headRefOid === sha);
+  const parents = p && p.updatedFrom ? [p.updatedFrom, st.forge?.second ?? p.updatedBase] : [st.other ?? 'f'.repeat(40)];
+  console.log(JSON.stringify({ sha, parents: parents.map((x) => ({ sha: x })), committer: { login: st.forge?.login ?? 'web-flow' } }));
 } else if (a[0] === 'api') {
   const sha = a[1].split('...').pop();
   let behind = 0;
   if (!sha.startsWith('u')) try { rgit('merge-base', '--is-ancestor', 'refs/heads/main', sha); } catch { behind = 1; }
-  console.log(JSON.stringify({ behind_by: behind }));
+  console.log(JSON.stringify({ behind_by: behind, base_commit: { sha: rgit('rev-parse', 'refs/heads/main') } }));
 } else if (a[1] === 'create') {
   const n = String(101 + trains() + (st.race ? 1 : 0));
   const members = opt('--head').split('/')[1].split('-').map(Number);
@@ -102,6 +108,12 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   save();
 } else {
   const p = st.prs[a[2]];
+  // every PR view, with the lander that asked (its own watches carry MERGE_WHEN_GREEN_PARENT)
+  fs.appendFileSync(d + '/views', a[2] + ' ' + process.ppid + ' ' + (process.env.MERGE_WHEN_GREEN_PARENT ? 'child' : 'top') + '\\n');
+  if (st.childPending && process.env.MERGE_WHEN_GREEN_PARENT) {
+    console.log(JSON.stringify({ ...p, statusCheckRollup: [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }] }));
+    process.exit(0);
+  }
   if (st.ripen && st.ripen[a[2]] !== undefined) {
     if (--st.ripen[a[2]] <= 0) {
       p.statusCheckRollup = check(true);
@@ -165,18 +177,45 @@ const setup = (t, branches, { views = false } = {}) => {
   const state = (prs, broken = [], unmarked = [], more = {}) =>
     write(root, { 'state.json': { prs, broken, unmarked, ...more }, log: '' });
   const saved = () => JSON.parse(readFileSync(join(root, 'state.json'), 'utf8'));
-  const run = (args, cwd = dir) => {
+  // the landers' machine-wide locks live under this test's own cache folder
+  const runEnv = {
+    ...env,
+    GH_REPO: 'octocat/hello-world',
+    PATH: `${join(root, 'bin')}:${process.env.PATH}`,
+    XDG_CACHE_HOME: join(root, 'cache'),
+  };
+  const lock = join(root, 'cache', 'merge-when-green', 'octocat-hello-world.lock');
+  const run = (args, cwd = dir, timeout) => {
     const r = spawnSync(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args, '--every', '0'], {
       cwd,
-      env: { ...env, GH_REPO: 'octocat/hello-world', PATH: `${join(root, 'bin')}:${process.env.PATH}` },
+      env: runEnv,
       encoding: 'utf8',
+      timeout,
     });
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
   };
+  /** A lander left running (killed when the test ends); `out()` is what it printed so far. */
+  const start = (args, cwd = dir) => {
+    const c = spawn(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args], { cwd, env: runEnv });
+    let out = '';
+    c.stdout.on('data', (b) => (out += b));
+    c.stderr.on('data', (b) => (out += b));
+    const ended = new Promise((r) => c.on('exit', (code, signal) => r({ code, signal })));
+    t.after(() => c.kill('SIGKILL'));
+    return { c, ended, out: () => out };
+  };
+  const viewed = () =>
+    existsSync(join(root, 'views')) ? readFileSync(join(root, 'views'), 'utf8').trim().split('\n').filter(Boolean) : [];
   const log = () => readFileSync(join(root, 'log'), 'utf8').trim().split('\n').filter(Boolean);
   const main = (...g) => git(dir, '--git-dir', remote, ...g);
-  return { dir, root, pr, state, saved, run, log, main, heads };
+  return { dir, root, remote, lock, pr, state, saved, run, start, viewed, log, main, heads };
 };
+/** Waits until `ok()` holds, ten seconds at most. */
+const until = async (ok) => {
+  for (let n = 0; n < 200 && !ok(); n++) await new Promise((r) => setTimeout(r, 50));
+  assert.ok(ok(), 'timed out');
+};
+const pending = [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }];
 
 test('merge-when-green --train: merges the ready PRs into one train, lands it on one CI run, confirms each member merged', (t) => {
   const f = setup(
@@ -430,4 +469,132 @@ test('merge-when-green: in a checkout, one PR that shares a leftover train branc
   assert.equal(r.code, 9, r.out);
   assert.match(r.out, /train\/7-8 is left from an earlier run/);
   assert.deepEqual(f.log(), []);
+});
+
+test('merge-when-green: a second lander on the same repository lands nothing and names the running one (exit 10; F-141-T01)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  const lock = f.lock;
+  mkdirSync(dirname(lock), { recursive: true });
+  // a running lander (a process whose command names merge-when-green stands in for it) holds the landing queue
+  const standIn = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'merge-when-green-stand-in']);
+  t.after(() => standIn.kill('SIGKILL'));
+  writeFileSync(lock, JSON.stringify({ pid: standIn.pid, prs: ['5', '6'] }));
+  const r = f.run(['7']);
+  assert.equal(r.code, 10, r.out);
+  assert.match(r.out, new RegExp(`another lander \\(PID ${standIn.pid}\\) is landing #5, #6`));
+  assert.ok(r.out.includes(lock), 'the refusal names the lock file');
+  assert.deepEqual(f.log(), []);
+  // a lock left by a lander that ended is taken over, and so is one whose PID now belongs to an unrelated process
+  // (this test's own); the run removes its own lock when it ends
+  for (const pid of [2 ** 22 + 7, process.pid]) {
+    f.state({ 7: f.pr(7) });
+    writeFileSync(lock, JSON.stringify({ pid, prs: ['5'] }));
+    const again = f.run(['--one', '7']);
+    assert.equal(again.code, 0, again.out);
+    assert.deepEqual(f.log(), ['merge 7']);
+    assert.throws(() => readFileSync(lock), /ENOENT/);
+  }
+});
+
+test('merge-when-green --expect: merges only the expected head or its own update of it (F-141-T01)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  const other = 'e'.repeat(40);
+  // --one: a new head stops that PR with a new-head result, before any update or merge
+  f.state({ 7: f.pr(7) });
+  let r = f.run(['--one', '7', '--expect', `7=${other}`]);
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#7: its head .* is not the one --expect named/);
+  assert.deepEqual(f.log(), []);
+  // the lander's own update-branch merge of the expected head (first parent that head, second the base) still lands
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  r = f.run(['--one', '7', '8', '--expect', `8=${f.heads[8]}`]);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
+  // in a train: the PR with a new head stays out and goes back (exit 6); the rest land
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  writeFileSync(join(f.root, 'log'), '');
+  r = f.run(['7', '8', '--expect', `7=${other}`, '--expect', `8=${f.heads[8]}`]);
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#7: not ready \(its head is not the one --expect named\)/);
+  // main moved in the runs above, so the train of one (8) is updated first: its own update merge lands
+  assert.deepEqual(f.log(), ['update 8', 'merge 8']);
+  // a malformed --expect, or one naming a PR not in the list, is refused before anything runs
+  for (const bad of ['7=abc', `9=${other}`, '7']) assert.equal(f.run(['7', '--expect', bad]).code, 64, bad);
+});
+
+test('merge-when-green: separate clones of one repository and a lander outside a checkout share one lock (exit 10; review of #468)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7, { statusCheckRollup: pending }) });
+  // another clone of the same repository (as an install folder beside a development checkout)
+  const clone = join(f.root, 'clone');
+  git(f.root, 'clone', '-q', f.remote, clone);
+  const first = f.start(['7', '--every', '1']);
+  await until(() => f.viewed().length > 0);
+  // the second lander runs in the other clone, the third outside any checkout (GH_REPO): both are refused
+  for (const cwd of [clone, f.root]) {
+    const r = f.run(['7'], cwd, 10_000);
+    assert.equal(r.code, 10, r.out);
+    assert.match(r.out, new RegExp(`another lander \\(PID ${first.c.pid}\\) is landing #7`));
+  }
+  assert.ok(existsSync(f.lock), 'the lock sits in the machine-wide cache folder');
+  assert.deepEqual(f.log(), []);
+});
+
+test('merge-when-green: SIGTERM to a lander ends the watch it started, then releases the lock (review of #468)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  // a train of one: the lander starts its watch of #7 (--one), whose checks never end
+  f.state({ 7: f.pr(7) }, [], [], { childPending: true });
+  const lander = f.start(['7', '--every', '1']);
+  const watching = () => f.viewed().find((l) => l.endsWith(' child'));
+  await until(watching);
+  const child = Number(watching().split(' ')[1]);
+  t.after(() => {
+    try {
+      process.kill(child, 'SIGKILL');
+    } catch {
+      /* ended */
+    }
+  });
+  assert.ok(existsSync(f.lock));
+  lander.c.kill('SIGTERM');
+  const end = await lander.ended;
+  assert.throws(() => process.kill(child, 0), /ESRCH/, 'the watch ended with its lander');
+  assert.equal(existsSync(f.lock), false, 'the lock is released');
+  assert.equal(end.code, 143, lander.out());
+});
+
+test('merge-when-green: an empty lock is never deleted as stale, and a lander removes only its own lock (review of #468)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  // a lock read while a lander was still writing it (an empty file) belongs to that lander
+  mkdirSync(dirname(f.lock), { recursive: true });
+  writeFileSync(f.lock, '');
+  const r = f.run(['7']);
+  assert.equal(r.code, 10, r.out);
+  assert.ok(r.out.includes(f.lock), r.out);
+  assert.equal(readFileSync(f.lock, 'utf8'), '');
+  assert.deepEqual(f.log(), []);
+  // a lander whose lock another took meanwhile leaves that lock alone when it ends
+  rmSync(f.lock);
+  f.state({ 7: f.pr(7, { statusCheckRollup: pending }) });
+  const lander = f.start(['7', '--every', '1']);
+  await until(() => f.viewed().length > 0);
+  const other = JSON.stringify({ pid: 2 ** 22 + 7, prs: ['9'] });
+  writeFileSync(f.lock, other);
+  lander.c.kill('SIGTERM');
+  await lander.ended;
+  assert.equal(readFileSync(f.lock, 'utf8'), other);
+});
+
+test("merge-when-green --expect: a hand-made merge of the expected head is not the lander's own update (review of #468)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  // after the lander updates #8, its head is a merge [expected head, another commit], or one GitHub did not commit
+  for (const forge of [{ second: 'd'.repeat(40) }, { login: 'someone' }]) {
+    f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { forge });
+    const r = f.run(['--one', '7', '8', '--expect', `8=${f.heads[8]}`]);
+    assert.equal(r.code, 6, r.out);
+    assert.match(r.out, /#8: its head .* is not the one --expect named/);
+    assert.deepEqual(f.log(), ['merge 7', 'update 8'], JSON.stringify(forge));
+  }
 });

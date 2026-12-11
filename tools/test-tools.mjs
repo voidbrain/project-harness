@@ -37,6 +37,9 @@ delete env.HARNESS_HOME;
 delete env.GITHUB_ACTIONS;
 delete env.GITHUB_REF; // a PR's CI run sets it: check-backlog would treat every fixture as that PR
 delete env.PR_NUMBER;
+// merge-when-green's machine-wide lander locks stay in this run's own folder, never the user's cache
+env.XDG_CACHE_HOME = mkdtempSync(join(tmpdir(), 'harness cache '));
+process.on('exit', () => rmSync(env.XDG_CACHE_HOME, { recursive: true, force: true }));
 
 const git = (cwd, ...args) =>
   execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
