@@ -67,7 +67,13 @@ export function step(root, parent, args, date = today()) {
   if (!/^[BF]-\d{3}$/.test(parent) || !existsSync(join(records, parent + '.md')))
     throw Error(`No record ${parent} to add a step to`);
   const taken = existsSync(tasks) ? readdirSync(tasks).filter((f) => f.startsWith(parent + '-T')) : [];
-  const id = `${parent}-T${String(taken.length ? Math.max(...taken.map((f) => Number(f.slice(7, 9)))) + 1 : 1).padStart(2, '0')}`;
+  const next = taken.length ? Math.max(...taken.map((f) => Number(f.slice(7, 9)))) + 1 : 1;
+  // B-147: a step ID has two digits (T01..T99), so a record holds at most 99 steps.
+  if (next > 99)
+    throw Error(
+      `${parent} has used its 99 step numbers: continue in a new record (node tools/new.mjs record …) that names ${parent}`,
+    );
+  const id = `${parent}-T${String(next).padStart(2, '0')}`;
   const hours = hoursOf(o);
   const task = {
     version: 1,
