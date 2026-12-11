@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-141-T04",
+  "parent": "F-141",
+  "title": "A joined PR's watch exit (head moved, 6; not marked merged, 7) never ends the lander's run",
+  "goal": "A joined PR's watch exit (head moved, 6; not marked merged, 7) never ends the lander's run",
+  "status": "planned",
+  "acceptance": [
+    "From the second fresh-context review of harness#471 (2026-12-12): outside a checkout each PR lands alone, and a joined PR whose watch returns 6 or 7 still becomes the lander's exit through the ![0,3,8] check (~834) and stops the run; skip that exit for joined.has(n), name it in the log; a test committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}

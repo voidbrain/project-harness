@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-11T14:05:58.128Z",
+  "reviewed": "2026-12-11T23:44:26.166Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "655a0acb19370253e22c0b22f25680b82204e10261b84730e45461b3bcc9b79d",
+    "docs/agents/parallel-work.md": "48e417b46c27ecea82f822c583aa3aded995bd67190bb42156b0165cbc09ab4c",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -124,20 +124,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/work-items.mjs",
-      "evidence": "F-140-T01: an unset workItems.views means built in work-items and every ledger reader; committed views need workItems.viewsReason; solution.mjs reads unset as built from a 13.0.0 stamp; failing tests first in tools/test-work-items.mjs and tools/test-profiles.mjs."
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "core/docs/agents/session-start.md",
-      "evidence": "F-140-T01: session start, backlog review and README name built views as the default; APPLY reconcile, built-views and upgrades/13.md say how a project adopts or opts out."
+      "target": "tools/merge-when-green.mjs",
+      "evidence": "F-141-T02 and F-141-T03 in #471: joined PRs, --expect before the wait, the parent check, the legacy and new lock names; two fresh-context reviews (fix first, then merge); test:tools 551/551, failing-first commits 94e0129, 0b8db18, cf9bd31"
     },
     {
       "kind": "tool",
-      "disposition": "implemented",
-      "target": "core/tools/work-items.mjs",
-      "evidence": "F-140-T01 review of #469: work-items check reports views unset under a stamp below 13 (coordinators below 13 read it as committed); this repository names views built; check-template builds the ledger first; solution.mjs reads a null stamp as committed; the rollout order is in upgrades/13.md and built-views.md; failing tests first in tools/test-work-items.mjs, tools/test-new.mjs and tools/test-profiles.mjs. merge-when-green's views rule is planned as F-140-T02."
+      "disposition": "backlog",
+      "target": "F-141",
+      "evidence": "second review's minor finding: a joined PR's watch exit 6 or 7 still ends the run outside a checkout"
     }
   ]
 }

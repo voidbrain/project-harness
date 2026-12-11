@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 60.5 h agent + 0.75 h owner across 52 open steps of 14 features and 21 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 61 h agent + 0.75 h owner across 53 open steps of 14 features and 21 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -147,7 +147,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 5.5 h | — | [F-140-T02](#f-140-t02) | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 6 h | — | [F-140-T02](#f-140-t02) | 🤖 | — | — |
 
 💻 **→** Next: F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) (Implemented; verification pending).
 
@@ -162,9 +162,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-141-t01"></a>F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) | — | 0 h | 2.5 h | Implemented; verification pending | — | [F-140-T02](#f-140-t02), [F-141-T02](#f-141-t02), [F-141-T03](#f-141-t03) | agent-speed | PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 |
-| 🟡 Medium | <a id="f-141-t02"></a>F-141-T02 — A single ready PR lands alone only when no other PR of its repository is ready or running checks | — | 0 h | 1.5 h | Planned | [F-141-T01](#f-141-t01) | — | agent-speed | PR #468 Queue B batch 8 |
-| 🟡 Medium | <a id="f-141-t03"></a>F-141-T03 — The --expect check before the pending wait, and a checked MERGE&#95;WHEN&#95;GREEN&#95;PARENT (review of #468, findings 6 and 7) | — | 0 h | 1.5 h | Planned | [F-141-T01](#f-141-t01) | — | agent-speed | — |
-| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 5.5 h | 0 of 3 completed | | | | |
+| 🟡 Medium | <a id="f-141-t02"></a>F-141-T02 — A single ready PR lands alone only when no other PR of its repository is ready or running checks | — | 0 h | 1.5 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | agent-speed | PR #468 Queue B batch 8; PR #471 Queue B batch 16 |
+| 🟡 Medium | <a id="f-141-t03"></a>F-141-T03 — The --expect check before the pending wait, and a checked MERGE&#95;WHEN&#95;GREEN&#95;PARENT (review of #468, findings 6 and 7) | — | 0 h | 1.5 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | agent-speed | PR #471 Queue B batch 16 |
+| 🟢 Small | <a id="f-141-t04"></a>F-141-T04 — A joined PR's watch exit (head moved, 6; not marked merged, 7) never ends the lander's run | — | 0 h | 0.5 h | Planned | — | — | agent-speed | — |
+| 🔴 Large | **Total** | — | 0 h (0 of 4 steps recorded) | 6 h | 0 of 4 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -173,7 +174,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 · F-141-T02: PR #468 Queue B batch 8. — |
+| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 · F-141-T02: PR #468 Queue B batch 8; PR #471 Queue B batch 16 · F-141-T03: PR #471 Queue B batch 16. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |

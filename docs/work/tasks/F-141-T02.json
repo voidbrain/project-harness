@@ -4,10 +4,12 @@
   "parent": "F-141",
   "title": "A single ready PR lands alone only when no other PR of its repository is ready or running checks",
   "goal": "The lander's train takes every ready PR of the repository, not only the listed ones",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Split from F-141-T01 on 2026-12-11 (Queue B batch 8): T01 built the per-repository lock (a second lander lands nothing, exit 10) and --expect; this part is left",
-    "Before a train of one lands, the lander lists the repository's open PRs: another ready PR joins the train (or the lander waits while one runs checks), and it says which; a test committed failing first; harness code: fresh-context review, then a release"
+    "Before a train of one lands, the lander lists the repository's open PRs: another ready PR joins the train (or the lander waits while one runs checks), and it says which; a test committed failing first; harness code: fresh-context review, then a release",
+    "Implemented 2026-12-12 (Queue B batch 16): before a train of one lands, the lander lists the open PRs; ready ones join the train, running ones are waited for, each named; drafts, trains, conflicting, failing and other-base PRs stay out. Test committed failing first (its 'no #10/#11' pattern was then narrowed to '#10:'/'#11:' because it matched the train number #101). Waits for the fresh-context review and the release.",
+    "Fresh-context review of #471 (2026-12-12), fixed on the same PR with tests committed failing first: the older <owner>-<repo>.lock is taken too (an older-release lander never lands the same repository at once; kept until the next major release); a PR with no checks never joins; joined PRs are kept apart from the listed ones, dropped once pending for ten rounds or once the listed PRs are settled (the lander exits), pinned to the head they joined with, and a joined PR that fails, conflicts, gets a new head or breaks a train is named, never the exit. Waits for the release."
   ],
   "dependsOn": [
     "F-141-T01"
@@ -37,6 +39,10 @@
     {
       "pr": 468,
       "note": "Queue B batch 8"
+    },
+    {
+      "pr": 471,
+      "note": "Queue B batch 16"
     }
   ],
   "areas": [
