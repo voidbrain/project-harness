@@ -4,9 +4,9 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
-## 13.1.0, 2026-12-11
+## 13.1.0, 2026-12-12
 
-- **A single ready PR lands with the repository's others; --expect before the pending wait; a checked watch** (F-141). merge-when-green: a train of one first takes the repository's other ready or running PRs (drafts, trains, conflicting, failing and other-base PRs stay out), naming them (F-141-T02). --expect is checked before any wait for checks; MERGE_WHEN_GREEN_PARENT skips the lock only for a watch whose parent holds it; a failing ps counts a lock as held; a lock folder that cannot be made says so (exit 10); the lock is <owner>@<repo>.lock, so a running lander of an older release does not share it: let it end before starting a new one (F-141-T03). Projects: reconcile the copied lander and parallel-work page; no project file needs to change.
+- **A single ready PR lands with the repository's others; --expect before the pending wait; a checked watch** (F-141). merge-when-green: a train of one first takes the repository's other ready or running PRs (drafts, trains, conflicting, failing and other-base PRs stay out), naming them (F-141-T02). --expect is checked before any wait for checks; MERGE_WHEN_GREEN_PARENT skips the lock only for a watch whose parent holds it; a failing ps counts a lock as held; a lock folder that cannot be made says so (exit 10); the lock is <owner>@<repo>.lock, and a lander also takes the older <owner>-<repo>.lock first, so a lander of an older release (in a worktree branched before the reconcile, say) and a new one never land the same repository at once; the older name is kept until the next major release (F-141-T03). Joined PRs (review of #471): a PR with no checks never joins; a joined PR is dropped once its checks stay pending for ten rounds or once the listed PRs are settled, and the lander exits; a joined PR that fails, conflicts or gets a new head (each lands only on the head it joined with) is named, never the exit. Projects: reconcile the copied lander and parallel-work page; no project file needs to change.
 
 ## 13.0.0, 2026-12-11
 

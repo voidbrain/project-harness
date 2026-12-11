@@ -69,12 +69,13 @@
 //   node tools/merge-when-green.mjs 12 13 --expect 12=<sha> [--expect 13=<sha>]
 //
 // F-141-T01: one landing queue per repository. Every lander takes one lock per repository for the user
-// (merge-when-green/<owner>@<repo>.lock under $XDG_CACHE_HOME, or ~/.cache), whatever clone, worktree or folder it runs
-// in; a lander started while another runs for the same repository lands nothing: it names the running lander's PID, PRs
-// and lock file and exits 10 (give it the PRs once it ends, or start one lander with all of them). The lock is linked
-// into place whole; one that cannot be read is never taken over. One whose PID ended or no longer runs merge-when-green
-// is moved away, and only the lander that moved it takes over. A lander removes the lock at exit only while it is its
-// own. The watches a lander starts are its own; SIGINT or SIGTERM goes to the running watch, and the lander exits (130,
+// (merge-when-green/<owner>@<repo>.lock under $XDG_CACHE_HOME, or ~/.cache; review of #471: and first the older name
+// <owner>-<repo>.lock, which landers of older releases take, until the next major release), whatever clone, worktree
+// or folder it runs in; a lander started while another runs for the same repository (under either name) lands nothing:
+// it names the running lander's PID, PRs and lock file and exits 10 (give it the PRs once it ends, or start one lander
+// with all of them). The lock is linked into place whole; one that cannot be read is never taken over. One whose PID
+// ended or no longer runs merge-when-green is moved away, and only the lander that moved it takes over. A lander
+// removes the lock at exit only while it is its own. The watches a lander starts are its own; SIGINT or SIGTERM goes to the running watch, and the lander exits (130,
 // 143) once it ends. --expect <pr>=<sha> (a full SHA, the PR in the list): that PR merges only on that head, or on
 // GitHub's update-branch merge of it that this run asked for (committer web-flow, first parent that head, second the
 // base head this run compared with); any other head stops it with exit 6 (--one), or leaves it out of the train and
@@ -167,14 +168,18 @@ const inCheckout = (() => {
 const [repoOwner, repoName] = repoSlug ? repoSlug.split('/') : ['{owner}', '{repo}'];
 // F-141-T01: one landing queue per repository (header); one lock per repository for the user, whatever clone,
 // worktree or folder the lander runs in (review of #468). F-141-T03: '@' cannot appear in an owner or a repository
-// name, so no two repositories share a lock.
+// name, so no two repositories share a lock. Review of #471: a lander of an older release takes <owner>-<repo>.lock,
+// so every lander takes that name first, then this one (kept for one major release, CHANGELOG 13.1.0).
 const lockDir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'merge-when-green');
-const lock = join(
-  lockDir,
-  `${String(repoSlug ?? 'unknown')
-    .toLowerCase()
-    .replace('/', '@')}.lock`,
-);
+const lockName = (sep) =>
+  join(
+    lockDir,
+    `${String(repoSlug ?? 'unknown')
+      .toLowerCase()
+      .replace('/', sep)}.lock`,
+  );
+const lock = lockName('@'),
+  locks = [lockName('-'), lock];
 const readLock = (file) => {
   try {
     return JSON.parse(readFileSync(file, 'utf8'));
@@ -186,6 +191,10 @@ const readLock = (file) => {
 // parent holds the lock; any other run with it set (a variable left in a shell, a copied environment) takes the lock
 const parent = Number(process.env.MERGE_WHEN_GREEN_PARENT);
 if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
+  // removed only while it is still this lander's: both names, also when the second one is refused
+  process.on('exit', () => {
+    for (const file of locks) if (readLock(file)?.pid === process.pid) rmSync(file, { force: true });
+  });
   const refuse = (why) => {
     console.log(`${why}: one landing queue per repository, so this run lands nothing`);
     process.exit(10);
@@ -198,11 +207,11 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
     cannot(e);
   }
   // written whole beside the lock, then linked into place: the lock never exists empty (review of #468)
-  const take = () => {
-    const tmp = `${lock}.${process.pid}.tmp`;
+  const take = (file) => {
+    const tmp = `${file}.${process.pid}.tmp`;
     try {
       writeFileSync(tmp, JSON.stringify({ pid: process.pid, prs }));
-      linkSync(tmp, lock);
+      linkSync(tmp, file);
       return true;
     } catch (e) {
       if (e.code !== 'EEXIST') cannot(e);
@@ -231,25 +240,26 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
       return true;
     }
   };
-  if (!take()) {
-    const held = read(lock);
+  for (const file of locks) {
+    if (take(file)) continue;
+    const held = read(file);
     if (!Number.isInteger(held?.pid))
-      refuse(`the landing queue's lock ${lock} cannot be read (a lander may be writing it; remove it if none runs)`);
+      refuse(`the landing queue's lock ${file} cannot be read (a lander may be writing it; remove it if none runs)`);
     if (alive(held.pid))
       refuse(
-        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${lock}); give it these PRs once it ends, or start one lander with all of them`,
+        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${file}); give it these PRs once it ends, or start one lander with all of them`,
       );
     // a stale lock is moved away under a unique name: only the lander whose move succeeded takes over
-    const away = `${lock}.stale-${process.pid}-${Date.now()}`;
+    const away = `${file}.stale-${process.pid}-${Date.now()}`;
     try {
-      renameSync(lock, away);
+      renameSync(file, away);
     } catch {
       refuse('another lander took the landing queue just now');
     }
     if (read(away)?.pid !== held.pid) {
       // a newer lander's lock replaced the stale one meanwhile: put it back
       try {
-        linkSync(away, lock);
+        linkSync(away, file);
       } catch {
         /* yet another lock is there: that one holds the queue */
       }
@@ -257,12 +267,8 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
       refuse('another lander took the landing queue just now');
     }
     rmSync(away, { force: true });
-    if (!take()) refuse('another lander took the landing queue just now');
+    if (!take(file)) refuse('another lander took the landing queue just now');
   }
-  // removed only while it is still this lander's
-  process.on('exit', () => {
-    if (read(lock)?.pid === process.pid) rmSync(lock, { force: true });
-  });
 }
 /** F-141-T01: the PR's head is the one --expect named, or this lander's own update-branch merge of it. */
 const expectedHead = (pr, head) => {
