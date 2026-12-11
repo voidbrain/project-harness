@@ -62,8 +62,13 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
 } else if (a[0] === 'api' && a.includes('PUT')) {
   const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).split('/').at(-2);
   log('update ' + n);
-  Object.assign(st.prs[n], { headRefOid: 'u' + n, statusCheckRollup: check(!st.broken.includes(Number(n))) });
+  Object.assign(st.prs[n], { headRefOid: 'u' + n, updatedFrom: st.prs[n].headRefOid, statusCheckRollup: check(!st.broken.includes(Number(n))) });
   save();
+} else if (a[0] === 'api' && /\\/commits\\/\\w+$/.test(a[1])) {
+  // a commit's parents: an update-branch merge commit has the PR's old head first, then the base
+  const sha = a[1].split('/').pop(), p = Object.values(st.prs).find((x) => x.headRefOid === sha);
+  const parents = p && p.updatedFrom ? [p.updatedFrom, rgit('rev-parse', 'refs/heads/main')] : [st.other ?? 'f'.repeat(40)];
+  console.log(JSON.stringify({ sha, parents: parents.map((x) => ({ sha: x })) }));
 } else if (a[0] === 'api') {
   const sha = a[1].split('...').pop();
   let behind = 0;
@@ -430,4 +435,47 @@ test('merge-when-green: in a checkout, one PR that shares a leftover train branc
   assert.equal(r.code, 9, r.out);
   assert.match(r.out, /train\/7-8 is left from an earlier run/);
   assert.deepEqual(f.log(), []);
+});
+
+test('merge-when-green: a second lander on the same repository lands nothing and names the running one (exit 10; F-141-T01)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  const lock = join(git(f.dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'merge-when-green.lock');
+  // a running lander (this test's own process stands in for it) holds the repository's landing queue
+  writeFileSync(lock, JSON.stringify({ pid: process.pid, prs: ['5', '6'] }));
+  const r = f.run(['7']);
+  assert.equal(r.code, 10, r.out);
+  assert.match(r.out, new RegExp(`another lander \\(PID ${process.pid}\\) is landing #5, #6`));
+  assert.deepEqual(f.log(), []);
+  // a lock left by a lander that ended is taken over; the run removes its own lock when it ends
+  writeFileSync(lock, JSON.stringify({ pid: 2 ** 22 + 7, prs: ['5'] }));
+  const again = f.run(['--one', '7']);
+  assert.equal(again.code, 0, again.out);
+  assert.deepEqual(f.log(), ['merge 7']);
+  assert.throws(() => readFileSync(lock), /ENOENT/);
+});
+
+test('merge-when-green --expect: merges only the expected head or its own update of it (F-141-T01)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  const other = 'e'.repeat(40);
+  // --one: a new head stops that PR with a new-head result, before any update or merge
+  f.state({ 7: f.pr(7) });
+  let r = f.run(['--one', '7', '--expect', `7=${other}`]);
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#7: its head .* is not the one --expect named/);
+  assert.deepEqual(f.log(), []);
+  // the lander's own update-branch merge of the expected head (first parent that head, second the base) still lands
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  r = f.run(['--one', '7', '8', '--expect', `8=${f.heads[8]}`]);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
+  // in a train: the PR with a new head stays out and goes back (exit 6); the rest land
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  writeFileSync(join(f.root, 'log'), '');
+  r = f.run(['7', '8', '--expect', `7=${other}`, '--expect', `8=${f.heads[8]}`]);
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#7: not ready \(its head is not the one --expect named\)/);
+  assert.deepEqual(f.log(), ['merge 8']);
+  // a malformed --expect, or one naming a PR not in the list, is refused before anything runs
+  for (const bad of ['7=abc', `9=${other}`, '7']) assert.equal(f.run(['7', '--expect', bad]).code, 64, bad);
 });
