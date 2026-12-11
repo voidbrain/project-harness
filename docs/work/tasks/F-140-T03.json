@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-140-T03",
+  "parent": "F-140",
+  "title": "work-items check's refusal for a project below 13 with views unset names all three ways out",
+  "goal": "work-items check's refusal for a project below 13 with views unset names all three ways out",
+  "status": "planned",
+  "acceptance": [
+    "Review of #469 (2026-12-11, should-fix 3): tools/work-items.mjs's refusal tells a project below 13 that still commits its ledger only to set views built; it also names views committed with a viewsReason, and moving the stamp to 13, so a reconcile does not take a wrong turn and then meet tracked by git; a test of the message committed failing first; core/ copy identical"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
