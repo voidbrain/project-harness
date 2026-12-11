@@ -172,7 +172,11 @@ for (const file of [
       problems.push(`${file}: pin every action to a full commit SHA with its release tag comment`);
   }
 }
-for (const file of ['.github/workflows/ci.yml', 'angular/.github/workflows/ci.yml']) {
+for (const file of [
+  '.github/workflows/ci.yml',
+  'angular/.github/workflows/ci.yml',
+  'solution/.github/workflows/ci.yml',
+]) {
   const workflow = read(file);
   if (
     !workflow.includes('npm sbom --sbom-format cyclonedx > sbom.cdx.json') ||
