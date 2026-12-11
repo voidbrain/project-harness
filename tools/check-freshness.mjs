@@ -62,7 +62,8 @@ const backlog = new URL('../docs/BACKLOG.md', import.meta.url);
 const live = stamp.workItems?.enabled && stamp.workItems.views === 'live';
 // F-096-T04: with workItems.views "built" the header is read from a fresh build, never from an earlier one on disk.
 // Session start never stops on it: a source or git-ignore problem is reported and the other findings still follow.
-if (stamp.workItems?.enabled && stamp.workItems.views === 'built')
+if (stamp.workItems?.enabled && (stamp.workItems.views ?? 'built') === 'built')
+  // F-140-T01: unset means built
   try {
     (await import('./work-items.mjs')).buildView(fileURLToPath(new URL('..', import.meta.url)));
   } catch (e) {

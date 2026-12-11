@@ -41,6 +41,27 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Optional source-owned records and explicit tasks
+        # Before every step that reads docs/BACKLOG.md, check:template's links included: with built views (unset or
+        # "built") it writes the fresh ledger (F-096, F-140).
+        run: |
+          if test -f tools/work-items.mjs; then
+            node tools/work-items.mjs check
+          fi
+
+      - name: Which backlog views
+        id: views
+        run: echo "built=$(node -p "const w = require('./.harness.json').workItems; Boolean(w?.enabled && (w.views ?? 'built') === 'built')")" >> "$GITHUB_OUTPUT"
+
+      - name: Built backlog views, attached to the run (F-096)
+        if: steps.views.outputs.built == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backlog-views
+          path: docs/BACKLOG.md
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Template consistency
         run: npm run check:template
 
@@ -52,13 +73,6 @@ jobs:
 
       - name: Optional integration recommendation metadata
         run: npm run check:integrations
-
-      - name: Optional source-owned records and explicit tasks
-        # Before every step that reads docs/BACKLOG.md: with workItems.views "built" it writes the fresh ledger (F-096).
-        run: |
-          if test -f tools/work-items.mjs; then
-            node tools/work-items.mjs check
-          fi
 
       - name: Required maintenance evidence
         run: node tools/maintenance.mjs check

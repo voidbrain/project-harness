@@ -12,3 +12,6 @@ dist/
 
 # The complete test report the quiet reporter pairs with (tools/quiet-reporter.mjs).
 .test-report.txt
+
+# Built backlog views (F-140-T01): the ledger is a build output; npm run work:build writes it, CI publishes it on backlog-views.
+docs/BACKLOG.md

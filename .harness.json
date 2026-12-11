@@ -74,7 +74,8 @@
     "docs/agents/work-usage-effectiveness.md": "core/docs/agents/work-usage-effectiveness.md",
     "docs/agents/work-usage-launch.md": "core/docs/agents/work-usage-launch.md",
     ".claude/agents/mechanical-reviewer.md": "core/.claude/agents/mechanical-reviewer.md",
-    ".claude/agents/design-reviewer.md": "core/.claude/agents/design-reviewer.md"
+    ".claude/agents/design-reviewer.md": "core/.claude/agents/design-reviewer.md",
+    ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
   },
   "forked": {},
   "freshness": {

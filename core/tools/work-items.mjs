@@ -104,7 +104,8 @@ const repositorySetting = (config) => {
     throw Error('Invalid workItems.externalRepositories ({"<manifest id>": "owner/name"})');
 };
 // F-096-T02: with workItems.views "built" the ledger is a build output, ignored by git and never committed, so parallel
-// PRs that change different sources never conflict on it.
+// PRs that change different sources never conflict on it. F-140-T01 (13.0.0): an unset views means "built"; a project
+// that keeps committing its ledger sets "committed" and says why in workItems.viewsReason.
 const builtViews = (config) => config.views === 'built';
 // F-123-T02: with workItems.views "live" the live index is the status: no header and no published views. The checks
 // still read a fresh build of the sources, git-ignored and never committed, as with built views.
@@ -120,12 +121,15 @@ export function settings(root = process.cwd()) {
   if (config.featurePlans !== undefined && typeof config.featurePlans !== 'boolean')
     throw Error('Invalid featurePlans setting');
   if (config.views !== undefined && !['committed', 'built', 'live'].includes(config.views))
-    throw Error('Invalid workItems.views: use "committed" (the default), "built" or "live"');
+    throw Error('Invalid workItems.views: use "built" (the default), "committed" or "live"');
+  const views = config.views ?? 'built';
+  if (views === 'committed' && !(typeof config.viewsReason === 'string' && config.viewsReason.trim()))
+    throw Error('workItems.views "committed" needs workItems.viewsReason: why this project still commits its ledger');
   if (config.publishHooks !== undefined) {
     if (!Array.isArray(config.publishHooks) || !config.publishHooks.length || config.publishHooks.length > 10)
       throw Error('Invalid workItems.publishHooks: a list of 1 to 10 entries');
     config.publishHooks.forEach(hookArgv);
-    if (config.views !== 'built')
+    if (views !== 'built')
       throw Error('workItems.publishHooks needs workItems.views "built": hooks run only when the views are published');
   }
   repositorySetting(config);
@@ -133,9 +137,9 @@ export function settings(root = process.cwd()) {
   // Queue order reads the roadmap the work queue uses, so the ledger and the queue page agree.
   if (config.order === 'queue' && harness.workQueue?.roadmap !== undefined) {
     local(root, harness.workQueue.roadmap);
-    return { ...config, queueRoadmap: harness.workQueue.roadmap };
+    return { ...config, views, queueRoadmap: harness.workQueue.roadmap };
   }
-  return config;
+  return { ...config, views };
 }
 function readJSON(path) {
   if (lstatSync(path).size > 1024 * 1024) throw Error('Input exceeds 1 MiB');

@@ -773,7 +773,9 @@ test('F-096-T05: without a publication the coordinator rebuilds the view with it
 test('F-140-T01: a component on 13.0.0 or later with views unset is read as built views; an older one as committed', (t) => {
   const { home, component } = builtComponent(t);
   const stamp = (version) => {
-    const { views, ...workItems } = JSON.parse(readFileSync(join(component, '.harness.json'), 'utf8')).workItems;
+    const { views: _views, ...workItems } = JSON.parse(
+      readFileSync(join(component, '.harness.json'), 'utf8'),
+    ).workItems;
     write(join(component, '.harness.json'), { version, workItems });
     commit(component);
   };

@@ -23,7 +23,7 @@ const items = (() => {
     return null;
   }
 })();
-const builtViews = items?.views === 'built';
+const builtViews = Boolean(items) && (items.views ?? 'built') === 'built'; // F-140-T01: unset means built
 const liveViews = items?.views === 'live';
 if (builtViews || liveViews)
   (await import('./work-items.mjs')).buildView(fileURLToPath(new URL('..', import.meta.url)));

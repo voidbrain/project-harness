@@ -127,7 +127,8 @@ const setup = (t, branches, { views = false } = {}) => {
   write(dir, { 'README.md': 'neutral fixture\n', 'docs/BACKLOG.md': 'built from: \n' });
   if (views)
     write(dir, {
-      '.harness.json': { workItems: { enabled: true } },
+      // F-140-T01 (deliberate change): an unset views is built; the train rebuilds committed views only.
+      '.harness.json': { workItems: { enabled: true, views: 'committed', viewsReason: 'Fixture: a committed ledger' } },
       // stands in for the real builder: the ledger lists the record files
       'tools/work-items.mjs': `import { readdirSync, writeFileSync } from 'node:fs';\nif (process.argv[2] === 'build') writeFileSync('docs/BACKLOG.md', 'built from: ' + readdirSync('docs/work/records').sort().join(', ') + '\\n');\n`,
       'docs/work/records/.keep': '',

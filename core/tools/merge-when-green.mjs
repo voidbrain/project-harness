@@ -295,7 +295,7 @@ const dropTrain = async ({ branch, train }) => {
 const committedViews = () => {
   try {
     const w = JSON.parse(readFileSync('.harness.json', 'utf8')).workItems;
-    return Boolean(w?.enabled) && (w.views ?? 'committed') === 'committed';
+    return Boolean(w?.enabled) && w.views === 'committed'; // F-140-T01: unset means built
   } catch {
     return false; // no settings: no views to rebuild
   }

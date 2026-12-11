@@ -47,6 +47,8 @@ function copy(t, { areas = true } = {}) {
   git('init', '-q');
   git('add', '-A');
   git('commit', '-qm', 'fixture');
+  // F-140-T01 (deliberate change): the ledger is no longer tracked; build it, as CI does before check:template.
+  execFileSync(process.execPath, ['tools/work-items.mjs', 'build'], { cwd: root, stdio: 'pipe' });
   return root;
 }
 const node = (root, ...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' });
@@ -760,7 +762,10 @@ test('B-153: check-template accepts a pinned action bump in the publisher, not a
   const reviewed = readFileSync(file, 'utf8');
   const pin = /actions\/setup-node@([0-9a-f]{40}) # v[\d.]+/;
   assert.match(reviewed, pin);
-  writeFileSync(file, reviewed.replaceAll(new RegExp(pin, 'g'), `actions/setup-node@${'a'.repeat(40)} # v9.9.9`));
+  const bumped = reviewed.replaceAll(new RegExp(pin, 'g'), `actions/setup-node@${'a'.repeat(40)} # v9.9.9`);
+  writeFileSync(file, bumped);
+  // F-140-T01 (deliberate change): this repository copies the publisher too, so a bump reaches its copy as well.
+  writeFileSync(join(root, '.github/workflows/backlog-views.yml'), bumped);
   let r = node(root, 'tools/check-template.mjs');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   writeFileSync(file, reviewed.replace('work-items.mjs publish', 'work-items.mjs publish --force'));

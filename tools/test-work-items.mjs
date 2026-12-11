@@ -2619,7 +2619,7 @@ test('F-140-T01: an unset workItems.views means built; committed views need a vi
 });
 test('F-140-T01: with workItems.views unset, every ledger reader reads a fresh build (join)', (t) => {
   const root = builtRepo(t);
-  const { views, viewsReason, ...unset } = config;
+  const { views: _views, viewsReason: _reason, ...unset } = config;
   json(join(root, '.harness.json'), { workItems: unset });
   git(root, ['commit', '-qam', 'Default views']);
   mkdirSync(join(root, 'tools'), { recursive: true });
