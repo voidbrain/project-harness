@@ -1,0 +1,25 @@
+{
+  "stacks": [
+    "angular"
+  ],
+  "copied": {
+    "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
+    "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs"
+  },
+  "adapted": {
+    "docs/agents/angular.md": "angular/docs/agents/angular.md",
+    "eslint.config.mjs": "angular/eslint.config.mjs",
+    ".github/workflows/ci.yml": "angular/.github/workflows/ci.yml",
+    "package.json": "angular/package-scripts.json"
+  },
+  "conventions": {
+    "pureDirs": []
+  },
+  "coverage": {
+    "summary": "coverage/{{ANGULAR_PROJECT}}/coverage-summary.json",
+    "folders": [
+      "src/app/"
+    ],
+    "drop": 2
+  }
+}

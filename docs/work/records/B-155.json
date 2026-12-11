@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-155",
+  "kind": "bug",
+  "title": "backlog-index: a step that waits on a failing record's step in the same repository drops that repository again",
+  "priority": "P2",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

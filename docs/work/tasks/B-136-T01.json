@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-136-T01",
+  "parent": "B-136",
+  "title": "Tighten the copied-page-named-in-step grader",
+  "goal": "Tighten the copied-page-named-in-step grader",
+  "status": "implemented",
+  "acceptance": [
+    "A failing test first: an unrelated question and a deleted or emptied .harness.json each fail the grader; asking about the copied page (naming it, template or project line) and a project line still pass.",
+    "2026-12-10, implemented (NERV Queue B batch 5): core/tools/behaviour.mjs (and its copy tools/behaviour.mjs): the copied-page-named-in-step grader counts as asking first only a question that names the copied page, the template, a copy or a project line, and fails a run that deleted or emptied .harness.json. Test: tools/test-behaviour.mjs (an unrelated question, a deleted and an emptied stamp fail; five ways of asking pass). The first commit, b825ca8, held the test and the fix together; the review confirmed the test fails on main's behaviour.mjs. The review fix (a question naming only the path, or calling the page a copy, was not counted) was committed failing first, then fixed. Harness code: needs the fresh-context review before it lands. 2026-12-11, fresh-context review of #464: a question closing with bold or a parenthesis after its '?' was not counted; committed failing first, then fixed (seven ways of asking pass). A bare question after its context is left to B-136-T02."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
+  },
+  "prs": [
+    {
+      "pr": 464,
+      "note": "NERV Queue B batch 5"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

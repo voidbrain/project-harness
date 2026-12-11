@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-116-T06",
+  "parent": "F-116",
+  "title": "Minor release of C12–C14",
+  "goal": "Tagged after the run passes",
+  "status": "closed",
+  "acceptance": [
+    "CHANGELOG, VERSION, tag and GitHub release",
+    "check:rule-load within budgets: the audit route is 29 tokens over after the C14 line; move text to its owning page before the release",
+    "2026-12-03: released as 10.28.0 in #335 (CHANGELOG, VERSION); tag v10.28.0 on main after merge",
+    "2026-12-03: tag v10.28.0 on main 5533527 (main CI green) and GitHub release published"
+  ],
+  "dependsOn": [
+    "F-116-T05"
+  ],
+  "resources": [
+    "docs/work/records/F-116.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-08.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 335,
+      "note": "release 10.28.0"
+    }
+  ]
+}

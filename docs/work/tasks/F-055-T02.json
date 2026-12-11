@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "status": "closed",
+  "parent": "F-055",
+  "id": "F-055-T02",
+  "title": "Compact steps table placed for reading",
+  "goal": "The steps table reads at a glance: step, remaining days, status; the long dated basis moves into the record details",
+  "dependsOn": [
+    "F-055-T01",
+    "F-053-T02"
+  ],
+  "acceptance": [
+    "The table shows step, remaining (number and size), baseline and status; the basis text moves to a generated list inside `<details>`",
+    "The table stays immediately after the Issue/Reproduce/Check table and before `<details>` (or above it, per the owner's choice)",
+    "The table is inserted at the record's own details block, not at the first literal `<details>` in its text (today a record that mentions the tag in its Issue or Check gets the table inside that cell)"
+  ],
+  "resources": [
+    "core/**",
+    "tools/**",
+    "docs/**",
+    "AGENTS.md",
+    "APPLY.md",
+    "CHANGELOG.md",
+    "VERSION",
+    "package.json",
+    ".harness.json",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit",
+    "structured-tools",
+    "regression-design"
+  ],
+  "privacy": "Metadata only: estimates, dates, durations and task identities; no prompts, transcripts or personal data.",
+  "validation": [
+    "Fixtures for the rendered table and details list"
+  ],
+  "escalation": [
+    "Placement decided by the owner 2026-11-11: just before the collapsed details"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Released in v5.3.0 after PR #113 (CI 43068637718) and review-fix PR #114 (CI 43069622289) with independent review; baseline 0.5 focused day(s). No actual recorded: the three features were built together in one session, so a per-step figure would be invented.",
+    "reviewed": "2026-11-11",
+    "days": 0,
+    "baselineDays": 0.5
+  }
+}

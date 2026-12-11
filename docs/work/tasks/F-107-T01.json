@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-107-T01",
+  "parent": "F-107",
+  "title": "Conflict-marker check",
+  "goal": "A template check that fails on tracked conflict markers",
+  "status": "closed",
+  "acceptance": [
+    "`core/tools/check-conflict-markers.mjs` fails on a tracked line that starts with `<<<<<<< `, `=======` alone or `>>>>>>> ` outside fenced documentation examples the project marks; `npm run check:conflict-markers` and `check:fast` run it",
+    "Fixtures: clean tree, one marker, a marker inside a documented fenced example, binary files skipped",
+    "Failing test committed first: the marker fixture expects exit 1 against an empty tool; the change never edits that test to pass",
+    "2026-12-04, implemented: core/tools/check-conflict-markers.mjs (and its copy tools/), `check:conflict-markers` in core/package-scripts.json and this repository, a copied entry in .harness.json; a documentation example is a Markdown fence whose info string has `conflict-example`; tools/test-conflict-markers.mjs committed failing first (2 of 5 failed against the empty tool). The template defines no check:fast: adopters add the script to their own bundle and CI wiring is F-107-T04",
+    "Review: design-reviewer (Opus, fresh context) after merge, 2026-12-04, because #358 merged without the required review: no blockers; tests not in test:tools, main guard not symlink-safe, unclosed example fence: fixed in #359 with tests; indented fences fail safe; quadratic matching noted"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-conflict-markers.mjs",
+    "tools/test-profiles.mjs",
+    "core/package-scripts.json",
+    "docs/work/records/F-107.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "The report's 1 h plus fixtures written first; the nerv tool is a short port. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-04.",
+    "reviewed": "2026-11-26",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "areas": [
+    "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 358,
+      "note": "implemented"
+    },
+    {
+      "pr": 359,
+      "note": "review fixes"
+    }
+  ]
+}

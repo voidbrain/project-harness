@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-146-T01",
+  "parent": "B-146",
+  "title": "Name the enforced audit failure as an error",
+  "goal": "Name the enforced audit failure as an error",
+  "status": "implemented",
+  "acceptance": [
+    "B-146-T01: a failing test first; an enforced due audit prints an error (::error in --github) naming the due areas and the command that clears it; exit code unchanged",
+    "2026-12-11 (NERV Queue A batch 20), implemented: test 'B-146: an enforced due audit prints an error naming the due areas and what clears it; exit code unchanged' in tools/test-enforcement.mjs committed failing first (the reason was only a ::warning); with audit.enforce on, check-freshness now prints the due areas as an error (::error title=Audit due:: under --github, ✗ on stderr otherwise) naming audit.enforce, docs/audits/<date>.md with npm run new -- audit, and npm run check:audits; exit code 1 as before; without enforce it stays a warning. Harness code: the main session's fresh-context review before it lands."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-freshness.mjs",
+    "tools/test-enforcement.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 0.5
+  },
+  "prs": [
+    {
+      "pr": 432
+    },
+    {
+      "pr": 465,
+      "note": "NERV queue A batch 20"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ],
+  "category": "code"
+}

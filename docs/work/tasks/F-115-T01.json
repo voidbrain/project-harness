@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-115-T01",
+  "parent": "F-115",
+  "title": "Apply C1, C7, C10 and C11 of the coherence review",
+  "goal": "Root rules restored and under budget, one independent-review statement, reconcile named in full",
+  "status": "closed",
+  "acceptance": [
+    "check:rule-load within budgets",
+    "root Work tracking has the core evidence sentence; the tag clause is a project line",
+    "every citation of independent review names pull requests",
+    "no requirement removed: the record lists each one before and after",
+    "patch release v10.27.1 tagged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "docs/agents/areas.md",
+    "docs/agents/releasing.md",
+    "core/docs/agents/solution-dashboard-views.md",
+    "docs/work/records/F-115.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template; npm run test:tools; npm run check:backlog; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-02.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-136-T01",
+  "parent": "F-136",
+  "title": "Rules: merge trains in the landing queue, and one PR per queue batch",
+  "goal": "Rules: merge trains in the landing queue, and one PR per queue batch",
+  "status": "closed",
+  "acceptance": [
+    "F-136-T01: parallel-work.md describes merge trains (about 5 ready PRs merged into one branch from main, each with its own merge commit, views regenerated, one CI run, the train PR named in the reconciliation log, a failing train split to find the PR that broke it) and one PR per batch; F-136-T02: merge-when-green builds and lands a train with --train, tested; a release carries both.",
+    "Owner 2026-12-09 (\"add a container for records-only and pr when about 10?\"): the rule says how records-only changes travel: a queue batch's records ride in its one PR; a session's records-only PRs land in trains; a held records container is not used, because a record must reach the live index while it still matters (new steps, owner decisions) and records-only CI already takes about a minute",
+    "2026-12-10, closed: merged in #453 on green CI after a fresh-context review, released as v12.6.0 (published on GitHub); projects adopt it on their reconcile"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-10 on the v12.6.0 tag.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0,
+    "estimateAgentHours": 1.5
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 442,
+      "note": "recorded"
+    },
+    {
+      "pr": 453,
+      "note": "batch 9"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

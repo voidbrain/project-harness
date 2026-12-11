@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-116-T01",
+  "parent": "F-116",
+  "title": "C13: reconcile the harness only once the template backlog is empty",
+  "goal": "session-start states the condition and check-harness says when the reconcile waits",
+  "status": "closed",
+  "acceptance": [
+    "session-start \"Harness release\" states it, with the safety or privacy exception",
+    "check-harness names the open record count or the safety fix; fixture test in tools/test-tools.mjs",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged on main, green main CI run 47692344431 (session-start rule and check-harness fixture test)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-116.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "areas": [
+    "templates-and-rules"
+  ]
+}

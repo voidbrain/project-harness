@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-137-T01",
+  "parent": "F-137",
+  "title": "The proposals block and the task proposals field, validated by check:backlog",
+  "goal": "The proposals block and the task proposals field, validated by check:backlog",
+  "status": "implemented",
+  "acceptance": [
+    "As 𖣂 NERV docs/decisions/workshop-v2.md §7 (decided): a fenced ` ```proposals ` block in a record or document, one entry per proposal: `id` (unique in the record), `title`, `detail` (short Markdown), optional `doc`, `status` open, accepted, declined or postponed (owner 2026-12-03: Postpone until a date), and `decided` and `evidence` (the owner's words) once decided, `until` when postponed",
+    "A task's optional `proposals` field names where its block is (`docs/reviews/coherence.md#proposals`)",
+    "check:backlog fails on a malformed block: missing id or title, duplicate id, unknown status, decided without `decided` and `evidence`, postponed without `until`; tests committed failing first",
+    "Records-JSON aware (12.4.0+): the block may live in a record's prose .md",
+    "2026-12-10 (NERV Queue B batch 3): core/tools/check-backlog.mjs validates every fenced proposals block (a JSON list; the owner rule, data in JSON) in record sources and in the documents tasks name, and the task proposals field (<path>.md#<anchor> to a document with a block); records.md \"Proposals\" and steps.md describe both. Test failing first in tools/test-tools.mjs. The format choice (JSON inside the fence) is an assumption, cheap to undo before the release."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed, from the decided format. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 443,
+      "note": "recorded"
+    },
+    {
+      "pr": 444,
+      "note": "rewritten to follow the decision"
+    },
+    {
+      "pr": 457,
+      "note": "batch 3"
+    }
+  ],
+  "areas": [
+    "live-index-migration"
+  ]
+}

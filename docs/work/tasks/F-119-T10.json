@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-119-T10",
+  "parent": "F-119",
+  "title": "Template and generator: Night run script",
+  "goal": "Night run script is created from a template instead of described in prose",
+  "status": "closed",
+  "acceptance": [
+    "Replaces the hand-written night scripts (wait, caffeinate, orphan cleanup, worktree, stages, deadline, log); a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
+    "2026-12-05, implemented: `npm run new -- night --name N --repo PATH --deadline HH:MM --cleanup CMD (--stage S --minutes M --run CMD)… [--start HH:MM] [--log FILE]` prints a bash script: wait for the start, caffeinate until the deadline, the cleanup, a fresh detached worktree from origin/main, each stage only when it can end before the deadline, all logged; the test runs a generated script on an invented repository; checkNight names a missing part or a stage outside the guarded stage function. Test committed failing first in tools/test-new.mjs (core/tools/new.mjs, copied to tools/new.mjs). No rule text changed yet: as for F-119-T02 to T04 (coordinator decision B), the pointer to the generator and the tokens saved come with F-119-T12's behaviour run"
+  ],
+  "dependsOn": [
+    "F-119-T01",
+    "F-125-T01"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "docs/agents/areas.md",
+    "docs/agents/releasing.md",
+    "core/docs/agents/solution-dashboard-views.md",
+    "docs/work/records/F-115.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template; npm run test:tools; npm run check:backlog; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
+    "reviewed": "2026-12-03",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 337,
+      "note": "plan"
+    },
+    {
+      "pr": 378,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

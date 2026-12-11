@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-125-T01",
+  "parent": "F-125",
+  "title": "Design: record JSON fields, what is derived from steps, migration path",
+  "goal": "One field list and one owner decision",
+  "status": "closed",
+  "acceptance": [
+    "In this record: the JSON fields, each derived value and its rule (size from hours, state from steps, dependencies from dependsOn), how the live index reads it, the migration steps per repository",
+    "Owner 2026-12-03 in a 𖣂 NERV session (\"i think all these files no more need 🔴 🔺, icons tables, collapsable... at least if not for humans\"; \"yes\"): the record .md is prose only: title, Issue, Reproduce, Check and dated notes and evidence as plain headings and paragraphs; no signal or priority emoji, no summary or field tables, no <details>, no human-action or Estimates line. Icons, colours and collapsible sections exist only in generated views (NERV's dashboard, the live index, the generated BACKLOG.md); the checks that parse emoji cues are removed with them",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged in #352/#357, green main CI run 47692344431 (design recorded)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/work-items.mjs",
+    "core/tools/backlog-index.mjs",
+    "core/docs/backlog/**",
+    "docs/work/records/F-125.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "documentation"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "areas": [
+    "live-index-migration"
+  ],
+  "prs": [
+    {
+      "pr": 352,
+      "note": "prose-only rule"
+    },
+    {
+      "pr": 357,
+      "note": "design"
+    }
+  ]
+}

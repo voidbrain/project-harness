@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-108-T04",
+  "parent": "F-108",
+  "title": "Source-size budget, warn-only",
+  "goal": "An optional report of files over a threshold",
+  "status": "closed",
+  "acceptance": [
+    "`core/tools/check-source-sizes.mjs` lists tracked source files over `sourceSize.maxLines` (default 600) from `.harness.json`; it never fails the build; absent setting means off",
+    "Fixtures: under, over, excluded path, setting absent",
+    "Failing test committed first: the over-threshold fixture expects the file named against an empty tool; the change never edits that test to pass",
+    "2026-12-04, implemented: core/tools/check-source-sizes.mjs ported from nerv: tracked source files (git ls-files) over sourceSize.maxLines (default 600), skipping sourceSize.exclude path prefixes; off without the setting; warn only. `check:source-sizes` script and copied entry; tools/test-source-sizes.mjs committed failing first and listed in test:tools",
+    "Review: design-reviewer (Sonnet, fresh context) on #363, 2026-12-04: no blockers; a malformed .harness.json or no git repository exited non-zero (now a warning, exit 0), `./` or backslash exclude prefixes matched nothing (now normalised), huge generated files were read whole (now skipped over 2 MB): all with tests. Deliberate differences from nerv's original: a trailing newline is not counted as a line; every tracked file of the common stacks' source extensions is scanned, not only src/"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-source-sizes.mjs",
+    "tools/test-profiles.mjs",
+    "docs/work/records/F-108.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "The report's 1.5 h. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
+    "reviewed": "2026-11-26",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "areas": [
+    "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 363,
+      "note": "implemented"
+    }
+  ]
+}

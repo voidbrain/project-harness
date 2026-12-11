@@ -1,0 +1,73 @@
+name: CI
+
+# Coordinator-owned checks only. Component availability and integration jobs need deliberate provisioning.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Dependencies, when the coordinator keeps a lock file
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      # SBOM for every stack: docs/apply/write-ci.md, "SBOM" (F-108-T06). npm sbom needs package.json's version; a
+      # coordinator with no lock file skips these two steps (no lock file: no SBOM).
+      - name: Generate CycloneDX SBOM
+        if: hashFiles('package-lock.json') != ''
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+      - name: Upload CycloneDX SBOM
+        if: hashFiles('package-lock.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-sbom
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Optional source-owned records and explicit tasks
+        # Before every step that reads docs/BACKLOG.md: with built views (unset or "built") it writes the fresh ledger (F-096, F-140).
+        run: |
+          if test -f tools/work-items.mjs; then
+            node tools/work-items.mjs check
+          fi
+      - name: Which backlog views
+        id: views
+        run: echo "built=$(node -p "const w = require('./.harness.json').workItems; Boolean(w?.enabled && (w.views ?? 'built') === 'built')")" >> "$GITHUB_OUTPUT"
+      - name: Built backlog views, attached to the run (F-096)
+        if: steps.views.outputs.built == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backlog-views
+          path: docs/BACKLOG.md
+          if-no-files-found: error
+          retention-days: 30
+      - name: Coordinator backlog and archive integrity
+        run: node tools/check-backlog.mjs
+      - name: No merge conflict markers in tracked files
+        run: node tools/check-conflict-markers.mjs
+      - name: The PR names itself in a record (skips pushes and bots)
+        run: node tools/check-pr-record.mjs
+      - name: Optional MCP recommendation metadata
+        run: node tools/mcp.mjs check
+
+      - name: Optional backlog dependency validation
+        run: |
+          if test -f tools/backlog-dependencies.mjs; then
+            node tools/backlog-dependencies.mjs --check
+          fi
+
+      - name: Optional backlog work-queue validation
+        run: |
+          if test -f tools/backlog-queue.mjs; then
+            node tools/backlog-queue.mjs --check
+          fi

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-11T14:05:58.128Z",
+  "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
+  "inputs": {
+    "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
+    "APPLY.md": "335e33a2e8250eca8e79db2cecc8fc347c91a15c581061be193acdc3619299f7",
+    "core/AGENTS.md": "56157df4655f0b81f3bbcff9b6c6a7722cbc642757a9b41efca21de84073149a",
+    "core/docs/agents/audit.md": "8c070e6d0751f32b6371004552d320e77c82815726a8ad47d7ee26f59c5a0d8e",
+    "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
+    "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
+    "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
+    "core/tools/behaviour.mjs": "8e9831beb26b7d647ae2c59a1f964d445f10f67a77ee0297c7be7ac69a5ca6f1",
+    "core/tools/check-audits.mjs": "f3560c105e3f4ac81d4b194637a0505532df99cf7a49ab0732baf3cab2547e93",
+    "core/tools/check-freshness.mjs": "0d604d9ac0528cad51a03423b2f441b4eff33a21a7742befab043c77b2f0486b",
+    "core/tools/check-harness.mjs": "f25b2b5d859a2fc2a5d67d68ccfee6f28d0d7b38e30feb942ff22e9fac652bc8",
+    "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
+    "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
+    "core/tools/friction.mjs": "0b9956d4a2d1aa8a56d2def0f209faf1e8013f15c73a3dbd06b60ba25be0c3f9",
+    "core/tools/maintenance.mjs": "d410e162da5acd79fa36c95a9a1d52dc28d533133dd25cd0223ecd12e8e0d878",
+    "core/tools/work-usage.mjs": "780c9ca35d2057e6ac86ca1f6168a8e315622919215dc317ae6238e875bcf023",
+    "docs/BACKLOG-RULES.md": "abf023ce8d6fb198075dac812d521615ebf08a2d2224e4e661e7e17c55872e3a",
+    "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
+    "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
+    "docs/agents/areas.md": "f8d75d85ccdb849b3eb9a46edd1a3112f100c6078b5cca51435d4552fa76aa2f",
+    "docs/agents/audit.md": "8c070e6d0751f32b6371004552d320e77c82815726a8ad47d7ee26f59c5a0d8e",
+    "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
+    "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
+    "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
+    "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
+    "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
+    "docs/agents/parallel-work.md": "655a0acb19370253e22c0b22f25680b82204e10261b84730e45461b3bcc9b79d",
+    "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
+    "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
+    "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
+    "docs/agents/skills-discovery.md": "ad322a2b93f2dc1b8f27d0b052248d57c050ca852077589ba889447577357057",
+    "docs/agents/skills.md": "7da9fc43bd0886b06580cc15b9a45e47d097c6fa7fca627bf7ed0f0202a409a1",
+    "docs/agents/solution-profile.md": "a817895f48345e60103937226c2702bbbd07aeac08193e45f03d8a9d1e832015",
+    "docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
+    "docs/agents/work-usage-launch.md": "3225858b8b840322d2bb073f30659c376826eea3d1f772df8582fb37eef74465",
+    "docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
+    "docs/apply/adopt.md": "ec277f7731bc1c62f5adcda1e3150dfc6cc32d7f80a44b105cd0f65595b2844f",
+    "docs/apply/built-views.md": "3c60fedc8db65f2457152ca5614129518f0fadfc1901e290d6d4a30711dde0dd",
+    "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
+    "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
+    "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
+    "docs/apply/reconcile.md": "bfd5295b763d649876bb562da3cff739af847b3316744ff636e80054a8eaf7e8",
+    "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
+    "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
+    "docs/apply/where.md": "7219db8a18a247f1febc960a250ee10f7414c4eba77643d2398f9a3017659fbe",
+    "docs/apply/write-ci.md": "ef8c24fa5e5a489c0e498d5778d9fad18f3866f4fe44e1b8e6e972c176aa3999",
+    "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
+    "docs/apply/write-tools.md": "b17e424e33cb888fc11a7834bf556f3e1876b7e46fa7b6d3c8a50812b600aeec",
+    "docs/backlog/closure.md": "621d7de170f1cf91b1fdbcbe5024f298a1c72f8fb754af8bae3a1c282d5a3ce1",
+    "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
+    "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
+    "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
+    "docs/backlog/feature-plans.md": "c62f0a478249e8f471095ae756f5833d4d8b40fc32f4dfe4887c27153f8988ba",
+    "docs/backlog/human-action.md": "b260512f54a80f0cda65e7b3ff9a45d3b8005de8653071d62b285bd57637c68a",
+    "docs/backlog/ledger-header.md": "fd567f899c50abc9980af3351d5f475db62df57c52299e2d2021dd08b7d48996",
+    "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
+    "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
+    "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
+    "docs/backlog/records.md": "53c174df1c92a42ca3645e4333166326d6821d7a758a580bc4895f029864a926",
+    "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
+    "docs/backlog/steps.md": "2da190f2da579d436e382a39127e95d5d94e32fb90ba8598b5a1f781e386235d",
+    "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
+    "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
+    "tools/work-items.mjs": "ba7cdd74052b26c2836dc6fbc4eada4ac0c5c079d6b98a0a492edbd351adcb6b"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "F-140-T01: an unset workItems.views means built in work-items and every ledger reader; committed views need workItems.viewsReason; solution.mjs reads unset as built from a 13.0.0 stamp; failing tests first in tools/test-work-items.mjs and tools/test-profiles.mjs."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/session-start.md",
+      "evidence": "F-140-T01: session start, backlog review and README name built views as the default; APPLY reconcile, built-views and upgrades/13.md say how a project adopts or opts out."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "F-140-T01 review of #469: work-items check reports views unset under a stamp below 13 (coordinators below 13 read it as committed); this repository names views built; check-template builds the ledger first; solution.mjs reads a null stamp as committed; the rollout order is in upgrades/13.md and built-views.md; failing tests first in tools/test-work-items.mjs, tools/test-new.mjs and tools/test-profiles.mjs. merge-when-green's views rule is planned as F-140-T02."
+    }
+  ]
+}

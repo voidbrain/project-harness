@@ -1,0 +1,17 @@
+
+# Optional local friction measurements; never automatic telemetry.
+.harness/friction.jsonl
+# Optional local agent-behaviour run counts (tools/behaviour.mjs); never automatic telemetry.
+.harness/behaviour.jsonl
+
+.harness/friction-session.json
+.harness/review-outcomes.json
+
+node_modules
+dist/
+
+# The complete test report the quiet reporter pairs with (tools/quiet-reporter.mjs).
+.test-report.txt
+
+# Built backlog views (F-140-T01): the ledger is a build output; npm run work:build writes it, CI publishes it on backlog-views.
+docs/BACKLOG.md

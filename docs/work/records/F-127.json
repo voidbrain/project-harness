@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-127",
+  "kind": "feature",
+  "title": "Every step names its category: code, docs, research, evaluation, owner check, night run, purchase or hardware",
+  "priority": "P2",
+  "opened": "2026-12-05",
+  "reviewed": "2026-12-05"
+}

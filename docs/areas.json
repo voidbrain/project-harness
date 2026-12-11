@@ -1,0 +1,20 @@
+{
+  "areas": [
+    {
+      "id": "one-version",
+      "title": "One version: no repeated code, rules or plans"
+    },
+    {
+      "id": "live-index-migration",
+      "title": "Projects on the live index"
+    },
+    {
+      "id": "agent-speed",
+      "title": "Agent speed and tokens"
+    },
+    {
+      "id": "templates-and-rules",
+      "title": "Templates, generators and rules"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-125-T02",
+  "parent": "F-125",
+  "title": "Owner: approve the record JSON design",
+  "goal": "A go before every repository migrates",
+  "status": "closed",
+  "acceptance": [
+    "Read the design in F-125 (a one-screen summary with the field list and an example). Reply ok, or what to change",
+    "2026-12-07, closed: owner approved in chat ('approve project-harness:F-125-T02')"
+  ],
+  "dependsOn": [
+    "F-125-T01"
+  ],
+  "resources": [
+    "docs/work/records/F-125.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "documentation"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "Owner check, recorded in F-125 Verification"
+  ],
+  "escalation": [
+    "The owner decides; the agent records the result"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-07: owner approved.",
+    "reviewed": "2026-12-07",
+    "agentHours": 0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerHours": 0,
+    "ownerKind": "decision"
+  },
+  "ownerLink": "docs/work/records/F-125.md",
+  "areas": [
+    "live-index-migration"
+  ]
+}

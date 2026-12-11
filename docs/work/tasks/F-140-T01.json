@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-140-T01",
+  "parent": "F-140",
+  "title": "Major release: workItems.views defaults to built; committed views become the explicit opt-out",
+  "goal": "Major release: workItems.views defaults to built; committed views become the explicit opt-out",
+  "status": "implemented",
+  "acceptance": [
+    "NERV owner 2026-12-10: \"yes\" to moving every project to built views, after NERV can show each project's backlog (nerv:F-200-T01)",
+    "Major release: an unset workItems.views means built; a project that keeps committing its ledger sets views: \"committed\" with a reason; check-backlog refuses a tracked docs/BACKLOG.md under built views (as today); the backlog-views workflow ships to every project; APPLY.md Reconciling says to delete the committed ledger, add it to .gitignore and keep the backlog-views branch",
+    "Each project adopts in its own backlog at its next reconcile: bricks, coordinator, grover, hobo, fpvbuddy, gauntlet-protocol, openbando (nerv already did); project-harness itself in this release",
+    "Relates to 11.2.0's views: \"live\" (no ledger header, the live index serves the views): a later step once nerv:F-200 reads every project from the live index"
+  ],
+  "dependsOn": [
+    "nerv:F-200-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 452,
+      "note": "recorded"
+    },
+    {
+      "pr": 469,
+      "note": "NERV queue A batch 26"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

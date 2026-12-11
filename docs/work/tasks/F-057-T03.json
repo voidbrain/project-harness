@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "status": "closed",
+  "parent": "F-057",
+  "id": "F-057-T03",
+  "title": "Rules, adoption note and release 5.5.0",
+  "goal": "BACKLOG-RULES, APPLY, README and CHANGELOG describe the record line and the retired pages; release",
+  "dependsOn": [
+    "F-057-T02"
+  ],
+  "acceptance": [
+    "BACKLOG-RULES Linked prerequisites and Optional work queue: no page; the ledger order and record line replace them; validation unchanged",
+    "APPLY 5.5.0: delete both pages and their links, switch CI conditions, rebuild",
+    "Release tag after green CI and an independent review"
+  ],
+  "resources": [
+    "core/**",
+    "tools/**",
+    "docs/**",
+    "angular/**",
+    "solution/**",
+    ".github/**",
+    "AGENTS.md",
+    "APPLY.md",
+    "README.md",
+    "CHANGELOG.md",
+    "VERSION",
+    "package.json",
+    ".harness.json",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit",
+    "structured-tools",
+    "regression-design"
+  ],
+  "privacy": "Backlog metadata only.",
+  "validation": [
+    "check:rules, check-template; fresh-context review"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Released in v5.5.0 after PR #120 (CI) and review-fix PR #121 (CI 43077690845) with independent review; baseline 0.5 focused day(s). No actual recorded per step: the steps were built together; the whole feature took about 1.5 agent hours including review.",
+    "reviewed": "2026-11-11",
+    "days": 0,
+    "baselineDays": 0.5
+  }
+}

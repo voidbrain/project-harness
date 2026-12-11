@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-104-T06",
+  "parent": "F-104",
+  "title": "Every audit finding carries a decision: adopted, rejected, postponed until a date",
+  "goal": "No finding is left without a decision, and a postponed one comes back",
+  "status": "closed",
+  "acceptance": [
+    "A check reads the finding tables of audit reports: each row names its decision: adopted (with the owning record), rejected (with a reason) or postponed until a date; a row without one fails, and a postponed row fails once its date has passed until it is decided again",
+    "Warn first, enforce by setting, like the audit cadence",
+    "Owner 2026-12-03 (\"record all, dont move. not urgent\"): findings and results must be adopted, rejected or postponed, enforced",
+    "Tests committed failing first; released; projects reconcile it in their own backlogs",
+    "2026-12-05, closed without building: owner decision in the NERV chat; the three gap kinds are planned in the live index as coordinator:F-033-T14, since solution.mjs retires with the dashboard file (coordinator:F-033-T06)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/solution.mjs",
+    "tools/solution.mjs",
+    "tools/test-profiles.mjs",
+    "core/docs/agents/solution-gaps.md",
+    "core/docs/agents/solution-dashboard.md",
+    "docs/work/records/F-104.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Fixtures are invented repositories and manifests; no personal data.",
+  "validation": [
+    "npm run check:template",
+    "npm run test:tools",
+    "npm run check:backlog"
+  ],
+  "escalation": [
+    "A change to how existing gap kinds behave goes back to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "areas": [
+    "templates-and-rules"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-01T15:39:00.000Z",
+  "baseline": "1463cd89d759217be6451e5eb18bae1330e7c71b",
+  "report": "docs/audits/2026-12-01-full-harness.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-01-full-harness.md, \"Results by area\".",
+      "limits": "Static scans and targeted reads, not a line-by-line review of all tools."
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-01-full-harness.md, \"Results by area\".",
+      "limits": "Paths verified via tool runs and fixtures; no external consumer adoption run."
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-01-full-harness.md, \"Results by area\".",
+      "limits": "Live gh/remote paths covered by fakes."
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-01-full-harness.md, \"Results by area\".",
+      "limits": "External URLs not fetched live."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-01-full-harness.md, \"Results by area\" and \"Findings\".",
+      "limits": "Rule semantics sampled via automated checks."
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-01-full-harness.md, \"Results by area\" and \"Findings\".",
+      "limits": "Advisories as of 2026-12-01; not a penetration test."
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-01-full-harness.md, \"Results by area\".",
+      "limits": "No artifact signing in scope."
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-01-full-harness.md, \"Results by area\".",
+      "limits": "Own repository records only."
+    }
+  }
+}

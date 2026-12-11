@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-119-T04",
+  "parent": "F-119",
+  "title": "Template and generator: Agent brief",
+  "goal": "Agent brief is created from a template instead of described in prose",
+  "status": "closed",
+  "acceptance": [
+    "Replaces the rules the coordinating agent pastes into every sub-agent prompt (worktrees, green-only merges, no secrets, slow polling, cleanup of processes); a committed failing test first (the generated document passes the existing checks; a hand-made wrong one still fails); the rule text shrinks to a pointer, keeping every requirement; tokens saved measured and recorded",
+    "2026-12-03: `npm run new -- brief --repo … --task … [--land yes|no]` prints the standard sub-agent rules (worktree from origin/main, npm ci --prefer-offline without symlinks, no live services, no secrets, failing test first, name the PR before checks finish, green-only merges, slow polling, one capacity re-run, stop started processes, then land with merge-when-green or stop at ready); checkBrief names a missing rule; test committed failing first. Tokens: parallel-work.md 1,913 → 1,930 (+17: no prose described the brief before); each sub-agent prompt now takes the 279-token brief from the generator instead of hand-typed rules",
+    "2026-12-03: the rule pointer to the generator is taken out again before the C12–C14 release (coordinator decision B); it comes back with F-119's own behaviour run, and the tokens saved count from then"
+  ],
+  "dependsOn": [
+    "F-119-T01"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "docs/agents/areas.md",
+    "docs/agents/releasing.md",
+    "core/docs/agents/solution-dashboard-views.md",
+    "docs/work/records/F-115.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template; npm run test:tools; npm run check:backlog; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
+    "reviewed": "2026-12-03",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 337,
+      "note": "plan"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

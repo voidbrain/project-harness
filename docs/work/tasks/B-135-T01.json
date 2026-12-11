@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-135-T01",
+  "parent": "B-135",
+  "title": "prsIn skips a #N that follows a repository name",
+  "goal": "prsIn skips a #N that follows a repository name",
+  "status": "implemented",
+  "acceptance": [
+    "A test with a PR / evidence field naming \"NERV #404\", \"nerv#974\" and \"Harness #350\" yields no PR for this repository, while \"#12\" and a link to this repository's /pull/12 still do; released and reconciled into coordinator, where the Workshop's Source problems no longer list #400 and #404",
+    "2026-12-10 (NERV Queue B batch 3): prsIn skips a #N right after a capitalised word other than PR, PRs or this repository's own name (assumption, cheap to undo: \"NERV #404\" and \"Harness #350\" name other repositories, while lowercase words such as \"and\" or \"in\" before #N do not); \"nerv#974\" was already skipped. Test failing first. Release and the coordinator reconcile follow the review and the tag.",
+    "Review of #457: the names come from the caller (readSnapshot/buildLocal/buildRemote `others`, CLI --others): the solution's other repositories (ids, repository names, labels); with none given every #N counts as before. A capitalised word alone no longer skips (\"Merged #12\" counts). The coordinator passes its manifest's names when it adopts this release (coordinator:B-019-T02's reconcile)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 355,
+      "note": "recorded"
+    },
+    {
+      "pr": 457,
+      "note": "batch 3"
+    }
+  ],
+  "areas": [
+    "live-index-migration"
+  ]
+}

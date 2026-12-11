@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-152",
+  "kind": "bug",
+  "title": "The lander lands one PR at a time unless --train is given, though trains are the default",
+  "priority": "P2",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

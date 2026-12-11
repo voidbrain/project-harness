@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-139-T03",
+  "parent": "F-139",
+  "title": "The style guide's UI families: each family of drawn things names its one shared part",
+  "goal": "The style guide's UI families: each family of drawn things names its one shared part",
+  "status": "planned",
+  "acceptance": [
+    "core/docs/STYLE-GUIDE.md gains a UI families section for projects with UI: each family (a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark) names its shared part, its sizes or variants, and any project-local exception with its reason; the audit's code area reads it",
+    "Released in a minor with F-139-T01 and T02; the projects with UI (NERV, Grover, Hobo, FPVBuddy, Bricks as the library) adopt it on reconcile; NERV's family list comes from its F-178-T06",
+    "The library's own style guide carries the families too, as the source the consuming projects point at"
+  ],
+  "dependsOn": [
+    "F-139-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 450,
+      "note": "recorded"
+    },
+    {
+      "pr": 451,
+      "note": "the library too"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

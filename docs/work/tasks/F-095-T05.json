@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-095-T05",
+  "parent": "F-095",
+  "title": "Owner view: order with live state, waiting on the owner, blocked and nothing to do",
+  "goal": "One page tells the owner what is next, what waits on them and which projects are stuck",
+  "status": "closed",
+  "acceptance": [
+    "Solution order section: each item's status, priority, remaining and state (Ready, Waiting on X, Owner, Blocked, Not in backlog), first Ready item marked; `repo:STEP-ID` prerequisites resolved at the dashboard's resolved commits",
+    "Waiting for the owner, Blocked (root cause: owner step, prerequisite here or in another project, unknown, cycle, external) and Nothing to do (with the reason) tables",
+    "A summary per project at the top with an optional manifest `emoji`; open steps per component collapsed; fixtures: a ready item behind a waiting one, an order item for a closed record"
+  ],
+  "dependsOn": [
+    "F-095-T01",
+    "F-095-T02",
+    "F-095-T03"
+  ],
+  "resources": [
+    ".harness.json",
+    "CHANGELOG.md",
+    "VERSION",
+    "core/docs/agents/solution-dashboard.md",
+    "core/docs/agents/solution-profile.md",
+    "core/tools/solution.mjs",
+    "docs/agents/solution-dashboard.md",
+    "docs/agents/solution-profile.md",
+    "docs/work/records/F-095.md",
+    "generated:backlog-views",
+    "package-lock.json",
+    "package.json",
+    "solution/**",
+    "tools/solution.mjs",
+    "tools/test-profiles.mjs",
+    "tools/test-tools.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Tool and procedure text only; fixtures are invented repositories and records; no personal data.",
+  "validation": [
+    "npm run test:tools",
+    "npm run check:template",
+    "npm run check:backlog"
+  ],
+  "escalation": [
+    "The view never changes a source or orders work against an owner decision"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-11-24 at agent speed from the coordinator's proposal and its reference implementation. Not a measurement. Implemented 2026-11-25 for 10.16.0; review, CI and tag remain. Closed 2026-11-25.",
+    "reviewed": "2026-11-25",
+    "agentHours": 0,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "F-114-T01",
+  "parent": "F-114",
+  "title": "Optional areas list field on steps: validator, ledger column, index column",
+  "goal": "A step can record optional areas/domains it belongs to, and the coordinator index carries them",
+  "status": "closed",
+  "acceptance": [
+    "work-items accepts an optional areas list (1..16 unique lowercase kebab labels, up to 40 chars each) and refuses other values",
+    "the generated ledger shows an Areas column only in a record where some open step has areas",
+    "backlog-index writes steps.areas, adds the column to an index file written before it, and dumps null on older index files",
+    "parallel-work and steps pages describe the field as data, never a requirement; minor release 10.27.0 with upgrade notes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "CHANGELOG.md",
+    "VERSION",
+    ".harness.json",
+    "package.json",
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "core/tools/backlog-index.mjs",
+    "core/docs/agents/parallel-work.md",
+    "docs/agents/parallel-work.md",
+    "core/docs/backlog/steps.md",
+    "docs/backlog/steps.md",
+    "tools/test-work-items.mjs",
+    "tools/test-backlog-index.mjs",
+    "docs/work/records/F-114.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Tool and documentation text only; fixtures are invented; no personal data.",
+  "validation": [
+    "npm run test:tools",
+    "npm run check:template",
+    "npm run check:backlog"
+  ],
+  "escalation": [
+    "Making the field required, or a rule to fill it, goes to the owner (process freeze)"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-01 at agent speed. Not a measurement. Implemented 2026-12-01; verification is the merged PR's green CI and the tag. Closed 2026-12-02.",
+    "reviewed": "2026-12-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 332
+    }
+  ],
+  "review": "Fresh-context independent reviewer (research subagent), 2026-12-01: no blockers; addressed should-fix and nits by adding a dedicated F-114 10.26.0-to-10.27.0 DB upgrade test in tools/test-backlog-index.mjs and Areas-only/closed-step/boundary assertions in tools/test-work-items.mjs."
+}

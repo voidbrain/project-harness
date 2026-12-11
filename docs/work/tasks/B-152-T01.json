@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-152-T01",
+  "parent": "B-152",
+  "title": "merge-when-green lands in trains by default, waiting for running checks; --one for exceptions",
+  "goal": "merge-when-green lands in trains by default, waiting for running checks; --one for exceptions",
+  "status": "closed",
+  "acceptance": [
+    "B-152-T01: tests first, failing at 12.6.0: without a flag the lander waits while a listed PR's checks run, then lands the ready PRs as trains of up to 5 (the next train in the same run), reruns once a job cancelled before any runner took it, exits 3, 2 or 6 for a PR that failed, conflicts with its base or was closed, after the rest landed; --one keeps the old one-at-a-time path (and the train's own watch uses it); parallel-work.md and AGENTS.md say so; released as 12.7.0",
+    "2026-12-10, closed: merged in #455 on green CI after a fresh-context review, released as v12.7.0 (published on GitHub); projects adopt it on their reconcile"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-10 on the v12.7.0 tag.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0,
+    "estimateAgentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 455,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

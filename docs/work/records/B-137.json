@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-137",
+  "kind": "bug",
+  "title": "Solution stack lacks the SBOM step F-108-T06 says every stack needs",
+  "priority": "P2",
+  "opened": "2026-12-05",
+  "reviewed": "2026-12-05"
+}

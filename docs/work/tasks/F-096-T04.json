@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "F-096-T04",
+  "parent": "F-096",
+  "title": "Procedures, links and local reading",
+  "goal": "Agents and docs work with built views",
+  "status": "closed",
+  "acceptance": [
+    "Session start, pull requests and review procedures build views locally; merge-backlog's remaining role is stated",
+    "README and AGENTS templates link to the published view; check-freshness and check-backlog read a built view"
+  ],
+  "dependsOn": [
+    "F-096-T02"
+  ],
+  "resources": [
+    "CHANGELOG.md",
+    "core/.github/**",
+    "core/AGENTS.md",
+    "core/README.md",
+    "core/docs/agents/pull-requests.md",
+    "core/docs/agents/session-start.md",
+    "core/docs/backlog/review.md",
+    "core/gitignore.txt",
+    "core/tools/backlog-dependencies.mjs",
+    "core/tools/backlog-queue.mjs",
+    "core/tools/check-backlog.mjs",
+    "core/tools/check-freshness.mjs",
+    "core/tools/maintenance.mjs",
+    "core/tools/reconcile-draft.mjs",
+    "core/tools/work-items.mjs",
+    "docs/agents/impact-map.md",
+    "docs/agents/pull-requests.md",
+    "docs/work/records/F-096.md",
+    "generated:backlog-views",
+    "tools/test-work-items.mjs",
+    "tools/work-items.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Tool and procedure text only; fixtures are invented repositories and records; no personal data.",
+  "validation": [
+    "npm run test:tools",
+    "npm run check:template",
+    "npm run check:backlog",
+    "npm run check:rules"
+  ],
+  "escalation": [
+    "A changed agent rule reruns the agent-behaviour checks"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-11-24 at agent speed from the coordinator's proposal and its reference implementation. Not a measurement. Implemented 2026-11-25: every ledger reader builds a fresh view in built mode; procedures and the README template; review and CI remain; the agent-behaviour rerun is the owner's runner. Verified 2026-11-25: #264 merged on green CI; ships with F-096-T06; the agent-behaviour rerun stays with the owner's runner. Closed 2026-12-08.",
+    "reviewed": "2026-11-25",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  }
+}

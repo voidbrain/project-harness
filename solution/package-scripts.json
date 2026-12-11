@@ -1,0 +1,4 @@
+{
+  "check:solution": "node tools/solution.mjs check",
+  "index:build": "node tools/backlog-index.mjs build"
+}

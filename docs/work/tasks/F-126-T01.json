@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-126-T01",
+  "parent": "F-126",
+  "title": "notBefore on steps: schema, check, views",
+  "goal": "notBefore on steps: schema, check, views",
+  "status": "implemented",
+  "acceptance": [
+    "The task schema takes an optional notBefore (YYYY-MM-DD); check:work validates it; the ledger and the dashboard views read a step with a future notBefore as Waiting until that date, never Ready; tests committed failing first; released, so coordinator:F-033 and 𖣂 nerv read it",
+    "2026-12-08, implemented: optional notBefore (YYYY-MM-DD; check:work refuses anything else). The ledger never reads the clock (check:work compares it with a fresh build), so an open dated step is never Ready: Status Planned (the five words solution.mjs reads stay, so older readers still read the ledger), Depends on says 'not before <date>', it sorts after steps that can move, and Next, the agent cell, work:next and the owner-page check skip it. check:freshness names an open step whose date has come. backlog-index carries steps.not_before for the live views (coordinator:F-033-T15). Tests failing first: test-work-items F-126-T01, test-backlog-index fixture, test-tools freshness. Release 12.3.0. Assumption (cheap to undo): a static ledger plus a freshness note instead of a ledger that changes with the date"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 0,
+    "estimateAgentHours": 2
+  },
+  "prs": [
+    {
+      "pr": 354,
+      "note": "recorded"
+    },
+    {
+      "pr": 430
+    }
+  ],
+  "category": "code"
+}

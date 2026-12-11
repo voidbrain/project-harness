@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-139",
+  "kind": "feature",
+  "title": "UI reuse in every project: the shared library first when building, one drawing per thing, and a check that refuses a hand-built copy",
+  "priority": "P2",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-108-T08",
+  "parent": "F-108",
+  "title": "Release the template defaults",
+  "goal": "The seven changes ship in one minor template tag",
+  "status": "closed",
+  "acceptance": [
+    "VERSION, CHANGELOG and the APPLY.md reconcile list name every new file and script",
+    "Released as a minor version with the next template tag; the change touches none of the F-102 files",
+    "2026-12-04, implemented: released together with F-107-T04 as 11.1.0; the CHANGELOG names every new file and script; reconcile-preview lists the new copied tools and scripts (the reconcile list); no F-102 file touched",
+    "Review: design-reviewer (Sonnet, fresh context) on #368, 2026-12-04: blocker: a failing pin check would force adopters to change files, which is major by the CHANGELOG rule, against this step's minor release; resolved by warning by default with `tooling.pins: \"fail\"` to enforce (set here) and F-108-T09 for the next major (assumption, owner to confirm). Also fixed: docs/decisions/README.md added to core/.harness.json adapted; CHANGELOG lists the copied entries and says check:pr-record was already in the Angular CI"
+  ],
+  "dependsOn": [
+    "F-108-T05",
+    "F-108-T06",
+    "F-108-T07"
+  ],
+  "resources": [
+    "VERSION",
+    "CHANGELOG.md",
+    "APPLY.md",
+    "docs/work/records/F-108.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:template",
+    "npm run test:tools",
+    "npm run check:backlog"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "The usual release steps for a template change with seven items. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-05.",
+    "reviewed": "2026-11-26",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "areas": [
+    "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 368,
+      "note": "implemented"
+    }
+  ]
+}

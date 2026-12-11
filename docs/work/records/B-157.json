@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-157",
+  "kind": "bug",
+  "title": "The push guard reads archives through a 1 MiB buffer and blames a large archive for lost lines",
+  "priority": "P1",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

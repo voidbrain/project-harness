@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "F-141-T01",
+  "parent": "F-141",
+  "title": "One landing queue per repository, --expect and the shared lander lock (failing test first)",
+  "goal": "One landing queue per repository, --expect and the shared lander lock (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-11: \"this is the rule. this is default. but you keep missing it. will nerv be forced to it?\" (landing in merge trains): the lander enforces one landing queue per repository",
+    "A lock under the repository's git common directory, taken by every lander (an agent session's and 𖣂 NERV's, docs/design/F-191-T02.md in NERV, build part 0): a second merge-when-green started while one runs for the same repository never lands on its own; it hands its PRs to the running lander, which lands them in its next train, or it refuses and names the running lander's PID and PRs",
+    "A single ready PR lands alone only when no other PR of that repository is ready or running checks",
+    "--expect <pr>=<sha>: the lander merges only that head, or its own update-branch merge commit of it (first parent the expected SHA, second the base); any other head, in --one or in a train, stops that PR with a new-head result",
+    "Tests committed failing first (a second lander on the same repository; a ready PR beside one running checks; --expect with a new head); harness code: fresh-context review, then a release",
+    "2026-12-11 (Queue B batch 8): built, tests committed failing first (tools/test-merge-train.mjs): a lock under the repository's git common directory (outside a checkout, one per repository in the temporary folder), taken by every lander and skipped by its own watches (MERGE_WHEN_GREEN_PARENT); a second lander lands nothing, names the running lander's PID and PRs and exits 10 (the refuse option; the hand-off is not built); a lock whose lander ended is taken over and removed at exit. --expect <PR>=<sha> (full SHA, PR in the list): --one stops a new head with exit 6, a train leaves it out and exits 6, the lander's own update-branch merge of the expected head (first parent that head, two parents, updated by this run) lands. The single-ready-PR rule is split to F-141-T02. Needs the main session's fresh-context review, then a release",
+    "2026-12-11 (review of PR #468, fixed, each test committed failing first in tools/test-merge-train.mjs): the lock is one per repository on the machine (merge-when-green/<owner>-<repo>.lock under $XDG_CACHE_HOME or ~/.cache), not under the git common directory, so separate clones, worktrees and a GH_REPO lander share it; it is linked into place whole, an unreadable one is refused (exit 10, never deleted), a stale one (PID ended or no longer running merge-when-green) is moved away before takeover, the refusal names the lock file, and a lander removes it only while it holds its PID; SIGINT/SIGTERM goes to the running watch, the lander waits for it and exits 130/143, releasing the lock; --expect accepts an update only as GitHub's merge commit (committer web-flow) of the expected head and the base head this run compared with. Findings 6 and 7 are F-141-T03"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 467,
+      "note": "recorded (NERV Queue B batch 7)"
+    },
+    {
+      "pr": 468,
+      "note": "Queue B batch 8"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ],
+  "relates": [
+    {
+      "step": "B-154-T01",
+      "kind": "distinct",
+      "why": "B-154 lands one at a time outside a checkout of the repository; this step makes every lander of one repository share one landing queue"
+    },
+    {
+      "step": "B-148-T01",
+      "kind": "distinct",
+      "why": "B-148 limits the PRs one lander keeps in CI; this step stops a second lander from running at all"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-153",
+  "kind": "bug",
+  "title": "The template's backlog-views publisher pins setup-node 7.1.0, and Dependabot cannot bump it",
+  "priority": "P3",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-120-T02",
+  "parent": "F-120",
+  "title": "Owner decision: may a lander keep running after the session ends?",
+  "goal": "Settle whether the stop-your-processes rule (F-120-T01) has an exception for a lander left running on purpose",
+  "status": "closed",
+  "dependsOn": [
+    "F-120-T01"
+  ],
+  "acceptance": [
+    "Raised 2026-12-04 by the design review of #372: the rule names landers, while a lander is sometimes meant to merge PRs after its session ends",
+    "Owner 2026-12-05 in a 𖣂 NERV session (\"dunno\"): undecided. Agent recommendation: keep the rule strict (a session waits for its own lander); add an exception only when a real case shows the need. Until the owner decides, the rule stays as approved",
+    "Closed when the owner answers keep strict (no change) or exception (the agent then words it, the owner approves the text, and it lands with a behaviour run)",
+    "Owner 2026-12-05 in a 𖣂 NERV session (\"so keep strict\"): decided: no exception; a session waits for its own lander. The rule stays as approved in F-120-T01; no change"
+  ],
+  "prs": [
+    {
+      "pr": 373,
+      "note": "opened"
+    },
+    {
+      "pr": 374,
+      "note": "closed: keep strict"
+    }
+  ],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "ownerHours": 0,
+    "ownerKind": "decision",
+    "agentHours": 0
+  },
+  "areas": [
+    "agent-speed"
+  ]
+}

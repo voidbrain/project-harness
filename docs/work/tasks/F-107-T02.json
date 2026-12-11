@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-107-T02",
+  "parent": "F-107",
+  "title": "PR names itself check",
+  "goal": "CI fails when a PR number appears in no record, task or log",
+  "status": "closed",
+  "acceptance": [
+    "`core/tools/check-pr-record.mjs` reads the PR number from the CI event, searches `docs/work/`, `docs/BACKLOG.md` and `docs/archive/`, and fails when absent; it skips bot authors and runs with no PR (push to main, local run) without failing",
+    "Fixtures: PR named in a record, in a task file, in the archive; not named; bot PR; no PR environment",
+    "The CI snippets pass the event number; the procedure text is unchanged except for a pointer to the check",
+    "Failing test committed first: the \"PR not named\" fixture expects a failure against an empty tool; the change never edits that test to pass",
+    "2026-12-04, implemented: core/tools/check-pr-record.mjs ported from nerv's F-105 tool, also reading an authored docs/BACKLOG.md and every docs/archive/*.md; `check:pr-record` script, copied entry, a step in angular/.github/workflows/ci.yml (GitHub sets GITHUB_EVENT_PATH, so the event number reaches it with no argument) and one line in pull-requests.md; tools/test-pr-record.mjs committed failing first",
+    "Review: design-reviewer (Opus, fresh context) on #359, 2026-12-04: another repository's PR (`nerv#42`, another repo's /pull/42 link) counted as this one's, fixed with tests (bare `#N` only; a link counts only for GITHUB_REPOSITORY); a malformed --pr now gives a plain message, with a test; harness CI and solution wiring, pull_request_target note moved to F-107-T04"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-pr-record.mjs",
+    "tools/test-profiles.mjs",
+    "core/.github/workflows/**",
+    "docs/work/records/F-107.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast; final applicable CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "The report's 2 h plus six fixtures and the workflow event wiring. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-04.",
+    "reviewed": "2026-11-26",
+    "agentHours": 0,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5
+  },
+  "areas": [
+    "agent-speed"
+  ],
+  "prs": [
+    {
+      "pr": 359,
+      "note": "implemented"
+    }
+  ]
+}

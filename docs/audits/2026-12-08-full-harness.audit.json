@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-08T16:24:41.000Z",
+  "baseline": "230f2ed1d600f7c63ed3fb7e92613b33a36a0aa1",
+  "report": "docs/audits/2026-12-08-full-harness.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-08-full-harness.md, \"Results\".",
+      "limits": "Static scans and targeted reads; no line-by-line review of the 480 commits since 1463cd8. No unused-export check exists in this repository, and source sizes are off (sourceSize not set)."
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-08-full-harness.md, \"Results\".",
+      "limits": "No adoption run in a fresh project. The Workshop's Waiting display was not checked visually."
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-08-full-harness.md, \"Results\".",
+      "limits": "Remote gh paths are covered by fakes. No flake history kept across runs."
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-08-full-harness.md, \"Results\".",
+      "limits": "External URLs not fetched."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-08-full-harness.md, \"Results\".",
+      "limits": "Rule semantics sampled through the automated checks."
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-08-full-harness.md, \"Results\".",
+      "limits": "Advisories as of 2026-12-08. Not a penetration test. Code-scanning alerts listed, not re-triaged."
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-08-full-harness.md, \"Results\".",
+      "limits": "No artefact signing in scope."
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "See docs/audits/2026-12-08-full-harness.md, \"Results\".",
+      "limits": "Own repository only; other repositories' backlogs not reviewed."
+    }
+  }
+}

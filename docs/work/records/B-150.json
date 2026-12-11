@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-150",
+  "kind": "bug",
+  "title": "new.mjs writes steps without an area, so every new step lands in misc",
+  "priority": "P2",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

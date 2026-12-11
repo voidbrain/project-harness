@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-156-T01",
+  "parent": "B-156",
+  "title": "A waiting owner step marks its record with ⏳ and its face",
+  "goal": "A waiting owner step marks its record with ⏳ and its face",
+  "status": "closed",
+  "acceptance": [
+    "B-156-T01: failing tests first: an open owner step that waits shows ⏳ 🧑‍🔧 (or ⏳ 🤔) in its record's cell, a ready one 🧑‍🔧 / 🤔 as before (ready wins in a cell); check-backlog and backlog-queue read ⏳ 🧑‍🔧 like 🧑‍🔧; F-068's test changes deliberately (owner decision); docs say so; a minor release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-10.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 460,
+      "note": "fix"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

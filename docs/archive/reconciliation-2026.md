@@ -1,0 +1,299 @@
+# Reconciliation log 2026
+
+## 2026-12-02 — main `ccca721`
+
+[#334](https://github.com/voidbrain/project-harness/pull/334) merged on green CI: F-115 (coordinator:F-020 C1, C7, C10, C11), released as v10.27.1; F-115 closed and archived. F-116 opened (C12–C14, unreleased until its behaviour run).
+
+## 2026-12-02 — main `b071dcc`
+
+PRs [#332](https://github.com/voidbrain/project-harness/pull/332) and [#333](https://github.com/voidbrain/project-harness/pull/333) merged on green CI. #332 shipped F-114, released as v10.27.0; F-114 closed and archived. #333: dependency bump (cross-spawn), no record. F-115 opened (coordinator:F-020 C1, C7, C10, C11).
+
+## 2026-12-01 — main `1463cd8`
+
+PRs #330 (F-113 closure after v10.26.0) and #331 (relative `../project-harness` template path) merged on green CI; periodic full audit refreshed (`docs/audits/2026-12-01-full-harness.md`).
+
+## 2026-11-27 — main `1a328f5`
+
+PR #329 (F-113, optional step `runner`) merged on green CI and released as v10.26.0; F-113 closed and archived.
+
+## 2026-11-27 — main `7a70ef6`
+
+PRs #326 (B-127 closure after v10.25.2), #327 (B-132, released as v10.25.3) and #328 (B-132 closure) merged on green CI; B-132 archived.
+
+## 2026-11-27 — main `e799565`
+
+PRs #323 and #325 (B-131, released v10.25.1, closed by its own PR) and #324 (B-127) merged on green CI; `main` CI green on `e799565` confirmed, then v10.25.2 tagged and published. B-127 closed on v10.25.2.
+
+## 2026-11-27 — main `29ad989`
+
+PRs #321 (F-110 closure after v10.25.0) and #322 (planning F-111, F-112 and the B-127 decision) merged on green CI; no record to close.
+
+## 2026-11-26 — main `d6ef292`
+
+PRs #318 (F-110-T01, F-110-T02 and the reconcile to `f2d407e`), #319 (F-110-T03) and #320 (F-110-T04, release) merged on green CI; `main` CI green on `d6ef292` confirmed, then v10.25.0 tagged and published. F-110 closed on v10.25.0.
+
+## 2026-11-26 — main `f2d407e`
+
+PRs #305, #307–#317 merged on green CI. #307: F-106, F-107, F-108, F-109; #308: F-102; #309–#311: B-128; #313: B-129; #315: B-130; #317: F-110 (planning). #312, #314 and #316 were the closure PRs of B-128, B-129 and B-130, whose archived records cite their release instead; #305 was a Dependabot bump of minimatch and eslint (dev tooling, no record). Drafted with `reconcile:draft`.
+
+## 2026-11-26 — main `9971dcf`
+
+PR #306 (F-102-T02 to F-102-T06, B-126 and B-127 opened) merged on green CI; `main` CI green on `9971dcf` confirmed, then v10.24.0 tagged and published. F-102 closed on v10.24.0 (#308).
+
+## 2026-11-26 — main `c045332`
+
+PR #303 (B-125) merged on green CI; `main` CI green on `c045332` confirmed, then v10.23.2 tagged and published. The failing-first test (d7f07e0) is unchanged; B-125 closed on v10.23.2 (#304).
+
+## 2026-11-26 — main `abdc0b0`
+
+PR #298 (B-124) merged on green CI; `main` CI green on `abdc0b0` confirmed, then v10.23.1 tagged and published. The new test was shown failing at the pre-fix `2a7d19d` and passing at `abdc0b0`; B-124 closed on v10.23.1 (#299).
+
+## 2026-11-26 — main `63f138c`
+
+PR #291 (F-101) merged on green CI; `main` CI green on the merge commit confirmed, then v10.21.4 tagged and published. F-101 closed on its release.
+
+## 2026-11-25 — main `5d12609`
+
+PRs #288 (B-060) and #289 (F-100) merged on green CI; `main` CI green on each merge commit confirmed, then v10.21.2 and v10.21.3 tagged and published. B-060 and F-100 closed on their releases.
+
+## 2026-11-25 — main `5b1fd43`
+
+PRs #286 (F-099) and #287 (B-059) merged on green CI; v10.21.0 and v10.21.1 tagged and published. F-099 and B-059 closed on their releases; the five gaps a coordinator then found in the F-099 dashboard opened B-060.
+
+## 2026-11-25 — main `9bdb310`
+
+PRs #279–#282 (F-097-T01–T04, B-056 closure) merged on green CI; `main` CI green on each merge commit confirmed, then v10.17.0, v10.18.0, v10.19.0 and v10.20.0 tagged and published. F-097 closed on v10.20.0.
+
+## 2026-11-25 — main `9873519`
+
+PR #277 (F-095 closed) and PR #278 (B-056) merged on green CI; `main` CI green on `9873519` confirmed, then v10.16.1 tagged and published. B-056 closed on v10.16.1.
+
+## 2026-11-25 — main `5d91676`
+
+PR #276 (F-095-T05) merged on green CI; `main` CI green on `5d91676` confirmed, then v10.16.0 tagged and published. F-095 closed on v10.16.0: every step released.
+
+## 2026-11-25 — main `66b4470`
+
+PR #275 (B-055) merged on green CI; `main` CI green on `66b4470` confirmed, then v10.15.2 tagged and published. B-055 closed on v10.15.2.
+
+## 2026-11-25 — main `351f3e2`
+
+PR #274 (B-054) merged on green CI; `main` CI green on `351f3e2` confirmed, then v10.15.1 tagged and published. B-054 closed on v10.15.1.
+
+## 2026-11-25 — main `9e2aef0`
+
+PR #273 (F-095-T04, B-053 closure) merged on green CI; `main` CI green on `9e2aef0` confirmed, then v10.15.0 tagged and published. F-095-T04 closed on its tag.
+
+## 2026-11-25 — main `4180ea6`
+
+PRs #271 (F-096-T06, 10.14.0) and #272 (B-053) merged on green CI; each tag (v10.14.0, v10.14.1) followed a confirmed merge and green `main` CI. B-053 closed on v10.14.1.
+
+## 2026-11-25 — main `8d26d74`
+
+PR #270 (F-096-T05, F-095-T03 closure) merged on green CI. F-096-T05 verified; the transition release follows.
+
+## 2026-11-25 — main `8a54ecc`
+
+PR #269 (F-095-T03) merged on green CI; `main` CI green on `8a54ecc` confirmed, then v10.13.0 tagged and published. F-095-T03 closed on its tag.
+
+## 2026-11-25 — main `6690b69`
+
+PRs #266 (tag decision page), #267 (owner decision, release lesson) and #268 (10.12.1) merged on green CI; `main` CI green on `6690b69` confirmed, then v10.12.1 tagged and published as latest. F-095-T02 closed on v10.12.1; v10.12.0 stays a do-not-use prerelease.
+
+## 2026-11-25 — main `055bebc`
+
+PRs #264 (F-096-T04, B-052 closure) and #265 (F-095-T02) merged on green CI. `v10.12.0` was tagged by mistake on `0125a12` before #265 merged; its Release is marked do-not-use; owner decision pending.
+
+## 2026-11-25 — main `eb9e6ab`
+
+PRs #261 (F-096 decision page), #262 (F-096-T03) and #263 (B-052) merged on green CI; v10.11.3 tagged and published. B-052 closed on v10.11.3; F-096-T03 verified; the owner chose option A for publishing.
+
+## 2026-11-25 — main `3de68e8`
+
+PRs #259 (F-098 closure) and #260 (F-096-T02) merged on green CI. F-096-T02 verified, unreleased until F-096-T06. F-096-T03 waits on an owner decision on how CI writes `backlog-views`.
+
+## 2026-11-25 — main `a182a30`
+
+PRs #257 (reconcile) and #258 (F-098-T04) merged on green CI; v10.11.2 tagged and published. F-098 closed on v10.11.2; B-052 opened from the F-098-T04 review.
+
+## 2026-11-25 — main `248af1b`
+
+PR #256 merged on green CI (B-051 closure). F-095-T01 closed on v10.10.0 (#252) and F-098-T01–T03 on v10.11.0 (#253, #254), all green; F-095 and F-098 stay open for their remaining steps.
+
+## 2026-11-25 — main `5b0c1ac`
+
+PR #255 merged on green CI; v10.11.1 tagged and published. B-051 closed on its tag.
+
+## 2026-11-25 — main `d047992`
+
+PR #254 merged on green CI (F-098-T01, T02, review minors); v10.10.0 and v10.11.0 tagged and published. B-051 opened (claude-status from a non-checkout folder), fixed for 10.11.1.
+
+## 2026-11-25 — main `2e534fa`
+
+PR #253 merged on green CI: F-096-T01 decided (option B), F-095 split into F-095 and F-097, F-098 opened. F-098-T01 and T02 follow in the next PR (10.11.0); 10.10.0 still awaits the owner's tag.
+
+## 2026-11-25 — main `96a036e`
+
+PR #252 merged on green CI after an independent design review (clean to land; minors fixed): F-095-T01, release 10.10.0, to be tagged by the owner. #253 records the owner's F-096 decision, splits F-095 into F-095 and F-097, and opens F-098.
+
+## 2026-11-24 — main `7ae24ea`
+
+PR #251 (closed F-094, v10.9.0) merged on green CI. Opened F-095 (solution order, owner view, hours, runway, gap review and cross-repository step prerequisites) and F-096 (stop committing generated backlog views) from a solution coordinator's proposals, at the owner's instruction; F-095-T01 ships in the PR that opens them.
+
+## 2026-11-24 — main `bb3bc58`
+
+PRs #249 (closed B-050, v10.8.1) and #250 merged on green CI: #250 released v10.9.0 (F-094, `work:pr`), closed with `work:close`. The backlog has no open records.
+
+## 2026-11-24 — main `173f960`
+
+PRs #247 and #248 merged on green CI: #248 released v10.8.1 (B-050, found by OpenBando's review of its PR #285), closed with `work:close`. Reconciled by the B-050 closure PR.
+
+## 2026-11-24 — main `1f0fbfd`
+
+PR #246 merged on green CI: v10.8.0 (F-093), closed with `work:close`. The backlog has no open records.
+
+## 2026-11-24 — main `e8777b9`
+
+PR #245 merged on green CI: closed F-091 (v10.7.0). Open: F-093, procedures split into base and child files (10.8.0).
+
+## 2026-11-24 — main `f9b9d24`
+
+PR #244 merged on green CI: v10.7.0 (F-091), closed with `work:close`. The backlog has no open records. Reconciled by #245.
+
+## 2026-11-24 — main `eeebbb6`
+
+PR #243 merged on green CI: v10.6.1 (B-049), closed with `work:close` in the F-091 PR. Reconciled by the F-091 PR.
+
+## 2026-11-24 — main `1df48a6`
+
+PRs #241–#242 merged on green CI: #241 (closed F-089; skill discovery review opened B-049, F-091, F-092), #242 (F-092, closed). Reconciled by #243 (B-049).
+
+## 2026-11-24 — main `6e731fd`
+
+PR #240 merged on green CI: v10.6.0 (F-089, closed). Skill discovery review recorded (docs/reviews/skills/2026-11-24.md): opened B-049, F-091, F-092. Reconciled by #241.
+
+## 2026-11-24 — main `7f5c29a`
+
+PR #239 merged on green CI: backlog only (closed F-090, reconciled #237–#238); no record names it. F-088 closed on its v10.4.0 Release. Reconciled by #240 (F-089).
+
+## 2026-11-24 — main `89a3657`
+
+PRs #237–#238 merged on green CI: #237 (backlog; v10.1.1 tagged late), #238 (v10.5.0, F-090). Reconciled by the F-090 closure PR.
+
+## 2026-11-23 — main `2d179d0`
+
+PRs #234–#236 merged on green CI: #234 (v10.3.1, B-048), #235 (closed B-048), #236 (v10.4.0, F-088). Correction to the entry below: v10.1.1 is now tagged on its #225 merge commit `1ad9eec` and has a Release (owner request).
+
+## 2026-11-23 — main `e416eaa`
+
+PRs #225–#233 merged on green CI: #225 (CHANGELOG 10.1.1, never tagged), #226 (reconcile of #209–#224), #227 (v10.2.0), #228 (opened F-087), #229–#231 (v10.3.0: F-075 T01–T02, F-087), #232–#233 (closed F-075, F-086, F-087). Reconciled by PR #234 with the B-048 fix (v10.3.1).
+
+## 2026-11-22 — main `364274a`
+
+PRs #209–#224 merged on green CI: released v8.18.0 (#211), v9.0.0 (#215), v10.0.0 (#217–#218), and v10.1.0 (#222–#223); closed F-080, F-083–F-085, and B-043–B-047; PR #224 updated PR title/signature rules. Cleared 7-day full 8-area audit (`docs/audits/2026-11-22-full-harness.md`) and periodic token/architecture reviews (`docs/reviews/token/2026-11-22.md`, `docs/reviews/architecture/2026-11-22.md`). Reconciled by PR #226.
+
+Dated reconciliation entries and archived `Other changes` entries moved from `docs/BACKLOG.md`.
+
+## Archived Other changes (moved from BACKLOG.md on 2026-11-13)
+
+Published v4.7.0 after PR #99 / CI42887014187 passed169 fixtures/check and independent review fixes. [PR #100](https://github.com/voidbrain/project-harness/pull/100) records closure. F-048 is closed and archived with completed step table and all source limitations; no active feature remains. Release closure is independently owned here, with consumer reconciliation separately owned.
+
+Published [v4.1.0](https://github.com/voidbrain/project-harness/tree/v4.1.0) at `a8a358e` after PR #80 passed owned CI and independent review. F-046 closes on the published tag; project adoption is independently owned.
+
+Published [v4.0.0](https://github.com/voidbrain/project-harness/tree/v4.0.0) at `bdec31f`; release record F-045 archived after green CI and fresh-context review.
+
+Published [v3.4.0](https://github.com/voidbrain/project-harness/tree/v3.4.0), tagged on `main` `a2c90f5` after [#73](https://github.com/voidbrain/project-harness/pull/73) merged on green [CI 42353515325](https://github.com/voidbrain/project-harness/actions/runs/42353515325). F-041–F-043 are closed and archived with their full history in [#74](https://github.com/voidbrain/project-harness/pull/74).
+
+Published [v3.3.0](https://github.com/voidbrain/project-harness/tree/v3.3.0), tagged on `main` `a0ae25e` after [#66](https://github.com/voidbrain/project-harness/pull/66)–[#70](https://github.com/voidbrain/project-harness/pull/70) merged on green CI. F-032–F-037 are closed and archived with their history. The push guard is not installed in this clone and no behaviour-check runner is configured here: both are the owner's choice.
+
+Published [v3.1.1](https://github.com/voidbrain/project-harness/tree/v3.1.1): annotated tag `bea6c60140f9ecf4fb9fa75849da5578fd5667e6` resolves remotely to approved main commit `7a81b930c5cbd689b8db9d4c74f9dd42ec1e7031`. [Publication run 41243779205](https://github.com/voidbrain/project-harness/actions/runs/41243779205) passed every verification/publication step, including all 72 fixtures. B-013/B-014 and F-026–F-030 are verified, closed and archived with their original IDs/dates/history. [#58](https://github.com/voidbrain/project-harness/pull/58) removes the one-time operational workflow and records closure. No release action or human dependency remains.
+
+Full audit F-031 verified and closed 2026-10-31 after [#55](https://github.com/voidbrain/project-harness/pull/55) merged with [CI 41228352936](https://github.com/voidbrain/project-harness/actions/runs/41228352936) green. All eight areas have a dated full report/manifest; both confirmed defects are fixed with failing-before/passing-after regressions. Those records were release-pending at that review; the verified v3.1.1 publication above now closes them. Historical audit prose remains unchanged.
+
+Published [v2.2.2](https://github.com/voidbrain/project-harness/tree/v2.2.2) at verified commit `0764a36`. [Publication run 41221315726](https://github.com/voidbrain/project-harness/actions/runs/41221315726) passed every verify/publish step and all 56 fixtures. B-011, B-012 and F-021–F-025 are closed and archived with their complete history. [PR #51](https://github.com/voidbrain/project-harness/pull/51) removes the one-time publication workflow. No publication blocker remains for v2.2.2. The newer cumulative release was subsequently published through the one-time workflow above. No new permission request or consumer dependency is implied.
+
+## 2026-11-14 (main `c7fd76b`)
+
+PRs [#167](https://github.com/voidbrain/project-harness/pull/167)–[#171](https://github.com/voidbrain/project-harness/pull/171) merged on green CI. #167 opened F-075, #168 opened F-076, #169 shipped F-076-T01, #170 opened F-077, #171 released v8.12.0 (F-076-T02–T06). F-076 closed and archived. Merged branch `feat/conflict-free-records` deleted from GitHub.
+
+## 2026-11-14 (main `f209f34`)
+
+[#172](https://github.com/voidbrain/project-harness/pull/172) closed F-076; [#173](https://github.com/voidbrain/project-harness/pull/173) shipped F-077-T01; both on green CI. The full audit ([report](../audits/2026-11-14-full-harness.md)) opened B-020, F-078 and F-079.
+
+## 2026-11-14 (main `3cf831d`)
+
+PRs [#174](https://github.com/voidbrain/project-harness/pull/174)–[#182](https://github.com/voidbrain/project-harness/pull/182) merged on green CI ([#180](https://github.com/voidbrain/project-harness/pull/180) after a re-run of a CI-only failure, tracked and fixed as B-021 in [#182](https://github.com/voidbrain/project-harness/pull/182)). #175: full audit, B-020, F-078, F-079; #174, #176–#179: F-077-T02–T06; #181: F-078-T01 plan; #180: B-020; #182: B-021. Drafted with `reconcile:draft`.
+
+## 2026-11-14 (main `220727e`)
+
+Published [v8.13.0](https://github.com/voidbrain/project-harness/tree/v8.13.0), tagged on `220727e` after [#183](https://github.com/voidbrain/project-harness/pull/183) (release), [#184](https://github.com/voidbrain/project-harness/pull/184) (F-078 owner decision) and [#185](https://github.com/voidbrain/project-harness/pull/185) (release review fixes) merged on green CI. F-077, B-020 and B-021 closed and archived in [#186](https://github.com/voidbrain/project-harness/pull/186).
+
+## 2026-11-14 (F-079)
+
+[#186](https://github.com/voidbrain/project-harness/pull/186) closed F-077, B-020 and B-021 on green CI. F-079: the owner chose a GitHub Release per tag; Releases v6.1.0–v8.13.0 published from the CHANGELOG, and the release step in AGENTS.md creates the next one.
+
+## 2026-11-14 (main `f5e8f19`)
+
+[#187](https://github.com/voidbrain/project-harness/pull/187)–[#191](https://github.com/voidbrain/project-harness/pull/191) merged on green CI: F-079 and its review fixes (#187, #188), F-078-T03 and T04 (#189, #191), B-022 (#190). Drafted with `reconcile:draft`; #188 was named by no record, so the F-079 archive gained an addendum.
+
+## 2026-11-14 (main `bdf5517`)
+
+Published [v8.14.0](https://github.com/voidbrain/project-harness/releases/tag/v8.14.0), tagged on `bdf5517` after [#192](https://github.com/voidbrain/project-harness/pull/192) (release) and [#193](https://github.com/voidbrain/project-harness/pull/193) (review fixes) merged on green CI. F-078 and B-022 closed and archived in [#194](https://github.com/voidbrain/project-harness/pull/194).
+
+## 2026-11-14 (main `be6c2f5`)
+
+[#194](https://github.com/voidbrain/project-harness/pull/194) closed F-078 and B-022; [#195](https://github.com/voidbrain/project-harness/pull/195) fixed B-023; [#196](https://github.com/voidbrain/project-harness/pull/196) released [v8.14.1](https://github.com/voidbrain/project-harness/releases/tag/v8.14.1). B-023 closed and archived in [#197](https://github.com/voidbrain/project-harness/pull/197).
+
+## 2026-11-14 (main `9985802`)
+
+[#197](https://github.com/voidbrain/project-harness/pull/197) closed B-023; [#198](https://github.com/voidbrain/project-harness/pull/198) opened B-024; [#199](https://github.com/voidbrain/project-harness/pull/199) fixed B-025 and released v8.14.2; [#200](https://github.com/voidbrain/project-harness/pull/200) fixed B-024 and B-026 and released v8.14.3. B-024, B-025 and B-026 closed and archived in [#201](https://github.com/voidbrain/project-harness/pull/201).
+
+## 2026-11-15 (main `dcf3f1b`)
+
+[#202](https://github.com/voidbrain/project-harness/pull/202) released v8.15.0 (F-080-T01); [#203](https://github.com/voidbrain/project-harness/pull/203) fixed B-027 and shipped F-081, released as v8.16.0. B-027 and F-081 closed and archived; F-082, F-083 and F-084 opened at the owner's request from NERV.
+
+[#204](https://github.com/voidbrain/project-harness/pull/204) closed B-027 and F-081 and opened F-082–F-084; [#205](https://github.com/voidbrain/project-harness/pull/205) fixed B-028, released as v8.16.1. B-028 closed and archived.
+
+## 2026-11-15 (main `4152ff3`)
+
+[#206](https://github.com/voidbrain/project-harness/pull/206) closed B-028; [#207](https://github.com/voidbrain/project-harness/pull/207) shipped F-080-T02 (suggested pauses); [#208](https://github.com/voidbrain/project-harness/pull/208) shipped F-082-T01 (empty backlog and roadmap prompt), all green CI. Releasing v8.17.0.
+
+## 2026-12-03 — areas (🚦 Coordinator:F-035-T03)
+
+PR [#347](https://github.com/voidbrain/project-harness/pull/347) adds `docs/areas.json` (this project's ordered area list) and tags every open step with its record's area. Owner decision 2026-12-03; the owner confirms the lists in 🚦 Coordinator:F-035-T04.
+
+## 2026-12-04 — v11.1.0 (main `d3c000b`, logged in #369)
+
+[#358](https://github.com/voidbrain/project-harness/pull/358) to [#368](https://github.com/voidbrain/project-harness/pull/368) merged on green CI and released as v11.1.0: F-107-T01, T02, T04, T05 (#358, #359, #360, #368) and F-108-T01 to T08 (#361 to #368; #365 is F-108-T06 and #366 is F-108-T07, named in their task files although reconcile:draft lists them as "no record"). F-107 closed and archived; F-108 stays open for F-108-T09 (unpinned actions fail by default in the next major). Not reconciled here: #342–#357, several of which name no record; the ledger header stays at `3f164d7` until they are.
+
+## 2026-12-05 — v11.2.0 (main `b042854`)
+
+[#335](https://github.com/voidbrain/project-harness/pull/335) and [#342](https://github.com/voidbrain/project-harness/pull/342) to [#380](https://github.com/voidbrain/project-harness/pull/380) merged on green CI (#358 to #368 were logged with v11.1.0 above). Records: #342, #378: F-119 (T01 to T11 implemented; T12 is a behaviour run that waits on the owner's approval); #335, #343: F-112, F-116; #344: F-122, F-123, F-124, F-125 planned; #345, #346: F-124 (closed on v11.0.0); #348: B-133; #350: B-135; #353: B-134; #370: F-117-T01; #371: F-121-T01; #372: F-120-T01; #375: F-103, F-104 closed; #376, #377: F-118 closed (keep npm); #379: F-105 closed; #380: F-123-T02. Named by no record, docs only, each says why in its title: #347 and #349 (the area list, 🚦 Coordinator:F-035-T03), #351 (F-104-T06, closed with F-104 in #375), #352 and #357 (F-125-T01 design), #354 (F-126 opened), #355 (B-135 opened), #356 (F-123-T01 design), #365 and #366 (F-108-T06 and T07, named in their task files), #369 (F-107 closed), #373 and #374 (F-120-T02 owner decision, closed). F-117, F-120, F-121 and F-123 ship in v11.2.0 and close once its tag is published. Open: 🦺 Harness#381 (F-108-T09, next major) waits on the owner to confirm the warn-first choice.
+
+## 2026-12-05 — v11.2.0 published (main `ed1d795`, logged in #384)
+
+[#382](https://github.com/voidbrain/project-harness/pull/382) merged on green CI (main CI green on `ed1d795`) and [v11.2.0](https://github.com/voidbrain/project-harness/releases/tag/v11.2.0) is published. F-117, F-120, F-121 and F-123 closed and archived.
+
+## 2026-12-05 — main `05a7447`
+
+PRs [#381](https://github.com/voidbrain/project-harness/pull/381) and [#384](https://github.com/voidbrain/project-harness/pull/384) to [#396](https://github.com/voidbrain/project-harness/pull/396) merged on green CI. Records: #381: F-108 (T09, next major); #384: the v11.2.0 closures (F-117, F-120, F-121, F-123), logged in the entry above; #385: B-133; #386: B-134; #387: F-122 (T01); #388, #389: F-106 (T01); #390: F-109 (T01); #391, #393: B-136, F-111; #392, #394: B-126, F-119; #396: B-137. #387, #388 and #390 each said "needs a fresh-context review before merge" and merged without one; the review runs after the merge (queue 2 batch 5) and its outcome is recorded on F-122-T01, F-106-T01 and F-109-T01. Open: 🦺 Harness#397 (F-119-T12, draft).
+
+## 2026-12-05 — v12.0.0 published (main `c8213d0`, logged in #405)
+
+[#397](https://github.com/voidbrain/project-harness/pull/397) to [#404](https://github.com/voidbrain/project-harness/pull/404) merged on green CI (main CI green on `c8213d0`) and [v12.0.0](https://github.com/voidbrain/project-harness/releases/tag/v12.0.0) is published. Records: #397: F-119-T12, B-126 (closed as noise), B-140 recorded; #398: F-122-T02, B-138, B-139 recorded; #399: F-106-T02; #400: F-109-T02; #401, #402: F-111-T02, F-111-T03 (each with a fresh-context review; F-111 stays open until a real-model run, which needs the owner's approval); #403: F-112-T01 waits on the owner (F-112-T03); #404: the release. F-106, F-108, F-109, F-119, F-122, B-133 and B-134 closed and archived on the tag.
+
+## 2026-12-07 — v12.2.0 published (main `d70ff23`, logged in #423)
+
+PRs #405, #406, #407, #408, #409, #410, #411, #412, #413, #414, #415, #416, #417, #418, #419, #420, #421, #422 merged on green CI. #405: no record; #406: F-127; #407: F-128; #408: F-128; #409: F-111; #410: F-112; #411: F-125; #412: F-125; #413: no record; #414: no record; #415: F-127; #416: F-129, F-130, F-131; #417: F-132; #418: no record; #419: F-129, F-130, F-131, F-132; #420: F-129; #421: F-130; #422: F-129, F-130, F-131, F-132.
+
+## 2026-12-08 — v12.2.1 and v12.2.2 published (main `bf6b0d9`, logged in #427)
+
+PRs #424, #425, #426 merged on green CI (main CI green on `bf6b0d9`). #424: B-141 (v12.2.1, new.mjs escaping, closed the CodeQL alerts on new.mjs); #425: B-142 recorded (six older code-scanning alerts, open); #426: B-143 (v12.2.2, check-conventions skips type-only imports). B-141 and B-143 closed on their tags.
+
+## 2026-12-08 — v12.3.0 published (main `230f2ed`, logged in the full audit of 2026-12-08)
+
+PRs #427, #428, #429, #430 merged on green CI. #427: B-141, B-143 (closed on v12.2.1 and v12.2.2, logged); #428: B-144 recorded (reconcile:draft misses PRs named only in a step's `prs`, open; it listed all four PRs here as "no record"); #429: F-125-T03 verified; #430: F-126-T01 (notBefore, released as v12.3.0; implemented, waits on 𖣂 NERV reading it). F-096 and F-116 closed: every step closed or verified.
+
+## 2026-12-09 — areas pass
+
+[#448](https://github.com/voidbrain/project-harness/pull/448): each open step without an area takes the area of its record (owner 2026-12-09, NERV chat); the lasting fix is project-harness:B-150.

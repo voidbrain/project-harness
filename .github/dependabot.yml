@@ -1,0 +1,15 @@
+# Copied from the project harness (F-106-T03): pinned workflow actions (owner/repo@<sha> # vX.Y.Z) never move on their
+# own; this opens a weekly PR per action update. npm version updates are off; a project turns them on with an entry of
+# its own below, named in a project line.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # This repository also watches its stack and core template workflows (owner 2026-12-10, B-153-T02): Dependabot reads
+    # a non-root directory's own YAML files, so each workflows folder is named. <!-- project -->
+    directories:
+      - /
+      - /core/.github/workflows
+      - /angular/.github/workflows
+      - /solution/.github/workflows
+    schedule:
+      interval: weekly

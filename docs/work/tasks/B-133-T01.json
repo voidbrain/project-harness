@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "B-133-T01",
+  "parent": "B-133",
+  "title": "Compare archives with the merge base, not with main",
+  "goal": "A checkout behind main passes the archive check; a real removal still fails",
+  "status": "closed",
+  "acceptance": [
+    "check-backlog.mjs compares local archives with git merge-base HEAD origin/<branch> (main itself when the checkout contains it); a missing merge base keeps today's comparison",
+    "Tests committed failing first: a tag behind main passes, a branch behind main passes, a branch that removes or edits an archive line fails",
+    "Released as a patch; projects reconcile it in their own backlogs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-backlog.mjs",
+    "test/**",
+    "CHANGELOG.md",
+    "docs/work/records/B-133.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "regression-design"
+  ],
+  "privacy": "Fixture repositories and run counts only; no transcripts or personal data.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A grader or held-out change that alters what a scenario judges goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Closed 2026-12-05.",
+    "reviewed": "2026-12-03",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "areas": [
+    "templates-and-rules"
+  ],
+  "prs": [
+    {
+      "pr": 385,
+      "note": "fix and test failing first; awaits review"
+    }
+  ]
+}

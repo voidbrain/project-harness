@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "B-155-T01",
+  "parent": "B-155",
+  "title": "backlog-index keeps a repository when a step waits on a failing record's step",
+  "goal": "backlog-index keeps a repository when a step waits on a failing record's step",
+  "status": "implemented",
+  "acceptance": [
+    "B-155-T01: a source-owned fixture where F-001-T01 dependsOn B-003-T01 and B-003 fails the record check, failing first: the index keeps F-001 and its steps, lists B-003 as the problem row, and keeps F-001-T01's dependency on the dropped step instead of failing the render; a release; 🚦 Coordinator:B-019-T02 then closes on its same-repository test (harness code: fresh-context review)",
+    "2026-12-10 (NERV Queue A batch 11), implemented: test 'B-155: a step waiting on a failing record step keeps the repository and its dependency row' in tools/test-backlog-index.mjs committed failing first (the repository's records and steps were empty); renderWithout now takes a dependsOn naming a removed record or its step out of the copy it renders and puts it back on the step read, so F-001 and its steps stay, B-003 is the one problem row, and F-001-T02's dependency on B-003-T01 stays as a depends_on row. Release 12.9.2 prepared (VERSION, CHANGELOG); tag after the merge. Harness code: the main session's fresh-context review before it lands; then 🚦 Coordinator:B-019-T02 closes on its same-repository test.",
+    "Review: design-reviewer, fresh context, 2026-12-10: merge. Should-fix: the CHANGELOG entry lacked 'Tests failing first.' and 'Skills to re-read: none.' (added), and the record row still reads the copy without the dependency (recorded as B-155-T02, named in the CHANGELOG as a limit). Nits: the record-ID branch of gone() could not occur (a dependsOn holds step IDs only; removed); the restore appends cut entries at the end (order does not matter for the rows); no test for two removed records or an external repo: entry."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/backlog-index.mjs",
+    "core/tools/work-items.mjs",
+    "tools/test-backlog-index.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 459,
+      "note": "batch 2"
+    },
+    {
+      "pr": 463,
+      "note": "NERV queue A batch 11"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
