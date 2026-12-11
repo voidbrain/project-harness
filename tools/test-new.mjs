@@ -792,3 +792,38 @@ test('B-147: new.mjs refuses a 100th step, names the way on and writes nothing',
   assert.match(r.stderr, /B-147 has used its 99 step numbers.*new record.*node tools\/new\.mjs record/);
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
 });
+
+// B-150: a step's area lives in its task file; new.mjs takes --area, inherits the record's, refuses a wrong or missing one.
+test('B-150: new.mjs takes --area, a step inherits its record area, a wrong or missing one is refused', (t) => {
+  const root = copy(t);
+  const task = (id) => JSON.parse(readFileSync(join(root, `docs/work/tasks/${id}.json`), 'utf8'));
+  const clean = () => assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
+  const add = (...args) => node(root, 'tools/new.mjs', ...args);
+  let r = add('step', 'B-139', '--title', 'x', '--acceptance', 'a', '--area', 'nowhere');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /--area is one of docs\/areas\.json's areas: one-version, .*templates-and-rules/);
+  clean();
+  r = add('record', 'B', '--title', 'x', '--issue', 'i', '--reproduce', 'r', '--check', 'c');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /--area is required.*one-version, /);
+  clean();
+  r = add('step', 'B-139', '--title', 'inherits', '--acceptance', 'a');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.deepEqual(task('B-139-T02').areas, ['templates-and-rules']);
+  r = add('step', 'B-139', '--title', 'given', '--acceptance', 'a', '--area', 'agent-speed');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.deepEqual(task('B-139-T03').areas, ['agent-speed']);
+  r = add('record', 'B', '--title', 'y', '--issue', 'i', '--reproduce', 'r', '--check', 'c', '--area', 'one-version');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const made = r.stdout.match(/([BF]-\d{3}-T01)/)[1];
+  assert.deepEqual(task(made).areas, ['one-version']);
+  const bare = task('B-139-T01');
+  delete bare.areas;
+  writeFileSync(join(root, 'docs/work/tasks/B-139-T01.json'), JSON.stringify(bare, null, 2) + '\n');
+  for (const id of ['B-139-T02', 'B-139-T03']) rmSync(join(root, `docs/work/tasks/${id}.json`));
+  r = add('step', 'B-139', '--title', 'none', '--acceptance', 'a');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /--area is required.*templates-and-rules/);
+  r = node(root, 'tools/check-backlog.mjs');
+  assert.match(r.stdout, /B-139-T01: an open step with no area/);
+});
