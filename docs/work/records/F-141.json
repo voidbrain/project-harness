@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-141",
+  "kind": "feature",
+  "title": "merge-when-green: one landing queue per repository, the expected head (--expect) and a lock every lander shares",
+  "priority": "P2",
+  "opened": "2026-12-11",
+  "reviewed": "2026-12-11"
+}
