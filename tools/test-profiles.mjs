@@ -769,6 +769,21 @@ test('F-096-T05: without a publication the coordinator rebuilds the view with it
   assert.equal(recordOf(r.json, 'component', 'F-001').title, 'Rebuilt title');
   assert.equal(r.json.repositories[1].view, `view rebuilt from sources at ${sha.slice(0, 12)}`);
 });
+// F-140-T01: from 13.0.0 an unset workItems.views means built; a component stamped with an older release committed it.
+test('F-140-T01: a component on 13.0.0 or later with views unset is read as built views; an older one as committed', (t) => {
+  const { home, component } = builtComponent(t);
+  const stamp = (version) => {
+    const { views, ...workItems } = JSON.parse(readFileSync(join(component, '.harness.json'), 'utf8')).workItems;
+    write(join(component, '.harness.json'), { version, workItems });
+    commit(component);
+  };
+  stamp('13.0.0');
+  let r = readJson(home);
+  assert.match(r.err, /component: built views: no publication of [0-9a-f]{40} on backlog-views/);
+  stamp('12.10.0');
+  r = readJson(home);
+  assert.doesNotMatch(r.err, /built views/);
+});
 test('F-096-T05: remotely, the published view of the resolved commit is read through GitHub', (t) => {
   const { home, sha } = builtComponent(t);
   const mock = join(home, 'mock.mjs');
