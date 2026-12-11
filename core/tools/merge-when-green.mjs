@@ -75,17 +75,20 @@
 // it names the running lander's PID, PRs and lock file and exits 10 (give it the PRs once it ends, or start one lander
 // with all of them). The lock is linked into place whole; one that cannot be read is never taken over. One whose PID
 // ended or no longer runs merge-when-green is moved away, and only the lander that moved it takes over. A lander
-// removes the lock at exit only while it is its own. The watches a lander starts are its own; SIGINT or SIGTERM goes to the running watch, and the lander exits (130,
-// 143) once it ends. --expect <pr>=<sha> (a full SHA, the PR in the list): that PR merges only on that head, or on
-// GitHub's update-branch merge of it that this run asked for (committer web-flow, first parent that head, second the
-// base head this run compared with); any other head stops it with exit 6 (--one), or leaves it out of the train and
-// makes the exit 6.
+// removes the lock at exit only while it is its own. The watches a lander starts are its own; SIGINT or SIGTERM goes
+// to the running watch, and the lander exits (130, 143) once it ends. --expect <pr>=<sha> (a full SHA, the PR in the
+// list): that PR merges only on that head, or on GitHub's update-branch merge of it that this run asked for (committer
+// web-flow, first parent that head, second the base head this run compared with); any other head stops it with exit 6
+// (--one), or leaves it out of the train and makes the exit 6.
 //
 // F-141-T02: a train of one lands alone only when no other PR of the repository is ready or running its checks: before
-// it lands, the lander lists the open PRs, and each ready or running one (not a draft, a train, conflicting, failing or
-// on another base) joins the run, named. F-141-T03: --expect is checked before any wait for checks; only a watch whose
-// MERGE_WHEN_GREEN_PARENT names its parent process, which holds the lock, skips the lock; when ps fails the lock is held;
-// a lock folder that cannot be made, or a filesystem without hard links, is said plainly (exit 10).
+// it lands, the lander lists the open PRs, and each ready or running one (not a draft, a train, conflicting, failing,
+// on another base or with no checks) joins the run, named, pinned to the head it joined with. Review of #471: a joined
+// PR is left to its owner once pending for ten rounds, or once the listed PRs are settled (then the lander exits); one
+// that fails, conflicts, gets a new head or breaks a train is named, never the exit. F-141-T03: --expect is checked
+// before any wait for checks; only a watch whose MERGE_WHEN_GREEN_PARENT names its parent process, which holds the
+// lock, skips the lock; when ps fails the lock is held; a lock folder that cannot be made, or a filesystem without hard
+// links, is said plainly (exit 10).
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -524,6 +527,7 @@ const buildTrain = async (members, t) => {
       } else {
         git('merge', '--abort');
         t.leftOut.push(m);
+        wentBack.set(m.n, 8);
         console.log(`#${m.n}: conflicts with the train (${conflicted.join(', ')}); left out, back to its owner`);
       }
     }
@@ -582,12 +586,15 @@ const buildTrain = async (members, t) => {
     run('.', 'git', 'worktree', 'remove', '--force', dir);
   }
 };
+// review of #471: the PRs a train sent back to their owners, with the exit each gives (3 broke it, 8 conflicted)
+const wentBack = new Map();
 /** Lands the members as one train, splitting a failing one in halves; returns the exit code. */
 const landTrain = async (members) => {
   if (members.length === 1) {
     const code = await watch(members[0].n);
     if (code !== 2 && code !== 3) return code;
     console.log(`#${members[0].n}: broke the train; back to its owner`);
+    wentBack.set(members[0].n, 3);
     return 3;
   }
   const t = { members: [], leftOut: [] };
@@ -645,6 +652,9 @@ if (trainSize) {
     const said = new Set(); // B-152: a line said once per run, not once per round
     const say = (line) => said.has(line) || (said.add(line), console.log(line));
     let code = 0;
+    // review of #471: PRs of the repository that joined this run (F-141-T02), and those left to their owners since
+    const joined = new Set(),
+      dropped = new Set();
     /** Keeps the exit of the first PR that went back; a 3 beats an 8, as in landTrain (review of #455). */
     const back = (c) => {
       if (!code || (code === 8 && c === 3)) code = c;
@@ -718,6 +728,12 @@ if (trainSize) {
           const last = pendingRounds.get(n);
           const rounds = (last?.head === p.headRefOid ? last.rounds : 0) + 1;
           pendingRounds.set(n, { head: p.headRefOid, rounds });
+          if (joined.has(n) && rounds >= PENDING_ROUNDS) {
+            // review of #471: a joined PR never holds the lander: left to its owner once overdue
+            say(`#${n}: joined this run; its checks pending for ${PENDING_ROUNDS} rounds, so it is left to its owner`);
+            dropped.add(n);
+            continue;
+          }
           say(`#${n}: checks running; waiting`);
           if (rounds >= PENDING_ROUNDS) {
             overdue = true;
@@ -730,13 +746,21 @@ if (trainSize) {
           why = `based on ${p.baseRefName}, not ${ready[0].baseRefName}`;
         if (why) {
           say(`#${n}: not ready (${why})`);
-          if (why === 'closed' || why.startsWith('its head is not')) back(6);
+          // review of #471: a joined PR is only named, and never taken again; the exit is the listed PRs'
+          if (joined.has(n)) dropped.add(n);
+          else if (why === 'closed' || why.startsWith('its head is not')) back(6);
           else if (why === 'conflicts with its base') back(2);
           else if (why.startsWith('a check failed')) back(3);
         } else if (ready.length >= trainSize) {
           say(`#${n}: ready; left for the next train`);
           later.push(n);
         } else ready.push({ ...p, n });
+      }
+      // review of #471: once the listed PRs are settled (landed or back to their owners), joined ones are dropped
+      const left = [...ready.map((p) => p.n), ...running, ...later];
+      if (left.length && left.every((n) => joined.has(n))) {
+        for (const n of left) say(`#${n}: joined this run; the listed PRs are settled, so it is left to its owner`);
+        process.exit(code);
       }
       // F-141-T02: a train of one lands alone only when no other PR of the repository is ready or running its checks:
       // those join this run (drafts, conflicting or failing PRs, trains and other bases stay their owners')
@@ -751,14 +775,16 @@ if (trainSize) {
               '--limit',
               '100',
               '--json',
-              'number,isDraft,mergeable,headRefName,baseRefName,statusCheckRollup',
+              'number,isDraft,mergeable,headRefName,headRefOid,baseRefName,statusCheckRollup',
             ),
           ),
         );
         const joining = open.filter(
           (p) =>
             !prs.includes(String(p.number)) &&
+            !dropped.has(String(p.number)) &&
             !p.isDraft &&
+            (p.statusCheckRollup ?? []).length && // review of #471: a PR with no checks would be waited for forever
             p.mergeable !== 'CONFLICTING' &&
             !p.headRefName.startsWith('train/') &&
             p.baseRefName === ready[0].baseRefName &&
@@ -772,6 +798,8 @@ if (trainSize) {
               : `#${p.number}: another PR of this repository runs its checks; waiting for it`,
           );
           prs.push(String(p.number));
+          joined.add(String(p.number));
+          expected.set(String(p.number), p.headRefOid); // review of #471: it lands only on the head it joined with
         }
         if (joining.length) continue;
       }
@@ -808,7 +836,8 @@ if (trainSize) {
           if (left.length) console.log(`not looked at: ${left.map((n) => `#${n}`).join(', ')}`);
           process.exit(landed);
         }
-        if (landed) back(landed);
+        // review of #471: a joined PR that went back is named (above), never the exit
+        for (const p of members) if (wentBack.has(p.n) && !joined.has(p.n)) back(wentBack.get(p.n));
       }
       if (!rest.length) process.exit(code);
       prs = rest;
