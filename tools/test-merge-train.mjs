@@ -9,8 +9,8 @@
 // Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,6 +107,12 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   save();
 } else {
   const p = st.prs[a[2]];
+  // every PR view, with the lander that asked (its own watches carry MERGE_WHEN_GREEN_PARENT)
+  fs.appendFileSync(d + '/views', a[2] + ' ' + process.ppid + ' ' + (process.env.MERGE_WHEN_GREEN_PARENT ? 'child' : 'top') + '\\n');
+  if (st.childPending && process.env.MERGE_WHEN_GREEN_PARENT) {
+    console.log(JSON.stringify({ ...p, statusCheckRollup: [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }] }));
+    process.exit(0);
+  }
   if (st.ripen && st.ripen[a[2]] !== undefined) {
     if (--st.ripen[a[2]] <= 0) {
       p.statusCheckRollup = check(true);
@@ -170,18 +176,45 @@ const setup = (t, branches, { views = false } = {}) => {
   const state = (prs, broken = [], unmarked = [], more = {}) =>
     write(root, { 'state.json': { prs, broken, unmarked, ...more }, log: '' });
   const saved = () => JSON.parse(readFileSync(join(root, 'state.json'), 'utf8'));
-  const run = (args, cwd = dir) => {
+  // the landers' machine-wide locks live under this test's own cache folder
+  const runEnv = {
+    ...env,
+    GH_REPO: 'octocat/hello-world',
+    PATH: `${join(root, 'bin')}:${process.env.PATH}`,
+    XDG_CACHE_HOME: join(root, 'cache'),
+  };
+  const lock = join(root, 'cache', 'merge-when-green', 'octocat-hello-world.lock');
+  const run = (args, cwd = dir, timeout) => {
     const r = spawnSync(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args, '--every', '0'], {
       cwd,
-      env: { ...env, GH_REPO: 'octocat/hello-world', PATH: `${join(root, 'bin')}:${process.env.PATH}` },
+      env: runEnv,
       encoding: 'utf8',
+      timeout,
     });
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
   };
+  /** A lander left running (killed when the test ends); `out()` is what it printed so far. */
+  const start = (args, cwd = dir) => {
+    const c = spawn(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args], { cwd, env: runEnv });
+    let out = '';
+    c.stdout.on('data', (b) => (out += b));
+    c.stderr.on('data', (b) => (out += b));
+    const ended = new Promise((r) => c.on('exit', (code, signal) => r({ code, signal })));
+    t.after(() => c.kill('SIGKILL'));
+    return { c, ended, out: () => out };
+  };
+  const viewed = () =>
+    existsSync(join(root, 'views')) ? readFileSync(join(root, 'views'), 'utf8').trim().split('\n').filter(Boolean) : [];
   const log = () => readFileSync(join(root, 'log'), 'utf8').trim().split('\n').filter(Boolean);
   const main = (...g) => git(dir, '--git-dir', remote, ...g);
-  return { dir, root, pr, state, saved, run, log, main, heads };
+  return { dir, root, remote, lock, pr, state, saved, run, start, viewed, log, main, heads };
 };
+/** Waits until `ok()` holds, ten seconds at most. */
+const until = async (ok) => {
+  for (let n = 0; n < 200 && !ok(); n++) await new Promise((r) => setTimeout(r, 50));
+  assert.ok(ok(), 'timed out');
+};
+const pending = [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }];
 
 test('merge-when-green --train: merges the ready PRs into one train, lands it on one CI run, confirms each member merged', (t) => {
   const f = setup(
@@ -440,7 +473,8 @@ test('merge-when-green: in a checkout, one PR that shares a leftover train branc
 test('merge-when-green: a second lander on the same repository lands nothing and names the running one (exit 10; F-141-T01)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
   f.state({ 7: f.pr(7) });
-  const lock = join(git(f.dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'merge-when-green.lock');
+  const lock = f.lock;
+  mkdirSync(dirname(lock), { recursive: true });
   // a running lander (this test's own process stands in for it) holds the repository's landing queue
   writeFileSync(lock, JSON.stringify({ pid: process.pid, prs: ['5', '6'] }));
   const r = f.run(['7']);
@@ -479,4 +513,22 @@ test('merge-when-green --expect: merges only the expected head or its own update
   assert.deepEqual(f.log(), ['update 8', 'merge 8']);
   // a malformed --expect, or one naming a PR not in the list, is refused before anything runs
   for (const bad of ['7=abc', `9=${other}`, '7']) assert.equal(f.run(['7', '--expect', bad]).code, 64, bad);
+});
+
+test('merge-when-green: separate clones of one repository and a lander outside a checkout share one lock (exit 10; review of #468)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7, { statusCheckRollup: pending }) });
+  // another clone of the same repository (as an install folder beside a development checkout)
+  const clone = join(f.root, 'clone');
+  git(f.root, 'clone', '-q', f.remote, clone);
+  const first = f.start(['7', '--every', '1']);
+  await until(() => f.viewed().length > 0);
+  // the second lander runs in the other clone, the third outside any checkout (GH_REPO): both are refused
+  for (const cwd of [clone, f.root]) {
+    const r = f.run(['7'], cwd, 10_000);
+    assert.equal(r.code, 10, r.out);
+    assert.match(r.out, new RegExp(`another lander \\(PID ${first.c.pid}\\) is landing #7`));
+  }
+  assert.ok(existsSync(f.lock), 'the lock sits in the machine-wide cache folder');
+  assert.deepEqual(f.log(), []);
 });
