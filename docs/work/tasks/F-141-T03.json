@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-141-T03",
+  "parent": "F-141",
+  "title": "The --expect check before the pending wait, and a checked MERGE_WHEN_GREEN_PARENT (review of #468, findings 6 and 7)",
+  "goal": "A wrong head stops at once in a train, and only a lander's own watch skips the lock",
+  "status": "planned",
+  "acceptance": [
+    "From the fresh-context review of PR #468 (2026-12-11), left out of F-141-T01's fixes: (6) in the train path the --expect check runs only after the pending branch, so a PR whose head is not the expected one but whose checks are running is reported 'checks running; waiting' round after round (and holds the train while it is pending) instead of stopping with the new-head result at once; failure scenario: --expect 7=A while #7's head is B with running checks: the lander waits for B's CI before refusing it",
+    "(7) MERGE_WHEN_GREEN_PARENT is trusted without a PID check: any run with it set (an exported variable left in a shell, an agent copying a lander's environment) skips the lock and lands beside a running lander; failure scenario: with a lander holding the lock, MERGE_WHEN_GREEN_PARENT=1 node tools/merge-when-green.mjs --one 7 merges #7. The watch must check the variable names its parent process (process.ppid) and the PID holding the repository's lock, else take the lock like any lander",
+    "Tests committed failing first (tools/test-merge-train.mjs); harness code: fresh-context review, then a release"
+  ],
+  "dependsOn": [
+    "F-141-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}

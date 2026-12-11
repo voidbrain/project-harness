@@ -69,12 +69,16 @@
 //   node tools/merge-when-green.mjs 12 13 --expect 12=<sha> [--expect 13=<sha>]
 //
 // F-141-T01: one landing queue per repository. Every lander takes one lock per repository on the machine
-// ($XDG_CACHE_HOME, or ~/.cache, merge-when-green/<owner>-<repo>.lock), in any clone, worktree or folder; a lander started while another runs for the same
-// repository lands nothing: it names the running lander's PID and PRs and exits 10 (give it the PRs once it ends, or
-// start one lander with all of them). The watches a lander starts are its own. A lock whose lander has ended is taken
-// over. --expect <pr>=<sha> (a full SHA, the PR in the list): that PR merges only on that head, or on the lander's own
-// update-branch merge of it (first parent that head, second the base); any other head stops it with exit 6 (--one), or
-// leaves it out of the train and makes the exit 6.
+// (merge-when-green/<owner>-<repo>.lock under $XDG_CACHE_HOME, or ~/.cache), whatever clone, worktree or folder it runs
+// in; a lander started while another runs for the same repository lands nothing: it names the running lander's PID, PRs
+// and lock file and exits 10 (give it the PRs once it ends, or start one lander with all of them). The lock is linked
+// into place whole; one that cannot be read is never taken over. One whose PID ended or no longer runs merge-when-green
+// is moved away, and only the lander that moved it takes over. A lander removes the lock at exit only while it is its
+// own. The watches a lander starts are its own; SIGINT or SIGTERM goes to the running watch, and the lander exits (130,
+// 143) once it ends. --expect <pr>=<sha> (a full SHA, the PR in the list): that PR merges only on that head, or on
+// GitHub's update-branch merge of it that this run asked for (committer web-flow, first parent that head, second the
+// base head this run compared with); any other head stops it with exit 6 (--one), or leaves it out of the train and
+// makes the exit 6.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
