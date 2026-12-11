@@ -76,7 +76,7 @@
 // update-branch merge of it (first parent that head, second the base); any other head stops it with exit 6 (--one), or
 // leaves it out of the train and makes the exit 6.
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -166,14 +166,30 @@ if (!process.env.MERGE_WHEN_GREEN_PARENT) {
       .toLowerCase()
       .replace('/', '-')}.lock`,
   );
+  // written whole beside the lock, then linked into place: the lock never exists empty (review of #468)
   const take = () => {
+    const tmp = `${lock}.${process.pid}.tmp`;
+    writeFileSync(tmp, JSON.stringify({ pid: process.pid, prs }));
     try {
-      writeFileSync(lock, JSON.stringify({ pid: process.pid, prs }), { flag: 'wx' });
+      linkSync(tmp, lock);
       return true;
     } catch (e) {
       if (e.code !== 'EEXIST') throw e;
       return false;
+    } finally {
+      rmSync(tmp, { force: true });
     }
+  };
+  const read = (file) => {
+    try {
+      return JSON.parse(readFileSync(file, 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const refuse = (why) => {
+    console.log(`${why}: one landing queue per repository, so this run lands nothing`);
+    process.exit(10);
   };
   const alive = (pid) => {
     try {
@@ -184,25 +200,37 @@ if (!process.env.MERGE_WHEN_GREEN_PARENT) {
     }
   };
   if (!take()) {
-    let held = null;
-    try {
-      held = JSON.parse(readFileSync(lock, 'utf8'));
-    } catch {
-      /* unreadable: left by a lander that ended mid-write */
-    }
-    if (held && Number.isInteger(held.pid) && alive(held.pid)) {
-      console.log(
-        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'}: one landing queue per repository, so this run lands nothing; give it these PRs once it ends, or start one lander with all of them`,
+    const held = read(lock);
+    if (!Number.isInteger(held?.pid))
+      refuse(`the landing queue's lock ${lock} cannot be read (a lander may be writing it; remove it if none runs)`);
+    if (alive(held.pid))
+      refuse(
+        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'}; give it these PRs once it ends, or start one lander with all of them`,
       );
-      process.exit(10);
+    // a stale lock is moved away under a unique name: only the lander whose move succeeded takes over
+    const away = `${lock}.stale-${process.pid}-${Date.now()}`;
+    try {
+      renameSync(lock, away);
+    } catch {
+      refuse('another lander took the landing queue just now');
     }
-    rmSync(lock, { force: true });
-    if (!take()) {
-      console.log('another lander took the landing queue just now; this run lands nothing');
-      process.exit(10);
+    if (read(away)?.pid !== held.pid) {
+      // a newer lander's lock replaced the stale one meanwhile: put it back
+      try {
+        linkSync(away, lock);
+      } catch {
+        /* yet another lock is there: that one holds the queue */
+      }
+      rmSync(away, { force: true });
+      refuse('another lander took the landing queue just now');
     }
+    rmSync(away, { force: true });
+    if (!take()) refuse('another lander took the landing queue just now');
   }
-  process.on('exit', () => rmSync(lock, { force: true }));
+  // removed only while it is still this lander's
+  process.on('exit', () => {
+    if (read(lock)?.pid === process.pid) rmSync(lock, { force: true });
+  });
 }
 /** F-141-T01: the PR's head is the one --expect named, or this lander's own update-branch merge of it. */
 const expectedHead = (pr, head) => {
