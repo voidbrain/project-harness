@@ -68,7 +68,7 @@
 //
 //   node tools/merge-when-green.mjs 12 13 --expect 12=<sha> [--expect 13=<sha>]
 //
-// F-141-T01: one landing queue per repository. Every lander takes one lock per repository on the machine
+// F-141-T01: one landing queue per repository. Every lander takes one lock per repository for the user
 // (merge-when-green/<owner>-<repo>.lock under $XDG_CACHE_HOME, or ~/.cache), whatever clone, worktree or folder it runs
 // in; a lander started while another runs for the same repository lands nothing: it names the running lander's PID, PRs
 // and lock file and exits 10 (give it the PRs once it ends, or start one lander with all of them). The lock is linked
