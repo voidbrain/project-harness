@@ -2652,6 +2652,18 @@ test('F-140-T01: with workItems.views unset, every ledger reader reads a fresh b
   git(root, ['add', '-f', 'docs/BACKLOG.md']);
   assert.throws(() => checkWorkItems(root), /docs\/BACKLOG\.md.*tracked/);
 });
+// F-140-T01 (review): every coordinator below 13, and a 13.x one reading a stamp below 13, takes an unset views as
+// committed and fails on the ledger the repository no longer commits; it sets "views": "built" until both are on 13.
+test('F-140-T01: an ignored ledger with views unset and a stamp below 13 is reported; set views built explicitly', (t) => {
+  const root = builtRepo(t);
+  const { views: _views, viewsReason: _reason, ...unset } = config;
+  json(join(root, '.harness.json'), { version: '12.10.0', workItems: unset });
+  assert.throws(() => checkWorkItems(root), /workItems\.views is unset.*12\.10\.0.*"views": "built"/s);
+  json(join(root, '.harness.json'), { version: '12.10.0', workItems: { ...unset, views: 'built' } });
+  assert.doesNotThrow(() => checkWorkItems(root));
+  json(join(root, '.harness.json'), { version: '13.0.0', workItems: unset });
+  assert.doesNotThrow(() => checkWorkItems(root));
+});
 test('F-096-T02: with built views, check builds a fresh ledger from the sources and never reads a stale one', (t) => {
   const root = builtRepo(t);
   assert.equal(git(root, ['ls-files', 'docs/BACKLOG.md']), '', 'the view is not committed');

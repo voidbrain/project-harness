@@ -783,6 +783,19 @@ test('B-153: check-template accepts a pinned action bump in the publisher, not a
   );
 });
 
+// F-140-T01 (review): with built views a fresh clone has no ledger and an old checkout a stale one; check-template
+// builds it first, as check-backlog does, so the links it checks are those of a fresh build.
+test('F-140-T01: check-template builds the ledger first: a fresh clone passes and a stale ledger is replaced', (t) => {
+  const root = copy(t);
+  rmSync(join(root, 'docs/BACKLOG.md')); // a fresh clone has no ledger
+  let r = node(root, 'tools/check-template.mjs');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  writeFileSync(join(root, 'docs/BACKLOG.md'), 'Stale [ledger](no-such-page.md)\n');
+  r = node(root, 'tools/check-template.mjs');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), /Stale/);
+});
+
 test('B-147: new.mjs refuses a 100th step, names the way on and writes nothing', (t) => {
   const root = copy(t);
   const last = JSON.parse(readFileSync(join(root, 'docs/work/tasks/B-147-T01.json'), 'utf8'));

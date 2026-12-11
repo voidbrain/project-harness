@@ -786,6 +786,15 @@ test('F-140-T01: a component on 13.0.0 or later with views unset is read as buil
   r = readJson(home);
   assert.doesNotMatch(r.err, /built views/);
 });
+// F-140-T01 (review): a .harness.json that holds JSON null names no views and no version: committed, as before.
+test('F-140-T01: a component whose .harness.json is null reads its committed ledger, never a TypeError', (t) => {
+  const { home, component } = solution(t);
+  write(join(component, '.harness.json'), 'null\n');
+  commit(component);
+  const r = readJson(home);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(recordOf(r.json, 'component', 'F-001').effort, '🟡 Medium');
+});
 test('F-096-T05: remotely, the published view of the resolved commit is read through GitHub', (t) => {
   const { home, sha } = builtComponent(t);
   const mock = join(home, 'mock.mjs');
