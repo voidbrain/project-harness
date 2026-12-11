@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-141-T01",
+  "parent": "F-141",
+  "title": "One landing queue per repository, --expect and the shared lander lock (failing test first)",
+  "goal": "One landing queue per repository, --expect and the shared lander lock (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-11: \"this is the rule. this is default. but you keep missing it. will nerv be forced to it?\" (landing in merge trains): the lander enforces one landing queue per repository",
+    "A lock under the repository's git common directory, taken by every lander (an agent session's and 𖣂 NERV's, docs/design/F-191-T02.md in NERV, build part 0): a second merge-when-green started while one runs for the same repository never lands on its own; it hands its PRs to the running lander, which lands them in its next train, or it refuses and names the running lander's PID and PRs",
+    "A single ready PR lands alone only when no other PR of that repository is ready or running checks",
+    "--expect <pr>=<sha>: the lander merges only that head, or its own update-branch merge commit of it (first parent the expected SHA, second the base); any other head, in --one or in a train, stops that PR with a new-head result",
+    "Tests committed failing first (a second lander on the same repository; a ready PR beside one running checks; --expect with a new head); harness code: fresh-context review, then a release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ],
+  "relates": [
+    {
+      "step": "B-154-T01",
+      "kind": "distinct",
+      "why": "B-154 lands one at a time outside a checkout of the repository; this step makes every lander of one repository share one landing queue"
+    },
+    {
+      "step": "B-148-T01",
+      "kind": "distinct",
+      "why": "B-148 limits the PRs one lander keeps in CI; this step stops a second lander from running at all"
+    }
+  ]
+}
