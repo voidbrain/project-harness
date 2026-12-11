@@ -470,10 +470,13 @@ if (existsSync(auditHelper)) {
     last = status.lastFull?.reviewed.slice(0, 10);
     days = last ? Math.floor((Date.now() - Date.parse(last)) / 86400000) : Infinity;
     if (status.due.length) {
-      warn(
-        `Audit areas due (${status.days}-day interval): ${status.due.join(', ')}. Last complete full report: ${status.lastFull?.report ?? 'unknown'}; scoped/blocked reviews refresh no unrelated area.`,
-      );
-      if (stamp.audit?.enforce) process.exitCode = 1;
+      const due = `Audit areas due (${status.days}-day interval): ${status.due.join(', ')}. Last complete full report: ${status.lastFull?.report ?? 'unknown'}; scoped/blocked reviews refresh no unrelated area.`;
+      if (stamp.audit?.enforce) {
+        // B-146: an enforced due audit fails the check, so it names itself as the error.
+        const text = `${due} audit.enforce is on, so this check fails until a full audit covers them: write docs/audits/<date>.md with npm run new -- audit (docs/agents/audit.md), then npm run check:audits.`;
+        console.error(github ? `::error title=Audit due::${text}` : `✗ ${text}`);
+        process.exitCode = 1;
+      } else warn(due);
     }
   } catch (e) {
     warn(`Audit evidence invalid: ${e.message}`);
