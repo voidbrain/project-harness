@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 56.5 h agent + 0.75 h owner across 50 open steps of 12 features and 21 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 60.5 h agent + 0.75 h owner across 52 open steps of 14 features and 21 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1529,6 +1529,88 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-142-T01: PR #472 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### <a id="f-143"></a>[✨ F-143](#top)
+
+**Evaluate Chrome's modern-web-guidance as a shared skill for the coding agents**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat: "yes" to recording evaluations of links the owner shared ("other to check, not strictly related"): https://github.com/googlechrome/modern-web-guidance, skills and a CLI (search, retrieve, legacy-scan) that give coding agents current web-platform guidance (accessibility, CSS, forms, performance, security, ui-components, webmcp; 280 features with browser support), stewarded by the Chrome, Edge, Firefox and MDN teams; Apache-2.0 code, CC-BY-4.0 guides; Node 22+. Its stated problem, 'coding agents often default to older patterns', is what the queue agents writing Angular and Bricks code hit |
+| **Reproduce** | No shared skill gives the agents web-platform guidance today |
+| **Check** | A measured trial: one Bricks batch with the skill and one comparable batch without (review findings, a11y and legacy-pattern findings, tokens, time); its telemetry and privacy settings read and set off; a recommendation (adopt as a shared skill through docs/agents/skills.md, or no) for the owner |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-143-t01"></a>F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend | — | 0 h | 2 h | Planned | agent-speed | PR #473 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-143.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-143-T01: PR #473 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### <a id="f-144"></a>[✨ F-144](#top)
+
+**Evaluate gortex (code graph over MCP) for fewer tokens per coding task**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-144-T01 — Trial gortex on NERV with five tasks against code:map, and recommend (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat: "yes" to recording evaluations of links the owner shared ("other to check, not strictly related"): https://gortex.dev, a single static binary (SQLite, tree-sitter, LSP servers; Apache-2.0) that indexes a repository into a code graph and serves search, relations, callers and change impact to agents over MCP, claiming 3–50× fewer tokens than reading files (its own 'illustrative' figure). The owner prefers fewer tokens; it overlaps the Harness code:map |
+| **Reproduce** | Agents read files or code:map line ranges; no graph query |
+| **Check** | A measured trial on NERV (the largest repository): the same five tasks with and without it, tokens and time per task, answer quality; what it stores and sends (local only?), its install script read before running; versus code:map; a recommendation for the owner |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-144-t01"></a>F-144-T01 — Trial gortex on NERV with five tasks against code:map, and recommend | — | 0 h | 2 h | Planned | agent-speed | PR #473 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-144.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-144-T01: PR #473 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
