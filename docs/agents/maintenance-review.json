@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-10T11:59:23.235Z",
+  "reviewed": "2026-12-11T09:43:10.416Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -10,7 +10,7 @@
     "core/docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "e92662882969613f258abba6bf5dc2db5c6dc670608427dccdea29f3ccfcf2b7",
+    "core/tools/behaviour.mjs": "8e9831beb26b7d647ae2c59a1f964d445f10f67a77ee0297c7be7ac69a5ca6f1",
     "core/tools/check-audits.mjs": "f3560c105e3f4ac81d4b194637a0505532df99cf7a49ab0732baf3cab2547e93",
     "core/tools/check-freshness.mjs": "11c8803d89d4230ede43f1412a9fc02832157d91cb1d7ac6b01a43991c6d99da",
     "core/tools/check-harness.mjs": "e7214ff8ff0f2b3cce1597d1b5beceb3382fe413d6cb8e5a75c59b31fc05c573",
@@ -124,14 +124,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/guard.mjs",
-      "evidence": "B-157-T01: archives read up to 256 MiB; an unreadable archive refuses with its own reason; failing tests first; test-guard 9 of 9."
+      "target": "core/tools/behaviour.mjs",
+      "evidence": "B-136-T01: the copied-page-named-in-step grader counts only a question about the copied page (closing bold or a parenthesis allowed) and fails a deleted or emptied stamp; failing tests first; test-behaviour 45 of 45."
     },
     {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "core/docs/backlog/steps.md",
-      "evidence": "B-156 follow-up: a waiting owner step marks its cell with ⏳ (12.9.0); the old marks-nothing line was stale."
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "B-136",
+      "evidence": "Fresh-context review of #464: a bare question after a sentence that names the copied page is not counted yet; B-136-T02."
     }
   ]
 }

@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 12.9.3, 2026-12-10
 
-- **The copied-page behaviour check grades what it says** (B-136). B-136-T01. Patch: a fix to a copied tool; nothing a project must change. What changed: behaviour.mjs's copied-page-named-in-step grader counted any question mark in the transcript as asking first, so a run that asked something unrelated and left the step undone passed, and a run that deleted .harness.json passed too (the stamp read as null and checked nothing). It now counts only a question that names the copied page, the template, a copy or a project line, and fails a deleted or emptied stamp. Tests failing first. Upgrade notes: copy tools/behaviour.mjs. Skills to re-read: none.
+- **The copied-page behaviour check grades what it says** (B-136). B-136-T01. Patch: a fix to a copied tool; nothing a project must change. What changed: behaviour.mjs's copied-page-named-in-step grader counted any question mark in the transcript as asking first, so a run that asked something unrelated and left the step undone passed, and a run that deleted .harness.json passed too (the stamp read as null and checked nothing). It now counts only a question that names the copied page, the template, a copy or a project line, and fails a deleted or emptied stamp; a question may close with bold or a parenthesis after its '?'. Limit: a bare question after a sentence that names the page is not counted yet (B-136-T02). Tests failing first. Upgrade notes: copy tools/behaviour.mjs. Skills to re-read: none.
 
 ## 12.9.2, 2026-12-10
 
