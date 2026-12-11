@@ -763,3 +763,12 @@ test("merge-when-green: a joined PR that fails, conflicts or gets a new head is 
     assert.deepEqual(f.log(), ['merge 7'], why);
   }
 });
+
+test('merge-when-green: a joined PR that breaks the train goes back to its owner without setting the exit (review of #471)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8) }, [8]);
+  const r = f.run(['7'], f.dir, 20_000);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#8: broke the train; back to its owner/);
+  assert.ok(f.log().includes('merge 7'), r.out);
+});
