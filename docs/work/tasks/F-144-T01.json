@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-144-T01",
+  "parent": "F-144",
+  "title": "Trial gortex on NERV with five tasks against code:map, and recommend",
+  "goal": "Trial gortex on NERV with five tasks against code:map, and recommend",
+  "status": "planned",
+  "acceptance": [
+    "A measured trial on NERV (the largest repository): the same five tasks with and without it, tokens and time per task, answer quality; what it stores and sends (local only?), its install script read before running; versus code:map; a recommendation for the owner"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 2
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}

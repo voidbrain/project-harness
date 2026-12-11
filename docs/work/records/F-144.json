@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-144",
+  "kind": "feature",
+  "title": "Evaluate gortex (code graph over MCP) for fewer tokens per coding task",
+  "priority": "P3",
+  "opened": "2026-12-11",
+  "reviewed": "2026-12-11"
+}
