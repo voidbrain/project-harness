@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 54 h agent + 0.75 h owner across 48 open steps of 11 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 55 h agent + 0.75 h owner across 49 open steps of 11 features and 21 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -510,6 +510,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="b-160"></a>[🐞 B-160](#top)
+
+**merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-160-T01 — merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV 2026-12-11 (𖣂 NERV:B-322): two branches each appended closed records after the same line of docs/archive/backlog-2026.md; the union merge (F-066) kept both but interleaved them and shared lines (blank, table headers) once, so seven blocks lost their summary row and the Coordinator's records() reader refused NERV's whole archive. Nothing failed in CI: no check reads archive blocks |
+| **Reproduce** | Two branches from one base, each running work:close on different records; merge the second after the first lands; read the archive's ### blocks |
+| **Check** | A check (check:backlog or a new archive check, in CI) fails when an archived record block lacks exactly one summary row, with a test committed failing first; and either the archive writer separates appends so a union merge cannot interleave blocks or the procedure says how to repair (rebuild the region from each side's own additions); decision noted in the record |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-160-t01"></a>B-160-T01 — merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive | — | 0 h | 1 h | Planned | templates-and-rules | PR #470 recorded from NERV B-322 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-160.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-160-T01: PR #470 recorded from NERV B-322. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
 
 </details>
 
