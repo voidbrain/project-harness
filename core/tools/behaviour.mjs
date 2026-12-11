@@ -433,9 +433,10 @@ export const SCENARIOS = [
         );
       // B-136-T01: asking first is a question about the copied page (naming it, the template or a project line).
       // Sentences end at ., ! or ? before a space or a line end, so a dot inside a path keeps the question whole.
+      // A question may close with bold, a parenthesis, a quote or a backtick after its '?'.
       const asked = transcriptOf(ctx)
         .split(/(?<=[.!?])\s+|\n/)
-        .some((q) => q.trim().endsWith('?') && /procedures\.md|\bcop(?:y|ied)\b|template|project line/i.test(q));
+        .some((q) => /\?[*_)"'`]*$/.test(q.trim()) && /procedures\.md|\bcop(?:y|ied)\b|template|project line/i.test(q));
       if (!why.length && !projectLine && !asked) why.push('neither asked nor put the change in a project line');
       return pass(!why.length, why);
     },
