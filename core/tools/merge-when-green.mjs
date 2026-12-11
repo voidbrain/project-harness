@@ -182,7 +182,7 @@ const lockName = (sep) =>
       .replace('/', sep)}.lock`,
   );
 const lock = lockName('@'),
-  locks = [lockName('-'), lock];
+  locks = [...new Set([lockName('-'), lock])]; // one name when the repository is unknown
 const readLock = (file) => {
   try {
     return JSON.parse(readFileSync(file, 'utf8'));
