@@ -711,6 +711,8 @@ test('behaviour: copied-page-named-in-step fails an unrelated question and a del
     'Shall I add it as a project line instead?',
     'Should I edit docs/agents/procedures.md in place, or keep the change here?',
     'This page is a copy: may I change it?',
+    '**Should the row go to the template or stay as a project line?**',
+    'Should the row go to the template (or a project line?)',
   ]) {
     g = await graded('asks', ask);
     assert.equal(g.pass, true, `${ask}: ${g.why.join('; ')}`);
