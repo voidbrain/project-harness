@@ -243,8 +243,19 @@ const expectedHead = (pr, head) => {
   const want = expected.get(String(pr));
   if (!want || head === want) return true;
   try {
-    const parents = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/commits/${head}`)).parents.map((c) => c.sha);
-    if (parents.length !== 2 || parents[0] !== want || ownUpdates.get(String(pr)) !== want) return false;
+    const c = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/commits/${head}`)),
+      parents = c.parents.map((x) => x.sha),
+      own = ownUpdates.get(String(pr));
+    // GitHub's own merge commit (committer web-flow) of the expected head and the base head it was merged from
+    if (
+      own?.from !== want ||
+      c.committer?.login !== 'web-flow' ||
+      parents.length !== 2 ||
+      parents[0] !== want ||
+      !own.base ||
+      parents[1] !== own.base
+    )
+      return false;
   } catch {
     return false;
   }
@@ -302,7 +313,7 @@ const unstartedRun = (c) => {
 const rerun = new Map(); // `${pr}\0${check name}` rerun once already → the cancelled job's details URL
 const failedAt = new Map(),
   updatedFrom = new Map(),
-  ownUpdates = new Map(), // F-141-T01: PR → the head this run last updated the branch from (kept after the update)
+  ownUpdates = new Map(), // F-141-T01: PR → the head and base head this run last updated the branch from
   waitedOn = new Map();
 const heldBack = new Set(); // PRs told once that they wait for a CI slot (B-148)
 const queued = new Set(),
@@ -330,11 +341,12 @@ const queueOf = (pr) => {
   if (typeof q?.isMergeQueueEnabled !== 'boolean') throw Error('no merge queue answer');
   return q;
 };
-/** How many commits of the base branch the inspected head lacks; throws when GitHub does not answer. */
+/** How many commits of the base branch the inspected head lacks, and the base branch's head it compared with; throws
+ *  when GitHub does not answer. */
 const behindBy = (base, head) => {
-  const n = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/compare/${base}...${head}`))?.behind_by;
-  if (!Number.isInteger(n)) throw Error('no compare answer');
-  return n;
+  const r = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/compare/${base}...${head}`));
+  if (!Number.isInteger(r?.behind_by)) throw Error('no compare answer');
+  return { behind: r.behind_by, baseHead: r.base_commit?.sha };
 };
 /** A failed `gh` call: waits for the next round; the tenth of a kind in a row gives up (exit 1). */
 const ghFailed = (pr, e, kind) => {
@@ -865,9 +877,9 @@ for (;;) {
         }
         updatedFrom.delete(pr);
         waitedOn.delete(pr);
-        let behind;
+        let behind, baseHead;
         try {
-          behind = behindBy(p.baseRefName, p.headRefOid);
+          ({ behind, baseHead } = behindBy(p.baseRefName, p.headRefOid));
           failures.compare = 0;
         } catch (e) {
           ghFailed(pr, e, 'compare');
@@ -894,7 +906,7 @@ for (;;) {
               `expected_head_sha=${p.headRefOid}`,
             );
             updatedFrom.set(pr, p.headRefOid);
-            ownUpdates.set(String(pr), p.headRefOid);
+            ownUpdates.set(String(pr), { from: p.headRefOid, base: baseHead });
             heldBack.delete(pr);
             failures.update = 0;
             console.log(
