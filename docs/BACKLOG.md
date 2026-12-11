@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 49.5 h agent + 0.75 h owner across 44 open steps of 11 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 51 h agent + 0.75 h owner across 45 open steps of 11 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -911,9 +911,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) (Planned).
+💻 **→** Next: F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -923,10 +923,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-141-t01"></a>F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) | — | 0 h | 2.5 h | Planned | agent-speed | PR #467 recorded (NERV Queue B batch 7) |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-141-t01"></a>F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) | — | 0 h | 2.5 h | Implemented; verification pending | — | [F-141-T02](#f-141-t02) | agent-speed | PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 |
+| 🟡 Medium | <a id="f-141-t02"></a>F-141-T02 — A single ready PR lands alone only when no other PR of its repository is ready or running checks | — | 0 h | 1.5 h | Planned | [F-141-T01](#f-141-t01) | — | agent-speed | PR #468 Queue B batch 8 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -935,7 +936,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7). — |
+| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 · F-141-T02: PR #468 Queue B batch 8. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
@@ -952,7 +953,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-137-T01 — The proposals block and the task proposals field, validated by check:backlog (Implemented; verification pending).
 
@@ -967,7 +968,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Implemented; verification pending | — | [F-137-T02](#f-137-t02) | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 |
-| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | 1.5 h | Planned | [F-137-T01](#f-137-t01) | — | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision |
+| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | 1.5 h | Implemented; verification pending | [F-137-T01](#f-137-t01) | — | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision; PR #468 Queue B batch 8 |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | | | |
 
 <details>
@@ -977,7 +978,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision. — |
+| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision; PR #468 Queue B batch 8. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
