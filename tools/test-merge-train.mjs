@@ -555,3 +555,26 @@ test('merge-when-green: SIGTERM to a lander ends the watch it started, then rele
   assert.equal(existsSync(f.lock), false, 'the lock is released');
   assert.equal(end.code, 143, lander.out());
 });
+
+test('merge-when-green: an empty lock is never deleted as stale, and a lander removes only its own lock (review of #468)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  // a lock read while a lander was still writing it (an empty file) belongs to that lander
+  mkdirSync(dirname(f.lock), { recursive: true });
+  writeFileSync(f.lock, '');
+  const r = f.run(['7']);
+  assert.equal(r.code, 10, r.out);
+  assert.ok(r.out.includes(f.lock), r.out);
+  assert.equal(readFileSync(f.lock, 'utf8'), '');
+  assert.deepEqual(f.log(), []);
+  // a lander whose lock another took meanwhile leaves that lock alone when it ends
+  rmSync(f.lock);
+  f.state({ 7: f.pr(7, { statusCheckRollup: pending }) });
+  const lander = f.start(['7', '--every', '1']);
+  await until(() => f.viewed().length > 0);
+  const other = JSON.stringify({ pid: 2 ** 22 + 7, prs: ['9'] });
+  writeFileSync(f.lock, other);
+  lander.c.kill('SIGTERM');
+  await lander.ended;
+  assert.equal(readFileSync(f.lock, 'utf8'), other);
+});
