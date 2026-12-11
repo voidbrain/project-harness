@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-160",
+  "kind": "bug",
+  "title": "merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive",
+  "priority": "P2",
+  "opened": "2026-12-11",
+  "reviewed": "2026-12-11"
+}
