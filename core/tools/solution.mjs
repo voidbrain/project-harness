@@ -217,6 +217,7 @@ export function records(markdown, label, file, archived = false) {
   return out;
 }
 // F-096-T05: a component with workItems.views "built" commits no ledger. Its stamp at the resolved commit says so.
+// F-140-T01: from 13.0.0 an unset views means "built"; a component stamped with an older release still commits it.
 const builtViews = (json, where) => {
   if (json === null || json === undefined) return null;
   let stamp;
@@ -226,7 +227,8 @@ const builtViews = (json, where) => {
     fail(`.harness.json at ${where} is not valid JSON`);
   }
   const items = stamp?.workItems;
-  return items?.enabled && items.views === 'built' ? items : null;
+  const views = items?.views ?? (Number(String(stamp?.version).split('.')[0]) >= 13 ? 'built' : 'committed');
+  return items?.enabled && views === 'built' ? items : null;
 };
 // A publication is trusted only when its tree is the source tree plus the ledger, as work-items publish writes it; the
 // message alone can be written by anyone who can push the branch (review of F-096-T05).

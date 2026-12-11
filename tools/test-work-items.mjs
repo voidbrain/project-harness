@@ -35,6 +35,9 @@ const sha = 'a'.repeat(40),
     records: 'docs/work/records',
     tasks: 'docs/work/tasks',
     profiles: 'docs/agents/model-profiles.json',
+    // F-140-T01 (deliberate change): built views became the default; most fixtures compare a committed ledger.
+    views: 'committed',
+    viewsReason: 'Fixture: these tests compare the committed ledger with the sources',
   };
 function dir(t) {
   const p = mkdtempSync(join(tmpdir(), 'harness work items '));
@@ -2594,6 +2597,72 @@ test('F-096-T02: workItems.views accepts committed or built; anything else is re
     json(join(root, '.harness.json'), { workItems: { ...config, views } });
     assert.throws(() => settings(root), /workItems\.views/, JSON.stringify(views));
   }
+});
+// F-140-T01 (major release): an unset workItems.views means built; a project that keeps committing its ledger says why.
+test('F-140-T01: an unset workItems.views means built; committed views need a viewsReason', (t) => {
+  const root = fixture(t);
+  const { views, viewsReason, ...unset } = config;
+  assert.equal(views, 'committed', 'the shared fixture keeps committed views explicitly');
+  assert.ok(viewsReason);
+  json(join(root, '.harness.json'), { workItems: unset });
+  assert.equal(settings(root).views, 'built');
+  json(join(root, '.harness.json'), { workItems: { ...unset, views: 'committed' } });
+  assert.throws(() => settings(root), /workItems\.viewsReason/);
+  for (const reason of ['', '   ', 3, ['why']]) {
+    json(join(root, '.harness.json'), { workItems: { ...unset, views: 'committed', viewsReason: reason } });
+    assert.throws(() => settings(root), /workItems\.viewsReason/, JSON.stringify(reason));
+  }
+  json(join(root, '.harness.json'), {
+    workItems: { ...unset, views: 'committed', viewsReason: 'A consumer reads it' },
+  });
+  assert.equal(settings(root).views, 'committed');
+});
+test('F-140-T01: with workItems.views unset, every ledger reader reads a fresh build (join)', (t) => {
+  const root = builtRepo(t);
+  const { views: _views, viewsReason: _reason, ...unset } = config;
+  json(join(root, '.harness.json'), { workItems: unset });
+  git(root, ['commit', '-qam', 'Default views']);
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  for (const tool of [
+    'work-items.mjs',
+    'check-backlog.mjs',
+    'check-freshness.mjs',
+    'impact-map.mjs',
+    'backlog-dependencies.mjs',
+    'backlog-queue.mjs',
+    'maintenance.mjs',
+    'friction.mjs',
+    'reconcile-draft.mjs',
+  ])
+    cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  const fresh = renderLedger(root, settings(root));
+  for (const [tool, ...args] of [
+    ['work-items.mjs', 'check'],
+    ['check-backlog.mjs'],
+    ['check-freshness.mjs'],
+    ['backlog-dependencies.mjs', '--check'],
+    ['backlog-queue.mjs', '--check'],
+    ['maintenance.mjs', 'check'],
+  ]) {
+    writeFileSync(join(root, 'docs/BACKLOG.md'), 'stale\n');
+    spawnSync(process.execPath, [join('tools', tool), ...args], { cwd: root, encoding: 'utf8' });
+    assert.equal(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), fresh, `${tool} built the view first`);
+  }
+  // A ledger git still tracks is refused, as under views "built".
+  git(root, ['add', '-f', 'docs/BACKLOG.md']);
+  assert.throws(() => checkWorkItems(root), /docs\/BACKLOG\.md.*tracked/);
+});
+// F-140-T01 (review): every coordinator below 13, and a 13.x one reading a stamp below 13, takes an unset views as
+// committed and fails on the ledger the repository no longer commits; it sets "views": "built" until both are on 13.
+test('F-140-T01: an ignored ledger with views unset and a stamp below 13 is reported; set views built explicitly', (t) => {
+  const root = builtRepo(t);
+  const { views: _views, viewsReason: _reason, ...unset } = config;
+  json(join(root, '.harness.json'), { version: '12.10.0', workItems: unset });
+  assert.throws(() => checkWorkItems(root), /workItems\.views is unset.*12\.10\.0.*"views": "built"/s);
+  json(join(root, '.harness.json'), { version: '12.10.0', workItems: { ...unset, views: 'built' } });
+  assert.doesNotThrow(() => checkWorkItems(root));
+  json(join(root, '.harness.json'), { version: '13.0.0', workItems: unset });
+  assert.doesNotThrow(() => checkWorkItems(root));
 });
 test('F-096-T02: with built views, check builds a fresh ledger from the sources and never reads a stale one', (t) => {
   const root = builtRepo(t);

@@ -188,6 +188,13 @@ for (const file of [
 
 // 6. the root docs: no placeholders or agent notes, and every local link resolves (template files under core/ and
 // angular/ are exempt: their placeholders are deliberate and their links are relative to an applied project)
+// F-140-T01 (review): with built views the ledger is built first, as check-backlog does: a fresh clone has none and an
+// earlier build may be stale.
+try {
+  (await import('./work-items.mjs')).buildView(root);
+} catch (e) {
+  problems.push(`docs/BACKLOG.md: ${e.message}`);
+}
 const docs = walk('.', (n) => n.endsWith('.md')).filter((f) => !/^(core|angular|solution)\//.test(f));
 for (const file of docs) {
   const prose = read(file)

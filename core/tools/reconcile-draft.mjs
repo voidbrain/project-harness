@@ -43,7 +43,7 @@ if (stamp.workItems?.enabled && stamp.workItems.views === 'live') {
 }
 // F-096-T04: with workItems.views "built" the header comes from a fresh build, in memory (this tool never writes).
 const ledger =
-  stamp.workItems?.enabled && stamp.workItems.views === 'built'
+  stamp.workItems?.enabled && (stamp.workItems.views ?? 'built') === 'built' // F-140-T01: unset means built
     ? (await import('./work-items.mjs')).builtLedger(root)
     : read('docs/BACKLOG.md');
 const header = ledger.split('\n').find((l) => l.startsWith('Current work ledger'));
