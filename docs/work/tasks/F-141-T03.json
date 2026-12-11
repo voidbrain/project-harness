@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-141-T03",
+  "parent": "F-141",
+  "title": "The --expect check before the pending wait, and a checked MERGE_WHEN_GREEN_PARENT (review of #468, findings 6 and 7)",
+  "goal": "A wrong head stops at once in a train, and only a lander's own watch skips the lock",
+  "status": "planned",
+  "acceptance": [
+    "From the fresh-context review of PR #468 (2026-12-11), left out of F-141-T01's fixes: (6) in the train path the --expect check runs only after the pending branch, so a PR whose head is not the expected one but whose checks are running is reported 'checks running; waiting' round after round (and holds the train while it is pending) instead of stopping with the new-head result at once; failure scenario: --expect 7=A while #7's head is B with running checks: the lander waits for B's CI before refusing it",
+    "(7) MERGE_WHEN_GREEN_PARENT is trusted without a PID check: any run with it set (an exported variable left in a shell, an agent copying a lander's environment) skips the lock and lands beside a running lander; failure scenario: with a lander holding the lock, MERGE_WHEN_GREEN_PARENT=1 node tools/merge-when-green.mjs --one 7 merges #7. The watch must check the variable names its parent process (process.ppid) and the PID holding the repository's lock, else take the lock like any lander",
+    "Tests committed failing first (tools/test-merge-train.mjs); harness code: fresh-context review, then a release",
+    "Second review of #468 (2026-12-11), should-fix 1: alive() counts a failing ps as a stale lock, so on Windows or any host without ps a second lander takes over a live lock (reproduced with ps missing from PATH). When ps itself fails, treat the lock as held, or use tasklist on win32; a test committed failing first",
+    "Should-fix 2, contract with NERV F-191-T02: a lock whose PID command line lacks merge-when-green is stale, so a lander inside NERV's service process would be taken over; NERV spawns this tool (recorded in NERV F-191-T02's steps), or the liveness check accepts a named NERV lander",
+    "Notes: the lock is per user (XDG_CACHE_HOME or ~/.cache), not per machine; a cache folder that cannot be made or a filesystem that refuses hard links crashes with a stack trace (safe, lands nothing): say so plainly with exit 10; owner-repo lower-cased collides for a-b/c and a/b-c (false refusals only): use a separator that cannot appear in names"
+  ],
+  "dependsOn": [
+    "F-141-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
