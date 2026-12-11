@@ -227,6 +227,29 @@ test('check-harness: a copy that only another stack receives is named for deleti
   assert.match(coordinator.out, /^Harness: on template v1\.1\.0; copied files match it\.\n$/);
 });
 
+// B-138: a copied file whose source the latest release removed is named for deletion, never as an update to copy.
+test('check-harness: a copy the latest release removed is named as removed and fails --strict until it is gone', (t) => {
+  const home = template(t);
+  git(home, 'rm', '-q', 'core/tools/demo.mjs');
+  write(home, { VERSION: '1.2.0\n' });
+  commitAll(home, '1.2.0');
+  git(home, 'tag', '-a', 'v1.2.0', '-m', '1.2.0');
+  git(home, 'push', '-q', '--follow-tags', 'origin', 'main');
+  const dir = project(t, home);
+  let r = harness(dir, home, ['--strict']);
+  assert.equal(r.code, 1, r.out);
+  assert.match(
+    r.out,
+    /tools\/demo\.mjs: template v1\.2\.0 removed core\/tools\/demo\.mjs: delete it and drop it from "copied" in \.harness\.json/,
+  );
+  assert.doesNotMatch(r.out, /updated it; copy/);
+  rmSync(join(dir, 'tools/demo.mjs'));
+  const stamp = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8'));
+  write(dir, { '.harness.json': { ...stamp, version: '1.2.0', copied: {} } });
+  r = harness(dir, home, ['--strict']);
+  assert.equal(r.code, 0, r.out);
+});
+
 test('check-harness: --strict fails only when a copied file differs or the template is missing', (t) => {
   const home = template(t);
   const dir = project(t, home);
