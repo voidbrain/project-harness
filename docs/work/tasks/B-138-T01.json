@@ -4,9 +4,10 @@
   "parent": "B-138",
   "title": "Report a copied file the template removed as removed, with a failing fixture first",
   "goal": "Report a copied file the template removed as removed, with a failing fixture first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A copied file whose source is absent at the latest tag is reported as removed by the template (delete it and drop it from copied, see the CHANGELOG), never as an update to copy; a fixture test in tools/test-tools.mjs fails on the current tool and passes after; --strict still fails until the copy is gone."
+    "A copied file whose source is absent at the latest tag is reported as removed by the template (delete it and drop it from copied, see the CHANGELOG), never as an update to copy; a fixture test in tools/test-tools.mjs fails on the current tool and passes after; --strict still fails until the copy is gone.",
+    "2026-12-11 (NERV Queue A batch 20), implemented: test 'check-harness: a copy the latest release removed is named as removed and fails --strict until it is gone' in tools/test-tools.mjs committed failing first (it said 'updated it; copy'); check-harness now reports a copied file whose source the latest tag does not have as removed by the template ('delete it and drop it from \"copied\" in .harness.json (see the template's CHANGELOG)'), never as an update; --strict fails until the copy is gone and the stamp moved. Harness code: the main session's fresh-context review before it lands."
   ],
   "dependsOn": [],
   "resources": [
@@ -36,5 +37,6 @@
   "prs": [],
   "areas": [
     "templates-and-rules"
-  ]
+  ],
+  "category": "code"
 }
