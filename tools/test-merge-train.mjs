@@ -62,18 +62,19 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
 } else if (a[0] === 'api' && a.includes('PUT')) {
   const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).split('/').at(-2);
   log('update ' + n);
-  Object.assign(st.prs[n], { headRefOid: 'u' + n, updatedFrom: st.prs[n].headRefOid, statusCheckRollup: check(!st.broken.includes(Number(n))) });
+  Object.assign(st.prs[n], { headRefOid: 'u' + n, updatedFrom: st.prs[n].headRefOid, updatedBase: rgit('rev-parse', 'refs/heads/main'), statusCheckRollup: check(!st.broken.includes(Number(n))) });
   save();
 } else if (a[0] === 'api' && /\\/commits\\/\\w+$/.test(a[1])) {
-  // a commit's parents: an update-branch merge commit has the PR's old head first, then the base
+  // a commit's parents: an update-branch merge commit has the PR's old head first, then the base it merged from, and
+  // GitHub (web-flow) as committer; \`forge\` makes it a hand-made one (another second parent, or another committer)
   const sha = a[1].split('/').pop(), p = Object.values(st.prs).find((x) => x.headRefOid === sha);
-  const parents = p && p.updatedFrom ? [p.updatedFrom, rgit('rev-parse', 'refs/heads/main')] : [st.other ?? 'f'.repeat(40)];
-  console.log(JSON.stringify({ sha, parents: parents.map((x) => ({ sha: x })) }));
+  const parents = p && p.updatedFrom ? [p.updatedFrom, st.forge?.second ?? p.updatedBase] : [st.other ?? 'f'.repeat(40)];
+  console.log(JSON.stringify({ sha, parents: parents.map((x) => ({ sha: x })), committer: { login: st.forge?.login ?? 'web-flow' } }));
 } else if (a[0] === 'api') {
   const sha = a[1].split('...').pop();
   let behind = 0;
   if (!sha.startsWith('u')) try { rgit('merge-base', '--is-ancestor', 'refs/heads/main', sha); } catch { behind = 1; }
-  console.log(JSON.stringify({ behind_by: behind }));
+  console.log(JSON.stringify({ behind_by: behind, base_commit: { sha: rgit('rev-parse', 'refs/heads/main') } }));
 } else if (a[1] === 'create') {
   const n = String(101 + trains() + (st.race ? 1 : 0));
   const members = opt('--head').split('/')[1].split('-').map(Number);
@@ -584,4 +585,16 @@ test('merge-when-green: an empty lock is never deleted as stale, and a lander re
   lander.c.kill('SIGTERM');
   await lander.ended;
   assert.equal(readFileSync(f.lock, 'utf8'), other);
+});
+
+test("merge-when-green --expect: a hand-made merge of the expected head is not the lander's own update (review of #468)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  // after the lander updates #8, its head is a merge [expected head, another commit], or one GitHub did not commit
+  for (const forge of [{ second: 'd'.repeat(40) }, { login: 'someone' }]) {
+    f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { forge });
+    const r = f.run(['--one', '7', '8', '--expect', `8=${f.heads[8]}`]);
+    assert.equal(r.code, 6, r.out);
+    assert.match(r.out, /#8: its head .* is not the one --expect named/);
+    assert.deepEqual(f.log(), ['merge 7', 'update 8'], JSON.stringify(forge));
+  }
 });
