@@ -4,6 +4,12 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    # This repository also watches its stack and core template workflows (owner 2026-12-10, B-153-T02): Dependabot reads
+    # a non-root directory's own YAML files, so each workflows folder is named. <!-- project -->
+    directories:
+      - /
+      - /core/.github/workflows
+      - /angular/.github/workflows
+      - /solution/.github/workflows
     schedule:
       interval: weekly

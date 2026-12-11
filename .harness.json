@@ -37,7 +37,6 @@
     "docs/agents/maintenance.md": "core/docs/agents/maintenance.md",
     "tools/maintenance.mjs": "core/tools/maintenance.mjs",
     ".github/workflows/maintenance.yml": "core/.github/workflows/maintenance.yml",
-    ".github/dependabot.yml": "core/.github/dependabot.yml",
     "tools/check-audits.mjs": "core/tools/check-audits.mjs",
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
@@ -108,7 +107,8 @@
     "docs/agents/pull-requests.md": "core/docs/agents/pull-requests.md",
     "docs/backlog/feature-plans.md": "core/docs/backlog/feature-plans.md",
     "docs/backlog/outcomes.md": "core/docs/backlog/outcomes.md",
-    "docs/backlog/ledger-header.md": "core/docs/backlog/ledger-header.md"
+    "docs/backlog/ledger-header.md": "core/docs/backlog/ledger-header.md",
+    ".github/dependabot.yml": "core/.github/dependabot.yml"
   },
   "ciStatus": {
     "workflow": "CI",
