@@ -2687,6 +2687,37 @@ process.stdout.write(JSON.stringify({ title: 'Change ' + n, statusCheckRollup: r
   assert.match(r.out, /Then move the backlog header to main `[0-9a-f]{7}`\./);
 });
 
+// B-144: a step file names its PRs as "prs": [{ "pr": N }], not as #N; that names the step's record too.
+test('reconcile-draft: a PR named only in a step file prs field names that record', (t) => {
+  const dir = freshProject(t);
+  cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
+  land(dir, { pr: 7, files: { 'src/a.txt': 'a\n' } });
+  write(dir, {
+    'docs/work/records/F-001.md': '### F-001\n\nNo PR in the prose.\n',
+    'docs/work/tasks/F-001-T01.json': { id: 'F-001-T01', parent: 'F-001', prs: [{ pr: 7, note: 'batch 1' }] },
+    'docs/work/tasks/F-002-T01.json': {
+      id: 'F-002-T01',
+      parent: 'F-002',
+      prs: [{ pr: 70 }],
+      effort: { agentHours: 7 },
+    },
+  });
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === '--version') { console.log('gh version fixture'); process.exit(0); }
+if (a[0] !== 'pr') process.exit(1);
+process.stdout.write(JSON.stringify({ title: 'Change 7', statusCheckRollup: [{ conclusion: 'SUCCESS' }] }));
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  git(dir, 'remote', 'set-url', 'origin', 'https://github.com/fixture-owner/fixture-repo.git');
+  const r = run(dir, 'reconcile-draft.mjs', [], { PATH: `${join(dir, 'bin')}:${env.PATH}` });
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /named by no record/);
+  assert.match(r.out, /#7: F-001\./);
+});
+
 test('reconcile-draft: a reconciled backlog has nothing to draft', (t) => {
   const dir = freshProject(t);
   cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
