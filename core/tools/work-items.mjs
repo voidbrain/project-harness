@@ -1727,6 +1727,15 @@ function assertViewUncommitted(root, views = 'built') {
   if (git('check-ignore', '-q', '--', 'docs/BACKLOG.md').status !== 0)
     throw Error(`workItems.views is "${views}" but docs/BACKLOG.md is not ignored by git: add it to .gitignore`);
 }
+// F-140-T01 (review): a coordinator below 13, or one reading a stamp below 13, takes an unset views as "committed" and
+// fails on a ledger the repository no longer commits; until the stamp names 13 the setting is written out.
+function assertViewsNamed(root) {
+  const stamp = readJSON(join(root, '.harness.json'));
+  if (stamp.workItems.views === undefined && Number(String(stamp.version).split('.')[0]) < 13)
+    throw Error(
+      `workItems.views is unset but .harness.json names ${stamp.version}: coordinators read that as committed views and fail on the ledger git ignores; set "views": "built" in workItems`,
+    );
+}
 // F-096-T04: the readers of docs/BACKLOG.md (check-backlog, check-freshness, the dependency, queue and maintenance
 // checks, reconcile-draft) call these first. With built views the ledger is a build output: they read a fresh build,
 // never what an earlier build left on disk. Committed views: nothing changes (null, false).
@@ -1748,6 +1757,7 @@ export function checkWorkItems(root = process.cwd()) {
   let actual = expected;
   if (localViews(config)) {
     // Checks run on the sources and a fresh build: what is on disk is replaced, never read.
+    assertViewsNamed(root);
     assertViewUncommitted(root, config.views);
     writeFileSync(join(root, 'docs/BACKLOG.md'), expected);
   } else if (

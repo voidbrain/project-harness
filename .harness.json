@@ -189,7 +189,8 @@
     {
       "id": "backlog-dependencies",
       "when": [
-        "docs/BACKLOG.md",
+        "docs/work/records/**",
+        "docs/work/tasks/**",
         "docs/archive/backlog-*.md",
         "core/tools/backlog-dependencies.mjs"
       ],
@@ -200,7 +201,8 @@
     {
       "id": "backlog-queue",
       "when": [
-        "docs/BACKLOG.md",
+        "docs/work/records/**",
+        "docs/work/tasks/**",
         "docs/archive/backlog-*.md",
         "core/tools/backlog-queue.mjs",
         "core/tools/backlog-dependencies.mjs",
@@ -376,6 +378,7 @@
   },
   "workItems": {
     "enabled": true,
+    "views": "built",
     "layout": "docs/work/layout.json",
     "records": "docs/work/records",
     "tasks": "docs/work/tasks",

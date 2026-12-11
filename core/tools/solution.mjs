@@ -227,7 +227,7 @@ const builtViews = (json, where) => {
     fail(`.harness.json at ${where} is not valid JSON`);
   }
   const items = stamp?.workItems;
-  const views = items?.views ?? (Number(String(stamp.version).split('.')[0]) >= 13 ? 'built' : 'committed');
+  const views = items?.views ?? (Number(String(stamp?.version).split('.')[0]) >= 13 ? 'built' : 'committed');
   return items?.enabled && views === 'built' ? items : null;
 };
 // A publication is trusted only when its tree is the source tree plus the ledger, as work-items publish writes it; the
