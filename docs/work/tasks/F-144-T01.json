@@ -30,7 +30,12 @@
     "agentHours": 2
   },
   "category": "evaluation",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 473,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "agent-speed"
   ]
