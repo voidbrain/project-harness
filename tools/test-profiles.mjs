@@ -1071,3 +1071,16 @@ test('F-106-T01: dependency audit: an unknown audit.dependencies value is refuse
     assert.match(r.out, /audit\.dependencies must be "warn", "enforce" or "off"/);
   }
 });
+test('B-139: dependency audit reads an answer over 1 MB and reports its critical finding', (t) => {
+  const vulnerabilities = { 'fixture-lib': { severity: 'critical', via: [] } };
+  for (let i = 0; i < 4000; i++)
+    vulnerabilities[`fixture-moderate-${i}`] = { severity: 'moderate', via: ['x'.repeat(300)] };
+  const payload = JSON.stringify(auditReport({ critical: 1, moderate: 4000 }, vulnerabilities));
+  assert.ok(payload.length > 1024 * 1024, 'the invented answer is over 1 MB');
+  let r = dependencyAudit(t, payload, { code: 1 });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /1 critical in production dependencies: fixture-lib \(critical\)/);
+  r = dependencyAudit(t, payload, { code: 1, setting: 'enforce' });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /1 critical in production dependencies: fixture-lib \(critical\)/);
+});
