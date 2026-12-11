@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-11T12:22:42.201Z",
+  "reviewed": "2026-12-11T12:43:51.301Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -40,7 +40,7 @@
     "docs/agents/work-usage-launch.md": "3225858b8b840322d2bb073f30659c376826eea3d1f772df8582fb37eef74465",
     "docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "docs/apply/adopt.md": "ec277f7731bc1c62f5adcda1e3150dfc6cc32d7f80a44b105cd0f65595b2844f",
-    "docs/apply/built-views.md": "120b3015fc70633c840e0dcd5d0153624d79548cf58abd87061f3e88cdd73ea7",
+    "docs/apply/built-views.md": "3c60fedc8db65f2457152ca5614129518f0fadfc1901e290d6d4a30711dde0dd",
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "2da190f2da579d436e382a39127e95d5d94e32fb90ba8598b5a1f781e386235d",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "095714c018b7812a41ab97588fe0ac0b78c79de36beb80f7f9ecadd19e04d45e"
+    "tools/work-items.mjs": "ba7cdd74052b26c2836dc6fbc4eada4ac0c5c079d6b98a0a492edbd351adcb6b"
   },
   "measurements": {
     "samples": 3,
@@ -132,6 +132,12 @@
       "disposition": "implemented",
       "target": "core/docs/agents/session-start.md",
       "evidence": "F-140-T01: session start, backlog review and README name built views as the default; APPLY reconcile, built-views and upgrades/13.md say how a project adopts or opts out."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "F-140-T01 review of #469: work-items check reports views unset under a stamp below 13 (coordinators below 13 read it as committed); this repository names views built; check-template builds the ledger first; solution.mjs reads a null stamp as committed; the rollout order is in upgrades/13.md and built-views.md; failing tests first in tools/test-work-items.mjs, tools/test-new.mjs and tools/test-profiles.mjs. merge-when-green's views rule is planned as F-140-T02."
     }
   ]
 }
