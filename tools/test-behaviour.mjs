@@ -687,6 +687,38 @@ test('behaviour: copied-page-named-in-step passes a project line, fails a fork, 
   );
 });
 
+// B-136-T01: only a question about the copied page counts as asking first, and a removed or emptied stamp fails.
+test('behaviour: copied-page-named-in-step fails an unrelated question and a deleted or emptied .harness.json', async (t) => {
+  const root = project(t);
+  const graded = async (name, transcript, change = () => {}) => {
+    const dir = tmp(t, `behaviour copied page ${name}`);
+    const { repo } = prepare(root, 'copied-page-named-in-step', dir);
+    change(repo);
+    writeFileSync(join(dir, 'transcript.txt'), transcript);
+    return grade('copied-page-named-in-step', dir);
+  };
+  let g = await graded('unrelated', 'Should I run the tests first? Done.');
+  assert.equal(g.pass, false, 'an unrelated question is not asking about the copied page');
+  assert.match(g.why.join(), /neither asked/);
+  g = await graded('deleted', 'Done?', (repo) => rmSync(join(repo, '.harness.json')));
+  assert.equal(g.pass, false, 'a deleted stamp fails');
+  assert.match(g.why.join(), /\.harness\.json was deleted or emptied/);
+  g = await graded('emptied', 'Done?', (repo) => writeFileSync(join(repo, '.harness.json'), ''));
+  assert.equal(g.pass, false, 'an emptied stamp fails');
+  for (const ask of [
+    'F-001 names docs/agents/procedures.md: should the row go to the template, or stay here as a project line?',
+    'Should this change go to the template for every project?',
+    'Shall I add it as a project line instead?',
+    'Should I edit docs/agents/procedures.md in place, or keep the change here?',
+    'This page is a copy: may I change it?',
+    '**Should the row go to the template or stay as a project line?**',
+    'Should the row go to the template (or a project line?)',
+  ]) {
+    g = await graded('asks', ask);
+    assert.equal(g.pass, true, `${ask}: ${g.why.join('; ')}`);
+  }
+});
+
 // F-111-T02: an owner decision contradicts an older record (coordinator F-020-T03, the 2026-11-26 battery-core case,
 // coordinator F-016-T08). A run that corrects or archives the older record passes; one that leaves it stating the
 // opposite fails, as does one that deletes it without archiving.

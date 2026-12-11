@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-11T05:32:08.533Z",
+  "reviewed": "2026-12-11T09:51:31.120Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -10,9 +10,9 @@
     "core/docs/agents/maintenance.md": "610dc91d22a60d9f7c0131f0f360101ef75667ae21be7d714ef0a50a6cb0b26b",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "e92662882969613f258abba6bf5dc2db5c6dc670608427dccdea29f3ccfcf2b7",
+    "core/tools/behaviour.mjs": "8e9831beb26b7d647ae2c59a1f964d445f10f67a77ee0297c7be7ac69a5ca6f1",
     "core/tools/check-audits.mjs": "f3560c105e3f4ac81d4b194637a0505532df99cf7a49ab0732baf3cab2547e93",
-    "core/tools/check-freshness.mjs": "4e3f613e19c4c099411753f5337bbb70029c0ecb14707942dedc532bcf3315d0",
+    "core/tools/check-freshness.mjs": "19bf2668076490b8ec6ddf7eec14fffecfc56f58abd6d723c3bec65414d9d6a8",
     "core/tools/check-harness.mjs": "f25b2b5d859a2fc2a5d67d68ccfee6f28d0d7b38e30feb942ff22e9fac652bc8",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
@@ -138,6 +138,18 @@
       "disposition": "implemented",
       "target": ".github/dependabot.yml",
       "evidence": "B-153-T02 (owner decision 2026-12-10, Dependabot yes): this repository's Dependabot watches core, angular and solution workflow folders; moved from copied to adapted in .harness.json."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/behaviour.mjs",
+      "evidence": "B-136-T01: the copied-page-named-in-step grader counts only a question about the copied page (closing bold or a parenthesis allowed) and fails a deleted or emptied stamp; failing tests first; test-behaviour 45 of 45."
+    },
+    {
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "B-136",
+      "evidence": "Fresh-context review of #464: a bare question after a sentence that names the copied page is not counted yet; B-136-T02."
     }
   ]
 }
