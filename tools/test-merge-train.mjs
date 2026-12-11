@@ -628,7 +628,7 @@ test("merge-when-green: a single ready PR waits for the repository's other ready
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#8: another ready PR of this repository; it joins the train/);
   assert.match(r.out, /#9: another PR of this repository runs its checks; waiting for it/);
-  assert.doesNotMatch(r.out, /#1[01]/);
+  assert.doesNotMatch(r.out, /#1[01]:/);
   assert.deepEqual(f.log(), ['create 101 train/7-8-9 Merge train: #7, #8, #9', 'merge 101']);
 });
 

@@ -69,7 +69,7 @@
 //   node tools/merge-when-green.mjs 12 13 --expect 12=<sha> [--expect 13=<sha>]
 //
 // F-141-T01: one landing queue per repository. Every lander takes one lock per repository for the user
-// (merge-when-green/<owner>-<repo>.lock under $XDG_CACHE_HOME, or ~/.cache), whatever clone, worktree or folder it runs
+// (merge-when-green/<owner>@<repo>.lock under $XDG_CACHE_HOME, or ~/.cache), whatever clone, worktree or folder it runs
 // in; a lander started while another runs for the same repository lands nothing: it names the running lander's PID, PRs
 // and lock file and exits 10 (give it the PRs once it ends, or start one lander with all of them). The lock is linked
 // into place whole; one that cannot be read is never taken over. One whose PID ended or no longer runs merge-when-green
@@ -79,6 +79,12 @@
 // GitHub's update-branch merge of it that this run asked for (committer web-flow, first parent that head, second the
 // base head this run compared with); any other head stops it with exit 6 (--one), or leaves it out of the train and
 // makes the exit 6.
+//
+// F-141-T02: a train of one lands alone only when no other PR of the repository is ready or running its checks: before
+// it lands, the lander lists the open PRs, and each ready or running one (not a draft, a train, conflicting, failing or
+// on another base) joins the run, named. F-141-T03: --expect is checked before any wait for checks; only a watch whose
+// MERGE_WHEN_GREEN_PARENT names its parent process, which holds the lock, skips the lock; when ps fails the lock is held;
+// a lock folder that cannot be made, or a filesystem without hard links, is said plainly (exit 10).
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -159,46 +165,62 @@ const inCheckout = (() => {
   return Boolean(repoSlug) && nwo.toLowerCase() === repoSlug.toLowerCase();
 })();
 const [repoOwner, repoName] = repoSlug ? repoSlug.split('/') : ['{owner}', '{repo}'];
-// F-141-T01: one landing queue per repository (header); a lander's own watches carry its PID and skip the lock
-if (!process.env.MERGE_WHEN_GREEN_PARENT) {
-  // one lock per repository on this machine, whatever clone, worktree or folder the lander runs in (review of #468)
-  const lockDir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'merge-when-green');
-  mkdirSync(lockDir, { recursive: true });
-  const lock = join(
-    lockDir,
-    `${String(repoSlug ?? 'unknown')
-      .toLowerCase()
-      .replace('/', '-')}.lock`,
-  );
+// F-141-T01: one landing queue per repository (header); one lock per repository for the user, whatever clone,
+// worktree or folder the lander runs in (review of #468). F-141-T03: '@' cannot appear in an owner or a repository
+// name, so no two repositories share a lock.
+const lockDir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'merge-when-green');
+const lock = join(
+  lockDir,
+  `${String(repoSlug ?? 'unknown')
+    .toLowerCase()
+    .replace('/', '@')}.lock`,
+);
+const readLock = (file) => {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+};
+// F-141-T03: only a watch its lander started skips the lock: the variable names this process's parent, and that
+// parent holds the lock; any other run with it set (a variable left in a shell, a copied environment) takes the lock
+const parent = Number(process.env.MERGE_WHEN_GREEN_PARENT);
+if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
+  const refuse = (why) => {
+    console.log(`${why}: one landing queue per repository, so this run lands nothing`);
+    process.exit(10);
+  };
+  // F-141-T03: a folder that cannot be made, or a filesystem without hard links, is said plainly
+  const cannot = (e) => refuse(`the landing queue's lock cannot be made in ${lockDir} (${e.code ?? e.message})`);
+  try {
+    mkdirSync(lockDir, { recursive: true });
+  } catch (e) {
+    cannot(e);
+  }
   // written whole beside the lock, then linked into place: the lock never exists empty (review of #468)
   const take = () => {
     const tmp = `${lock}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify({ pid: process.pid, prs }));
     try {
+      writeFileSync(tmp, JSON.stringify({ pid: process.pid, prs }));
       linkSync(tmp, lock);
       return true;
     } catch (e) {
-      if (e.code !== 'EEXIST') throw e;
+      if (e.code !== 'EEXIST') cannot(e);
       return false;
     } finally {
       rmSync(tmp, { force: true });
     }
   };
-  const read = (file) => {
-    try {
-      return JSON.parse(readFileSync(file, 'utf8'));
-    } catch {
-      return null;
-    }
-  };
-  const refuse = (why) => {
-    console.log(`${why}: one landing queue per repository, so this run lands nothing`);
-    process.exit(10);
-  };
-  // a lander runs under that PID: a PID that ended, belongs to another user or now runs something else is stale
+  const read = readLock;
+  // a lander runs under that PID: a PID that ended, belongs to another user or now runs something else is stale;
+  // F-141-T03: when ps itself fails (a host without it), the lock is held
   const alive = (pid) => {
     try {
       process.kill(pid, 0);
+    } catch {
+      return false;
+    }
+    try {
       return /merge-when-green/.test(
         execFileSync('ps', ['-o', 'command=', '-p', String(pid)], {
           encoding: 'utf8',
@@ -206,7 +228,7 @@ if (!process.env.MERGE_WHEN_GREEN_PARENT) {
         }),
       );
     } catch {
-      return false;
+      return true;
     }
   };
   if (!take()) {
@@ -649,6 +671,8 @@ if (trainSize) {
               : p.mergeable === 'CONFLICTING'
                 ? 'conflicts with its base'
                 : '';
+        // F-141-T03: a head --expect did not name stops at once, before any wait for its checks
+        if (!why && !expectedHead(n, p.headRefOid)) why = 'its head is not the one --expect named';
         if (!why && failing.length && !replaced) {
           // a failure counts when seen twice on the same head, as on the path of one PR (review of #455)
           if (failedAt.get(n) !== p.headRefOid) {
@@ -696,7 +720,6 @@ if (trainSize) {
           running.push(n);
           continue;
         }
-        if (!why && !expectedHead(n, p.headRefOid)) why = 'its head is not the one --expect named';
         if (!why && ready.length && p.baseRefName !== ready[0].baseRefName)
           why = `based on ${p.baseRefName}, not ${ready[0].baseRefName}`;
         if (why) {
@@ -708,6 +731,43 @@ if (trainSize) {
           say(`#${n}: ready; left for the next train`);
           later.push(n);
         } else ready.push({ ...p, n });
+      }
+      // F-141-T02: a train of one lands alone only when no other PR of the repository is ready or running its checks:
+      // those join this run (drafts, conflicting or failing PRs, trains and other bases stay their owners')
+      if (ready.length === 1 && !running.length && !later.length) {
+        const open = JSON.parse(
+          await patient('gh pr list', () =>
+            gh(
+              'pr',
+              'list',
+              '--state',
+              'open',
+              '--limit',
+              '100',
+              '--json',
+              'number,isDraft,mergeable,headRefName,baseRefName,statusCheckRollup',
+            ),
+          ),
+        );
+        const joining = open.filter(
+          (p) =>
+            !prs.includes(String(p.number)) &&
+            !p.isDraft &&
+            p.mergeable !== 'CONFLICTING' &&
+            !p.headRefName.startsWith('train/') &&
+            p.baseRefName === ready[0].baseRefName &&
+            !(p.statusCheckRollup ?? []).some((c) => outcome(c) === 'fail'),
+        );
+        for (const p of joining) {
+          const checks = p.statusCheckRollup ?? [];
+          say(
+            checks.length && checks.every((c) => outcome(c) === 'pass')
+              ? `#${p.number}: another ready PR of this repository; it joins the train`
+              : `#${p.number}: another PR of this repository runs its checks; waiting for it`,
+          );
+          prs.push(String(p.number));
+        }
+        if (joining.length) continue;
       }
       const rest = prs.filter((n) => running.includes(n) || later.includes(n));
       if (running.length && !(overdue && ready.length)) {
