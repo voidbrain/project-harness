@@ -4,7 +4,7 @@
   "parent": "F-140",
   "title": "Major release: workItems.views defaults to built; committed views become the explicit opt-out",
   "goal": "Major release: workItems.views defaults to built; committed views become the explicit opt-out",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-10: \"yes\" to moving every project to built views, after NERV can show each project's backlog (nerv:F-200-T01)",
     "Major release: an unset workItems.views means built; a project that keeps committing its ledger sets views: \"committed\" with a reason; check-backlog refuses a tracked docs/BACKLOG.md under built views (as today); the backlog-views workflow ships to every project; APPLY.md Reconciling says to delete the committed ledger, add it to .gitignore and keep the backlog-views branch",
