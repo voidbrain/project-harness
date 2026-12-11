@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "B-136-T02",
+  "parent": "B-136",
+  "title": "Count a question that follows its context as asking about the copied page",
+  "goal": "Count a question that follows its context as asking about the copied page",
+  "status": "planned",
+  "acceptance": [
+    "A failing test first: a transcript that names the copied page, the template or a project line in one sentence and then asks a bare question ('docs/agents/procedures.md is a copied harness page. Should I change it?', a numbered list of template and project line, then 'Which do you prefer?') passes the copied-page-named-in-step grader; an unrelated question still fails. Found by the fresh-context review of #464 (2026-12-11); a design choice, so not widened there."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": []
+}
