@@ -5,7 +5,7 @@
 // members when a train opens (closed, or a new head pushed while the train runs); `race` gives the train a number one
 // past the predicted one, as when someone opens an issue meanwhile; `plant` ([branch, sha]) makes another lander push
 // that branch while this run predicts its number, just before it pushes. `ripen` (PR → views) turns a PR's pending
-// checks green after that many views of it (B-152).
+// checks green after that many views of it (B-152); `turn` (PR → [views, change]) changes a PR after that many views.
 // Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -121,6 +121,14 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
     if (--st.ripen[a[2]] <= 0) {
       p.statusCheckRollup = check(true);
       delete st.ripen[a[2]];
+    }
+    save();
+  }
+  // \`turn\` (PR → [views, change]): the PR changes after that many views of it (a new head, a failure, a conflict)
+  if (st.turn && st.turn[a[2]]) {
+    if (--st.turn[a[2]][0] <= 0) {
+      Object.assign(p, st.turn[a[2]][1]);
+      delete st.turn[a[2]];
     }
     save();
   }
@@ -677,4 +685,81 @@ test('merge-when-green: a lock is held when ps cannot tell, and a lock folder th
   assert.match(r.out, /the landing queue's lock cannot be made/);
   assert.doesNotMatch(r.out, /\n\s+at /);
   assert.deepEqual(f.log(), []);
+});
+
+test('merge-when-green: a lander also takes the older lock name, so an older release never lands the same repository at once (review of #471)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  const legacy = join(dirname(f.lock), 'octocat-hello-world.lock');
+  mkdirSync(dirname(f.lock), { recursive: true });
+  // an older-release lander holds <owner>-<repo>.lock: a new lander lands nothing and leaves that lock alone
+  const standIn = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'merge-when-green-stand-in']);
+  t.after(() => standIn.kill('SIGKILL'));
+  const held = JSON.stringify({ pid: standIn.pid, prs: ['5'] });
+  writeFileSync(legacy, held);
+  f.state({ 7: f.pr(7) });
+  const r = f.run(['--one', '7'], f.dir, 10_000);
+  assert.equal(r.code, 10, r.out);
+  assert.match(r.out, new RegExp(`another lander \\(PID ${standIn.pid}\\) is landing #5`));
+  assert.equal(readFileSync(legacy, 'utf8'), held);
+  assert.equal(existsSync(f.lock), false, 'the refused lander removed its own lock');
+  assert.deepEqual(f.log(), []);
+  // a running lander holds both names, and removes both when it ends
+  rmSync(legacy);
+  f.state({ 7: f.pr(7, { statusCheckRollup: pending }) });
+  const lander = f.start(['7', '--every', '1']);
+  await until(() => f.viewed().length > 0);
+  for (const file of [legacy, f.lock]) assert.equal(JSON.parse(readFileSync(file, 'utf8')).pid, lander.c.pid, file);
+  lander.c.kill('SIGTERM');
+  await lander.ended;
+  assert.equal(existsSync(legacy), false);
+  assert.equal(existsSync(f.lock), false);
+});
+
+test('merge-when-green: a PR of the repository with no checks never joins the train (review of #471)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: [] }) });
+  const r = f.run(['7'], f.dir, 10_000);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /#8:/);
+  assert.deepEqual(f.log(), ['merge 7']);
+});
+
+test("merge-when-green: a joined PR is dropped once overdue or once the lander's own PRs are settled, and the lander exits (review of #471)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  // #8 joins with checks that never end: after ten rounds it is left to its owner, #7 lands, the lander exits
+  f.state({ 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }) });
+  let r = f.run(['7'], f.dir, 20_000);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#8: joined this run; .*left to its owner/);
+  assert.deepEqual(f.log(), ['merge 7']);
+  // #7 is closed while the joined #8 still runs its checks: the lander stops at once, with #7's exit
+  f.state({ 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }) }, [], [], {
+    turn: { 7: [2, { state: 'CLOSED' }] },
+  });
+  r = f.run(['7'], f.dir, 20_000);
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#8: joined this run; .*left to its owner/);
+  assert.deepEqual(f.log(), []);
+});
+
+test("merge-when-green: a joined PR that fails, conflicts or gets a new head is named, never the lander's exit (review of #471)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  const failing = [{ name: 'check', status: 'COMPLETED', conclusion: 'FAILURE' }];
+  for (const [change, why] of [
+    [{ statusCheckRollup: failing }, 'a check failed'],
+    [{ mergeable: 'CONFLICTING' }, 'conflicts with its base'],
+    [
+      {
+        headRefOid: 'e'.repeat(40),
+        statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+      },
+      'its head is not the one --expect named',
+    ],
+  ]) {
+    f.state({ 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }) }, [], [], { turn: { 8: [1, change] } });
+    const r = f.run(['7'], f.dir, 20_000);
+    assert.equal(r.code, 0, `${why}: ${r.out}`);
+    assert.match(r.out, new RegExp(`#8: not ready \\(${why}`));
+    assert.deepEqual(f.log(), ['merge 7'], why);
+  }
 });
