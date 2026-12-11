@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 51 h agent + 0.75 h owner across 45 open steps of 11 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 52.5 h agent + 0.75 h owner across 46 open steps of 11 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -905,48 +905,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-141"></a>[✨ F-141](#top)
-
-**merge-when-green: one landing queue per repository, the expected head (--expect) and a lock every lander shares**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-11 ("this is the rule. this is default. but you keep missing it. will nerv be forced to it?"): PRs of one repository must land in merge trains by default, yet sessions keep starting a second merge-when-green beside a running one and land PRs one at a time. Nothing in the tool stops it. 𖣂 NERV:F-191-T02 (docs/design/F-191-T02.md, build part 0) also needs the lander to merge only the head the owner approved (--expect <pr>=<sha>) and to share one per-repository lock with NERV's own lander |
-| **Reproduce** | Start node tools/merge-when-green.mjs <A> in a checkout; while it runs, start node tools/merge-when-green.mjs <B> in another checkout of the same repository: both run, and B lands alone beside A's train |
-| **Check** | F-141-T01: one landing queue per repository: a lock under the repository's git common directory taken by every lander; a second merge-when-green started while one runs for the same repository never lands on its own: it hands its PRs to the running lander, which lands them in its next train, or refuses and names the running lander's PID and PRs; a single ready PR lands alone only when no other PR of that repository is ready or running checks; --expect <pr>=<sha> merges only that head or the lander's own update-branch merge commit of it, any other head stops that PR with a new-head result; a test committed failing first; fresh-context review; release |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-141-t01"></a>F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) | — | 0 h | 2.5 h | Implemented; verification pending | — | [F-141-T02](#f-141-t02) | agent-speed | PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 |
-| 🟡 Medium | <a id="f-141-t02"></a>F-141-T02 — A single ready PR lands alone only when no other PR of its repository is ready or running checks | — | 0 h | 1.5 h | Planned | [F-141-T01](#f-141-t01) | — | agent-speed | PR #468 Queue B batch 8 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-141.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 · F-141-T02: PR #468 Queue B batch 8. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-
 ### <a id="f-137"></a>[✨ F-137](#top)
 
 **Structured improvement proposals that a dashboard can list and answer**
@@ -1028,6 +986,49 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### <a id="f-141"></a>[✨ F-141](#top)
+
+**merge-when-green: one landing queue per repository, the expected head (--expect) and a lock every lander shares**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 5.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-11 ("this is the rule. this is default. but you keep missing it. will nerv be forced to it?"): PRs of one repository must land in merge trains by default, yet sessions keep starting a second merge-when-green beside a running one and land PRs one at a time. Nothing in the tool stops it. 𖣂 NERV:F-191-T02 (docs/design/F-191-T02.md, build part 0) also needs the lander to merge only the head the owner approved (--expect <pr>=<sha>) and to share one per-repository lock with NERV's own lander |
+| **Reproduce** | Start node tools/merge-when-green.mjs <A> in a checkout; while it runs, start node tools/merge-when-green.mjs <B> in another checkout of the same repository: both run, and B lands alone beside A's train |
+| **Check** | F-141-T01: one landing queue per repository: a lock under the repository's git common directory taken by every lander; a second merge-when-green started while one runs for the same repository never lands on its own: it hands its PRs to the running lander, which lands them in its next train, or refuses and names the running lander's PID and PRs; a single ready PR lands alone only when no other PR of that repository is ready or running checks; --expect <pr>=<sha> merges only that head or the lander's own update-branch merge commit of it, any other head stops that PR with a new-head result; a test committed failing first; fresh-context review; release |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-141-t01"></a>F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) | — | 0 h | 2.5 h | Implemented; verification pending | — | [F-141-T02](#f-141-t02), [F-141-T03](#f-141-t03) | agent-speed | PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 |
+| 🟡 Medium | <a id="f-141-t02"></a>F-141-T02 — A single ready PR lands alone only when no other PR of its repository is ready or running checks | — | 0 h | 1.5 h | Planned | [F-141-T01](#f-141-t01) | — | agent-speed | PR #468 Queue B batch 8 |
+| 🟡 Medium | <a id="f-141-t03"></a>F-141-T03 — The --expect check before the pending wait, and a checked MERGE&#95;WHEN&#95;GREEN&#95;PARENT (review of #468, findings 6 and 7) | — | 0 h | 1.5 h | Planned | [F-141-T01](#f-141-t01) | — | agent-speed | — |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 5.5 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-141.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 · F-141-T02: PR #468 Queue B batch 8. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
 
 </details>
 
