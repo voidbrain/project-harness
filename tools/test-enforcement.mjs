@@ -204,6 +204,9 @@ test('B-146: an enforced due audit prints an error naming the due areas and what
     r = run();
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stderr, /^✗ Audit areas due \(7-day interval\): code, .*npm run check:audits/m);
+    // The error counts in the summary (three warnings here, plus the audit), so the summary never reads Fresh beside it.
+    assert.match(r.stdout, /^Freshness: 4 finding\(s\) above/m);
+    assert.doesNotMatch(r.stdout, /^Fresh:/m);
     put(root, '.harness.json', JSON.stringify({ version: '2.2.2' }));
     r = run('--github');
     assert.equal(r.status, 0, r.stdout + r.stderr);
