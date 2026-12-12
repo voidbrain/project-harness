@@ -772,3 +772,21 @@ test('merge-when-green: a joined PR that breaks the train goes back to its owner
   assert.match(r.out, /#8: broke the train; back to its owner/);
   assert.ok(f.log().includes('merge 7'), r.out);
 });
+
+test("merge-when-green: outside a checkout, a joined PR closed or given a new head in its own watch is named, never the lander's exit (F-141-T04)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  const elsewhere = join(f.root, 'elsewhere');
+  mkdirSync(elsewhere);
+  for (const [change, why] of [
+    [{ headRefOid: 'e'.repeat(40) }, 'is not the one --expect named'],
+    [{ state: 'CLOSED' }, 'closed without merging'],
+  ]) {
+    // #8 joins; the lander's own round views it once, then its watch sees the change and returns 6
+    f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { turn: { 8: [2, change] } });
+    const r = f.run(['7'], elsewhere, 20_000);
+    assert.equal(r.code, 0, `${why}: ${r.out}`);
+    assert.match(r.out, new RegExp(why), r.out);
+    assert.match(r.out, /#8: joined this run; its watch ended with exit 6, so it is left to its owner/, r.out);
+    assert.deepEqual(f.log(), ['merge 7'], why);
+  }
+});
