@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 61 h agent + 0.75 h owner across 53 open steps of 14 features and 21 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 62 h agent + 0.75 h owner across 54 open steps of 14 features and 22 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1198,6 +1198,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+### <a id="b-161"></a>[🐞 B-161](#top)
+
+**check:conventions reports a local variable named like a shared function as a second definition**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-161-T01 — check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-12 on NERV #1527 (validate, run 48886303272): 'src/batch-river.ts:106: toVerify defines step-state again: import it from src/step-state.ts (docs/entities.json)' for a local list, const toVerify = nodes.filter(...).map(...), not a function or a step-state rule; the PR renamed it to pass. The check prints 'A false one is a defect of this check: report it to the harness' |
+| **Reproduce** | A file that declares const <name> = <array expression> where <name> is an entity helper in docs/entities.json |
+| **Check** | A test committed failing first: a local const holding an array or a non-function value with a helper's name passes; a re-declared function or arrow function with that name still fails |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-161-t01"></a>B-161-T01 — check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name | — | 0 h | 1 h | Planned | templates-and-rules | PR #474 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-161.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-161-T01: PR #474 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
 ### <a id="f-112"></a>[✨ F-112](#top)
 
 **Harness changes from the F-020 owner decisions: drop the friction logs as evidence, write the behaviour-run rule**
