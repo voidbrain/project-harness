@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-141-T05",
+  "parent": "F-141",
+  "title": "In a checkout, a joined PR that gets a new head during a train never ends the lander's run",
+  "goal": "In a checkout, a joined PR that gets a new head during a train never ends the lander's run",
+  "status": "planned",
+  "acceptance": [
+    "From the fresh-context review of F-141-T04 (2026-12-12): in a checkout, a train of several PRs in which a joined PR is closed or gets a new head during the train's watch ends with exit 6 (\"a new head was pushed during train\"; landTrain splits only on 2 or 3), against the header's 'named, never the exit'; such a joined PR is named, dropped and the train rebuilt without it; also decide whether a joined PR's watch exit 4 or 5 should end the run; a test committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 475,
+      "note": "Queue B batch 18"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}
