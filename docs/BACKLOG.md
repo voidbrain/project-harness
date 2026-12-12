@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 63 h agent + 0.75 h owner across 55 open steps of 14 features and 22 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 64.5 h agent + 0.75 h owner across 56 open steps of 14 features and 23 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -842,6 +842,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="b-162"></a>[🐞 B-162](#top)
+
+**new.mjs takes the next ID from main only, so parallel PRs get the same record and step numbers**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-162-T01 — new.mjs skips IDs that open PRs already add (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-12, NERV: the main session's records collided with open PRs four times in one day (B-331 became B-332, B-337/B-338 became B-340/B-341, B-340 became B-342, F-185-T20/T21 became T22/T23): tools/new.mjs numbers from the files on the current branch, while parallel agents and records PRs hold the next numbers on open branches |
+| **Reproduce** | Open a PR that adds B-050; on another branch from main run node tools/new.mjs record B …: it writes B-050 again |
+| **Check** | Test committed failing first: new.mjs also reads the IDs added by the repository's open PRs (gh pr list and their changed docs/work files, when gh answers) and skips them; without gh it says it could not check open PRs; check:work fails a PR whose new ID is already on main |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-162-t01"></a>B-162-T01 — new.mjs skips IDs that open PRs already add | — | 0 h | 1.5 h | Planned | agent-speed | PR #476 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-162.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-162-T01: PR #476 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
 
 </details>
 
