@@ -85,7 +85,7 @@
 // it lands, the lander lists the open PRs, and each ready or running one (not a draft, a train, conflicting, failing,
 // on another base or with no checks) joins the run, named, pinned to the head it joined with. Review of #471: a joined
 // PR is left to its owner once pending for ten rounds, or once the listed PRs are settled (then the lander exits); one
-// whose own watch, outside a checkout, ends with exit 6 or 7 (F-141-T04), or one
+// whose own watch, outside a checkout, ends with exit 6 (F-141-T04), or one
 // that fails, conflicts, gets a new head or breaks a train is named, never the exit. F-141-T03: --expect is checked
 // before any wait for checks; only a watch whose MERGE_WHEN_GREEN_PARENT names its parent process, which holds the
 // lock, skips the lock; when ps fails the lock is held; a lock folder that cannot be made, or a filesystem without hard
@@ -826,10 +826,11 @@ if (trainSize) {
         for (const b of stale) console.log(leftoverSaid(b));
         if (stale.length) process.exit(9);
         const landed = await landTrain(members);
-        // F-141-T04: a joined PR landing alone (outside a checkout) that was closed, got a new head or is not marked
-        // merged in its own watch is named and left to its owner, never the exit
-        if ([6, 7].includes(landed) && members.length === 1 && joined.has(members[0].n)) {
-          say(`#${members[0].n}: joined this run; its watch ended with exit ${landed}, so it is left to its owner`);
+        // F-141-T04: a joined PR landing alone (outside a checkout) that was closed or got a new head in its own watch
+        // (exit 6) is named and left to its owner, never the exit nor taken again (a train of one never exits 7)
+        if (landed === 6 && members.length === 1 && joined.has(members[0].n)) {
+          say(`#${members[0].n}: joined this run; its watch ended with exit 6, so it is left to its owner`);
+          dropped.add(members[0].n);
           continue;
         }
         if (![0, 3, 8].includes(landed)) {

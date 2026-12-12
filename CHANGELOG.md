@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 13.1.1, 2026-12-12
 
-- **A joined PR's own watch never ends the lander's run** (F-141). F-141-T04. Patch: a fix to a copied tool; nothing a project must change. What changed: outside a checkout each ready PR lands alone, and a PR that joined the run (F-141-T02) and was then closed, given a new head or not marked merged in its own watch (exit 6 or 7) became the lander's exit and stopped the run; it is now named ("joined this run; its watch ended with exit N, so it is left to its owner") and the lander goes on with the rest. Test failing first. Upgrade notes: copy tools/merge-when-green.mjs. Skills to re-read: none.
+- **A joined PR's own watch never ends the lander's run** (F-141). F-141-T04. Patch: a fix to a copied tool; nothing a project must change. What changed: outside a checkout each ready PR lands alone, and a PR that joined the run (F-141-T02) and was then closed or given a new head in its own watch (exit 6) became the lander's exit and stopped the run; it is now named ("joined this run; its watch ended with exit 6, so it is left to its owner"), never taken again, and the lander goes on with the rest. A train of one never exits 7, so that exit needs nothing. Test failing first. Upgrade notes: copy tools/merge-when-green.mjs. Skills to re-read: none.
 
 ## 13.1.0, 2026-12-12
 
