@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-171",
+  "kind": "bug",
+  "title": "work:close writes the archive, then fails on another record's ownerLink to the closed record",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

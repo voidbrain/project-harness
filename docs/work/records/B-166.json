@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-166",
-  "kind": "bug",
-  "title": "tools/test-new.mjs reads open records of this repository, so closing them breaks CI",
-  "priority": "P3",
-  "opened": "2026-12-13",
-  "reviewed": "2026-12-13"
-}
