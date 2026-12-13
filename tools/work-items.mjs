@@ -2151,6 +2151,21 @@ export function nameRecordPr(root, config, ids, number, repository, stale = []) 
     if (!/^[BF]-\d{3}$/.test(id)) throw Error(`Name records as B-049 or F-091, not ${id}`);
     const file = local(root, `${config.records}/${id}.md`);
     if (!existsSync(file)) throw Error(`No active record ${id} in ${config.records}`);
+    // B-159: a record kept as JSON and prose has no PR / evidence row; its open steps name the PR in their prs
+    if (existsSync(local(root, `${config.records}/${id}.json`))) {
+      const steps = taskCatalog(root, config).tasks.filter((t) => t.parent === id && t.status !== 'closed');
+      if (!steps.length) throw Error(`${id}: no open step to name the PR in`);
+      for (const step of steps) {
+        const prs = (step.prs ?? []).filter((p) => p.pr === number || !stale.includes(p.pr));
+        if (!prs.some((p) => p.pr === number)) prs.push({ pr: number, note: 'recorded' });
+        if (JSON.stringify(prs) === JSON.stringify(step.prs ?? [])) continue;
+        const path = `${config.tasks}/${step.id}.json`;
+        const task = readJSON(local(root, path));
+        writeFileSync(local(root, path), JSON.stringify({ ...task, prs }, null, 2) + '\n');
+        changed.push(path);
+      }
+      continue;
+    }
     const before = readFileSync(file, 'utf8');
     let text = before.replace(PR_PLACEHOLDER, () => link);
     for (const old of stale) if (old !== number) text = text.split(prLinkText(repository, old)).join(link);

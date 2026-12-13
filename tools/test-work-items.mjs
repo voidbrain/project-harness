@@ -2552,9 +2552,12 @@ test('F-094: openPr renames the number in a follow-up commit when it was taken m
 test('B-159: with JSON records, openPr names the PR in each open step and renames a taken number', async (t) => {
   const { root, planned } = markdownRecord(t);
   migrateRecords(root, planned);
-  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, planned));
+  // the settings checkWorkItems reads are the ones openPr is given
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, c));
   const f = fakes(14);
-  const done = await openPr(root, { ...planned, repository: 'o/r' }, ['F-001'], [], f);
+  const done = await openPr(root, c, ['F-001'], [], f);
   assert.equal(done.number, 14);
   assert.equal(done.followUp, true);
   const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
