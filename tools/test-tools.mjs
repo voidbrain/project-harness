@@ -1390,6 +1390,23 @@ test('check-backlog: a UI step of a feature with a mock needs side-by-side evide
     write(dir, { 'docs/work/tasks/F-001-T02.json': step('implemented', { acceptance: [entry] }) });
     assert.notEqual(run(dir, 'check-backlog.mjs').code, 0, entry);
   }
+  // a mock with one picture per width: the entry names one of them
+  write(dir, {
+    'docs/design/river/mock-390.png': 'png',
+    'docs/work/records/F-001.json': record({
+      mock: { ...mock, picture: [mock.picture, 'docs/design/river/mock-390.png'] },
+    }),
+    'docs/work/tasks/F-001-T02.json': step('implemented', {
+      acceptance: ['Side-by-side docs/design/river/side-by-side-1440.png beside docs/design/river/mock-390.png'],
+    }),
+  });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  write(dir, { 'docs/work/tasks/F-001-T02.json': step('implemented') });
+  assert.match(
+    run(dir, 'check-backlog.mjs').out,
+    /F-001-T02: .* beside docs\/design\/river\/mock-1440\.png or docs\/design\/river\/mock-390\.png/,
+  );
+  write(dir, { 'docs/work/records/F-001.json': record({ mock }) });
   write(dir, { 'docs/work/tasks/F-001-T02.json': step('closed', { capabilities: ['bounded-edit'] }) });
   assert.equal(run(dir, 'check-backlog.mjs').code, 0);
   write(dir, { 'docs/work/records/F-001.json': record(), 'docs/work/tasks/F-001-T02.json': step('closed') });
