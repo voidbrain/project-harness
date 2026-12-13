@@ -2345,6 +2345,29 @@ test('F-091: close archives the record under its day, closes its steps and rebui
   assert.equal(checkWorkItems(root).enabled, true);
 });
 
+test('B-165: close moves a step ownerLink that points at the archived record to its archive anchor', async (t) => {
+  const root = closable(t);
+  json(join(root, config.tasks, 'F-001-T02.json'), {
+    ...task('F-001-T02'),
+    status: 'closed',
+    ownerLink: 'docs/work/records/F-001.md',
+    effort: {
+      size: 'small',
+      estimate: '0 remaining',
+      basis: 'Fixture.',
+      reviewed: '2026-11-20',
+      agentHours: 0,
+      ownerHours: 0,
+      ownerKind: 'decision',
+    },
+  });
+  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
+  await closeRecord(root, config, 'F-001', closeOptions);
+  const moved = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T02.json'), 'utf8'));
+  assert.equal(moved.ownerLink, 'docs/archive/backlog-2026.md#f-001');
+  assert.equal(checkWorkItems(root).enabled, true);
+});
+
 test('F-091: a second close on the same day shares its heading and the weekly index is regenerated', async (t) => {
   const root = closable(t, { recap: true });
   json(join(root, config.tasks, 'B-001-T01.json'), {
@@ -2525,6 +2548,30 @@ test('F-094: openPr renames the number in a follow-up commit when it was taken m
   const text = readFileSync(join(root, config.records, 'F-001.md'), 'utf8');
   assert.ok(text.includes(prLink(14)) && !text.includes('pull/13'), 'the record names the real PR only');
   assert.equal(f.calls.filter((c) => c[1] === 'commit').length, 2);
+});
+test('B-159: with JSON records, openPr names the PR in each open step and renames a taken number', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  migrateRecords(root, planned);
+  // the settings checkWorkItems reads are the ones openPr is given
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, c));
+  const f = fakes(14);
+  const done = await openPr(root, c, ['F-001'], [], f);
+  assert.equal(done.number, 14);
+  assert.equal(done.followUp, true);
+  const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  assert.deepEqual(
+    step.prs.map((p) => p.pr),
+    [14],
+  );
+  const adds = f.calls.filter((c) => c[1] === 'add');
+  assert.equal(adds.length, 2);
+  assert.ok(
+    adds.every((c) => c.includes(`${config.tasks}/F-001-T01.json`)),
+    JSON.stringify(adds),
+  );
+  assert.equal(checkWorkItems(root).enabled, true);
 });
 test('F-094: openPr refuses no records, a dirty tree, the default branch, an open PR and foreign options', async (t) => {
   const root = closable(t);
@@ -3643,6 +3690,20 @@ test('F-125-T04: migrate turns a Markdown record into JSON fields and prose, onc
   assert.equal(checkWorkItems(root).records, 2);
   // A second run has nothing left to convert.
   assert.deepEqual(migrateRecords(root, planned), { converted: [], status: [] });
+});
+
+test('B-164: once records are JSON and prose, check:work refuses a Markdown record with no JSON file', (t) => {
+  const { root, planned } = markdownRecord(t);
+  const legacy = readFileSync(join(root, config.records, 'B-001.md'), 'utf8');
+  migrateRecords(root, planned);
+  assert.equal(checkWorkItems(root).records, 2);
+  // a record from a branch cut before the migration: the old table layout, no JSON file
+  writeFileSync(join(root, config.records, 'B-002.md'), legacy.replace('### B-001', '### B-002'));
+  const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  json(join(root, config.tasks, 'B-002-T01.json'), { ...step, id: 'B-002-T01', parent: 'B-002' });
+  // a fresh ledger, so only the missing JSON file can fail the check (review)
+  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, planned));
+  assert.throws(() => checkWorkItems(root), /B-002\.md has no B-002\.json.*work-items migrate/);
 });
 
 test('F-125-T04: a held record keeps its hold, a verified one its verification, and a status change is reported', (t) => {

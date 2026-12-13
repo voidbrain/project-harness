@@ -436,6 +436,30 @@ test('merge-when-green: without a flag it waits for running checks, then lands t
   assert.match(r.out, /#8: merged \(train #101\)/);
 });
 
+test('merge-when-green: in a checkout, the clean worktree of a PR it lands is removed with its branch (B-163)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  const tree = (n) => {
+    const path = join(f.root, `tree ${n}`);
+    git(f.dir, 'worktree', 'add', '-q', path, `pr-${n}`);
+    return path;
+  };
+  const [seven, eight, nine] = [tree(7), tree(8), tree(9)];
+  write(eight, { 'wip.txt': 'uncommitted\n' });
+  const failing = [{ name: 'check', status: 'COMPLETED', conclusion: 'FAILURE' }];
+  f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9, { statusCheckRollup: failing }) });
+  const r = f.run(['7', '8', '9']);
+  assert.equal(r.code, 3, r.out);
+  assert.deepEqual(f.log(), ['create 101 train/7-8 Merge train: #7, #8', 'merge 101']);
+  // #7 landed clean: worktree and local branch gone; #8 landed with uncommitted work: kept and named; #9 not merged
+  assert.equal(existsSync(seven), false, r.out);
+  assert.equal(git(f.dir, 'branch', '--list', 'pr-7'), '');
+  assert.match(r.out, /#7: removed its worktree /);
+  assert.ok(existsSync(join(eight, 'wip.txt')), r.out);
+  assert.match(r.out, /#8: its worktree .* has uncommitted changes: kept/);
+  assert.ok(existsSync(nine), r.out);
+  assert.doesNotMatch(r.out, /#9: (removed|its worktree)/);
+});
+
 test('merge-when-green --one: lands the listed PRs one at a time, as before trains (B-152)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
   f.state({ 7: f.pr(7), 8: f.pr(8) });
