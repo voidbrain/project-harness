@@ -61,6 +61,8 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
 } else if (a[0] === 'api' && a.includes('PUT')) {
   const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).split('/').at(-2);
+  // \`refuse\`: GitHub refuses to update these PRs' branches (an HTTP 422)
+  if ((st.refuse ?? []).includes(Number(n))) { process.stderr.write('HTTP 422: Unprocessable Entity'); process.exit(1); }
   log('update ' + n);
   Object.assign(st.prs[n], { headRefOid: 'u' + n, updatedFrom: st.prs[n].headRefOid, updatedBase: rgit('rev-parse', 'refs/heads/main'), statusCheckRollup: check(!st.broken.includes(Number(n))) });
   save();
@@ -789,4 +791,50 @@ test("merge-when-green: outside a checkout, a joined PR closed or given a new he
     assert.match(r.out, /#8: joined this run; its watch ended with exit 6, so it is left to its owner/, r.out);
     assert.deepEqual(f.log(), ['merge 7'], why);
   }
+});
+
+test('merge-when-green: in a checkout, a joined PR closed or given a new head during a train is named and the train is built again without it (F-141-T05)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  for (const [mid, why] of [
+    [{ 8: { headRefOid: 'f'.repeat(40) } }, 'new head'],
+    [{ 8: { state: 'CLOSED' } }, 'closed'],
+  ]) {
+    // #8 joins the run of #7; while their train runs it changes, so the train's watch ends with exit 6
+    f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { mid });
+    const r = f.run(['7'], f.dir, 20_000);
+    assert.equal(r.code, 0, `${why}: ${r.out}`);
+    assert.match(r.out, /#8: joined this run; it changed during the train, so it is left to its owner/, r.out);
+    assert.deepEqual(
+      f.log(),
+      ['create 101 train/7-8 Merge train: #7, #8', 'close 101 --delete-branch --repo octocat/hello-world', 'merge 7'],
+      why,
+    );
+  }
+});
+
+test("merge-when-green: a joined PR whose own watch ends with exit 5 (its update refused) is named, never the lander's exit (F-141-T05)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  const elsewhere = join(f.root, 'elsewhere');
+  mkdirSync(elsewhere);
+  // outside a checkout each lands alone: #7 first, then #8 is behind main and GitHub refuses to update it
+  f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { refuse: [8] });
+  const r = f.run(['7'], elsewhere, 20_000);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#8: behind main and GitHub refused to update it/, r.out);
+  assert.match(r.out, /#8: joined this run; its watch ended with exit 5, so it is left to its owner/, r.out);
+  assert.deepEqual(f.log(), ['merge 7']);
+});
+
+test('merge-when-green: a train rebuilt down to one joined PR whose own watch ends with exit 6 names it, never the exit (review of #479)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  // #8 and #9 join the run of #7; while their train runs #7 merges and #9 is closed, so the train is built again as
+  // the joined #8 alone, whose own watch then sees a new head (exit 6)
+  f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9) }, [], [], {
+    mid: { 7: { state: 'MERGED' }, 9: { state: 'CLOSED' } },
+    turn: { 8: [4, { headRefOid: 'e'.repeat(40) }] },
+  });
+  const r = f.run(['7'], f.dir, 20_000);
+  assert.match(r.out, /#9: joined this run; it changed during the train, so it is left to its owner/, r.out);
+  assert.match(r.out, /#8: joined this run; its watch ended with exit 6, so it is left to its owner/, r.out);
+  assert.equal(r.code, 0, r.out);
 });
