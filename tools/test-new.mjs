@@ -796,30 +796,59 @@ test('F-140-T01: check-template builds the ledger first: a fresh clone passes an
   assert.doesNotMatch(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), /Stale/);
 });
 
-test('B-147: new.mjs refuses a 100th step, names the way on and writes nothing', (t) => {
+// B-166: a copy with a record of its own (and its T01), written by new.mjs and committed, so no test reads this
+// repository's open records, which a closing sweep archives.
+function seeded(t) {
   const root = copy(t);
-  const last = JSON.parse(readFileSync(join(root, 'docs/work/tasks/B-147-T01.json'), 'utf8'));
+  const r = withEnv(
+    root,
+    ghBin(root, []),
+    'tools/new.mjs',
+    'record',
+    'B',
+    '--title',
+    'fixture record',
+    '--issue',
+    'i',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--area',
+    'templates-and-rules',
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  execFileSync('git', ['add', '-A'], { cwd: root });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'seed'], {
+    cwd: root,
+  });
+  return { root, id: r.stdout.match(/\b(B-\d{3})-T01\b/)[1] };
+}
+
+test('B-147: new.mjs refuses a 100th step, names the way on and writes nothing', (t) => {
+  const { root, id } = seeded(t);
+  const last = JSON.parse(readFileSync(join(root, `docs/work/tasks/${id}-T01.json`), 'utf8'));
   writeFileSync(
-    join(root, 'docs/work/tasks/B-147-T99.json'),
-    JSON.stringify({ ...last, id: 'B-147-T99' }, null, 2) + '\n',
+    join(root, `docs/work/tasks/${id}-T99.json`),
+    JSON.stringify({ ...last, id: `${id}-T99` }, null, 2) + '\n',
   );
   execFileSync('git', ['add', '-A'], { cwd: root });
   execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'T99'], {
     cwd: root,
   });
-  const r = node(root, 'tools/new.mjs', 'step', 'B-147', '--title', 'one more', '--acceptance', 'a');
+  const r = node(root, 'tools/new.mjs', 'step', id, '--title', 'one more', '--acceptance', 'a');
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stderr, /B-147 has used its 99 step numbers.*new record.*node tools\/new\.mjs record/);
+  assert.match(r.stderr, new RegExp(`${id} has used its 99 step numbers.*new record.*node tools/new\\.mjs record`));
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
 });
 
 // B-150: a step's area lives in its task file; new.mjs takes --area, inherits the record's, refuses a wrong or missing one.
 test('B-150: new.mjs takes --area, a step inherits its record area, a wrong or missing one is refused', (t) => {
-  const root = copy(t);
+  const { root, id } = seeded(t);
   const task = (id) => JSON.parse(readFileSync(join(root, `docs/work/tasks/${id}.json`), 'utf8'));
   const clean = () => assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
   const add = (...args) => node(root, 'tools/new.mjs', ...args);
-  let r = add('step', 'B-139', '--title', 'x', '--acceptance', 'a', '--area', 'nowhere');
+  let r = add('step', id, '--title', 'x', '--acceptance', 'a', '--area', 'nowhere');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stderr, /--area is one of docs\/areas\.json's areas: one-version, .*templates-and-rules/);
   clean();
@@ -827,26 +856,26 @@ test('B-150: new.mjs takes --area, a step inherits its record area, a wrong or m
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stderr, /--area is required.*one-version, /);
   clean();
-  r = add('step', 'B-139', '--title', 'inherits', '--acceptance', 'a');
+  r = add('step', id, '--title', 'inherits', '--acceptance', 'a');
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.deepEqual(task('B-139-T02').areas, ['templates-and-rules']);
-  r = add('step', 'B-139', '--title', 'given', '--acceptance', 'a', '--area', 'agent-speed');
+  assert.deepEqual(task(`${id}-T02`).areas, ['templates-and-rules']);
+  r = add('step', id, '--title', 'given', '--acceptance', 'a', '--area', 'agent-speed');
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.deepEqual(task('B-139-T03').areas, ['agent-speed']);
+  assert.deepEqual(task(`${id}-T03`).areas, ['agent-speed']);
   r = add('record', 'B', '--title', 'y', '--issue', 'i', '--reproduce', 'r', '--check', 'c', '--area', 'one-version');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const made = r.stdout.match(/([BF]-\d{3}-T01)/)[1];
   assert.deepEqual(task(made).areas, ['one-version']);
-  const bare = task('B-139-T01');
+  const bare = task(`${id}-T01`);
   delete bare.areas;
-  bare.status = 'planned'; // an open step: this branch marks B-139-T01 implemented
-  writeFileSync(join(root, 'docs/work/tasks/B-139-T01.json'), JSON.stringify(bare, null, 2) + '\n');
-  for (const id of ['B-139-T02', 'B-139-T03']) rmSync(join(root, `docs/work/tasks/${id}.json`));
-  r = add('step', 'B-139', '--title', 'none', '--acceptance', 'a');
+  bare.status = 'planned'; // an open step
+  writeFileSync(join(root, `docs/work/tasks/${id}-T01.json`), JSON.stringify(bare, null, 2) + '\n');
+  for (const step of [`${id}-T02`, `${id}-T03`]) rmSync(join(root, `docs/work/tasks/${step}.json`));
+  r = add('step', id, '--title', 'none', '--acceptance', 'a');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stderr, /--area is required.*templates-and-rules/);
   r = node(root, 'tools/check-backlog.mjs');
-  assert.match(r.stdout, /B-139-T01: an open step with no area/);
+  assert.match(r.stdout, new RegExp(`${id}-T01: an open step with no area`));
 });
 
 // B-162: a fake gh whose `pr list` prints the given open PRs (number and changed files); null: gh does not answer.
@@ -869,11 +898,11 @@ const highest = (root, kind) =>
   );
 
 test('B-162: new.mjs skips the record and step IDs that open PRs already add', (t) => {
-  const root = copy(t);
+  const { root, id: rec } = seeded(t);
   const n = highest(root, 'B');
   const id = (k) => `B-${String(k).padStart(3, '0')}`;
-  const steps = readdirSync(join(root, 'docs/work/tasks')).filter((f) => f.startsWith('B-139-T')).length;
-  const step = (k) => `B-139-T${String(k).padStart(2, '0')}`;
+  const steps = readdirSync(join(root, 'docs/work/tasks')).filter((f) => f.startsWith(rec + '-T')).length;
+  const step = (k) => `${rec}-T${String(k).padStart(2, '0')}`;
   const env = ghBin(root, [
     {
       number: 7,
@@ -904,7 +933,7 @@ test('B-162: new.mjs skips the record and step IDs that open PRs already add', (
   );
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(existsSync(join(root, `docs/work/tasks/${id(n + 3)}-T01.json`)), r.stdout);
-  r = withEnv(root, env, 'tools/new.mjs', 'step', 'B-139', '--title', 'next', '--acceptance', 'a');
+  r = withEnv(root, env, 'tools/new.mjs', 'step', rec, '--title', 'next', '--acceptance', 'a');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(existsSync(join(root, `docs/work/tasks/${step(steps + 2)}.json`)), r.stdout);
   assert.ok(!existsSync(join(root, `docs/work/tasks/${step(steps + 1)}.json`)));
