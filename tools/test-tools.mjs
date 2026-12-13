@@ -1330,6 +1330,106 @@ test('check-backlog: proposals blocks and the task proposals field are validated
   );
 });
 
+// F-145-T02: a UI step (capability ui) of a feature with a mock, once implemented, verified or closed, names a
+// side-by-side screenshot beside the mock in one evidence entry; a record without a mock is unchanged. Review of #478:
+// only a step whose dated status (Implemented, Verified or Closed with a day) is on or after mock.approved; an
+// undated step counts as before. The cases below carry a dated status since that change.
+test('check-backlog: a UI step of a feature with a mock needs side-by-side evidence', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const mock = {
+    picture: 'docs/design/river/mock-1440.png',
+    source: 'docs/design/river/mock.html',
+    approved: '2026-12-11',
+    by: 'owner',
+  };
+  const record = (extra = {}) =>
+    JSON.stringify({ version: 1, id: 'F-001', kind: 'feature', title: 'River', priority: 'P2', ...extra });
+  const step = (status, fields = {}) =>
+    JSON.stringify({
+      id: 'F-001-T02',
+      parent: 'F-001',
+      status,
+      capabilities: ['ui'],
+      acceptance: ['Built', 'Implemented 2026-12-12'],
+      ...fields,
+    });
+  const sideBySide = 'Side-by-side docs/design/river/side-by-side-1440.png beside docs/design/river/mock-1440.png';
+  write(dir, {
+    'docs/BACKLOG.md': '# Backlog\n',
+    'docs/design/river/mock-1440.png': 'png',
+    'docs/design/river/mock.html': '<html></html>',
+    'docs/design/river/side-by-side-1440.png': 'png',
+    'docs/work/records/F-001.json': record({ mock }),
+    'docs/work/tasks/F-001-T02.json': step('planned'),
+  });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  for (const status of ['implemented', 'verified', 'closed']) {
+    write(dir, { 'docs/work/tasks/F-001-T02.json': step(status) });
+    const r = run(dir, 'check-backlog.mjs');
+    assert.notEqual(r.code, 0, status);
+    assert.match(
+      r.out,
+      /F-001-T02: a UI step of F-001 with a mock, \w+, names no side-by-side screenshot beside docs\/design\/river\/mock-1440\.png/,
+    );
+  }
+  for (const fields of [
+    { acceptance: ['Built', `Implemented 2026-12-12; ${sideBySide} (1440 px, dark)`] },
+    { prs: [{ pr: 7, note: sideBySide }] },
+    { review: sideBySide },
+  ]) {
+    write(dir, { 'docs/work/tasks/F-001-T02.json': step('implemented', fields) });
+    assert.equal(run(dir, 'check-backlog.mjs').code, 0, JSON.stringify(fields));
+  }
+  for (const entry of [
+    'docs/design/river/side-by-side-1440.png beside docs/design/river/mock-1440.png',
+    'Side-by-side docs/design/river/side-by-side-1440.png',
+    'Side-by-side docs/design/river/missing.png beside docs/design/river/mock-1440.png',
+    'Side-by-side docs/design/other/side-by-side-1440.png beside docs/design/river/mock-1440.png',
+    'Side-by-side docs/design/river/mock-1440.png',
+  ]) {
+    write(dir, {
+      'docs/work/tasks/F-001-T02.json': step('implemented', { acceptance: ['Implemented 2026-12-12', entry] }),
+    });
+    assert.notEqual(run(dir, 'check-backlog.mjs').code, 0, entry);
+  }
+  // a mock with one picture per width: the entry names one of them
+  write(dir, {
+    'docs/design/river/mock-390.png': 'png',
+    'docs/work/records/F-001.json': record({
+      mock: { ...mock, picture: [mock.picture, 'docs/design/river/mock-390.png'] },
+    }),
+    'docs/work/tasks/F-001-T02.json': step('implemented', {
+      acceptance: [
+        'Implemented 2026-12-12',
+        'Side-by-side docs/design/river/side-by-side-1440.png beside docs/design/river/mock-390.png',
+      ],
+    }),
+  });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  write(dir, { 'docs/work/tasks/F-001-T02.json': step('implemented') });
+  assert.match(
+    run(dir, 'check-backlog.mjs').out,
+    /F-001-T02: .* beside docs\/design\/river\/mock-1440\.png or docs\/design\/river\/mock-390\.png/,
+  );
+  write(dir, { 'docs/work/records/F-001.json': record({ mock }) });
+  // the cut-off: a step closed before the approval, or with no dated status, needs nothing; on or after it, it does
+  for (const [acceptance, code] of [
+    [['Built', 'Closed 2026-12-10: done'], 0],
+    [['Built'], 0],
+    [['Built', 'Closed 2026-12-11: done'], 1],
+    [['Built', '2026-12-09 planned; Verified 2026-12-14'], 1],
+  ]) {
+    write(dir, { 'docs/work/tasks/F-001-T02.json': step('closed', { acceptance }) });
+    assert.equal(run(dir, 'check-backlog.mjs').code === 0 ? 0 : 1, code, JSON.stringify(acceptance));
+  }
+  write(dir, { 'docs/work/tasks/F-001-T02.json': step('closed', { capabilities: ['bounded-edit'] }) });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0);
+  write(dir, { 'docs/work/records/F-001.json': record(), 'docs/work/tasks/F-001-T02.json': step('closed') });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0);
+});
+
 test("check-backlog: a record in a year's archive closed that year", (t) => {
   const dir = tmp(t);
   git(dir, 'init', '-q', '-b', 'main');
