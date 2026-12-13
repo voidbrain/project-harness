@@ -1331,7 +1331,9 @@ test('check-backlog: proposals blocks and the task proposals field are validated
 });
 
 // F-145-T02: a UI step (capability ui) of a feature with a mock, once implemented, verified or closed, names a
-// side-by-side screenshot beside the mock in one evidence entry; a record without a mock is unchanged.
+// side-by-side screenshot beside the mock in one evidence entry; a record without a mock is unchanged. Review of #478:
+// only a step whose dated status (Implemented, Verified or Closed with a day) is on or after mock.approved; an
+// undated step counts as before. The cases below carry a dated status since that change.
 test('check-backlog: a UI step of a feature with a mock needs side-by-side evidence', (t) => {
   const dir = tmp(t);
   git(dir, 'init', '-q', '-b', 'main');
@@ -1350,7 +1352,7 @@ test('check-backlog: a UI step of a feature with a mock needs side-by-side evide
       parent: 'F-001',
       status,
       capabilities: ['ui'],
-      acceptance: ['Built'],
+      acceptance: ['Built', 'Implemented 2026-12-12'],
       ...fields,
     });
   const sideBySide = 'Side-by-side docs/design/river/side-by-side-1440.png beside docs/design/river/mock-1440.png';
@@ -1373,7 +1375,7 @@ test('check-backlog: a UI step of a feature with a mock needs side-by-side evide
     );
   }
   for (const fields of [
-    { acceptance: ['Built', `${sideBySide} (1440 px, dark)`] },
+    { acceptance: ['Built', `Implemented 2026-12-12; ${sideBySide} (1440 px, dark)`] },
     { prs: [{ pr: 7, note: sideBySide }] },
     { review: sideBySide },
   ]) {
@@ -1387,7 +1389,9 @@ test('check-backlog: a UI step of a feature with a mock needs side-by-side evide
     'Side-by-side docs/design/other/side-by-side-1440.png beside docs/design/river/mock-1440.png',
     'Side-by-side docs/design/river/mock-1440.png',
   ]) {
-    write(dir, { 'docs/work/tasks/F-001-T02.json': step('implemented', { acceptance: [entry] }) });
+    write(dir, {
+      'docs/work/tasks/F-001-T02.json': step('implemented', { acceptance: ['Implemented 2026-12-12', entry] }),
+    });
     assert.notEqual(run(dir, 'check-backlog.mjs').code, 0, entry);
   }
   // a mock with one picture per width: the entry names one of them
@@ -1397,7 +1401,10 @@ test('check-backlog: a UI step of a feature with a mock needs side-by-side evide
       mock: { ...mock, picture: [mock.picture, 'docs/design/river/mock-390.png'] },
     }),
     'docs/work/tasks/F-001-T02.json': step('implemented', {
-      acceptance: ['Side-by-side docs/design/river/side-by-side-1440.png beside docs/design/river/mock-390.png'],
+      acceptance: [
+        'Implemented 2026-12-12',
+        'Side-by-side docs/design/river/side-by-side-1440.png beside docs/design/river/mock-390.png',
+      ],
     }),
   });
   assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
@@ -1407,6 +1414,16 @@ test('check-backlog: a UI step of a feature with a mock needs side-by-side evide
     /F-001-T02: .* beside docs\/design\/river\/mock-1440\.png or docs\/design\/river\/mock-390\.png/,
   );
   write(dir, { 'docs/work/records/F-001.json': record({ mock }) });
+  // the cut-off: a step closed before the approval, or with no dated status, needs nothing; on or after it, it does
+  for (const [acceptance, code] of [
+    [['Built', 'Closed 2026-12-10: done'], 0],
+    [['Built'], 0],
+    [['Built', 'Closed 2026-12-11: done'], 1],
+    [['Built', '2026-12-09 planned; Verified 2026-12-14'], 1],
+  ]) {
+    write(dir, { 'docs/work/tasks/F-001-T02.json': step('closed', { acceptance }) });
+    assert.equal(run(dir, 'check-backlog.mjs').code === 0 ? 0 : 1, code, JSON.stringify(acceptance));
+  }
   write(dir, { 'docs/work/tasks/F-001-T02.json': step('closed', { capabilities: ['bounded-edit'] }) });
   assert.equal(run(dir, 'check-backlog.mjs').code, 0);
   write(dir, { 'docs/work/records/F-001.json': record(), 'docs/work/tasks/F-001-T02.json': step('closed') });
