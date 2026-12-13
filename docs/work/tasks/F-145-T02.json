@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-145-T02",
+  "parent": "F-145",
+  "title": "check:backlog fails a UI step of a feature with a mock that has no side-by-side evidence",
+  "goal": "check:backlog fails a UI step of a feature with a mock that has no side-by-side evidence",
+  "status": "planned",
+  "acceptance": [
+    "check:backlog (and its tests, a failing fixture first): a record with a mock field, a UI step of it implemented or closed without a side-by-side screenshot named in its evidence, fails with the step ID and the mock path; a step with it passes; a record without a mock is unchanged"
+  ],
+  "dependsOn": [
+    "F-145-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
