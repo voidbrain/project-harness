@@ -343,6 +343,13 @@ test('new.mjs brief prints every standard sub-agent rule; a hand-made brief miss
   assert.match(brief(['--repo', 'example/app', '--task', 't']), /Stop at ready/);
   assert.equal(checkBrief(text.replace(BRIEF_RULES[1], '')).length, 1);
   assert.throws(() => brief(['--repo', 'r', '--task', 't', '--land', 'maybe']), /--land/);
+  // B-163: whether it lands or stops at ready, the last rule says how its worktree is removed
+  for (const land of ['yes', 'no']) {
+    const rules = brief(['--repo', 'r', '--task', 't', '--land', land])
+      .split('\n')
+      .filter((l) => l.startsWith('- '));
+    assert.match(rules.at(-1), /worktree/, land);
+  }
 });
 
 test('new.mjs decision writes a page with every section and indexes it; a hand-made page missing one fails', async (t) => {
