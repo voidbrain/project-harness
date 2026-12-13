@@ -829,7 +829,8 @@ if (trainSize) {
         let landed = await landTrain(members);
         // F-141-T05: in a checkout, a train closed unmerged (exit 6) because joined PRs were closed, made drafts or got
         // new heads: they are named and left to their owners, and the train is built again from the others still open
-        for (let left = members; landed === 6 && left.length > 1;) {
+        let left = members;
+        while (landed === 6 && left.length > 1) {
           const now = new Map();
           for (const m of left)
             now.set(
@@ -853,20 +854,21 @@ if (trainSize) {
         // F-141-T04: a joined PR landing alone that was closed or got a new head in its own watch (exit 6) is named and
         // left to its owner, never the exit nor taken again (a train of one never exits 7); F-141-T05: so is one whose
         // watch left the merge queue (4) or whose branch GitHub refused to update (5): each is that PR's alone
-        if ([4, 5, 6].includes(landed) && members.length === 1 && joined.has(members[0].n)) {
-          say(`#${members[0].n}: joined this run; its watch ended with exit ${landed}, so it is left to its owner`);
-          dropped.add(members[0].n);
+        // review of #479: a train rebuilt down to one joined PR counts as that PR landing alone
+        if ([4, 5, 6].includes(landed) && left.length === 1 && joined.has(left[0].n)) {
+          say(`#${left[0].n}: joined this run; its watch ended with exit ${landed}, so it is left to its owner`);
+          dropped.add(left[0].n);
           continue;
         }
         if (![0, 3, 8].includes(landed)) {
-          const left = [
+          const unseen = [
             ...trains
               .slice(k + 1)
               .flat()
               .map((p) => p.n),
             ...rest,
           ];
-          if (left.length) console.log(`not looked at: ${left.map((n) => `#${n}`).join(', ')}`);
+          if (unseen.length) console.log(`not looked at: ${unseen.map((n) => `#${n}`).join(', ')}`);
           process.exit(landed);
         }
         // review of #471: a joined PR that went back is named (above), never the exit
