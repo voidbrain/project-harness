@@ -457,11 +457,12 @@ const mocks = new Map();
 if (existsSync(recordDir))
   for (const f of readdirSync(recordDir).filter((f) => f.endsWith('.json'))) {
     try {
-      const picture = JSON.parse(readFileSync(resolve(recordDir, f), 'utf8')).mock?.picture;
+      const mock = JSON.parse(readFileSync(resolve(recordDir, f), 'utf8')).mock,
+        picture = mock?.picture;
       const pictures = (Array.isArray(picture) ? picture : [picture]).filter(
         (p) => typeof p === 'string' && /^docs\/design\/[^/]+\//.test(p),
       );
-      if (pictures.length) mocks.set(f.slice(0, -5), pictures);
+      if (pictures.length) mocks.set(f.slice(0, -5), { pictures, approved: String(mock.approved ?? '') });
     } catch {
       // check:work reports a record that is not JSON
     }
@@ -474,16 +475,24 @@ if (mocks.size && existsSync(taskDir))
     } catch {
       continue;
     }
-    const pictures = mocks.get(task?.parent);
+    const { pictures, approved } = mocks.get(task?.parent) ?? {};
     if (!pictures || !task.capabilities?.includes?.('ui')) continue;
     if (!['implemented', 'verified', 'closed'].includes(task.status)) continue;
+    const entries = [...(task.acceptance ?? []), ...(task.prs ?? []).map((p) => p?.note), task.review].filter(
+      (v) => typeof v === 'string',
+    );
+    // review of #478: the day the step reached its status (the latest day in an entry naming Implemented, Verified or
+    // Closed); a step that got there before the mock was approved, or names no such day, needs no side-by-side
+    const reached = entries
+      .filter((v) => /\b(?:implemented|verified|closed)\b/i.test(v))
+      .flatMap((v) => v.match(/\b\d{4}-\d{2}-\d{2}\b/g) ?? [])
+      .sort()
+      .at(-1);
+    if (!reached || reached < approved) continue;
     const folder = pictures[0].slice(0, pictures[0].lastIndexOf('/') + 1);
     const shot = new RegExp(
       `${folder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\w./-]+\\.(?:png|jpe?g|webp|gif|avif|svg)`,
       'g',
-    );
-    const entries = [...(task.acceptance ?? []), ...(task.prs ?? []).map((p) => p?.note), task.review].filter(
-      (v) => typeof v === 'string',
     );
     const shown = entries.some(
       (v) =>
