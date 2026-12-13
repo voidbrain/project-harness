@@ -34,6 +34,10 @@
     {
       "pr": 487,
       "note": "implemented"
+    },
+    {
+      "pr": 490,
+      "note": "release 13.2.0"
     }
   ],
   "areas": [
