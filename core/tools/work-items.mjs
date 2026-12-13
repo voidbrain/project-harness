@@ -2106,13 +2106,22 @@ export async function closeRecord(
   if (archive.includes('<!-- archive-recap:start -->') && existsSync(fileURLToPath(recapTool)))
     archive = (await import(recapTool.href)).archiveRecap(archive);
 
+  // B-165: a step's ownerLink to the record page follows the record into the archive, closed steps included
+  const recordRel = `${config.records}/${id}.md`;
+  const ownerLink = (link) =>
+    typeof link === 'string' && link.split('#')[0] === recordRel ? `${archiveRel}#${id.toLowerCase()}` : link;
   for (const { file, task } of steps) {
-    if (task.status === 'closed') continue;
+    if (task.status === 'closed') {
+      if (ownerLink(task.ownerLink) !== task.ownerLink)
+        writeFileSync(file, JSON.stringify({ ...task, ownerLink: ownerLink(task.ownerLink) }, null, 2) + '\n');
+      continue;
+    }
     const e = { ...task.effort };
     for (const key of ['agentHours', 'ownerHours', 'days']) if (key in e) e[key] = 0;
     e.estimate = '0 remaining';
     e.basis = `${e.basis.trim()} Closed ${day}.`.slice(0, 2000);
-    writeFileSync(file, JSON.stringify({ ...task, status: 'closed', effort: e }, null, 2) + '\n');
+    const link = ownerLink(task.ownerLink); // undefined stays out of the JSON
+    writeFileSync(file, JSON.stringify({ ...task, ownerLink: link, status: 'closed', effort: e }, null, 2) + '\n');
   }
   // Steps first (a rerun skips closed ones), then the archive, then the active record; the ledger is derived.
   writeFileSync(archiveFile, archive);
