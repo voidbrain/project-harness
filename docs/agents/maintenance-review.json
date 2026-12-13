@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-13T16:48:24.463Z",
+  "reviewed": "2026-12-13T21:39:38.162Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -18,7 +18,7 @@
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
     "core/tools/friction.mjs": "0b9956d4a2d1aa8a56d2def0f209faf1e8013f15c73a3dbd06b60ba25be0c3f9",
     "core/tools/maintenance.mjs": "d410e162da5acd79fa36c95a9a1d52dc28d533133dd25cd0223ecd12e8e0d878",
-    "core/tools/work-usage.mjs": "780c9ca35d2057e6ac86ca1f6168a8e315622919215dc317ae6238e875bcf023",
+    "core/tools/work-usage.mjs": "54c813415605b36b50628d00f121cc8598d113cb6e08434215a4a6c98d6d8385",
     "docs/BACKLOG-RULES.md": "7875bc876b72e438cf663d65fd5fffc61cd49f38e751dbdf9377d15ef0c76b8d",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
@@ -121,6 +121,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-usage.mjs",
+      "evidence": "B-142-T01 in #483: the step-belongs-to-item check compares strings instead of building a RegExp from --item (code-scanning js/regex-injection, core and copy); same inputs accepted, refusals tested in tools/test-work-usage.mjs; two tests read generated-code values from data files"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",
