@@ -439,9 +439,14 @@ test('clean local snapshots read committed content at the reported SHA', (t) => 
   const { home, component } = solution(t);
   const file = join(component, 'docs/BACKLOG.md'),
     mock = join(home, 'fs-mock.mjs');
+  // B-142: the mock's code is a constant; the file and its new content come from data next to it.
+  write(
+    join(home, 'fs-mock.json'),
+    JSON.stringify({ file, content: record('F-001', { title: 'Uncommitted mid-read mutation' }) }),
+  );
   write(
     mock,
-    `import fs from 'node:fs'; import {syncBuiltinESMExports} from 'node:module'; const read=fs.readFileSync; fs.readFileSync=function(file,...args){if(String(file)===${JSON.stringify(file)})fs.writeFileSync(file,${JSON.stringify(record('F-001', { title: 'Uncommitted mid-read mutation' }))});return read.call(this,file,...args);};syncBuiltinESMExports();`,
+    `import fs from 'node:fs'; import {syncBuiltinESMExports} from 'node:module'; const {file: target, content} = JSON.parse(fs.readFileSync(new URL('./fs-mock.json', import.meta.url), 'utf8')); const read=fs.readFileSync; fs.readFileSync=function(file,...args){if(String(file)===target)fs.writeFileSync(file,content);return read.call(this,file,...args);};syncBuiltinESMExports();`,
   );
   const r = readJson(home, [], mock);
   assert.equal(r.code, 0, r.err);
