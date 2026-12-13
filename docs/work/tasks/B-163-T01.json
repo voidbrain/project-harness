@@ -4,9 +4,10 @@
   "parent": "B-163",
   "title": "Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree",
   "goal": "Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "check:freshness lists every worktree of this repository whose branch is merged or gone on origin and that has no uncommitted or unpushed work, with the command that removes them; the lander removes the worktree of the PR it lands when it is clean; the sub-agent brief (new.mjs brief) ends with removing its own worktree; tests across freshness, the lander and the brief"
+    "check:freshness lists every worktree of this repository whose branch is merged or gone on origin and that has no uncommitted or unpushed work, with the command that removes them; the lander removes the worktree of the PR it lands when it is clean; the sub-agent brief (new.mjs brief) ends with removing its own worktree; tests across freshness, the lander and the brief",
+    "Implemented 2026-12-14 (Harness queue batch 1, tests failing first in tools/test-tools.mjs, tools/test-merge-train.mjs and tools/test-new.mjs): check:freshness names each worktree (never the primary) with nothing uncommitted whose branch is merged into the default branch (off its first-parent line, so a fresh worktree from main is not named) or whose upstream is gone, with git worktree remove <path> (removing a worktree keeps its branch, so nothing unpushed is lost); in a checkout the lander, once a PR has merged, removes the clean worktree whose branch is on the merged head and that local branch, keeps and names one with uncommitted changes, never the one it runs in; the brief's last rule names the worktree in both forms (land: remove it; stop at ready: the lander removes it when clean)."
   ],
   "dependsOn": [],
   "resources": [

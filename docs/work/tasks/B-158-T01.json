@@ -4,9 +4,10 @@
   "parent": "B-158",
   "title": "The lander reads behind_by without the 1 MiB limit",
   "goal": "The lander reads behind_by without the 1 MiB limit",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-158-T01: test first (a compare answer over 1 MiB, the PR merges); then the compare call asks only for behind_by (gh api --jq .behind_by) or reads with a large maxBuffer like the neighbouring tools; a train's watch uses the same call."
+    "B-158-T01: test first (a compare answer over 1 MiB, the PR merges); then the compare call asks only for behind_by (gh api --jq .behind_by) or reads with a large maxBuffer like the neighbouring tools; a train's watch uses the same call.",
+    "Implemented 2026-12-14 (Harness queue batch 1, test failing first in tools/test-tools.mjs): merge-when-green reads every gh answer with a 256 MiB maxBuffer, like guard.mjs, so a compare answer over 1 MiB is read and the PR merges; a train's watch uses the same gh call."
   ],
   "dependsOn": [],
   "resources": [
