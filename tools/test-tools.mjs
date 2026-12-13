@@ -2393,7 +2393,8 @@ test('F-130-T02: check-conventions reports a registered name defined outside its
       version: 1,
       entities: [{ id: 's', file: 'src/core/steps.ts', names: ['isOwner', 'state$'] }],
     },
-    'src/app/forecast.ts': 'const isOwner$ = 1;\nconst state$ = 2;\n',
+    // B-161 (deliberate change): only a function value defines a helper again, so both hold functions here.
+    'src/app/forecast.ts': 'const isOwner$ = () => 1;\nconst state$ = () => 2;\n',
   });
   r = run(dir, 'check-conventions.mjs');
   assert.doesNotMatch(r.out, /forecast\.ts:1/);
