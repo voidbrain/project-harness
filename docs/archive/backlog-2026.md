@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -6341,42 +6341,6 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 
 ## Closed 2026-12-13
 
-### B-150
-
-**new.mjs writes steps without an area, so every new step lands in misc**
-
-| Signal | Priority | Status | Effort |
-|:---:|---|---|---|
-| 🔵 | ◻️ P2 | Closed | 🟢 Small |
-
-💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-09, in NERV: 162 steps (124 h left) sat in the area misc, because a step's area lives in its task file (areas) and new.mjs record and new.mjs step take no area; every step created after docs/areas.json was set up fell into misc and made it NERV's largest area. NERV gave its open steps the area of their record by hand. |
-| **Reproduce** | In a project with docs/areas.json, run node tools/new.mjs step <record> … : the task file has no areas. |
-| **Check** | B-150-T01: a test committed failing first; new.mjs record and step take --area (one of docs/areas.json); a new step without --area takes the area of its record's other steps; when the project has docs/areas.json and none can be found, new.mjs refuses and lists the areas; check:backlog warns on an open step with no area in such a project; released in a minor (12.10.0: new.mjs refuses a record or step without an area where docs/areas.json exists) |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-09: opened; first step B-150-T01.
-
-**Estimates:** No remaining effort.
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-09 |
-| Verification | Pending |
-| Reviewed | 2026-12-09 |
-
-</details>
-
----
-
 ### B-146
 
 **check:freshness fails CI on a due enforced audit with no error line**
@@ -6397,42 +6361,6 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-08: opened; first step B-146-T01.
-
-**Estimates:** No remaining effort.
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-08 |
-| Verification | Pending |
-| Reviewed | 2026-12-08 |
-
-</details>
-
----
-
-### B-147
-
-**new.mjs writes a 100th step that check:work refuses**
-
-| Signal | Priority | Status | Effort |
-|:---:|---|---|---|
-| 🔵 | ◻️ P2 | Closed | 🟢 Small |
-
-💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-08 in nerv (F-164, 99 steps): node tools/new.mjs step F-164 wrote F-164-T100.json; check:work then fails with 'Invalid task filename', because TASK and the filename check allow two digits (T\\\\d{2}) and new.mjs reads only f.slice(7, 9). A record that reaches 99 steps cannot take another. |
-| **Reproduce** | In a fixture with a record whose steps run to T99: node tools/new.mjs step <record> … writes <record>-T100.json; npm run check:work fails 'Invalid task filename' |
-| **Check** | B-147-T01: a failing test first; new.mjs refuses a 100th step with a clear message (open a follow-up record), or the ID format takes three digits everywhere; decide which with the owner if it changes the format |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-08: opened; first step B-147-T01.
 
 **Estimates:** No remaining effort.
 
@@ -6557,38 +6485,3 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 
 ---
 
-### B-139
-
-**deps:audit reads a large npm audit answer as unknown**
-
-| Signal | Priority | Status | Effort |
-|:---:|---|---|---|
-| 🔵 | ◻️ P2 | Closed | 🟢 Small |
-
-💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-05 by the post-merge review of #388 (F-106-T01): core/tools/dependency-audit.mjs runs npm audit through spawnSync with the default 1 MB maxBuffer. A project whose audit answer is larger (many moderate findings) gets ENOBUFS, reads unknown and is told to run it again online, so a real critical finding is never shown and enforce fails for the wrong reason. |
-| **Reproduce** | Put a fake npm first on PATH that prints a valid 1.5 MB npm audit --json answer with one critical and 4000 moderate findings, then run node core/tools/dependency-audit.mjs: it prints 'Dependency audit unknown … (spawnSync npm ENOBUFS)'. |
-| **Check** | A fixture with an answer over 1 MB and one critical finding reports the critical finding (exit 1 under enforce, 0 under warn); the test fails on the current tool first; the buffer limit follows the neighbouring tools (ci-status.mjs, backlog-index.mjs). |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-05: opened; first step B-139-T01.
-
-**Estimates:** No remaining effort.
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-05 |
-| Verification | Pending |
-| Reviewed | 2026-12-05 |
-
-</details>
-
----

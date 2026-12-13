@@ -300,12 +300,12 @@ PRs #427, #428, #429, #430 merged on green CI. #427: B-141, B-143 (closed on v12
 
 ## 2026-12-13 — main `dfaf556`
 
-Health sweep #481: PRs #383–#479 (50) merged with no failing check; 13 implemented steps closed on green main CI, 7 records archived. Harness reconcile not done here.
+Health sweep #481: PRs #383–#479 (50) merged with no failing check; 13 implemented steps closed on green main CI, 4 records archived. Harness reconcile not done here.
 
 [#481](https://github.com/voidbrain/project-harness/pull/481), records only, solution health sweep of 2026-12-13 on main `dfaf556`: the CI of every PR merged since the previous entry was read (none failed).
 
-Closed, each with its PRs and the green main run of its last PR's landing commit on the step: B-136-T01, B-139-T01, B-144-T01, B-146-T01, B-147-T01, B-148-T01, B-150-T01, B-153-T01, B-153-T02, F-125-T04, F-137-T02, F-140-T01, F-141-T04. Archived: B-139, B-144, B-146, B-147, B-148, B-150, B-153.
+Closed, each with its PRs and the green main run of its last PR's landing commit on the step: B-136-T01, B-139-T01, B-144-T01, B-146-T01, B-147-T01, B-148-T01, B-150-T01, B-153-T01, B-153-T02, F-125-T04, F-137-T02, F-140-T01, F-141-T04. Archived: B-144, B-146, B-148, B-153. B-139, B-147 and B-150 have every step closed but stay open: tools/test-new.mjs reads them (B-166).
 
 Kept implemented: B-135-T01, B-137-T01, B-138-T01, B-155-T01, F-125-T05, F-126-T01, F-137-T01, F-141-T01 to F-141-T03 (held by their own notes); B-151-T01 (named by open B-155); B-154-T01, B-157-T01 (P1, fresh-context review first); B-162-T01, F-141-T05 (not in v13.1.1); F-145-T01, F-145-T02 (owner checks); F-112 stays open (F-112-T02 is released with F-116 after its behaviour run).
 
-B-145, B-146, B-147 and F-133, added 2026-12-08 from branches cut before the migration, were legacy Markdown records: work-items migrate converted them. Recorded: B-165 (work:close leaves a closed owner step's ownerLink on the archived record; found closing F-112), B-164 (check:work accepts a legacy record once migrated).
+B-145, B-146, B-147 and F-133, added 2026-12-08 from branches cut before the migration, were legacy Markdown records: work-items migrate converted them. Recorded: B-165 (work:close leaves a closed owner step's ownerLink on the archived record; found closing F-112), B-164 (check:work accepts a legacy record once migrated), B-166 (test-new.mjs reads open records, so closing them breaks CI).
