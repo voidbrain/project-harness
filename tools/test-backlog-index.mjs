@@ -748,3 +748,17 @@ test('F-125-T03: a record kept as JSON plus prose gives the same rows as its Mar
   build(root, 'index.db', 'alpha', repo);
   assert.deepEqual(JSON.parse(dump(root, 'index.db')), expectedSourceOwned(commit));
 });
+
+// B-168: tar may stop reading at the end-of-archive marker (bsdtar 3.5); an archive piped to it then fails with EPIPE
+// when node still writes the padding after it. An archive followed by 8 MB of zeros unpacks.
+test('B-168: an archive with 8 MB of padding after its end unpacks', async (t) => {
+  const { extract } = await import('../core/tools/backlog-index.mjs');
+  const root = temp(t);
+  mkdirSync(join(root, 'src'));
+  writeFileSync(join(root, 'src', 'a.txt'), 'invented\n');
+  const tar = execFileSync('tar', ['-c', '-C', join(root, 'src'), 'a.txt']);
+  const out = join(root, 'out');
+  mkdirSync(out);
+  for (let n = 0; n < 5; n++) extract(Buffer.concat([tar, Buffer.alloc(8 * 1024 * 1024)]), out);
+  assert.equal(readFileSync(join(out, 'a.txt'), 'utf8'), 'invented\n');
+});
