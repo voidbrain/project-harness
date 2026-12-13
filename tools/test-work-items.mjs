@@ -2549,6 +2549,27 @@ test('F-094: openPr renames the number in a follow-up commit when it was taken m
   assert.ok(text.includes(prLink(14)) && !text.includes('pull/13'), 'the record names the real PR only');
   assert.equal(f.calls.filter((c) => c[1] === 'commit').length, 2);
 });
+test('B-159: with JSON records, openPr names the PR in each open step and renames a taken number', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  migrateRecords(root, planned);
+  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, planned));
+  const f = fakes(14);
+  const done = await openPr(root, { ...planned, repository: 'o/r' }, ['F-001'], [], f);
+  assert.equal(done.number, 14);
+  assert.equal(done.followUp, true);
+  const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  assert.deepEqual(
+    step.prs.map((p) => p.pr),
+    [14],
+  );
+  const adds = f.calls.filter((c) => c[1] === 'add');
+  assert.equal(adds.length, 2);
+  assert.ok(
+    adds.every((c) => c.includes(`${config.tasks}/F-001-T01.json`)),
+    JSON.stringify(adds),
+  );
+  assert.equal(checkWorkItems(root).enabled, true);
+});
 test('F-094: openPr refuses no records, a dirty tree, the default branch, an open PR and foreign options', async (t) => {
   const root = closable(t);
   const c = { ...config, repository: 'o/r' };
