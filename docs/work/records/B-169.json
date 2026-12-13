@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-169",
+  "kind": "bug",
+  "title": "tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

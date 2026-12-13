@@ -4,9 +4,10 @@
   "parent": "B-145",
   "title": "Land or close the two Dependabot PRs",
   "goal": "Land or close the two Dependabot PRs",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "B-145-T01: #383 rebased and green or closed with its reason; #395 landed with its pin recorded in ciActionPins, or closed with its reason; npm audit clean"
+    "B-145-T01: #383 rebased and green or closed with its reason; #395 landed with its pin recorded in ciActionPins, or closed with its reason; npm audit clean",
+    "Done 2026-12-14 (Harness queue sweep): #383 and #395 merged 2026-12-10 with green CI; #466 superseded by #483 and closed; npm audit clean."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-08",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "prs": [
     {

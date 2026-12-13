@@ -313,3 +313,13 @@ B-145, B-146, B-147 and F-133, added 2026-12-08 from branches cut before the mig
 ## 2026-12-13 — merge train #489
 
 Merge train #489: #487, #486, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-14 — Harness queue sweep
+
+[#491](https://github.com/voidbrain/project-harness/pull/491), records only, Harness queue closing sweep on main after #484, #485, #486 (train #489), #487 and #483, each landed by the lander with every check green.
+
+Closed with their release: B-135 (v12.8.0), B-138 (v12.10.0), F-126 (v12.3.0), F-137 (v12.11.0). Closed without a release: B-145 (#383 and #395 merged 2026-12-10, #466 superseded by #483; npm audit clean), B-166 (test-only, #485).
+
+Kept implemented: B-154-T01, B-157-T01 (P1, a fresh-context review first); B-151-T01 (named by open B-155); B-142, B-158, B-159, B-162, B-163, B-164, B-165, B-167, B-168 and F-141-T05 (in release 13.2.0, #490: they close once its tag is on GitHub); F-145-T01, F-145-T02 (in 13.2.0 too; owner checks and a behaviour run held by their own notes); F-125-T05, F-112-T01 (held by their own notes).
+
+Recorded from the queue's reviews: B-169 (test-new ENOTEMPTY flake), B-170 (a merge-train test near its timeout), B-171 (close fails on another record's ownerLink after writing the archive), B-172 (check-backlog's record-size test needs a built ledger).
