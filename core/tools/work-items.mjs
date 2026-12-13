@@ -1898,6 +1898,16 @@ export function buildView(root = process.cwd()) {
 export function checkWorkItems(root = process.cwd()) {
   const config = settings(root);
   if (!config) return { enabled: false };
+  // B-164: once any record is JSON and prose, a Markdown record with no JSON file (from a branch cut before the
+  // migration) is refused: its status and effort would come from table rows the migration removed.
+  const sourceDir = local(root, config.records);
+  const sources = existsSync(sourceDir) ? readdirSync(sourceDir) : [];
+  if (sources.some((f) => /^[BF]-\d{3}\.json$/.test(f)))
+    for (const f of sources.filter((x) => /^[BF]-\d{3}\.md$/.test(x)))
+      if (!sources.includes(f.slice(0, -3) + '.json'))
+        throw Error(
+          `${f} has no ${f.slice(0, -3)}.json: the records are kept as JSON and prose; run work-items migrate (node tools/work-items.mjs migrate)`,
+        );
   const expected = renderLedger(root, config);
   let actual = expected;
   if (localViews(config)) {
@@ -2150,13 +2160,22 @@ export async function closeRecord(
   if (archive.includes('<!-- archive-recap:start -->') && existsSync(fileURLToPath(recapTool)))
     archive = (await import(recapTool.href)).archiveRecap(archive);
 
+  // B-165: a step's ownerLink to the record page follows the record into the archive, closed steps included
+  const recordRel = `${config.records}/${id}.md`;
+  const ownerLink = (link) =>
+    typeof link === 'string' && link.split('#')[0] === recordRel ? `${archiveRel}#${id.toLowerCase()}` : link;
   for (const { file, task } of steps) {
-    if (task.status === 'closed') continue;
+    if (task.status === 'closed') {
+      if (ownerLink(task.ownerLink) !== task.ownerLink)
+        writeFileSync(file, JSON.stringify({ ...task, ownerLink: ownerLink(task.ownerLink) }, null, 2) + '\n');
+      continue;
+    }
     const e = { ...task.effort };
     for (const key of ['agentHours', 'ownerHours', 'days']) if (key in e) e[key] = 0;
     e.estimate = '0 remaining';
     e.basis = `${e.basis.trim()} Closed ${day}.`.slice(0, 2000);
-    writeFileSync(file, JSON.stringify({ ...task, status: 'closed', effort: e }, null, 2) + '\n');
+    const link = ownerLink(task.ownerLink); // undefined stays out of the JSON
+    writeFileSync(file, JSON.stringify({ ...task, ownerLink: link, status: 'closed', effort: e }, null, 2) + '\n');
   }
   // Steps first (a rerun skips closed ones), then the archive, then the active record; the ledger is derived.
   writeFileSync(archiveFile, archive);
@@ -2186,6 +2205,21 @@ export function nameRecordPr(root, config, ids, number, repository, stale = []) 
     if (!/^[BF]-\d{3}$/.test(id)) throw Error(`Name records as B-049 or F-091, not ${id}`);
     const file = local(root, `${config.records}/${id}.md`);
     if (!existsSync(file)) throw Error(`No active record ${id} in ${config.records}`);
+    // B-159: a record kept as JSON and prose has no PR / evidence row; its open steps name the PR in their prs
+    if (existsSync(local(root, `${config.records}/${id}.json`))) {
+      const steps = taskCatalog(root, config).tasks.filter((t) => t.parent === id && t.status !== 'closed');
+      if (!steps.length) throw Error(`${id}: no open step to name the PR in`);
+      for (const step of steps) {
+        const prs = (step.prs ?? []).filter((p) => p.pr === number || !stale.includes(p.pr));
+        if (!prs.some((p) => p.pr === number)) prs.push({ pr: number, note: 'recorded' });
+        if (JSON.stringify(prs) === JSON.stringify(step.prs ?? [])) continue;
+        const path = `${config.tasks}/${step.id}.json`;
+        const task = readJSON(local(root, path));
+        writeFileSync(local(root, path), JSON.stringify({ ...task, prs }, null, 2) + '\n');
+        changed.push(path);
+      }
+      continue;
+    }
     const before = readFileSync(file, 'utf8');
     let text = before.replace(PR_PLACEHOLDER, () => link);
     for (const old of stale) if (old !== number) text = text.split(prLinkText(repository, old)).join(link);
