@@ -848,3 +848,137 @@ test('B-150: new.mjs takes --area, a step inherits its record area, a wrong or m
   r = node(root, 'tools/check-backlog.mjs');
   assert.match(r.stdout, /B-139-T01: an open step with no area/);
 });
+
+// B-162: a fake gh whose `pr list` prints the given open PRs (number and changed files); null: gh does not answer.
+function ghBin(root, prs) {
+  const bin = join(root, '.fake-bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(
+    join(bin, 'gh'),
+    `#!${process.execPath}\nconst a = process.argv.slice(2);\nif (${prs === null} || a[0] !== 'pr' || a[1] !== 'list') process.exit(1);\nprocess.stdout.write(${JSON.stringify(JSON.stringify(prs ?? []))});\n`,
+    { mode: 0o755 },
+  );
+  return { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+}
+const withEnv = (root, env, ...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', env });
+const highest = (root, kind) =>
+  Math.max(
+    ...readdirSync(join(root, 'docs/work/records'))
+      .filter((f) => f.startsWith(kind + '-'))
+      .map((f) => Number(f.slice(2, 5))),
+  );
+
+test('B-162: new.mjs skips the record and step IDs that open PRs already add', (t) => {
+  const root = copy(t);
+  const n = highest(root, 'B');
+  const id = (k) => `B-${String(k).padStart(3, '0')}`;
+  const steps = readdirSync(join(root, 'docs/work/tasks')).filter((f) => f.startsWith('B-139-T')).length;
+  const step = (k) => `B-139-T${String(k).padStart(2, '0')}`;
+  const env = ghBin(root, [
+    {
+      number: 7,
+      files: [{ path: `docs/work/records/${id(n + 1)}.md` }, { path: `docs/work/tasks/${id(n + 1)}-T01.json` }],
+    },
+    {
+      number: 8,
+      files: [{ path: `docs/work/tasks/${id(n + 2)}-T01.json` }, { path: `docs/work/tasks/${step(steps + 1)}.json` }],
+    },
+    { number: 9, files: [{ path: 'README.md' }] },
+  ]);
+  let r = withEnv(
+    root,
+    env,
+    'tools/new.mjs',
+    'record',
+    'B',
+    '--title',
+    'x',
+    '--issue',
+    'i',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--area',
+    'one-version',
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(existsSync(join(root, `docs/work/tasks/${id(n + 3)}-T01.json`)), r.stdout);
+  r = withEnv(root, env, 'tools/new.mjs', 'step', 'B-139', '--title', 'next', '--acceptance', 'a');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(existsSync(join(root, `docs/work/tasks/${step(steps + 2)}.json`)), r.stdout);
+  assert.ok(!existsSync(join(root, `docs/work/tasks/${step(steps + 1)}.json`)));
+  assert.doesNotMatch(r.stderr, /could not check open PRs/);
+});
+
+test('B-162: without an answer from gh, new.mjs writes the next ID on the branch and says it could not check open PRs', (t) => {
+  const root = copy(t);
+  const n = highest(root, 'B');
+  const r = withEnv(
+    root,
+    ghBin(root, null),
+    'tools/new.mjs',
+    'record',
+    'B',
+    '--title',
+    'x',
+    '--issue',
+    'i',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--area',
+    'one-version',
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(existsSync(join(root, `docs/work/tasks/B-${String(n + 1).padStart(3, '0')}-T01.json`)), r.stdout);
+  assert.match(r.stderr, /could not check open PRs/);
+});
+
+test('B-162: check:work fails a branch whose new ID was added on main since it started', (t) => {
+  const root = copy(t);
+  const env = ghBin(root, []);
+  const git = (...a) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'gc.auto=0', ...a], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+  const add = (title) =>
+    withEnv(
+      root,
+      env,
+      'tools/new.mjs',
+      'record',
+      'B',
+      '--title',
+      title,
+      '--issue',
+      'i',
+      '--reproduce',
+      'r',
+      '--check',
+      'c',
+      '--area',
+      'one-version',
+    );
+  const start = git('rev-parse', 'HEAD').trim();
+  // main gets the next record from another branch, then this branch, started before it, writes the same ID.
+  assert.equal(add('on main').status, 0);
+  git('add', '-A');
+  git('commit', '-qm', 'main adds a record');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('checkout', '-q', '-b', 'work', start);
+  const r = add('on the branch');
+  assert.equal(r.status, 0, r.stderr);
+  const id = r.stdout.match(/\b(B-\d{3})-T01\b/)[1];
+  git('add', '-A');
+  git('commit', '-qm', 'branch adds a record');
+  const check = node(root, 'tools/work-items.mjs', 'check');
+  assert.notEqual(check.status, 0, check.stdout);
+  assert.match(check.stderr, new RegExp(`${id}.*already on origin/main`));
+  // A branch whose new record is not on main passes that check.
+  git('checkout', '-q', 'origin/main');
+  const ok = node(root, 'tools/work-items.mjs', 'check');
+  assert.doesNotMatch(ok.stderr, /already on origin\/main/);
+});
