@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "id": "B-144",
+  "id": "B-145",
   "kind": "bug",
-  "title": "reconcile:draft reports a PR named only in a step's prs as named by no record",
+  "title": "Two Dependabot PRs open since 2026-12-05 and named by no record",
   "priority": "P3",
   "opened": "2026-12-08",
   "reviewed": "2026-12-08"

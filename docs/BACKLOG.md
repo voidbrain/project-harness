@@ -1,9 +1,9 @@
 # Project harness backlog
 
-Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 13 December 2026 against main `dfaf556` (health sweep #481: PRs #383–#479 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 70.5 h agent + 0.75 h owner across 59 open steps of 15 features and 24 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 62.5 h agent + 0.75 h owner across 49 open steps of 15 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -189,7 +189,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🔴 Large | 7 h | — | [F-140-T02](#f-140-t02) | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🔴 Large | 6.5 h | — | [F-140-T02](#f-140-t02) | 🤖 | — | — |
 
 💻 **→** Next: F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) (Implemented; verification pending).
 
@@ -206,9 +206,16 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟡 Medium | <a id="f-141-t01"></a>F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) | — | 0 h | 2.5 h | Implemented; verification pending | — | [F-140-T02](#f-140-t02), [F-141-T02](#f-141-t02), [F-141-T03](#f-141-t03) | agent-speed | PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 |
 | 🟡 Medium | <a id="f-141-t02"></a>F-141-T02 — A single ready PR lands alone only when no other PR of its repository is ready or running checks | — | 0 h | 1.5 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | agent-speed | PR #468 Queue B batch 8; PR #471 Queue B batch 16 |
 | 🟡 Medium | <a id="f-141-t03"></a>F-141-T03 — The --expect check before the pending wait, and a checked MERGE&#95;WHEN&#95;GREEN&#95;PARENT (review of #468, findings 6 and 7) | — | 0 h | 1.5 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | agent-speed | PR #471 Queue B batch 16 |
-| 🟢 Small | <a id="f-141-t04"></a>F-141-T04 — A joined PR's watch exit (head moved, 6; not marked merged, 7) never ends the lander's run | — | 0 h | 0.5 h | Implemented; verification pending | — | — | agent-speed | PR #475 Queue B batch 18 |
 | 🟢 Small | <a id="f-141-t05"></a>F-141-T05 — In a checkout, a joined PR that gets a new head during a train never ends the lander's run | — | 0 h | 1 h | Implemented; verification pending | — | — | agent-speed | PR #475 Queue B batch 18; PR #479 implemented, Queue C batch 5 |
-| 🔴 Large | **Total** | — | 0 h (0 of 5 steps recorded) | 7 h | 0 of 5 completed | | | | |
+| 🔴 Large | **Total** | — | 0 h (0 of 5 steps recorded) | 6.5 h | 1 of 5 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-141-t04"></a>F-141-T04 — A joined PR's watch exit (head moved, 6; not marked merged, 7) never ends the lander's run | — | 0 h | Completed | PR #475 Queue B batch 18 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -236,7 +243,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-136-T01 — Tighten the copied-page-named-in-step grader (Implemented; verification pending).
+💻 **→** Next: B-136-T02 — Count a question that follows its context as asking about the copied page (Planned).
 
 | | |
 |---|---|
@@ -248,9 +255,16 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-136-t01"></a>B-136-T01 — Tighten the copied-page-named-in-step grader | 1 h | 0.5 h so far (stated) | 0 h | Implemented; verification pending | templates-and-rules | PR #464 NERV Queue B batch 5 |
 | 🟢 Small | <a id="b-136-t02"></a>B-136-T02 — Count a question that follows its context as asking about the copied page | — | 0 h | 1 h | Planned | templates-and-rules | — |
-| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0.5 h (1 of 2 steps recorded) | 1 h | 0 of 2 completed | | |
+| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0.5 h (1 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-136-t01"></a>B-136-T01 — Tighten the copied-page-named-in-step grader | 1 h | 0.5 h (stated) | Completed | PR #464 NERV Queue B batch 5 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -317,9 +331,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-139-T01 — Read a large npm audit answer, with a failing fixture first (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -329,10 +343,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-139-t01"></a>B-139-T01 — Read a large npm audit answer, with a failing fixture first | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #398 recorded; PR #465 NERV queue A batch 20 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-139-t01"></a>B-139-T01 — Read a large npm audit answer, with a failing fixture first | — | 0 h | Completed | PR #398 recorded; PR #465 NERV queue A batch 20 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -394,66 +415,35 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-146"></a>[🐞 B-146](#top)
-
-**check:freshness fails CI on a due enforced audit with no error line**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-146-T01 — Name the enforced audit failure as an error (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found in the full audit of 2026-12-08: with audit.enforce true, the day the 7-day interval runs out every PR's check job fails (#431, run 48098047422); the reason is printed only as a warning ('Audit areas due …') and the job ends with 'Process completed with exit code 1', so the log names no failing rule. |
-| **Reproduce** | audit.enforce true and the last full report 7 days old: npm run check:freshness -- --github exits 1, and its only ::error line is the runner's exit code |
-| **Check** | B-146-T01: a failing test first; an enforced due audit prints an error (::error in --github) naming the due areas and the command that clears it; exit code unchanged |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-146-t01"></a>B-146-T01 — Name the enforced audit failure as an error | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #432; PR #465 NERV queue A batch 20 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-146.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-146-T01: PR #432; PR #465 NERV queue A batch 20. — |
-| Opened | 2026-12-08 |
-| Verification | Pending |
-| Reviewed | 2026-12-08 |
-
-</details>
-
----
 ### <a id="b-147"></a>[🐞 B-147](#top)
 
 **new.mjs writes a 100th step that check:work refuses**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-147-T01 — Refuse or support the 100th step (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
-| **Issue** | Found 2026-12-08 in nerv (F-164, 99 steps): node tools/new.mjs step F-164 wrote F-164-T100.json; check:work then fails with 'Invalid task filename', because TASK and the filename check allow two digits (T\\d{2}) and new.mjs reads only f.slice(7, 9). A record that reaches 99 steps cannot take another. |
+| **Issue** | Found 2026-12-08 in nerv (F-164, 99 steps): node tools/new.mjs step F-164 wrote F-164-T100.json; check:work then fails with 'Invalid task filename', because TASK and the filename check allow two digits (T\\\\d{2}) and new.mjs reads only f.slice(7, 9). A record that reaches 99 steps cannot take another. |
 | **Reproduce** | In a fixture with a record whose steps run to T99: node tools/new.mjs step <record> … writes <record>-T100.json; npm run check:work fails 'Invalid task filename' |
 | **Check** | B-147-T01: a failing test first; new.mjs refuses a 100th step with a clear message (open a follow-up record), or the ID format takes three digits everywhere; decide which with the owner if it changes the format |
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-147-t01"></a>B-147-T01 — Refuse or support the 100th step | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #433; PR #465 NERV queue A batch 20 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-147-t01"></a>B-147-T01 — Refuse or support the 100th step | — | 0 h | Completed | PR #433; PR #465 NERV queue A batch 20 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -463,6 +453,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-147-T01: PR #433; PR #465 NERV queue A batch 20. — |
+| Components | — |
+| Decisions | — |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
@@ -470,6 +462,55 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+
+### <a id="b-150"></a>[🐞 B-150](#top)
+
+**new.mjs writes steps without an area, so every new step lands in misc**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, in NERV: 162 steps (124 h left) sat in the area misc, because a step's area lives in its task file (areas) and new.mjs record and new.mjs step take no area; every step created after docs/areas.json was set up fell into misc and made it NERV's largest area. NERV gave its open steps the area of their record by hand. |
+| **Reproduce** | In a project with docs/areas.json, run node tools/new.mjs step <record> … : the task file has no areas. |
+| **Check** | B-150-T01: a test committed failing first; new.mjs record and step take --area (one of docs/areas.json); a new step without --area takes the area of its record's other steps; when the project has docs/areas.json and none can be found, new.mjs refuses and lists the areas; check:backlog warns on an open step with no area in such a project; released in a minor (12.10.0: new.mjs refuses a record or step without an area where docs/areas.json exists) |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-150-t01"></a>B-150-T01 — new.mjs takes an area, inherits its record's, and refuses without one | — | 0 h | Completed | PR #447 recorded; PR #465 NERV queue A batch 20 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-150.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-150-T01: PR #447 recorded; PR #465 NERV queue A batch 20. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
 ### <a id="b-152"></a>[🐞 B-152](#top)
 
 **The lander lands one PR at a time unless --train is given, though trains are the default**
@@ -600,6 +641,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-165"></a>[🐞 B-165](#top)
+
+**work:close leaves a closed owner step's ownerLink pointing at the archived record, so the build fails**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-165-T01 — close relocates a step's ownerLink that points at the archived record (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-13 in the solution health sweep (13.1.1): node tools/work-items.mjs close F-112 archived the record, then refused to rebuild: 'Invalid ownerLink (an existing repository page or https link, on an owner step): F-112-T03.json'. F-112-T03 is a closed owner step whose ownerLink is docs/work/records/F-112.md, the file close just moved into the archive; every later close in the same checkout failed the same way until F-112 was restored. close relocates links in the record text but not a step's ownerLink. |
+| **Reproduce** | In a fixture, a record whose steps are all closed and one closed owner step with ownerLink docs/work/records/<ID>.md: work-items close <ID> --evidence=x archives the record and then fails the build with Invalid ownerLink. |
+| **Check** | B-165-T01: test first (the fixture above); close rewrites a step ownerLink that points at the archived record to the archive anchor (or a closed step's ownerLink is not validated), and the build passes. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-165-t01"></a>B-165-T01 — close relocates a step's ownerLink that points at the archived record | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-165.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
 ### <a id="f-126"></a>[✨ F-126](#top)
 
 **A step can wait for a date: notBefore**
@@ -678,88 +760,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
-
-</details>
-
----
-
-### <a id="b-148"></a>[🐞 B-148](#top)
-
-**merge-when-green updates every behind PR in its list at once, past the two-in-CI rule**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-148-T01 — The lander keeps at most two PRs in CI (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | NERV, 2026-12-09 about 06:00: `node tools/merge-when-green.mjs` with 27 green PRs updated all 27 branches within minutes, so 27 CI runs queued together; nothing merged for over 90 minutes while the runners worked through them, and every merge then left the others behind again. parallel-work.md, Landing queue, says at most two PRs in CI: the one being merged and the next one warming up |
-| **Reproduce** | Give the tool several PRs that are behind the base; each is updated in its first pass, not only the next two |
-| **Check** | B-148-T01: a failing test first with three behind PRs: the tool updates only the first two, and the third only once the first has merged or stopped |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-148-t01"></a>B-148-T01 — The lander keeps at most two PRs in CI | — | 0 h | 1.5 h | Implemented; verification pending | PR #439; PR #441 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-148.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-148-T01: PR #439; PR #441. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-09 |
-| Verification | Pending |
-| Reviewed | 2026-12-09 |
-
-</details>
-
----
-
-### <a id="b-150"></a>[🐞 B-150](#top)
-
-**new.mjs writes steps without an area, so every new step lands in misc**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-150-T01 — new.mjs takes an area, inherits its record's, and refuses without one (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-09, in NERV: 162 steps (124 h left) sat in the area misc, because a step's area lives in its task file (areas) and new.mjs record and new.mjs step take no area; every step created after docs/areas.json was set up fell into misc and made it NERV's largest area. NERV gave its open steps the area of their record by hand. |
-| **Reproduce** | In a project with docs/areas.json, run node tools/new.mjs step <record> … : the task file has no areas. |
-| **Check** | B-150-T01: a test committed failing first; new.mjs record and step take --area (one of docs/areas.json); a new step without --area takes the area of its record's other steps; when the project has docs/areas.json and none can be found, new.mjs refuses and lists the areas; check:backlog warns on an open step with no area in such a project; released in a minor (12.10.0: new.mjs refuses a record or step without an area where docs/areas.json exists) |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-150-t01"></a>B-150-T01 — new.mjs takes an area, inherits its record's, and refuses without one | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #447 recorded; PR #465 NERV queue A batch 20 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-150.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-150-T01: PR #447 recorded; PR #465 NERV queue A batch 20. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-09 |
-| Verification | Pending |
-| Reviewed | 2026-12-09 |
 
 </details>
 
@@ -979,7 +979,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-125-T04 — Migrate command and this repository migrated (Implemented; verification pending).
+💻 **→** Next: F-125-T05 — Rules text, behaviour run and release (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -989,19 +989,19 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-125-T05](#f-125-t05) | live-index-migration | 🤖 | PR #431; PR #434 |
-| 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-125-T04](#f-125-t04) | — | live-index-migration | 🤖 | PR #435 rules text and new.mjs; behaviour run and release follow; PR #436 release 12.5.0 |
-| 🟡 Medium | **Total** | 11 h | 1.5 h (1 of 5 steps recorded) | 2.5 h | 3 of 5 completed | | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | live-index-migration | 🤖 | PR #435 rules text and new.mjs; behaviour run and release follow; PR #436 release 12.5.0 |
+| 🟡 Medium | **Total** | 11 h | 1.5 h (1 of 5 steps recorded) | 2.5 h | 4 of 5 completed | | | |
 
-<details><summary>Done steps (3)</summary>
+<details><summary>Done steps (4)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-125-t01"></a>F-125-T01 — Design: record JSON fields, what is derived from steps, migration path | 1.5 h | 0 h | Completed | PR #352 prose-only rule; PR #357 design |
 | — | <a id="f-125-t02"></a>F-125-T02 — Owner: approve the record JSON design | 0 h | 0 h | Completed | — |
 | 🟢 Small | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 1.5 h (stated) | Verified | PR #412; PR #429 |
+| — | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | Completed | PR #431; PR #434 |
 
 </details>
 
@@ -1074,13 +1074,62 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-137"></a>[✨ F-137](#top)
+
+**Structured improvement proposals that a dashboard can list and answer**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-137-T01 — The proposals block and the task proposals field, validated by check:backlog (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-164-T11 lists a step's proposals in its task panel with Accept, Decline and Inspect more (owner 2026-12-03 added Postpone until a date and Re-evaluate), and sends the answers as one PR per panel to the owning repository. The format is already decided in 𖣂 NERV docs/decisions/workshop-v2.md §7 (decided): an optional fenced ` ```proposals ` block in a record or document, one entry per proposal (`id` unique in the record, `title`, `detail`, optional `doc`, `status`, and `decided` and `evidence` once decided), a task `proposals` field pointing at it, and `check:backlog` validating it; "a harness change first (🦺), then the coordinator serves the open proposals per step, then NERV shows them". No harness step built it. |
+| **Reproduce** | Search core/tools and core/docs for a `proposals` block or a task `proposals` field: there is none; check:backlog accepts any text. |
+| **Check** | A record or document can hold a ` ```proposals ` block and a task can point at it, as the decision says; check:backlog fails on a malformed block (missing id or title, duplicate id, unknown status, a decided status without `decided` and `evidence`, a postponed one without its date); the procedures that propose write blocks; a release ships it |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Implemented; verification pending | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | Completed | PR #443 recorded; PR #444 rewritten to follow the decision; PR #468 Queue B batch 8 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-137.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision; PR #468 Queue B batch 8. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
 ### <a id="f-140"></a>[✨ F-140](#top)
 
 **Built backlog views by default: every project stops committing docs/BACKLOG.md**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | [F-141-T01](#f-141-t01), `nerv:F-200-T01` | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | [F-141-T01](#f-141-t01) | — | 🤖 | — | — |
 
 💻 **→** Next: F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out (Planned).
 
@@ -1094,10 +1143,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-140-t01"></a>F-140-T01 — Major release: workItems.views defaults to built; committed views become the explicit opt-out | — | 0 h | 2 h | Implemented; verification pending | `nerv:F-200-T01` | — | templates-and-rules | PR #452 recorded; PR #469 NERV queue A batch 26 |
 | 🟢 Small | <a id="f-140-t03"></a>F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out | — | 0 h | 0.5 h | Planned | — | — | templates-and-rules | — |
 | 🟢 Small | <a id="f-140-t02"></a>F-140-T02 — merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands) | — | 0 h | 1 h | Planned | [F-141-T01](#f-141-t01) | — | templates-and-rules | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3.5 h | 0 of 3 completed | | | | |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 1.5 h | 1 of 3 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-140-t01"></a>F-140-T01 — Major release: workItems.views defaults to built; committed views become the explicit opt-out | — | 0 h | Completed | PR #452 recorded; PR #469 NERV queue A batch 26 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1107,48 +1163,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-140-T01: PR #452 recorded; PR #469 NERV queue A batch 26. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-09 |
-| Verification | Pending |
-| Reviewed | 2026-12-09 |
-
-</details>
-
----
-
-### <a id="f-137"></a>[✨ F-137](#top)
-
-**Structured improvement proposals that a dashboard can list and answer**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-137-T01 — The proposals block and the task proposals field, validated by check:backlog (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 𖣂 NERV:F-164-T11 lists a step's proposals in its task panel with Accept, Decline and Inspect more (owner 2026-12-03 added Postpone until a date and Re-evaluate), and sends the answers as one PR per panel to the owning repository. The format is already decided in 𖣂 NERV docs/decisions/workshop-v2.md §7 (decided): an optional fenced ` ```proposals ` block in a record or document, one entry per proposal (`id` unique in the record, `title`, `detail`, optional `doc`, `status`, and `decided` and `evidence` once decided), a task `proposals` field pointing at it, and `check:backlog` validating it; "a harness change first (🦺), then the coordinator serves the open proposals per step, then NERV shows them". No harness step built it. |
-| **Reproduce** | Search core/tools and core/docs for a `proposals` block or a task `proposals` field: there is none; check:backlog accepts any text. |
-| **Check** | A record or document can hold a ` ```proposals ` block and a task can point at it, as the decision says; check:backlog fails on a malformed block (missing id or title, duplicate id, unknown status, a decided status without `decided` and `evidence`, a postponed one without its date); the procedures that propose write blocks; a release ships it |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Implemented; verification pending | — | [F-137-T02](#f-137-t02) | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 |
-| 🟡 Medium | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | 1.5 h | Implemented; verification pending | [F-137-T01](#f-137-t01) | — | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision; PR #468 Queue B batch 8 |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 4.5 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-137.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision; PR #468 Queue B batch 8. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -1244,47 +1258,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-144"></a>[🐞 B-144](#top)
-
-**reconcile:draft reports a PR named only in a step's prs as named by no record**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-144-T01 — reconcile:draft reports a PR named only in a step's prs as named by no record (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-08, NERV reconciliation of #1146–#1253: tools/reconcile-draft.mjs namers() looks for #N or a pull URL in records, step files and archives, but a step file stores its PRs as "prs": [{"pr": N}], so 11 PRs named in step files (e.g. #1240 in F-184-T02) were flagged 'named by no record'. |
-| **Reproduce** | A step with prs [{pr: 7}] and no #7 in any prose: npm run reconcile:draft flags #7 as named by no record |
-| **Check** | B-144-T01: a fixture whose PR is named only in a step's prs fails first; the draft then names that step's record |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-144-t01"></a>B-144-T01 — reconcile:draft reports a PR named only in a step's prs as named by no record | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #428; PR #465 NERV queue A batch 20 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-144.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-144-T01: PR #428; PR #465 NERV queue A batch 20. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-08 |
-| Verification | Pending |
-| Reviewed | 2026-12-08 |
-
-</details>
-
----
-
 ### <a id="b-145"></a>[🐞 B-145](#top)
 
 **Two Dependabot PRs open since 2026-12-05 and named by no record**
@@ -1316,6 +1289,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-145-T01: PR #432. — |
+| Components | — |
+| Decisions | — |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
@@ -1323,6 +1298,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+
 ### <a id="b-161"></a>[🐞 B-161](#top)
 
 **check:conventions reports a local variable named like a shared function as a second definition**
@@ -1359,6 +1335,88 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### <a id="b-164"></a>[🐞 B-164](#top)
+
+**check:work accepts a legacy Markdown record in a repository whose records are JSON and prose**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-164-T01 — check:work refuses a record with no JSON file once the repository is migrated (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-13 in the solution health sweep: after work-items migrate, a record added from a branch cut before the migration stays a legacy Markdown table with no JSON file, and check:work, check:backlog and check:fast all pass. Seen in this repository (B-145, B-146, B-147, F-133, added 2026-12-08, migrated by hand in the sweep) and in nerv (F-203, added 2026-12-10). The build still renders them, so nobody notices; their status and effort come from table rows the migration was made to remove. |
+| **Reproduce** | In a fixture with migrated records, add one docs/work/records/<ID>.md in the old table layout with no <ID>.json: node tools/work-items.mjs check passes. |
+| **Check** | B-164-T01: test first (the fixture above); once any record is JSON and prose, check:work refuses a record without its JSON file and names work-items migrate as the fix. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-164-t01"></a>B-164-T01 — check:work refuses a record with no JSON file once the repository is migrated | — | 0 h | 1 h | Planned | live-index-migration |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-164.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-166"></a>[🐞 B-166](#top)
+
+**tools/test-new.mjs reads open records of this repository, so closing them breaks CI**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-166-T01 — test-new.mjs uses fixture records, then archive B-139, B-147 and B-150 (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-13 in the solution health sweep (#481): archiving B-139, B-147 and B-150 with work:close (every step closed on green CI) failed the check job: tools/test-new.mjs copies the repository and runs new.mjs against those live records ('No record B-139 to add a step to'; the B-147 99-step and B-150 --area tests). The three records were kept open in #481 only so CI passes; any later closing sweep hits the same failure. |
+| **Reproduce** | Archive B-139 (node tools/work-items.mjs close B-139 --evidence=x) and run npm run test:tools: three tests in tools/test-new.mjs fail. |
+| **Check** | B-166-T01: the B-139, B-147, B-150 and B-162 tests build their own fixture records instead of reading this repository's open ones; then B-139, B-147 and B-150 are archived. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-166-t01"></a>B-166-T01 — test-new.mjs uses fixture records, then archive B-139, B-147 and B-150 | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-166.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
@@ -1544,48 +1602,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-153"></a>[🐞 B-153](#top)
-
-**The template's backlog-views publisher pins setup-node 7.1.0, and Dependabot cannot bump it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-10 landing Dependabot #395 (setup-node 7.1.0 to 7.2.0): check-template requires core/.github/workflows/backlog-views.yml to be exactly the reviewed publisher (owner decision 2026-11-25, option A), so the bump in that file failed the template check and was taken back; every other workflow is on 7.2.0. Each future action bump will hit the same wall. |
-| **Reproduce** | Dependabot bumps actions/setup-node in core/.github/workflows/backlog-views.yml: node tools/check-template.mjs fails with 'must be exactly the reviewed backlog-views publisher'. |
-| **Check** | B-153-T01: the reviewed publisher allows a pinned action's commit to change (the check compares the file with its action pins normalised, or reads the reviewed text from one place that a pin bump updates too), with a failing test first; setup-node 7.2.0 in backlog-views.yml; a patch release |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-153-t01"></a>B-153-T01 — The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0 | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #456 recorded; PR #459 batch 2 |
-| 🟢 Small | <a id="b-153-t02"></a>B-153-T02 — angular/ and solution/ CI templates on setup-node 7.2.0, like every other workflow | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #459 batch 2; PR #465 NERV queue A batch 20 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-153.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-153-T01: PR #456 recorded; PR #459 batch 2 · B-153-T02: PR #459 batch 2; PR #465 NERV queue A batch 20. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
 ### <a id="f-133"></a>[✨ F-133](#top)
 
 **Bring the rule-load warnings back under budget**
@@ -1617,6 +1633,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-133-T01: PR #432. — |
+| Components | — |
+| Decisions | — |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
@@ -1624,6 +1642,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 </details>
 
 ---
+
 ### <a id="f-135"></a>[✨ F-135](#top)
 
 **Every project's CI runs the archive recap check**

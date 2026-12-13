@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 4 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 8 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -6338,3 +6338,150 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 </details>
 
 ---
+
+## Closed 2026-12-13
+
+### B-146
+
+**check:freshness fails CI on a due enforced audit with no error line**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | Found in the full audit of 2026-12-08: with audit.enforce true, the day the 7-day interval runs out every PR's check job fails (#431, run 48098047422); the reason is printed only as a warning ('Audit areas due …') and the job ends with 'Process completed with exit code 1', so the log names no failing rule. |
+| **Reproduce** | audit.enforce true and the last full report 7 days old: npm run check:freshness -- --github exits 1, and its only ::error line is the runner's exit code |
+| **Check** | B-146-T01: a failing test first; an enforced due audit prints an error (::error in --github) naming the due areas and the command that clears it; exit code unchanged |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-08: opened; first step B-146-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### B-148
+
+**merge-when-green updates every behind PR in its list at once, past the two-in-CI rule**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | NERV, 2026-12-09 about 06:00: `node tools/merge-when-green.mjs` with 27 green PRs updated all 27 branches within minutes, so 27 CI runs queued together; nothing merged for over 90 minutes while the runners worked through them, and every merge then left the others behind again. parallel-work.md, Landing queue, says at most two PRs in CI: the one being merged and the next one warming up |
+| **Reproduce** | Give the tool several PRs that are behind the base; each is updated in its first pass, not only the next two |
+| **Check** | B-148-T01: a failing test first with three behind PRs: the tool updates only the first two, and the third only once the first has merged or stopped |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-09: opened; first step B-148-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-144
+
+**reconcile:draft reports a PR named only in a step's prs as named by no record**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-08, NERV reconciliation of #1146–#1253: tools/reconcile-draft.mjs namers() looks for #N or a pull URL in records, step files and archives, but a step file stores its PRs as "prs": [{"pr": N}], so 11 PRs named in step files (e.g. #1240 in F-184-T02) were flagged 'named by no record'. |
+| **Reproduce** | A step with prs [{pr: 7}] and no #7 in any prose: npm run reconcile:draft flags #7 as named by no record |
+| **Check** | B-144-T01: a fixture whose PR is named only in a step's prs fails first; the draft then names that step's record |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-08: opened; first step B-144-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### B-153
+
+**The template's backlog-views publisher pins setup-node 7.1.0, and Dependabot cannot bump it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 landing Dependabot #395 (setup-node 7.1.0 to 7.2.0): check-template requires core/.github/workflows/backlog-views.yml to be exactly the reviewed publisher (owner decision 2026-11-25, option A), so the bump in that file failed the template check and was taken back; every other workflow is on 7.2.0. Each future action bump will hit the same wall. |
+| **Reproduce** | Dependabot bumps actions/setup-node in core/.github/workflows/backlog-views.yml: node tools/check-template.mjs fails with 'must be exactly the reviewed backlog-views publisher'. |
+| **Check** | B-153-T01: the reviewed publisher allows a pinned action's commit to change (the check compares the file with its action pins normalised, or reads the reviewed text from one place that a pin bump updates too), with a failing test first; setup-node 7.2.0 in backlog-views.yml; a patch release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-10: release 12.8.2 prepared (VERSION, CHANGELOG). 2026-12-10: opened; first step B-153-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
