@@ -366,7 +366,11 @@ test('B-155: a step waiting on a failing record step keeps the repository and it
   build(root, 'index.db', 'alpha', repo);
   const { tables } = JSON.parse(dump(root, 'index.db'));
   const expected = expectedSourceOwned(commit).tables;
-  assert.deepEqual(tables.records, expected.records);
+  // B-155-T02 (deliberate change): F-001's row says its step waits on the dropped step, tested below
+  assert.deepEqual(
+    tables.records.map(({ next: _next, ...r }) => r),
+    expected.records.map(({ next: _next, ...r }) => r),
+  );
   assert.deepEqual(tables.steps, expected.steps);
   assert.deepEqual(
     tables.depends_on.filter((d) => d.item === 'F-001-T02').map((d) => d.target),
@@ -376,6 +380,31 @@ test('B-155: a step waiting on a failing record step keeps the repository and it
     tables.problems.map((p) => p.file),
     ['docs/work/records/B-003.md'],
   );
+});
+
+// B-155-T02: the record row of a step that waits on a failing record's step says it waits (naming the step and the
+// problem), never that its next step is ready.
+test("B-155: the record row of a step waiting on a failing record's step says it waits", (t) => {
+  const root = temp(t),
+    repo = join(root, 'alpha');
+  repository(repo, {
+    ...sourceOwned,
+    'docs/work/tasks/F-001-T02.json': task('F-001-T02', {
+      ...sourceOwned['docs/work/tasks/F-001-T02.json'],
+      dependsOn: ['F-001-T01', 'B-003-T01'],
+    }),
+    'docs/work/records/B-003.md': '### B-003\n\n**Invented broken record**\n\nNo summary table.\n',
+    'docs/work/tasks/B-003-T01.json': task('B-003-T01', {
+      title: 'Broken record step',
+      effort: effort({ agentHours: 1 }),
+    }),
+  });
+  build(root, 'index.db', 'alpha', repo);
+  const { tables } = JSON.parse(dump(root, 'index.db'));
+  const next = tables.records.find((r) => r.id === 'F-001').next;
+  assert.match(next, /F-001-T02 waits on B-003-T01/);
+  assert.match(next, /B-003 fails the record check/);
+  assert.doesNotMatch(next, /\(Planned\)/);
 });
 
 // B-135-T01: a #N right after another repository's name ("NERV #404", "Harness #350", "nerv PR #405", "gauntlet-protocol
