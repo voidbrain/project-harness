@@ -3954,6 +3954,8 @@ test('F-138-T01: an optional marks on a step, one of five kinds with a one-line 
     { kind: 'rule', label: 'two\nlines' },
     { kind: 'rule', label: 'a | b' },
     { kind: 'rule', label: 'x'.repeat(121) },
+    { kind: 'rule', label: ' padded ' },
+    { kind: 'rule', label: 'a\rb' },
     { kind: 'rule', label: 'x', extra: 1 },
   ])
     assert.throws(() => (step(marks), taskCatalog(root, planned)), /Invalid marks/, JSON.stringify(marks));

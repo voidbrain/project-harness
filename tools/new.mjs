@@ -133,7 +133,9 @@ function marksOf(value) {
   const m = /^([a-z]+):\s*(.*)$/.exec(value ?? '');
   const marks = m && { kind: m[1], label: m[2].trim() };
   if (!marks || !validMarks(marks))
-    throw Error(`--marks is "<kind>: <label>", the kind one of ${MARK_KINDS.join(', ')}, the label one line without |`);
+    throw Error(
+      `--marks is "<kind>: <label>", the kind one of ${MARK_KINDS.join(', ')}, the label one line of 120 characters at most, without |`,
+    );
   return marks;
 }
 

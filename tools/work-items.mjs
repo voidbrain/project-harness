@@ -37,8 +37,9 @@ export const validMarks = (m) =>
   MARK_KINDS.includes(m.kind) &&
   typeof m.label === 'string' &&
   m.label.trim() !== '' &&
+  m.label === m.label.trim() &&
   m.label.length <= 120 &&
-  !/[\n|]/.test(m.label);
+  !/[\r\n\u2028\u2029|]/.test(m.label);
 // F-095-T01: a step of another repository, `<repo>:<STEP-ID>`, where <repo> is a solution manifest ID. This repository
 // never resolves it: it is an external prerequisite that waits until the step records it in `externalMet`.
 export const EXTERNAL_STEP = /^([a-z][a-z0-9-]*):([BF]-\d{3}-T\d{2})$/;
