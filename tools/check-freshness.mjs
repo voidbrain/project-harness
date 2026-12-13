@@ -241,7 +241,7 @@ if (merged.length)
   );
 // B-163: worktrees (never the primary one) with nothing uncommitted whose branch is merged into the default branch,
 // not on its first-parent line (a fresh worktree from main is), or whose upstream is gone from origin. Removing a
-// worktree keeps its branch, so nothing is lost.
+// worktree keeps its branch, so no commit is lost.
 const mainLine = new Set(git('rev-list', '--first-parent', tip)?.split('\n') ?? []);
 const leftTrees = (git('worktree', 'list', '--porcelain') ?? '')
   .split('\n\n')
@@ -249,13 +249,16 @@ const leftTrees = (git('worktree', 'list', '--porcelain') ?? '')
   .map((entry) => Object.fromEntries(entry.split('\n').map((l) => [l.split(' ')[0], l.slice(l.indexOf(' ') + 1)])))
   .filter((w) => w.branch && w.HEAD && !('prunable' in w))
   .filter((w) => {
-    const gone = git('for-each-ref', '--format=%(upstream:track)', w.branch) === '[gone]';
+    // gone from origin with every commit still on a remote branch: nothing unpushed (a squash-merged branch is not)
+    const gone =
+      git('for-each-ref', '--format=%(upstream:track)', w.branch) === '[gone]' &&
+      git('rev-list', '--max-count=1', w.HEAD, '--not', '--remotes') === '';
     const merged = !mainLine.has(w.HEAD) && git('merge-base', '--is-ancestor', w.HEAD, tip) !== null;
     return (gone || merged) && git('-C', w.worktree, 'status', '--porcelain') === '';
   });
 if (leftTrees.length)
   warn(
-    `Worktrees of merged or deleted branches, with nothing uncommitted: ${leftTrees.map((w) => `${w.worktree} (${w.branch.replace(/^refs\/heads\//, '')})`).join(', ')}: remove them (git worktree remove <path>, then git branch -D <branch> once its PR shows merged).`,
+    `Worktrees of merged or deleted branches, with nothing uncommitted: ${leftTrees.map((w) => `${w.worktree} (${w.branch.replace(/^refs\/heads\//, '')})`).join(', ')}: remove them (git worktree remove <path>, then git branch -d <branch>; ignored files such as node_modules go with the worktree).`,
   );
 
 // 3. what this branch changes, against the default branch (committed or not): harness files and the impact map

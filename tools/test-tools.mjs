@@ -638,12 +638,19 @@ test('check-freshness: clean worktrees of merged or deleted branches are named w
   git(merged, 'push', '-q', '-u', 'origin', 'merged');
   git(dir, 'merge', '-q', '--no-ff', '-m', 'Merge pull request #8 from someone/merged', 'merged');
   git(dir, 'push', '-q', 'origin', 'main');
-  // gone: pushed, then its branch deleted on origin (a squash merge, or a closed PR)
+  // gone: pushed, then its branch deleted on origin, every commit still on a remote branch
   const gone = tree('gone');
   write(gone, { 'src/gone.txt': 'gone\n' });
   commitAll(gone, 'gone work');
   git(gone, 'push', '-q', '-u', 'origin', 'gone');
+  git(gone, 'push', '-q', 'origin', 'gone:elsewhere');
   git(dir, 'push', '-q', 'origin', '--delete', 'gone');
+  // squashed: pushed, then deleted on origin, its commit on no remote branch (a squash merge, a closed PR): kept
+  const squashed = tree('squashed');
+  write(squashed, { 'src/squashed.txt': 'squashed\n' });
+  commitAll(squashed, 'squashed work');
+  git(squashed, 'push', '-q', '-u', 'origin', 'squashed');
+  git(dir, 'push', '-q', 'origin', '--delete', 'squashed');
   // kept: merged but with uncommitted work, a fresh worktree from main, and a pushed branch not merged
   const dirty = tree('dirty', 'merged');
   write(dirty, { 'src/wip.txt': 'wip\n' });
@@ -656,7 +663,7 @@ test('check-freshness: clean worktrees of merged or deleted branches are named w
   const line = r.split('\n').find((l) => l.includes('Worktrees of merged or deleted branches')) ?? '';
   assert.ok(line, r);
   assert.ok(line.includes(`${merged} (merged)`) && line.includes(`${gone} (gone)`), line);
-  for (const kept of ['dirty', 'fresh', 'open']) assert.ok(!line.includes(`(${kept})`), line);
+  for (const kept of ['dirty', 'fresh', 'open', 'squashed']) assert.ok(!line.includes(`(${kept})`), line);
   assert.match(line, /git worktree remove <path>/);
 });
 
