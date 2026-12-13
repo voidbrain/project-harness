@@ -296,6 +296,28 @@ test('merge-when-green --train: merges the ready PRs into one train, lands it on
   assert.equal(git(f.dir, 'worktree', 'list').split('\n').length, 1);
 });
 
+// F-140-T02: views unset read as solution.mjs reads them: committed below a 13 stamp, built from 13.
+test('merge-when-green: views unset are rebuilt in a train below a 13 stamp, not from 13 (F-140-T02)', (t) => {
+  for (const [version, rebuilt] of [
+    ['12.10.0', true],
+    ['13.0.0', false],
+  ]) {
+    const f = setup(
+      t,
+      {
+        7: { 'docs/work/records/F-007.md': 'seven\n', 'docs/BACKLOG.md': 'built from: F-007.md\n' },
+        8: { 'docs/work/records/F-008.md': 'eight\n', 'docs/BACKLOG.md': 'built from: F-008.md\n' },
+      },
+      { views: true },
+    );
+    write(f.dir, { '.harness.json': { version, workItems: { enabled: true } } });
+    f.state({ 7: f.pr(7), 8: f.pr(8) });
+    const r = f.run(['7', '8']);
+    assert.equal(r.code, rebuilt ? 0 : 8, r.out);
+    assert.equal(f.main('log', '--format=%s', 'main').includes('Regenerate the views (merge train)'), rebuilt, version);
+  }
+});
+
 test('merge-when-green --train: a failing train is split in halves; the PR that broke it goes back, the rest land', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
   f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9) }, [8]);
