@@ -112,7 +112,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-168-t01"></a>B-168-T01 — backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #487 implemented |
+| 🟢 Small | <a id="b-168-t01"></a>B-168-T01 — backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #487 implemented; PR #490 release 13.2.0 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -122,7 +122,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-168-T01: PR #487 implemented. — |
+| PR / evidence | Steps: B-168-T01: PR #487 implemented; PR #490 release 13.2.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
