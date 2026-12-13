@@ -1148,3 +1148,14 @@ test('B-167: check:work fails when another open PR adds a record or step this br
   );
   assert.equal(check.status, 0, check.stderr);
 });
+
+// B-169: git's automatic gc and maintenance stay off in every git command these tests run (directly or through the
+// tools they start), so nothing is still writing in a copy's .git when its folder is removed.
+test('B-169: every git command the tests run has automatic gc and maintenance off', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'b169-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  const get = (key) => spawnSync('git', ['config', '--get', key], { cwd: dir, encoding: 'utf8' }).stdout.trim();
+  assert.equal(get('gc.auto'), '0');
+  assert.equal(get('maintenance.auto'), 'false');
+});

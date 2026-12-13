@@ -884,3 +884,9 @@ test('merge-when-green: a train rebuilt down to one joined PR whose own watch en
   assert.match(r.out, /#8: joined this run; its watch ended with exit 6, so it is left to its owner/, r.out);
   assert.equal(r.code, 0, r.out);
 });
+
+// B-170: the landers these tests start read a status page of their own, never githubstatus.com: a slow network
+// answer (up to 10 s a round) pushed a train test past its timeout.
+test('merge-when-green tests: the landers read a local status page, never the network (B-170)', () => {
+  assert.match(env.MERGE_WHEN_GREEN_STATUS_URL ?? '', /^data:application\/json,/);
+});
