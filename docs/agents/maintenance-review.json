@@ -173,19 +173,19 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
-      "evidence": "F-140-T02 in the Harness queue batch 4 PR: views unset read as solution.mjs reads them; failing test first in tools/test-merge-train.mjs"
+      "evidence": "F-140-T02 in #488: views unset read as solution.mjs reads them; failing test first in tools/test-merge-train.mjs"
     },
     {
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
-      "evidence": "F-140-T03 in the Harness queue batch 4 PR: the refusal below 13 names three ways out; failing test first"
+      "evidence": "F-140-T03 in #488: the refusal below 13 names three ways out; failing test first"
     },
     {
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/behaviour.mjs",
-      "evidence": "B-136-T02 in the Harness queue batch 4 PR: a bare question after the sentence naming the copied page counts as asking; failing test first in tools/test-behaviour.mjs"
+      "evidence": "B-136-T02 in #488: a bare question after the sentence naming the copied page counts as asking; failing test first in tools/test-behaviour.mjs"
     }
   ]
 }
