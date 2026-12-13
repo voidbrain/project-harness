@@ -977,8 +977,38 @@ test('B-162: check:work fails a branch whose new ID was added on main since it s
   const check = node(root, 'tools/work-items.mjs', 'check');
   assert.notEqual(check.status, 0, check.stdout);
   assert.match(check.stderr, new RegExp(`${id}.*already on origin/main`));
-  // A branch whose new record is not on main passes that check.
-  git('checkout', '-q', 'origin/main');
+  // A branch started at the same point whose new record takes a unique ID passes that check: gh names main's
+  // record as an open PR's, so new.mjs skips its number.
+  git('checkout', '-q', '-b', 'unique', start);
+  const other = withEnv(
+    root,
+    ghBin(root, [
+      {
+        number: 5,
+        files: [`${id}.md`, `${id}.json`, `${id}-T01.json`].map((f) => ({
+          path: `docs/work/${f.includes('-T') ? 'tasks' : 'records'}/${f}`,
+        })),
+      },
+    ]),
+    'tools/new.mjs',
+    'record',
+    'B',
+    '--title',
+    'unique',
+    '--issue',
+    'i',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--area',
+    'one-version',
+  );
+  assert.equal(other.status, 0, other.stderr);
+  assert.doesNotMatch(other.stdout, new RegExp(`\\b${id}-T01\\b`));
+  git('add', '-A');
+  git('commit', '-qm', 'branch adds a record with a unique ID');
   const ok = node(root, 'tools/work-items.mjs', 'check');
   assert.doesNotMatch(ok.stderr, /already on origin\/main/);
+  assert.equal(ok.status, 0, ok.stderr);
 });

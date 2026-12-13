@@ -1783,6 +1783,8 @@ function assertViewUncommitted(root, views = 'built') {
 }
 // B-162: a record or step this branch adds that the default branch gained since the branch started takes an ID
 // another branch already landed: refused, with the way on. Nothing to compare without git or the remote branch.
+// It assumes branches land as merge commits (the lander merges with --merge): after a squash merge, a branch started
+// from another unlanded branch would find that branch's records on main under new commits and be refused.
 function assertNewIdsFree(root, config) {
   const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   const stamp = readJSON(join(root, '.harness.json'));
