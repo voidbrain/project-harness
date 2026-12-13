@@ -2074,7 +2074,8 @@ if (a[0] === 'api' && a[1] === 'graphql') {
   log('compare ' + a[1]);
   const n = read('behind.json')[a[1].split('...').pop()];
   if (n === 'fail') { console.error('HTTP 502'); process.exit(1); }
-  console.log(JSON.stringify({ status: n ? 'diverged' : 'ahead', behind_by: n }));
+  const files = read('behind.json').large ? [{ filename: 'big', patch: 'x'.repeat(2 * 1024 * 1024) }] : [];
+  console.log(JSON.stringify({ status: n ? 'diverged' : 'ahead', behind_by: n, files }));
 } else if (a[1] === 'merge') {
   log('merge ' + a.slice(2).join(' '));
 } else {
@@ -2108,6 +2109,15 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 
   // up to date: merged without an update
   write(dir, { 'pr.json': green, 'behind.json': { h1: 0 }, log: '' });
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], env);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(
+    lines().map((l) => l.split(' ')[0]),
+    ['compare', 'merge'],
+  );
+
+  // B-158: a compare answer over 1 MiB (every file's patch) is read, and the PR merges
+  write(dir, { 'pr.json': green, 'behind.json': { h1: 0, large: true }, log: '' });
   r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], env);
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(
