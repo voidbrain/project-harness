@@ -3687,6 +3687,8 @@ test('B-164: once records are JSON and prose, check:work refuses a Markdown reco
   writeFileSync(join(root, config.records, 'B-002.md'), legacy.replace('### B-001', '### B-002'));
   const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
   json(join(root, config.tasks, 'B-002-T01.json'), { ...step, id: 'B-002-T01', parent: 'B-002' });
+  // a fresh ledger, so only the missing JSON file can fail the check (review)
+  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, planned));
   assert.throws(() => checkWorkItems(root), /B-002\.md has no B-002\.json.*work-items migrate/);
 });
 
