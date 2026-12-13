@@ -189,7 +189,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 7 h | — | [F-140-T02](#f-140-t02) | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🔴 Large | 7 h | — | [F-140-T02](#f-140-t02) | 🤖 | — | — |
 
 💻 **→** Next: F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) (Implemented; verification pending).
 
@@ -207,7 +207,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟡 Medium | <a id="f-141-t02"></a>F-141-T02 — A single ready PR lands alone only when no other PR of its repository is ready or running checks | — | 0 h | 1.5 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | agent-speed | PR #468 Queue B batch 8; PR #471 Queue B batch 16 |
 | 🟡 Medium | <a id="f-141-t03"></a>F-141-T03 — The --expect check before the pending wait, and a checked MERGE&#95;WHEN&#95;GREEN&#95;PARENT (review of #468, findings 6 and 7) | — | 0 h | 1.5 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | agent-speed | PR #471 Queue B batch 16 |
 | 🟢 Small | <a id="f-141-t04"></a>F-141-T04 — A joined PR's watch exit (head moved, 6; not marked merged, 7) never ends the lander's run | — | 0 h | 0.5 h | Implemented; verification pending | — | — | agent-speed | PR #475 Queue B batch 18 |
-| 🟢 Small | <a id="f-141-t05"></a>F-141-T05 — In a checkout, a joined PR that gets a new head during a train never ends the lander's run | — | 0 h | 1 h | Planned | — | — | agent-speed | PR #475 Queue B batch 18 |
+| 🟢 Small | <a id="f-141-t05"></a>F-141-T05 — In a checkout, a joined PR that gets a new head during a train never ends the lander's run | — | 0 h | 1 h | Implemented; verification pending | — | — | agent-speed | PR #475 Queue B batch 18; PR #479 implemented, Queue C batch 5 |
 | 🔴 Large | **Total** | — | 0 h (0 of 5 steps recorded) | 7 h | 0 of 5 completed | | | | |
 
 <details>
@@ -217,7 +217,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 · F-141-T02: PR #468 Queue B batch 8; PR #471 Queue B batch 16 · F-141-T03: PR #471 Queue B batch 16 · F-141-T04: PR #475 Queue B batch 18 · F-141-T05: PR #475 Queue B batch 18. — |
+| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 · F-141-T02: PR #468 Queue B batch 8; PR #471 Queue B batch 16 · F-141-T03: PR #471 Queue B batch 16 · F-141-T04: PR #475 Queue B batch 18 · F-141-T05: PR #475 Queue B batch 18; PR #479 implemented, Queue C batch 5. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
@@ -895,9 +895,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-162-T01 — new.mjs skips IDs that open PRs already add (Planned).
+💻 **→** Next: B-162-T01 — new.mjs skips IDs that open PRs already add (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -909,7 +909,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-162-t01"></a>B-162-T01 — new.mjs skips IDs that open PRs already add | — | 0 h | 1.5 h | Planned | agent-speed | PR #476 recorded |
+| 🟡 Medium | <a id="b-162-t01"></a>B-162-T01 — new.mjs skips IDs that open PRs already add | — | 0 h | 1.5 h | Implemented; verification pending | agent-speed | PR #476 recorded; PR #479 implemented, Queue C batch 5 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -919,7 +919,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-162-T01: PR #476 recorded. — |
+| PR / evidence | Steps: B-162-T01: PR #476 recorded; PR #479 implemented, Queue C batch 5. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |

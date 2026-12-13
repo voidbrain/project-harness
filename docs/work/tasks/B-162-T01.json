@@ -4,9 +4,10 @@
   "parent": "B-162",
   "title": "new.mjs skips IDs that open PRs already add",
   "goal": "new.mjs skips IDs that open PRs already add",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Test committed failing first: new.mjs also reads the IDs added by the repository's open PRs (gh pr list and their changed docs/work files, when gh answers) and skips them; without gh it says it could not check open PRs; check:work fails a PR whose new ID is already on main"
+    "Test committed failing first: new.mjs also reads the IDs added by the repository's open PRs (gh pr list and their changed docs/work files, when gh answers) and skips them; without gh it says it could not check open PRs; check:work fails a PR whose new ID is already on main",
+    "Implemented 2026-12-13 in #479 (Queue C batch 5, tests failing first in tools/test-new.mjs): new.mjs reads the record and step files the repository's open PRs change (gh pr list --json number,files, once per run) and skips their IDs, both record numbers and a record's next step number; when gh does not answer it writes the next ID on the branch and says on stderr that it could not check open PRs; check:work (work-items check) refuses a record or step this branch adds that origin/<default branch> gained since the branch started, naming the ID and the way on (nothing to compare without the remote branch, as on a CI merge ref, where such an add/add would conflict anyway)."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 476,
       "note": "recorded"
+    },
+    {
+      "pr": 479,
+      "note": "implemented, Queue C batch 5"
     }
   ],
   "areas": [
