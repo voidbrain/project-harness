@@ -237,8 +237,11 @@ test('simultaneous competing Git pushes give exactly one owner, with no force pu
     go = join(root, 'go');
   const workers = [a, b].map((cwd, i) => {
     const ready = join(root, 'ready' + i);
-    const code = `import {claimOperation} from ${JSON.stringify(tool)};import {writeFileSync,existsSync} from 'node:fs';try{const result=claimOperation(process.cwd(),'acquire',${JSON.stringify(request('F-001-T0' + (i + 1)))},{beforePush:({attempt})=>{if(!attempt){writeFileSync(${JSON.stringify(ready)},'ready');const deadline=Date.now()+10000;while(!existsSync(${JSON.stringify(go)})){if(Date.now()>deadline)throw Error('barrier timeout');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);}}}});console.log(JSON.stringify(result));}catch(e){console.error(e.message);process.exitCode=1;}`;
-    const child = spawn(process.execPath, ['--input-type=module', '-e', code], { cwd });
+    // B-142: the worker's code is a constant; the tool, request and barrier paths come from a data file.
+    const data = join(root, 'worker' + i + '.json');
+    writeFileSync(data, JSON.stringify({ tool, request: request('F-001-T0' + (i + 1)), ready, go }));
+    const code = `import {writeFileSync,existsSync,readFileSync} from 'node:fs';const d=JSON.parse(readFileSync(process.argv[1],'utf8'));const {claimOperation}=await import(d.tool);try{const result=claimOperation(process.cwd(),'acquire',d.request,{beforePush:({attempt})=>{if(!attempt){writeFileSync(d.ready,'ready');const deadline=Date.now()+10000;while(!existsSync(d.go)){if(Date.now()>deadline)throw Error('barrier timeout');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);}}}});console.log(JSON.stringify(result));}catch(e){console.error(e.message);process.exitCode=1;}`;
+    const child = spawn(process.execPath, ['--input-type=module', '-e', code, data], { cwd });
     let output = '';
     child.stdout.on('data', (v) => (output += v));
     child.stderr.on('data', (v) => (output += v));
