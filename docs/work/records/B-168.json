@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-168",
+  "kind": "bug",
+  "title": "backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable",
+  "priority": "P1",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
