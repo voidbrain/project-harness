@@ -316,7 +316,7 @@ Merge train #489: #487, #486, merged together from main and tested by one CI run
 
 ## 2026-12-14 — Harness queue sweep
 
-Records only, Harness queue closing sweep on main after #484, #485, #486 (train #489), #487 and #483, each landed by the lander with every check green.
+[#491](https://github.com/voidbrain/project-harness/pull/491), records only, Harness queue closing sweep on main after #484, #485, #486 (train #489), #487 and #483, each landed by the lander with every check green.
 
 Closed with their release: B-135 (v12.8.0), B-138 (v12.10.0), F-126 (v12.3.0), F-137 (v12.11.0). Closed without a release: B-145 (#383 and #395 merged 2026-12-10, #466 superseded by #483; npm audit clean), B-166 (test-only, #485).
 
