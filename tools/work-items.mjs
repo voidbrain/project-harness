@@ -26,6 +26,19 @@ export const TASK_CATEGORIES = Object.freeze([
   'purchase',
   'hardware',
 ]);
+/** F-138-T01: what a step changes that a trend chart marks on the day it closes. */
+export const MARK_KINDS = Object.freeze(['rule', 'format', 'process', 'release', 'tool']);
+/** F-138-T01: a step's marks, { kind, label }: one of MARK_KINDS and a one-line label without "|". */
+export const validMarks = (m) =>
+  m !== null &&
+  typeof m === 'object' &&
+  !Array.isArray(m) &&
+  Object.keys(m).sort().join() === 'kind,label' &&
+  MARK_KINDS.includes(m.kind) &&
+  typeof m.label === 'string' &&
+  m.label.trim() !== '' &&
+  m.label.length <= 120 &&
+  !/[\n|]/.test(m.label);
 // F-095-T01: a step of another repository, `<repo>:<STEP-ID>`, where <repo> is a solution manifest ID. This repository
 // never resolves it: it is an external prerequisite that waits until the step records it in `externalMet`.
 export const EXTERNAL_STEP = /^([a-z][a-z0-9-]*):([BF]-\d{3}-T\d{2})$/;
@@ -1589,6 +1602,7 @@ export function taskCatalog(root, config) {
       'runner',
       'areas',
       'category',
+      'marks',
       'relates',
       'notBefore',
       'proposals', // F-137-T01: <path>.md#<anchor>, validated by check:backlog
@@ -1662,6 +1676,10 @@ export function taskCatalog(root, config) {
       throw Error(`Invalid category (one of ${TASK_CATEGORIES.join(', ')}): ${file}`);
     if (config.categoryRequired && t.category === undefined && !['verified', 'closed'].includes(t.status))
       throw Error(`${t.id}: a step names its category (workItems.categoryRequired): ${file}`);
+    if (t.marks !== undefined && !validMarks(t.marks))
+      throw Error(
+        `Invalid marks ({ kind: one of ${MARK_KINDS.join(', ')}, label: one line, 120 characters at most }): ${file}`,
+      );
     // F-129-T01: how this step relates to another that looks alike (check:overlap): overlaps, supersedes, contradicts or
     // distinct, with why; the other step is one of this repository or <repo>:<STEP-ID>.
     if (
