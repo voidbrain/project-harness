@@ -5,7 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { archiveRecap, closureRecords, stripArchiveRecap, run } from '../core/tools/archive-recap.mjs';
-const record = (id, date) => `### ${id}\n\n**Preserved historical text**\n\n**Resolution:** Closed ${date}.\n\n---\n`;
+// B-160 (deliberate change): an archived record block carries its summary table with one row, as every closed record
+// has; run() refuses a block without one.
+const summary = '| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔵 | ◻️ P2 | Closed | 🟢 Small |\n\n';
+const record = (id, date) =>
+  `### ${id}\n\n**Preserved historical text**\n\n${summary}**Resolution:** Closed ${date}.\n\n---\n`;
 test('Monday–Sunday closure counts, cross-year weeks, stable section anchors and idempotence', () => {
   const text =
     '# Archive\n\nHistory.\n\n## Closed 2026-11-01\n\n' +
@@ -76,4 +80,35 @@ test('check-backlog permits recomputed indices but rejects stale summaries and c
   writeFileSync(path, readFileSync(path, 'utf8').replaceAll('Preserved historical text', 'Altered history'));
   run(dir, []);
   assert.notEqual(check().status, 0, 'regenerating a correct summary never approves history edits');
+});
+
+// B-160: a union merge of two appends at the same end interleaved record blocks: one lost its summary row, another got
+// two. The check names each such block and how to repair it, and writes nothing.
+test('B-160: run refuses an archive block without exactly one summary table of one row, naming it and the repair', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'archive blocks '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, 'docs/archive'), { recursive: true });
+  const path = join(dir, 'docs/archive/backlog-2026.md');
+  const good = '# Archive\n\n## Closed 2026-11-02\n\n' + record('F-001', '2026-11-02');
+  writeFileSync(path, good);
+  assert.equal(run(dir, ['--check']), 1);
+  const merged =
+    good +
+    '\n### F-002\n\n**Interleaved**\n\n**Resolution:** Closed 2026-11-02.\n\n---\n' +
+    record('B-003', '2026-11-02').replace(
+      '| 🔵 | ◻️ P2 | Closed | 🟢 Small |',
+      '| 🔵 | ◻️ P2 | Closed | 🟢 Small |\n| 🔵 | ◻️ P1 | Closed | 🟢 Small |',
+    );
+  writeFileSync(path, merged);
+  for (const args of [['--check'], []]) {
+    assert.throws(
+      () => run(dir, args),
+      (e) =>
+        /F-002: 0 summary table\(s\) with 0 row\(s\)/.test(e.message) &&
+        /B-003: 1 summary table\(s\) with 2 row\(s\)/.test(e.message) &&
+        !/F-001/.test(e.message) &&
+        /each side's own additions/.test(e.message),
+    );
+    assert.equal(readFileSync(path, 'utf8'), merged, 'nothing written');
+  }
 });
