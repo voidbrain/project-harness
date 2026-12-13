@@ -16,6 +16,15 @@ import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 const repo = process.cwd();
+// B-169: git's automatic gc and maintenance stay off in every git command this file runs, its tools' included (a
+// background maintenance still writing in a copy's .git made its removal fail with ENOTEMPTY).
+Object.assign(process.env, {
+  GIT_CONFIG_COUNT: '2',
+  GIT_CONFIG_KEY_0: 'gc.auto',
+  GIT_CONFIG_VALUE_0: '0',
+  GIT_CONFIG_KEY_1: 'maintenance.auto',
+  GIT_CONFIG_VALUE_1: 'false',
+});
 // A copy of this repository's tracked files with the template's new.mjs, so the real checks run on it.
 // B-150: { areas: false } drops docs/areas.json, for tests of what new.mjs writes in a project that plans without areas.
 function copy(t, { areas = true } = {}) {
