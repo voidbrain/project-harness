@@ -824,3 +824,17 @@ test("merge-when-green: a joined PR whose own watch ends with exit 5 (its update
   assert.match(r.out, /#8: joined this run; its watch ended with exit 5, so it is left to its owner/, r.out);
   assert.deepEqual(f.log(), ['merge 7']);
 });
+
+test('merge-when-green: a train rebuilt down to one joined PR whose own watch ends with exit 6 names it, never the exit (review of #479)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  // #8 and #9 join the run of #7; while their train runs #7 merges and #9 is closed, so the train is built again as
+  // the joined #8 alone, whose own watch then sees a new head (exit 6)
+  f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9) }, [], [], {
+    mid: { 7: { state: 'MERGED' }, 9: { state: 'CLOSED' } },
+    turn: { 8: [4, { headRefOid: 'e'.repeat(40) }] },
+  });
+  const r = f.run(['7'], f.dir, 20_000);
+  assert.match(r.out, /#9: joined this run; it changed during the train, so it is left to its owner/, r.out);
+  assert.match(r.out, /#8: joined this run; its watch ended with exit 6, so it is left to its owner/, r.out);
+  assert.equal(r.code, 0, r.out);
+});
