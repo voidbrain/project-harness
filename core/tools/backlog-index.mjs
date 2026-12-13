@@ -338,9 +338,16 @@ async function fromSnapshot(db, repo, source, extract, enrich = async () => {}, 
 
 // A local checkout: the committed tree at HEAD (local changes are not read). A checkout git cannot read replaces this
 // repository's rows with a problem row: never its earlier rows, never no work.
-/** Unpacks a tar archive (flags: -z for gzip, --strip-components) into dir. */
+/** Unpacks a tar archive (flags: -z for gzip, --strip-components) into dir. B-168: from a file, never a pipe: tar
+ *  may stop reading at the end-of-archive marker and the rest of a piped archive then fails with EPIPE. */
 export function extract(archive, dir, flags = []) {
-  execFileSync('tar', ['-x', ...flags, '-C', dir], { input: archive });
+  const at = mkdtempSync(join(tmpdir(), 'backlog-index-tar-'));
+  try {
+    writeFileSync(join(at, 'archive'), archive);
+    execFileSync('tar', ['-x', ...flags, '-f', join(at, 'archive'), '-C', dir]);
+  } finally {
+    rmSync(at, { recursive: true, force: true });
+  }
 }
 
 export function buildLocal(db, repo, checkout, others = []) {

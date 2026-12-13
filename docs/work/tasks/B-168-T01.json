@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-168-T01",
+  "parent": "B-168",
+  "title": "backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable",
+  "goal": "backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable",
+  "status": "implemented",
+  "acceptance": [
+    "A test committed failing first: an archive with 8 MB of padding after its end unpacks through the extract path; both tar calls read the archive from a temporary file (tar -xf), removed afterwards; core and copy identical; a patch release",
+    "Implemented 2026-12-13 (Harness queue, top priority from the coordinator; test failing first in tools/test-backlog-index.mjs, spawnSync tar EPIPE on macOS bsdtar): backlog-index's extract() writes the archive to a temporary file and runs tar -xf on it (buildLocal's git archive and buildRemote's GitHub tarball, -z and --strip-components kept), removing the file afterwards; core and copy identical. Coordinator:B-030-T03 reconciles it after the patch release."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 1
+  },
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
