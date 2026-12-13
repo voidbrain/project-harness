@@ -46,5 +46,12 @@
   ],
   "areas": [
     "templates-and-rules"
+  ],
+  "relates": [
+    {
+      "step": "F-145-T01",
+      "kind": "distinct",
+      "why": "T01 writes the rule and the mock field; T02 is the check:backlog check that enforces it"
+    }
   ]
 }
