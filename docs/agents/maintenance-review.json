@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-13T14:46:55.117Z",
+  "reviewed": "2026-12-13T16:35:45.116Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "2da190f2da579d436e382a39127e95d5d94e32fb90ba8598b5a1f781e386235d",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "4bd610f94a2fbaac650601811b7f4e2118d4032ff84c5df671666883618cd2c7"
+    "tools/work-items.mjs": "fc6e6411e048f752263bdfc6e99fd96250cacafa071f9a35c598f2ce3debe656"
   },
   "measurements": {
     "samples": 3,
@@ -122,22 +122,22 @@
   },
   "outcomes": [
     {
-      "kind": "rule",
+      "kind": "tool",
       "disposition": "implemented",
-      "target": "docs/backlog/feature-plans.md",
-      "evidence": "F-145-T01 in #478: Approved mocks (optional record mock field, side-by-side evidence on ui steps, final owner taste acceptance); every existing requirement kept; failing test first a784023"
+      "target": "tools/new.mjs",
+      "evidence": "B-162-T01 in #479: new.mjs skips the record and step IDs open PRs add and says when gh does not answer; check:work refuses an ID already on main; failing tests first in tools/test-new.mjs"
     },
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "tools/check-backlog.mjs",
-      "evidence": "F-145-T02 in #478: a ui step of a feature with a mock, implemented, verified or closed, needs side-by-side evidence naming the mock; failing test first 967b406; test:tools 554/554"
+      "target": "tools/merge-when-green.mjs",
+      "evidence": "F-141-T05 in #479: in a checkout a joined PR changed during a train is named and the train built again without it; a joined PR's own exit 4 or 5 is named, never the exit; failing tests first in tools/test-merge-train.mjs; test:tools 559/559"
     },
     {
       "kind": "tool",
       "disposition": "backlog",
-      "target": "F-145",
-      "evidence": "#478 waits for a fresh-context review, then a behaviour run and the release"
+      "target": "B-162",
+      "evidence": "#479 waits for a fresh-context review, then the release"
     }
   ]
 }
