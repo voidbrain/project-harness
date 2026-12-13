@@ -1012,3 +1012,78 @@ test('B-162: check:work fails a branch whose new ID was added on main since it s
   assert.doesNotMatch(ok.stderr, /already on origin\/main/);
   assert.equal(ok.status, 0, ok.stderr);
 });
+
+// B-167: new.mjs also numbers after origin's records, and check:work names another open PR that adds the same ID.
+const fixtureGit =
+  (root) =>
+  (...a) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'gc.auto=0', ...a], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+const addRecord = (root, env, title) =>
+  withEnv(
+    root,
+    env,
+    'tools/new.mjs',
+    'record',
+    'B',
+    '--title',
+    title,
+    '--issue',
+    'i',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--area',
+    'one-version',
+  );
+const madeId = (r) => r.stdout.match(/\b(B-\d{3})-T01\b/)[1];
+
+test('B-167: new.mjs takes the next number after the records on origin, not only on the branch', (t) => {
+  const root = copy(t);
+  const git = fixtureGit(root);
+  const env = ghBin(root, []);
+  const start = git('rev-parse', 'HEAD').trim();
+  const onMain = addRecord(root, env, 'on main');
+  assert.equal(onMain.status, 0, onMain.stderr);
+  git('add', '-A');
+  git('commit', '-qm', 'main adds a record');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('checkout', '-q', '-b', 'behind', start);
+  const r = addRecord(root, env, 'on a branch behind main');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(Number(madeId(r).slice(2)), Number(madeId(onMain).slice(2)) + 1, r.stdout);
+});
+
+test('B-167: check:work fails when another open PR adds a record or step this branch adds, naming it', (t) => {
+  const root = copy(t);
+  const git = fixtureGit(root);
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('checkout', '-q', '-b', 'work');
+  const r = addRecord(root, ghBin(root, []), 'on the branch');
+  assert.equal(r.status, 0, r.stderr);
+  const id = madeId(r);
+  git('add', '-A');
+  git('commit', '-qm', 'branch adds a record');
+  const files = [{ path: `docs/work/records/${id}.md` }, { path: `docs/work/tasks/${id}-T01.json` }];
+  // another PR adds the same ID: refused, naming it
+  let check = withEnv(root, ghBin(root, [{ number: 5, headRefName: 'other', files }]), 'tools/work-items.mjs', 'check');
+  assert.notEqual(check.status, 0, check.stdout);
+  assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #5`));
+  // this branch's own PR is no clash
+  check = withEnv(root, ghBin(root, [{ number: 6, headRefName: 'work', files }]), 'tools/work-items.mjs', 'check');
+  assert.equal(check.status, 0, check.stderr);
+  // in CI, the PR of the event is this branch's own, whatever the checked-out ref
+  const event = join(root, '.event.json');
+  writeFileSync(event, JSON.stringify({ pull_request: { number: 6 } }));
+  git('checkout', '-q', '--detach');
+  check = withEnv(
+    root,
+    { ...ghBin(root, [{ number: 6, headRefName: 'work', files }]), GITHUB_EVENT_PATH: event },
+    'tools/work-items.mjs',
+    'check',
+  );
+  assert.equal(check.status, 0, check.stderr);
+});
