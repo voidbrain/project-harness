@@ -4,9 +4,10 @@
   "parent": "B-161",
   "title": "check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name",
   "goal": "check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A test committed failing first: a local const holding an array or a non-function value with a helper's name passes; a re-declared function or arrow function with that name still fails"
+    "A test committed failing first: a local const holding an array or a non-function value with a helper's name passes; a re-declared function or arrow function with that name still fails",
+    "Implemented 2026-12-13 (Harness queue batch 4, test failing first in tools/test-tools.mjs): angular check-conventions reports a const, let or var named like an entity helper only when it holds a function (arrow, function expression, async) or is typed as one; a local array, number or call result passes; function, class, interface, type and enum definitions are reported as before. The F-130-T02 $-boundary case now holds functions (deliberate change). Review (design-reviewer, fresh context): nothing blocking; its regex findings fixed test first — a bracketed value and an arrow inside a type (Map<string, () => void>) pass, a generic arrow and a multi-line function type are reported; a call such as useCallback(...) or an alias is not reported (a value as far as the check can tell)."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 474,
       "note": "recorded"
+    },
+    {
+      "pr": 488,
+      "note": "implemented, Harness queue batch 4"
     }
   ],
   "areas": [

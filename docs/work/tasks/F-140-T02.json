@@ -4,11 +4,12 @@
   "parent": "F-140",
   "title": "merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands)",
   "goal": "merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "tools/merge-when-green.mjs (core copy and this repository's) decides built or committed views as solution.mjs does: workItems.views when set, otherwise built from a 13.0.0 stamp and committed below it; today it has no views or version check (around line 298)",
     "Reviewer's scenario (PR #469), as a test that fails first: a 13.x copy run against a repository stamped below 13 with views unset and a committed docs/BACKLOG.md reads views as built, so ledger-only conflicts are left out, never rebuilt, and CI fails on a stale ledger; with the fix it reads committed views and rebuilds the ledger",
-    "Not changed in #469: merge-when-green.mjs was being changed on PR #468 at the time"
+    "Not changed in #469: merge-when-green.mjs was being changed on PR #468 at the time",
+    "Implemented 2026-12-13 (Harness queue batch 4, test failing first in tools/test-merge-train.mjs): merge-when-green decides committed views as solution.mjs does — workItems.views when set, else built from a 13 stamp and committed below it — so a train of a project below 13 with views unset regenerates its ledger. Review (design-reviewer, fresh context): nothing blocking; below 13 with views unset, check-backlog, check-freshness, reconcile-draft, backlog-queue, backlog-dependencies and maintenance still read built, which work-items check refuses (F-140-T03), so the lander and solution.mjs agree and the others never see that state on a passing branch."
   ],
   "dependsOn": [
     "F-141-T01"
@@ -34,7 +35,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 488,
+      "note": "implemented, Harness queue batch 4"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]

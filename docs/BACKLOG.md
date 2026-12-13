@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `dfaf556` (health sweep #481: PRs #383–#479 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 65.5 h agent + 0.75 h owner across 51 open steps of 15 features and 22 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 63 h agent + 0.75 h owner across 49 open steps of 13 features and 22 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -282,9 +282,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-136-T02 — Count a question that follows its context as asking about the copied page (Planned).
+💻 **→** Next: B-136-T02 — Count a question that follows its context as asking about the copied page (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -296,7 +296,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-136-t02"></a>B-136-T02 — Count a question that follows its context as asking about the copied page | — | 0 h | 1 h | Planned | templates-and-rules | — |
+| 🟢 Small | <a id="b-136-t02"></a>B-136-T02 — Count a question that follows its context as asking about the copied page | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
 | 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0.5 h (1 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -314,48 +314,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-136-T01: PR #464 NERV Queue B batch 5. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-05 |
-| Verification | Pending |
-| Reviewed | 2026-12-05 |
-
-</details>
-
----
-
-### <a id="b-138"></a>[🐞 B-138](#top)
-
-**check-harness says to copy a template file the release removed**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-138-T01 — Report a copied file the template removed as removed, with a failing fixture first (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-05 writing F-122-T02's upgrade notes: when a release deletes a copied file from the template (F-122 removes core/docs/agents/solution-dashboard.md, solution-dashboard-views.md and solution-gaps.md), tools/check-harness.mjs compares the project's copy with the missing source and warns 'template vX updated it; copy <source> from the template', a file that no longer exists. The project is told to do the impossible instead of deleting the copy. |
-| **Reproduce** | In a test project stamped on a tag that copies core/docs/agents/solution-gaps.md, point at a later tag that removed it (any tag after F-122 ships) and run node tools/check-harness.mjs: it prints the 'updated it; copy' warning for a source the tag does not have. |
-| **Check** | A copied file whose source is absent at the latest tag is reported as removed by the template (delete it and drop it from copied, see the CHANGELOG), never as an update to copy; a fixture test in tools/test-tools.mjs fails on the current tool and passes after; --strict still fails until the copy is gone. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-138-t01"></a>B-138-T01 — Report a copied file the template removed as removed, with a failing fixture first | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #465 NERV queue A batch 20 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-138.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-138-T01: PR #465 NERV queue A batch 20. — |
+| PR / evidence | Steps: B-136-T01: PR #464 NERV Queue B batch 5 · B-136-T02: PR #488 implemented, Harness queue batch 4. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
@@ -574,47 +533,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="f-126"></a>[✨ F-126](#top)
-
-**A step can wait for a date: notBefore**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-126-T01 — notBefore on steps: schema, check, views (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-04 in a 𖣂 nerv session: coordinator:F-024-T08 (two weeks of measurements after F-024-T07, closed 2026-12-01) shows as Available, 'now', second in the graph, though its report cannot start before 2026-12-15. A step has no way to say it waits for a date, so every view counts a calendar wait as work to start. |
-| **Reproduce** | coordinator docs/work/tasks/F-024-T08.json: dependsOn F-024-T07 (closed), no date field; the live index graph shows it Available, 'now'. |
-| **Check** | The task schema takes an optional notBefore (YYYY-MM-DD); check:work validates it; the ledger and the dashboard views read a step with a future notBefore as Waiting until that date, never Ready; tests committed failing first; released, so coordinator:F-033 and 𖣂 nerv read it |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-126-t01"></a>F-126-T01 — notBefore on steps: schema, check, views | 2 h | 0 h | 0 h | Implemented; verification pending | PR #354 recorded; PR #430 |
-| 🟢 Small | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-126.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-126-T01: PR #354 recorded; PR #430. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-04 |
-| Verification | Pending |
-| Reviewed | 2026-12-04 |
 
 </details>
 
@@ -1012,64 +930,15 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-137"></a>[✨ F-137](#top)
-
-**Structured improvement proposals that a dashboard can list and answer**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-137-T01 — The proposals block and the task proposals field, validated by check:backlog (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 𖣂 NERV:F-164-T11 lists a step's proposals in its task panel with Accept, Decline and Inspect more (owner 2026-12-03 added Postpone until a date and Re-evaluate), and sends the answers as one PR per panel to the owning repository. The format is already decided in 𖣂 NERV docs/decisions/workshop-v2.md §7 (decided): an optional fenced ` ```proposals ` block in a record or document, one entry per proposal (`id` unique in the record, `title`, `detail`, optional `doc`, `status`, and `decided` and `evidence` once decided), a task `proposals` field pointing at it, and `check:backlog` validating it; "a harness change first (🦺), then the coordinator serves the open proposals per step, then NERV shows them". No harness step built it. |
-| **Reproduce** | Search core/tools and core/docs for a `proposals` block or a task `proposals` field: there is none; check:backlog accepts any text. |
-| **Check** | A record or document can hold a ` ```proposals ` block and a task can point at it, as the decision says; check:backlog fails on a malformed block (missing id or title, duplicate id, unknown status, a decided status without `decided` and `evidence`, a postponed one without its date); the procedures that propose write blocks; a release ships it |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-137-t01"></a>F-137-T01 — The proposals block and the task proposals field, validated by check:backlog | — | 0 h | 3 h | Implemented; verification pending | live-index-migration | PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-137-t02"></a>F-137-T02 — The procedures that propose write proposals blocks; release | — | 0 h | Completed | PR #443 recorded; PR #444 rewritten to follow the decision; PR #468 Queue B batch 8 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-137.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-137-T01: PR #443 recorded; PR #444 rewritten to follow the decision; PR #457 batch 3 · F-137-T02: PR #443 recorded; PR #444 rewritten to follow the decision; PR #468 Queue B batch 8. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-09 |
-| Verification | Pending |
-| Reviewed | 2026-12-09 |
-
-</details>
-
----
-
 ### <a id="f-140"></a>[✨ F-140](#top)
 
 **Built backlog views by default: every project stops committing docs/BACKLOG.md**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | [F-141-T01](#f-141-t01) | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | [F-141-T01](#f-141-t01) | — | 🤖 | — | — |
 
-💻 **→** Next: F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out (Planned).
+💻 **→** Next: F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1081,8 +950,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-140-t03"></a>F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out | — | 0 h | 0.5 h | Planned | — | — | templates-and-rules | — |
-| 🟢 Small | <a id="f-140-t02"></a>F-140-T02 — merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands) | — | 0 h | 1 h | Planned | [F-141-T01](#f-141-t01) | — | templates-and-rules | — |
+| 🟢 Small | <a id="f-140-t02"></a>F-140-T02 — merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands) | — | 0 h | 1 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
+| 🟢 Small | <a id="f-140-t03"></a>F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out | — | 0 h | 0.5 h | Implemented; verification pending | — | — | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 1.5 h | 1 of 3 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
@@ -1100,7 +969,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-140-T01: PR #452 recorded; PR #469 NERV queue A batch 26. — |
+| PR / evidence | Steps: F-140-T01: PR #452 recorded; PR #469 NERV queue A batch 26 · F-140-T02: PR #488 implemented, Harness queue batch 4 · F-140-T03: PR #488 implemented, Harness queue batch 4. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -1155,97 +1024,15 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-135"></a>[🐞 B-135](#top)
-
-**backlog-index counts another repository's PR written in text ("NERV #404") as this repository's PR**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-135-T01 — prsIn skips a #N that follows a repository name (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The live index lists project-harness "#400: GitHub returned HTTP 404" and "#404: …" (2026-12-04, from coordinator:B-011). docs/archive/backlog-2026.md B-022 to B-026 say "NERV #404" and "NERV #400" in their PR / evidence text; prsIn in core/tools/backlog-index.mjs takes every bare #N not after a word character as a PR of this repository, so "NERV #404" (a space between) counts, and the index asks voidbrain/project-harness for PR 404. |
-| **Reproduce** | sqlite3 ~/.coordinator-index/index.sqlite "select item, number from prs where repo='project-harness' and number in (400,404)" lists B-022, B-024, B-025, B-026 from docs/archive/backlog-2026.md. |
-| **Check** | A test with a PR / evidence field naming "NERV #404", "nerv#974" and "Harness #350" yields no PR for this repository, while "#12" and a link to this repository's /pull/12 still do; released and reconciled into coordinator, where the Workshop's Source problems no longer list #400 and #404 |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-135-t01"></a>B-135-T01 — prsIn skips a #N that follows a repository name | — | 0 h | 1 h | Implemented; verification pending | live-index-migration | PR #355 recorded; PR #457 batch 3 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-135.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-135-T01: PR #355 recorded; PR #457 batch 3. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-04 |
-| Verification | Pending |
-| Reviewed | 2026-12-04 |
-
-</details>
-
----
-
-### <a id="b-145"></a>[🐞 B-145](#top)
-
-**Two Dependabot PRs open since 2026-12-05 and named by no record**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-145-T01 — Land or close the two Dependabot PRs (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found in the full audit of 2026-12-08: #383 (minimatch 11.0.9 to 11.0.10, dev; it fixes the low advisory GHSA-3924-r96c-gp9w that npm audit reports) fails check in 18 s (run 47514351406, cause not read yet); #395 (actions/setup-node 7.1.0 to 7.2.0) is green but changes a reviewed CI action pin (.harness.json ciActionPins). |
-| **Reproduce** | gh pr list -R voidbrain/project-harness --state open: #383 and #395, both from 2026-12-05; npm audit --audit-level=moderate lists the minimatch advisory |
-| **Check** | B-145-T01: #383 rebased and green or closed with its reason; #395 landed with its pin recorded in ciActionPins, or closed with its reason; npm audit clean |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-145-t01"></a>B-145-T01 — Land or close the two Dependabot PRs | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #432 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-145.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-145-T01: PR #432. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-08 |
-| Verification | Pending |
-| Reviewed | 2026-12-08 |
-
-</details>
-
----
-
 ### <a id="b-161"></a>[🐞 B-161](#top)
 
 **check:conventions reports a local variable named like a shared function as a second definition**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-161-T01 — check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name (Planned).
+💻 **→** Next: B-161-T01 — check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1257,7 +1044,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-161-t01"></a>B-161-T01 — check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name | — | 0 h | 1 h | Planned | templates-and-rules | PR #474 recorded |
+| 🟢 Small | <a id="b-161-t01"></a>B-161-T01 — check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #474 recorded; PR #488 implemented, Harness queue batch 4 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -1267,7 +1054,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-161-T01: PR #474 recorded. — |
+| PR / evidence | Steps: B-161-T01: PR #474 recorded; PR #488 implemented, Harness queue batch 4. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |
@@ -1319,37 +1106,160 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-166"></a>[🐞 B-166](#top)
+### <a id="b-169"></a>[🐞 B-169](#top)
 
-**tools/test-new.mjs reads open records of this repository, so closing them breaks CI**
+**tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-166-T01 — test-new.mjs uses fixture records, then archive B-139, B-147 and B-150 (Implemented; verification pending).
+💻 **→** Next: B-169-T01 — tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy (Planned).
 
 | | |
 |---|---|
-| **Issue** | Found 2026-12-13 in the solution health sweep (#481): archiving B-139, B-147 and B-150 with work:close (every step closed on green CI) failed the check job: tools/test-new.mjs copies the repository and runs new.mjs against those live records ('No record B-139 to add a step to'; the B-147 99-step and B-150 --area tests). The three records were kept open in #481 only so CI passes; any later closing sweep hits the same failure. |
-| **Reproduce** | Archive B-139 (node tools/work-items.mjs close B-139 --evidence=x) and run npm run test:tools: three tests in tools/test-new.mjs fail. |
-| **Check** | B-166-T01: the B-139, B-147, B-150 and B-162 tests build their own fixture records instead of reading this repository's open ones; then B-139, B-147 and B-150 are archived. |
+| **Issue** | 2026-12-13 (Harness queue, reviews of #485 and #486): the B-147 test and the B-167 tests failed now and then with 'ENOTEMPTY, Directory not empty' removing their 'harness new' temporary folder; the B-147 test fails 2 of 4 runs on origin/main. Their git commits run without -c maintenance.auto=false (copy() sets it, the B-147 commit and seeded() do not), so git's automatic maintenance can still be writing in .git when the test removes the folder. |
+| **Reproduce** | Run node --test --test-name-pattern=B-147 tools/test-new.mjs four times on macOS: some runs fail with ENOTEMPTY in the cleanup |
+| **Check** | Every git command the tests run in a copy carries -c gc.auto=0 -c maintenance.auto=false (one helper); ten runs of the B-147 and B-167 tests pass |
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-166-t01"></a>B-166-T01 — test-new.mjs uses fixture records, then archive B-139, B-147 and B-150 | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #485 implemented, Harness queue batch 2 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-169-t01"></a>B-169-T01 — tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-166.md)
+[Full notes & evidence](work/records/B-169.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-166-T01: PR #485 implemented, Harness queue batch 2. — |
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-170"></a>[🐞 B-170](#top)
+
+**A merge-train test runs close to its 20 s timeout and fails under load**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-170-T01 — A merge-train test runs close to its 20 s timeout and fails under load (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13 (Harness queue): 'merge-when-green: a joined PR that breaks the train goes back to its owner without setting the exit (review of #471)' (tools/test-merge-train.mjs) failed with exit 143 when two test:tools runs shared the machine; alone it takes 16 to 19 s of its 20 s timeout, on origin/main as well. |
+| **Reproduce** | Run npm run test:tools in two worktrees at once: that test is killed at 20 s (143 !== 0) |
+| **Check** | The test finishes well inside its timeout (fewer rounds or a shorter --every in its fixture), or its timeout is sized to its work; it passes in a loaded run |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-170-t01"></a>B-170-T01 — A merge-train test runs close to its 20 s timeout and fails under load | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-170.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-171"></a>[🐞 B-171](#top)
+
+**work:close writes the archive, then fails on another record's ownerLink to the closed record**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-171-T01 — work:close writes the archive, then fails on another record's ownerLink to the closed record (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13, fresh-context review of #485 (B-165): close moves only the closing record's own steps' ownerLink to the archive anchor; a step of another record whose ownerLink points at docs/work/records/<ID>.md fails the rebuild after the archive and the record files are already written, as B-165 did. |
+| **Reproduce** | A fixture with F-001 closable and F-002-T01 an owner step whose ownerLink is docs/work/records/F-001.md: work-items close F-001 archives it, then fails with Invalid ownerLink |
+| **Check** | A test committed failing first: close moves every step's ownerLink to the closed record (any record), or refuses before writing anything, naming the step |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-171-t01"></a>B-171-T01 — work:close writes the archive, then fails on another record's ownerLink to the closed record | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-171.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-172"></a>[🐞 B-172](#top)
+
+**check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-172-T01 — check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13, fresh-context review of #488: 'check-backlog: a record over its size budget' (tools/test-tools.mjs) fails with ENOENT on docs/BACKLOG.md in a fresh checkout; views are built, so a clone has no ledger until work:build runs (CI builds it in an earlier step). |
+| **Reproduce** | Clone the repository, npm ci, run npm run test:tools without npm run work:build: that test fails with ENOENT docs/BACKLOG.md |
+| **Check** | The test builds or writes the ledger it reads (its own fixture), and passes in a fresh clone |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-172-t01"></a>B-172-T01 — check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-172.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |

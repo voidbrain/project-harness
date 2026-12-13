@@ -11,6 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 2 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -6588,6 +6589,225 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-14"></a>
+## Closed 2026-12-14
+
+### B-135
+
+**backlog-index counts another repository's PR written in text ("NERV #404") as this repository's PR**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v12.8.0.
+
+| | |
+|---|---|
+| **Issue** | The live index lists project-harness "#400: GitHub returned HTTP 404" and "#404: …" (2026-12-04, from coordinator:B-011). docs/archive/backlog-2026.md B-022 to B-026 say "NERV #404" and "NERV #400" in their PR / evidence text; prsIn in core/tools/backlog-index.mjs takes every bare #N not after a word character as a PR of this repository, so "NERV #404" (a space between) counts, and the index asks voidbrain/project-harness for PR 404. |
+| **Reproduce** | sqlite3 ~/.coordinator-index/index.sqlite "select item, number from prs where repo='project-harness' and number in (400,404)" lists B-022, B-024, B-025, B-026 from docs/archive/backlog-2026.md. |
+| **Check** | A test with a PR / evidence field naming "NERV #404", "nerv#974" and "Harness #350" yields no PR for this repository, while "#12" and a link to this repository's /pull/12 still do; released and reconciled into coordinator, where the Workshop's Source problems no longer list #400 and #404 |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: B-135-T01 merged with green CI (#457); its coordinator follow-up is the coordinator's own record; released in v12.8.0. 2026-12-04: opened; first step B-135-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-04 |
+| Verification | Pending |
+| Reviewed | 2026-12-04 |
+
+</details>
+
+---
+
+### B-138
+
+**check-harness says to copy a template file the release removed**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v12.10.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 writing F-122-T02's upgrade notes: when a release deletes a copied file from the template (F-122 removes core/docs/agents/solution-dashboard.md, solution-dashboard-views.md and solution-gaps.md), tools/check-harness.mjs compares the project's copy with the missing source and warns 'template vX updated it; copy <source> from the template', a file that no longer exists. The project is told to do the impossible instead of deleting the copy. |
+| **Reproduce** | In a test project stamped on a tag that copies core/docs/agents/solution-gaps.md, point at a later tag that removed it (any tag after F-122 ships) and run node tools/check-harness.mjs: it prints the 'updated it; copy' warning for a source the tag does not have. |
+| **Check** | A copied file whose source is absent at the latest tag is reported as removed by the template (delete it and drop it from copied, see the CHANGELOG), never as an update to copy; a fixture test in tools/test-tools.mjs fails on the current tool and passes after; --strict still fails until the copy is gone. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: B-138-T01 merged with green CI, test failing first in tools/test-tools.mjs; released in v12.10.0. 2026-12-05: opened; first step B-138-T01. PR / evidence: [#398](https://github.com/voidbrain/project-harness/pull/398)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### F-126
+
+**A step can wait for a date: notBefore**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v12.3.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-04 in a 𖣂 nerv session: coordinator:F-024-T08 (two weeks of measurements after F-024-T07, closed 2026-12-01) shows as Available, 'now', second in the graph, though its report cannot start before 2026-12-15. A step has no way to say it waits for a date, so every view counts a calendar wait as work to start. |
+| **Reproduce** | coordinator docs/work/tasks/F-024-T08.json: dependsOn F-024-T07 (closed), no date field; the live index graph shows it Available, 'now'. |
+| **Check** | The task schema takes an optional notBefore (YYYY-MM-DD); check:work validates it; the ledger and the dashboard views read a step with a future notBefore as Waiting until that date, never Ready; tests committed failing first; released, so coordinator:F-033 and 𖣂 nerv read it |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: F-126-T01 merged with green CI, tests failing first; notBefore read by the ledger and views; released in v12.3.0. 2026-12-04: opened; first step F-126-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-04 |
+| Verification | Pending |
+| Reviewed | 2026-12-04 |
+
+</details>
+
+---
+
+### F-137
+
+**Structured improvement proposals that a dashboard can list and answer**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v12.11.0.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-164-T11 lists a step's proposals in its task panel with Accept, Decline and Inspect more (owner 2026-12-03 added Postpone until a date and Re-evaluate), and sends the answers as one PR per panel to the owning repository. The format is already decided in 𖣂 NERV docs/decisions/workshop-v2.md §7 (decided): an optional fenced ` ```proposals ` block in a record or document, one entry per proposal (`id` unique in the record, `title`, `detail`, optional `doc`, `status`, and `decided` and `evidence` once decided), a task `proposals` field pointing at it, and `check:backlog` validating it; "a harness change first (🦺), then the coordinator serves the open proposals per step, then NERV shows them". No harness step built it. |
+| **Reproduce** | Search core/tools and core/docs for a `proposals` block or a task `proposals` field: there is none; check:backlog accepts any text. |
+| **Check** | A record or document can hold a ` ```proposals ` block and a task can point at it, as the decision says; check:backlog fails on a malformed block (missing id or title, duplicate id, unknown status, a decided status without `decided` and `evidence`, a postponed one without its date); the procedures that propose write blocks; a release ships it |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: F-137-T01 and F-137-T02 merged with green CI; proposals block validated by check:backlog; released in v12.11.0. 2026-12-09: opened; first step F-137-T01. Same day, rewritten to follow the decided format (NERV workshop-v2 §7) instead of a new design: the first version proposed one file per project and a design step, which the decision had already settled.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-145
+
+**Two Dependabot PRs open since 2026-12-05 and named by no record**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: #383 (minimatch) and #395 (setup-node 7.2.0) merged 2026-12-10 with green CI; the setup-node pin is the one check-template expects; #466 superseded by #483 and closed; npm audit --audit-level=moderate finds 0 vulnerabilities (2026-12-14).
+
+| | |
+|---|---|
+| **Issue** | Found in the full audit of 2026-12-08: #383 (minimatch 11.0.9 to 11.0.10, dev; it fixes the low advisory GHSA-3924-r96c-gp9w that npm audit reports) fails check in 18 s (run 47514351406, cause not read yet); #395 (actions/setup-node 7.1.0 to 7.2.0) is green but changes a reviewed CI action pin (.harness.json ciActionPins). |
+| **Reproduce** | gh pr list -R voidbrain/project-harness --state open: #383 and #395, both from 2026-12-05; npm audit --audit-level=moderate lists the minimatch advisory |
+| **Check** | B-145-T01: #383 rebased and green or closed with its reason; #395 landed with its pin recorded in ciActionPins, or closed with its reason; npm audit clean |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: #383 (minimatch) and #395 (setup-node 7.2.0) merged 2026-12-10 with green CI; the setup-node pin is the one check-template expects; #466 superseded by #483 and closed; npm audit --audit-level=moderate finds 0 vulnerabilities (2026-12-14). 2026-12-14: B-145-T01 done: both Dependabot PRs merged 2026-12-10, #466 superseded by #483. 2026-12-08: opened; first step B-145-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### B-166
+
+**tools/test-new.mjs reads open records of this repository, so closing them breaks CI**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: B-166-T01 merged in #485 with green CI: test-new.mjs seeds its own record; B-139, B-147 and B-150 archived (test-only change, no release needed).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-13 in the solution health sweep (#481): archiving B-139, B-147 and B-150 with work:close (every step closed on green CI) failed the check job: tools/test-new.mjs copies the repository and runs new.mjs against those live records ('No record B-139 to add a step to'; the B-147 99-step and B-150 --area tests). The three records were kept open in #481 only so CI passes; any later closing sweep hits the same failure. |
+| **Reproduce** | Archive B-139 (node tools/work-items.mjs close B-139 --evidence=x) and run npm run test:tools: three tests in tools/test-new.mjs fail. |
+| **Check** | B-166-T01: the B-139, B-147, B-150 and B-162 tests build their own fixture records instead of reading this repository's open ones; then B-139, B-147 and B-150 are archived. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: B-166-T01 merged in #485 with green CI: test-new.mjs seeds its own record; B-139, B-147 and B-150 archived (test-only change, no release needed). 2026-12-13: B-166-T01 implemented (Harness queue batch 2): test-new.mjs seeds its own record; B-139, B-147 and B-150 archived. 2026-12-13: opened; first step B-166-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 

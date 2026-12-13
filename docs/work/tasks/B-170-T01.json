@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "B-170-T01",
+  "parent": "B-170",
+  "title": "A merge-train test runs close to its 20 s timeout and fails under load",
+  "goal": "A merge-train test runs close to its 20 s timeout and fails under load",
+  "status": "planned",
+  "acceptance": [
+    "The test finishes well inside its timeout (fewer rounds or a shorter --every in its fixture), or its timeout is sized to its work; it passes in a loaded run"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 1
+  },
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

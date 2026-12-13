@@ -2714,6 +2714,20 @@ test('F-140-T01: an ignored ledger with views unset and a stamp below 13 is repo
   json(join(root, '.harness.json'), { version: '13.0.0', workItems: unset });
   assert.doesNotThrow(() => checkWorkItems(root));
 });
+test('F-140-T03: the refusal for a stamp below 13 with views unset names all three ways out', (t) => {
+  const root = builtRepo(t);
+  const { views: _views, viewsReason: _reason, ...unset } = config;
+  json(join(root, '.harness.json'), { version: '12.10.0', workItems: unset });
+  assert.throws(
+    () => checkWorkItems(root),
+    (e) => {
+      assert.match(e.message, /"views": "built"/);
+      assert.match(e.message, /"views": "committed" with a viewsReason/);
+      assert.match(e.message, /version to 13/);
+      return true;
+    },
+  );
+});
 test('F-096-T02: with built views, check builds a fresh ledger from the sources and never reads a stale one', (t) => {
   const root = builtRepo(t);
   assert.equal(git(root, ['ls-files', 'docs/BACKLOG.md']), '', 'the view is not committed');

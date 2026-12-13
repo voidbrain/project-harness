@@ -1878,7 +1878,7 @@ function assertViewsNamed(root) {
   const stamp = readJSON(join(root, '.harness.json'));
   if (stamp.workItems.views === undefined && Number(String(stamp.version).split('.')[0]) < 13)
     throw Error(
-      `workItems.views is unset but .harness.json names ${stamp.version}: coordinators read that as committed views and fail on the ledger git ignores; set "views": "built" in workItems`,
+      `workItems.views is unset but .harness.json names ${stamp.version}: coordinators read that as committed views and fail on the ledger git ignores; set "views": "built" in workItems, or "views": "committed" with a viewsReason to keep committing the ledger, or reconcile, moving .harness.json's version to 13 or later, where unset means built`,
     );
 }
 // F-096-T04: the readers of docs/BACKLOG.md (check-backlog, check-freshness, the dependency, queue and maintenance
