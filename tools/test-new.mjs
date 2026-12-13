@@ -1019,10 +1019,24 @@ test('B-162: check:work fails a branch whose new ID was added on main since it s
 const fixtureGit =
   (root) =>
   (...a) =>
-    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'gc.auto=0', ...a], {
-      cwd: root,
-      encoding: 'utf8',
-    });
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@example.invalid',
+        '-c',
+        'gc.auto=0',
+        '-c',
+        'maintenance.auto=false',
+        ...a,
+      ],
+      {
+        cwd: root,
+        encoding: 'utf8',
+      },
+    );
 const addRecord = (root, env, title) =>
   withEnv(
     root,
@@ -1062,6 +1076,8 @@ test('B-167: new.mjs takes the next number after the records on origin, not only
 test('B-167: check:work fails when another open PR adds a record or step this branch adds, naming it', (t) => {
   const root = copy(t);
   const git = fixtureGit(root);
+  // a CI run of this repository has its own event: the fixture's runs are not that PR
+  const outsideCi = (prs) => ({ ...ghBin(root, prs), GITHUB_EVENT_PATH: '' });
   git('update-ref', 'refs/remotes/origin/main', 'HEAD');
   git('checkout', '-q', '-b', 'work');
   const r = addRecord(root, ghBin(root, []), 'on the branch');
@@ -1071,17 +1087,17 @@ test('B-167: check:work fails when another open PR adds a record or step this br
   git('commit', '-qm', 'branch adds a record');
   const files = [{ path: `docs/work/records/${id}.md` }, { path: `docs/work/tasks/${id}-T01.json` }];
   // another PR adds the same ID: refused, naming it
-  let check = withEnv(root, ghBin(root, [{ number: 5, headRefName: 'other', files }]), 'tools/work-items.mjs', 'check');
+  let check = withEnv(root, outsideCi([{ number: 5, headRefName: 'other', files }]), 'tools/work-items.mjs', 'check');
   assert.notEqual(check.status, 0, check.stdout);
   assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #5`));
   // this branch's own PR is no clash
-  check = withEnv(root, ghBin(root, [{ number: 6, headRefName: 'work', files }]), 'tools/work-items.mjs', 'check');
+  check = withEnv(root, outsideCi([{ number: 6, headRefName: 'work', files }]), 'tools/work-items.mjs', 'check');
   assert.equal(check.status, 0, check.stderr);
   // review of B-167: a merge train holds its members' records, so a train never clashes with its members
-  check = withEnv(root, ghBin(root, [{ number: 9, headRefName: 'train/5-6', files }]), 'tools/work-items.mjs', 'check');
+  check = withEnv(root, outsideCi([{ number: 9, headRefName: 'train/5-6', files }]), 'tools/work-items.mjs', 'check');
   assert.equal(check.status, 0, check.stderr);
   git('checkout', '-q', '-b', 'train/5-6');
-  check = withEnv(root, ghBin(root, [{ number: 5, headRefName: 'other', files }]), 'tools/work-items.mjs', 'check');
+  check = withEnv(root, outsideCi([{ number: 5, headRefName: 'other', files }]), 'tools/work-items.mjs', 'check');
   assert.equal(check.status, 0, check.stderr);
   git('checkout', '-q', 'work');
   // in CI, the PR of the event is this branch's own, whatever the checked-out ref
