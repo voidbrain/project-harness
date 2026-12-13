@@ -1077,6 +1077,13 @@ test('B-167: check:work fails when another open PR adds a record or step this br
   // this branch's own PR is no clash
   check = withEnv(root, ghBin(root, [{ number: 6, headRefName: 'work', files }]), 'tools/work-items.mjs', 'check');
   assert.equal(check.status, 0, check.stderr);
+  // review of B-167: a merge train holds its members' records, so a train never clashes with its members
+  check = withEnv(root, ghBin(root, [{ number: 9, headRefName: 'train/5-6', files }]), 'tools/work-items.mjs', 'check');
+  assert.equal(check.status, 0, check.stderr);
+  git('checkout', '-q', '-b', 'train/5-6');
+  check = withEnv(root, ghBin(root, [{ number: 5, headRefName: 'other', files }]), 'tools/work-items.mjs', 'check');
+  assert.equal(check.status, 0, check.stderr);
+  git('checkout', '-q', 'work');
   // in CI, the PR of the event is this branch's own, whatever the checked-out ref
   const event = join(root, '.event.json');
   writeFileSync(event, JSON.stringify({ pull_request: { number: 6 } }));
