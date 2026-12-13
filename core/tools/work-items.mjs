@@ -1818,30 +1818,38 @@ function assertNewIdsFree(root, config) {
       )}: already on ${base}, added there since this branch started; renumber to the next free ID (node tools/new.mjs takes it)`,
     );
   // B-167: another open PR that adds the same record or step file takes the same ID; the PR of the CI event (else the
-  // checked-out branch) is this one. Nothing to compare when gh does not answer.
+  // checked-out branch) is this one. A merge train (train/…) holds its members' records, so a train and its members
+  // are no clash; a PR stacked on another's branch is (it carries that branch's records). gh lists modified files too.
+  // Nothing to compare when gh does not answer (a private repository's CI token without pull-requests: read).
   if (!added.length) return;
+  let event;
+  try {
+    event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).pull_request;
+  } catch {
+    /* not a CI pull request run */
+  }
+  const current = event?.head?.ref ?? git('rev-parse', '--abbrev-ref', 'HEAD').stdout.trim();
+  if (current.startsWith('train/')) return;
   const r = spawnSync('gh', ['pr', 'list', '--state', 'open', '--limit', '200', '--json', 'number,headRefName,files'], {
     cwd: root,
     encoding: 'utf8',
     timeout: 20_000,
+    maxBuffer: 64 * 1024 * 1024,
   });
   let prs;
   try {
     prs = JSON.parse(r.stdout);
   } catch {
+    /* no answer */
+  }
+  if (r.status !== 0 || !Array.isArray(prs)) {
+    if (process.env.GITHUB_ACTIONS)
+      process.stderr.write('! work-items check could not list open PRs: their IDs were not compared.\n');
     return;
   }
-  if (r.status !== 0 || !Array.isArray(prs)) return;
-  let own;
-  try {
-    own = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).pull_request?.number;
-  } catch {
-    /* not a CI pull request run */
-  }
-  const current = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.trim();
   const mine = new Set(added.map((f) => f.split('/').pop()));
   const clashes = prs
-    .filter((pr) => (own ? pr.number !== own : pr.headRefName !== current))
+    .filter((pr) => pr.number !== event?.number && pr.headRefName !== current && !pr.headRefName?.startsWith('train/'))
     .map((pr) => ({
       pr: pr.number,
       ids: [
