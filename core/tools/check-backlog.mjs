@@ -449,6 +449,53 @@ if (existsSync(taskDir))
     }
   }
 assert(!proposalProblems.length, proposalProblems.join('\n'));
+// F-145-T02: a UI step (capability ui) of a feature whose record names a mock, once implemented, verified or closed,
+// names in one evidence entry (an acceptance entry, a prs note or its review) the words side-by-side, an existing image
+// under the mock's docs/design/<feature>/ folder and the mock's picture (BACKLOG-RULES, "Approved mocks").
+const mockProblems = [];
+const mocks = new Map();
+if (existsSync(recordDir))
+  for (const f of readdirSync(recordDir).filter((f) => f.endsWith('.json'))) {
+    try {
+      const picture = JSON.parse(readFileSync(resolve(recordDir, f), 'utf8')).mock?.picture;
+      if (typeof picture === 'string' && /^docs\/design\/[^/]+\//.test(picture)) mocks.set(f.slice(0, -5), picture);
+    } catch {
+      // check:work reports a record that is not JSON
+    }
+  }
+if (mocks.size && existsSync(taskDir))
+  for (const f of readdirSync(taskDir).filter((f) => f.endsWith('.json'))) {
+    let task;
+    try {
+      task = JSON.parse(readFileSync(resolve(taskDir, f), 'utf8'));
+    } catch {
+      continue;
+    }
+    const picture = mocks.get(task?.parent);
+    if (!picture || !task.capabilities?.includes?.('ui')) continue;
+    if (!['implemented', 'verified', 'closed'].includes(task.status)) continue;
+    const folder = picture.slice(0, picture.lastIndexOf('/') + 1);
+    const shot = new RegExp(
+      `${folder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\w./-]+\\.(?:png|jpe?g|webp|gif|avif|svg)`,
+      'g',
+    );
+    const entries = [...(task.acceptance ?? []), ...(task.prs ?? []).map((p) => p?.note), task.review].filter(
+      (v) => typeof v === 'string',
+    );
+    const shown = entries.some(
+      (v) =>
+        /side-by-side/i.test(v.replace(shot, '')) &&
+        v.includes(picture) &&
+        [...v.matchAll(shot)].some(
+          ([p]) => p !== picture && !p.split('/').includes('..') && existsSync(resolve(root, p)),
+        ),
+    );
+    if (!shown)
+      mockProblems.push(
+        `${task.id}: a UI step of ${task.parent} with a mock, ${task.status}, names no side-by-side screenshot beside ${picture} in its evidence: add an acceptance entry with the words side-by-side, the screenshot's path under ${folder} and the mock's path (BACKLOG-RULES, "Approved mocks")`,
+      );
+  }
+assert(!mockProblems.length, mockProblems.join('\n'));
 // a workflow command's message escapes %, CR and LF
 const annotate = (text) => text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 for (const w of warnings)
