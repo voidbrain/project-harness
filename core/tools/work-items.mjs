@@ -1072,6 +1072,8 @@ function jsonRecord(root, config, id, steps) {
     }
   };
   const m = data.mock ?? null;
+  // one picture, or a list of them (one per width), each an image in the source's folder
+  const pictures = Array.isArray(m?.picture) ? m.picture : [m?.picture];
   if (
     data.mock !== undefined &&
     (!m ||
@@ -1079,16 +1081,17 @@ function jsonRecord(root, config, id, steps) {
       Array.isArray(m) ||
       !MOCK_KEYS.every((k) => k in m) ||
       Object.keys(m).some((k) => !MOCK_KEYS.includes(k)) ||
-      !mockPath(m.picture, true) ||
+      !pictures.length ||
+      new Set(pictures).size !== pictures.length ||
       !mockPath(m.source) ||
-      m.picture.split('/')[2] !== m.source.split('/')[2] ||
+      pictures.some((p) => !mockPath(p, true) || p.split('/')[2] !== m.source.split('/')[2]) ||
       !isDay(m.approved) ||
       typeof m.by !== 'string' ||
       !m.by.trim() ||
       /[\r\n]/.test(m.by))
   )
     bad(
-      'mock must be {picture, source, approved: "YYYY-MM-DD", by} with existing files under docs/design/<feature>/ (picture an image)',
+      'mock must be {picture, source, approved: "YYYY-MM-DD", by} with existing files under docs/design/<feature>/ (picture an image or a list of them)',
     );
   const v = data.verification ?? null;
   if (v !== null && (!isDay(v.date) || ['method', 'result', 'evidence'].some((k) => typeof v[k] !== 'string' || !v[k])))
@@ -1142,7 +1145,7 @@ function jsonRecord(root, config, id, steps) {
     `| Field | Value |\n|---|---|\n| PR / evidence | — |\n| Components | ${list('components')} |\n` +
     `| Decisions | ${list('decisions')} |\n` +
     (m
-      ? `| Mock | ${[m.picture, m.source, m.approved, m.by.trim()].join(' · ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} |\n`
+      ? `| Mock | ${[pictures.join(', '), m.source, m.approved, m.by.trim()].join(' · ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} |\n`
       : '') +
     `| Opened | ${data.opened} |\n` +
     `| Verification | ${v ? [v.date, v.method, v.result, v.evidence].join(' · ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|') : 'Pending'} |\n` +
@@ -1268,7 +1271,9 @@ function markdownToJson(id, source, steps) {
   if (mock && mock !== '—') {
     const [picture, source, approved, ...byRest] = mock.split(' · ');
     const by = byRest.join(' · ').trim();
-    if (picture && source && isDay(approved) && by) data.mock = { picture, source, approved, by };
+    const list = picture?.split(', ') ?? [];
+    if (picture && source && isDay(approved) && by)
+      data.mock = { picture: list.length > 1 ? list : picture, source, approved, by };
     else notes.push(`Mock: ${mock}`);
   }
   const verification = fields.get('Verification') ?? 'Pending';
