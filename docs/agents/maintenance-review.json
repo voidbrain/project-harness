@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-13T16:48:24.463Z",
+  "reviewed": "2026-12-13T22:21:04.041Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -12,7 +12,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "8e9831beb26b7d647ae2c59a1f964d445f10f67a77ee0297c7be7ac69a5ca6f1",
     "core/tools/check-audits.mjs": "f3560c105e3f4ac81d4b194637a0505532df99cf7a49ab0732baf3cab2547e93",
-    "core/tools/check-freshness.mjs": "0d604d9ac0528cad51a03423b2f441b4eff33a21a7742befab043c77b2f0486b",
+    "core/tools/check-freshness.mjs": "a0d0400157499743ff4d184ce1bdbddcaf4b2bd07c3aee41d0ce6adec27b70a3",
     "core/tools/check-harness.mjs": "f25b2b5d859a2fc2a5d67d68ccfee6f28d0d7b38e30feb942ff22e9fac652bc8",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "55f7f10f6cdde9cf3bc5445f2e5e011be62c4385ebfa93259d592dae55bc90f3",
@@ -29,7 +29,7 @@
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "48e417b46c27ecea82f822c583aa3aded995bd67190bb42156b0165cbc09ab4c",
+    "docs/agents/parallel-work.md": "44487187aeaeebf8677db8beeda3fc236d020d5ca13d4e717497680a69be02d3",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -124,20 +124,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "tools/new.mjs",
-      "evidence": "B-162-T01 in #479: new.mjs skips the record and step IDs open PRs add and says when gh does not answer; check:work refuses an ID already on main; failing tests first in tools/test-new.mjs; review of #479: merge-commit assumption stated, a unique-ID branch passes"
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "B-158-T01 and B-163-T01 in #484: gh answers read with a 256 MiB buffer; a landed PR's clean worktree and local branch removed in a checkout; failing tests first in tools/test-tools.mjs and tools/test-merge-train.mjs; design review: nothing blocking"
     },
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "tools/merge-when-green.mjs",
-      "evidence": "F-141-T05 in #479: in a checkout a joined PR changed during a train is named and the train built again without it; a joined PR's own exit 4 or 5 is named, never the exit; failing tests first in tools/test-merge-train.mjs; test:tools 559/559; review of #479: a train rebuilt down to one joined PR counts as that PR alone (failing test first); test:tools 560/560"
-    },
-    {
-      "kind": "tool",
-      "disposition": "backlog",
-      "target": "B-162",
-      "evidence": "#479 waits for a fresh-context review, then the release"
+      "target": "core/tools/check-freshness.mjs",
+      "evidence": "B-163-T01 in #484: names clean worktrees of merged branches, or of branches gone from origin with every commit on a remote, with the commands that remove them; failing test first in tools/test-tools.mjs"
     }
   ]
 }
