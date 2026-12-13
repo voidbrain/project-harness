@@ -3631,6 +3631,18 @@ test('F-125-T04: migrate turns a Markdown record into JSON fields and prose, onc
   assert.deepEqual(migrateRecords(root, planned), { converted: [], status: [] });
 });
 
+test('B-164: once records are JSON and prose, check:work refuses a Markdown record with no JSON file', (t) => {
+  const { root, planned } = markdownRecord(t);
+  const legacy = readFileSync(join(root, config.records, 'B-001.md'), 'utf8');
+  migrateRecords(root, planned);
+  assert.equal(checkWorkItems(root).records, 2);
+  // a record from a branch cut before the migration: the old table layout, no JSON file
+  writeFileSync(join(root, config.records, 'B-002.md'), legacy.replace('### B-001', '### B-002'));
+  const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  json(join(root, config.tasks, 'B-002-T01.json'), { ...step, id: 'B-002-T01', parent: 'B-002' });
+  assert.throws(() => checkWorkItems(root), /B-002\.md has no B-002\.json.*work-items migrate/);
+});
+
 test('F-125-T04: a held record keeps its hold, a verified one its verification, and a status change is reported', (t) => {
   const blocked = markdownRecord(t, { status: 'Blocked', next: 'waits on the invented vendor.' });
   migrateRecords(blocked.root, blocked.planned);

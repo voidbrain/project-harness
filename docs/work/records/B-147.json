@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-147",
-  "kind": "bug",
-  "title": "new.mjs writes a 100th step that check:work refuses",
-  "priority": "P2",
-  "opened": "2026-12-08",
-  "reviewed": "2026-12-08"
-}
