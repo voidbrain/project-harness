@@ -2491,7 +2491,8 @@ test('B-161: check-conventions reports a helper defined again, not a local value
   });
   r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 1, r.out);
-  for (const f of 'defghij') assert.match(r.out, new RegExp(`src/app/${f}\\.ts:1: toVerify defines step-state again`), f);
+  for (const f of 'defghij')
+    assert.match(r.out, new RegExp(`src/app/${f}\\.ts:1: toVerify defines step-state again`), f);
   for (const f of ['a', 'b', 'c', 'c2', 'c3']) assert.doesNotMatch(r.out, new RegExp(`src/app/${f}\\.ts`), f);
 });
 
