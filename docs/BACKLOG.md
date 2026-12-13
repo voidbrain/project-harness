@@ -1608,9 +1608,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-142-T01 — Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests (Planned).
+💻 **→** Next: B-142-T01 — Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1622,7 +1622,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-142-t01"></a>B-142-T01 — Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #425 |
+| 🟡 Medium | <a id="b-142-t01"></a>B-142-T01 — Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #425 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>

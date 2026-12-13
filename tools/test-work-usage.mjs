@@ -210,6 +210,10 @@ test('step filtering and feature rollup conserve distinct source events and expo
       b = start('F-001', 'F-001-T02'),
       _empty = start('F-001', 'F-001-T02'),
       unassigned = start('F-001');
+    // B-142: a step must belong to the job's item, compared as strings (no pattern built from input).
+    for (const task of ['F-002-T01', 'F-001-T1', 'F-001-T001', 'xF-001-T01', 'F-001.T01'])
+      assert.throws(() => start('F-001', task), /metadata/);
+    assert.throws(() => start('unallocated', 'F-001-T01'), /metadata/);
     for (const [job, eventId, inputTokens] of [
       [a, 'step-a', 100],
       [b, 'step-b', 200],
