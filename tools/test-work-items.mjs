@@ -3782,6 +3782,25 @@ test('F-145-T01: a record accepts an optional mock under docs/design/<feature>/ 
   );
   assert.equal(checkWorkItems(ok.root).records, 1);
 
+  // one picture per width: picture may be a list of images in the same folder
+  const widths = { ...valid, picture: [valid.picture, 'docs/design/river-v2/mock2-390.png'] };
+  const several = jsonRecord(t, { mock: widths });
+  withMockFiles(several.root);
+  writeFileSync(join(several.root, 'docs/design/river-v2/mock2-390.png'), 'png');
+  assert.match(
+    renderLedger(several.root, several.planned),
+    /\| Mock \| docs\/design\/river-v2\/mock2-1440\.png, docs\/design\/river-v2\/mock2-390\.png · docs\/design\/river-v2\/mock2\.html · 2026-12-11 · owner \|/,
+  );
+  const migratedWidths = markdownRecord(t, {
+    rows: [
+      '| Mock | docs/design/river-v2/mock2-1440.png, docs/design/river-v2/mock2-390.png · docs/design/river-v2/mock2.html · 2026-12-11 · owner |',
+    ],
+  });
+  withMockFiles(migratedWidths.root);
+  writeFileSync(join(migratedWidths.root, 'docs/design/river-v2/mock2-390.png'), 'png');
+  migrateRecords(migratedWidths.root, migratedWidths.planned);
+  assert.deepEqual(recordJson(migratedWidths.root).mock, widths);
+
   const plain = jsonRecord(t);
   assert.doesNotMatch(renderLedger(plain.root, plain.planned), /\| Mock \|/);
 
@@ -3805,6 +3824,10 @@ test('F-145-T01: a record accepts an optional mock under docs/design/<feature>/ 
     { ...valid, picture: 'web/mock2-1440.png' },
     { ...valid, picture: 'docs/design/river-v2/mock2.html' },
     { ...valid, picture: 'docs/design/river-v2/missing.png' },
+    { ...valid, picture: [] },
+    { ...valid, picture: [valid.picture, valid.picture] },
+    { ...valid, picture: [valid.picture, 'docs/design/river-v2/mock2.html'] },
+    { ...valid, picture: [valid.picture, 'docs/design/other/mock2.html'] },
     { ...valid, source: 'docs/design/river-v2/missing.html' },
     { ...valid, source: 'docs/design/other/mock2.html' },
     { ...valid, approved: '2026-02-30' },
