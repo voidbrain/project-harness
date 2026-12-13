@@ -4,7 +4,7 @@
   "parent": "B-164",
   "title": "check:work refuses a record with no JSON file once the repository is migrated",
   "goal": "check:work refuses a record with no JSON file once the repository is migrated",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-164-T01: test first (the fixture above); once any record is JSON and prose, check:work refuses a record without its JSON file and names work-items migrate as the fix.",
     "Implemented 2026-12-13 (Harness queue batch 2, test failing first in tools/test-work-items.mjs): once any record is kept as JSON, check:work (work-items check) refuses a records/<ID>.md with no <ID>.json, naming work-items migrate as the fix."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-13",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
