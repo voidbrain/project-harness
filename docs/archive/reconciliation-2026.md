@@ -309,3 +309,7 @@ Closed, each with its PRs and the green main run of its last PR's landing commit
 Kept implemented: B-135-T01, B-137-T01, B-138-T01, B-155-T01, F-125-T05, F-126-T01, F-137-T01, F-141-T01 to F-141-T03 (held by their own notes); B-151-T01 (named by open B-155); B-154-T01, B-157-T01 (P1, fresh-context review first); B-162-T01, F-141-T05 (not in v13.1.1); F-145-T01, F-145-T02 (owner checks); F-112 stays open (F-112-T02 is released with F-116 after its behaviour run).
 
 B-145, B-146, B-147 and F-133, added 2026-12-08 from branches cut before the migration, were legacy Markdown records: work-items migrate converted them. Recorded: B-165 (work:close leaves a closed owner step's ownerLink on the archived record; found closing F-112), B-164 (check:work accepts a legacy record once migrated), B-166 (test-new.mjs reads open records, so closing them breaks CI).
+
+## 2026-12-13 — merge train #489
+
+Merge train #489: #487, #486, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
