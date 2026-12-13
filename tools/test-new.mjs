@@ -964,16 +964,18 @@ test('B-162: check:work fails a branch whose new ID was added on main since it s
     );
   const start = git('rev-parse', 'HEAD').trim();
   // main gets the next record from another branch, then this branch, started before it, writes the same ID.
+  // B-167 (deliberate change): new.mjs reads origin's records, so the branch writes its ID before origin has main's.
   assert.equal(add('on main').status, 0);
   git('add', '-A');
   git('commit', '-qm', 'main adds a record');
-  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const mainHead = git('rev-parse', 'HEAD').trim();
   git('checkout', '-q', '-b', 'work', start);
   const r = add('on the branch');
   assert.equal(r.status, 0, r.stderr);
   const id = r.stdout.match(/\b(B-\d{3})-T01\b/)[1];
   git('add', '-A');
   git('commit', '-qm', 'branch adds a record');
+  git('update-ref', 'refs/remotes/origin/main', mainHead);
   const check = node(root, 'tools/work-items.mjs', 'check');
   assert.notEqual(check.status, 0, check.stdout);
   assert.match(check.stderr, new RegExp(`${id}.*already on origin/main`));

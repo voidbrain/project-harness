@@ -67,6 +67,30 @@ function openPrNames(root) {
   return openPrFiles;
 }
 
+// B-167: the record and step files on origin's default branch (as last fetched), so a branch behind it does not take
+// a number main already has; none without git or the remote branch.
+function originNames(root) {
+  const { records, tasks } = paths(root);
+  const git = (...a) => spawnSync('git', ['-C', root, ...a], { encoding: 'utf8' });
+  let branch;
+  try {
+    branch = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')).defaultBranch;
+  } catch {
+    /* no stamp: the remote's HEAD, else main */
+  }
+  branch ??=
+    git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD')
+      .stdout?.trim()
+      .replace(/^origin\//, '') || 'main';
+  const dirs = [records, tasks].map((d) => relative(root, d).split('\\').join('/') + '/');
+  const r = git('ls-tree', '--name-only', `origin/${branch}`, '--', ...dirs);
+  return r.status === 0
+    ? r.stdout
+        .split('\n')
+        .filter(Boolean)
+        .map((f) => basename(f))
+    : [];
+}
 // The next unused number for B or F: record sources, step files, the ledger and archive headings all count, so an ID
 // is never reused; B-162: so do the record and step files open PRs add.
 export function nextId(root, kind) {
@@ -75,6 +99,7 @@ export function nextId(root, kind) {
   const see = (id) => id?.startsWith(kind + '-') && (max = Math.max(max, Number(id.slice(2, 5))));
   for (const dir of [records, tasks]) if (existsSync(dir)) for (const f of readdirSync(dir)) see(f);
   for (const f of openPrNames(root) ?? []) see(f);
+  for (const f of originNames(root)) see(f);
   const texts = [join(root, 'docs/BACKLOG.md')];
   const archive = join(root, 'docs/archive');
   if (existsSync(archive)) for (const f of readdirSync(archive)) if (f.endsWith('.md')) texts.push(join(archive, f));

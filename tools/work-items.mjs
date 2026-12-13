@@ -1817,6 +1817,52 @@ function assertNewIdsFree(root, config) {
         ', ',
       )}: already on ${base}, added there since this branch started; renumber to the next free ID (node tools/new.mjs takes it)`,
     );
+  // B-167: another open PR that adds the same record or step file takes the same ID; the PR of the CI event (else the
+  // checked-out branch) is this one. Nothing to compare when gh does not answer.
+  if (!added.length) return;
+  const r = spawnSync('gh', ['pr', 'list', '--state', 'open', '--limit', '200', '--json', 'number,headRefName,files'], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 20_000,
+  });
+  let prs;
+  try {
+    prs = JSON.parse(r.stdout);
+  } catch {
+    return;
+  }
+  if (r.status !== 0 || !Array.isArray(prs)) return;
+  let own;
+  try {
+    own = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).pull_request?.number;
+  } catch {
+    /* not a CI pull request run */
+  }
+  const current = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.trim();
+  const mine = new Set(added.map((f) => f.split('/').pop()));
+  const clashes = prs
+    .filter((pr) => (own ? pr.number !== own : pr.headRefName !== current))
+    .map((pr) => ({
+      pr: pr.number,
+      ids: [
+        ...new Set(
+          (pr.files ?? [])
+            .map((f) =>
+              String(f.path ?? '')
+                .split('/')
+                .pop(),
+            )
+            .filter((name) => mine.has(name))
+            .map((name) => name.replace(/\.(md|json)$/, '')),
+        ),
+      ],
+    }))
+    .filter((c) => c.ids.length);
+  if (clashes.length)
+    throw Error(
+      clashes.map((c) => `${c.ids.join(', ')}: also added by open PR #${c.pr}`).join('; ') +
+        '; renumber to the next free ID (node tools/new.mjs takes it)',
+    );
 }
 // F-140-T01 (review): a coordinator below 13, or one reading a stamp below 13, takes an unset views as "committed" and
 // fails on a ledger the repository no longer commits; until the stamp names 13 the setting is written out.
