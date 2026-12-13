@@ -35,6 +35,10 @@
     {
       "pr": 482,
       "note": "recorded"
+    },
+    {
+      "pr": 486,
+      "note": "implemented, Harness queue batch 3"
     }
   ],
   "areas": [

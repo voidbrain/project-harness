@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-13T21:39:38.162Z",
+  "reviewed": "2026-12-13T22:32:54.579Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "2da190f2da579d436e382a39127e95d5d94e32fb90ba8598b5a1f781e386235d",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "be87fd3d9ad3e7f0198cd5d2eb7555002725204c1d36bc9dc610931ff3923ea4"
+    "tools/work-items.mjs": "be1472fed3380ffc8a12fa8bbd27f05b6143857d2997c83101141adb0edcd297"
   },
   "measurements": {
     "samples": 3,
@@ -124,26 +124,14 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "core/tools/work-usage.mjs",
-      "evidence": "B-142-T01 in #483: the step-belongs-to-item check compares strings instead of building a RegExp from --item (code-scanning js/regex-injection, core and copy); same inputs accepted, refusals tested in tools/test-work-usage.mjs; two tests read generated-code values from data files"
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-167-T01 in #486: check:work refuses a record or step another open PR also adds, naming it; trains and their members are no clash; failing tests first in tools/test-new.mjs; design review: one blocking finding (trains) fixed test first"
     },
     {
       "kind": "tool",
       "disposition": "implemented",
       "target": "tools/new.mjs",
-      "evidence": "B-162-T01 in #479: new.mjs skips the record and step IDs open PRs add and says when gh does not answer; check:work refuses an ID already on main; failing tests first in tools/test-new.mjs; review of #479: merge-commit assumption stated, a unique-ID branch passes"
-    },
-    {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "tools/merge-when-green.mjs",
-      "evidence": "F-141-T05 in #479: in a checkout a joined PR changed during a train is named and the train built again without it; a joined PR's own exit 4 or 5 is named, never the exit; failing tests first in tools/test-merge-train.mjs; test:tools 559/559; review of #479: a train rebuilt down to one joined PR counts as that PR alone (failing test first); test:tools 560/560"
-    },
-    {
-      "kind": "tool",
-      "disposition": "backlog",
-      "target": "B-162",
-      "evidence": "#479 waits for a fresh-context review, then the release"
+      "evidence": "B-167-T01 in #486: new.mjs numbers after origin's record and step files"
     }
   ]
 }
