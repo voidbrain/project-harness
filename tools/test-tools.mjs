@@ -623,6 +623,43 @@ test('check-freshness: the default branch comes from the remote, and a merged br
   assert.match(r, /Merged branches are still on the remote \(origin\/leftover\)/);
 });
 
+test('check-freshness: clean worktrees of merged or deleted branches are named with the command that removes them (B-163)', (t) => {
+  const dir = freshProject(t);
+  const trees = tmp(t);
+  const tree = (name, from = 'origin/main') => {
+    const path = join(trees, name);
+    git(dir, 'worktree', 'add', '-q', '-b', name, path, from);
+    return path;
+  };
+  // merged: pushed, then merged into main with a merge commit
+  const merged = tree('merged');
+  write(merged, { 'src/merged.txt': 'merged\n' });
+  commitAll(merged, 'merged work');
+  git(merged, 'push', '-q', '-u', 'origin', 'merged');
+  git(dir, 'merge', '-q', '--no-ff', '-m', 'Merge pull request #8 from someone/merged', 'merged');
+  git(dir, 'push', '-q', 'origin', 'main');
+  // gone: pushed, then its branch deleted on origin (a squash merge, or a closed PR)
+  const gone = tree('gone');
+  write(gone, { 'src/gone.txt': 'gone\n' });
+  commitAll(gone, 'gone work');
+  git(gone, 'push', '-q', '-u', 'origin', 'gone');
+  git(dir, 'push', '-q', 'origin', '--delete', 'gone');
+  // kept: merged but with uncommitted work, a fresh worktree from main, and a pushed branch not merged
+  const dirty = tree('dirty', 'merged');
+  write(dirty, { 'src/wip.txt': 'wip\n' });
+  tree('fresh');
+  const open = tree('open');
+  write(open, { 'src/open.txt': 'open\n' });
+  commitAll(open, 'open work');
+  git(open, 'push', '-q', '-u', 'origin', 'open');
+  const r = freshness(dir).out;
+  const line = r.split('\n').find((l) => l.includes('Worktrees of merged or deleted branches')) ?? '';
+  assert.ok(line, r);
+  assert.ok(line.includes(`${merged} (merged)`) && line.includes(`${gone} (gone)`), line);
+  for (const kept of ['dirty', 'fresh', 'open']) assert.ok(!line.includes(`(${kept})`), line);
+  assert.match(line, /git worktree remove <path>/);
+});
+
 test('check-freshness: a commit with no PR number (rebase merge, direct push) is listed by its hash', (t) => {
   const dir = freshProject(t);
   land(dir, { pr: 7, files: { 'src/app.txt': 'v7\n' } });
