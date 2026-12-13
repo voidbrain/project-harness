@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 64.5 h agent + 0.75 h owner across 56 open steps of 14 features and 23 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 68.5 h agent + 0.75 h owner across 58 open steps of 15 features and 23 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -136,6 +136,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### <a id="f-145"></a>[✨ F-145](#top)
+
+**An approved mock lives with its feature and every step that touches the screen is checked against it**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-145-T01 — Rule and record field: mock on the feature, side-by-side evidence per UI step, a final owner acceptance (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-13 in chat, after NERV's River was called finished for three days while the live page never matched the approved mock (NERV docs/design/river-v2/mock2-1440.png, kept only in a design doc no record pointed to): 'when a mock is done, should be saved in the related feature/s, it should be checked, when? every step that touches it? should be a final acceptance? should be visible at .. feature? harness?'. Answered with a recommendation; owner 'ok mock rule'. |
+| **Reproduce** | A feature with an approved mock: nothing in the record names it, no step evidence shows the built page beside it, and the feature can close with the page unlike the mock |
+| **Check** | BACKLOG-RULES and the record format: a record's optional mock field (picture and source under docs/design/<feature>/, approval date and who approved); every UI step of that feature attaches a side-by-side screenshot (built page beside the mock, same size and theme) as evidence; a final owner acceptance step (taste) closes the feature only when every zone matches or has a recorded step; check:backlog fails a UI step of a feature with a mock that is implemented or closed without side-by-side evidence; template first, then reconcile the projects |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-145-t01"></a>F-145-T01 — Rule and record field: mock on the feature, side-by-side evidence per UI step, a final owner acceptance | — | 0 h | 2 h | Planned | — | [F-145-T02](#f-145-t02) | templates-and-rules | PR #477 recorded |
+| 🟡 Medium | <a id="f-145-t02"></a>F-145-T02 — check:backlog fails a UI step of a feature with a mock that has no side-by-side evidence | — | 0 h | 2 h | Planned | [F-145-T01](#f-145-t01) | — | templates-and-rules | PR #477 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-145.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-145-T01: PR #477 recorded · F-145-T02: PR #477 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
