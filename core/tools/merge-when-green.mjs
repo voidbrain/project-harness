@@ -303,7 +303,13 @@ const expectedHead = (pr, head) => {
 const ghCwd = tmpdir();
 const gh = (...a) => {
   const args = repoSlug && a[0] === 'pr' ? [...a, '--repo', repoSlug] : a;
-  return execFileSync('gh', args, { cwd: ghCwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  // B-158: compare answers carry every file's patch, far over the 1 MiB default
+  return execFileSync('gh', args, {
+    cwd: ghCwd,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
 };
 
 /** One check's outcome: 'pass', 'fail' or 'wait', from a check run (status, conclusion) or a commit status (state). */
