@@ -183,7 +183,7 @@ if (existsSync(registry)) {
     // B-161: a const, let or var defines a helper again only when it holds a function (or is typed as one); a local
     // array or value with the helper's name does not.
     const FUNCTION_VALUE =
-      /^\s*(?::[^=;\n]*=>|(?::[^=;\n]*)?=\s*(?:async\b|function\b|\(|[\w$]+\s*=>))/;
+      /^\s*(?::\s*(?:<[^>]*>\s*)?\(|(?::[^=;]*?)?=\s*(?:async\b|function\b|(?:<[^>]*>\s*)?\([^()]*\)\s*(?::[^=;]*?)?=>|[\w$]+\s*=>))/;
     // B-143: `import { type X }` and `export { type X } from` name X, they do not define it; their lists are blanked
     // (line breaks kept, so reported lines stay right).
     const specifiersBlanked = (code) =>
