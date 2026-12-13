@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-13T22:46:00.367Z",
+  "reviewed": "2026-12-13T22:53:45.584Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "2da190f2da579d436e382a39127e95d5d94e32fb90ba8598b5a1f781e386235d",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "63da9f4dfb434d1b508bb7cef7ed98742d244e0a6537c80ba02d2f31ca47c8c0"
+    "tools/work-items.mjs": "fa58614aaad23070c0be8a8806dc48297e79353ff4d4c6fe55eb89d2b6687b74"
   },
   "measurements": {
     "samples": 3,
@@ -168,6 +168,18 @@
       "disposition": "implemented",
       "target": "tools/new.mjs",
       "evidence": "B-166-T01 in #485: tools/test-new.mjs seeds its own record instead of reading open records; B-139, B-147 and B-150 archived"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-167-T01 in #486: check:work refuses a record or step another open PR also adds, naming it; trains and their members are no clash; failing tests first in tools/test-new.mjs; design review: one blocking finding (trains) fixed test first"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/new.mjs",
+      "evidence": "B-167-T01 in #486: new.mjs numbers after origin's record and step files"
     }
   ]
 }
