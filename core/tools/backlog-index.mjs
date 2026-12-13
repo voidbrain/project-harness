@@ -338,6 +338,11 @@ async function fromSnapshot(db, repo, source, extract, enrich = async () => {}, 
 
 // A local checkout: the committed tree at HEAD (local changes are not read). A checkout git cannot read replaces this
 // repository's rows with a problem row: never its earlier rows, never no work.
+/** Unpacks a tar archive (flags: -z for gzip, --strip-components) into dir. */
+export function extract(archive, dir, flags = []) {
+  execFileSync('tar', ['-x', ...flags, '-C', dir], { input: archive });
+}
+
 export function buildLocal(db, repo, checkout, others = []) {
   const source = { repo, owner_name: null, ref: null, commit_sha: null, read_at: new Date().toISOString() };
   try {
@@ -362,7 +367,7 @@ export function buildLocal(db, repo, checkout, others = []) {
       const tar = execFileSync('git', ['-C', checkout, 'archive', '--format=tar', source.commit_sha], {
         maxBuffer: 1024 * 1024 * 1024,
       });
-      execFileSync('tar', ['-x', '-C', dir], { input: tar });
+      extract(tar, dir);
     },
     undefined,
     others,
@@ -402,7 +407,7 @@ export async function buildRemote(db, repo, ownerName, ref, others = []) {
       if (!/^[a-f0-9]{40}$/.test(sha ?? '')) throw Error('GitHub returned no commit');
       source.commit_sha = sha;
       const tarball = Buffer.from(await (await github(`${ownerName}/tarball/${sha}`)).arrayBuffer());
-      execFileSync('tar', ['-xz', '--strip-components=1', '-C', dir], { input: tarball });
+      extract(tarball, dir, ['-z', '--strip-components=1']);
     },
     async (rows) => {
       for (const number of [...new Set(rows.prs.map((p) => p.number))].sort((a, b) => a - b))
