@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-163-T01",
+  "parent": "B-163",
+  "title": "Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree",
+  "goal": "Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree",
+  "status": "planned",
+  "acceptance": [
+    "check:freshness lists every worktree of this repository whose branch is merged or gone on origin and that has no uncommitted or unpushed work, with the command that removes them; the lander removes the worktree of the PR it lands when it is clean; the sub-agent brief (new.mjs brief) ends with removing its own worktree; tests across freshness, the lander and the brief"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 480,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

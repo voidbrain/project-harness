@@ -3,7 +3,7 @@
 Current work ledger, reviewed 8 December 2026 against main `230f2ed` (PRs #427–#430, green CI) in the full audit of that day. v12.3.0 published (notBefore, F-126-T01); F-096 and F-116 closed. History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 68.5 h agent + 0.75 h owner across 58 open steps of 15 features and 23 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 70.5 h agent + 0.75 h owner across 59 open steps of 15 features and 24 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -925,6 +925,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### <a id="b-163"></a>[🐞 B-163](#top)
+
+**Merged worktrees pile up: nothing removes or lists them, though the rules say agents delete merged branches and their worktrees**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-163-T01 — Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13 in ~/Projects/NERV: 141 clean worktrees whose branch was merged (or whose PR merged) were still on disk across NERV, Bricks, Harness, Coordinator, Clay, Blueprints and FPVBuddy, removed by the main session after the owner's OK. AGENTS.md lets agents delete merged branches and their worktrees, but subagents end without doing it, release and records worktrees are left behind, and check:freshness lists merged branches but not worktrees, so nobody sees them. Owner: 'why they not removed auto? not in rules?' |
+| **Reproduce** | Merge a PR made from a worktree, end the session: the worktree stays; check:freshness does not name it |
+| **Check** | check:freshness lists every worktree of this repository whose branch is merged or gone on origin and that has no uncommitted or unpushed work, with the command that removes them; the lander removes the worktree of the PR it lands when it is clean; the sub-agent brief (new.mjs brief) ends with removing its own worktree; tests across freshness, the lander and the brief |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-163-t01"></a>B-163-T01 — Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree | — | 0 h | 2 h | Planned | agent-speed | PR #480 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-163.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-163-T01: PR #480 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
