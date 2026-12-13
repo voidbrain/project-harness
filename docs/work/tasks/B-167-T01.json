@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-167-T01",
+  "parent": "B-167",
+  "title": "Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash",
+  "goal": "Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash",
+  "status": "planned",
+  "acceptance": [
+    "new.mjs takes the next number after the highest ID on origin and in every open PR of the repository (gh, with a clear message when offline); a CI check fails a PR whose new record or step ID is also added by another open PR, naming it; tests with two fixture PRs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 482,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

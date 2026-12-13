@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `dfaf556` (health sweep #481: PRs #383–#479 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 62.5 h agent + 0.75 h owner across 49 open steps of 15 features and 20 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 64.5 h agent + 0.75 h owner across 50 open steps of 15 features and 21 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -961,6 +961,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-163-T01: PR #480 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-167"></a>[🐞 B-167](#top)
+
+**Parallel agents take the same record number: nothing checks a new ID against other open PRs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-167-T01 — Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13: two Bricks PRs both added F-055 (#318 harness reconcile, #319 Clay editor parts), found only because the coordinator index showed unknown references; earlier the same night NERV B-365 was taken by an open PR and renamed B-366. new.mjs takes the next number from the local tree only, and no check compares a PR's new record IDs with those added by the repository's other open PRs. |
+| **Reproduce** | Open two PRs from separate worktrees, each running new.mjs record F: both get the same ID and both pass CI |
+| **Check** | new.mjs takes the next number after the highest ID on origin and in every open PR of the repository (gh, with a clear message when offline); a CI check fails a PR whose new record or step ID is also added by another open PR, naming it; tests with two fixture PRs |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-167-t01"></a>B-167-T01 — Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash | — | 0 h | 2 h | Planned | agent-speed | PR #482 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-167.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-167-T01: PR #482 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |

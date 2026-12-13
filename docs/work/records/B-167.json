@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-167",
+  "kind": "bug",
+  "title": "Parallel agents take the same record number: nothing checks a new ID against other open PRs",
+  "priority": "P2",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
