@@ -240,11 +240,15 @@ export function readSnapshot(dir, repo, ownerName, others = []) {
     } catch (e) {
       problem(config ? config.records : ledgerFile, e.message);
     }
-  // B-155-T02: a record whose step waited on a failing record's step says so, never that the step is ready
-  for (const [step, targets] of Object.entries(cut)) {
-    const row = rows.records.find((r) => r.id === step.replace(/-T\d+$/, ''));
-    if (row)
-      row.next = `${step} waits on ${targets.join(', ')}; ${[...new Set(targets.map((d) => d.replace(/-T\d+$/, '')))].join(', ')} fails the record check (problem row).`;
+  // B-155-T02: a record whose open step waited on a failing record's step says so, never that the step is ready; its
+  // rendered next stays when it names none of those steps (review of #495)
+  const done = new Set(['implemented', 'verified', 'closed']);
+  for (const row of rows.records) {
+    const waiting = tasks.filter((t) => t.parent === row.id && cut[t.id] && !done.has(t.status));
+    if (!waiting.length) continue;
+    const failing = [...new Set(waiting.flatMap((t) => cut[t.id]).map((d) => d.replace(/-T\d+$/, '')))];
+    const text = `${waiting.map((t) => `${t.id} waits on ${cut[t.id].join(', ')}`).join('; ')}; ${failing.join(', ')} ${failing.length > 1 ? 'fail' : 'fails'} the record check (problem row).`;
+    row.next = row.next && !waiting.some((t) => row.next.includes(t.id)) ? `${row.next} ${text}` : text;
   }
   for (const t of tasks) {
     const file = `${config.tasks}/${t.id}.json`;

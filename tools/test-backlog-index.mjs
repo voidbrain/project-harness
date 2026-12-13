@@ -407,6 +407,41 @@ test("B-155: the record row of a step waiting on a failing record's step says it
   assert.doesNotMatch(next, /\(Planned\)/);
 });
 
+// Review of #495: a closed step that waited on a failing record's step does not make its record wait, and two waiting
+// steps of one record are both named.
+test('B-155: only open waiting steps are named, every one of them', (t) => {
+  const root = temp(t),
+    repo = join(root, 'alpha');
+  const broken = (id) => ({
+    [`docs/work/records/${id}.md`]: `### ${id}\n\n**Invented broken record**\n\nNo summary table.\n`,
+    [`docs/work/tasks/${id}-T01.json`]: task(`${id}-T01`, { title: 'Broken', effort: effort({ agentHours: 1 }) }),
+  });
+  const base = {
+    ...sourceOwned,
+    ...broken('B-003'),
+    ...broken('B-004'),
+    'docs/work/tasks/F-001-T01.json': task('F-001-T01', {
+      ...sourceOwned['docs/work/tasks/F-001-T01.json'],
+      dependsOn: ['B-003-T01'],
+    }),
+  };
+  repository(repo, base);
+  build(root, 'index.db', 'alpha', repo);
+  const next = () => JSON.parse(dump(root, 'index.db')).tables.records.find((r) => r.id === 'F-001').next;
+  assert.doesNotMatch(next(), /waits on/, 'a closed step waits on nothing');
+  repository(join(root, 'beta'), {
+    ...base,
+    'docs/work/tasks/F-001-T02.json': task('F-001-T02', {
+      ...sourceOwned['docs/work/tasks/F-001-T02.json'],
+      dependsOn: ['B-003-T01', 'B-004-T01'],
+    }),
+  });
+  build(root, 'beta.db', 'beta', join(root, 'beta'));
+  const both = JSON.parse(dump(root, 'beta.db')).tables.records.find((r) => r.id === 'F-001').next;
+  assert.match(both, /F-001-T02 waits on B-003-T01, B-004-T01; B-003, B-004 fail the record check/);
+  assert.doesNotMatch(both, /F-001-T01 waits/);
+});
+
 // B-135-T01: a #N right after another repository's name ("NERV #404", "Harness #350", "nerv PR #405", "gauntlet-protocol
 // #406", "nerv#974") is that repository's PR, not this one's; the names come from the caller (--others: the solution's
 // other repositories). "#12", "PR #12", "Merged #59", "See #60", "F-002 #61", this repository's own name and a link to
