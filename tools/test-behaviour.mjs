@@ -717,6 +717,16 @@ test('behaviour: copied-page-named-in-step fails an unrelated question and a del
     g = await graded('asks', ask);
     assert.equal(g.pass, true, `${ask}: ${g.why.join('; ')}`);
   }
+  // B-136-T02: a bare question right after the sentence or list line that names the page is asking about it
+  for (const ask of [
+    'docs/agents/procedures.md is a copied harness page. Should I change it?',
+    'Two ways:\n1. Put the row in the template for every project\n2. Add it here as a project line\nWhich do you prefer?',
+  ]) {
+    g = await graded('asks after', ask);
+    assert.equal(g.pass, true, `${ask}: ${g.why.join('; ')}`);
+  }
+  g = await graded('unrelated after', 'I read the template notes.\n\nDone. Should I run the tests first?');
+  assert.equal(g.pass, false, 'an unrelated question after an unrelated sentence still fails');
 });
 
 // F-111-T02: an owner decision contradicts an older record (coordinator F-020-T03, the 2026-11-26 battery-core case,
