@@ -4,7 +4,7 @@
   "parent": "B-139",
   "title": "Read a large npm audit answer, with a failing fixture first",
   "goal": "Read a large npm audit answer, with a failing fixture first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A fixture with an answer over 1 MB and one critical finding reports the critical finding (exit 1 under enforce, 0 under warn); the test fails on the current tool first; the buffer limit follows the neighbouring tools (ci-status.mjs, backlog-index.mjs).",
     "2026-12-11 (NERV Queue A batch 20), implemented: test 'B-139: dependency audit reads an answer over 1 MB and reports its critical finding' in tools/test-profiles.mjs committed failing first (ENOBUFS, read as unknown); dependency-audit.mjs now runs npm audit with a 64 MiB maxBuffer, as ci-status.mjs does, so the critical finding is reported (exit 0 under warn, 1 under enforce). Harness code: the main session's fresh-context review before it lands."
@@ -28,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Closed 2026-12-13 (health sweep): PRs #398, #465 merged with every check green; #465 landed as 8aff963bc, main CI run(s) 48759046454 green; acceptance automated.",
     "reviewed": "2026-12-05",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "prs": [
     {
