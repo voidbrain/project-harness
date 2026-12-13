@@ -458,7 +458,10 @@ if (existsSync(recordDir))
   for (const f of readdirSync(recordDir).filter((f) => f.endsWith('.json'))) {
     try {
       const picture = JSON.parse(readFileSync(resolve(recordDir, f), 'utf8')).mock?.picture;
-      if (typeof picture === 'string' && /^docs\/design\/[^/]+\//.test(picture)) mocks.set(f.slice(0, -5), picture);
+      const pictures = (Array.isArray(picture) ? picture : [picture]).filter(
+        (p) => typeof p === 'string' && /^docs\/design\/[^/]+\//.test(p),
+      );
+      if (pictures.length) mocks.set(f.slice(0, -5), pictures);
     } catch {
       // check:work reports a record that is not JSON
     }
@@ -471,10 +474,10 @@ if (mocks.size && existsSync(taskDir))
     } catch {
       continue;
     }
-    const picture = mocks.get(task?.parent);
-    if (!picture || !task.capabilities?.includes?.('ui')) continue;
+    const pictures = mocks.get(task?.parent);
+    if (!pictures || !task.capabilities?.includes?.('ui')) continue;
     if (!['implemented', 'verified', 'closed'].includes(task.status)) continue;
-    const folder = picture.slice(0, picture.lastIndexOf('/') + 1);
+    const folder = pictures[0].slice(0, pictures[0].lastIndexOf('/') + 1);
     const shot = new RegExp(
       `${folder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\w./-]+\\.(?:png|jpe?g|webp|gif|avif|svg)`,
       'g',
@@ -485,14 +488,14 @@ if (mocks.size && existsSync(taskDir))
     const shown = entries.some(
       (v) =>
         /side-by-side/i.test(v.replace(shot, '')) &&
-        v.includes(picture) &&
+        pictures.some((p) => v.includes(p)) &&
         [...v.matchAll(shot)].some(
-          ([p]) => p !== picture && !p.split('/').includes('..') && existsSync(resolve(root, p)),
+          ([p]) => !pictures.includes(p) && !p.split('/').includes('..') && existsSync(resolve(root, p)),
         ),
     );
     if (!shown)
       mockProblems.push(
-        `${task.id}: a UI step of ${task.parent} with a mock, ${task.status}, names no side-by-side screenshot beside ${picture} in its evidence: add an acceptance entry with the words side-by-side, the screenshot's path under ${folder} and the mock's path (BACKLOG-RULES, "Approved mocks")`,
+        `${task.id}: a UI step of ${task.parent} with a mock, ${task.status}, names no side-by-side screenshot beside ${pictures.join(' or ')} in its evidence: add an acceptance entry with the words side-by-side, the screenshot's path under ${folder} and the mock's path (BACKLOG-RULES, "Approved mocks")`,
       );
   }
 assert(!mockProblems.length, mockProblems.join('\n'));
