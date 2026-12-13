@@ -303,7 +303,13 @@ const expectedHead = (pr, head) => {
 const ghCwd = tmpdir();
 const gh = (...a) => {
   const args = repoSlug && a[0] === 'pr' ? [...a, '--repo', repoSlug] : a;
-  return execFileSync('gh', args, { cwd: ghCwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  // B-158: compare answers carry every file's patch, far over the 1 MiB default
+  return execFileSync('gh', args, {
+    cwd: ghCwd,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
 };
 
 /** One check's outcome: 'pass', 'fail' or 'wait', from a check run (status, conclusion) or a commit status (state). */
@@ -432,6 +438,29 @@ const watch = (pr, heads) =>
   });
 const run = (cwd, cmd, ...a) =>
   execFileSync(cmd, a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+/** B-163: in a checkout, removes the worktree (never the primary one, nor the one it runs in) and the local branch
+ *  whose head is the head that merged, when it has nothing uncommitted; one with uncommitted work is kept and named. */
+const tidy = (pr, head) => {
+  if (!inCheckout || !head) return;
+  try {
+    const here = run('.', 'git', 'rev-parse', '--show-toplevel');
+    const trees = run('.', 'git', 'worktree', 'list', '--porcelain')
+      .split('\n\n')
+      .slice(1)
+      .map((e) => Object.fromEntries(e.split('\n').map((l) => [l.split(' ')[0], l.slice(l.indexOf(' ') + 1)])));
+    for (const w of trees.filter((x) => x.HEAD === head && x.branch && x.worktree !== here)) {
+      if (run(w.worktree, 'git', 'status', '--porcelain')) {
+        console.log(`#${pr}: its worktree ${w.worktree} has uncommitted changes: kept`);
+        continue;
+      }
+      run('.', 'git', 'worktree', 'remove', w.worktree);
+      run('.', 'git', 'branch', '-q', '-D', w.branch.replace(/^refs\/heads\//, ''));
+      console.log(`#${pr}: removed its worktree ${w.worktree} and its local branch`);
+    }
+  } catch (e) {
+    console.log(`#${pr}: its worktree was not removed: ${String(e.stderr || e.message).trim()}`);
+  }
+};
 const sleep = () => new Promise((r) => setTimeout(r, every * 1000));
 /** A train's call to GitHub or the remote, as patient as the single-PR path: a failure waits a round, the tenth in a
  *  row gives up (exit 1; the train is closed). */
@@ -617,6 +646,7 @@ const landTrain = async (members) => {
           const view = () => JSON.parse(gh('pr', 'view', String(m.n), '--json', 'state')).state;
           if ((await patient(`#${m.n}: gh pr view`, view)) === 'MERGED') {
             console.log(`#${m.n}: merged (train #${t.train})`);
+            tidy(m.n, m.headRefOid);
             break;
           }
           if (round >= 10) {
@@ -674,6 +704,7 @@ if (trainSize) {
         );
         if (p.state === 'MERGED') {
           say(`#${n}: merged`);
+          tidy(n, p.headRefOid);
           continue;
         }
         const checks = p.statusCheckRollup ?? [];
@@ -905,6 +936,7 @@ for (;;) {
     }
     if (p.state === 'MERGED') {
       console.log(`#${pr}: merged`);
+      tidy(pr, p.headRefOid);
       continue;
     }
     if (p.state !== 'OPEN') {
@@ -1091,6 +1123,7 @@ for (;;) {
         }
         gh('pr', 'merge', pr, '--merge', '--delete-branch', '--match-head-commit', p.headRefOid);
         console.log(`#${pr}: merged`);
+        tidy(pr, p.headRefOid);
         continue;
       } catch {
         /* not yet: retry */
