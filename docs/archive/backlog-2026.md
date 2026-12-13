@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 4 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
 | [2026-11-16 – 2026-11-22](#archive-week-2026-11-16) | 5 | 1 |
@@ -6334,6 +6334,260 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+## Closed 2026-12-13
+
+### B-150
+
+**new.mjs writes steps without an area, so every new step lands in misc**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, in NERV: 162 steps (124 h left) sat in the area misc, because a step's area lives in its task file (areas) and new.mjs record and new.mjs step take no area; every step created after docs/areas.json was set up fell into misc and made it NERV's largest area. NERV gave its open steps the area of their record by hand. |
+| **Reproduce** | In a project with docs/areas.json, run node tools/new.mjs step <record> … : the task file has no areas. |
+| **Check** | B-150-T01: a test committed failing first; new.mjs record and step take --area (one of docs/areas.json); a new step without --area takes the area of its record's other steps; when the project has docs/areas.json and none can be found, new.mjs refuses and lists the areas; check:backlog warns on an open step with no area in such a project; released in a minor (12.10.0: new.mjs refuses a record or step without an area where docs/areas.json exists) |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-09: opened; first step B-150-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-146
+
+**check:freshness fails CI on a due enforced audit with no error line**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | Found in the full audit of 2026-12-08: with audit.enforce true, the day the 7-day interval runs out every PR's check job fails (#431, run 48098047422); the reason is printed only as a warning ('Audit areas due …') and the job ends with 'Process completed with exit code 1', so the log names no failing rule. |
+| **Reproduce** | audit.enforce true and the last full report 7 days old: npm run check:freshness -- --github exits 1, and its only ::error line is the runner's exit code |
+| **Check** | B-146-T01: a failing test first; an enforced due audit prints an error (::error in --github) naming the due areas and the command that clears it; exit code unchanged |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-08: opened; first step B-146-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### B-147
+
+**new.mjs writes a 100th step that check:work refuses**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-08 in nerv (F-164, 99 steps): node tools/new.mjs step F-164 wrote F-164-T100.json; check:work then fails with 'Invalid task filename', because TASK and the filename check allow two digits (T\\\\d{2}) and new.mjs reads only f.slice(7, 9). A record that reaches 99 steps cannot take another. |
+| **Reproduce** | In a fixture with a record whose steps run to T99: node tools/new.mjs step <record> … writes <record>-T100.json; npm run check:work fails 'Invalid task filename' |
+| **Check** | B-147-T01: a failing test first; new.mjs refuses a 100th step with a clear message (open a follow-up record), or the ID format takes three digits everywhere; decide which with the owner if it changes the format |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-08: opened; first step B-147-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### B-148
+
+**merge-when-green updates every behind PR in its list at once, past the two-in-CI rule**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | NERV, 2026-12-09 about 06:00: `node tools/merge-when-green.mjs` with 27 green PRs updated all 27 branches within minutes, so 27 CI runs queued together; nothing merged for over 90 minutes while the runners worked through them, and every merge then left the others behind again. parallel-work.md, Landing queue, says at most two PRs in CI: the one being merged and the next one warming up |
+| **Reproduce** | Give the tool several PRs that are behind the base; each is updated in its first pass, not only the next two |
+| **Check** | B-148-T01: a failing test first with three behind PRs: the tool updates only the first two, and the third only once the first has merged or stopped |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-09: opened; first step B-148-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-144
+
+**reconcile:draft reports a PR named only in a step's prs as named by no record**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-08, NERV reconciliation of #1146–#1253: tools/reconcile-draft.mjs namers() looks for #N or a pull URL in records, step files and archives, but a step file stores its PRs as "prs": [{"pr": N}], so 11 PRs named in step files (e.g. #1240 in F-184-T02) were flagged 'named by no record'. |
+| **Reproduce** | A step with prs [{pr: 7}] and no #7 in any prose: npm run reconcile:draft flags #7 as named by no record |
+| **Check** | B-144-T01: a fixture whose PR is named only in a step's prs fails first; the draft then names that step's record |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-08: opened; first step B-144-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### B-153
+
+**The template's backlog-views publisher pins setup-node 7.1.0, and Dependabot cannot bump it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 landing Dependabot #395 (setup-node 7.1.0 to 7.2.0): check-template requires core/.github/workflows/backlog-views.yml to be exactly the reviewed publisher (owner decision 2026-11-25, option A), so the bump in that file failed the template check and was taken back; every other workflow is on 7.2.0. Each future action bump will hit the same wall. |
+| **Reproduce** | Dependabot bumps actions/setup-node in core/.github/workflows/backlog-views.yml: node tools/check-template.mjs fails with 'must be exactly the reviewed backlog-views publisher'. |
+| **Check** | B-153-T01: the reviewed publisher allows a pinned action's commit to change (the check compares the file with its action pins normalised, or reads the reviewed text from one place that a pin bump updates too), with a failing test first; setup-node 7.2.0 in backlog-views.yml; a patch release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-10: release 12.8.2 prepared (VERSION, CHANGELOG). 2026-12-10: opened; first step B-153-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-139
+
+**deps:audit reads a large npm audit answer as unknown**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by the post-merge review of #388 (F-106-T01): core/tools/dependency-audit.mjs runs npm audit through spawnSync with the default 1 MB maxBuffer. A project whose audit answer is larger (many moderate findings) gets ENOBUFS, reads unknown and is told to run it again online, so a real critical finding is never shown and enforce fails for the wrong reason. |
+| **Reproduce** | Put a fake npm first on PATH that prints a valid 1.5 MB npm audit --json answer with one critical and 4000 moderate findings, then run node core/tools/dependency-audit.mjs: it prints 'Dependency audit unknown … (spawnSync npm ENOBUFS)'. |
+| **Check** | A fixture with an answer over 1 MB and one critical finding reports the critical finding (exit 1 under enforce, 0 under warn); the test fails on the current tool first; the buffer limit follows the neighbouring tools (ci-status.mjs, backlog-index.mjs). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-13: Health sweep 2026-12-13: every step closed with its PR merged on green CI and a green main run (see each step). 2026-12-05: opened; first step B-139-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
 
 </details>
 

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-164",
+  "kind": "bug",
+  "title": "check:work accepts a legacy Markdown record in a repository whose records are JSON and prose",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

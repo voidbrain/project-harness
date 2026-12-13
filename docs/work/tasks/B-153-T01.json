@@ -4,7 +4,7 @@
   "parent": "B-153",
   "title": "The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0",
   "goal": "The backlog-views publisher check accepts a pinned action bump; setup-node 7.2.0",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-153-T01: the reviewed publisher allows a pinned action's commit to change (the check compares the file with its action pins normalised, or reads the reviewed text from one place that a pin bump updates too), with a failing test first; setup-node 7.2.0 in backlog-views.yml; a patch release",
     "2026-12-10 (NERV Queue B batch 4): tools/check-template.mjs compares the publisher with every pinned action commit (owner/repo@<40 hex>) normalised, so a Dependabot bump passes and any other change still fails; the immutable-action check still wants a full commit. core/.github/workflows/backlog-views.yml and the reviewed text are on setup-node 7.2.0 (8fccf15). A test in tools/test-new.mjs (a pin bump passes, a changed command and a tag fail) failed first. Found: angular/ and solution/ ci.yml still pin setup-node 7.1.0 (B-153-T02)."
@@ -28,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-13 (health sweep): PRs #456, #459 merged with every check green; #459 landed as c7b309bff, main CI run(s) 48509450925 green; acceptance automated.",
     "reviewed": "2026-12-10",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

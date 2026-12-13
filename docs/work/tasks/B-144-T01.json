@@ -4,7 +4,7 @@
   "parent": "B-144",
   "title": "reconcile:draft reports a PR named only in a step's prs as named by no record",
   "goal": "reconcile:draft reports a PR named only in a step's prs as named by no record",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-144-T01: a fixture whose PR is named only in a step's prs fails first; the draft then names that step's record",
     "2026-12-11 (NERV Queue A batch 20), implemented: test 'reconcile-draft: a PR named only in a step file prs field names that record' in tools/test-tools.mjs committed failing first ('#7: no record'); reconcile-draft's namers now also reads a step file's \"prs\" field ({ \"pr\": N }), so the draft names that step's record; a #N inside another number or field (pr 70, agentHours 7) still names nothing. Harness code: the main session's fresh-context review before it lands."
@@ -26,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement. Closed 2026-12-13 (health sweep): PRs #428, #465 merged with every check green; #465 landed as 8aff963bc, main CI run(s) 48759046454 green; acceptance automated.",
     "reviewed": "2026-12-08",
-    "agentHours": 1
+    "agentHours": 0
   },
   "prs": [
     {
