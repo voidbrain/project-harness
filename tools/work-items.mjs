@@ -1007,9 +1007,11 @@ const RECORD_FIELDS = new Set([
   'hold',
   'components',
   'decisions',
+  'mock',
   'verification',
   'reviewed',
 ]);
+const MOCK_KEYS = ['picture', 'source', 'approved', 'by'];
 const DERIVED_FIELDS = [
   'status',
   'signal',
@@ -1053,6 +1055,41 @@ function jsonRecord(root, config, id, steps) {
   for (const key of ['components', 'decisions'])
     if (data[key] !== undefined && (!Array.isArray(data[key]) || data[key].some((v) => typeof v !== 'string' || !v)))
       bad(`${key} must be a list of paths or links`);
+  const mockPath = (p, image = false) => {
+    if (
+      typeof p !== 'string' ||
+      /[\s\\]/.test(p) ||
+      !/^docs\/design\/[^/]+\/.+$/.test(p) ||
+      p.split('/').some((seg) => !seg || seg === '.' || seg === '..') ||
+      (image && !/\.(?:png|jpe?g|webp|svg|gif|avif)$/i.test(p))
+    )
+      return false;
+    try {
+      const full = local(root, p);
+      return existsSync(full) && statSync(full).isFile();
+    } catch {
+      return false;
+    }
+  };
+  const m = data.mock ?? null;
+  if (
+    data.mock !== undefined &&
+    (!m ||
+      typeof m !== 'object' ||
+      Array.isArray(m) ||
+      !MOCK_KEYS.every((k) => k in m) ||
+      Object.keys(m).some((k) => !MOCK_KEYS.includes(k)) ||
+      !mockPath(m.picture, true) ||
+      !mockPath(m.source) ||
+      m.picture.split('/')[2] !== m.source.split('/')[2] ||
+      !isDay(m.approved) ||
+      typeof m.by !== 'string' ||
+      !m.by.trim() ||
+      /[\r\n]/.test(m.by))
+  )
+    bad(
+      'mock must be {picture, source, approved: "YYYY-MM-DD", by} with existing files under docs/design/<feature>/ (picture an image)',
+    );
   const v = data.verification ?? null;
   if (v !== null && (!isDay(v.date) || ['method', 'result', 'evidence'].some((k) => typeof v[k] !== 'string' || !v[k])))
     bad('verification must be {date, method, result, evidence}');
@@ -1103,7 +1140,11 @@ function jsonRecord(root, config, id, steps) {
     `<details>\n<summary>Next action, estimates and evidence</summary>\n\n` +
     `**Next action / closure evidence:** ${notes.join(' ') || '—'}\n\n**Estimates:** from the steps.\n\n` +
     `| Field | Value |\n|---|---|\n| PR / evidence | — |\n| Components | ${list('components')} |\n` +
-    `| Decisions | ${list('decisions')} |\n| Opened | ${data.opened} |\n` +
+    `| Decisions | ${list('decisions')} |\n` +
+    (m
+      ? `| Mock | ${[m.picture, m.source, m.approved, m.by.trim()].join(' · ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} |\n`
+      : '') +
+    `| Opened | ${data.opened} |\n` +
     `| Verification | ${v ? [v.date, v.method, v.result, v.evidence].join(' · ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|') : 'Pending'} |\n` +
     `| Reviewed | ${data.reviewed} |\n\n</details>\n\n---\n\n`
   );
@@ -1222,6 +1263,14 @@ function markdownToJson(id, source, steps) {
     fields.delete(key);
     if (value && value !== '—') data[key.toLowerCase()] = splitList(value);
   }
+  const mock = fields.get('Mock');
+  fields.delete('Mock');
+  if (mock && mock !== '—') {
+    const [picture, source, approved, ...byRest] = mock.split(' · ');
+    const by = byRest.join(' · ').trim();
+    if (picture && source && isDay(approved) && by) data.mock = { picture, source, approved, by };
+    else notes.push(`Mock: ${mock}`);
+  }
   const verification = fields.get('Verification') ?? 'Pending';
   fields.delete('Verification');
   const parts = verification.split(' · ');
@@ -1243,7 +1292,7 @@ function markdownToJson(id, source, steps) {
   const kept = wordsOf(JSON.stringify(data) + '\n' + md);
   const labels = wordsOf(
     'Signal Priority Status Effort Field Value Issue Reproduce Check Next action closure evidence ' +
-      'details Opened Reviewed Components Decisions Verification Pending PR',
+      'details Opened Reviewed Components Decisions Mock Verification Pending PR',
   );
   const lost = [...wordsOf(derived)].filter((w) => !kept.has(w) && !labels.has(w));
   if (lost.length) fail(`the conversion would lose: ${lost.slice(0, 10).join(', ')}`);
