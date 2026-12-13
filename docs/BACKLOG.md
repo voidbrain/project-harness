@@ -565,9 +565,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit (Planned).
+💻 **→** Next: B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -579,7 +579,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-158-t01"></a>B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit | — | 0 h | 1 h | Planned | templates-and-rules | PR #462 recorded |
+| 🟢 Small | <a id="b-158-t01"></a>B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #462 recorded; PR #484 implemented, Harness queue batch 1 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -589,7 +589,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-158-T01: PR #462 recorded. — |
+| PR / evidence | Steps: B-158-T01: PR #462 recorded; PR #484 implemented, Harness queue batch 1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -936,9 +936,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-163-T01 — Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree (Planned).
+💻 **→** Next: B-163-T01 — Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -950,7 +950,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-163-t01"></a>B-163-T01 — Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree | — | 0 h | 2 h | Planned | agent-speed | PR #480 recorded |
+| 🟡 Medium | <a id="b-163-t01"></a>B-163-T01 — Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #480 recorded; PR #484 implemented, Harness queue batch 1 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -960,7 +960,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-163-T01: PR #480 recorded. — |
+| PR / evidence | Steps: B-163-T01: PR #480 recorded; PR #484 implemented, Harness queue batch 1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
