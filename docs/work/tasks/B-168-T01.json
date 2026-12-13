@@ -30,7 +30,12 @@
     "reviewed": "2026-12-13",
     "agentHours": 1
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 487,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
