@@ -4,9 +4,11 @@
   "parent": "F-145",
   "title": "check:backlog fails a UI step of a feature with a mock that has no side-by-side evidence",
   "goal": "check:backlog fails a UI step of a feature with a mock that has no side-by-side evidence",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "check:backlog (and its tests, a failing fixture first): a record with a mock field, a UI step of it implemented or closed without a side-by-side screenshot named in its evidence, fails with the step ID and the mock path; a step with it passes; a record without a mock is unchanged"
+    "check:backlog (and its tests, a failing fixture first): a record with a mock field, a UI step of it implemented or closed without a side-by-side screenshot named in its evidence, fails with the step ID and the mock path; a step with it passes; a record without a mock is unchanged",
+    "Implemented 2026-12-13 in #478: check:backlog fails a ui step (implemented, verified or closed) of a record with a mock unless one evidence entry holds side-by-side, an existing image in the mock's folder and the mock's picture path, naming the step and the mock; records without a mock unchanged; failing test first 967b406. Waits for the fresh-context review.",
+    "2026-12-13, review of #478: only a step whose dated status (an entry naming Implemented, Verified or Closed with a day) is on or after mock.approved must carry the evidence; an undated one counts as before; the check covers JSON records, and the rule says a Markdown project checks it by hand at acceptance. Failing test first."
   ],
   "dependsOn": [
     "F-145-T01"
@@ -36,6 +38,10 @@
     {
       "pr": 477,
       "note": "recorded"
+    },
+    {
+      "pr": 478,
+      "note": "implemented; not landed: fresh-context review first"
     }
   ],
   "areas": [

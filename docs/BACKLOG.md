@@ -147,9 +147,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-145-T01 — Rule and record field: mock on the feature, side-by-side evidence per UI step, a final owner acceptance (Planned).
+💻 **→** Next: F-145-T01 — Rule and record field: mock on the feature, side-by-side evidence per UI step, a final owner acceptance (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -161,8 +161,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-145-t01"></a>F-145-T01 — Rule and record field: mock on the feature, side-by-side evidence per UI step, a final owner acceptance | — | 0 h | 2 h | Planned | — | [F-145-T02](#f-145-t02) | templates-and-rules | PR #477 recorded |
-| 🟡 Medium | <a id="f-145-t02"></a>F-145-T02 — check:backlog fails a UI step of a feature with a mock that has no side-by-side evidence | — | 0 h | 2 h | Planned | [F-145-T01](#f-145-t01) | — | templates-and-rules | PR #477 recorded |
+| 🟡 Medium | <a id="f-145-t01"></a>F-145-T01 — Rule and record field: mock on the feature, side-by-side evidence per UI step, a final owner acceptance | — | 0 h | 2 h | Implemented; verification pending | — | [F-145-T02](#f-145-t02) | templates-and-rules | PR #477 recorded; PR #478 implemented; not landed: fresh-context review first |
+| 🟡 Medium | <a id="f-145-t02"></a>F-145-T02 — check:backlog fails a UI step of a feature with a mock that has no side-by-side evidence | — | 0 h | 2 h | Implemented; verification pending | [F-145-T01](#f-145-t01) | — | templates-and-rules | PR #477 recorded; PR #478 implemented; not landed: fresh-context review first |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
 
 <details>
@@ -172,7 +172,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-145-T01: PR #477 recorded · F-145-T02: PR #477 recorded. — |
+| PR / evidence | Steps: F-145-T01: PR #477 recorded; PR #478 implemented; not landed: fresh-context review first · F-145-T02: PR #477 recorded; PR #478 implemented; not landed: fresh-context review first. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |

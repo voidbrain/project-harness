@@ -3756,3 +3756,87 @@ test('F-137-T01: a step with a proposals field is a valid task', (t) => {
     'docs/reviews/r.md#proposals',
   );
 });
+
+// F-145-T01: a record's optional mock field names the approved picture and source under docs/design/<feature>/,
+// the approval date and who approved it; invalid shapes or missing files are refused.
+test('F-145-T01: a record accepts an optional mock under docs/design/<feature>/ and refuses invalid mock values', (t) => {
+  const withMockFiles = (root) => {
+    mkdirSync(join(root, 'docs/design/river-v2'), { recursive: true });
+    mkdirSync(join(root, 'docs/design/other'), { recursive: true });
+    writeFileSync(join(root, 'docs/design/river-v2/mock2-1440.png'), 'png');
+    writeFileSync(join(root, 'docs/design/river-v2/mock2.html'), '<html />');
+    writeFileSync(join(root, 'docs/design/other/mock2.html'), '<html />');
+  };
+  const valid = {
+    picture: 'docs/design/river-v2/mock2-1440.png',
+    source: 'docs/design/river-v2/mock2.html',
+    approved: '2026-12-11',
+    by: 'owner',
+  };
+  const ok = jsonRecord(t, { mock: valid });
+  withMockFiles(ok.root);
+  const out = renderLedger(ok.root, ok.planned);
+  assert.match(
+    out,
+    /\| Mock \| docs\/design\/river-v2\/mock2-1440\.png · docs\/design\/river-v2\/mock2\.html · 2026-12-11 · owner \|/,
+  );
+  assert.equal(checkWorkItems(ok.root).records, 1);
+
+  // one picture per width: picture may be a list of images in the same folder
+  const widths = { ...valid, picture: [valid.picture, 'docs/design/river-v2/mock2-390.png'] };
+  const several = jsonRecord(t, { mock: widths });
+  withMockFiles(several.root);
+  writeFileSync(join(several.root, 'docs/design/river-v2/mock2-390.png'), 'png');
+  assert.match(
+    renderLedger(several.root, several.planned),
+    /\| Mock \| docs\/design\/river-v2\/mock2-1440\.png, docs\/design\/river-v2\/mock2-390\.png · docs\/design\/river-v2\/mock2\.html · 2026-12-11 · owner \|/,
+  );
+  const migratedWidths = markdownRecord(t, {
+    rows: [
+      '| Mock | docs/design/river-v2/mock2-1440.png, docs/design/river-v2/mock2-390.png · docs/design/river-v2/mock2.html · 2026-12-11 · owner |',
+    ],
+  });
+  withMockFiles(migratedWidths.root);
+  writeFileSync(join(migratedWidths.root, 'docs/design/river-v2/mock2-390.png'), 'png');
+  migrateRecords(migratedWidths.root, migratedWidths.planned);
+  assert.deepEqual(recordJson(migratedWidths.root).mock, widths);
+
+  const plain = jsonRecord(t);
+  assert.doesNotMatch(renderLedger(plain.root, plain.planned), /\| Mock \|/);
+
+  const migrated = markdownRecord(t, {
+    rows: ['| Mock | docs/design/river-v2/mock2-1440.png · docs/design/river-v2/mock2.html · 2026-12-11 · owner |'],
+  });
+  withMockFiles(migrated.root);
+  migrateRecords(migrated.root, migrated.planned);
+  assert.deepEqual(recordJson(migrated.root).mock, valid);
+
+  for (const mock of [
+    null,
+    'docs/design/river-v2/mock2-1440.png',
+    [],
+    { source: valid.source, approved: valid.approved, by: valid.by },
+    { picture: valid.picture, approved: valid.approved, by: valid.by },
+    { picture: valid.picture, source: valid.source, by: valid.by },
+    { picture: valid.picture, source: valid.source, approved: valid.approved },
+    { ...valid, extra: true },
+    { ...valid, picture: 'docs/design/mock2-1440.png' },
+    { ...valid, picture: 'web/mock2-1440.png' },
+    { ...valid, picture: 'docs/design/river-v2/mock2.html' },
+    { ...valid, picture: 'docs/design/river-v2/missing.png' },
+    { ...valid, picture: [] },
+    { ...valid, picture: [valid.picture, valid.picture] },
+    { ...valid, picture: [valid.picture, 'docs/design/river-v2/mock2.html'] },
+    { ...valid, picture: [valid.picture, 'docs/design/other/mock2.html'] },
+    { ...valid, source: 'docs/design/river-v2/missing.html' },
+    { ...valid, source: 'docs/design/other/mock2.html' },
+    { ...valid, approved: '2026-02-30' },
+    { ...valid, approved: 'today' },
+    { ...valid, by: '   ' },
+    { ...valid, by: 'owner\nline2' },
+  ]) {
+    const bad = jsonRecord(t, { mock });
+    withMockFiles(bad.root);
+    assert.throws(() => renderLedger(bad.root, bad.planned), /F-001: mock/, JSON.stringify(mock));
+  }
+});
