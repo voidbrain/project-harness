@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `dfaf556` (health sweep #481: PRs #383–#479 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 64.5 h agent + 0.75 h owner across 50 open steps of 15 features and 21 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 65.5 h agent + 0.75 h owner across 51 open steps of 15 features and 22 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -87,6 +87,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="b-168"></a>[🐞 B-168](#top)
+
+**backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-168-T01 — backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13, reported by the coordinator: the live index shows 'Coordinator (unreadable repository: spawnSync tar EPIPE)' in NERV. core/tools/backlog-index.mjs piped git archive output (buildLocal) and the GitHub tarball (buildRemote) into tar through stdin. bsdtar 3.5.3 stops reading at the end-of-archive marker and can exit before node has written the trailing padding, so the write fails with EPIPE; a race, more frequent under load (it also failed a coordinator CI run, test/trend-store). Coordinator:B-030-T03 reconciles the fix. |
+| **Reproduce** | A tar archive followed by 8 MB of zeros piped to tar -x through execFileSync input: spawnSync tar EPIPE on macOS every time |
+| **Check** | A test committed failing first: an archive with 8 MB of padding after its end unpacks through the extract path; both tar calls read the archive from a temporary file (tar -xf), removed afterwards; core and copy identical; a patch release |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-168-t01"></a>B-168-T01 — backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #487 implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-168.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-168-T01: PR #487 implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
@@ -833,9 +874,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-167-T01 — Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash (Planned).
+💻 **→** Next: B-167-T01 — Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -847,7 +888,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-167-t01"></a>B-167-T01 — Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash | — | 0 h | 2 h | Planned | agent-speed | PR #482 recorded |
+| 🟡 Medium | <a id="b-167-t01"></a>B-167-T01 — Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #482 recorded; PR #486 implemented, Harness queue batch 3 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -857,7 +898,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-167-T01: PR #482 recorded. — |
+| PR / evidence | Steps: B-167-T01: PR #482 recorded; PR #486 implemented, Harness queue batch 3. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
