@@ -2345,6 +2345,29 @@ test('F-091: close archives the record under its day, closes its steps and rebui
   assert.equal(checkWorkItems(root).enabled, true);
 });
 
+test('B-165: close moves a step ownerLink that points at the archived record to its archive anchor', async (t) => {
+  const root = closable(t);
+  json(join(root, config.tasks, 'F-001-T02.json'), {
+    ...task('F-001-T02'),
+    status: 'closed',
+    ownerLink: 'docs/work/records/F-001.md',
+    effort: {
+      size: 'small',
+      estimate: '0 remaining',
+      basis: 'Fixture.',
+      reviewed: '2026-11-20',
+      agentHours: 0,
+      ownerHours: 0,
+      ownerKind: 'decision',
+    },
+  });
+  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
+  await closeRecord(root, config, 'F-001', closeOptions);
+  const moved = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T02.json'), 'utf8'));
+  assert.equal(moved.ownerLink, 'docs/archive/backlog-2026.md#f-001');
+  assert.equal(checkWorkItems(root).enabled, true);
+});
+
 test('F-091: a second close on the same day shares its heading and the weekly index is regenerated', async (t) => {
   const root = closable(t, { recap: true });
   json(join(root, config.tasks, 'B-001-T01.json'), {
