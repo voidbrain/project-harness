@@ -1781,6 +1781,41 @@ function assertViewUncommitted(root, views = 'built') {
   if (git('check-ignore', '-q', '--', 'docs/BACKLOG.md').status !== 0)
     throw Error(`workItems.views is "${views}" but docs/BACKLOG.md is not ignored by git: add it to .gitignore`);
 }
+// B-162: a record or step this branch adds that the default branch gained since the branch started takes an ID
+// another branch already landed: refused, with the way on. Nothing to compare without git or the remote branch.
+function assertNewIdsFree(root, config) {
+  const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  const stamp = readJSON(join(root, '.harness.json'));
+  const branch =
+    stamp.defaultBranch ??
+    (git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD')
+      .stdout?.trim()
+      .replace(/^origin\//, '') ||
+      'main');
+  const base = `origin/${branch}`;
+  const start = git('merge-base', 'HEAD', base);
+  if (start.status !== 0) return;
+  const dirs = [config.records, config.tasks].filter(Boolean);
+  const added = git('diff', '--name-only', '--diff-filter=A', start.stdout.trim(), 'HEAD', '--', ...dirs)
+    .stdout.split('\n')
+    .filter(Boolean);
+  const taken = added.filter((f) => git('cat-file', '-e', `${base}:${f}`).status === 0);
+  if (taken.length)
+    throw Error(
+      `${[
+        ...new Set(
+          taken.map((f) =>
+            f
+              .split('/')
+              .pop()
+              .replace(/\.(md|json)$/, ''),
+          ),
+        ),
+      ].join(
+        ', ',
+      )}: already on ${base}, added there since this branch started; renumber to the next free ID (node tools/new.mjs takes it)`,
+    );
+}
 // F-140-T01 (review): a coordinator below 13, or one reading a stamp below 13, takes an unset views as "committed" and
 // fails on a ledger the repository no longer commits; until the stamp names 13 the setting is written out.
 function assertViewsNamed(root) {
@@ -1818,6 +1853,7 @@ export function checkWorkItems(root = process.cwd()) {
     normalizeLedger(expected) !== normalizeLedger((actual = readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8')))
   )
     throw Error('Backlog differs from record sources; run work-items build');
+  assertNewIdsFree(root, config);
   const catalog = taskCatalog(root, config);
   // B-043: a verified or closed step has no remaining work; hours left on it keep counting in the totals.
   const doneWithHours = catalog.tasks
