@@ -1330,6 +1330,72 @@ test('check-backlog: proposals blocks and the task proposals field are validated
   );
 });
 
+// F-145-T02: a UI step (capability ui) of a feature with a mock, once implemented, verified or closed, names a
+// side-by-side screenshot beside the mock in one evidence entry; a record without a mock is unchanged.
+test('check-backlog: a UI step of a feature with a mock needs side-by-side evidence', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const mock = {
+    picture: 'docs/design/river/mock-1440.png',
+    source: 'docs/design/river/mock.html',
+    approved: '2026-12-11',
+    by: 'owner',
+  };
+  const record = (extra = {}) =>
+    JSON.stringify({ version: 1, id: 'F-001', kind: 'feature', title: 'River', priority: 'P2', ...extra });
+  const step = (status, fields = {}) =>
+    JSON.stringify({
+      id: 'F-001-T02',
+      parent: 'F-001',
+      status,
+      capabilities: ['ui'],
+      acceptance: ['Built'],
+      ...fields,
+    });
+  const sideBySide = 'Side-by-side docs/design/river/side-by-side-1440.png beside docs/design/river/mock-1440.png';
+  write(dir, {
+    'docs/BACKLOG.md': '# Backlog\n',
+    'docs/design/river/mock-1440.png': 'png',
+    'docs/design/river/mock.html': '<html></html>',
+    'docs/design/river/side-by-side-1440.png': 'png',
+    'docs/work/records/F-001.json': record({ mock }),
+    'docs/work/tasks/F-001-T02.json': step('planned'),
+  });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  for (const status of ['implemented', 'verified', 'closed']) {
+    write(dir, { 'docs/work/tasks/F-001-T02.json': step(status) });
+    const r = run(dir, 'check-backlog.mjs');
+    assert.notEqual(r.code, 0, status);
+    assert.match(
+      r.out,
+      /F-001-T02: a UI step of F-001 with a mock, \w+, names no side-by-side screenshot beside docs\/design\/river\/mock-1440\.png/,
+    );
+  }
+  for (const fields of [
+    { acceptance: ['Built', `${sideBySide} (1440 px, dark)`] },
+    { prs: [{ pr: 7, note: sideBySide }] },
+    { review: sideBySide },
+  ]) {
+    write(dir, { 'docs/work/tasks/F-001-T02.json': step('implemented', fields) });
+    assert.equal(run(dir, 'check-backlog.mjs').code, 0, JSON.stringify(fields));
+  }
+  for (const entry of [
+    'docs/design/river/side-by-side-1440.png beside docs/design/river/mock-1440.png',
+    'Side-by-side docs/design/river/side-by-side-1440.png',
+    'Side-by-side docs/design/river/missing.png beside docs/design/river/mock-1440.png',
+    'Side-by-side docs/design/other/side-by-side-1440.png beside docs/design/river/mock-1440.png',
+    'Side-by-side docs/design/river/mock-1440.png',
+  ]) {
+    write(dir, { 'docs/work/tasks/F-001-T02.json': step('implemented', { acceptance: [entry] }) });
+    assert.notEqual(run(dir, 'check-backlog.mjs').code, 0, entry);
+  }
+  write(dir, { 'docs/work/tasks/F-001-T02.json': step('closed', { capabilities: ['bounded-edit'] }) });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0);
+  write(dir, { 'docs/work/records/F-001.json': record(), 'docs/work/tasks/F-001-T02.json': step('closed') });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0);
+});
+
 test("check-backlog: a record in a year's archive closed that year", (t) => {
   const dir = tmp(t);
   git(dir, 'init', '-q', '-b', 'main');
