@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-163",
+  "kind": "bug",
+  "title": "Merged worktrees pile up: nothing removes or lists them, though the rules say agents delete merged branches and their worktrees",
+  "priority": "P2",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
