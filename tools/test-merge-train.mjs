@@ -816,7 +816,7 @@ test("merge-when-green: a joined PR that fails, conflicts or gets a new head is 
 test('merge-when-green: a joined PR that breaks the train goes back to its owner without setting the exit (review of #471)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
   f.state({ 7: f.pr(7), 8: f.pr(8) }, [8]);
-  // B-170: a failed train, its split and a watch of the joined PR: 6 to 19 s alone, more on a loaded machine
+  // B-170: a failed train, its split and a watch of the joined PR: 6 to 20 s alone, more on a loaded machine
   const r = f.run(['7'], f.dir, 60_000);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#8: broke the train; back to its owner/);
