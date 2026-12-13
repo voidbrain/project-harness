@@ -89,7 +89,7 @@ test('B-160: run refuses an archive block without exactly one summary table of o
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, 'docs/archive'), { recursive: true });
   const path = join(dir, 'docs/archive/backlog-2026.md');
-  const good = '# Archive\n\n## Closed 2026-11-02\n\n' + record('F-001', '2026-11-02');
+  const good = archiveRecap('# Archive\n\n## Closed 2026-11-02\n\n' + record('F-001', '2026-11-02'));
   writeFileSync(path, good);
   assert.equal(run(dir, ['--check']), 1);
   const merged =
