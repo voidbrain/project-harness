@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-13T22:53:45.584Z",
+  "reviewed": "2026-12-13T23:05:29.768Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -10,7 +10,7 @@
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "8e9831beb26b7d647ae2c59a1f964d445f10f67a77ee0297c7be7ac69a5ca6f1",
+    "core/tools/behaviour.mjs": "bdb1581166512e4bd70a4e9128cca00db2ba510ee913dcd4972be15219dd1668",
     "core/tools/check-audits.mjs": "f3560c105e3f4ac81d4b194637a0505532df99cf7a49ab0732baf3cab2547e93",
     "core/tools/check-freshness.mjs": "a0d0400157499743ff4d184ce1bdbddcaf4b2bd07c3aee41d0ce6adec27b70a3",
     "core/tools/check-harness.mjs": "f25b2b5d859a2fc2a5d67d68ccfee6f28d0d7b38e30feb942ff22e9fac652bc8",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "2da190f2da579d436e382a39127e95d5d94e32fb90ba8598b5a1f781e386235d",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "fa58614aaad23070c0be8a8806dc48297e79353ff4d4c6fe55eb89d2b6687b74"
+    "tools/work-items.mjs": "730a2a097a6779b9ee6daf420cf83eb776d7f41f1ad4fea41d9edacaee955863"
   },
   "measurements": {
     "samples": 3,
@@ -180,6 +180,24 @@
       "disposition": "implemented",
       "target": "tools/new.mjs",
       "evidence": "B-167-T01 in #486: new.mjs numbers after origin's record and step files"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-140-T02 in #488: views unset read as solution.mjs reads them; failing test first in tools/test-merge-train.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "F-140-T03 in #488: the refusal below 13 names three ways out; failing test first"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/behaviour.mjs",
+      "evidence": "B-136-T02 in #488: a bare question after the sentence naming the copied page counts as asking; failing test first in tools/test-behaviour.mjs"
     }
   ]
 }

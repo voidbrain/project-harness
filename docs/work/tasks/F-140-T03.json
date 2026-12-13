@@ -4,9 +4,10 @@
   "parent": "F-140",
   "title": "work-items check's refusal for a project below 13 with views unset names all three ways out",
   "goal": "work-items check's refusal for a project below 13 with views unset names all three ways out",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Review of #469 (2026-12-11, should-fix 3): tools/work-items.mjs's refusal tells a project below 13 that still commits its ledger only to set views built; it also names views committed with a viewsReason, and moving the stamp to 13, so a reconcile does not take a wrong turn and then meet tracked by git; a test of the message committed failing first; core/ copy identical"
+    "Review of #469 (2026-12-11, should-fix 3): tools/work-items.mjs's refusal tells a project below 13 that still commits its ledger only to set views built; it also names views committed with a viewsReason, and moving the stamp to 13, so a reconcile does not take a wrong turn and then meet tracked by git; a test of the message committed failing first; core/ copy identical",
+    "Implemented 2026-12-13 (Harness queue batch 4, test failing first in tools/test-work-items.mjs): the refusal for a stamp below 13 with views unset names views built, views committed with a viewsReason, and moving the version to 13 or later."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,12 @@
     "agentHours": 0.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 488,
+      "note": "implemented, Harness queue batch 4"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]

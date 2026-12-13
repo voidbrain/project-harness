@@ -2447,11 +2447,53 @@ test('F-130-T02: check-conventions reports a registered name defined outside its
       version: 1,
       entities: [{ id: 's', file: 'src/core/steps.ts', names: ['isOwner', 'state$'] }],
     },
-    'src/app/forecast.ts': 'const isOwner$ = 1;\nconst state$ = 2;\n',
+    // B-161 (deliberate change): only a function value defines a helper again, so both hold functions here.
+    'src/app/forecast.ts': 'const isOwner$ = () => 1;\nconst state$ = () => 2;\n',
   });
   r = run(dir, 'check-conventions.mjs');
   assert.doesNotMatch(r.out, /forecast\.ts:1/);
   assert.match(r.out, /forecast\.ts:2: state\$ defines s again/);
+});
+
+// B-161: a local value named like an entity helper (an array, a number, a call result) is no second definition; a
+// function, arrow function or function-typed const with that name still is.
+test('B-161: check-conventions reports a helper defined again, not a local value with its name', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts': 'export function toVerify(s) { return s; }\n',
+    'docs/entities.json': {
+      version: 1,
+      entities: [{ id: 'step-state', file: 'src/core/steps.ts', names: ['toVerify'] }],
+    },
+    'src/app/a.ts': 'const toVerify = nodes.filter((n) => n.open).map((n) => n.id);\n',
+    'src/app/b.ts': 'let toVerify = [];\nconst x = 1;\n',
+    'src/app/c.ts': 'const toVerify: string[] = [];\n',
+    // review: a value in brackets and a type that holds an arrow are values too
+    'src/app/c2.ts': 'const toVerify = (a ?? b).map((x) => x);\n',
+    'src/app/c3.ts': 'const toVerify: Map<string, () => void> = new Map();\n',
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, {
+    'src/app/d.ts': 'const toVerify = (s) => s;\n',
+    'src/app/e.ts': 'const toVerify = async function (s) { return s; };\n',
+    'src/app/f.ts': 'function toVerify(s) { return s; }\n',
+    'src/app/g.ts': 'const toVerify = s => s;\n',
+    'src/app/h.ts': 'const toVerify: (s: string) => string = id;\n',
+    'src/app/i.ts': 'const toVerify = <T,>(s: T): T => s;\n',
+    'src/app/j.ts': 'const toVerify: (\n  s: string,\n) => string = id;\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const f of 'defghij')
+    assert.match(r.out, new RegExp(`src/app/${f}\\.ts:1: toVerify defines step-state again`), f);
+  for (const f of ['a', 'b', 'c', 'c2', 'c3']) assert.doesNotMatch(r.out, new RegExp(`src/app/${f}\\.ts`), f);
 });
 
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
