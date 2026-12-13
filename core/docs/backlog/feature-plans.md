@@ -1,6 +1,6 @@
 # Upfront feature plans
 
-Read before you plan a feature up front, change an adopted plan, or work on a feature with an approved mock. Moved from [steps](steps.md) unchanged (F-076).
+Read before you plan a feature up front, change an adopted plan or build one with an approved mock. Moved from [steps](steps.md) unchanged (F-076).
 
 ## Optional upfront feature plans
 
@@ -18,9 +18,8 @@ With development usage enabled, label attributable jobs with the feature and sta
 
 ## Approved mocks
 
-When a feature has an approved visual mock, commit its rendered picture and editable source under `docs/design/<feature>/` (for example `docs/design/river-v2/mock2-1440.png` and `mock2.html`) and record it on the feature record:
+An approved visual mock lives with its feature: picture and editable source under `docs/design/<feature>/` (for example `docs/design/river-v2/mock2-1440.png` and `mock2.html`), named on the record.
 
-- **JSON records (`docs/work/records/<ID>.json`):** optional `mock`: `{ "picture", "source", "approved": "YYYY-MM-DD", "by" }`. `check:work` requires `picture` (an image) and `source` to be existing files under the same `docs/design/<feature>/` folder, `approved` a valid `YYYY-MM-DD` date, and `by` one non-empty line naming who approved it.
-- **Markdown records:** `| Mock | <picture> · <source> · <approved> · <by> |` in `<details>` (rendered by `work-items build`, `migrate` and `close`).
-- **Side-by-side step evidence:** a UI step of that feature (its `capabilities` include `ui`) saves a side-by-side screenshot (the built page beside the mock, same viewport size and theme) as an image under the mock's `docs/design/<feature>/` folder and, once `implemented`, `verified` or `closed`, names it in one evidence entry of its task file (an `acceptance` entry, a `prs` note or its `review`) that holds the words `side-by-side`, the screenshot's path and the mock's `picture` path. `check:backlog` fails such a step without that entry, naming the step and the mock; records without a `mock` are unchanged.
-- **Final owner acceptance (taste):** plan a final owner acceptance step (`effort.ownerKind: "procedure"`, `category: "owner-check"`, after the UI build steps) for visual taste. Close the feature only once the owner checks the built page beside the mock and every zone matches or has its own recorded step.
+- **Record field:** a JSON record's optional `mock` is `{ "picture", "source", "approved": "YYYY-MM-DD", "by" }`; `check:work` wants `picture` (an image) and `source` to be files in one `docs/design/<feature>/` folder, a real date and a one-line `by` (who approved). A Markdown record holds `| Mock | <picture> · <source> · <approved> · <by> |` in `<details>`.
+- **Side-by-side evidence:** a UI step of that feature (`capabilities` include `ui`) saves a side-by-side screenshot (built page beside the mock, same viewport size and theme) as an image in the mock's folder; once `implemented`, `verified` or `closed`, one evidence entry of its task (an `acceptance` entry, a `prs` note or its `review`) holds the words `side-by-side`, the screenshot's path and the mock's `picture` path. `check:backlog` fails such a step without it; records without a `mock` are unchanged.
+- **Final owner acceptance (taste):** plan a last owner step (`effort.ownerKind: "procedure"`, `category: "owner-check"`) after the UI steps. The feature closes only once the owner has compared the built page with the mock and every zone matches or has its own recorded step.
