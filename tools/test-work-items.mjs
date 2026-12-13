@@ -3918,3 +3918,43 @@ test('F-145-T01: a record accepts an optional mock under docs/design/<feature>/ 
     assert.throws(() => renderLedger(bad.root, bad.planned), /F-001: mock/, JSON.stringify(mock));
   }
 });
+
+// F-138-T01: an optional marks on a step, { kind, label }: the kind is rule, format, process, release or tool, the
+// label one line; a trend chart marks the day the step closes.
+test('F-138-T01: an optional marks on a step, one of five kinds with a one-line label', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (marks) =>
+    json(join(root, config.tasks, 'F-001-T01.json'), { ...task('F-001-T01'), parent: 'F-001', effort, marks });
+  for (const kind of ['rule', 'format', 'process', 'release', 'tool']) {
+    step({ kind, label: 'Merge trains are the default' });
+    assert.deepEqual(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').marks, {
+      kind,
+      label: 'Merge trains are the default',
+    });
+  }
+  for (const marks of [
+    'rule',
+    null,
+    ['rule'],
+    { kind: 'Rule', label: 'x' },
+    { kind: 'design', label: 'x' },
+    { kind: 'rule' },
+    { kind: 'rule', label: '' },
+    { kind: 'rule', label: 'two\nlines' },
+    { kind: 'rule', label: 'a | b' },
+    { kind: 'rule', label: 'x'.repeat(121) },
+    { kind: 'rule', label: 'x', extra: 1 },
+  ])
+    assert.throws(() => (step(marks), taskCatalog(root, planned)), /Invalid marks/, JSON.stringify(marks));
+});
