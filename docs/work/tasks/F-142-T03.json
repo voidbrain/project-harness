@@ -4,7 +4,7 @@
   "parent": "F-142",
   "title": "apply-harness ends with a filled-in join-the-ecosystem checklist",
   "goal": "apply-harness ends with a filled-in join-the-ecosystem checklist",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "apply-harness ends by printing, filled in for the new repository, the Coordinator .solution.json repositories entry (or the coordinator:F-046 command once it ships), the NERV coding-repository entry and the owner's repository settings, each with its owner; nothing is written outside the repository; a test of the printed checklist for an invented repository",
     "2026-12-14, implemented: tools/join-checklist.mjs (template only, run from the template clone) prints, for a target repository, its Coordinator .solution.json repositories entry, a sharedAssets reminder when it does not use Bricks, its NERV codingRepos entry, the owner's branch protection with the required checks read from its pull-request workflows, and the push-guard install; it writes nothing. docs/apply/adopt.md step 5 ends with it. tools/test-join-checklist.mjs covers an invented repository (nothing written), a Bricks project without CI, and the refusals. The coordinator:F-046 command is F-142-T05."
@@ -31,8 +31,8 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
     "agentHours": 0
   },

@@ -4,7 +4,7 @@
   "parent": "F-139",
   "title": "The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason",
   "goal": "The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "F-139-T01 the rule, F-139-T02 the check (from NERV F-178-T02, for every project with a shared UI library), F-139-T03 the UI families section of the style guide; a minor release; NERV, Grover, Hobo and FPVBuddy adopt it on reconcile",
     "core/AGENTS.md (Adding things) and angular/docs/agents/angular.md: before a new component or view, search the shared UI library named in .harness.json sharedAssets and the project's own parts (the style guide's component list); a thing already drawn somewhere is reused or extended, in the library first; a project-local copy is allowed only with a recorded reason (sharedAssets skips); the audit's code area keeps the after-the-fact finding",
@@ -27,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-09",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [

@@ -4,7 +4,7 @@
   "parent": "F-145",
   "title": "Rule and record field: mock on the feature, side-by-side evidence per UI step, a final owner acceptance",
   "goal": "Rule and record field: mock on the feature, side-by-side evidence per UI step, a final owner acceptance",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "BACKLOG-RULES and the record format: a record's optional mock field (picture and source under docs/design/<feature>/, approval date and who approved); every UI step of that feature attaches a side-by-side screenshot (built page beside the mock, same size and theme) as evidence; a final owner acceptance step (taste) closes the feature only when every zone matches or has a recorded step; check:backlog fails a UI step of a feature with a mock that is implemented or closed without side-by-side evidence; template first, then reconcile the projects",
     "Implemented 2026-12-13 in #478 (started by Antigravity, finished by Claude): the Approved mocks section in core/docs/backlog/feature-plans.md (BACKLOG-RULES routing row, records.md field list; this repository's copies too), keeping every existing requirement; work-items validates the optional mock on JSON records and migrates a Markdown Mock row; failing test first a784023. A UI step is one whose capabilities include ui (assumption, in the PR). Waits for a fresh-context review, then a behaviour run and the release."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-13",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [

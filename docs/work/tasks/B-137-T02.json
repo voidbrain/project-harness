@@ -4,7 +4,7 @@
   "parent": "B-137",
   "title": "An applied solution fixture runs npm sbom and carries a version",
   "goal": "An applied solution fixture runs npm sbom and carries a version",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A test applies the solution stack to a temporary fixture with a lock file, runs npm sbom there and checks the package version, failing first; replaces B-137-T01's by-hand check"
   ],
@@ -26,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

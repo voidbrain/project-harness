@@ -4,7 +4,7 @@
   "parent": "B-155",
   "title": "The record row keeps the dependency on a removed record's step",
   "goal": "The record row keeps the dependency on a removed record's step",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-10 by the fresh-context review of #463 (B-155-T01): the depends_on rows get the cut dependency back, but the record row (status, next action) still comes from the ledger rendered from the copy, so F-001's next reads 'Next: F-001-T02 … (Planned)' as if it waited on nothing. Test first: a fixture where F-001-T02 waits on a failing record's step; F-001's row says it waits on that step (or names the problem), never that it is ready."
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-10",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

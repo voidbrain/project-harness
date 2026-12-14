@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-145",
-  "kind": "feature",
-  "title": "An approved mock lives with its feature and every step that touches the screen is checked against it",
-  "priority": "P1",
-  "opened": "2026-12-13",
-  "reviewed": "2026-12-13"
-}
