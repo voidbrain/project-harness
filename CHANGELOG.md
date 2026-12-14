@@ -4,6 +4,16 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.2.0, 2026-12-14
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.2.0". Copy docs/agents/skills.md and tools/behaviour.mjs; nothing else a project must change.
+
+- **modern-web-guidance adopted as a shared skill, pinned to 1.0.4, telemetry off** (F-143). F-143-T01, F-143-T02, F-143-T03 (#518, #521, #522). Minor: a new repo-only skill and a section in a copied page. What changed: skills/modern-web-guidance/SKILL.md installs modern-web-guidance 1.0.4 once per machine (--ignore-scripts, integrity compared) and runs every call with DISABLE_TELEMETRY=1 and --telemetry=false, never @latest; core/docs/agents/skills.md gains "Adopted external skills" with its review record. A project with a web UI reads it from the harness checkout or registers it with its client.
+- **apply-harness ends with the join-the-ecosystem checklist** (F-142). F-142-T03 (#516). Minor: template only. What changed: docs/apply/adopt.md step 5 prints the checklist from tools/join-checklist.mjs (writes nothing).
+- **The name-the-pr grader reads B-001's record in the ledger or the archive** (B-140). B-140-T03 (#514). Patch: a fix to a copied tool (behaviour checks only). Test failing first.
+- **gortex not adopted** (F-144). F-144-T01, F-144-T02 (#517, #521). Records only: trial on NERV, owner "gortex no".
+- **Skills**: re-read apply-harness and docs-hygiene (README.md, .harness.json changed), both checked; no published skill changed, no upload due.
+
 ## 14.1.0, 2026-12-14
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.1.0". Copy tools/check-freshness.mjs, tools/work-items.mjs, the split procedure pages (docs/agents/parallel-work.md, parallel-work-landing.md, parallel-work-queues.md, audit.md, audit-outputs.md, procedures.md, docs/backlog/steps.md, step-fields.md; add the new ones to copied) and, in an Angular project, tools/check-conventions.mjs; a project with UI sets conventions.uiRoles and writes docs/ui-baseline.json.
