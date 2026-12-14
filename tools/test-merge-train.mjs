@@ -143,14 +143,14 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
  * A project with a bare origin, a stub views builder (when `views`) and one branch per PR: `branches` maps a PR number
  * to the files its commit writes on top of main. Each PR's head is pushed to refs/pull/<n>/head, as GitHub keeps it.
  */
-const setup = (t, branches, { views = false } = {}) => {
+const setup = (t, branches, { views = false, files = {} } = {}) => {
   const root = mkdtempSync(join(tmpdir(), 'merge train ')); // a space in the path, on purpose
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const dir = join(root, 'project'),
     remote = join(root, 'remote.git');
   mkdirSync(dir);
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
-  write(dir, { 'README.md': 'neutral fixture\n', 'docs/BACKLOG.md': 'built from: \n' });
+  write(dir, { 'README.md': 'neutral fixture\n', 'docs/BACKLOG.md': 'built from: \n', ...files });
   if (views)
     write(dir, {
       // F-140-T01 (deliberate change): an unset views is built; the train rebuilds committed views only.
@@ -295,6 +295,43 @@ test('merge-when-green --train: merges the ready PRs into one train, lands it on
   // the checkout the lander runs in is not moved, and the train's worktree is gone
   assert.equal(git(f.dir, 'rev-parse', '--abbrev-ref', 'HEAD'), 'main');
   assert.equal(git(f.dir, 'worktree', 'list').split('\n').length, 1);
+});
+
+// B-177: two members that each close a record append to the archive (merge=union) and each rewrite its derived recap;
+// merged together the recap is stale (Bricks train #384 failed check:backlog on it). The train rebuilds it with the
+// project's own tools/archive-recap.mjs, as it rebuilds the views.
+test('merge-when-green --train: a train whose members change the archive carries the regenerated archive recap (B-177)', async (t) => {
+  const { archiveRecap } = await import(join(core, 'archive-recap.mjs'));
+  const block = (id, date) =>
+    `### ${id}\n\nNeutral fixture.\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔵 | ◻️ P2 | Closed | 🟢 Small |\n\n**Resolution:** Closed ${date}.\n\n---\n`;
+  const early = '## Closed 2026-11-02\n\n' + block('F-001', '2026-11-02'),
+    late =
+      '\n## Closed 2026-11-20\n\nA later section, so the two appends meet in separate hunks.\n\n' +
+      block('F-003', '2026-11-20');
+  const archive = (between = '', end = '') => archiveRecap(`# Archive\n\n${early}${between}${late}${end}`);
+  const file = 'docs/archive/backlog-2026.md';
+  const f = setup(
+    t,
+    {
+      7: { [file]: archive('\n' + block('F-002', '2026-11-03')) },
+      8: { [file]: archive('', '\n## Closed 2026-11-21\n\n' + block('B-002', '2026-11-21')) },
+    },
+    {
+      files: {
+        '.gitattributes': 'docs/archive/*.md merge=union\n',
+        'tools/archive-recap.mjs': readFileSync(join(core, 'archive-recap.mjs'), 'utf8'),
+        [file]: archive(),
+      },
+    },
+  );
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  const r = f.run(['7', '8']);
+  assert.equal(r.code, 0, r.out);
+  const landed = f.main('show', `main:${file}`) + '\n';
+  assert.equal(landed, archiveRecap(landed), 'the archive recap on main is stale');
+  assert.match(landed, /archive-week-2026-11-02\) \| 2 \| 0 \|/);
+  assert.match(landed, /archive-week-2026-11-16\) \| 1 \| 1 \|/);
+  assert.ok(f.main('log', '--format=%s', 'main').includes('Regenerate the archive recap (merge train)'), r.out);
 });
 
 // F-140-T02: views unset read as solution.mjs reads them: committed below a 13 stamp, built from 13.

@@ -113,9 +113,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-177-T01 — Regenerate derived archive recap on the merge train (failing test first) (Planned).
+💻 **→** Next: B-177-T01 — Regenerate derived archive recap on the merge train (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -127,7 +127,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-177-t01"></a>B-177-T01 — Regenerate derived archive recap on the merge train (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #536 recorded |
+| 🟢 Small | <a id="b-177-t01"></a>B-177-T01 — Regenerate derived archive recap on the merge train (failing test first) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #536 recorded; PR #538 implementation |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -137,7 +137,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-177-T01: PR #536 recorded. — |
+| PR / evidence | Steps: B-177-T01: PR #536 recorded; PR #538 implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -154,9 +154,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-174-T01 — Add the JSDoc block on plan() to the template's verification.mjs (Planned).
+💻 **→** Next: B-174-T01 — Add the JSDoc block on plan() to the template's verification.mjs (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -168,7 +168,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-174-t01"></a>B-174-T01 — Add the JSDoc block on plan() to the template's verification.mjs | — | 0 h | 0.25 h | Planned | templates-and-rules | PR #527 recorded |
+| 🟢 Small | <a id="b-174-t01"></a>B-174-T01 — Add the JSDoc block on plan() to the template's verification.mjs | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #527 recorded; PR #537 implementation |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -178,7 +178,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-174-T01: PR #527 recorded. — |
+| PR / evidence | Steps: B-174-T01: PR #527 recorded; PR #537 implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -195,9 +195,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-176-T01 — Skip git-ignored files in the conventions walk (failing test first) (Planned).
+💻 **→** Next: B-176-T01 — Skip git-ignored files in the conventions walk (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -209,7 +209,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-176-t01"></a>B-176-T01 — Skip git-ignored files in the conventions walk (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #534 recorded |
+| 🟢 Small | <a id="b-176-t01"></a>B-176-T01 — Skip git-ignored files in the conventions walk (failing test first) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #534 recorded; PR #537 implementation |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -219,7 +219,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-176-T01: PR #534 recorded. — |
+| PR / evidence | Steps: B-176-T01: PR #534 recorded; PR #537 implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
