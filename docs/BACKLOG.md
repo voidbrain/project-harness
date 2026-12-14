@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 44.5 h agent + 1 h owner across 40 open steps of 12 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 45.5 h agent + 0.5 h owner across 38 open steps of 11 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1084,7 +1084,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend (Implemented; verification pending).
 
@@ -1096,11 +1096,19 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-143-t01"></a>F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend | — | 0 h | 0 h | Implemented; verification pending | — | [F-143-T02](#f-143-t02) | agent-speed | 🤖 | PR #473 recorded; PR #518 recorded |
-| 🟢 Small | <a id="f-143-t02"></a>F-143-T02 — Owner: adopt modern-web-guidance as a shared skill or not, after the trial | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-143-T01](#f-143-t01) | — | agent-speed | ⏳ 🤔 | PR #518 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h owner | 0 of 2 completed | | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-143-t01"></a>F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend | — | 0 h | 0 h | Implemented; verification pending | agent-speed | 🤖 | PR #473 recorded; PR #518 recorded |
+| 🟢 Small | <a id="f-143-t03"></a>F-143-T03 — Adopt modern-web-guidance as a shared skill: one pinned version, telemetry off | — | 0 h | 1 h | Planned | agent-speed | 🤖 | PR #521 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-143-t02"></a>F-143-T02 — Owner: adopt modern-web-guidance as a shared skill or not, after the trial | — | 0 h | Completed | PR #518 recorded; PR #521 recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1109,49 +1117,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-143-T01: PR #473 recorded; PR #518 recorded · F-143-T02: PR #518 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-
-### <a id="f-144"></a>[✨ F-144](#top)
-
-**Evaluate gortex (code graph over MCP) for fewer tokens per coding task**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
-
-💻 **→** Next: F-144-T01 — Trial gortex on NERV with five tasks against code:map, and recommend (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-12 in chat: "yes" to recording evaluations of links the owner shared ("other to check, not strictly related"): https://gortex.dev, a single static binary (SQLite, tree-sitter, LSP servers; Apache-2.0) that indexes a repository into a code graph and serves search, relations, callers and change impact to agents over MCP, claiming 3–50× fewer tokens than reading files (its own 'illustrative' figure). The owner prefers fewer tokens; it overlaps the Harness code:map |
-| **Reproduce** | Agents read files or code:map line ranges; no graph query |
-| **Check** | A measured trial on NERV (the largest repository): the same five tasks with and without it, tokens and time per task, answer quality; what it stores and sends (local only?), its install script read before running; versus code:map; a recommendation for the owner |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-144-t01"></a>F-144-T01 — Trial gortex on NERV with five tasks against code:map, and recommend | — | 0 h | 0 h | Implemented; verification pending | — | [F-144-T02](#f-144-t02) | agent-speed | 🤖 | PR #473 recorded; PR #517 recorded |
-| 🟢 Small | <a id="f-144-t02"></a>F-144-T02 — Owner: adopt gortex or not, after the trial | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-144-T01](#f-144-t01) | — | agent-speed | ⏳ 🤔 | PR #517 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h owner | 0 of 2 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-144.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-144-T01: PR #473 recorded; PR #517 recorded · F-144-T02: PR #517 recorded. — |
+| PR / evidence | Steps: F-143-T01: PR #473 recorded; PR #518 recorded · F-143-T02: PR #518 recorded; PR #521 recorded · F-143-T03: PR #521 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
