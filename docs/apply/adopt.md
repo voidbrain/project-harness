@@ -25,7 +25,7 @@ Apply from that release tag, never from a stale, diverged or dirty clone. If the
 
 ## 2. Choose the stack add-ons
 
-- Angular project (`angular.json`, `@angular/core`): add `angular/`.
+- Angular project (`angular.json`, `@angular/core`): add `angular/`. With UI (an application project in `angular.json`), wire the 🧱 Bricks app shell: `node ~/Projects/project-harness/tools/bricks-shell.mjs <folder with angular.json>` pins the latest `@voidbrain/bricks` release and runs `npm install`, puts `@voidbrain/bricks/styles/bricks.css` first in the build styles (the `base` theme until the app picks one); a pinned Bricks is kept, and a workspace with no application is left as it was. The join checklist (step 5) marks it done, for a workspace at the root or up to two folders down.
 - Other stacks: `core/` only. Write the stack rules section of AGENTS by hand from the project's own conventions, and leave `check:conventions` out unless you write one.
 
 ## 2a. Optional MCP recommendations
