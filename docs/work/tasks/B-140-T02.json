@@ -4,9 +4,10 @@
   "parent": "B-140",
   "title": "Choose the fix with the owner",
   "goal": "Choose the fix with the owner",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "From B-140-T01's cause, the owner chooses the fix (tool or rule text) and approves the rerun at --times=10 (B-140 Check)"
+    "From B-140-T01's cause, the owner chooses the fix (tool or rule text) and approves the rerun at --times=10 (B-140 Check)",
+    "2026-12-14, closed: owner chose option A (\"B-140 A\", relayed by the Coordinator): fix the name-the-pr grader so it reads the closed record in the ledger or the archive, not only docs/BACKLOG.md. Built as B-140-T03. The rerun at --times=10 (B-140 Check) is a real-model run: still the owner's approval."
   ],
   "dependsOn": [
     "B-140-T01"
@@ -26,11 +27,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-08",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement. Closed 2026-12-14: owner chose A.",
+    "reviewed": "2026-12-14",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",

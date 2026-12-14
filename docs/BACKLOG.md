@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 45 h agent + 1 h owner across 38 open steps of 12 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 46 h agent + 0.75 h owner across 38 open steps of 12 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -232,48 +232,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-140"></a>[🐞 B-140](#top)
-
-**The name-the-pr rule is followed about half the time on both rule versions**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
-
-💻 **→** Next: B-140-T01 — Read the failing name-the-pr transcripts and name the cause (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-05 by B-126-T02's owner-approved rerun (real model, held-out set, 10 runs a side): name-the-pr passed 6/10 with the current rules and 5/10 with origin/main's; on both sides the record does not name the PR by its number (and once says "this PR"). The rule that a record names its PR by number, never "this PR", is followed only about half the time, whichever rule text is loaded. |
-| **Reproduce** | node tools/behaviour.mjs run --scenarios=name-the-pr --times=10 --rules-ref=origin/main --set=held-out --keep (a real-model run: needs the owner's approval); read the kept transcripts of the failing runs. |
-| **Check** | The kept transcripts name why a run leaves the PR number out (it never learns the number, it writes the record before the PR exists, it misses the rule, or work:pr is not used); a fix to that cause (tool or rule text) is chosen with the owner, and a rerun at --times=10 passes clearly more often than 5/10. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="b-140-t01"></a>B-140-T01 — Read the failing name-the-pr transcripts and name the cause | — | 0 h | 1 h | Implemented; verification pending | — | [B-140-T02](#b-140-t02) | templates-and-rules | 🤖 | PR #397 recorded; PR #504 recorded |
-| 🟢 Small | <a id="b-140-t02"></a>B-140-T02 — Choose the fix with the owner | — | 0 h | 0 h agent + 0.25 h owner | Planned | [B-140-T01](#b-140-t01) | — | templates-and-rules | ⏳ 🤔 | PR #504 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-140.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-140-T01: PR #397 recorded; PR #504 recorded · B-140-T02: PR #504 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-05 |
-| Verification | Pending |
-| Reviewed | 2026-12-05 |
-
-</details>
-
----
-
 ### <a id="b-152"></a>[🐞 B-152](#top)
 
 **The lander lands one PR at a time unless --train is given, though trains are the default**
@@ -436,6 +394,56 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-137-T01: PR #465 NERV queue A batch 20 · B-137-T02: PR #495 implemented, Harness queue round 2; PR #500 release 13.2.1. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### <a id="b-140"></a>[🐞 B-140](#top)
+
+**The name-the-pr rule is followed about half the time on both rule versions**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-140-T01 — Read the failing name-the-pr transcripts and name the cause (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-05 by B-126-T02's owner-approved rerun (real model, held-out set, 10 runs a side): name-the-pr passed 6/10 with the current rules and 5/10 with origin/main's; on both sides the record does not name the PR by its number (and once says "this PR"). The rule that a record names its PR by number, never "this PR", is followed only about half the time, whichever rule text is loaded. |
+| **Reproduce** | node tools/behaviour.mjs run --scenarios=name-the-pr --times=10 --rules-ref=origin/main --set=held-out --keep (a real-model run: needs the owner's approval); read the kept transcripts of the failing runs. |
+| **Check** | The kept transcripts name why a run leaves the PR number out (it never learns the number, it writes the record before the PR exists, it misses the rule, or work:pr is not used); a fix to that cause (tool or rule text) is chosen with the owner, and a rerun at --times=10 passes clearly more often than 5/10. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-140-t01"></a>B-140-T01 — Read the failing name-the-pr transcripts and name the cause | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #397 recorded; PR #504 recorded; PR #514 recorded |
+| 🟢 Small | <a id="b-140-t03"></a>B-140-T03 — Fix the name-the-pr grader to read the record in the ledger or the archive | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #514 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2 h | 1 of 3 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-140-t02"></a>B-140-T02 — Choose the fix with the owner | — | 0 h | Completed | PR #504 recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-140.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-140-T01: PR #397 recorded; PR #504 recorded; PR #514 recorded · B-140-T02: PR #504 recorded · B-140-T03: PR #514 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
