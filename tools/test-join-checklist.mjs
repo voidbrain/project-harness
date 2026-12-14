@@ -40,7 +40,7 @@ test('join-checklist: prints the solution command, the codingRepos entry and the
   // F-142-T05: coordinator:F-046-T01's command writes the entry; a field it writes differently is named to correct
   assert.ok(
     r.stdout.includes(
-      '`node tools/solution-add.mjs example-owner/Sample-App --emoji=<one emoji, the owner picks>`, then `npm run check:solution`',
+      '`node tools/solution-add.mjs example-owner/Sample-App --emoji=E` (E: one emoji, the owner picks), then `npm run check:solution`',
     ),
     r.stdout,
   );

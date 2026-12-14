@@ -109,9 +109,9 @@ const entry = {
   label: name,
 };
 // F-142-T05: coordinator:F-046-T01's tools/solution-add.mjs writes the entry with the ID the lowercased name, path
-// ../<name> and ref main; a field this target needs otherwise is named to correct. A name it refuses (an ID that is not
+// ../<name> and ref main; a field (an ID too, for a name ending in a hyphen) this target needs otherwise is named to correct. A name it refuses (an ID that is not
 // a letter then letters, digits and hyphens, or over 40 characters) keeps the hand-written entry.
-const written = { path: `../${name}`, ref: 'main' };
+const written = { id: name.toLowerCase(), path: `../${name}`, ref: 'main' };
 const differ = Object.keys(written).filter((k) => entry[k] !== written[k]);
 const lines = [
   `## Join the ecosystem: ${slug}`,
@@ -120,7 +120,7 @@ const lines = [
   '',
   ...(/^[a-z][a-z0-9-]*$/.test(name.toLowerCase()) && name.length <= 40
     ? [
-        `- [ ] 🚦 Coordinator (agent, in a Coordinator worktree): \`node tools/solution-add.mjs ${slug} --emoji=<one emoji, the owner picks>\`, then \`npm run check:solution\`, then its place in the order and areas.${
+        `- [ ] 🚦 Coordinator (agent, in a Coordinator worktree): \`node tools/solution-add.mjs ${slug} --emoji=E\` (E: one emoji, the owner picks), then \`npm run check:solution\`, then its place in the order and areas.${
           differ.length
             ? ` Before the check, set ${differ.map((k) => `\`"${k}": "${entry[k]}"\``).join(', ')} in its entry (the command writes ${differ.map((k) => `\`${written[k]}\``).join(', ')}).`
             : ''
