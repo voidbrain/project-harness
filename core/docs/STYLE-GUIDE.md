@@ -48,6 +48,13 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 
 <!-- harness: one short entry per shared component: what it is for, its source file, its variants, what not to do. Split into docs/style-guide/<Component>.md when this grows past a screen. -->
 
+## UI families
+
+<!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
+
+| Family | Shared part | Sizes or variants | Local exceptions (reason) |
+|---|---|---|---|
+
 ## Accessibility
 
 - Every interactive element is reachable and operable by keyboard, with a visible focus and an accessible name.
