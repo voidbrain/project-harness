@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.3.0, 2026-12-14
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.3.0". Copy tools/guard.mjs and tools/new.mjs; reconcile the AGENTS push-guard line. A project that uses the Claude Code adapter adds Agent|Task to its PreToolUse matcher.
+
+- **The Claude Code guard adapter refuses three more operations** (B-179). B-179-T01 (#542). Minor: new rules in a copied tool (tools/guard.mjs), opt-in through the adapter. Test failing first. It refuses an Agent call whose prompt lacks the standard brief (read-only agent types exempt), a PR branch update from its base (gh pr update-branch, gh api PUT …/update-branch) and a merge outside the lander (gh pr merge, gh api PUT …/merge), each citing its rule; HARNESS_GUARD_ALLOW=<rule> (agent-brief, pr-update, manual-merge) also counts written before the command. The adapter now reads simple commands outside quotes and heredoc bodies, so a commit message or PR body naming a refused command is not refused. On 2026-12-14 a NERV session briefed agents by hand and updated about 25 waiting PRs from main at once (28 CI runs).
+- **The stop-at-ready brief carries the waiting rule** (B-178). B-178-T01 (#542). Patch: a copied tool (tools/new.mjs). Test failing first. The READY line adds: while it waits, do not update the PR from main or rerun its checks (beyond the one rerun of a job cancelled for runner capacity); the lander does both. A hand-made brief with the old line fails checkBrief.
+- **Skills**: re-read apply-harness, docs-hygiene and modern-web-guidance (AGENTS.md, README.md changed); no published skill changed, no upload due.
+
 ## 14.2.2, 2026-12-14
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.2.2". Copy tools/merge-when-green.mjs and, in an Angular project, tools/check-conventions.mjs; nothing else a project must change.

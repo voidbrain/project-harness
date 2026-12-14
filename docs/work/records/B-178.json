@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-178",
+  "kind": "bug",
+  "title": "Sub-agent brief omits the stop-at-ready waiting rule: an agent updates its PR from main or reruns CI while it waits",
+  "priority": "P2",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}

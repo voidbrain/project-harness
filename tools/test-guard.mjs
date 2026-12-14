@@ -306,6 +306,107 @@ test('guard: the Claude Code adapter exits 2 with the reason for a forced or def
   assert.ok(!existsSync(join(dir, '.git/hooks/pre-push')), 'the adapter installs nothing');
 });
 
+test('B-179: the Claude Code adapter refuses an unbriefed agent, a PR branch update and a manual merge', async (t) => {
+  const dir = project(t);
+  // the brief check reads the project's own new.mjs and what it imports
+  cpSync(core, join(dir, 'tools'), { recursive: true });
+  const call = (tool_name, tool_input, extra) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name, tool_input, cwd: dir }), extra);
+  const { brief } = await import(join(core, 'new.mjs'));
+  const briefed = brief(['--repo', 'example/app', '--task', 'fix the thing']);
+  for (const tool of ['Agent', 'Task']) {
+    const r = call(tool, {
+      description: 'fix',
+      prompt: 'Fix the thing and open a PR.',
+      subagent_type: 'general-purpose',
+    });
+    assert.equal(r.code, 2, tool);
+    assert.match(r.out, /Rule: brief every agent that works with `npm run new -- brief`/);
+    assert.match(r.out, /lacks \d+ standard rule\(s\), first "Work in your own git worktree/);
+    assert.match(r.out, /HARNESS_GUARD_ALLOW=agent-brief/);
+    assert.equal(call(tool, { description: 'fix', prompt: briefed, subagent_type: 'general-purpose' }).code, 0);
+  }
+  assert.equal(call('Agent', { description: 'fix', prompt: 'Fix it.' }).code, 2, 'no type: a general-purpose agent');
+  for (const subagent_type of [
+    'Explore',
+    'Plan',
+    'claude-code-guide',
+    'web-fetch',
+    'mechanical-reviewer',
+    'design-reviewer',
+  ])
+    assert.equal(call('Agent', { description: 'read', prompt: 'Find X.', subagent_type }).code, 0, subagent_type);
+  assert.equal(call('Agent', { prompt: 'Fix it.' }, { HARNESS_GUARD_ALLOW: 'agent-brief' }).code, 0);
+  for (const command of [
+    'gh api -X PUT repos/o/r/pulls/1/update-branch',
+    'gh api --method PUT /repos/o/r/pulls/12/update-branch -f expected_head_sha=abc',
+    'for n in 1 2; do gh api -X PUT repos/o/r/pulls/$n/update-branch; done',
+    'gh pr update-branch 12',
+  ]) {
+    const r = call('Bash', { command });
+    assert.equal(r.code, 2, command);
+    assert.match(r.out, /HARNESS_GUARD_ALLOW=pr-update/, command);
+  }
+  for (const command of [
+    'gh pr merge 12 --squash',
+    'gh pr merge --auto --merge 12',
+    'cd x && gh pr merge 12',
+    'gh api -X PUT repos/o/r/pulls/1/merge',
+  ]) {
+    const r = call('Bash', { command });
+    assert.equal(r.code, 2, command);
+    assert.match(r.out, /Rule: only the lander merges/, command);
+    assert.match(r.out, /HARNESS_GUARD_ALLOW=manual-merge/, command);
+  }
+  for (const command of [
+    'node tools/merge-when-green.mjs 12 13 --every 300',
+    'gh api repos/o/r/pulls/1',
+    'gh api repos/o/r/pulls/1/merge',
+    'gh pr view 12 --json state',
+    'gh pr checks 12',
+    'echo "gh pr merge 12"',
+    'git merge origin/main',
+  ])
+    assert.equal(call('Bash', { command }).code, 0, command);
+  assert.equal(call('Bash', { command: 'HARNESS_GUARD_ALLOW=manual-merge gh pr merge 12' }).code, 0, 'inline approval');
+  assert.equal(call('Bash', { command: 'gh pr merge 12' }, { HARNESS_GUARD_ALLOW: 'manual-merge' }).code, 0);
+  assert.equal(call('Bash', { command: 'HARNESS_GUARD_ALLOW=pr-update gh pr merge 12' }).code, 2, 'another rule');
+});
+
+test('B-179 review: the gh rules read the command, not text in quotes or heredocs; approval only before the command', (t) => {
+  const dir = project(t);
+  const call = (tool_name, tool_input, extra) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name, tool_input, cwd: dir }), extra);
+  for (const command of [
+    'gh -R o/r pr merge 1',
+    'gh --repo o/r pr merge 1',
+    '(gh pr merge 1)',
+    'x=$(gh pr merge 1)',
+    'gh api -X PUT repos/o/r/pulls/1/merge?merge_method=squash',
+    `gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }'`,
+    'gh pr merge 1 --body HARNESS_GUARD_ALLOW=manual-merge',
+    'HARNESS_GUARD_ALLOW=manual-merge echo ok && gh pr merge 1',
+  ])
+    assert.equal(call('Bash', { command }).code, 2, command);
+  for (const command of [
+    'git commit -F - <<EOF\nfeat: x\n\ngh pr merge is now refused\nEOF',
+    "git commit -q -F - <<'EOF'\nx; gh pr merge 1\nEOF\ngit status",
+    'gh pr create --body "notes\n- gh pr merge\n- gh api -X PUT repos/o/r/pulls/1/merge"',
+    'git commit -m "docs; gh pr merge now refused"',
+    'echo gh pr merge',
+    'git push -u origin feature 2>&1 | tail -2',
+  ])
+    assert.equal(call('Bash', { command }).code, 0, command);
+  // on main, a redirection never hides the implicit target
+  assert.equal(call('Bash', { command: 'git push 2>&1 | tail -2' }).code, 2);
+  // a heredoc never hides the command after it
+  assert.equal(call('Bash', { command: "cat <<'EOF'\ntext\nEOF\ngh pr merge 1" }).code, 2);
+  // a project whose new.mjs cannot be read refuses an unbriefed agent instead of letting it through
+  const r = call('Agent', { description: 'fix', prompt: 'Fix it.', subagent_type: 'general-purpose' });
+  assert.equal(r.code, 2);
+  assert.match(r.out, /tools\/new\.mjs could not be read/);
+});
+
 test('check-harness: reports an adopted guard that is not installed, and an installed one', (t) => {
   const dir = project(t);
   cpSync(join(core, 'check-harness.mjs'), join(dir, 'tools', 'check-harness.mjs'));
