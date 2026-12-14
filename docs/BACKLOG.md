@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 2.75 h across 5 open steps of 1 feature and 2 other records. Generated from the task files.
+**Remaining effort:** 3.75 h across 6 open steps of 1 feature and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -102,6 +102,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="b-177"></a>[🐞 B-177](#top)
+
+**Merge train leaves a derived archive recap stale: check:backlog fails on a train that appended archive records**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-177-T01 — Regenerate derived archive recap on the merge train (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | merge-when-green --train builds a branch by merging ready PRs and regenerates only the views (work-items build). When two or more members append closed records to docs/archive/*.md, the derived archive recap (archive-recap.mjs, checked by check:backlog and check:tooling) is stale after the merge. No single PR is at fault and the lander cannot fix it. Bricks train #384 (2026-12-14) failed on this; a person rebuilt the train by hand in #387 (archive rebuilt keeping every line, recap regenerated). Related and closed: B-160 (union merge interleaved archive appends), F-136-T02 (trains regenerate views only). |
+| **Reproduce** | Two ready PRs that each append a closed record to the same docs/archive/ file in a project with the archive recap check; run merge-when-green --train 2. The train branch fails check:backlog on the stale recap. Evidence: Bricks #384 failed; #387 rebuilt by hand. |
+| **Check** | B-177-T01: a test, committed failing first, shows that after a train merges members that change a derived archive recap, the train branch carries the regenerated recap (or the recap does not depend on merge order), so check:backlog passes on the train; merge-when-green regenerates each declared derived output it owns (views and the archive recap) through the project's hook. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-177-t01"></a>B-177-T01 — Regenerate derived archive recap on the merge train (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #536 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-177.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-177-T01: PR #536 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
