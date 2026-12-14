@@ -36,6 +36,11 @@ function copy(t, { areas = true } = {}) {
   }
   copyFileSync(join(repo, 'core/tools/new.mjs'), join(root, 'tools/new.mjs'));
   if (!areas) rmSync(join(root, 'docs/areas.json'));
+  // F-127-T03: this repository has migrated (categoryRequired); the fixture is a project that has not, and the
+  // F-127-T01 test turns the setting on itself.
+  const harness = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
+  delete harness.workItems.categoryRequired;
+  writeFileSync(join(root, '.harness.json'), JSON.stringify(harness, null, 2) + '\n');
   const git = (...a) =>
     // No automatic gc or maintenance: a detached background gc still writing in .git fails the cleanup (ENOTEMPTY).
     execFileSync(
