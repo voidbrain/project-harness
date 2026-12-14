@@ -265,3 +265,23 @@ test('check-tooling: a missing deps:audit step under enforce points to the audit
   assert.match(r.out, /See docs\/apply\/write-tools\.md, "Dependency audit"/);
   assert.doesNotMatch(r.out, /Lint and format config/);
 });
+
+// F-135-T01: a project carrying the archive check (tools/archive-recap.mjs, copied from core) runs it in CI.
+test('check-tooling: a project with the archive check fails until CI runs check:archive-recap', (t) => {
+  const recap = { ...scripts, 'check:archive-recap': 'node tools/archive-recap.mjs --check' };
+  const tool = { 'tools/archive-recap.mjs': '// copied from core\n' };
+  const missing = project(t, { ...tool, 'package.json': { scripts: recap }, '.github/workflows/ci.yml': CI });
+  assert.equal(missing.code, 1, missing.out);
+  assert.match(missing.out, /No CI workflow runs "npm run check:archive-recap"/);
+  const noScript = project(t, { ...tool, 'package.json': { scripts }, '.github/workflows/ci.yml': CI });
+  assert.equal(noScript.code, 1, noScript.out);
+  assert.match(noScript.out, /No "check:archive-recap" npm script/);
+  const ok = project(t, {
+    ...tool,
+    'package.json': { scripts: recap },
+    '.github/workflows/ci.yml': CI + '      - run: npm run check:archive-recap\n',
+  });
+  assert.equal(ok.code, 0, ok.out);
+  const without = project(t, { 'package.json': { scripts }, '.github/workflows/ci.yml': CI });
+  assert.equal(without.code, 0, 'a project without the tool is not asked for it: ' + without.out);
+});

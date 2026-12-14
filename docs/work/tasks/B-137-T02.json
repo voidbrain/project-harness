@@ -4,7 +4,7 @@
   "parent": "B-137",
   "title": "An applied solution fixture runs npm sbom and carries a version",
   "goal": "An applied solution fixture runs npm sbom and carries a version",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A test applies the solution stack to a temporary fixture with a lock file, runs npm sbom there and checks the package version, failing first; replaces B-137-T01's by-hand check"
   ],
@@ -32,7 +32,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 495,
+      "note": "implemented, Harness queue round 2"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
