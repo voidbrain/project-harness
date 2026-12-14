@@ -4,7 +4,7 @@
   "parent": "F-133",
   "title": "Split the three procedure files over budget by trigger",
   "goal": "Split the three procedure files over budget by trigger",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "F-133-T01: each file split by trigger or routed to a smaller section, every requirement kept; check:rule-load reports none over budget; check:rules passes"
   ],
@@ -32,6 +32,10 @@
   "prs": [
     {
       "pr": 432
+    },
+    {
+      "pr": 508,
+      "note": "recorded"
     }
   ],
   "areas": [

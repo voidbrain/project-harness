@@ -17,7 +17,7 @@ Citations such as APPLY.md, "Project overrides" resolve here: each former headin
 | 3. Write the files: .harness.json | [write-tools.md](write-tools.md) |
 | 3. Write the files: Quiet tests | [write-tools.md](write-tools.md) |
 | 3. Write the files: package.json scripts | [write-tools.md](write-tools.md) |
-| 3. Write the files: Lint and format config | [write-tools.md](write-tools.md) |
+| 3. Write the files: Lint and format config | [write-lint.md](write-lint.md) |
 | 3. Write the files: CI | [write-ci.md](write-ci.md) |
 | 3. Write the files: Impact map | [write-ci.md](write-ci.md) |
 | 3. Write the files: Coverage | [write-ci.md](write-ci.md) |
