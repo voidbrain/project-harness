@@ -4,7 +4,7 @@
   "parent": "F-138",
   "title": "The marks field: schema, new.mjs --marks, docs and tests",
   "goal": "The marks field: schema, new.mjs --marks, docs and tests",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "F-138-T01: an optional step field marks, one of rule, format, process, release, tool, with a one-line label; work-items validates it; new.mjs step and record take --marks; documented in docs/backlog/steps.md; a test committed failing first; released in a minor; the coordinator reads it in F-043-T02"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 449,
       "note": "recorded"
+    },
+    {
+      "pr": 496,
+      "note": "implemented, Harness queue round 2"
     }
   ],
   "areas": [
