@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 14 | 27 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 14 | 28 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8068,6 +8068,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-175
+
+**work:pr writes the PR into every open step when given a record ID**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v14.2.1.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-14: npm run work:pr -- F-164 <PR> names the PR in every open step of the record (56 steps in NERV#1669; all 12 F-170 steps in NERV#1646); agents then revert by hand. |
+| **Reproduce** | In a project with JSON records, run work:pr with a record ID (F-164) instead of a step ID (F-164-T11): every open step gets the PR. |
+| **Check** | A record ID of a JSON record is refused with a message naming the step form (F-164-T11) unless --all-steps is given; step IDs name only that step; Markdown records keep the PR / evidence row. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR #531 merged (fix), PR #532 merged (release 14.2.1), main CI green, tag v14.2.1 and its GitHub Release published; npm run test:tools and check:template passed in CI; released in v14.2.1. 2026-12-14: release 14.2.1 prepared (VERSION, CHANGELOG), PR #532. 2026-12-14: opened; first step B-175-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
