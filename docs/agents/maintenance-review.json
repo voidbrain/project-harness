@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T20:10:44.277Z",
+  "reviewed": "2026-12-14T21:27:30.413Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
-    "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
+    "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
     "APPLY.md": "7555370d17f8f78ebede98bb7eff435cc144c24c7d1ac7af91df07fff989b50f",
-    "core/AGENTS.md": "fd4653ebfe52e2154b91289e5079c25896d43e4986c5606999cba1db9046ce23",
+    "core/AGENTS.md": "38be29522a85486eef2d778e17416eb1a080555aa64531e091592eef8495f409",
     "core/docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "core/docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -52,7 +52,7 @@
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
-    "docs/apply/write-ci.md": "8a0b7540c92246c3c4fae9dc76144ed6c4a07dd3b7cb21310431943f97306efa",
+    "docs/apply/write-ci.md": "3d56fadea732d71fb00ea31f402b1980ff0451c495c4d5cdd4441f0c66e35e07",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
     "docs/apply/write-tools.md": "eae22552b046fd4373599b5012783fe5a0b9229bc3771941e1f4a0cef08f5893",
@@ -300,6 +300,18 @@
       "disposition": "implemented",
       "target": "tools/join-checklist.mjs",
       "evidence": "F-142-T05: docs/apply/adopt.md step 5 names coordinator:F-046-T01's solution-add.mjs command, printed by tools/join-checklist.mjs (the .solution.json entry for a name the command refuses); tools/test-join-checklist.mjs; fresh-context review findings fixed."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/AGENTS.md",
+      "evidence": "B-179-T01: the push-guard line names the adapter refusals of an unbriefed agent, a PR updated from main and a merge outside the lander; the rules it cites (parallel-work-landing, Agents stop at ready, One lander) are unchanged."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/guard.mjs",
+      "evidence": "B-179-T01 and B-178-T01: guard rules agent-brief, pr-update, manual-merge in the Claude Code adapter; the brief carries the waiting rule; tests failing first; fresh-context review findings fixed (gh -R, subshells, graphql, quoted and heredoc text, approval before the command)."
     }
   ]
 }

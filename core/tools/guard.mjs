@@ -35,7 +35,7 @@ const RULES = {
   'agent-brief':
     'brief every agent that works with `npm run new -- brief`: its standard rules, never a hand-made list (parallel work, "Agents stop at ready")',
   'pr-update':
-    'an agent never updates a waiting PR from main or reruns its checks: the lander does, one train at a time (parallel work, "Agents stop at ready", "One lander")',
+    'an agent never updates a waiting PR from main: the lander does, one train at a time (parallel work, "Agents stop at ready", "One lander")',
   'manual-merge':
     'only the lander merges: `node tools/merge-when-green.mjs <PR>…` (AGENTS, "What the agent does on its own, and what it asks first"; parallel work, "One lander")',
 };
@@ -192,8 +192,56 @@ export function checkPush(root, lines, env = process.env, remote = 'origin') {
 
 // Shell words of each simple command, split on separators; a quoted word that holds a command (bash -c "…", eval '…')
 // is split again. Enough to see a git push and its arguments, not a shell parser: the pre-push hook is the full check.
+// The simple commands of a command line: split on ; | & && || ( ) $( ` and newlines outside quotes; a heredoc's body
+// is text, not commands (B-179 review: a commit message or PR body naming `gh pr merge` is not a merge).
+function commands(line) {
+  const out = [];
+  let cur = '',
+    quote = null,
+    heredocs = [];
+  const cut = () => {
+    out.push(cur);
+    cur = '';
+  };
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === '\\' && quote === '"') cur += c + (line[++i] ?? '');
+      else {
+        cur += c;
+        if (c === quote) quote = null;
+      }
+    } else if (c === '\\') cur += c + (line[++i] ?? '');
+    else if (c === '"' || c === "'") cur += quote = c;
+    else if (line.startsWith('<<', i) && line[i + 2] !== '<') {
+      const m = line.slice(i).match(/^<<-?\s*(['"]?)([\w.-]+)\1/);
+      if (m) {
+        heredocs.push(m[2]);
+        i += m[0].length - 1;
+      } else cur += c;
+    } else if (c === '\n' && heredocs.length) {
+      cut();
+      // skip each body up to its closing line
+      let at = i + 1;
+      for (const end of heredocs) {
+        const lines = line.slice(at).split('\n');
+        const n = lines.findIndex((l) => l.trim() === end);
+        at = n < 0 ? line.length : at + lines.slice(0, n + 1).join('\n').length + 1;
+      }
+      heredocs = [];
+      i = at - 1;
+    } else if (line.startsWith('&&', i) || line.startsWith('||', i) || line.startsWith('$(', i)) {
+      cut();
+      i++;
+    } else if (c === '&' && (line[i - 1] === '>' || line[i + 1] === '>')) cur += c;
+    else if (';|&\n()`'.includes(c)) cut();
+    else cur += c;
+  }
+  cut();
+  return out.map((x) => x.trim()).filter(Boolean);
+}
 const words = (command, depth = 0) =>
-  command.split(/\s*(?:&&|\|\||;|\||\n)\s*/).flatMap((part) => {
+  commands(command).flatMap((part) => {
     const w = part.match(/"[^"]*"|'[^']*'|\S+/g)?.map((x) => x.replace(/^["']|["']$/g, '')) ?? [];
     const inner = w.filter((x, i) => /\s/.test(x) && (w[i - 1] === '-c' || w[i - 1] === 'eval'));
     return [w, ...(depth < 2 ? inner.flatMap((x) => words(x, depth + 1)) : [])];
@@ -224,19 +272,36 @@ const READ_ONLY_AGENTS = new Set([
 const isAgentCall = (call) => ['Agent', 'Task'].includes(call.tool_name);
 
 // a gh call that updates a PR from its base or merges it; the lander does both through the API, not through gh
+// where the command starts: after variable assignments and words that run the next one
+const WRAPPERS = new Set(['env', 'sudo', 'command', 'exec', 'nohup', 'time', 'npx', 'do', 'then', 'else', '!', '{']);
+const commandAt = (w) => {
+  let i = 0;
+  while (i < w.length && (/^\w+=/.test(w[i]) || WRAPPERS.has(w[i]))) i++;
+  return i;
+};
 function ghRule(w) {
-  const at = w.indexOf('gh');
-  if (at < 0) return null;
-  const [sub, verb] = w.slice(at + 1);
+  let at = commandAt(w);
+  if (w[at] !== 'gh') return null;
+  // gh's global flags before the subcommand: -R/--repo take a value
+  for (at++; w[at]?.startsWith('-'); at++) if (/^(-R|--repo)$/.test(w[at])) at++;
+  const [sub, verb] = w.slice(at);
   if (sub === 'pr') return verb === 'update-branch' ? 'pr-update' : verb === 'merge' ? 'manual-merge' : null;
   if (sub !== 'api') return null;
-  const args = w.slice(at + 2),
-    method = args
-      .map((a, i) => (/^(-X|--method)$/.test(a) ? args[i + 1] : a.match(/^(?:-X|--method=)(\w+)$/)?.[1]))
-      .find(Boolean);
+  const args = w.slice(at + 1);
+  if (args[0] === 'graphql') {
+    const q = args.join(' ');
+    return /\bupdatePullRequestBranch\b/.test(q)
+      ? 'pr-update'
+      : /\b(mergePullRequest|enablePullRequestAutoMerge)\b/.test(q)
+        ? 'manual-merge'
+        : null;
+  }
+  const method = args
+    .map((a, i) => (/^(-X|--method)$/.test(a) ? args[i + 1] : a.match(/^(?:-X|--method=)(\w+)$/)?.[1]))
+    .find(Boolean);
   if (method?.toUpperCase() !== 'PUT') return null;
-  const path = args.find((a) => /(^|\/)pulls\/[^/]+\/(update-branch|merge)$/.test(a));
-  return path ? (path.endsWith('update-branch') ? 'pr-update' : 'manual-merge') : null;
+  const path = args.map((a) => a.match(/(?:^|\/)pulls\/[^/?]+\/(update-branch|merge)(?:\?|$)/)?.[1]).find(Boolean);
+  return path ? (path === 'update-branch' ? 'pr-update' : 'manual-merge') : null;
 }
 
 /** The refusals for one Claude Code tool call (PreToolUse input: { tool_name, tool_input, cwd }); checkBrief is
@@ -247,7 +312,12 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
   if (isAgentCall(call) && !READ_ONLY_AGENTS.has(input.subagent_type) && !allowed('agent-brief', env)) {
     const missing = checkBrief ? checkBrief(String(input.prompt ?? '')) : ['tools/new.mjs could not be read'];
     if (missing.length)
-      found.push(refusal('agent-brief', `the agent "${input.description ?? ''}" lacks ${missing.join('; ')}`));
+      found.push(
+        refusal(
+          'agent-brief',
+          `the agent "${input.description ?? ''}" lacks ${missing.length} standard rule(s), first "${missing[0].replace(/^missing rule: /, '').slice(0, 80)}"`,
+        ),
+      );
   }
   if (call.tool_name === 'Bash' && typeof input.command === 'string') {
     const branch = defaultBranch(root),
@@ -255,6 +325,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
     for (const w of words(input.command)) {
       // an approval written before the command, as git and its pre-push hook would see it
       const approved = w
+        .slice(0, commandAt(w))
         .filter((x) => x.startsWith('HARNESS_GUARD_ALLOW='))
         .map((x) => x.slice('HARNESS_GUARD_ALLOW='.length))
         .join(',');
