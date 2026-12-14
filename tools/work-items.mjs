@@ -2550,7 +2550,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       const rows = proposeCategories(taskCatalog(root, config).tasks);
       writeFileSync(
         local(root, out),
-        `# Category proposal\n\nGenerated ${localDate(Date.now())} by \`work-items.mjs categories\` (F-127-T02). The steps are not changed: set each step's \`category\` from this list in the migration PR; a row without one needs an agent's proposal and the owner's confirmation.\n\n| Step | Status | Proposed | Reason |\n|---|---|---|---|\n${rows.map((r) => `| ${r.id} | ${r.status} | ${r.category ?? '—'} | ${r.reason.replace(/\|/g, '\\|')} |`).join('\n')}\n`,
+        `# Category proposal\n\nGenerated ${localDate(Date.now())} by \`work-items.mjs categories\` (F-127-T02). The steps are not changed: set each step's \`category\` from this list in the migration PR; a row without one needs an agent's proposal and the owner's confirmation.\n\n| Step | Status | Proposed | Reason |\n|---|---|---|---|\n${rows.map((r) => `| ${r.id} | ${r.status} | ${r.category ?? '—'} | ${r.reason.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} |`).join('\n')}\n`,
       );
       console.log(
         `Wrote ${out}: ${rows.length} step(s) without a category, ${rows.filter((r) => !r.category).length} to decide.`,
