@@ -70,6 +70,34 @@ const usesBricks = [
   .map((d) => join(target, d, 'package.json'))
   .some((p) => existsSync(p) && readFileSync(p, 'utf8').includes('"@voidbrain/bricks"'));
 
+// F-142-T04: an Angular workspace with an application project has UI, so it gets the 🧱 Bricks app shell. The
+// workspace is at the root, one folder down or two (Grover: apps/client). The shell is wired when a build stylesheet is
+// Bricks' or loads it (Grover @uses it from its styles.scss).
+const subdirs = (d) =>
+  readdirSync(d, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
+    .map((e) => join(d, e.name));
+const ngDir = [target, ...subdirs(target), ...subdirs(target).flatMap(subdirs)].find((d) =>
+  existsSync(join(d, 'angular.json')),
+);
+const apps = ngDir
+  ? Object.values(JSON.parse(readFileSync(join(ngDir, 'angular.json'), 'utf8')).projects ?? {}).filter(
+      (p) => p.projectType === 'application',
+    )
+  : [];
+const shellWired = apps.some((p) =>
+  (p.architect?.build?.options?.styles ?? []).some((s) => {
+    const f = join(ngDir, s.input ?? s);
+    return (
+      f.includes('@voidbrain/bricks/styles/') ||
+      (existsSync(f) && readFileSync(f, 'utf8').includes('@voidbrain/bricks/styles/'))
+    );
+  }),
+);
+const bricksVersion = existsSync(join(ngDir ?? target, 'package.json'))
+  ? JSON.parse(readFileSync(join(ngDir ?? target, 'package.json'), 'utf8')).dependencies?.['@voidbrain/bricks']
+  : undefined;
+
 const entry = {
   id,
   repository: slug,
@@ -92,7 +120,13 @@ const lines = [
   '```',
   '',
 ];
-if (!usesBricks)
+if (apps.length)
+  lines.push(
+    shellWired
+      ? `- [x] 🦺 Harness (Angular add-on): the 🧱 Bricks app shell is wired (@voidbrain/bricks ${bricksVersion ?? 'not in its package.json'}).`
+      : `- [ ] 🦺 Harness (agent, in this clone): wire the 🧱 Bricks app shell: \`node ~/Projects/project-harness/tools/bricks-shell.mjs ${ngDir}\`.`,
+  );
+else if (!usesBricks)
   lines.push(
     '- [ ] 🚦 Coordinator: this repository does not use 🧱 Bricks: a `sharedAssets` skip with its reason, or add Bricks before its first UI work.',
   );
