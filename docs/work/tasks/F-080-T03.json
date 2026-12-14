@@ -36,6 +36,7 @@
     "ownerHours": 0,
     "ownerKind": "procedure"
   },
+  "category": "owner-check",
   "ownerLink": "docs/design/gemini-quota-sample-2026-11-14.md",
   "prs": [
     {

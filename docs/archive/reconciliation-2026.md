@@ -357,3 +357,7 @@ Merge train #519: #515, #517, merged together from main and tested by one CI run
 ## 2026-12-14 — merge train #520
 
 Merge train #520: #516, #518, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-14 — step categories (🦺 Harness:F-127-T03)
+
+[#526](https://github.com/voidbrain/project-harness/pull/526), records only: every step names its category, from `work-items.mjs categories` and the owner's answer of 2026-12-14 (only the rows without a proposal named); `workItems.categoryRequired: true` records the project as migrated. 11 open steps: 9 code, 1 owner-check, 1 docs. 284 verified and closed steps: 266 code, 12 owner-check, 4 docs, 2 evaluation.
