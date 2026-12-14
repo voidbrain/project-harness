@@ -2993,3 +2993,31 @@ test('check-backlog: a checkout behind main passes the archive check; a branch t
   assert.notEqual(r.code, 0);
   assert.match(r.out, /log\.md: line 3 on main is changed or missing from every archive here: "First entry\."/);
 });
+
+// B-137-T02: the solution stack applied to a Node coordinator with a lock file runs its CI template's npm sbom once
+// package.json carries the version docs/apply/optional-a.md asks for; without one npm refuses (EINVALIDPURLTYPE).
+test('B-137: an applied solution stack with a lock file runs npm sbom once package.json has a version', (t) => {
+  const template = fileURLToPath(new URL('../', import.meta.url));
+  const workflow = readFileSync(join(template, 'solution/.github/workflows/ci.yml'), 'utf8');
+  assert.ok(workflow.includes('npm sbom --sbom-format cyclonedx > sbom.cdx.json'), 'the CI template runs npm sbom');
+  assert.match(
+    readFileSync(join(template, 'docs/apply/optional-a.md'), 'utf8'),
+    /gives `package\.json` a `version` \(`0\.0\.0` will do\)/,
+  );
+  const dir = tmp(t);
+  const scripts = JSON.parse(readFileSync(join(template, 'solution/package-scripts.json'), 'utf8'));
+  const sbom = (version) => {
+    const own = { name: 'invented-coordinator', ...(version ? { version } : {}) };
+    write(dir, {
+      'package.json': { ...own, private: true, scripts },
+      'package-lock.json': { ...own, lockfileVersion: 3, requires: true, packages: { '': own } },
+    });
+    return spawnSync('npm', ['sbom', '--sbom-format', 'cyclonedx'], { cwd: dir, encoding: 'utf8' });
+  };
+  const without = sbom();
+  assert.notEqual(without.status, 0);
+  assert.match(without.stdout + without.stderr, /EINVALIDPURLTYPE/);
+  const applied = sbom('0.0.0');
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(JSON.parse(applied.stdout).metadata.component.version, '0.0.0');
+});

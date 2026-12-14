@@ -4,7 +4,7 @@
   "parent": "F-141",
   "title": "In a checkout, a joined PR that gets a new head during a train never ends the lander's run",
   "goal": "In a checkout, a joined PR that gets a new head during a train never ends the lander's run",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "From the fresh-context review of F-141-T04 (2026-12-12): in a checkout, a train of several PRs in which a joined PR is closed or gets a new head during the train's watch ends with exit 6 (\"a new head was pushed during train\"; landTrain splits only on 2 or 3), against the header's 'named, never the exit'; such a joined PR is named, dropped and the train rebuilt without it; also decide whether a joined PR's watch exit 4 or 5 should end the run; a test committed failing first",
     "Implemented 2026-12-13 in #479 (Queue C batch 5, tests failing first in tools/test-merge-train.mjs): in a checkout, a train whose watch ends with exit 6 is checked member by member; when only joined PRs were closed, made drafts or got new heads, each is named ('joined this run; it changed during the train, so it is left to its owner') and dropped, and the train is built again from the members still open; a listed PR that changed still ends the run with exit 6. Decision (cheap to undo, the step asked for one): a joined PR landing alone whose own watch ends with exit 4 (left the merge queue) or 5 (GitHub refused to update its branch) is named and left to its owner like exit 6, never the lander's exit, since each concerns that PR alone; a train's own 4 or 5 still ends the run."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-12",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
