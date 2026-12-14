@@ -2657,6 +2657,13 @@ test('B-175: with JSON records, a step ID names the PR in that step only', (t) =
     [14],
   );
   assert.throws(() => nameRecordPr(root, c, ['F-001-T99'], 14, 'o/r'), /No step F-001-T99/);
+  assert.throws(() => nameRecordPr(root, c, ['F-001-T01', 'F-001'], 15, 'o/r'), /--all-steps/);
+  const again = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  assert.deepEqual(
+    again.prs.map((p) => p.pr),
+    [14],
+    'a refused call writes nothing',
+  );
 });
 test('F-094: openPr refuses no records, a dirty tree, the default branch, an open PR and foreign options', async (t) => {
   const root = closable(t);

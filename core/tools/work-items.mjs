@@ -2273,6 +2273,7 @@ export function nameRecordPr(root, config, ids, number, repository, stale = [], 
   if (!repository || !REPOSITORY.test(repository)) throw Error('Repository is owner/name');
   const link = prLinkText(repository, number);
   const changed = [];
+  const pending = [];
   const nameSteps = (steps) => {
     for (const step of steps) {
       const prs = (step.prs ?? []).filter((p) => p.pr === number || !stale.includes(p.pr));
@@ -2280,8 +2281,7 @@ export function nameRecordPr(root, config, ids, number, repository, stale = [], 
       if (JSON.stringify(prs) === JSON.stringify(step.prs ?? [])) continue;
       const path = `${config.tasks}/${step.id}.json`;
       const task = readJSON(local(root, path));
-      writeFileSync(local(root, path), JSON.stringify({ ...task, prs }, null, 2) + '\n');
-      changed.push(path);
+      pending.push({ path, text: JSON.stringify({ ...task, prs }, null, 2) + '\n' });
     }
   };
   for (const id of ids) {
@@ -2305,7 +2305,7 @@ export function nameRecordPr(root, config, ids, number, repository, stale = [], 
       if (!steps.length) throw Error(`${id}: no open step to name the PR in`);
       if (!allSteps)
         throw Error(
-          `${id} is kept as steps: name the step this PR implements (${steps[0].id}), or pass --all-steps to name all ${steps.length} open steps of ${id}`,
+          `${id} is kept as steps: name the step this PR implements (for example ${steps[0].id}), or pass --all-steps to name all ${steps.length} open step${steps.length === 1 ? '' : 's'} of ${id}`,
         );
       nameSteps(steps);
       continue;
@@ -2321,10 +2321,12 @@ export function nameRecordPr(root, config, ids, number, repository, stale = [], 
     value = parts.filter((part, i) => part !== link || parts.indexOf(link) === i).join('; ');
     if (!new RegExp(`#${number}\\b`).test(value)) value = value === '—' || value === '' ? link : `${value}; ${link}`;
     text = text.replace(row[0], () => `| PR / evidence | ${value} |`);
-    if (text !== before) {
-      writeFileSync(file, text);
-      changed.push(`${config.records}/${id}.md`);
-    }
+    if (text !== before) pending.push({ path: `${config.records}/${id}.md`, text });
+  }
+  // B-175: nothing is written until every ID passed, so a refused call leaves the tree as it was.
+  for (const { path, text } of pending) {
+    writeFileSync(local(root, path), text);
+    if (!changed.includes(path)) changed.push(path);
   }
   return { link, changed };
 }
@@ -2470,7 +2472,7 @@ export async function openPr(
   const bad = explicit.find((line) => !/^[A-Za-z][A-Za-z0-9-]*: \S.*$/.test(line));
   if (bad !== undefined) throw Error(`Not a commit trailer ("Key: value"): ${bad}`);
   if (!ids.length)
-    throw Error('Name the records this PR touches: work-items.mjs pr F-091[,B-049] -- <gh pr create options>');
+    throw Error('Name the records this PR touches: work-items.mjs pr F-091[,B-049] or F-091-T01 -- <gh pr create options>');
   const foreign = ghArgs.find((a) => FOREIGN_PR_OPTION.test(a));
   if (foreign)
     throw Error(`The PR opens from the current branch and repository, with its URL printed: drop ${foreign}`);
