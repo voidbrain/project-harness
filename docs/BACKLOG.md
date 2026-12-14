@@ -1,9 +1,9 @@
 # Project harness backlog
 
-Current work ledger, reviewed 13 December 2026 against main `dfaf556` (health sweep #481: PRs #383–#479 green). History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 63 h agent + 0.75 h owner across 49 open steps of 13 features and 22 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 44 h agent + 0.75 h owner across 36 open steps of 12 features and 13 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -87,47 +87,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
-
-</details>
-
----
-
-### <a id="b-168"></a>[🐞 B-168](#top)
-
-**backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-168-T01 — backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-13, reported by the coordinator: the live index shows 'Coordinator (unreadable repository: spawnSync tar EPIPE)' in NERV. core/tools/backlog-index.mjs piped git archive output (buildLocal) and the GitHub tarball (buildRemote) into tar through stdin. bsdtar 3.5.3 stops reading at the end-of-archive marker and can exit before node has written the trailing padding, so the write fails with EPIPE; a race, more frequent under load (it also failed a coordinator CI run, test/trend-store). Coordinator:B-030-T03 reconciles the fix. |
-| **Reproduce** | A tar archive followed by 8 MB of zeros piped to tar -x through execFileSync input: spawnSync tar EPIPE on macOS every time |
-| **Check** | A test committed failing first: an archive with 8 MB of padding after its end unpacks through the extract path; both tar calls read the archive from a temporary file (tar -xf), removed afterwards; core and copy identical; a patch release |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-168-t01"></a>B-168-T01 — backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #487 implemented; PR #490 release 13.2.0 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-168.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-168-T01: PR #487 implemented; PR #490 release 13.2.0. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
 
 </details>
 
@@ -219,58 +178,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="f-141"></a>[✨ F-141](#top)
-
-**merge-when-green: one landing queue per repository, the expected head (--expect) and a lock every lander shares**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🔴 Large | 6.5 h | — | [F-140-T02](#f-140-t02) | 🤖 | — | — |
-
-💻 **→** Next: F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-11 ("this is the rule. this is default. but you keep missing it. will nerv be forced to it?"): PRs of one repository must land in merge trains by default, yet sessions keep starting a second merge-when-green beside a running one and land PRs one at a time. Nothing in the tool stops it. 𖣂 NERV:F-191-T02 (docs/design/F-191-T02.md, build part 0) also needs the lander to merge only the head the owner approved (--expect <pr>=<sha>) and to share one per-repository lock with NERV's own lander |
-| **Reproduce** | Start node tools/merge-when-green.mjs <A> in a checkout; while it runs, start node tools/merge-when-green.mjs <B> in another checkout of the same repository: both run, and B lands alone beside A's train |
-| **Check** | F-141-T01: one landing queue per repository: a lock under the repository's git common directory taken by every lander; a second merge-when-green started while one runs for the same repository never lands on its own: it hands its PRs to the running lander, which lands them in its next train, or refuses and names the running lander's PID and PRs; a single ready PR lands alone only when no other PR of that repository is ready or running checks; --expect <pr>=<sha> merges only that head or the lander's own update-branch merge commit of it, any other head stops that PR with a new-head result; a test committed failing first; fresh-context review; release |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-141-t01"></a>F-141-T01 — One landing queue per repository, --expect and the shared lander lock (failing test first) | — | 0 h | 2.5 h | Implemented; verification pending | — | [F-140-T02](#f-140-t02), [F-141-T02](#f-141-t02), [F-141-T03](#f-141-t03) | agent-speed | PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 |
-| 🟡 Medium | <a id="f-141-t02"></a>F-141-T02 — A single ready PR lands alone only when no other PR of its repository is ready or running checks | — | 0 h | 1.5 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | agent-speed | PR #468 Queue B batch 8; PR #471 Queue B batch 16 |
-| 🟡 Medium | <a id="f-141-t03"></a>F-141-T03 — The --expect check before the pending wait, and a checked MERGE&#95;WHEN&#95;GREEN&#95;PARENT (review of #468, findings 6 and 7) | — | 0 h | 1.5 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | agent-speed | PR #471 Queue B batch 16 |
-| 🟢 Small | <a id="f-141-t05"></a>F-141-T05 — In a checkout, a joined PR that gets a new head during a train never ends the lander's run | — | 0 h | 1 h | Implemented; verification pending | — | — | agent-speed | PR #475 Queue B batch 18; PR #479 implemented, Queue C batch 5 |
-| 🔴 Large | **Total** | — | 0 h (0 of 5 steps recorded) | 6.5 h | 1 of 5 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-141-t04"></a>F-141-T04 — A joined PR's watch exit (head moved, 6; not marked merged, 7) never ends the lander's run | — | 0 h | Completed | PR #475 Queue B batch 18 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-141.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-141-T01: PR #467 recorded (NERV Queue B batch 7); PR #468 Queue B batch 8 · F-141-T02: PR #468 Queue B batch 8; PR #471 Queue B batch 16 · F-141-T03: PR #471 Queue B batch 16 · F-141-T04: PR #475 Queue B batch 18 · F-141-T05: PR #475 Queue B batch 18; PR #479 implemented, Queue C batch 5. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
 
 </details>
 
@@ -415,47 +322,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-158"></a>[🐞 B-158](#top)
-
-**merge-when-green gives up on a large PR: the compare answer overflows Node's 1 MiB buffer (ENOBUFS)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-10 landing nerv #1415 (NERV on 12.9.1, every record migrated to JSON, a few thousand changed files): core/tools/merge-when-green.mjs reads GitHub's compare (repos/…/compare/base...head) through execFileSync with the default 1 MiB maxBuffer only to take behind_by; the answer carries every file's patch, so a large PR or train gets spawnSync gh ENOBUFS ten rounds in a row and the lander exits 1 ('gh failed 10 times in a row') with the PR green and unmerged. Same family as B-157 (guard.mjs) and B-139 (dependency-audit.mjs). |
-| **Reproduce** | Put a fake gh first on PATH whose api repos/…/compare answer is valid JSON over 1 MiB (behind_by 0, many files with patches) and whose pr view answers a green, mergeable PR; run node core/tools/merge-when-green.mjs 1: it prints '#1: gh failed 10 times in a row: spawnSync gh ENOBUFS' instead of merging. |
-| **Check** | B-158-T01: test first (a compare answer over 1 MiB, the PR merges); then the compare call asks only for behind_by (gh api --jq .behind_by) or reads with a large maxBuffer like the neighbouring tools; a train's watch uses the same call. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-158-t01"></a>B-158-T01 — The lander reads behind&#95;by without the 1 MiB limit | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #462 recorded; PR #484 implemented, Harness queue batch 1 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-158.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-158-T01: PR #462 recorded; PR #484 implemented, Harness queue batch 1. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
 ### <a id="b-160"></a>[🐞 B-160](#top)
 
 **merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive**
@@ -492,47 +358,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
-
-</details>
-
----
-
-### <a id="b-165"></a>[🐞 B-165](#top)
-
-**work:close leaves a closed owner step's ownerLink pointing at the archived record, so the build fails**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-165-T01 — close relocates a step's ownerLink that points at the archived record (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-13 in the solution health sweep (13.1.1): node tools/work-items.mjs close F-112 archived the record, then refused to rebuild: 'Invalid ownerLink (an existing repository page or https link, on an owner step): F-112-T03.json'. F-112-T03 is a closed owner step whose ownerLink is docs/work/records/F-112.md, the file close just moved into the archive; every later close in the same checkout failed the same way until F-112 was restored. close relocates links in the record text but not a step's ownerLink. |
-| **Reproduce** | In a fixture, a record whose steps are all closed and one closed owner step with ownerLink docs/work/records/<ID>.md: work-items close <ID> --evidence=x archives the record and then fails the build with Invalid ownerLink. |
-| **Check** | B-165-T01: test first (the fixture above); close rewrites a step ownerLink that points at the archived record to the archive anchor (or a closed step's ownerLink is not validated), and the build passes. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-165-t01"></a>B-165-T01 — close relocates a step's ownerLink that points at the archived record | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #485 implemented, Harness queue batch 2 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-165.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-165-T01: PR #485 implemented, Harness queue batch 2. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
 
 </details>
 
@@ -663,170 +488,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-159"></a>[🐞 B-159](#top)
-
-**work-items pr refuses a JSON record: it looks for the PR / evidence row the migration removed**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-159-T01 — work:pr names the PR in the steps' prs when records are JSON (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-10 in nerv (on 12.9.1 after work-items migrate): node tools/work-items.mjs pr F-195 -- … stops with 'F-195: no PR / evidence row' because nameRecordPr (core/tools/work-items.mjs) still edits the Markdown table row, which a JSON-and-prose record no longer has; given step IDs it answers 'Name records as B-049 or F-091'. The agent then opens the PR by hand and writes each step's prs entry itself (nerv #1441, #1442), losing the predicted-number and follow-up-commit guarantees of work:pr. |
-| **Reproduce** | In a fixture with records as JSON and prose (after work-items migrate) and one open step, run node core/tools/work-items.mjs pr B-001 -- --title t --body b with a fake gh: it throws 'B-001: no PR / evidence row'. |
-| **Check** | B-159-T01: test first (a JSON record and its open steps; work:pr names the predicted PR in each open step's prs and opens the PR; a taken number gets the follow-up commit); Markdown records keep today's behaviour. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-159-t01"></a>B-159-T01 — work:pr names the PR in the steps' prs when records are JSON | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #462 recorded; PR #485 implemented, Harness queue batch 2 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-159.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-159-T01: PR #462 recorded; PR #485 implemented, Harness queue batch 2. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
-### <a id="b-162"></a>[🐞 B-162](#top)
-
-**new.mjs takes the next ID from main only, so parallel PRs get the same record and step numbers**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-162-T01 — new.mjs skips IDs that open PRs already add (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-12, NERV: the main session's records collided with open PRs four times in one day (B-331 became B-332, B-337/B-338 became B-340/B-341, B-340 became B-342, F-185-T20/T21 became T22/T23): tools/new.mjs numbers from the files on the current branch, while parallel agents and records PRs hold the next numbers on open branches |
-| **Reproduce** | Open a PR that adds B-050; on another branch from main run node tools/new.mjs record B …: it writes B-050 again |
-| **Check** | Test committed failing first: new.mjs also reads the IDs added by the repository's open PRs (gh pr list and their changed docs/work files, when gh answers) and skips them; without gh it says it could not check open PRs; check:work fails a PR whose new ID is already on main |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-162-t01"></a>B-162-T01 — new.mjs skips IDs that open PRs already add | — | 0 h | 1.5 h | Implemented; verification pending | agent-speed | PR #476 recorded; PR #479 implemented, Queue C batch 5 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-162.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-162-T01: PR #476 recorded; PR #479 implemented, Queue C batch 5. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-12 |
-| Verification | Pending |
-| Reviewed | 2026-12-12 |
-
-</details>
-
----
-
-### <a id="b-163"></a>[🐞 B-163](#top)
-
-**Merged worktrees pile up: nothing removes or lists them, though the rules say agents delete merged branches and their worktrees**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-163-T01 — Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-13 in ~/Projects/NERV: 141 clean worktrees whose branch was merged (or whose PR merged) were still on disk across NERV, Bricks, Harness, Coordinator, Clay, Blueprints and FPVBuddy, removed by the main session after the owner's OK. AGENTS.md lets agents delete merged branches and their worktrees, but subagents end without doing it, release and records worktrees are left behind, and check:freshness lists merged branches but not worktrees, so nobody sees them. Owner: 'why they not removed auto? not in rules?' |
-| **Reproduce** | Merge a PR made from a worktree, end the session: the worktree stays; check:freshness does not name it |
-| **Check** | check:freshness lists every worktree of this repository whose branch is merged or gone on origin and that has no uncommitted or unpushed work, with the command that removes them; the lander removes the worktree of the PR it lands when it is clean; the sub-agent brief (new.mjs brief) ends with removing its own worktree; tests across freshness, the lander and the brief |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-163-t01"></a>B-163-T01 — Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #480 recorded; PR #484 implemented, Harness queue batch 1 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-163.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-163-T01: PR #480 recorded; PR #484 implemented, Harness queue batch 1. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="b-167"></a>[🐞 B-167](#top)
-
-**Parallel agents take the same record number: nothing checks a new ID against other open PRs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-167-T01 — Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-13: two Bricks PRs both added F-055 (#318 harness reconcile, #319 Clay editor parts), found only because the coordinator index showed unknown references; earlier the same night NERV B-365 was taken by an open PR and renamed B-366. new.mjs takes the next number from the local tree only, and no check compares a PR's new record IDs with those added by the repository's other open PRs. |
-| **Reproduce** | Open two PRs from separate worktrees, each running new.mjs record F: both get the same ID and both pass CI |
-| **Check** | new.mjs takes the next number after the highest ID on origin and in every open PR of the repository (gh, with a clear message when offline); a CI check fails a PR whose new record or step ID is also added by another open PR, naming it; tests with two fixture PRs |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-167-t01"></a>B-167-T01 — Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #482 recorded; PR #486 implemented, Harness queue batch 3 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-167.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-167-T01: PR #482 recorded; PR #486 implemented, Harness queue batch 3. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
 ### <a id="f-125"></a>[✨ F-125](#top)
 
 **Record fields as JSON, derived from steps where possible; prose stays Markdown**
@@ -936,9 +597,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | [F-141-T01](#f-141-t01) | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out (Implemented; verification pending).
+💻 **→** Next: F-140-T02 — merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -948,11 +609,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-140-t02"></a>F-140-T02 — merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands) | — | 0 h | 1 h | Implemented; verification pending | [F-141-T01](#f-141-t01) | — | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
-| 🟢 Small | <a id="f-140-t03"></a>F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out | — | 0 h | 0.5 h | Implemented; verification pending | — | — | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 1.5 h | 1 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-140-t02"></a>F-140-T02 — merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
+| 🟢 Small | <a id="f-140-t03"></a>F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 1.5 h | 1 of 3 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -1060,47 +721,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
-
-</details>
-
----
-
-### <a id="b-164"></a>[🐞 B-164](#top)
-
-**check:work accepts a legacy Markdown record in a repository whose records are JSON and prose**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-164-T01 — check:work refuses a record with no JSON file once the repository is migrated (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-13 in the solution health sweep: after work-items migrate, a record added from a branch cut before the migration stays a legacy Markdown table with no JSON file, and check:work, check:backlog and check:fast all pass. Seen in this repository (B-145, B-146, B-147, F-133, added 2026-12-08, migrated by hand in the sweep) and in nerv (F-203, added 2026-12-10). The build still renders them, so nobody notices; their status and effort come from table rows the migration was made to remove. |
-| **Reproduce** | In a fixture with migrated records, add one docs/work/records/<ID>.md in the old table layout with no <ID>.json: node tools/work-items.mjs check passes. |
-| **Check** | B-164-T01: test first (the fixture above); once any record is JSON and prose, check:work refuses a record without its JSON file and names work-items migrate as the fix. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-164-t01"></a>B-164-T01 — check:work refuses a record with no JSON file once the repository is migrated | — | 0 h | 1 h | Implemented; verification pending | live-index-migration | PR #485 implemented, Harness queue batch 2 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-164.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-164-T01: PR #485 implemented, Harness queue batch 2. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
 
 </details>
 
@@ -1404,47 +1024,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
-
-</details>
-
----
-
-### <a id="b-142"></a>[🐞 B-142](#top)
-
-**Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-142-T01 — Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-07 (found closing B-141): open js/regex-injection on core/tools/work-usage.mjs:975 and its tools copy (the task check builds a RegExp from opts.item; already limited to unallocated or a B-/F- ID on the line before, so not exploitable, but flagged), and js/bad-code-sanitization on tools/test-work-items.mjs:236 and tools/test-profiles.mjs:431, open since 2026-12-05. A project copying work-usage.mjs inherits the alert. |
-| **Reproduce** | gh api repos/voidbrain/project-harness/code-scanning/alerts?state=open |
-| **Check** | B-142-T01: the task check compares strings instead of building a regex, the two tests stop generating code from strings, a failing test first where behaviour changes; the six alerts close on main without a dismissal |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-142-t01"></a>B-142-T01 — Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #425 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-142.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-142-T01: PR #425. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
 
 </details>
 

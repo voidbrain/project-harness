@@ -141,9 +141,9 @@
     },
     {
       "kind": "tool",
-      "disposition": "backlog",
-      "target": "B-162",
-      "evidence": "#479 waits for a fresh-context review, then the release"
+      "disposition": "implemented",
+      "target": "tools/new.mjs",
+      "evidence": "B-162 closed 2026-12-14: #479 reviewed, released in v13.2.0 (#490)"
     },
     {
       "kind": "tool",
