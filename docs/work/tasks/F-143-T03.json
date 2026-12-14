@@ -4,16 +4,19 @@
   "parent": "F-143",
   "title": "Adopt modern-web-guidance as a shared skill: one pinned version, telemetry off",
   "goal": "A harness skill runs modern-web-guidance at one exact version with telemetry off, installed per docs/agents/skills.md",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "skills/modern-web-guidance/SKILL.md runs only modern-web-guidance@1.0.4 (exact version, npm integrity recorded), never @latest; every call sets DISABLE_TELEMETRY=1 and --telemetry=false; legacy-scan only on request",
-    "docs/agents/skills.md records the review (source, version, integrity, AST IDs checked, limits) and how a project enables it; check:skills and check:template pass; shipped in 14.2.0"
+    "docs/agents/skills.md records the review (source, version, integrity, AST IDs checked, limits) and how a project enables it; check:skills and check:template pass; shipped in 14.2.0",
+    "2026-12-14, implemented: skills/modern-web-guidance/SKILL.md (repo-only) pins modern-web-guidance 1.0.4 (install with --ignore-scripts into a version-named folder, integrity compared), every call with DISABLE_TELEMETRY=1 and --telemetry=false, install/update/remove and @latest not used; core/docs/agents/skills.md \"Adopted external skills\" holds the review record. Tried in a scratch folder: search and retrieve work, nothing written under HOME, no telemetry process. Enabling it for a client is each project's step (Bricks, NERV web)."
   ],
   "dependsOn": [
     "F-143-T02"
   ],
   "resources": [
-    "AGENTS.md"
+    "skills/modern-web-guidance/SKILL.md",
+    "core/docs/agents/skills.md",
+    "docs/work/records/F-143.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -30,13 +33,16 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
     {
       "pr": 521,
       "note": "recorded"
+    },
+    {
+      "pr": 522
     }
   ],
   "areas": [
