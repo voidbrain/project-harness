@@ -4,7 +4,7 @@
   "parent": "B-142",
   "title": "Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests",
   "goal": "Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-142-T01: the task check compares strings instead of building a regex, the two tests stop generating code from strings, a failing test first where behaviour changes; the six alerts close on main without a dismissal",
     "2026-12-13, implemented in #483: tools/test-work-usage.mjs refuses tasks of another item and malformed steps (same inputs accepted as before); alerts close when CodeQL runs on main after the merge."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-07",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "prs": [
     {

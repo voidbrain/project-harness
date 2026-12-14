@@ -4,7 +4,7 @@
   "parent": "F-141",
   "title": "One landing queue per repository, --expect and the shared lander lock (failing test first)",
   "goal": "One landing queue per repository, --expect and the shared lander lock (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-11: \"this is the rule. this is default. but you keep missing it. will nerv be forced to it?\" (landing in merge trains): the lander enforces one landing queue per repository",
     "A lock under the repository's git common directory, taken by every lander (an agent session's and 𖣂 NERV's, docs/design/F-191-T02.md in NERV, build part 0): a second merge-when-green started while one runs for the same repository never lands on its own; it hands its PRs to the running lander, which lands them in its next train, or it refuses and names the running lander's PID and PRs",
@@ -30,10 +30,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 2.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

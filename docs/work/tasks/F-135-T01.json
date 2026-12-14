@@ -4,7 +4,7 @@
   "parent": "F-135",
   "title": "CI requires the archive recap check in every project",
   "goal": "CI requires the archive recap check in every project",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first: a fixture project whose CI lacks check:archive-recap fails the check; APPLY.md and the reconcile steps say to add it; released, and each project adds it on its next reconcile"
   ],
@@ -33,6 +33,10 @@
   "prs": [
     {
       "pr": 440
+    },
+    {
+      "pr": 497,
+      "note": "implemented, Harness queue round 2"
     }
   ],
   "areas": [
