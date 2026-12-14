@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-175",
-  "kind": "bug",
-  "title": "work:pr writes the PR into every open step when given a record ID",
-  "priority": "P2",
-  "opened": "2026-12-14",
-  "reviewed": "2026-12-14"
-}

@@ -4,7 +4,7 @@
   "parent": "B-175",
   "title": "work:pr writes the PR into every open step when given a record ID",
   "goal": "work:pr writes the PR into every open step when given a record ID",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "A record ID of a JSON record is refused with a message naming the step form (F-164-T11) unless --all-steps is given; step IDs name only that step; Markdown records keep the PR / evidence row."
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
