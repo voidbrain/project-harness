@@ -2,13 +2,14 @@
 // F-142-T04: the Angular add-on's 🧱 Bricks app shell. Run from the template clone:
 //   node tools/bricks-shell.mjs <folder with angular.json>
 // For each application project (a project with UI) it wires the shell as 𖣂 NERV does: @voidbrain/bricks pinned at
-// its latest release (kept when already a dependency), its stylesheet first in the build styles, and the base theme on
-// <body>. A workspace with no application project has no UI and is left as it was.
+// its latest release (kept when already a dependency) and its stylesheet first in the build styles (`base`, the :root
+// theme, until the app picks one). A workspace with no application project has no UI and is left as it was.
+// A package path, not node_modules/…, so it resolves in a monorepo with node_modules at its root (review of the PR).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-const BRICKS_CSS = 'node_modules/@voidbrain/bricks/styles/bricks.css';
+const BRICKS_CSS = '@voidbrain/bricks/styles/bricks.css';
 
 const target = resolve(process.argv[2] ?? '.');
 const file = (f) => join(target, f);
@@ -23,6 +24,10 @@ if (!apps.length) {
   process.exit(0);
 }
 
+if (!existsSync(file('package.json'))) {
+  console.error(`No package.json in ${target}: run this on the folder of the Angular workspace.`);
+  process.exit(2);
+}
 const pkgText = readFileSync(file('package.json'), 'utf8');
 const pkg = JSON.parse(pkgText);
 let version = pkg.dependencies?.['@voidbrain/bricks'];
@@ -57,12 +62,6 @@ for (const [name, project] of apps) {
     project.architect.build.options = { ...options, styles: [BRICKS_CSS, ...styles] };
     changed = true;
     console.log(`${name}: ${BRICKS_CSS} first in the build styles.`);
-  }
-  const index = options.index?.input ?? options.index ?? join(project.sourceRoot ?? 'src', 'index.html');
-  const html = existsSync(file(index)) ? readFileSync(file(index), 'utf8') : '';
-  if (/<body\b/.test(html) && !/<body\b[^>]*\bdata-bx-theme=/.test(html)) {
-    writeFileSync(file(index), html.replace(/<body\b/, '<body data-bx-theme="base"'));
-    console.log(`${name}: <body data-bx-theme="base"> in ${index}.`);
   }
 }
 if (changed) writeFileSync(file('angular.json'), JSON.stringify(workspace, null, 2) + '\n');

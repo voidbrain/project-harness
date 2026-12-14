@@ -72,20 +72,18 @@ test('bricks-shell: a project with UI gets the latest Bricks pinned, its styles 
   assert.equal(r.status, 0, r.stderr);
   assert.equal(JSON.parse(read('package.json')).dependencies['@voidbrain/bricks'], '0.33.0');
   assert.deepEqual(JSON.parse(read('angular.json')).projects['sample-app'].architect.build.options.styles, [
-    'node_modules/@voidbrain/bricks/styles/bricks.css',
+    '@voidbrain/bricks/styles/bricks.css',
     'src/styles.css',
   ]);
-  assert.match(read('src/index.html'), /<body data-bx-theme="base">/);
   assert.match(npm(), /^view @voidbrain\/bricks version\ninstall\n$/);
 
   const again = run(tool);
   assert.equal(again.status, 0, again.stderr);
   assert.equal(
     execFileSync('git', ['-C', root, 'diff', '--name-only', 'HEAD'], { encoding: 'utf8' }),
-    'angular.json\npackage.json\nsrc/index.html\n',
+    'angular.json\npackage.json\n',
   );
   assert.equal(JSON.parse(read('angular.json')).projects['sample-app'].architect.build.options.styles.length, 2);
-  assert.equal(read('src/index.html').match(/data-bx-theme/g).length, 1);
   assert.match(npm(), /^view @voidbrain\/bricks version\ninstall\n$/, 'a pinned Bricks is kept, npm not run again');
 
   const after = run(checklist);
@@ -103,7 +101,7 @@ test('bricks-shell: a project without UI is left as it was', (t) => {
   assert.doesNotMatch(run(checklist).stdout, /Bricks app shell/);
 });
 
-test('bricks-shell: refuses a folder with no angular.json, and leaves package.json as it was when npm install fails', (t) => {
+test('bricks-shell: refuses a folder with no angular.json or package.json, and leaves package.json as it was when npm install fails', (t) => {
   const { root, run, read } = fixture(t, 'application');
   rmSync(join(root, 'angular.json'));
   const none = run(tool);
@@ -111,10 +109,26 @@ test('bricks-shell: refuses a folder with no angular.json, and leaves package.js
   assert.match(none.stderr, /No angular\.json/);
 
   execFileSync('git', ['-C', root, 'checkout', '-q', 'angular.json']);
+  rmSync(join(root, 'package.json'));
+  const noPackage = run(tool);
+  assert.equal(noPackage.status, 2);
+  assert.match(noPackage.stderr, /No package\.json/);
+  execFileSync('git', ['-C', root, 'checkout', '-q', 'package.json']);
   writeFileSync(join(root, '..', 'bin', 'npm'), `#!/bin/sh\n[ "$1" = view ] && echo 0.33.0 && exit 0\nexit 1\n`);
   const failed = run(tool);
   assert.equal(failed.status, 1);
   assert.match(failed.stderr, /npm install failed/);
   assert.equal(execFileSync('git', ['-C', root, 'status', '--porcelain'], { encoding: 'utf8' }), '');
   assert.ok(!read('package.json').includes('bricks'));
+});
+
+test('join-checklist: finds the shell in a workspace two folders down that loads Bricks from its stylesheet', (t) => {
+  const { root, run } = fixture(t, 'application');
+  mkdirSync(join(root, 'apps/client'), { recursive: true });
+  for (const f of ['angular.json', 'package.json', 'src'])
+    execFileSync('git', ['-C', root, 'mv', f, `apps/client/${f}`]);
+  writeFileSync(join(root, 'apps/client/src/styles.css'), "@import '@voidbrain/bricks/styles/bricks.css';\n");
+  const r = run(checklist);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /- \[x\] .*Bricks app shell.*not in its package\.json/);
 });
