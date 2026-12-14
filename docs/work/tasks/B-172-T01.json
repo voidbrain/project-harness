@@ -4,7 +4,7 @@
   "parent": "B-172",
   "title": "check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout",
   "goal": "check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The test builds or writes the ledger it reads (its own fixture), and passes in a fresh clone"
   ],
@@ -29,7 +29,12 @@
     "reviewed": "2026-12-13",
     "agentHours": 1
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 494,
+      "note": "implemented, Harness queue round 2"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
