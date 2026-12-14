@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T08:24:51.487Z",
+  "reviewed": "2026-12-14T10:15:52.571Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -43,7 +43,7 @@
     "docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "docs/agents/work-usage-launch.md": "3225858b8b840322d2bb073f30659c376826eea3d1f772df8582fb37eef74465",
     "docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "docs/apply/adopt.md": "ec277f7731bc1c62f5adcda1e3150dfc6cc32d7f80a44b105cd0f65595b2844f",
+    "docs/apply/adopt.md": "1808f1aab9c6bffc4866c02cb82b821be752ad7435908962cf65c27f12294a86",
     "docs/apply/built-views.md": "3c60fedc8db65f2457152ca5614129518f0fadfc1901e290d6d4a30711dde0dd",
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
@@ -270,6 +270,12 @@
       "disposition": "implemented",
       "target": "core/tools/behaviour.mjs",
       "evidence": "B-140-T03 (owner 2026-12-14, B-140 A): the name-the-pr grader reads the record in docs/BACKLOG.md and docs/archive/*.md; test failing first."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/join-checklist.mjs",
+      "evidence": "F-142-T03: docs/apply/adopt.md step 5 ends apply-harness with the join-the-ecosystem checklist printed by tools/join-checklist.mjs (writes nothing); tools/test-join-checklist.mjs; fresh-context review findings fixed."
     }
   ]
 }
