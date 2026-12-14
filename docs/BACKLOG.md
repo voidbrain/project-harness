@@ -383,7 +383,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-173-t01"></a>B-173-T01 — work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #505 recorded |
+| 🟢 Small | <a id="b-173-t01"></a>B-173-T01 — work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #505 recorded; PR #513 release 14.1.0 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -393,7 +393,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-173-T01: PR #505 recorded. — |
+| PR / evidence | Steps: B-173-T01: PR #505 recorded; PR #513 release 14.1.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -703,9 +703,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-139-t01"></a>F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason | — | 0 h | 1 h | Implemented; verification pending | — | [F-139-T02](#f-139-t02), [F-139-T03](#f-139-t03) | templates-and-rules | PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2; PR #503 release 14.0.0; PR #510 recorded; PR #511 recorded |
-| 🟡 Medium | <a id="f-139-t02"></a>F-139-T02 — check:conventions refuses a component that hand-builds what the shared UI library provides | — | 0 h | 2.5 h | Implemented; verification pending | [F-139-T01](#f-139-t01) | [F-139-T04](#f-139-t04) | templates-and-rules | PR #450 recorded; PR #451 the library too; PR #510 recorded; PR #511 recorded |
+| 🟡 Medium | <a id="f-139-t02"></a>F-139-T02 — check:conventions refuses a component that hand-builds what the shared UI library provides | — | 0 h | 2.5 h | Implemented; verification pending | [F-139-T01](#f-139-t01) | [F-139-T04](#f-139-t04) | templates-and-rules | PR #450 recorded; PR #451 the library too; PR #510 recorded; PR #511 recorded; PR #513 release 14.1.0 |
 | 🟢 Small | <a id="f-139-t03"></a>F-139-T03 — The style guide's UI families: each family of drawn things names its one shared part | — | 0 h | 1 h | Implemented; verification pending | [F-139-T01](#f-139-t01) | — | templates-and-rules | PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2; PR #503 release 14.0.0; PR #510 recorded; PR #511 recorded |
-| 🟡 Medium | <a id="f-139-t04"></a>F-139-T04 — Hand-built UI is counted, can only go down, and every reconcile lowers it until zero | — | 0 h | 2.5 h | Implemented; verification pending | [F-139-T02](#f-139-t02) | — | templates-and-rules | PR #454 recorded; PR #510 recorded; PR #511 recorded |
+| 🟡 Medium | <a id="f-139-t04"></a>F-139-T04 — Hand-built UI is counted, can only go down, and every reconcile lowers it until zero | — | 0 h | 2.5 h | Implemented; verification pending | [F-139-T02](#f-139-t02) | — | templates-and-rules | PR #454 recorded; PR #510 recorded; PR #511 recorded; PR #513 release 14.1.0 |
 | 🔴 Large | **Total** | — | 0 h (0 of 4 steps recorded) | 7 h | 0 of 4 completed | | | | |
 
 <details>
@@ -715,7 +715,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-139-T01: PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2; PR #503 release 14.0.0; PR #510 recorded; PR #511 recorded · F-139-T02: PR #450 recorded; PR #451 the library too; PR #510 recorded; PR #511 recorded · F-139-T03: PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2; PR #503 release 14.0.0; PR #510 recorded; PR #511 recorded · F-139-T04: PR #454 recorded; PR #510 recorded; PR #511 recorded. — |
+| PR / evidence | Steps: F-139-T01: PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2; PR #503 release 14.0.0; PR #510 recorded; PR #511 recorded · F-139-T02: PR #450 recorded; PR #451 the library too; PR #510 recorded; PR #511 recorded; PR #513 release 14.1.0 · F-139-T03: PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2; PR #503 release 14.0.0; PR #510 recorded; PR #511 recorded · F-139-T04: PR #454 recorded; PR #510 recorded; PR #511 recorded; PR #513 release 14.1.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -1090,7 +1090,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-133-t01"></a>F-133-T01 — Split the three procedure files over budget by trigger | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #432; PR #508 recorded |
+| 🟡 Medium | <a id="f-133-t01"></a>F-133-T01 — Split the three procedure files over budget by trigger | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #432; PR #508 recorded; PR #513 release 14.1.0 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -1100,7 +1100,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-133-T01: PR #432; PR #508 recorded. — |
+| PR / evidence | Steps: F-133-T01: PR #432; PR #508 recorded; PR #513 release 14.1.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-08 |
