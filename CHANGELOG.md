@@ -4,9 +4,11 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
-## Unreleased
+## 14.2.1, 2026-12-14
 
-- **work:pr refuses a record ID of a JSON record and takes a step ID** (B-175). B-175-T01. Patch: a fix to a copied tool (tools/work-items.mjs). Test failing first. `work:pr -- F-164 <PR>` wrote the PR into every open step (56 in one NERV PR); it now names the step form (`F-164-T11`), which it accepts, and writes all open steps only with `--all-steps`. Markdown records keep the PR / evidence row.
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.2.1". Copy tools/work-items.mjs; nothing else a project must change.
+
+- **work:pr refuses a record ID unless --all-steps, and takes a step ID** (B-175). B-175-T01. Patch: a fix to a copied tool (tools/work-items.mjs). Test failing first. `work:pr -- F-164 <PR>` wrote the PR into every open step (56 in one NERV PR); it now names the step form (`F-164-T11`), which it accepts, and writes all open steps only with `--all-steps`. Markdown records keep the PR / evidence row.
 - **tools/verification.mjs: JSDoc on plan() upstreamed from NERV** (B-174). B-174-T01. Patch: a comment block in a copied tool, no behaviour change; NERV carried it as its only divergence from 14.2.0 and matches again at the next release.
 
 ## 14.2.0, 2026-12-14
