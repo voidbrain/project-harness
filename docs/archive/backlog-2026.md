@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 4 | 14 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 5 | 14 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -7240,6 +7240,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-05 |
 | Verification | Pending |
 | Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### F-143
+
+**Evaluate Chrome's modern-web-guidance as a shared skill for the coding agents**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v14.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat: "yes" to recording evaluations of links the owner shared ("other to check, not strictly related"): https://github.com/googlechrome/modern-web-guidance, skills and a CLI (search, retrieve, legacy-scan) that give coding agents current web-platform guidance (accessibility, CSS, forms, performance, security, ui-components, webmcp; 280 features with browser support), stewarded by the Chrome, Edge, Firefox and MDN teams; Apache-2.0 code, CC-BY-4.0 guides; Node 22+. Its stated problem, 'coding agents often default to older patterns', is what the queue agents writing Angular and Bricks code hit |
+| **Reproduce** | No shared skill gives the agents web-platform guidance today |
+| **Check** | A measured trial: one Bricks batch with the skill and one comparable batch without (review findings, a11y and legacy-pattern findings, tokens, time); its telemetry and privacy settings read and set off; a recommendation (adopt as a shared skill through docs/agents/skills.md, or no) for the owner |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Trial #518; owner decision 2026-12-14 adopt pinned, telemetry off (F-143-T02, #521); skill skills/modern-web-guidance/SKILL.md and the review record in core/docs/agents/skills.md (#522, fresh-context review, main CI green); released in v14.2.0 (#524, tag on 249315c); released in v14.2.0. 2026-12-14: release 14.2.0 prepared (VERSION, CHANGELOG; #524). 2026-12-11: opened; first step F-143-T01. 2026-12-14: F-143-T01 implemented: [trial](../evaluations/2026-12-14-modern-web-guidance-trial.md). On one Bricks task, blind-reviewed, the agent with the skill had 0 blockers against 5 (two WCAG 1.4.13) for 46% more tokens; telemetry is on by default (Google Clearcut). Recommendation: adopt as a shared skill, pinned and with telemetry off. Next: F-143-T02, the owner's decision. 2026-12-14: F-143-T02 closed: owner in chat: "mwg adopt ok adopt it as a shared skill, pinned to one version, with telemetry off." Next: F-143-T03, the skill (pinned 1.0.4, telemetry off), for 14.2.0. 2026-12-14: F-143-T03 implemented: skills/modern-web-guidance/SKILL.md (pinned 1.0.4, telemetry off) and the review record in docs/agents/skills.md, "Adopted external skills"; ships in 14.2.0 (#522).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
 
 </details>
 

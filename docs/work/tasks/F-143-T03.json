@@ -4,7 +4,7 @@
   "parent": "F-143",
   "title": "Adopt modern-web-guidance as a shared skill: one pinned version, telemetry off",
   "goal": "A harness skill runs modern-web-guidance at one exact version with telemetry off, installed per docs/agents/skills.md",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "skills/modern-web-guidance/SKILL.md runs only modern-web-guidance@1.0.4 (exact version, npm integrity recorded), never @latest; every call sets DISABLE_TELEMETRY=1 and --telemetry=false; legacy-scan only on request",
     "docs/agents/skills.md records the review (source, version, integrity, AST IDs checked, limits) and how a project enables it; check:skills and check:template pass; shipped in 14.2.0",
@@ -30,8 +30,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
     "agentHours": 0
   },
