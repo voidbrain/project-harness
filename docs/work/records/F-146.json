@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-146",
+  "kind": "feature",
+  "title": "CI status and freshness watch the extra main-branch workflows a project names",
+  "priority": "P2",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
