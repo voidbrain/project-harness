@@ -29,7 +29,12 @@
     "reviewed": "2026-12-14",
     "agentHours": 1
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 505,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
