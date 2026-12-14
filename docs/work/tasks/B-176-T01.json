@@ -4,9 +4,10 @@
   "parent": "B-176",
   "title": "Skip git-ignored files in the conventions walk (failing test first)",
   "goal": "Skip git-ignored files in the conventions walk (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-176-T01: check-conventions skips files git ignores (or lists files through git), a test committed failing first shows an ignored build file under a source folder is not checked, and FPVBuddy's check passes after core:build once reconciled."
+    "B-176-T01: check-conventions skips files git ignores (or lists files through git), a test committed failing first shows an ignored build file under a source folder is not checked, and FPVBuddy's check passes after core:build once reconciled.",
+    "2026-12-14, implemented: angular/tools/check-conventions.mjs lists what git ignores once (git ls-files --others --ignored --exclude-standard --directory) and both its walks (the conventions walk and the uiRoles token count) skip it; outside a git checkout nothing is skipped. tools/test-tools.mjs 'B-176: check-conventions skips files git ignores under a source folder' was committed failing first (an ignored src/core/dist/built.mjs was reported) and passes; a tracked violation beside it is still reported. FPVBuddy's check after core:build passes once it reconciles the release with this fix (its own step)."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 534,
       "note": "recorded"
+    },
+    {
+      "pr": 537,
+      "note": "implementation"
     }
   ],
   "areas": [

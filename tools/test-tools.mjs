@@ -2412,6 +2412,32 @@ test('Angular default checks follow the installed workspace version, not a cross
   }
 });
 
+// B-176: a local build writes git-ignored output under a source folder (FPVBuddy's core:build); that output is not the
+// project's code, so check-conventions skips what git ignores and still checks the tracked files beside it.
+test('B-176: check-conventions skips files git ignores under a source folder', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    '.gitignore': 'node_modules/\nsrc/core/dist/\n',
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/app/sample.ts': 'export const ok = 1;\n',
+    'src/core/dist/built.mjs': 'export const value = input as any;\n',
+  });
+  git(dir, 'init', '-q');
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /built\.mjs/);
+  write(dir, { 'src/app/sample.ts': 'export const bad = input as any;\n' });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/app\/sample\.ts:1: avoid any/);
+  assert.doesNotMatch(r.out, /built\.mjs/);
+});
+
 // F-139-T02: the shared UI library ships its role map (owner 2026-12-14: "Bricks itself"); conventions.uiRoles names it
 // (in a consumer, under node_modules), and a component that hand-builds a role the library provides is reported, unless
 // it is the library's own part for that role or conventions.uiExceptions lists the file and role with a reason.
