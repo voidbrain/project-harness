@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 6.75 h across 7 open steps of 2 features and 3 other records. Generated from the task files.
+**Remaining effort:** 8.75 h across 8 open steps of 2 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -138,6 +138,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-177-T01: PR #536 recorded; PR #538 implementation. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="b-180"></a>[🐞 B-180](#top)
+
+**The lander gives up on a PR GitHub still reports as conflicting just after a push that resolved it**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-180-T01 — Re-read a just-pushed PR's mergeability before calling it conflicting, with a failing-first test (Planned).
+
+| | |
+|---|---|
+| **Issue** | Seen twice in 𖣂 NERV on 2026-12-14/15 (#1701, #1602): the conflict with main was resolved and pushed, the lander started at once and printed "not ready (conflicts with its base)" and exited; seconds later gh pr view showed MERGEABLE. GitHub recomputes mergeability after a push and can report the previous head's CONFLICTING for a short while. core/tools/merge-when-green.mjs (around line 738) treats the first CONFLICTING as final and sends the PR back to its owner. |
+| **Reproduce** | Push a merge commit that resolves a conflict to a PR branch and start node tools/merge-when-green.mjs <PR> within a few seconds: it reports a conflict and exits 2 while the PR is mergeable. |
+| **Check** | A CONFLICTING (or UNKNOWN) answer on a head pushed in the last few minutes is read again after a short wait (bounded, for example 3 reads 20 s apart) before the PR is sent back; a PR still conflicting after that is sent back as today; a test committed failing first with a fake gh that answers CONFLICTING then MERGEABLE. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-180-t01"></a>B-180-T01 — Re-read a just-pushed PR's mergeability before calling it conflicting, with a failing-first test | — | 0 h | 2 h | Planned | agent-speed |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-180.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
