@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.2.2, 2026-12-14
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.2.2". Copy tools/merge-when-green.mjs and, in an Angular project, tools/check-conventions.mjs; nothing else a project must change.
+
+- **check:conventions skips files git ignores** (B-176). B-176-T01 (#537). Patch: a fix to a copied tool (angular/tools/check-conventions.mjs). Test failing first. A local build's output under a source folder (FPVBuddy's core:build) made check:conventions fail; both walks now skip what git ignores.
+- **A merge train regenerates the archive recap** (B-177). B-177-T01 (#538). Patch: a fix to a copied tool (tools/merge-when-green.mjs). Test failing first. Two members appending to docs/archive left the derived recap stale (Bricks train #384); the train now runs the project's tools/archive-recap.mjs after the views and commits the result.
+- **The join checklist prints the Coordinator's solution-add.mjs** (F-142). F-142-T05 (#539). Patch: template only. tools/join-checklist.mjs prints coordinator:F-046-T01's `node tools/solution-add.mjs <owner/name>` with any ID, path or ref to correct, and the hand-written entry for a name the command refuses.
+
 ## 14.2.1, 2026-12-14
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.2.1". Copy tools/work-items.mjs; nothing else a project must change.
