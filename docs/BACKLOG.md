@@ -732,9 +732,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-169-T01 — tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy (Planned).
+💻 **→** Next: B-169-T01 — tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -744,10 +744,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-169-t01"></a>B-169-T01 — tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-169-t01"></a>B-169-T01 — tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -756,7 +756,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-169-T01: PR #494 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -773,9 +773,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-170-T01 — A merge-train test runs close to its 20 s timeout and fails under load (Planned).
+💻 **→** Next: B-170-T01 — A merge-train test runs close to its 20 s timeout and fails under load (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -785,10 +785,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-170-t01"></a>B-170-T01 — A merge-train test runs close to its 20 s timeout and fails under load | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-170-t01"></a>B-170-T01 — A merge-train test runs close to its 20 s timeout and fails under load | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -797,7 +797,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-170-T01: PR #494 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -814,9 +814,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-171-T01 — work:close writes the archive, then fails on another record's ownerLink to the closed record (Planned).
+💻 **→** Next: B-171-T01 — work:close writes the archive, then fails on another record's ownerLink to the closed record (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -826,10 +826,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-171-t01"></a>B-171-T01 — work:close writes the archive, then fails on another record's ownerLink to the closed record | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-171-t01"></a>B-171-T01 — work:close writes the archive, then fails on another record's ownerLink to the closed record | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -838,7 +838,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-171-T01: PR #494 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -855,9 +855,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-172-T01 — check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout (Planned).
+💻 **→** Next: B-172-T01 — check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -867,10 +867,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-172-t01"></a>B-172-T01 — check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-172-t01"></a>B-172-T01 — check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -879,7 +879,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-172-T01: PR #494 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
