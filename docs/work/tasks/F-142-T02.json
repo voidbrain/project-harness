@@ -4,9 +4,10 @@
   "parent": "F-142",
   "title": "Owner: choose which of the five wiring steps to open, and where",
   "goal": "A recorded decision",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The owner reads docs/evaluations/2026-12-14-new-project-wiring.md and picks steps (each opened in its owning repository) or none"
+    "The owner reads docs/evaluations/2026-12-14-new-project-wiring.md and picks steps (each opened in its owning repository) or none",
+    "2026-12-14, closed: owner in chat: \"F-142 all\". All five proposed steps of docs/evaluations/2026-12-14-new-project-wiring.md are opened in their owning repositories, step 3 ordered after NERV's API job fixes (nerv:B-374-T01, nerv:B-375-T01): F-142-T03 (checklist), coordinator:F-046-T01, nerv:F-218-T01, bricks:F-064-T01 then F-142-T04 (Angular add-on), gauntlet-protocol:F-078-T01"
   ],
   "dependsOn": [
     "F-142-T01"
@@ -26,11 +27,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-14: reading a one-page report. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14: reading a one-page report. Not a measurement. Closed 2026-12-14: owner chose all five steps.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
@@ -38,6 +39,10 @@
     {
       "pr": 507,
       "note": "recorded"
+    },
+    {
+      "pr": 512,
+      "note": "closed"
     }
   ],
   "areas": [
