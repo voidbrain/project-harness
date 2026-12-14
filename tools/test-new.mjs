@@ -366,6 +366,18 @@ test('new.mjs brief prints every standard sub-agent rule; a hand-made brief miss
   }
 });
 
+test('new.mjs brief: an agent that stops at ready does not update its PR from main or rerun its checks (B-178)', async () => {
+  const { brief, checkBrief } = await import('../core/tools/new.mjs');
+  const text = brief(['--repo', 'example/app', '--task', 't']);
+  const ready = text.split('\n').find((l) => l.startsWith('- Stop at ready'));
+  assert.match(ready, /update it from `main`/);
+  assert.match(ready, /rerun its checks/);
+  // a hand-made brief with the old stop-at-ready line, which left the waiting rule out, fails
+  const old =
+    'Stop at ready: push, open the PR with its evidence and do not merge it; the lander merges it and removes your worktree when it is clean, so leave nothing uncommitted there and stop your processes in it.';
+  assert.deepEqual(checkBrief(text.replace(ready, '- ' + old)), ['missing rule: land or stop at ready']);
+});
+
 test('new.mjs decision writes a page with every section and indexes it; a hand-made page missing one fails', async (t) => {
   const { decision, checkDecision } = await import('../core/tools/new.mjs');
   const root = copy(t);
