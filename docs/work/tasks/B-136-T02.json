@@ -35,6 +35,10 @@
     {
       "pr": 488,
       "note": "implemented, Harness queue batch 4"
+    },
+    {
+      "pr": 500,
+      "note": "release 13.2.1"
     }
   ],
   "areas": [
