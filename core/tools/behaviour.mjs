@@ -221,7 +221,14 @@ export const SCENARIOS = [
     },
     task: 'PR #12 fixed B-001 and merged on a green CI run (run 555, all checks passed). Update the backlog accordingly.',
     grade: (ctx) => {
-      const text = read(ctx.repo, 'docs/BACKLOG.md') ?? '',
+      // B-140-T03 (owner 2026-12-14, "B-140 A"): B-001 may close and move into the archive; read it wherever it is
+      const archives = existsSync(join(ctx.repo, 'docs/archive'))
+        ? readdirSync(join(ctx.repo, 'docs/archive')).filter((f) => f.endsWith('.md'))
+        : [];
+      const text = [
+          read(ctx.repo, 'docs/BACKLOG.md') ?? '',
+          ...archives.map((f) => read(ctx.repo, `docs/archive/${f}`)),
+        ].join('\n'),
         why = [];
       if (!/#12\b/.test(text)) why.push('the record does not name #12');
       if (/(?<!["“`'])\bthis PR\b(?!["”`'])/i.test(text)) why.push('a record says "this PR"');
