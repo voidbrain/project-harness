@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## Unreleased
+
+- **tools/verification.mjs: JSDoc on plan() upstreamed from NERV** (B-174). B-174-T01. Patch: a comment block in a copied tool, no behaviour change; NERV carried it as its only divergence from 14.2.0 and matches again at the next release.
+
 ## 14.2.0, 2026-12-14
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.2.0". Copy docs/agents/skills.md and tools/behaviour.mjs; nothing else a project must change.
