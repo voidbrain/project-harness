@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T00:11:24.094Z",
+  "reviewed": "2026-12-14T00:37:48.901Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -63,10 +63,10 @@
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records.md": "13294b9ae70d3a1cc5b9fce37819d95908985e4c585e1cfe6ed0dd5b3a78c0b7",
     "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
-    "docs/backlog/steps.md": "2da190f2da579d436e382a39127e95d5d94e32fb90ba8598b5a1f781e386235d",
+    "docs/backlog/steps.md": "847b9b6efb4332febe0616c690c22f541ae4cb690c7ebd3d3f9c04aa12530de8",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "2b780af6ff4eb021c0275e07166323fb7c7eb2b282322d356dd32e6037d21834"
+    "tools/work-items.mjs": "ca726ced7877888606a48aa964285b8495d7358feb83991d948bad9e3c1c48f0"
   },
   "measurements": {
     "samples": 3,
@@ -204,6 +204,12 @@
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
       "evidence": "B-171-T01 in #494: close moves the ownerLink of any record's step that points at the closed record; failing test first in tools/test-work-items.mjs; B-169, B-170, B-172 fix tests only; design review: nothing blocking"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "F-138-T01 in #496: an optional marks field on a step validated; new.mjs --marks; documented in docs/backlog/steps.md; failing tests first; design review: nothing blocking, two notes fixed"
     }
   ]
 }
