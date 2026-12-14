@@ -544,7 +544,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-137-T01 — Add the SBOM step and a version to the solution stack (Implemented; verification pending).
 
@@ -559,7 +559,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-137-t01"></a>B-137-T01 — Add the SBOM step and a version to the solution stack | — | 0 h | 1 h | Implemented; verification pending | — | [B-137-T02](#b-137-t02) | templates-and-rules | PR #465 NERV queue A batch 20 |
-| 🟢 Small | <a id="b-137-t02"></a>B-137-T02 — An applied solution fixture runs npm sbom and carries a version | — | 0 h | 1 h | Planned | [B-137-T01](#b-137-t01) | — | templates-and-rules | — |
+| 🟢 Small | <a id="b-137-t02"></a>B-137-T02 — An applied solution fixture runs npm sbom and carries a version | — | 0 h | 1 h | Implemented; verification pending | [B-137-T01](#b-137-t01) | — | templates-and-rules | PR #495 implemented, Harness queue round 2 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
 
 <details>
@@ -569,7 +569,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-137-T01: PR #465 NERV queue A batch 20. — |
+| PR / evidence | Steps: B-137-T01: PR #465 NERV queue A batch 20 · B-137-T02: PR #495 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
@@ -627,7 +627,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step (Implemented; verification pending).
 
@@ -642,7 +642,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #459 batch 2; PR #463 NERV queue A batch 11 |
-| 🟢 Small | <a id="b-155-t02"></a>B-155-T02 — The record row keeps the dependency on a removed record's step | — | 0 h | 1 h | Planned | templates-and-rules | — |
+| 🟢 Small | <a id="b-155-t02"></a>B-155-T02 — The record row keeps the dependency on a removed record's step | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #495 implemented, Harness queue round 2 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | |
 
 <details>
@@ -652,7 +652,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-155-T01: PR #459 batch 2; PR #463 NERV queue A batch 11. — |
+| PR / evidence | Steps: B-155-T01: PR #459 batch 2; PR #463 NERV queue A batch 11 · B-155-T02: PR #495 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |

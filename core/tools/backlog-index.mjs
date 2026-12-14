@@ -93,7 +93,7 @@ export function dump(db) {
 // names a record of this repository, that record is a problem row and the rest is read from a copy without it and its
 // steps; an error that names no record still fails the whole repository. B-155: another step's dependsOn naming a
 // removed record or step is taken out of the copy, so the render does not fail on it, and put back on the step read,
-// so its dependency row stays.
+// so its dependency row stays; B-155-T02: `cut` names those steps, so their record's row says it waits.
 function renderWithout(dir, config, problem) {
   const render = (root) => ({
     ledger: renderLedger(root, config),
@@ -134,7 +134,7 @@ function renderWithout(dir, config, problem) {
           const read = render(copy);
           for (const f of failed) problem(`${config.records}/${f.id}.md`, f.message);
           for (const t of read.tasks) if (cut[t.id]) t.dependsOn = [...(t.dependsOn ?? []), ...cut[t.id]];
-          return read;
+          return { ...read, cut };
         } catch (e) {
           error = e;
           id = named(e);
@@ -160,11 +160,12 @@ export function readSnapshot(dir, repo, ownerName, others = []) {
   }
   let ledger = null,
     ledgerFile = 'docs/BACKLOG.md',
-    tasks = [];
+    tasks = [],
+    cut = {};
   try {
     if (config) {
       layout = 'source-owned';
-      ({ ledger, tasks } = renderWithout(dir, config, problem));
+      ({ ledger, tasks, cut = {} } = renderWithout(dir, config, problem));
     } else if (existsSync(join(dir, ledgerFile))) {
       layout = 'authored';
       ledger = readFileSync(join(dir, ledgerFile), 'utf8');
@@ -239,6 +240,16 @@ export function readSnapshot(dir, repo, ownerName, others = []) {
     } catch (e) {
       problem(config ? config.records : ledgerFile, e.message);
     }
+  // B-155-T02: a record whose open step waited on a failing record's step says so, never that the step is ready; its
+  // rendered next stays when it names none of those steps (review of #495)
+  const done = new Set(['implemented', 'verified', 'closed']);
+  for (const row of rows.records) {
+    const waiting = tasks.filter((t) => t.parent === row.id && cut[t.id] && !done.has(t.status));
+    if (!waiting.length) continue;
+    const failing = [...new Set(waiting.flatMap((t) => cut[t.id]).map((d) => d.replace(/-T\d+$/, '')))];
+    const text = `${waiting.map((t) => `${t.id} waits on ${cut[t.id].join(', ')}`).join('; ')}; ${failing.join(', ')} ${failing.length > 1 ? 'fail' : 'fails'} the record check (problem row).`;
+    row.next = row.next && !waiting.some((t) => row.next.includes(t.id)) ? `${row.next} ${text}` : text;
+  }
   for (const t of tasks) {
     const file = `${config.tasks}/${t.id}.json`;
     rows.steps.push({
