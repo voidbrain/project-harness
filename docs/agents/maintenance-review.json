@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T01:07:39.954Z",
+  "reviewed": "2026-12-14T01:07:54.057Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
     "APPLY.md": "335e33a2e8250eca8e79db2cecc8fc347c91a15c581061be193acdc3619299f7",
-    "core/AGENTS.md": "56157df4655f0b81f3bbcff9b6c6a7722cbc642757a9b41efca21de84073149a",
-    "core/docs/agents/audit.md": "8c070e6d0751f32b6371004552d320e77c82815726a8ad47d7ee26f59c5a0d8e",
+    "core/AGENTS.md": "fd4653ebfe52e2154b91289e5079c25896d43e4986c5606999cba1db9046ce23",
+    "core/docs/agents/audit.md": "ac47fa8263c12ff7c741c13b50100ee54bff43696a432fc48c98d501428fdfeb",
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
@@ -23,7 +23,7 @@
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f8d75d85ccdb849b3eb9a46edd1a3112f100c6078b5cca51435d4552fa76aa2f",
-    "docs/agents/audit.md": "8c070e6d0751f32b6371004552d320e77c82815726a8ad47d7ee26f59c5a0d8e",
+    "docs/agents/audit.md": "ac47fa8263c12ff7c741c13b50100ee54bff43696a432fc48c98d501428fdfeb",
     "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -44,7 +44,7 @@
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
-    "docs/apply/reconcile.md": "a9bb6e628ffb3b08d72d1f486e5f7a9f1d851f17cdc84e712bac34493ae1bc74",
+    "docs/apply/reconcile.md": "4e01524c2fb6b93c29ddf9571f5763551e3945d6371fc3d06749ca126a685551",
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "7219db8a18a247f1febc960a250ee10f7414c4eba77643d2398f9a3017659fbe",
@@ -228,6 +228,12 @@
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
       "evidence": "F-127-T02 in #498: work-items categories writes a category proposal for every step without one, never writing a step; failing tests first; design review: one blocking finding (mixed resources) fixed"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/AGENTS.md",
+      "evidence": "F-139-T01 and F-139-T03 in #499: before a UI component or view, search the shared library and the project parts; the style guide UI families; the audit code row reads them; design review: two blocking findings fixed"
     }
   ]
 }
