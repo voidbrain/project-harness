@@ -447,6 +447,15 @@ test('F-139-T04: check-freshness refuses a reconcile that does not lower hand-bu
   assert.match(r.out, /record this reconcile's hand-built UI/);
   write(dir, { '.harness.json': reconciled({ version: '2.0.0', total: 3, previous: 3 }) });
   assert.match(freshness(dir).out, /hand-built UI did not go down at the 2\.0\.0 reconcile \(3, previous 3\)/);
+  // Review of F-139-T04: the first reconcile with a baseline has no previous total; a PR that lowers the baseline
+  // between reconciles keeps the recorded reconcile valid.
+  write(dir, { '.harness.json': reconciled({ version: '2.0.0', total: 3 }) });
+  assert.equal(freshness(dir).code, 0);
+  write(dir, {
+    '.harness.json': reconciled({ version: '2.0.0', total: 4, previous: 5 }),
+    'docs/ui-baseline.json': { version: 1, total: 3, files: { 'src/a.html': { button: 3 } } },
+  });
+  assert.equal(freshness(dir).code, 0);
 });
 
 test('check-freshness: merge-commit and squash merges are both found; a records-only PR is not', (t) => {
@@ -2571,7 +2580,7 @@ test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json,
   // --baseline never raises a count.
   r = run(dir, 'check-conventions.mjs', ['--baseline']);
   assert.equal(r.code, 1, r.out);
-  assert.match(r.out, /--baseline only lowers: src\/app\/plan\.html button rose from 2 to 3/);
+  assert.match(r.out, /--baseline only lowers: hand-built button rose from 2 to 3/);
   // Fewer: fails until the baseline is lowered in the same PR, then passes.
   write(dir, {
     'src/app/plan.html': '<bx-tabs>\n  <button>One</button>\n</bx-tabs>\n',
@@ -2587,6 +2596,24 @@ test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json,
     baseline({ 'src/app/plan.html': { button: 1 } }, 1),
   );
   assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  // Review of F-139-T04: code moved to another file passes once --baseline records the move (the role's total did not
+  // rise); the first --baseline writes the file; a hand-edited total that is not the sum is refused.
+  write(dir, {
+    'src/app/plan.html': '<bx-tabs />\n',
+    'src/app/ask.html': '<button>One</button>\n',
+    'src/app/ask.ts': "@Component({ selector: 'app-ask', templateUrl: './ask.html' })\nexport class Ask {}\n",
+  });
+  assert.match(run(dir, 'check-conventions.mjs').out, /src\/app\/ask\.html: 1 hand-built button, baseline 0/);
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  rmSync(join(dir, 'docs/ui-baseline.json'));
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(dir, 'docs/ui-baseline.json'), 'utf8')),
+    baseline({ 'src/app/ask.html': { button: 1 } }, 1),
+  );
+  write(dir, { 'docs/ui-baseline.json': baseline({ 'src/app/ask.html': { button: 1 } }, 0) });
+  assert.match(run(dir, 'check-conventions.mjs').out, /total the sum of the counts/);
 });
 
 // F-130-T02: with a concept registry (docs/entities.json: each entity's `file` and the `names` that define it), a listed

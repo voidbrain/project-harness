@@ -302,9 +302,10 @@ if (ui.roles !== undefined) {
   // HTML comments are blanked (line breaks kept), so commented-out markup is not reported.
   const uncommented = (code) => code.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
   const used = new Set();
-  const ledger = existsSync(join(root, 'docs/ui-baseline.json'))
-    ? join(root, 'docs/ui-baseline.json')
-    : null;
+  // F-139-T04: counted, not reported, once docs/ui-baseline.json exists or --baseline writes it the first time
+  const ledgerFile = join(root, 'docs/ui-baseline.json');
+  const writing = process.argv.includes('--baseline');
+  const ledger = existsSync(ledgerFile) || writing ? ledgerFile : null;
   const counts = {};
   for (const { role, part, match } of roles ?? []) {
     const builds = match.map((m) =>
@@ -349,76 +350,117 @@ if (ui.roles !== undefined) {
           `conventions.uiExceptions: ${e.file} builds no ${e.role} the role map lists: remove the exception`,
         );
   // F-139-T04: with docs/ui-baseline.json the hand-built roles, and --bx- token assignments outside
-  // conventions.uiTokenMap (the one token map), are counted per file and held to the baseline, which only goes down:
-  // a count above it fails, a lower total fails until --baseline lowers the file in the same PR.
+  // conventions.uiTokenMap (the one token map), are counted per file and held to the baseline, which only goes down: a
+  // count above it fails, and a lower total fails until --baseline rewrites the file in the same PR. --baseline refuses
+  // a role whose total rose, so hand-built code may move between files but never grow; without a file it writes the
+  // first one.
   if (ledger && roles) {
     const tokenMap = conventions.uiTokenMap;
-    if (tokenMap !== undefined && badPath(tokenMap))
-      problems.push('conventions.uiTokenMap must be a path inside the repository');
+    if (tokenMap !== undefined && (badPath(tokenMap) || !existsSync(join(root, tokenMap))))
+      problems.push('conventions.uiTokenMap must name a file inside the repository');
     const styled = SOURCE_DIRS.flatMap((dir) =>
       existsSync(join(root, dir))
         ? readdirSync(join(root, dir), { recursive: true })
-            .filter((f) => /\.(css|scss|ts|html)$/.test(f) && !/\.spec\.ts$/.test(f))
             .map((f) => join(root, dir, String(f)))
+            .filter(
+              (f) =>
+                /\.(css|scss|ts|html)$/.test(f) &&
+                !f.endsWith('.spec.ts') &&
+                !/\/(testing|node_modules)\//.test(fromRoot(f)) &&
+                statSync(f).isFile(),
+            )
         : [],
     );
     for (const file of styled) {
       const rel = relative(root, file).split(sep).join('/');
       if (rel === tokenMap) continue;
       const n = (readFileSync(file, 'utf8').match(/--bx-[\w-]+\s*:/g) ?? []).length;
-      if (n) (counts[rel] ??= {}).tokens = { n, part: 'the token map' };
+      if (n) (counts[rel] ??= {}).tokens = { n, part: 'the token map (conventions.uiTokenMap)' };
     }
-    const flat = Object.fromEntries(
-      Object.keys(counts)
-        .sort()
-        .map((f) => [
-          f,
-          Object.fromEntries(
-            Object.keys(counts[f])
-              .sort()
-              .map((r) => [r, counts[f][r].n]),
-          ),
-        ]),
-    );
-    const total = Object.values(flat).reduce(
-      (sum, f) => sum + Object.values(f).reduce((a, b) => a + b, 0),
-      0,
-    );
-    let base = null;
-    try {
-      base = JSON.parse(readFileSync(ledger, 'utf8'));
-    } catch {
-      // named below
-    }
-    if (!base || typeof base.files !== 'object' || base.files === null)
-      problems.push(
-        'docs/ui-baseline.json must hold { version: 1, total, files: { <file>: { <role>: count } } }',
+    // Files and roles sorted, zero counts left out, so two baselines compare by value.
+    const tidy = (files) =>
+      Object.fromEntries(
+        Object.keys(files)
+          .sort()
+          .map((f) => [
+            f,
+            Object.fromEntries(
+              Object.keys(files[f])
+                .sort()
+                .filter((r) => files[f][r] > 0)
+                .map((r) => [r, files[f][r]]),
+            ),
+          ])
+          .filter(([, roleCounts]) => Object.keys(roleCounts).length),
       );
-    else {
-      const rose = [];
+    const flat = tidy(
+      Object.fromEntries(
+        Object.entries(counts).map(([f, rs]) => [
+          f,
+          Object.fromEntries(Object.entries(rs).map(([r, c]) => [r, c.n])),
+        ]),
+      ),
+    );
+    const sum = (files) =>
+      Object.values(files).reduce((a, f) => a + Object.values(f).reduce((b, n) => b + n, 0), 0);
+    const byRole = (files) => {
+      const out = {};
+      for (const f of Object.values(files))
+        for (const [r, n] of Object.entries(f)) out[r] = (out[r] ?? 0) + n;
+      return out;
+    };
+    let base = existsSync(ledgerFile) ? null : { version: 1, total: 0, files: null };
+    if (!base)
+      try {
+        base = JSON.parse(readFileSync(ledgerFile, 'utf8'));
+      } catch {
+        // named below
+      }
+    const valid =
+      base?.files === null ||
+      (base &&
+        typeof base.files === 'object' &&
+        !Array.isArray(base.files) &&
+        Object.values(base.files).every(
+          (f) =>
+            f &&
+            typeof f === 'object' &&
+            Object.values(f).every((n) => Number.isInteger(n) && n >= 0),
+        ) &&
+        base.total === sum(base.files));
+    if (!valid)
+      problems.push(
+        'docs/ui-baseline.json must hold { version: 1, total, files: { <file>: { <role>: count } } }, total the sum of the counts',
+      );
+    else if (writing) {
+      const was = base.files ? byRole(base.files) : null;
+      const rose = was ? Object.entries(byRole(flat)).filter(([r, n]) => n > (was[r] ?? 0)) : [];
+      if (rose.length)
+        problems.push(
+          ...rose.map(
+            ([r, n]) => `--baseline only lowers: hand-built ${r} rose from ${was[r] ?? 0} to ${n}`,
+          ),
+        );
+      else
+        writeFileSync(
+          ledgerFile,
+          `${JSON.stringify({ version: 1, total: sum(flat), files: flat }, null, 2)}\n`,
+        );
+    } else {
+      const known = tidy(base.files);
+      let rose = false;
       for (const [f, roleCounts] of Object.entries(flat))
         for (const [r, n] of Object.entries(roleCounts))
-          if (n > (base.files[f]?.[r] ?? 0))
-            rose.push([f, r, n, base.files[f]?.[r] ?? 0, counts[f][r].part]);
-      if (process.argv.includes('--baseline')) {
-        if (rose.length)
-          problems.push(
-            ...rose.map(
-              ([f, r, n, was]) => `--baseline only lowers: ${f} ${r} rose from ${was} to ${n}`,
-            ),
-          );
-        else
-          writeFileSync(ledger, `${JSON.stringify({ version: 1, total, files: flat }, null, 2)}\n`);
-      } else {
-        for (const [f, r, n, was, part] of rose)
-          problems.push(
-            `${f}: ${n} hand-built ${r}, baseline ${was}: use ${part} (docs/ui-baseline.json)`,
-          );
-        if (!rose.length && JSON.stringify(flat) !== JSON.stringify(base.files))
-          problems.push(
-            `hand-built UI went down to ${total} (baseline ${base.total}): run node tools/check-conventions.mjs --baseline and commit docs/ui-baseline.json in this PR`,
-          );
-      }
+          if (n > (known[f]?.[r] ?? 0)) {
+            rose = true;
+            problems.push(
+              `${f}: ${n} hand-built ${r}, baseline ${known[f]?.[r] ?? 0}: use ${counts[f][r].part} (docs/ui-baseline.json); moved from another file? run --baseline`,
+            );
+          }
+      if (!rose && JSON.stringify(flat) !== JSON.stringify(known))
+        problems.push(
+          `hand-built UI went down to ${sum(flat)} (baseline ${base.total}): run node tools/check-conventions.mjs --baseline and commit docs/ui-baseline.json in this PR`,
+        );
     }
   }
 }
