@@ -18,6 +18,7 @@ import {
   headerSegment,
   nextSteps,
   closeRecord,
+  proposeCategories,
   nameRecordPr,
   nextNumber,
   openPr,
@@ -3945,4 +3946,104 @@ test('F-145-T01: a record accepts an optional mock under docs/design/<feature>/ 
     withMockFiles(bad.root);
     assert.throws(() => renderLedger(bad.root, bad.planned), /F-001: mock/, JSON.stringify(mock));
   }
+});
+
+// F-127-T02: a category proposal for every step without one, open and closed alike (owner 2026-12-09), from what is
+// there (nerv docs/decisions/workshop-v2.md §1, "Migration, once"); an uncertain step (two rules or none) is not
+// guessed. The proposal is a file; the steps are never written.
+test('F-127-T02: categories proposes a category per step without one, with its reason, never guessing', () => {
+  const s = (id, more) => ({ ...task(id), resources: [], capabilities: [], ...more });
+  const rows = proposeCategories([
+    s('F-001-T01', { runner: 'owner' }),
+    s('F-001-T02', { effort: { ownerKind: 'decision' }, status: 'closed' }),
+    s('F-001-T03', { runner: 'night' }),
+    s('F-001-T04', { capabilities: ['evaluation'] }),
+    s('F-001-T05', { title: 'Run the Italian campaign' }),
+    s('F-001-T06', { resources: ['docs/guide.md', 'README.md'], status: 'verified' }),
+    s('F-001-T07', { resources: ['src/a.ts', 'tools/b.mjs'] }),
+    s('F-001-T08', { resources: ['https://example.com/paper'] }),
+    s('F-001-T09', { resources: ['src/a.ts', 'docs/a.md'] }),
+    s('F-001-T10', { runner: 'night', capabilities: ['evaluation'] }),
+    s('F-001-T11', { resources: ['AGENTS.md'] }),
+    s('F-001-T12', { category: 'code' }),
+  ]);
+  const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+  assert.deepEqual(
+    rows.map((r) => [r.id, r.category]),
+    [
+      ['F-001-T01', 'owner-check'],
+      ['F-001-T02', 'owner-check'],
+      ['F-001-T03', 'night-run'],
+      ['F-001-T04', 'evaluation'],
+      ['F-001-T05', 'evaluation'],
+      ['F-001-T06', 'docs'],
+      ['F-001-T07', 'code'],
+      ['F-001-T08', 'research'],
+      ['F-001-T09', 'code'], // review of #498 (deliberate change): docs is for docs-only lists (workshop-v2.md §1)
+      ['F-001-T10', null],
+      ['F-001-T11', null],
+    ],
+    'a step that has a category is left out',
+  );
+  assert.match(by['F-001-T10'].reason, /night-run and evaluation/);
+  assert.match(by['F-001-T11'].reason, /nothing to go on/);
+  assert.match(by['F-001-T07'].reason, /src\/a\.ts/);
+  assert.equal(by['F-001-T02'].status, 'closed');
+});
+
+test('F-127-T02: work-items categories writes the proposal file and leaves every step as it was', (t) => {
+  const root = closable(t);
+  const before = readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8');
+  const r = spawnSync(process.execPath, [resolve('core/tools/work-items.mjs'), 'categories', '--out=proposal.md'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  assert.equal(r.status, 0, r.stderr);
+  const text = readFileSync(join(root, 'proposal.md'), 'utf8');
+  assert.match(text, /^# Category proposal/);
+  assert.match(text, /\| F-001-T01 \| implemented \| /);
+  assert.match(r.stdout, /proposal\.md/);
+  assert.equal(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'), before);
+});
+
+// F-138-T01: an optional marks on a step, { kind, label }: the kind is rule, format, process, release or tool, the
+// label one line; a trend chart marks the day the step closes.
+test('F-138-T01: an optional marks on a step, one of five kinds with a one-line label', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (marks) =>
+    json(join(root, config.tasks, 'F-001-T01.json'), { ...task('F-001-T01'), parent: 'F-001', effort, marks });
+  for (const kind of ['rule', 'format', 'process', 'release', 'tool']) {
+    step({ kind, label: 'Merge trains are the default' });
+    assert.deepEqual(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').marks, {
+      kind,
+      label: 'Merge trains are the default',
+    });
+  }
+  for (const marks of [
+    'rule',
+    null,
+    ['rule'],
+    { kind: 'Rule', label: 'x' },
+    { kind: 'design', label: 'x' },
+    { kind: 'rule' },
+    { kind: 'rule', label: '' },
+    { kind: 'rule', label: 'two\nlines' },
+    { kind: 'rule', label: 'a | b' },
+    { kind: 'rule', label: 'x'.repeat(121) },
+    { kind: 'rule', label: ' padded ' },
+    { kind: 'rule', label: 'a\rb' },
+    { kind: 'rule', label: 'x', extra: 1 },
+  ])
+    assert.throws(() => (step(marks), taskCatalog(root, planned)), /Invalid marks/, JSON.stringify(marks));
 });
