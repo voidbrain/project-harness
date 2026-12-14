@@ -368,4 +368,4 @@ Merge train #520: #516, #518, merged together from main and tested by one CI run
 
 ## 2026-12-14 — B-175 closed, release 14.2.1
 
-[#531](https://github.com/voidbrain/project-harness/pull/531) (work:pr refuses a record ID unless --all-steps) and [#532](https://github.com/voidbrain/project-harness/pull/532) (release 14.2.1, tag v14.2.1 published) merged on green CI; B-175 closed by this records-only PR.
+[#531](https://github.com/voidbrain/project-harness/pull/531) (work:pr refuses a record ID unless --all-steps) and [#532](https://github.com/voidbrain/project-harness/pull/532) (release 14.2.1, tag v14.2.1 published) merged on green CI; B-175 closed by [#533](https://github.com/voidbrain/project-harness/pull/533), records only.
