@@ -6,7 +6,8 @@
   "goal": "Angular add-on installs the Bricks app shell when the project has UI",
   "status": "planned",
   "acceptance": [
-    "When a project has UI, the Angular add-on of apply-harness installs the Bricks app shell that bricks:F-064-T01 documents (version, layout, theme tokens); a project without UI is left as before; a test for both cases"
+    "When a project has UI, the Angular add-on of apply-harness installs the Bricks app shell that bricks:F-064-T01 documents (version, layout, theme tokens); a project without UI is left as before; a test for both cases",
+    "2026-12-14: waits on bricks:F-064-T01: Bricks has no app shell released (latest tag v0.33.0); its record is only opened, in bricks#342 (not merged). Resume when a Bricks release documents the shell (version, layout, theme tokens)."
   ],
   "dependsOn": [
     "bricks:F-064-T01"

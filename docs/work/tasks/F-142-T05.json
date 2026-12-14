@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-142-T05",
+  "parent": "F-142",
+  "title": "The join checklist prints coordinator:F-046's solution.mjs add command once it ships",
+  "goal": "One command in place of the hand-written .solution.json entry",
+  "status": "planned",
+  "acceptance": [
+    "When coordinator:F-046-T01 has shipped solution.mjs add, tools/join-checklist.mjs prints that command for the target instead of the JSON entry; test updated"
+  ],
+  "dependsOn": [
+    "coordinator:F-046-T01"
+  ],
+  "resources": [
+    "tools/join-checklist.mjs",
+    "tools/test-join-checklist.mjs",
+    "docs/work/records/F-142.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
