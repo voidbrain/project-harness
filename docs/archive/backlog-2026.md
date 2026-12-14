@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 5 | 14 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 6 | 14 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -7276,6 +7276,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### F-127
+
+**Every step names its category: code, docs, research, evaluation, owner check, night run, purchase or hardware**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: harness #526 merged with green CI: every step of the eight repositories names its category and each records categoryRequired (F-127-T03, owner 2026-12-14); the T02 tool produced every proposal.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV's adopted Workshop design (nerv docs/decisions/workshop-v2.md §1, owner decision 2026-12-02) makes the category an explicit task field, set through the harness first because every project shares the task schema. No harness record planned it; found by NERV queue 1 on 2026-12-05 (nerv:F-164-T03 waits on it). |
+| **Reproduce** | A task JSON has no category field; check:work neither accepts nor requires one. |
+| **Check** | F-127-T01: the schema takes an optional category from the eight values and check:work validates it; F-127-T02: a migration tool proposes a category for every open step; F-127-T03: the owner confirms the proposed values before they are written; after the migration a new step must carry one. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: harness #526 merged with green CI: every step of the eight repositories names its category and each records categoryRequired (F-127-T03, owner 2026-12-14); the T02 tool produced every proposal. 2026-12-14: F-127-T02 implemented (#498; tests failing first): node tools/work-items.mjs categories [--out=<file>] writes a proposal (default category-proposal.md) for every step without a category, open, verified and closed alike: owner-check for runner owner or owner work, night-run for runner night, evaluation for an evaluation capability or an evaluate/campaign title, else code (any source path), docs (documentation paths only) or research (links only; derived from the acceptance, not the decision) from the resources; two rules or none: not guessed, the row says why. Assumption (cheap to undo): AGENTS.md, new.mjs's placeholder resource, is left out of every resources list. Review of #498: a list with source and docs paths is code, as the decision's docs-only rule says. On this repository: 294 steps without a category, 276 proposed, 18 to decide. Documented in docs/backlog/steps.md. 2026-12-07: release 12.1.0 prepared (VERSION, CHANGELOG; [#415](https://github.com/voidbrain/project-harness/pull/415); owner 2026-12-07: "release now"). 2026-12-07: F-127-T01 implemented (category field, categoryRequired, npm run new --category, docs); the release waits on the owner (12.1.0 now with F-125-T03, or with F-125-T05). 2026-12-05: opened from NERV queue 1's report (nerv:F-164-T03 waits on it); first step F-127-T01. PR / evidence: [#406](https://github.com/voidbrain/project-harness/pull/406)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
 
 </details>
 

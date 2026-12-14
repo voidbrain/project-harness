@@ -361,3 +361,7 @@ Merge train #520: #516, #518, merged together from main and tested by one CI run
 ## 2026-12-14 — step categories (🦺 Harness:F-127-T03)
 
 [#526](https://github.com/voidbrain/project-harness/pull/526), records only: every step names its category, from `work-items.mjs categories` and the owner's answer of 2026-12-14 (only the rows without a proposal named); `workItems.categoryRequired: true` records the project as migrated. 11 open steps: 9 code, 1 owner-check, 1 docs. 284 verified and closed steps: 266 code, 12 owner-check, 4 docs, 2 evaluation.
+
+## 2026-12-14 — F-127 closed
+
+[#528](https://github.com/voidbrain/project-harness/pull/528), records only: F-127-T03 and F-127 closed after the category migration (#526) merged.
