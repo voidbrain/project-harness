@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T10:15:52.571Z",
+  "reviewed": "2026-12-14T10:48:57.400Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -38,7 +38,7 @@
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
     "docs/agents/skills-discovery.md": "ad322a2b93f2dc1b8f27d0b052248d57c050ca852077589ba889447577357057",
-    "docs/agents/skills.md": "7da9fc43bd0886b06580cc15b9a45e47d097c6fa7fca627bf7ed0f0202a409a1",
+    "docs/agents/skills.md": "19188993940c915ad662a6a7d2d633d5fb177799ca51cb1e802d8ac0e5d22c74",
     "docs/agents/solution-profile.md": "a817895f48345e60103937226c2702bbbd07aeac08193e45f03d8a9d1e832015",
     "docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "docs/agents/work-usage-launch.md": "3225858b8b840322d2bb073f30659c376826eea3d1f772df8582fb37eef74465",
@@ -276,6 +276,12 @@
       "disposition": "implemented",
       "target": "tools/join-checklist.mjs",
       "evidence": "F-142-T03: docs/apply/adopt.md step 5 ends apply-harness with the join-the-ecosystem checklist printed by tools/join-checklist.mjs (writes nothing); tools/test-join-checklist.mjs; fresh-context review findings fixed."
+    },
+    {
+      "kind": "skill",
+      "disposition": "implemented",
+      "target": "skills/modern-web-guidance/SKILL.md",
+      "evidence": "F-143-T03 (owner 2026-12-14: adopt pinned, telemetry off): modern-web-guidance pinned to 1.0.4 with integrity, DISABLE_TELEMETRY=1 and --telemetry=false on every call; review record in core/docs/agents/skills.md \"Adopted external skills\"; fresh-context review, should-fix fixed."
     }
   ]
 }

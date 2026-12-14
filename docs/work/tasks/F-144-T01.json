@@ -4,7 +4,7 @@
   "parent": "F-144",
   "title": "Trial gortex on NERV with five tasks against code:map, and recommend",
   "goal": "Trial gortex on NERV with five tasks against code:map, and recommend",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A measured trial on NERV (the largest repository): the same five tasks with and without it, tokens and time per task, answer quality; what it stores and sends (local only?), its install script read before running; versus code:map; a recommendation for the owner",
     "2026-12-14, implemented: docs/evaluations/2026-12-14-gortex-trial.md. gortex v0.64.13 run sandboxed in a scratch folder (checksum checked, install script read and not run, HOME pointed into the scratch folder, nothing written outside it, daemon stopped) on a NERV snapshot (0ae43c414), five tasks against code:map and grep: 2–3× fewer bytes where answers match, callers incomplete (9 of 35 files missed), 474 MB store, 104 s index, a resident daemon; local only, telemetry off, no network seen. Recommendation: do not adopt now. Owner decision: F-144-T02."
@@ -27,8 +27,8 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
     "agentHours": 0
   },
