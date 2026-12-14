@@ -1,0 +1,120 @@
+// F-142-T04: the Angular add-on wires the 🧱 Bricks app shell into a project with UI, and leaves one without UI as it
+// was; the join checklist then marks the shell done. npm is a stub on PATH: no network, no install.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync, spawnSync } from 'node:child_process';
+
+const tool = join(process.cwd(), 'tools/bricks-shell.mjs');
+const checklist = join(process.cwd(), 'tools/join-checklist.mjs');
+
+// A fresh `ng new` project, cut down to what the add-on reads.
+const angularJson = (projectType) => ({
+  version: 1,
+  projects: {
+    'sample-app': {
+      projectType,
+      root: '',
+      sourceRoot: 'src',
+      architect: {
+        build: {
+          builder: '@angular/build:application',
+          options: { browser: 'src/main.ts', index: 'src/index.html', styles: ['src/styles.css'] },
+        },
+      },
+    },
+  },
+});
+
+function fixture(t, projectType) {
+  const root = join(realpathSync(mkdtempSync(join(tmpdir(), 'harness shell '))), 'sample-app');
+  t.after(() => rmSync(join(root, '..'), { recursive: true, force: true }));
+  const files = {
+    'angular.json': JSON.stringify(angularJson(projectType), null, 2) + '\n',
+    'package.json':
+      JSON.stringify({ name: 'sample-app', dependencies: { '@angular/core': '^22.3.0' } }, null, 2) + '\n',
+    'src/index.html': '<!doctype html>\n<html lang="en">\n  <body>\n    <app-root></app-root>\n  </body>\n</html>\n',
+    'src/styles.css': '',
+  };
+  for (const [f, text] of Object.entries(files)) {
+    mkdirSync(join(root, f, '..'), { recursive: true });
+    writeFileSync(join(root, f), text);
+  }
+  const git = (...a) => execFileSync('git', ['-C', root, ...a], { stdio: 'ignore' });
+  git('init', '-q', '-b', 'main');
+  git('remote', 'add', 'origin', 'https://github.com/example-owner/sample-app.git');
+  git('add', '-A');
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'init');
+  // The npm stub: `npm view` answers the latest release, every call is logged.
+  const bin = join(root, '..', 'bin');
+  mkdirSync(bin);
+  writeFileSync(
+    join(bin, 'npm'),
+    `#!/bin/sh\necho "$@" >> "${join(root, '..', 'npm.log')}"\n[ "$1" = view ] && echo 0.33.0\nexit 0\n`,
+  );
+  chmodSync(join(bin, 'npm'), 0o755);
+  writeFileSync(join(root, '..', 'npm.log'), '');
+  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+  const run = (script) => spawnSync(process.execPath, [script, root], { encoding: 'utf8', env });
+  const read = (f) => readFileSync(join(root, f), 'utf8');
+  return { root, run, read, npm: () => read('../npm.log') };
+}
+
+test('bricks-shell: a project with UI gets the latest Bricks pinned, its styles and a theme; checklist marks it done', (t) => {
+  const { root, run, read, npm } = fixture(t, 'application');
+  const before = run(checklist);
+  assert.equal(before.status, 0, before.stderr);
+  assert.match(before.stdout, /- \[ \] .*Bricks app shell.*bricks-shell\.mjs/);
+
+  const r = run(tool);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(read('package.json')).dependencies['@voidbrain/bricks'], '0.33.0');
+  assert.deepEqual(JSON.parse(read('angular.json')).projects['sample-app'].architect.build.options.styles, [
+    'node_modules/@voidbrain/bricks/styles/bricks.css',
+    'src/styles.css',
+  ]);
+  assert.match(read('src/index.html'), /<body data-bx-theme="base">/);
+  assert.match(npm(), /^view @voidbrain\/bricks version\ninstall\n$/);
+
+  const again = run(tool);
+  assert.equal(again.status, 0, again.stderr);
+  assert.equal(
+    execFileSync('git', ['-C', root, 'diff', '--name-only', 'HEAD'], { encoding: 'utf8' }),
+    'angular.json\npackage.json\nsrc/index.html\n',
+  );
+  assert.equal(JSON.parse(read('angular.json')).projects['sample-app'].architect.build.options.styles.length, 2);
+  assert.equal(read('src/index.html').match(/data-bx-theme/g).length, 1);
+  assert.match(npm(), /^view @voidbrain\/bricks version\ninstall\n$/, 'a pinned Bricks is kept, npm not run again');
+
+  const after = run(checklist);
+  assert.match(after.stdout, /- \[x\] .*Bricks app shell.*@voidbrain\/bricks 0\.33\.0/);
+  assert.doesNotMatch(after.stdout, /does not use 🧱 Bricks/);
+});
+
+test('bricks-shell: a project without UI is left as it was', (t) => {
+  const { root, run, npm } = fixture(t, 'library');
+  const r = run(tool);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /no UI/);
+  assert.equal(execFileSync('git', ['-C', root, 'status', '--porcelain'], { encoding: 'utf8' }), '');
+  assert.equal(npm(), '');
+  assert.doesNotMatch(run(checklist).stdout, /Bricks app shell/);
+});
+
+test('bricks-shell: refuses a folder with no angular.json, and leaves package.json as it was when npm install fails', (t) => {
+  const { root, run, read } = fixture(t, 'application');
+  rmSync(join(root, 'angular.json'));
+  const none = run(tool);
+  assert.equal(none.status, 2);
+  assert.match(none.stderr, /No angular\.json/);
+
+  execFileSync('git', ['-C', root, 'checkout', '-q', 'angular.json']);
+  writeFileSync(join(root, '..', 'bin', 'npm'), `#!/bin/sh\n[ "$1" = view ] && echo 0.33.0 && exit 0\nexit 1\n`);
+  const failed = run(tool);
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /npm install failed/);
+  assert.equal(execFileSync('git', ['-C', root, 'status', '--porcelain'], { encoding: 'utf8' }), '');
+  assert.ok(!read('package.json').includes('bricks'));
+});
