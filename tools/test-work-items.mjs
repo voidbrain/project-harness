@@ -2616,7 +2616,7 @@ test('B-159: with JSON records, openPr names the PR in each open step and rename
   json(join(root, '.harness.json'), { workItems: c });
   writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, c));
   const f = fakes(14);
-  const done = await openPr(root, c, ['F-001'], [], f);
+  const done = await openPr(root, c, ['F-001'], [], { ...f, allSteps: true });
   assert.equal(done.number, 14);
   assert.equal(done.followUp, true);
   const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
@@ -2631,6 +2631,39 @@ test('B-159: with JSON records, openPr names the PR in each open step and rename
     JSON.stringify(adds),
   );
   assert.equal(checkWorkItems(root).enabled, true);
+});
+test('B-175: with JSON records, a record ID is refused naming the step form unless allSteps is given', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  migrateRecords(root, planned);
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  assert.throws(() => nameRecordPr(root, c, ['F-001'], 14, 'o/r'), /F-001-T01.*--all-steps/);
+  const f = fakes(14);
+  await assert.rejects(openPr(root, c, ['F-001'], [], f), /F-001-T01/);
+  assert.equal(f.calls.filter((x) => x[1] === 'commit' || x[1] === 'push').length, 0, 'nothing was written or pushed');
+  const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  assert.equal(step.prs?.length ?? 0, 0);
+});
+test('B-175: with JSON records, a step ID names the PR in that step only', (t) => {
+  const { root, planned } = markdownRecord(t);
+  migrateRecords(root, planned);
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  const { changed } = nameRecordPr(root, c, ['F-001-T01'], 14, 'o/r');
+  assert.deepEqual(changed, [`${config.tasks}/F-001-T01.json`]);
+  const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  assert.deepEqual(
+    step.prs.map((p) => p.pr),
+    [14],
+  );
+  assert.throws(() => nameRecordPr(root, c, ['F-001-T99'], 14, 'o/r'), /No step F-001-T99/);
+  assert.throws(() => nameRecordPr(root, c, ['F-001-T01', 'F-001'], 15, 'o/r'), /--all-steps/);
+  const again = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  assert.deepEqual(
+    again.prs.map((p) => p.pr),
+    [14],
+    'a refused call writes nothing',
+  );
 });
 test('F-094: openPr refuses no records, a dirty tree, the default branch, an open PR and foreign options', async (t) => {
   const root = closable(t);

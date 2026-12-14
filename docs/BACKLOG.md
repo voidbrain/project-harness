@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 1.75 h across 4 open steps of 1 feature and 1 other record. Generated from the task files.
+**Remaining effort:** 2.75 h across 5 open steps of 1 feature and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -102,6 +102,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="b-175"></a>[🐞 B-175](#top)
+
+**work:pr writes the PR into every open step when given a record ID**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-175-T01 — work:pr writes the PR into every open step when given a record ID (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-14: npm run work:pr -- F-164 <PR> names the PR in every open step of the record (56 steps in NERV#1669; all 12 F-170 steps in NERV#1646); agents then revert by hand. |
+| **Reproduce** | In a project with JSON records, run work:pr with a record ID (F-164) instead of a step ID (F-164-T11): every open step gets the PR. |
+| **Check** | A record ID of a JSON record is refused with a message naming the step form (F-164-T11) unless --all-steps is given; step IDs name only that step; Markdown records keep the PR / evidence row. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-175-t01"></a>B-175-T01 — work:pr writes the PR into every open step when given a record ID | — | 0 h | 1 h | Planned | templates-and-rules | PR #531 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-175.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-175-T01: PR #531 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
