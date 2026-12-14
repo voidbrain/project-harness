@@ -4,7 +4,7 @@
   "parent": "B-178",
   "title": "Brief carries the stop-at-ready waiting rule (failing test first)",
   "goal": "Brief carries the stop-at-ready waiting rule (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-178-T01: a test, committed failing first, shows the stop-at-ready brief carries the waiting rule worded from parallel-work-landing.md and checkBrief names it when missing; every other brief line is unchanged."
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
