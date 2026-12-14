@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-144-T02",
+  "parent": "F-144",
+  "title": "Owner: adopt gortex or not, after the trial",
+  "goal": "A recorded decision",
+  "status": "planned",
+  "acceptance": [
+    "The owner reads docs/evaluations/2026-12-14-gortex-trial.md and decides: not now (the recommendation), or adopt, with a step to install and wire it"
+  ],
+  "dependsOn": [
+    "F-144-T01"
+  ],
+  "resources": [
+    "docs/evaluations/2026-12-14-gortex-trial.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 agent; reading a one-page report",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
