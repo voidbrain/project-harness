@@ -4,9 +4,10 @@
   "parent": "B-174",
   "title": "Add the JSDoc block on plan() to the template's verification.mjs",
   "goal": "Add the JSDoc block on plan() to the template's verification.mjs",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "core/tools/verification.mjs carries the JSDoc block; the file is otherwise unchanged and its tests pass"
+    "core/tools/verification.mjs carries the JSDoc block; the file is otherwise unchanged and its tests pass",
+    "2026-12-14, implemented: verified on main c8d0fce0: core/tools/verification.mjs (and tools/verification.mjs) carry the five-line JSDoc block on plan() (merged in #527, commit 76e340c2, released in 14.2.1), the file is otherwise unchanged in that commit, and tools/test-verification.mjs passes. The step had no status change when #527 merged."
   ],
   "dependsOn": [],
   "resources": [
