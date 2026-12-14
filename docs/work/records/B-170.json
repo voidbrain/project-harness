@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-170",
-  "kind": "bug",
-  "title": "A merge-train test runs close to its 20 s timeout and fails under load",
-  "priority": "P3",
-  "opened": "2026-12-13",
-  "reviewed": "2026-12-13"
-}

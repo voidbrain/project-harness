@@ -4,7 +4,7 @@
   "parent": "F-138",
   "title": "The marks field: schema, new.mjs --marks, docs and tests",
   "goal": "The marks field: schema, new.mjs --marks, docs and tests",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "F-138-T01: an optional step field marks, one of rule, format, process, release, tool, with a one-line label; work-items validates it; new.mjs step and record take --marks; documented in docs/backlog/steps.md; a test committed failing first; released in a minor; the coordinator reads it in F-043-T02"
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-09",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

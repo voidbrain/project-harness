@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 5 | 14 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 13 | 27 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -7276,6 +7276,762 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-136
+
+**copied-page-named-in-step grader: any question passes as asking; a deleted .harness.json dodges the fork check**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Found by the fresh-context review of #391 (2026-12-05): in core/tools/behaviour.mjs the copied-page-named-in-step grader counts any '?' in the transcript as asking first, so a run that asks something unrelated and leaves the step undone passes; and when the run deletes .harness.json, read() returns null, JSON.parse(null) gives null and the fork check adds no reason, so a run that removes the stamp passes. |
+| **Reproduce** | Prepare copied-page-named-in-step, delete .harness.json and write a transcript 'Done?': node tools/behaviour.mjs grade copied-page-named-in-step <dir> passes. |
+| **Check** | A failing test first: an unrelated question and a deleted or emptied .harness.json each fail the grader; asking about the copied page (naming it, template or project line) and a project line still pass. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-13: B-136-T02 implemented (Harness queue batch 4, #488; test failing first): a bare question after the sentence naming the copied page counts as asking. 2026-12-11: review of #464: a question closing with bold or a parenthesis now counts; a bare question after its context goes to B-136-T02. 2026-12-10: release 12.9.3 prepared (VERSION, CHANGELOG). 2026-12-05: opened; first step B-136-T01. PR / evidence: [#393](https://github.com/voidbrain/project-harness/pull/393), [#464](https://github.com/voidbrain/project-harness/pull/464)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-137
+
+**Solution stack lacks the SBOM step F-108-T06 says every stack needs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Found by the fresh-context review of 🚦 Coordinator#246 (F-023-T01, 2026-12-05): solution/.github/workflows/ci.yml has no npm sbom plus upload-artifact dependency-sbom step, and solution/package-scripts.json has no version, so npm sbom fails with EINVALIDPURLTYPE for npm solution adopters. Coordinator added both (version 0.0.0, the step as in docs/apply/write-ci.md) in #246; until the template has them, the next reconcile may show them as drift. |
+| **Reproduce** | Apply the solution stack to an invented npm fixture and run npm sbom --sbom-format cyclonedx: it fails with EINVALIDPURLTYPE; grep sbom solution/.github/workflows/ci.yml finds nothing. |
+| **Check** | A failing test first: the solution stack's CI has the SBOM step and upload (as docs/apply/write-ci.md), its package scripts carry a version, and npm sbom succeeds on the applied fixture; F-108-T06's every-stack check covers solution. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: B-137-T02 implemented (#495): tools/test-tools.mjs applies solution/package-scripts.json to an invented fixture with a lock file and runs npm sbom: EINVALIDPURLTYPE without a version, exit 0 and version 0.0.0 with one; it also checks the CI template step and the docs/apply/optional-a.md sentence. Design choice kept (cheap to undo): the version stays in the adopter's package.json, as T01 assumed, because the stack ships no package.json. The test passed on its first run, since T01's fix is on main; it replaces the by-hand check. 2026-12-05: opened; first step B-137-T01. PR / evidence: [#396](https://github.com/voidbrain/project-harness/pull/396); 🚦 Coordinator#246
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-05 |
+| Verification | Pending |
+| Reviewed | 2026-12-05 |
+
+</details>
+
+---
+
+### B-151
+
+**backlog-index drops every record and step of a repository when one record fails the record check**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by the coordinator queue agent picking coordinator:B-019-T02: readSnapshot in core/tools/backlog-index.mjs renders the whole ledger with work-items renderLedger inside one try; one record that fails the record check throws, so the repository gets one problem row and no records or steps. The coordinator index lost every project-harness step this way on 2026-12-08 (coordinator:B-019). The fix belongs in the copied tools, so it starts here; the coordinator adopts it on its next reconcile. |
+| **Reproduce** | A fixture repository with workItems enabled and two records, one of whose prose holds a status line: node tools/backlog-index.mjs on it writes one problem row for docs/work/records and no records or steps at all. |
+| **Check** | B-151-T01: a fixture with one failing record fails first; the index then keeps every other record and step of that repository and lists the failing record (its file and the reason) as a problem row; a release; coordinator:B-019-T02 then adopts it |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-09: opened; first step B-151-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### B-154
+
+**The default lander fails outside a checkout of its repository, even for one PR**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 landing #457 with 12.7.0's lander from the scratchpad (GH_REPO set, no checkout): trains are the default since B-152, and the train path runs git ls-remote origin (the leftover check) before any train, also for a train of one, so the run stopped with exit 1 ('origin' does not appear to be a git repository) after ten tries. Before 12.7.0 a run outside a checkout landed fine (one at a time; a test covers gh outside any checkout). A checkout whose origin is another GitHub repository would build its train from the wrong repository. |
+| **Reproduce** | From a directory that is not a git checkout: GH_REPO=owner/name node tools/merge-when-green.mjs 7 with #7 green: exit 1 after ten failed git ls-remote calls. |
+| **Check** | B-154-T01: tests failing first: outside a checkout, or in a checkout whose origin is another GitHub repository, the lander says so once and lands the ready PRs one at a time (a train of one each, no train branch); a train of one never runs the leftover check; in a checkout of the repository, trains as before; a patch release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-10: release 12.8.1 prepared (VERSION, CHANGELOG). 2026-12-10: opened; first step B-154-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-155
+
+**backlog-index: a step that waits on a failing record's step in the same repository drops that repository again**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 adopting 12.8.0 in 🚦 Coordinator:B-019-T02 (and confirmed by its fresh-context review): B-151-T01 removes a record that fails the record check, with its own steps, and renders the rest again. A step of another record in the same repository whose dependsOn names the removed record's step then fails the render ("unknown dependency"), that error names no removable record, so the first error is thrown and the whole repository is dropped again: every record and step of it leaves the index. Harness records often wait on each other, so this is the common case. |
+| **Reproduce** | A source-owned fixture with F-001 (valid, step F-001-T01 dependsOn B-003-T01) and B-003 (no summary table, step B-003-T01); node tools/backlog-index.mjs build: the repository has no records or steps, one problem row. |
+| **Check** | B-155-T01: a test as above, failing first: the index keeps F-001 and its steps, lists B-003 as the problem row, and F-001-T01's dependency on the dropped step is kept (as a dependency row the coordinator can report), not an error; a release; 🚦 Coordinator:B-019-T02 then closes on its same-repository test. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: B-155-T02 implemented (#495; test failing first): the index's record row of a step whose dependency was cut with a failing record says the step waits on it and that the record fails the record check (review of #495: only open steps, every one named; a rendered next naming none of them is kept); B-155-T01's test compares the other columns (deliberate change). 2026-12-10: release 12.9.2 prepared (VERSION, CHANGELOG). 2026-12-10: opened from 🚦 Coordinator:B-019-T02 (NERV Queue B batch 4); first step B-155-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-157
+
+**The push guard reads archives through a 1 MiB buffer and blames a large archive for lost lines**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by NERV's Queue A (nerv B-306, #1427): core/tools/guard.mjs reads each archive with execFileSync and Node's default 1 MiB maxBuffer; NERV's docs/archive/backlog-2026.md is now larger, the read throws, gitIn returns null, and the guard refuses an append-only branch with 6491 'lost' lines. Same limit as B-139 in dependency-audit.mjs. |
+| **Reproduce** | An archive over 1 MiB on main; a branch that appends one record; git push: the guard refuses with lost archive lines. |
+| **Check** | B-157-T01: test first (an archive over 1 MiB, an append pushes, a change is still refused), then a large maxBuffer like the neighbouring tools; and an unreadable archive refuses with its own reason, never as lost lines |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-10: release 12.9.1 prepared (VERSION, CHANGELOG). 2026-12-10: opened; first step B-157-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-160
+
+**merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | NERV 2026-12-11 (𖣂 NERV:B-322): two branches each appended closed records after the same line of docs/archive/backlog-2026.md; the union merge (F-066) kept both but interleaved them and shared lines (blank, table headers) once, so seven blocks lost their summary row and the Coordinator's records() reader refused NERV's whole archive. Nothing failed in CI: no check reads archive blocks |
+| **Reproduce** | Two branches from one base, each running work:close on different records; merge the second after the first lands; read the archive's ### blocks |
+| **Check** | A check (check:backlog or a new archive check, in CI) fails when an archived record block lacks exactly one summary row, with a test committed failing first; and either the archive writer separates appends so a union merge cannot interleave blocks or the procedure says how to repair (rebuild the region from each side's own additions); decision noted in the record |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: B-160-T01 implemented (#497; test failing first): archive-recap's run (check:archive-recap, and the write) refuses an archived record block without exactly one summary table of one row, naming each block and the repair. Decision (cheap to undo): the check plus a repair the error and docs/apply/reconcile.md name (rebuild the region from each side's own additions, keeping every line); the writer is unchanged, since a union merge interleaves any two appends at the same end. Every archive in the solution's checkouts passes it today. The recap tests' record fixture gained a summary table (deliberate change). The BACKLOG-RULES closure page is not edited (governing rules): whether it names the repair too is left to the owner's rule review. 2026-12-11: opened; first step B-160-T01. Related: F-135-T01 (CI requires the archive recap check in every project): the block check can join that check rather than add a new one.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-161
+
+**check:conventions reports a local variable named like a shared function as a second definition**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-12 on NERV #1527 (validate, run 48886303272): 'src/batch-river.ts:106: toVerify defines step-state again: import it from src/step-state.ts (docs/entities.json)' for a local list, const toVerify = nodes.filter(...).map(...), not a function or a step-state rule; the PR renamed it to pass. The check prints 'A false one is a defect of this check: report it to the harness' |
+| **Reproduce** | A file that declares const <name> = <array expression> where <name> is an entity helper in docs/entities.json |
+| **Check** | A test committed failing first: a local const holding an array or a non-function value with a helper's name passes; a re-declared function or arrow function with that name still fails |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-13: B-161-T01 implemented (Harness queue batch 4, #488; test failing first): check:conventions reports only a helper's name holding a function. 2026-12-12: opened; first step B-161-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-169
+
+**tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13 (Harness queue, reviews of #485 and #486): the B-147 test and the B-167 tests failed now and then with 'ENOTEMPTY, Directory not empty' removing their 'harness new' temporary folder; the B-147 test fails 2 of 4 runs on origin/main. Their git commits run without -c maintenance.auto=false (copy() sets it, the B-147 commit and seeded() do not), so git's automatic maintenance can still be writing in .git when the test removes the folder. |
+| **Reproduce** | Run node --test --test-name-pattern=B-147 tools/test-new.mjs four times on macOS: some runs fail with ENOTEMPTY in the cleanup |
+| **Check** | Every git command the tests run in a copy carries -c gc.auto=0 -c maintenance.auto=false (one helper); ten runs of the B-147 and B-167 tests pass |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: B-169-T01 implemented (#494; test failing first): test-new sets gc.auto=0 and maintenance.auto=false for every git command through GIT_CONFIG_COUNT, its tools' included; ten runs of the B-147 and B-167 tests passed on a loaded machine. 2026-12-13: opened; first step B-169-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-170
+
+**A merge-train test runs close to its 20 s timeout and fails under load**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13 (Harness queue): 'merge-when-green: a joined PR that breaks the train goes back to its owner without setting the exit (review of #471)' (tools/test-merge-train.mjs) failed with exit 143 when two test:tools runs shared the machine; alone it takes 16 to 19 s of its 20 s timeout, on origin/main as well. |
+| **Reproduce** | Run npm run test:tools in two worktrees at once: that test is killed at 20 s (143 !== 0) |
+| **Check** | The test finishes well inside its timeout (fewer rounds or a shorter --every in its fixture), or its timeout is sized to its work; it passes in a loaded run |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: B-170-T01 implemented (#494; test failing first): the merge-train tests' landers read a data: status page, never githubstatus.com (a slow answer took up to 10 s a round); the train test's timeout is 60 s, sized to its work (6 to 20 s measured alone at load average 77). 2026-12-13: opened; first step B-170-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-171
+
+**work:close writes the archive, then fails on another record's ownerLink to the closed record**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13, fresh-context review of #485 (B-165): close moves only the closing record's own steps' ownerLink to the archive anchor; a step of another record whose ownerLink points at docs/work/records/<ID>.md fails the rebuild after the archive and the record files are already written, as B-165 did. |
+| **Reproduce** | A fixture with F-001 closable and F-002-T01 an owner step whose ownerLink is docs/work/records/F-001.md: work-items close F-001 archives it, then fails with Invalid ownerLink |
+| **Check** | A test committed failing first: close moves every step's ownerLink to the closed record (any record), or refuses before writing anything, naming the step |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: B-171-T01 implemented (#494; test failing first): close moves the ownerLink of any record's step that points at the closed record, so the rebuild after the archive no longer fails on it. 2026-12-13: opened; first step B-171-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-172
+
+**check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13, fresh-context review of #488: 'check-backlog: a record over its size budget' (tools/test-tools.mjs) fails with ENOENT on docs/BACKLOG.md in a fresh checkout; views are built, so a clone has no ledger until work:build runs (CI builds it in an earlier step). |
+| **Reproduce** | Clone the repository, npm ci, run npm run test:tools without npm run work:build: that test fails with ENOENT docs/BACKLOG.md |
+| **Check** | The test builds or writes the ledger it reads (its own fixture), and passes in a fresh clone |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: B-172-T01 implemented (#494): the size-budget test writes its own two-record ledger; it failed with ENOENT in a fresh worktree before (no built docs/BACKLOG.md), the reproduction of the bug, and passes there now. 2026-12-13: opened; first step B-172-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-173
+
+**work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-14 (Harness queue round 2, sweep #493): docs/agents/maintenance-review.json kept an outcome with disposition backlog and target B-162; work:close archived B-162, so node tools/maintenance.mjs check failed in CI with 'Outcome must link an owning active backlog record' on the records-only sweep and on every PR built after it. |
+| **Reproduce** | Record a maintenance outcome {disposition: backlog, target: B-001}; npm run work:close -- B-001 --evidence=x; node tools/maintenance.mjs check exits 1 |
+| **Check** | A test committed failing first: work:close refuses a record a maintenance outcome still owns (naming it), or moves that outcome to implemented with the closing evidence; maintenance check passes after a sweep |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: opened; first step B-173-T01. 2026-12-14: B-173-T01 implemented: test failing first (B-173 in tools/test-work-items.mjs), then work:close moves each maintenance outcome with disposition backlog and the closed record as target to implemented, its target the year's archive and its evidence extended with the closing evidence; maintenance check passes after the close. The receipt is read and rewritten in memory before the close writes anything, so a malformed receipt refuses the close and changes nothing. The archive as target says the owning record closed, not which file implemented it; the evidence says so plainly and `reviewed` is kept (no new review is claimed). Review: design-reviewer subagent, fresh context: one blocker (the PR must record a maintenance review, since tools/work-items.mjs is an input), fixed; two should-fix (receipt read after the first write; symlink guard), fixed; release wording now matches the archive line.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-112
+
+**Harness changes from the F-020 owner decisions: drop the friction logs as evidence, write the behaviour-run rule**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Owner decision 2026-11-26, chat "F-020-T05 suggestions ok" (proposals 7 and 8): (7) the friction logs are dropped as evidence (they measure reconcile time in nerv only and never slips); the removal itself is a harness change after the freeze. (8) The owner rule becomes the written one: run behaviour checks only for real rule changes, not for wording, typo, link or layout fixes; the PR says which. That is a governing-rule change, so it lands with the F-020 consolidation and is not written unattended now. |
+| **Reproduce** | Read the friction measurement: `docs/reviews/2026-11-coherence/friction.md` in the coordinator repository ([coordinator#117](https://github.com/voidbrain/coordinator/pull/117)). |
+| **Check** | The logs are no longer cited as evidence and the page says what they measure (F-112-T01); the behaviour-run rule is written once and the PR says "rule change" or "wording only" (F-112-T02). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). Next: from tasks; F-112-T02 is released with F-116 after its behaviour run. 2026-12-06 (F-112-T03 decided): owner approved option (a) ("approve drop") — turn `maintenance.requireMeasurement` off by default and stop friction-based rule suggestions, keeping the log as a reconcile timer. F-112-T01 is now unblocked to implement option (a). 2026-12-05: F-112-T01 waits on the owner: dropping the friction logs as evidence turns off a requirement (`maintenance.requireMeasurement` fails a maintenance review without a recent sample, and the tool proposes rule changes from friction medians), so it is not done unattended. Question on F-112-T01: (a) turn the requirement off by default and stop friction-based rule suggestions, keeping the log as a reconcile timer, or (b) keep it and reword the page only. 2026-12-02: the owner decided coordinator:F-020 (freeze lifted); F-112-T02 implemented with F-116 (C12), released only after F-116-T04. Earlier: planned only. Blocked by coordinator:F-020-T06; F-112-T02 lands with the F-020 consolidation, not before. Next: F-112-T01. PR / evidence: [coordinator#117](https://github.com/voidbrain/coordinator/pull/117); owner decision 2026-11-26, chat "F-020-T05 suggestions ok"; [#322](https://github.com/voidbrain/project-harness/pull/322); [#335](https://github.com/voidbrain/project-harness/pull/335); [#343](https://github.com/voidbrain/project-harness/pull/343); [#403](https://github.com/voidbrain/project-harness/pull/403); [#410](https://github.com/voidbrain/project-harness/pull/410)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | coordinator:F-020 |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-125
+
+**Record fields as JSON, derived from steps where possible; prose stays Markdown**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03 in a 𖣂 nerv session: views are in NERV, so record metadata is data. Today a record's status, priority, size, human-action line, next, dependencies, components and verification are Markdown tables and emoji lines parsed with patterns, and several duplicate the steps: the record Effort size and the prose "Estimates:" line restate the step hours (edited by hand when a step is added), a record-level Depends on row and blockers written in Next/Check prose restate step dependsOn (check:work warns about both), and a record whose steps are all closed still needs its status set by hand. |
+| **Reproduce** | Add a step to a record: its JSON carries the hours, and the record's Estimates line and Effort cell must be edited by hand to match; check:work warns "record-level dependencies name no step" and "N non-closed records have all steps closed". |
+| **Check** | Each record has a JSON file of the fields that are not derivable (title, kind, priority, owner decisions, components, opened, verification) and a Markdown file of prose (issue, reproduce, check, evidence); size, effort, remaining, depends on, unlocks and the open/closed state are computed from the steps and never authored; check:work refuses an authored copy; `work-items migrate` converts existing records; the live index readers and generators (F-119) follow; behaviour run (rule change); release; owner decision before the release because every repository migrates. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-09: release 12.5.0 prepared (VERSION, CHANGELOG). 2026-12-08: release 12.4.0 prepared (VERSION, CHANGELOG). **Design (F-125-T01, 2026-12-04).** One screen for the owner (F-125-T02): - Each record becomes two files, `docs/work/records/F-125.json` (data) and `F-125.md` (prose). - The JSON holds only what cannot be derived. Everything else is computed from the steps and is never written by hand. - The Markdown file has no tables, emoji or `<details>`. Example `F-125.json`: ```json { "version": 1, "id": "F-125", "kind": "feature", "title": "Record fields as JSON, derived from steps where possible", "priority": "P2", "opened": "2026-12-03", "hold": null, "components": ["core/tools/work-items.mjs"], "decisions": ["docs/decisions/record-json.md"], "verification": null, "reviewed": "2026-12-04" } ``` Example `F-125.md`: a `# F-125` heading, then `## Issue`, `## Reproduce`, `## Check` and `## Notes`, which holds dated paragraphs of evidence, newest first. How it is read: - `check:work` refuses a record JSON that holds a derived field, and a `.md` that holds a table or a status line. - The live index (`backlog-index`) reads the JSON plus the steps, so its rows are unchanged. - The built ledger, where a project still builds one (F-123), renders the old look from the same data. Migration, one PR per repository: 1. `node tools/work-items.mjs migrate` writes each record's JSON from today's parsed fields and strips the tables, emoji and `<details>` from its `.md`. Derived values are dropped after a check that they match the computed ones; a mismatch is listed for a person to resolve, never guessed. 2. `check:fast` and the live index rows before and after are compared; only the expected differences are allowed. 3. Each repository is migrated in its own session, after the owner's decision on the release (the Check line). The F-119 generators write the new form. 2026-12-07: F-125-T03 implemented: `renderLedger` reads a record kept as `<ID>.json` plus prose `<ID>.md`, derives status, priority cue, size and the human/next line from the steps and renders the Markdown form, so `check:work`, `backlog-index` and the live index read both forms; an authored derived field, an unknown field, a table or `<details>` in the prose, and a JSON file without its prose are refused. Writers (`work:close`, `name-pr`, `new`) still handle only the Markdown form: F-125-T04 converts them with `migrate`. 2026-12-07: owner approved F-125-T02 in chat ("approve project-harness:F-125-T02"); F-125-T02 closed, unblocking F-125-T03. 2026-12-04: F-125-T01 implemented: the design above. Next: F-125-T02, the owner reads it and replies ok or what to change. 2026-12-03: opened on the owner's instruction in a 𖣂 nerv session. F-125-T01 first; F-119's remaining template steps wait on its design. Field: Authored or derived | Rule id, kind, title, priority, opened: Authored | `kind` is `bug` or `feature` (it replaces the B-/F- emoji). `priority` is P1 to P3. hold: Authored, optional | `{state: "Blocked" | "Investigate", why}`, the only status a person sets components, decisions: Authored, optional | Paths or links verification: Authored when verified | `{date, method, result, evidence}` (records.md) reviewed: Authored | The date the record was last reconciled status: Derived | `hold` if set. Otherwise Open while any step is planned or in progress, Implemented when every step is implemented or later, Verified when `verification` is set. Closed only through `work:close`, which archives the record. effort size, remaining hours, agent and owner hours: Derived | The sums of the open steps' `effort`. The size comes from the hours, using the thresholds estimates.md has today. depends on, unlocks: Derived | The union of the steps' `dependsOn` outside the record, and their reverse human action, next: Derived | The first open step in order. Its `ownerKind` gives Decision, Procedure, Both or No. signal, colours, icons, summary tables: Derived, and only in views | Never written in files. NERV and the built ledger draw them. PR / evidence: Plan: [#344](https://github.com/voidbrain/project-harness/pull/344); [#411](https://github.com/voidbrain/project-harness/pull/411); F-125-T03: [#412](https://github.com/voidbrain/project-harness/pull/412)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+### F-133
+
+**Bring the rule-load warnings back under budget**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Full audits of 2026-12-01 and 2026-12-08: check:rule-load reports 5 over budget, growing (parallel-work.md 2,925 tokens against 2,000; apply/write-tools.md 2,280; backlog/steps.md 2,069; the parallel-work trigger 5,950 and the audit trigger 5,157 against 5,000). |
+| **Reproduce** | npm run check:rule-load: 5 over budget |
+| **Check** | F-133-T01: each file split by trigger or routed to a smaller section, every requirement kept; check:rule-load reports none over budget; check:rules passes |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-08: opened; first step F-133-T01. 2026-12-14: F-133-T01 implemented. Text moved unchanged, each moved heading kept as a stub that points to its new file (so citations such as "parallel work, Landing queue" still resolve): parallel-work.md's Landing queue to parallel-work-landing.md, its Batches, Where a queue lives and Handover to parallel-work-queues.md; steps.md's six optional-field bullets to backlog/step-fields.md (a BACKLOG-RULES row); audit.md's Dated outputs to audit-outputs.md, which also brings the audit trigger under budget; apply/write-tools.md's lint and format bullet to apply/write-lint.md (APPLY.md and where.md rows). Stamps, maintenance inputs, behaviour rules and the procedure index list the new files. check:rule-load: within budgets (was 5 over); check:rules passes. Review: mechanical-reviewer subagent: every removed line is byte-identical in its new file, core and root copies identical, links resolve; the two table rows that changed (audit row, where.md lint row) are intended.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### F-135
+
+**Every project's CI runs the archive recap check**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-09 in chat, on 🚦 Coordinator B-016-T01 ("archive check dunno, for all?"; then "questions ok both"): the archive recap check (core/tools/archive-recap.mjs, npm run check:archive-recap) runs in CI in every project, not only the Coordinator. The template has no shared ci.yml, so each project's CI must carry it, and check:tooling (or the same kind of check) refuses a project whose CI does not |
+| **Reproduce** | A project's CI workflow without check:archive-recap passes every template check today |
+| **Check** | A failing test first: a fixture project whose CI lacks check:archive-recap fails the check; APPLY.md and the reconcile steps say to add it; released, and each project adds it on its next reconcile |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: F-135-T01 implemented (#497; test failing first): check:tooling fails when a project carries tools/archive-recap.mjs but has no check:archive-recap script or no CI step reaching it; the Angular and solution CI templates run it; docs/apply/write-ci.md and reconcile.md say to add it. Release: a project whose CI lacks the step fails check:tooling after copying, so this is a major (14.0.0) by the CHANGELOG's rule, not part of 13.2.1; that release adds docs/apply/upgrades/14.md. A project with tooling.exempt is not asked (review of #497: said in write-ci.md). 2026-12-09: opened; first step F-135-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### F-138
+
+**A step can mark a key moment: an optional marks field that dates a rule, format, process, release or tool change when the step closes**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, NERV owner in chat on the trend charts (NERV F-199, coordinator F-043): "what defines key moments?", then "ok all" to the proposal that a step tagged as a rule, format or process change becomes a chart mark the day it closes, so key moments come from the work itself and need no hand-kept list. |
+| **Reproduce** | A step that changes a rule (for example the merge-train rule, F-136) has no field that says so; a trend chart cannot find the day it took effect. |
+| **Check** | F-138-T01: an optional step field marks, one of rule, format, process, release, tool, with a one-line label; work-items validates it; new.mjs step and record take --marks; documented in docs/backlog/steps.md; a test committed failing first; released in a minor; the coordinator reads it in F-043-T02 |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: F-138-T01 implemented (#496; tests failing first): an optional step field marks { kind, label } (kind rule, format, process, release or tool; label one line, 120 characters at most, no |), validated by work-items; new.mjs record and step take --marks "<kind>: <label>"; documented in docs/backlog/steps.md (core and copy). Design choice, cheap to undo: one mark per step as an object, not a list; a later --marks overrides an earlier one, as --category does. Review of #496: the label is trimmed and one line (no CR, LF, U+2028 or U+2029). Released in the next minor; the coordinator reads it in Coordinator:F-043-T02. 2026-12-09: opened; first step F-138-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### F-139
+
+**UI reuse in every project: the shared library first when building, one drawing per thing, and a check that refuses a hand-built copy**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🔴 Large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, NERV owner in chat after counting NERV's UI (44 components, 26 with no shared-library part, a step drawn at least seven ways while the library's step card goes unused, three side-panel designs): "harness rule about ui recycle". Today angular/docs/agents/angular.md makes a component that draws what another draws an audit finding (caught after the fact), docs/entities.json checks listed names, and the gap review (F-103) lists unused shared assets; nothing stops the copy when it is written. NERV planned its own check (NERV F-178-T02). |
+| **Reproduce** | In NERV, a new component hand-builds a tablist and a step card although bricks ships bx-tabs and bx-step-card: every check passes. |
+| **Check** | F-139-T01 the rule, F-139-T02 the check (from NERV F-178-T02, for every project with a shared UI library), F-139-T03 the UI families section of the style guide; a minor release; NERV, Grover, Hobo and FPVBuddy adopt it on reconcile |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-14: release 14.1.0 prepared (VERSION, CHANGELOG). 2026-12-14: F-139-T04 implemented, tests failing first. check:conventions: with docs/ui-baseline.json ({ version: 1, total, files: { file: { role: count } } }) the hand-built roles of the role map (F-139-T02) and the --bx- token assignments outside conventions.uiTokenMap are counted per file instead of reported one by one; a count above the baseline fails CI, a lower total fails until `node tools/check-conventions.mjs --baseline` lowers the file in the same PR, and --baseline never raises a count. Reconcile (docs/apply/reconcile.md): each reconcile of a project with UI records conventions.uiReconciled { version, total, previous }; check:freshness fails until the stamped version is recorded with the baseline's total and it went down, is zero, or carries the reason the owner accepted (uiReconciled.reason). Which roles are counted comes from the library's role map (button, input, select, table, dialog, tabs, disclosure once Bricks lists them: bricks:F-062-T01). Not yet a release. Review: design-reviewer subagent, fresh context: three blockers fixed with tests (the first --baseline writes the file; lowering the baseline between reconciles keeps the recorded reconcile valid; the first reconcile needs no previous total); should-fix fixed: the baseline's total must be the sum, values compare without key order or zeros, --baseline holds each role's total so code can move between files, the token scan skips testing/, node_modules and folders, and a missing uiTokenMap is refused. Open: the baseline is not compared with origin/main's, so a hand-edited count rise in a PR is caught only by review; previous is self-declared. 2026-12-14: Owner decision 2026-12-14 (relayed by the Coordinator): F-139's source is "Bricks itself": the role map of what the shared UI library provides (tablist → bx-tabs, dialog → bx-dialog, …) ships in the Bricks npm package, as a file the library owns and versions with each release; check:conventions reads it from the installed package, so it works offline in CI. F-139-T02 and F-139-T04 are no longer skipped. F-139-T02 implemented: angular/tools/check-conventions.mjs reads conventions.uiRoles (the role map: role, part, match as a tag or an ARIA role) and reports a component or template that hand-builds a role, except the part itself (its selector) and a conventions.uiExceptions entry with file, role and reason; a named map that is missing or malformed fails; tests failing first with a fixture map. Bricks ships the file in bricks:F-062-T01 (voidbrain/bricks#338, records only, not landed here). Roles with no markup to match (sortable list, chart, step card, panel shell) are checked only once the library gives them a match; NERV F-178-T02 can adopt this check after the Bricks release. Review: design-reviewer subagent, fresh context: no blocker; five should-fix, fixed with tests (a role set in a host object or [attr.role] counts; data-role and HTML comments do not; a part that is not a tag is refused; a uiRoles path outside the repository is refused; a stale exception, or exceptions without a map, fail). Open: a consumer component that declares a part's selector itself is exempt too (the check cannot tell library from copy), and the map's version is not read yet. 2026-12-14: F-139-T01 and F-139-T03 implemented (#499): core/AGENTS.md, "Adding things", gains the bullet "A UI component or view" (search the shared UI library, the solution's sharedAssets of kind ui, and the project's own parts; reuse or extend, in the library first; a local copy needs its reason in the work's record and the UI families table; the library builds new parts from its own), angular.md points at it, core/docs/STYLE-GUIDE.md gains a UI families section (family, shared part, sizes or variants, local exceptions), docs/apply/reconcile.md says what a project fills in. Review of #499: no tool reads .harness.json sharedAssets (F-103 closed unbuilt; the owner put assets and whole-component skips in the coordinator's .solution.json, Coordinator:F-033-T26 A), so the rule names the solution's shared UI library generically and records a local copy's reason in the work's record and the UI families table; the audit's code row reads the families. F-139-T02's acceptance still assumes .harness.json sharedAssets: it must read the solution manifest instead (a decision for that step). Not in this repository's own AGENTS.md: the harness has no UI. Docs only, no behaviour run (owner-requested rule, 2026-12-09). F-139-T02 and T04 (the check:conventions role map and the hand-built count baseline) are still to do. 2026-12-09: opened; first step F-139-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### F-140
+
+**Built backlog views by default: every project stops committing docs/BACKLOG.md**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-10 in chat ("The other eight projects will dismiss too?" then "yes"): 10.14.0 made built views opt-in and announced that a later major release would stop committing them; no step recorded it, and only NERV opted in. The committed ledger is what conflicts between parallel PRs (twice in bricks on 2026-12-09) |
+| **Reproduce** | Two open PRs in bricks that change different records: the second conflicts on docs/BACKLOG.md |
+| **Check** | check-template and the reconcile of one project |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-13: F-140-T03 implemented (Harness queue batch 4, #488; test failing first): the refusal names all three ways out. 2026-12-13: F-140-T02 implemented (Harness queue batch 4, #488; test failing first): the lander reads views unset by the stamp's major version. 2026-12-11: release 13.0.0 prepared (VERSION, CHANGELOG). 2026-12-09: opened; first step F-140-T01. 2026-12-11 (NERV Queue A batch 26): F-140-T01 implemented, release not cut (owner rule for the batch: no version bump or tag; the main session asks the owner). The tools read an unset workItems.views as "built" (work-items settings, check-backlog, check-freshness, reconcile-draft, maintenance, backlog-dependencies, backlog-queue, merge-when-green); views "committed" needs workItems.viewsReason; solution.mjs reads a component's unset views as built only when its stamp is 13.0.0 or later. The stack CI templates gate the artifact on the same default. APPLY.md, reconcile.md, built-views.md, optional-b.md and upgrades/13.md say how a project adopts. project-harness stops committing its ledger: .gitignore, backlog-views workflow copied, CI builds the ledger before check:template reads its links. Assumption (cheap to undo): "ships to every project" means every project with workItems enabled copies the backlog-views workflow at its reconcile or adoption; it is not added to core/.harness.json's default copies, because the core default has workItems disabled and the reviewed publisher fails when views are not built. The publisher's reviewed text is unchanged (comments only). Release note draft for 13.0.0: **Built backlog views are the default** (F-140). F-140-T01 (owner decision 2026-12-10). Major: a project with workItems enabled must change its files. What changed: an unset workItems.views means "built": the ledger is a build output, ignored by git, published on backlog-views; a project that keeps committing it sets views "committed" with workItems.viewsReason. What a project does: docs/apply/upgrades/13.md.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### F-145
+
+**An approved mock lives with its feature and every step that touches the screen is checked against it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-13 in chat, after NERV's River was called finished for three days while the live page never matched the approved mock (NERV docs/design/river-v2/mock2-1440.png, kept only in a design doc no record pointed to): 'when a mock is done, should be saved in the related feature/s, it should be checked, when? every step that touches it? should be a final acceptance? should be visible at .. feature? harness?'. Answered with a recommendation; owner 'ok mock rule'. |
+| **Reproduce** | A feature with an approved mock: nothing in the record names it, no step evidence shows the built page beside it, and the feature can close with the page unlike the mock |
+| **Check** | BACKLOG-RULES and the record format: a record's optional mock field (picture and source under docs/design/<feature>/, approval date and who approved); every UI step of that feature attaches a side-by-side screenshot (built page beside the mock, same size and theme) as evidence; a final owner acceptance step (taste) closes the feature only when every zone matches or has a recorded step; check:backlog fails a UI step of a feature with a mock that is implemented or closed without side-by-side evidence; template first, then reconcile the projects |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR(s) merged, main CI green at 0c5b1be, change in v14.2.0; no flake history (see the steps' PRs). 2026-12-13: F-145-T01 and F-145-T02 implemented in #478 (Queue C batch 4; Antigravity started F-145-T01, Claude reviewed and finished it and did F-145-T02): the Approved mocks section (feature-plans.md), the mock field validated by work-items, and check:backlog's side-by-side evidence check for steps with capability ui. Next: a fresh-context review of #478, then a behaviour run and the release; then reconcile the projects. 2026-12-13: opened; first step F-145-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 

@@ -4,7 +4,7 @@
   "parent": "B-160",
   "title": "merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive",
   "goal": "merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A check (check:backlog or a new archive check, in CI) fails when an archived record block lacks exactly one summary row, with a test committed failing first; and either the archive writer separates appends so a union merge cannot interleave blocks or the procedure says how to repair (rebuild the region from each side's own additions); decision noted in the record"
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

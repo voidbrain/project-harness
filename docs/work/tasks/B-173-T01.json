@@ -4,7 +4,7 @@
   "parent": "B-173",
   "title": "work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep",
   "goal": "work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A test committed failing first: work:close refuses a record a maintenance outcome still owns (naming it), or moves that outcome to implemented with the closing evidence; maintenance check passes after a sweep"
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

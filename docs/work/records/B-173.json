@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-173",
-  "kind": "bug",
-  "title": "work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep",
-  "priority": "P2",
-  "opened": "2026-12-14",
-  "reviewed": "2026-12-14"
-}
