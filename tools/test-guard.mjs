@@ -322,7 +322,7 @@ test('B-179: the Claude Code adapter refuses an unbriefed agent, a PR branch upd
     });
     assert.equal(r.code, 2, tool);
     assert.match(r.out, /Rule: brief every agent that works with `npm run new -- brief`/);
-    assert.match(r.out, /missing rule: Work in your own git worktree/);
+    assert.match(r.out, /lacks \d+ standard rule\(s\), first "Work in your own git worktree/);
     assert.match(r.out, /HARNESS_GUARD_ALLOW=agent-brief/);
     assert.equal(call(tool, { description: 'fix', prompt: briefed, subagent_type: 'general-purpose' }).code, 0);
   }
@@ -371,6 +371,38 @@ test('B-179: the Claude Code adapter refuses an unbriefed agent, a PR branch upd
   assert.equal(call('Bash', { command: 'HARNESS_GUARD_ALLOW=manual-merge gh pr merge 12' }).code, 0, 'inline approval');
   assert.equal(call('Bash', { command: 'gh pr merge 12' }, { HARNESS_GUARD_ALLOW: 'manual-merge' }).code, 0);
   assert.equal(call('Bash', { command: 'HARNESS_GUARD_ALLOW=pr-update gh pr merge 12' }).code, 2, 'another rule');
+});
+
+test('B-179 review: the gh rules read the command, not text in quotes or heredocs; approval only before the command', (t) => {
+  const dir = project(t);
+  const call = (tool_name, tool_input, extra) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name, tool_input, cwd: dir }), extra);
+  for (const command of [
+    'gh -R o/r pr merge 1',
+    'gh --repo o/r pr merge 1',
+    '(gh pr merge 1)',
+    'x=$(gh pr merge 1)',
+    'gh api -X PUT repos/o/r/pulls/1/merge?merge_method=squash',
+    `gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }'`,
+    'gh pr merge 1 --body HARNESS_GUARD_ALLOW=manual-merge',
+    'HARNESS_GUARD_ALLOW=manual-merge echo ok && gh pr merge 1',
+  ])
+    assert.equal(call('Bash', { command }).code, 2, command);
+  for (const command of [
+    'git commit -F - <<EOF\nfeat: x\n\ngh pr merge is now refused\nEOF',
+    "git commit -q -F - <<'EOF'\nx; gh pr merge 1\nEOF\ngit status",
+    'gh pr create --body "notes\n- gh pr merge\n- gh api -X PUT repos/o/r/pulls/1/merge"',
+    'git commit -m "docs; gh pr merge now refused"',
+    'echo gh pr merge',
+    'git push -u origin HEAD 2>&1 | tail -2',
+  ])
+    assert.equal(call('Bash', { command }).code, 0, command);
+  // a heredoc never hides the command after it
+  assert.equal(call('Bash', { command: "cat <<'EOF'\ntext\nEOF\ngh pr merge 1" }).code, 2);
+  // a project whose new.mjs cannot be read refuses an unbriefed agent instead of letting it through
+  const r = call('Agent', { description: 'fix', prompt: 'Fix it.', subagent_type: 'general-purpose' });
+  assert.equal(r.code, 2);
+  assert.match(r.out, /tools\/new\.mjs could not be read/);
 });
 
 test('check-harness: reports an adopted guard that is not installed, and an installed one', (t) => {
