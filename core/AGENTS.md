@@ -18,7 +18,7 @@ The project is **{{PROJECT_NAME}}**. The repository is `{{REPO}}`{{, the Angular
 
 <!-- harness: one bullet per recurring kind of addition (a page, an entity, a command, an asset): every file it touches, in order, and the test it needs. Long recipes go to docs/agents/adding-things.md with a procedures row. -->
 - **{{A THING}}**: …
-- **A UI component or view** (a project with UI; F-139): first search the shared UI library (the solution's `sharedAssets` of kind `ui`) and this project's own parts (the style guide's Components and UI families). Reuse or extend what exists, in the library first; a project-local copy needs a recorded reason (`.harness.json` `sharedAssets.skips`). The library itself builds a new part from its existing ones.
+- **A UI component or view** (a project with UI): first search the solution's shared UI library, where the solution names one, and this project's own parts (the style guide's Components and UI families). Reuse or extend what exists, in the library first; a project-local copy needs its reason recorded: in the work's record, and in the UI families table. The library itself builds a new part from its existing ones.
 
 ### Checks before you finish
 

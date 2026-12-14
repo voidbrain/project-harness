@@ -50,7 +50,7 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 
 ## UI families
 
-<!-- harness: a project with UI (F-139). One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in `.harness.json` `sharedAssets.skips`). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
+<!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
 
 | Family | Shared part | Sizes or variants | Local exceptions (reason) |
 |---|---|---|---|
