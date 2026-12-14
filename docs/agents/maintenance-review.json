@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T00:38:33.359Z",
+  "reviewed": "2026-12-14T01:07:39.954Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -63,10 +63,10 @@
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records.md": "13294b9ae70d3a1cc5b9fce37819d95908985e4c585e1cfe6ed0dd5b3a78c0b7",
     "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
-    "docs/backlog/steps.md": "847b9b6efb4332febe0616c690c22f541ae4cb690c7ebd3d3f9c04aa12530de8",
+    "docs/backlog/steps.md": "7b51f03401a61d701f8eda92130f1d936d44d3a481860e88f467e4ea43b1e669",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "ca726ced7877888606a48aa964285b8495d7358feb83991d948bad9e3c1c48f0"
+    "tools/work-items.mjs": "9f7286104a272f40537e5cdd334d5f1dfe86c267318beb79978e897c6751198a"
   },
   "measurements": {
     "samples": 3,
@@ -222,6 +222,12 @@
       "disposition": "implemented",
       "target": "docs/apply/write-ci.md",
       "evidence": "F-135-T01 in #497: check:tooling requires check:archive-recap in CI where tools/archive-recap.mjs is carried; write-ci.md and reconcile.md say to add it; a major release"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "F-127-T02 in #498: work-items categories writes a category proposal for every step without one, never writing a step; failing tests first; design review: one blocking finding (mixed resources) fixed"
     }
   ]
 }
