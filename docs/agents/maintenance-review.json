@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-13T23:05:29.768Z",
+  "reviewed": "2026-12-14T00:11:24.094Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -66,7 +66,7 @@
     "docs/backlog/steps.md": "2da190f2da579d436e382a39127e95d5d94e32fb90ba8598b5a1f781e386235d",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "730a2a097a6779b9ee6daf420cf83eb776d7f41f1ad4fea41d9edacaee955863"
+    "tools/work-items.mjs": "2b780af6ff4eb021c0275e07166323fb7c7eb2b282322d356dd32e6037d21834"
   },
   "measurements": {
     "samples": 3,
@@ -141,9 +141,9 @@
     },
     {
       "kind": "tool",
-      "disposition": "backlog",
-      "target": "B-162",
-      "evidence": "#479 waits for a fresh-context review, then the release"
+      "disposition": "implemented",
+      "target": "tools/new.mjs",
+      "evidence": "B-162 closed 2026-12-14: #479 reviewed, released in v13.2.0 (#490)"
     },
     {
       "kind": "tool",
@@ -198,6 +198,12 @@
       "disposition": "implemented",
       "target": "core/tools/behaviour.mjs",
       "evidence": "B-136-T02 in #488: a bare question after the sentence naming the copied page counts as asking; failing test first in tools/test-behaviour.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-171-T01 in #494: close moves the ownerLink of any record's step that points at the closed record; failing test first in tools/test-work-items.mjs; B-169, B-170, B-172 fix tests only; design review: nothing blocking"
     }
   ]
 }

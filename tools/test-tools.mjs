@@ -2806,12 +2806,9 @@ test('check-backlog: a record over its size budget is a warning, measured on its
     '---',
     '',
   ].join('\n');
-  const rawLedger = readFileSync(fileURLToPath(new URL('../docs/BACKLOG.md', import.meta.url)), 'utf8');
-  const rawIds = [...rawLedger.matchAll(/^### (?:<a id="[fb]-\d+"><\/a>)?(?:\[(?:✨|🐞) )?([BF]-\d+)/gm)].map(
-    (m) => m[1],
-  );
-  const ledger = rawIds.length > 0 ? rawLedger : sampleLedger;
-  const ids = rawIds.length > 0 ? rawIds : ['F-901', 'F-902'];
+  // B-172: the test's own ledger; a fresh clone has no built docs/BACKLOG.md
+  const ledger = sampleLedger;
+  const ids = ['F-901', 'F-902'];
   write(dir, {
     'docs/BACKLOG.md': ledger,
     '.harness.json': JSON.stringify({ rules: { budgets: { record: 100000 } } }),

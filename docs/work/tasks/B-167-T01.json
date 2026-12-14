@@ -4,7 +4,7 @@
   "parent": "B-167",
   "title": "Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash",
   "goal": "Failing test, then new.mjs skips IDs taken by open PRs and CI names a clash",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "new.mjs takes the next number after the highest ID on origin and in every open PR of the repository (gh, with a clear message when offline); a CI check fails a PR whose new record or step ID is also added by another open PR, naming it; tests with two fixture PRs",
     "Implemented 2026-12-13 (Harness queue batch 3, tests failing first in tools/test-new.mjs; the B-162 check:work test now moves origin/main after the branch writes its ID, since new.mjs reads origin): new.mjs also numbers after the record and step files on origin's default branch (as last fetched), beside B-162's open PRs; check:work (work-items check) lists the open PRs with gh and refuses a record or step this branch adds that another open PR also adds, naming the PR (the CI event's PR, else the checked-out branch, is this one; skipped when gh does not answer); both CI workflows (this repository and angular) give that step GH_TOKEN, enough for a public repository. Review (design-reviewer, fresh context): one blocking finding fixed with a failing test first — a merge train (train/…) holds its members' records, so a train and its members are no clash; gh's answer is read with a 64 MiB buffer and in CI a missing answer is said; a stacked PR still clashes with its parent (stated in the code)."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-13",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

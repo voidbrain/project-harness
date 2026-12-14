@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 2 | 4 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 13 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -6808,6 +6808,366 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-142
+
+**Six open code-scanning alerts on main: regex built from input in work-usage.mjs, code sanitization in two tests**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-07 (found closing B-141): open js/regex-injection on core/tools/work-usage.mjs:975 and its tools copy (the task check builds a RegExp from opts.item; already limited to unallocated or a B-/F- ID on the line before, so not exploitable, but flagged), and js/bad-code-sanitization on tools/test-work-items.mjs:236 and tools/test-profiles.mjs:431, open since 2026-12-05. A project copying work-usage.mjs inherits the alert. |
+| **Reproduce** | gh api repos/voidbrain/project-harness/code-scanning/alerts?state=open |
+| **Check** | B-142-T01: the task check compares strings instead of building a regex, the two tests stop generating code from strings, a failing test first where behaviour changes; the six alerts close on main without a dismissal |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-13: B-142-T01 implemented in [#483](https://github.com/voidbrain/project-harness/pull/483): string comparison in work-usage.mjs (core and copy) with a refusal test; the two tests read their values from data files; also download-artifact 8.0.2 in backlog-views.yml (supersedes Dependabot #466). Consumers lose their work-usage alert when they reconcile to the release that carries it. 2026-12-07: opened; first step B-142-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### B-158
+
+**merge-when-green gives up on a large PR: the compare answer overflows Node's 1 MiB buffer (ENOBUFS)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 landing nerv #1415 (NERV on 12.9.1, every record migrated to JSON, a few thousand changed files): core/tools/merge-when-green.mjs reads GitHub's compare (repos/…/compare/base...head) through execFileSync with the default 1 MiB maxBuffer only to take behind_by; the answer carries every file's patch, so a large PR or train gets spawnSync gh ENOBUFS ten rounds in a row and the lander exits 1 ('gh failed 10 times in a row') with the PR green and unmerged. Same family as B-157 (guard.mjs) and B-139 (dependency-audit.mjs). |
+| **Reproduce** | Put a fake gh first on PATH whose api repos/…/compare answer is valid JSON over 1 MiB (behind_by 0, many files with patches) and whose pr view answers a green, mergeable PR; run node core/tools/merge-when-green.mjs 1: it prints '#1: gh failed 10 times in a row: spawnSync gh ENOBUFS' instead of merging. |
+| **Check** | B-158-T01: test first (a compare answer over 1 MiB, the PR merges); then the compare call asks only for behind_by (gh api --jq .behind_by) or reads with a large maxBuffer like the neighbouring tools; a train's watch uses the same call. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-13: B-158-T01 implemented (Harness queue batch 1, #484; test failing first): the lander reads gh answers with a 256 MiB buffer. 2026-12-10: opened; first step B-158-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-159
+
+**work-items pr refuses a JSON record: it looks for the PR / evidence row the migration removed**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 in nerv (on 12.9.1 after work-items migrate): node tools/work-items.mjs pr F-195 -- … stops with 'F-195: no PR / evidence row' because nameRecordPr (core/tools/work-items.mjs) still edits the Markdown table row, which a JSON-and-prose record no longer has; given step IDs it answers 'Name records as B-049 or F-091'. The agent then opens the PR by hand and writes each step's prs entry itself (nerv #1441, #1442), losing the predicted-number and follow-up-commit guarantees of work:pr. |
+| **Reproduce** | In a fixture with records as JSON and prose (after work-items migrate) and one open step, run node core/tools/work-items.mjs pr B-001 -- --title t --body b with a fake gh: it throws 'B-001: no PR / evidence row'. |
+| **Check** | B-159-T01: test first (a JSON record and its open steps; work:pr names the predicted PR in each open step's prs and opens the PR; a taken number gets the follow-up commit); Markdown records keep today's behaviour. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-13: B-159-T01 implemented (Harness queue batch 2, #485; test failing first): work:pr names the PR in a JSON record's open steps. 2026-12-10: opened; first step B-159-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-162
+
+**new.mjs takes the next ID from main only, so parallel PRs get the same record and step numbers**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-12, NERV: the main session's records collided with open PRs four times in one day (B-331 became B-332, B-337/B-338 became B-340/B-341, B-340 became B-342, F-185-T20/T21 became T22/T23): tools/new.mjs numbers from the files on the current branch, while parallel agents and records PRs hold the next numbers on open branches |
+| **Reproduce** | Open a PR that adds B-050; on another branch from main run node tools/new.mjs record B …: it writes B-050 again |
+| **Check** | Test committed failing first: new.mjs also reads the IDs added by the repository's open PRs (gh pr list and their changed docs/work files, when gh answers) and skips them; without gh it says it could not check open PRs; check:work fails a PR whose new ID is already on main |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-13: B-162-T01 implemented (Queue C batch 5, #479; tests failing first): new.mjs skips the IDs open PRs add and says when gh does not answer; check:work refuses an ID already on main. 2026-12-12: opened; first step B-162-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-163
+
+**Merged worktrees pile up: nothing removes or lists them, though the rules say agents delete merged branches and their worktrees**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13 in ~/Projects/NERV: 141 clean worktrees whose branch was merged (or whose PR merged) were still on disk across NERV, Bricks, Harness, Coordinator, Clay, Blueprints and FPVBuddy, removed by the main session after the owner's OK. AGENTS.md lets agents delete merged branches and their worktrees, but subagents end without doing it, release and records worktrees are left behind, and check:freshness lists merged branches but not worktrees, so nobody sees them. Owner: 'why they not removed auto? not in rules?' |
+| **Reproduce** | Merge a PR made from a worktree, end the session: the worktree stays; check:freshness does not name it |
+| **Check** | check:freshness lists every worktree of this repository whose branch is merged or gone on origin and that has no uncommitted or unpushed work, with the command that removes them; the lander removes the worktree of the PR it lands when it is clean; the sub-agent brief (new.mjs brief) ends with removing its own worktree; tests across freshness, the lander and the brief |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-13: B-163-T01 implemented (Harness queue batch 1, #484; tests failing first): freshness names merged clean worktrees, the lander removes a landed PR's clean worktree, the brief ends with the worktree. 2026-12-13: opened; first step B-163-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-164
+
+**check:work accepts a legacy Markdown record in a repository whose records are JSON and prose**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-13 in the solution health sweep: after work-items migrate, a record added from a branch cut before the migration stays a legacy Markdown table with no JSON file, and check:work, check:backlog and check:fast all pass. Seen in this repository (B-145, B-146, B-147, F-133, added 2026-12-08, migrated by hand in the sweep) and in nerv (F-203, added 2026-12-10). The build still renders them, so nobody notices; their status and effort come from table rows the migration was made to remove. |
+| **Reproduce** | In a fixture with migrated records, add one docs/work/records/<ID>.md in the old table layout with no <ID>.json: node tools/work-items.mjs check passes. |
+| **Check** | B-164-T01: test first (the fixture above); once any record is JSON and prose, check:work refuses a record without its JSON file and names work-items migrate as the fix. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-13: B-164-T01 implemented (Harness queue batch 2, #485; test failing first): check:work refuses a Markdown record with no JSON file once records are migrated. 2026-12-13: opened; first step B-164-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-165
+
+**work:close leaves a closed owner step's ownerLink pointing at the archived record, so the build fails**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-13 in the solution health sweep (13.1.1): node tools/work-items.mjs close F-112 archived the record, then refused to rebuild: 'Invalid ownerLink (an existing repository page or https link, on an owner step): F-112-T03.json'. F-112-T03 is a closed owner step whose ownerLink is docs/work/records/F-112.md, the file close just moved into the archive; every later close in the same checkout failed the same way until F-112 was restored. close relocates links in the record text but not a step's ownerLink. |
+| **Reproduce** | In a fixture, a record whose steps are all closed and one closed owner step with ownerLink docs/work/records/<ID>.md: work-items close <ID> --evidence=x archives the record and then fails the build with Invalid ownerLink. |
+| **Check** | B-165-T01: test first (the fixture above); close rewrites a step ownerLink that points at the archived record to the archive anchor (or a closed step's ownerLink is not validated), and the build passes. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-13: B-165-T01 implemented (Harness queue batch 2, #485; test failing first): close moves an ownerLink to the archived record to its archive anchor. 2026-12-13: opened; first step B-165-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-167
+
+**Parallel agents take the same record number: nothing checks a new ID against other open PRs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13: two Bricks PRs both added F-055 (#318 harness reconcile, #319 Clay editor parts), found only because the coordinator index showed unknown references; earlier the same night NERV B-365 was taken by an open PR and renamed B-366. new.mjs takes the next number from the local tree only, and no check compares a PR's new record IDs with those added by the repository's other open PRs. |
+| **Reproduce** | Open two PRs from separate worktrees, each running new.mjs record F: both get the same ID and both pass CI |
+| **Check** | new.mjs takes the next number after the highest ID on origin and in every open PR of the repository (gh, with a clear message when offline); a CI check fails a PR whose new record or step ID is also added by another open PR, naming it; tests with two fixture PRs |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-13: B-167-T01 implemented (Harness queue batch 3, #486; tests failing first): new.mjs numbers after origin's records; check:work names another open PR that adds the same ID. 2026-12-13: opened; first step B-167-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### B-168
+
+**backlog-index pipes archives into tar: bsdtar stops at the end-of-archive marker, so the write fails with EPIPE and a repository reads as unreadable**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-13, reported by the coordinator: the live index shows 'Coordinator (unreadable repository: spawnSync tar EPIPE)' in NERV. core/tools/backlog-index.mjs piped git archive output (buildLocal) and the GitHub tarball (buildRemote) into tar through stdin. bsdtar 3.5.3 stops reading at the end-of-archive marker and can exit before node has written the trailing padding, so the write fails with EPIPE; a race, more frequent under load (it also failed a coordinator CI run, test/trend-store). Coordinator:B-030-T03 reconciles the fix. |
+| **Reproduce** | A tar archive followed by 8 MB of zeros piped to tar -x through execFileSync input: spawnSync tar EPIPE on macOS every time |
+| **Check** | A test committed failing first: an archive with 8 MB of padding after its end unpacks through the extract path; both tar calls read the archive from a temporary file (tar -xf), removed afterwards; core and copy identical; a patch release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged and released in v13.2.0 (#490), landed by the lander with every check green; released in v13.2.0. 2026-12-14: release 13.2.0 prepared (VERSION, CHANGELOG) in #490. 2026-12-13: B-168-T01 implemented (#487; test failing first): both tar calls read the archive from a temporary file. 2026-12-13: opened; first step B-168-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-141
+
+**merge-when-green: one landing queue per repository, the expected head (--expect) and a lock every lander shares**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🔴 Large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v13.2.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-11 ("this is the rule. this is default. but you keep missing it. will nerv be forced to it?"): PRs of one repository must land in merge trains by default, yet sessions keep starting a second merge-when-green beside a running one and land PRs one at a time. Nothing in the tool stops it. 𖣂 NERV:F-191-T02 (docs/design/F-191-T02.md, build part 0) also needs the lander to merge only the head the owner approved (--expect <pr>=<sha>) and to share one per-repository lock with NERV's own lander |
+| **Reproduce** | Start node tools/merge-when-green.mjs <A> in a checkout; while it runs, start node tools/merge-when-green.mjs <B> in another checkout of the same repository: both run, and B lands alone beside A's train |
+| **Check** | F-141-T01: one landing queue per repository: a lock under the repository's git common directory taken by every lander; a second merge-when-green started while one runs for the same repository never lands on its own: it hands its PRs to the running lander, which lands them in its next train, or refuses and names the running lander's PID and PRs; a single ready PR lands alone only when no other PR of that repository is ready or running checks; --expect <pr>=<sha> merges only that head or the lander's own update-branch merge commit of it, any other head stops that PR with a new-head result; a test committed failing first; fresh-context review; release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: T01-T05 merged (#468, #471, #475, #479), released in v13.2.0 (#490); every check green; released in v13.2.0. 2026-12-13: F-141-T05 implemented (Queue C batch 5, #479; tests failing first): in a checkout a joined PR changed during a train is named and the train built again without it; a joined PR's exit 4 or 5 is named, never the exit. 2026-12-12: F-141-T05 opened from the F-141-T04 review: in a checkout, a joined PR with a new head during a train's watch still ends the run with exit 6. 2026-12-12: F-141-T04 implemented (Queue B batch 18; test failing first): a joined PR landing alone whose watch ends with exit 6 is named, left to its owner and never taken again (fresh-context review: a train of one never exits 7, so the step's 7 needs nothing); release 13.1.1 prepared (VERSION, CHANGELOG). 2026-12-11: release 13.1.0 prepared (VERSION, CHANGELOG). 2026-12-11: review of PR #468: findings 1-5 fixed in F-141-T01 (machine-wide lock, signals, atomic lock, stale PID, --expect second parent and committer); findings 6 and 7 are F-141-T03. 2026-12-11: release 12.11.0 prepared (VERSION, CHANGELOG). 2026-12-11: opened; first step F-141-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
 
 </details>
 

@@ -2121,10 +2121,10 @@ export async function closeRecord(
   if (config.featurePlans && !existsSync(tasksDir))
     throw Error(`${id}: featurePlans is on but ${config.tasks} is missing`);
   // Git keeps no empty folder: a project without task files (featurePlans off) has no tasks folder on a fresh clone.
-  const steps = (existsSync(tasksDir) ? readdirSync(tasksDir) : [])
+  const allSteps = (existsSync(tasksDir) ? readdirSync(tasksDir) : [])
     .filter((f) => f.endsWith('.json'))
-    .map((f) => ({ file: join(tasksDir, f), task: readJSON(join(tasksDir, f)) }))
-    .filter(({ task }) => task.parent === id);
+    .map((f) => ({ file: join(tasksDir, f), task: readJSON(join(tasksDir, f)) }));
+  const steps = allSteps.filter(({ task }) => task.parent === id);
   const open = steps.filter(({ task }) => !CLOSE_READY.has(task.status)).map(({ task }) => task.id);
   if (open.length) throw Error(`${id} has steps that are not done: ${open.join(', ')}`);
 
@@ -2160,12 +2160,13 @@ export async function closeRecord(
   if (archive.includes('<!-- archive-recap:start -->') && existsSync(fileURLToPath(recapTool)))
     archive = (await import(recapTool.href)).archiveRecap(archive);
 
-  // B-165: a step's ownerLink to the record page follows the record into the archive, closed steps included
+  // B-165: a step's ownerLink to the record page follows the record into the archive, closed steps included;
+  // B-171: so does a step of another record that links to it
   const recordRel = `${config.records}/${id}.md`;
   const ownerLink = (link) =>
     typeof link === 'string' && link.split('#')[0] === recordRel ? `${archiveRel}#${id.toLowerCase()}` : link;
-  for (const { file, task } of steps) {
-    if (task.status === 'closed') {
+  for (const { file, task } of allSteps) {
+    if (task.parent !== id || task.status === 'closed') {
       if (ownerLink(task.ownerLink) !== task.ownerLink)
         writeFileSync(file, JSON.stringify({ ...task, ownerLink: ownerLink(task.ownerLink) }, null, 2) + '\n');
       continue;

@@ -4,7 +4,7 @@
   "parent": "B-159",
   "title": "work:pr names the PR in the steps' prs when records are JSON",
   "goal": "work:pr names the PR in the steps' prs when records are JSON",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-159-T01: test first (a JSON record and its open steps; work:pr names the predicted PR in each open step's prs and opens the PR; a taken number gets the follow-up commit); Markdown records keep today's behaviour.",
     "Implemented 2026-12-13 (Harness queue batch 2, test failing first in tools/test-work-items.mjs; its setup gives checkWorkItems the same settings openPr gets): for a record kept as JSON and prose, nameRecordPr (work:pr) adds {pr, note: recorded} to each of the record's steps that is not closed, drops the stale predicted number from them, and commits the task files; a record with no open step is refused by name; Markdown records keep the PR / evidence row."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-10",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

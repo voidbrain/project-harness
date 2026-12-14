@@ -4,7 +4,7 @@
   "parent": "B-165",
   "title": "close relocates a step's ownerLink that points at the archived record",
   "goal": "close relocates a step's ownerLink that points at the archived record",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-165-T01: test first (the fixture above); close rewrites a step ownerLink that points at the archived record to the archive anchor (or a closed step's ownerLink is not validated), and the build passes.",
     "Implemented 2026-12-13 (Harness queue batch 2, test failing first in tools/test-work-items.mjs): work-items close rewrites a step's ownerLink to the archived record page (docs/work/records/<ID>.md, any anchor) to the archive anchor (docs/archive/backlog-<year>.md#<id>), closed steps included, so the ledger rebuilds."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-13",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
