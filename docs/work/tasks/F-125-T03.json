@@ -4,10 +4,11 @@
   "parent": "F-125",
   "title": "Reader, schema and derived fields in work-items and backlog-index",
   "goal": "Tools read the JSON and derive the rest",
-  "status": "verified",
+  "status": "closed",
   "acceptance": [
     "Tests committed failing first; an authored derived value is refused; the live index builder reads both forms during migration",
-    "2026-12-08, verified: merged in #412 (e882b89d); on main 477de269 npm run test:tools passes 490/490, including the F-125-T03 cases in tools/test-work-items.mjs and tools/test-backlog-index.mjs (failing first); main CI green (run 48009111709)"
+    "2026-12-08, verified: merged in #412 (e882b89d); on main 477de269 npm run test:tools passes 490/490, including the F-125-T03 cases in tools/test-work-items.mjs and tools/test-backlog-index.mjs (failing first); main CI green (run 48009111709)",
+    "Closed 2026-12-14 (closing sweep): #412 merged (e882b89d), main CI run 48009111709 success; the F-125-T03 cases stay in tools/test-work-items.mjs and tools/test-backlog-index.mjs"
   ],
   "dependsOn": [
     "F-125-T02"

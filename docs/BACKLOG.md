@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 50 h agent + 0.5 h owner across 39 open steps of 12 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 48 h agent + 0.75 h owner across 38 open steps of 12 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -557,7 +557,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | live-index-migration | 🤖 | PR #435 rules text and new.mjs; behaviour run and release follow; PR #436 release 12.5.0 |
+| 🟡 Medium | <a id="f-125-t05"></a>F-125-T05 — Rules text, behaviour run and release | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | live-index-migration | 🤖 | PR #435 rules text and new.mjs; behaviour run and release follow; PR #436 release 12.5.0; PR #515 recorded |
 | 🟡 Medium | **Total** | 11 h | 1.5 h (1 of 5 steps recorded) | 2.5 h | 4 of 5 completed | | | |
 
 <details><summary>Done steps (4)</summary>
@@ -566,7 +566,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|
 | — | <a id="f-125-t01"></a>F-125-T01 — Design: record JSON fields, what is derived from steps, migration path | 1.5 h | 0 h | Completed | PR #352 prose-only rule; PR #357 design |
 | — | <a id="f-125-t02"></a>F-125-T02 — Owner: approve the record JSON design | 0 h | 0 h | Completed | — |
-| 🟢 Small | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 1.5 h (stated) | Verified | PR #412; PR #429 |
+| — | <a id="f-125-t03"></a>F-125-T03 — Reader, schema and derived fields in work-items and backlog-index | 4 h | 1.5 h (stated) | Completed | PR #412; PR #429 |
 | — | <a id="f-125-t04"></a>F-125-T04 — Migrate command and this repository migrated | 3 h | 0 h | Completed | PR #431; PR #434 |
 
 </details>
@@ -578,7 +578,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-125-T01: PR #352 prose-only rule; PR #357 design · F-125-T03: PR #412; PR #429 · F-125-T04: PR #431; PR #434 · F-125-T05: PR #435 rules text and new.mjs; behaviour run and release follow; PR #436 release 12.5.0. — |
+| PR / evidence | Steps: F-125-T01: PR #352 prose-only rule; PR #357 design · F-125-T03: PR #412; PR #429 · F-125-T04: PR #431; PR #434 · F-125-T05: PR #435 rules text and new.mjs; behaviour run and release follow; PR #436 release 12.5.0; PR #515 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-03 |
@@ -959,14 +959,14 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Implemented; verification pending | `coordinator:F-020-T06` | — | templates-and-rules | 🤖 | PR #438 |
+| 🟢 Small | <a id="f-112-t01"></a>F-112-T01 — Drop the friction logs as evidence for rule changes | 1 h | 0 h | 1 h | Implemented; verification pending | `coordinator:F-020-T06` | — | templates-and-rules | 🤖 | PR #438; PR #515 recorded |
 | 🟢 Small | **Total** | 2 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h | 2 of 3 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
-| 🟢 Small | <a id="f-112-t02"></a>F-112-T02 — Write the behaviour-run rule: only for real rule changes | 1 h | 0 h | Verified | PR #335 release 10.28.0 |
+| — | <a id="f-112-t02"></a>F-112-T02 — Write the behaviour-run rule: only for real rule changes | 1 h | 0 h | Completed | PR #335 release 10.28.0 |
 | — | <a id="f-112-t03"></a>F-112-T03 — Owner: drop the friction requirement, or reword only | — | 0 h | Completed | — |
 
 </details>
@@ -978,7 +978,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-112-T01: PR #438 · F-112-T02: PR #335 release 10.28.0. — |
+| PR / evidence | Steps: F-112-T01: PR #438; PR #515 recorded · F-112-T02: PR #335 release 10.28.0. — |
 | Components | coordinator:F-020 |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -1073,6 +1073,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### <a id="f-144"></a>[✨ F-144](#top)
+
+**Evaluate gortex (code graph over MCP) for fewer tokens per coding task**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
+
+💻 **→** Next: F-144-T01 — Trial gortex on NERV with five tasks against code:map, and recommend (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat: "yes" to recording evaluations of links the owner shared ("other to check, not strictly related"): https://gortex.dev, a single static binary (SQLite, tree-sitter, LSP servers; Apache-2.0) that indexes a repository into a code graph and serves search, relations, callers and change impact to agents over MCP, claiming 3–50× fewer tokens than reading files (its own 'illustrative' figure). The owner prefers fewer tokens; it overlaps the Harness code:map |
+| **Reproduce** | Agents read files or code:map line ranges; no graph query |
+| **Check** | A measured trial on NERV (the largest repository): the same five tasks with and without it, tokens and time per task, answer quality; what it stores and sends (local only?), its install script read before running; versus code:map; a recommendation for the owner |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-144-t01"></a>F-144-T01 — Trial gortex on NERV with five tasks against code:map, and recommend | — | 0 h | 0 h | Implemented; verification pending | — | [F-144-T02](#f-144-t02) | agent-speed | 🤖 | PR #473 recorded; PR #517 recorded |
+| 🟢 Small | <a id="f-144-t02"></a>F-144-T02 — Owner: adopt gortex or not, after the trial | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-144-T01](#f-144-t01) | — | agent-speed | ⏳ 🤔 | PR #517 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h owner | 0 of 2 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-144.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-144-T01: PR #473 recorded; PR #517 recorded · F-144-T02: PR #517 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
 
 </details>
 
@@ -1191,47 +1233,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-143-T01: PR #473 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-
-### <a id="f-144"></a>[✨ F-144](#top)
-
-**Evaluate gortex (code graph over MCP) for fewer tokens per coding task**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-144-T01 — Trial gortex on NERV with five tasks against code:map, and recommend (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-12 in chat: "yes" to recording evaluations of links the owner shared ("other to check, not strictly related"): https://gortex.dev, a single static binary (SQLite, tree-sitter, LSP servers; Apache-2.0) that indexes a repository into a code graph and serves search, relations, callers and change impact to agents over MCP, claiming 3–50× fewer tokens than reading files (its own 'illustrative' figure). The owner prefers fewer tokens; it overlaps the Harness code:map |
-| **Reproduce** | Agents read files or code:map line ranges; no graph query |
-| **Check** | A measured trial on NERV (the largest repository): the same five tasks with and without it, tokens and time per task, answer quality; what it stores and sends (local only?), its install script read before running; versus code:map; a recommendation for the owner |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-144-t01"></a>F-144-T01 — Trial gortex on NERV with five tasks against code:map, and recommend | — | 0 h | 2 h | Planned | agent-speed | PR #473 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-144.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-144-T01: PR #473 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
