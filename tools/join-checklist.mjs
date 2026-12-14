@@ -70,6 +70,27 @@ const usesBricks = [
   .map((d) => join(target, d, 'package.json'))
   .some((p) => existsSync(p) && readFileSync(p, 'utf8').includes('"@voidbrain/bricks"'));
 
+// F-142-T04: an Angular workspace with an application project has UI, so it gets the 🧱 Bricks app shell. The shell is
+// wired when a build stylesheet is Bricks' or loads it (Grover @uses it from its styles.scss).
+const ngFile = join(target, 'angular.json');
+const apps = existsSync(ngFile)
+  ? Object.values(JSON.parse(readFileSync(ngFile, 'utf8')).projects ?? {}).filter(
+      (p) => p.projectType === 'application',
+    )
+  : [];
+const shellWired = apps.some((p) =>
+  (p.architect?.build?.options?.styles ?? []).some((s) => {
+    const f = s.input ?? s;
+    return (
+      f.includes('@voidbrain/bricks/styles/') ||
+      (existsSync(join(target, f)) && readFileSync(join(target, f), 'utf8').includes('@voidbrain/bricks/styles/'))
+    );
+  }),
+);
+const bricksVersion = existsSync(join(target, 'package.json'))
+  ? JSON.parse(readFileSync(join(target, 'package.json'), 'utf8')).dependencies?.['@voidbrain/bricks']
+  : undefined;
+
 const entry = {
   id,
   repository: slug,
@@ -92,7 +113,13 @@ const lines = [
   '```',
   '',
 ];
-if (!usesBricks)
+if (apps.length)
+  lines.push(
+    shellWired
+      ? `- [x] 🦺 Harness (Angular add-on): the 🧱 Bricks app shell is wired (@voidbrain/bricks ${bricksVersion ?? 'in a subfolder'}).`
+      : `- [ ] 🦺 Harness (agent, in this clone): wire the 🧱 Bricks app shell: \`node ~/Projects/project-harness/tools/bricks-shell.mjs ${target}\`.`,
+  );
+else if (!usesBricks)
   lines.push(
     '- [ ] 🚦 Coordinator: this repository does not use 🧱 Bricks: a `sharedAssets` skip with its reason, or add Bricks before its first UI work.',
   );

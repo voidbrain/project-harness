@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-142-T06",
+  "parent": "F-142",
+  "title": "bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it",
+  "goal": "The Angular add-on installs the shell Bricks documents, not NERV's wiring",
+  "status": "planned",
+  "acceptance": [
+    "When a Bricks release documents its app shell (bricks:F-064-T01: version, layout, theme tokens), tools/bricks-shell.mjs wires that shell instead of the stylesheet and base theme it wires today; test updated"
+  ],
+  "dependsOn": [
+    "bricks:F-064-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
