@@ -43,7 +43,7 @@ Record the dated report at `docs/reviews/skills/<YYYY-MM-DD>.md` and log every c
 
 ## Adopted external skills
 
-An external skill the harness adopts has a harness skill that pins it and a review record here (owner decision, source, version, integrity, AST IDs checked, limits). A project enables it for its client as "Locate and share" says; it never runs the upstream unpinned commands.
+An external skill the harness adopts has a harness skill that pins it and a review record here (owner decision, source, version, integrity, AST IDs checked, limits). Such a skill is repo-only (not copied into projects): a project uses it by reading it from the harness checkout named by `.harness.json`, or registers that file with its client, and never runs the upstream unpinned commands.
 
 **modern-web-guidance** ([skill](https://github.com/voidbrain/project-harness/blob/main/skills/modern-web-guidance/SKILL.md); harness F-143; owner 2026-12-14: "adopt it as a shared skill, pinned to one version, with telemetry off"; [trial](https://github.com/voidbrain/project-harness/blob/main/docs/evaluations/2026-12-14-modern-web-guidance-trial.md)). For HTML, CSS and client-side JavaScript UI work in projects with a web UI.
 - **Source**: npm `modern-web-guidance` 1.0.4, publisher GoogleChrome (github.com/GoogleChrome/modern-web-guidance), integrity `sha512-OudeK9K1TMmHc9v7eEwX7oULGeEzwQXry2JKNeLdqcLuWrqHCx5zyt+vTFX35PPBXsN4ym/45JQ+HWgdFiWSPA==`, skill version `2026_12_03-43a3eefc`; Apache-2.0 code, CC-BY-4.0 guides; Node 22+. Reviewed 2026-12-14.

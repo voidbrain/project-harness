@@ -23,7 +23,7 @@ MWG="${XDG_CACHE_HOME:-$HOME/.cache}/modern-web-guidance-1.0.4"
 node -p 'require(process.argv[1]).packages["node_modules/modern-web-guidance"].integrity' "$MWG/package-lock.json"
 ```
 
-The last line must print `sha512-OudeK9K1TMmHc9v7eEwX7oULGeEzwQXry2JKNeLdqcLuWrqHCx5zyt+vTFX35PPBXsN4ym/45JQ+HWgdFiWSPA==`. Anything else: delete the folder, stop and report it.
+The last line, run again at the start of each session that uses the skill, must print `sha512-OudeK9K1TMmHc9v7eEwX7oULGeEzwQXry2JKNeLdqcLuWrqHCx5zyt+vTFX35PPBXsN4ym/45JQ+HWgdFiWSPA==`. Anything else: delete the folder, stop and report it.
 
 ## Use
 
