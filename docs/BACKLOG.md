@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 42.5 h agent + 0.5 h owner across 36 open steps of 11 features and 13 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 42.5 h agent + 0.5 h owner across 34 open steps of 10 features and 13 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1023,56 +1023,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
-
-</details>
-
----
-
-### <a id="f-143"></a>[✨ F-143](#top)
-
-**Evaluate Chrome's modern-web-guidance as a shared skill for the coding agents**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-12 in chat: "yes" to recording evaluations of links the owner shared ("other to check, not strictly related"): https://github.com/googlechrome/modern-web-guidance, skills and a CLI (search, retrieve, legacy-scan) that give coding agents current web-platform guidance (accessibility, CSS, forms, performance, security, ui-components, webmcp; 280 features with browser support), stewarded by the Chrome, Edge, Firefox and MDN teams; Apache-2.0 code, CC-BY-4.0 guides; Node 22+. Its stated problem, 'coding agents often default to older patterns', is what the queue agents writing Angular and Bricks code hit |
-| **Reproduce** | No shared skill gives the agents web-platform guidance today |
-| **Check** | A measured trial: one Bricks batch with the skill and one comparable batch without (review findings, a11y and legacy-pattern findings, tokens, time); its telemetry and privacy settings read and set off; a recommendation (adopt as a shared skill through docs/agents/skills.md, or no) for the owner |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-143-t01"></a>F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend | — | 0 h | 0 h | Implemented; verification pending | agent-speed | 🤖 | PR #473 recorded; PR #518 recorded |
-| 🟢 Small | <a id="f-143-t03"></a>F-143-T03 — Adopt modern-web-guidance as a shared skill: one pinned version, telemetry off | — | 0 h | 0 h | Implemented; verification pending | agent-speed | 🤖 | PR #521 recorded; PR #522 |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0 h | 1 of 3 completed | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-143-t02"></a>F-143-T02 — Owner: adopt modern-web-guidance as a shared skill or not, after the trial | — | 0 h | Completed | PR #518 recorded; PR #521 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-143.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-143-T01: PR #473 recorded; PR #518 recorded · F-143-T02: PR #518 recorded; PR #521 recorded · F-143-T03: PR #521 recorded; PR #522. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
 
 </details>
 
