@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T00:37:48.901Z",
+  "reviewed": "2026-12-14T00:38:33.359Z",
   "policy": "b0b5b6480f1a9bde64f9b488da89d487970e29363693a9d7ffda5b057cc99668",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -44,11 +44,11 @@
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
-    "docs/apply/reconcile.md": "bfd5295b763d649876bb562da3cff739af847b3316744ff636e80054a8eaf7e8",
+    "docs/apply/reconcile.md": "a9bb6e628ffb3b08d72d1f486e5f7a9f1d851f17cdc84e712bac34493ae1bc74",
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "7219db8a18a247f1febc960a250ee10f7414c4eba77643d2398f9a3017659fbe",
-    "docs/apply/write-ci.md": "ef8c24fa5e5a489c0e498d5778d9fad18f3866f4fe44e1b8e6e972c176aa3999",
+    "docs/apply/write-ci.md": "8a0b7540c92246c3c4fae9dc76144ed6c4a07dd3b7cb21310431943f97306efa",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-tools.md": "b17e424e33cb888fc11a7834bf556f3e1876b7e46fa7b6d3c8a50812b600aeec",
     "docs/backlog/closure.md": "621d7de170f1cf91b1fdbcbe5024f298a1c72f8fb754af8bae3a1c282d5a3ce1",
@@ -210,6 +210,18 @@
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
       "evidence": "F-138-T01 in #496: an optional marks field on a step validated; new.mjs --marks; documented in docs/backlog/steps.md; failing tests first; design review: nothing blocking, two notes fixed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/archive-recap.mjs",
+      "evidence": "B-160-T01 in #497: check:archive-recap refuses an archived record block without exactly one summary table of one row, naming the repair; failing test first; design review: nothing blocking"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/write-ci.md",
+      "evidence": "F-135-T01 in #497: check:tooling requires check:archive-recap in CI where tools/archive-recap.mjs is carried; write-ci.md and reconcile.md say to add it; a major release"
     }
   ]
 }
