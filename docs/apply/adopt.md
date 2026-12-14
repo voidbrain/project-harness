@@ -47,6 +47,6 @@ Read [MCP guidance](../../core/docs/agents/mcp.md) before choosing recommendatio
 
 ## 5. Report
 
-End with the join-the-ecosystem checklist (F-142): `node ~/Projects/project-harness/tools/join-checklist.mjs <target>` prints, filled in for the target, its 🚦 Coordinator `.solution.json` entry, its 𖣂 NERV `codingRepos` entry and the owner's repository settings, each with its owner; it writes nothing. Put its output in the report.
+End with the join-the-ecosystem checklist (F-142): `node ~/Projects/project-harness/tools/join-checklist.mjs <target>` prints, filled in for the target, its 🚦 Coordinator `solution-add.mjs` command (the `.solution.json` entry for a name that command refuses), its 𖣂 NERV `codingRepos` entry and the owner's repository settings, each with its owner; it writes nothing. Put its output in the report.
 
 Tell the user what was added and changed, which existing rules were merged or contradicted, the baseline (what passes and what fails), and the backlog records that need their decision. Point at the branch. During first adoption, commit/push/PR follow the explicit authorization in step 1. In an adopted project or the template, follow its AGENTS and existing user authorization; do not ask again for authorized actions.
