@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-174-T01",
+  "parent": "B-174",
+  "title": "Add the JSDoc block on plan() to the template's verification.mjs",
+  "goal": "Add the JSDoc block on plan() to the template's verification.mjs",
+  "status": "planned",
+  "acceptance": [
+    "core/tools/verification.mjs carries the JSDoc block; the file is otherwise unchanged and its tests pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 527,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

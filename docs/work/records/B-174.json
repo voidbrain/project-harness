@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-174",
+  "kind": "bug",
+  "title": "NERV carried a JSDoc block on verification.mjs plan() that the template lacks",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}

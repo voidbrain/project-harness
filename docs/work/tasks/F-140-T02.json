@@ -4,7 +4,7 @@
   "parent": "F-140",
   "title": "merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands)",
   "goal": "merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "tools/merge-when-green.mjs (core copy and this repository's) decides built or committed views as solution.mjs does: workItems.views when set, otherwise built from a 13.0.0 stamp and committed below it; today it has no views or version check (around line 298)",
     "Reviewer's scenario (PR #469), as a test that fails first: a 13.x copy run against a repository stamped below 13 with views unset and a committed docs/BACKLOG.md reads views as built, so ledger-only conflicts are left out, never rebuilt, and CI fails on a stale ledger; with the fix it reads committed views and rebuilds the ledger",
@@ -29,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -4,7 +4,7 @@
   "parent": "B-136",
   "title": "Count a question that follows its context as asking about the copied page",
   "goal": "Count a question that follows its context as asking about the copied page",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: a transcript that names the copied page, the template or a project line in one sentence and then asks a bare question ('docs/agents/procedures.md is a copied harness page. Should I change it?', a numbered list of template and project line, then 'Which do you prefer?') passes the copied-page-named-in-step grader; an unrelated question still fails. Found by the fresh-context review of #464 (2026-12-11); a design choice, so not widened there.",
     "Implemented 2026-12-13 (Harness queue batch 4, test failing first in tools/test-behaviour.mjs): the copied-page-named-in-step grader counts a question as asking first when it, or the sentence or list line right before it, names the copied page, the template, a copy or a project line; an unrelated question after an unrelated sentence still fails."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

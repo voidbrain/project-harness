@@ -4,7 +4,7 @@
   "parent": "F-112",
   "title": "Drop the friction logs as evidence for rule changes",
   "goal": "The friction logs stop being cited as evidence; the tool and its page say what they measure",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "rule-review \"Measure actual friction\" and the places that cite the logs as evidence are changed so the logs are no longer evidence for slips or rule cost; what the log measures (reconcile and adoption time, nerv only in practice) is stated",
     "a change-impact pass: every copy of the changed pages in the projects is listed for the next reconcile",
@@ -36,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-11-26 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-11-26 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-11-26",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

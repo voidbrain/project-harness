@@ -4,7 +4,7 @@
   "parent": "F-127",
   "title": "Migration tool: propose a category for every open step",
   "goal": "Existing steps get a category without guessing in silence",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A tool proposes a category per open step from what is there (nerv docs/decisions/workshop-v2.md §1 (owner decision 2026-12-02), \"Migration, once\"): runner owner or the record's 🧑 cue to owner-check, runner night to night-run, an evaluation capability to evaluation, else code, docs or research from the resources; it writes a proposal file, never the tasks, and lists each step with its reason",
     "Tests committed failing first",
@@ -28,10 +28,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-04",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },
