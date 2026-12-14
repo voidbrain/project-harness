@@ -4,9 +4,10 @@
   "parent": "F-142",
   "title": "The join checklist prints coordinator:F-046's solution.mjs add command once it ships",
   "goal": "One command in place of the hand-written .solution.json entry",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "When coordinator:F-046-T01 has shipped solution.mjs add, tools/join-checklist.mjs prints that command for the target instead of the JSON entry; test updated"
+    "When coordinator:F-046-T01 has shipped solution.mjs add, tools/join-checklist.mjs prints that command for the target instead of the JSON entry; test updated",
+    "2026-12-14, implemented: coordinator:F-046-T01 shipped as its own tool, node tools/solution-add.mjs <owner/name> [--emoji=E] [--skip --reason] (coordinator#390), not a solution.mjs subcommand. tools/join-checklist.mjs prints that command for the target with npm run check:solution, names the path or ref to correct when the target's folder or branch differs from what the command writes (../<name>, main), and keeps the hand-written .solution.json entry for a name the command refuses. tools/test-join-checklist.mjs updated first (failing), then passing; docs/apply/adopt.md step 5 names the command."
   ],
   "dependsOn": [
     "coordinator:F-046-T01"

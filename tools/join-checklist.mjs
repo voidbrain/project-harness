@@ -108,16 +108,31 @@ const entry = {
   emoji: '<one emoji, the owner picks>',
   label: name,
 };
+// F-142-T05: coordinator:F-046-T01's tools/solution-add.mjs writes the entry with the ID the lowercased name, path
+// ../<name> and ref main; a field this target needs otherwise is named to correct. A name it refuses (an ID that is not
+// a letter then letters, digits and hyphens, or over 40 characters) keeps the hand-written entry.
+const written = { path: `../${name}`, ref: 'main' };
+const differ = Object.keys(written).filter((k) => entry[k] !== written[k]);
 const lines = [
   `## Join the ecosystem: ${slug}`,
   '',
   'apply-harness wrote nothing outside this repository. Each item below is done by its owner, by hand:',
   '',
-  `- [ ] 🚦 Coordinator (agent, in a Coordinator worktree): add this entry to \`.solution.json\` \`repositories\`, then its place in the order and areas:`,
-  '',
-  '```json',
-  JSON.stringify(entry, null, 2),
-  '```',
+  ...(/^[a-z][a-z0-9-]*$/.test(name.toLowerCase()) && name.length <= 40
+    ? [
+        `- [ ] 🚦 Coordinator (agent, in a Coordinator worktree): \`node tools/solution-add.mjs ${slug} --emoji=<one emoji, the owner picks>\`, then \`npm run check:solution\`, then its place in the order and areas.${
+          differ.length
+            ? ` Before the check, set ${differ.map((k) => `\`"${k}": "${entry[k]}"\``).join(', ')} in its entry (the command writes ${differ.map((k) => `\`${written[k]}\``).join(', ')}).`
+            : ''
+        }`,
+      ]
+    : [
+        `- [ ] 🚦 Coordinator (agent, in a Coordinator worktree): add this entry to \`.solution.json\` \`repositories\` (the solution-add command refuses this name), then its place in the order and areas:`,
+        '',
+        '```json',
+        JSON.stringify(entry, null, 2),
+        '```',
+      ]),
   '',
 ];
 if (apps.length)

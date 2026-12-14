@@ -46,7 +46,7 @@ test('join-checklist: prints the solution command, the codingRepos entry and the
   );
   assert.match(
     r.stdout,
-    /then set `"path": "\.\.\/sample-app"` in its entry \(the command writes `\.\.\/Sample-App`\)/,
+    /Before the check, set `"path": "\.\.\/sample-app"` in its entry \(the command writes `\.\.\/Sample-App`\)/,
   );
   assert.doesNotMatch(r.stdout, /"repository": /);
   assert.ok(r.stdout.includes(JSON.stringify({ id: 'sample-app', localPath: root, defaultBranch: 'main' })));
@@ -65,7 +65,7 @@ test('join-checklist: a Bricks project gets no skip line; no CI and no guard are
   const r = run(root);
   assert.match(
     r.stdout,
-    /then set `"path": "\.\.\/sample-app"`, `"ref": "trunk"` in its entry \(the command writes `\.\.\/Sample-App`, `main`\)/,
+    /Before the check, set `"path": "\.\.\/sample-app"`, `"ref": "trunk"` in its entry \(the command writes `\.\.\/Sample-App`, `main`\)/,
   );
   assert.equal(r.status, 0, r.stderr);
   assert.doesNotMatch(r.stdout, /does not use 🧱 Bricks/);
