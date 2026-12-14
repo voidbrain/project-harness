@@ -34,7 +34,12 @@
     "ownerKind": "decision"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 504,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]

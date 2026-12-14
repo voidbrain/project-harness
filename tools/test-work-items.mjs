@@ -28,6 +28,7 @@ import {
   publishHooks,
 } from '../core/tools/work-items.mjs';
 import { archiveRecap } from '../core/tools/archive-recap.mjs';
+import { maintenance } from '../core/tools/maintenance.mjs';
 import { transition, claimOperation, parseClaimArgs, readyToClaim } from '../core/tools/task-claims.mjs';
 const sha = 'a'.repeat(40),
   config = {
@@ -2464,6 +2465,35 @@ test('B-050: close works without a tasks folder (git keeps no empty folder; feat
     /featurePlans is on/,
   );
   assert.ok(existsSync(join(planned, config.records, 'F-001.md')), 'nothing was moved');
+});
+
+// B-173: a maintenance outcome the closed record owned would fail maintenance check in CI after a closing sweep.
+test('B-173: close moves a maintenance outcome the record owns to implemented, so maintenance check passes', async (t) => {
+  const root = closable(t);
+  const stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
+  writeFileSync(join(root, 'AGENTS.md'), '# Rules\n');
+  json(join(root, '.harness.json'), {
+    ...stamp,
+    maintenance: { enabled: true, reviewDays: 7, requireMeasurement: false, inputs: ['AGENTS.md'] },
+  });
+  const other = { kind: 'tool', disposition: 'backlog', target: 'B-001', evidence: 'Another record owns this.' };
+  json(join(root, 'outcomes.json'), [
+    { kind: 'rule', disposition: 'backlog', target: 'F-001', evidence: 'F-001 owns the improvement.' },
+    other,
+  ]);
+  maintenance(root, ['review', '--outcomes=outcomes.json']);
+  await closeRecord(root, config, 'F-001', closeOptions);
+  const receipt = JSON.parse(readFileSync(join(root, 'docs/agents/maintenance-review.json'), 'utf8'));
+  assert.deepEqual(receipt.outcomes, [
+    {
+      kind: 'rule',
+      disposition: 'implemented',
+      target: 'docs/archive/backlog-2026.md',
+      evidence: 'F-001 owns the improvement. F-001 closed 2026-11-24: Merged in #9 with green CI.',
+    },
+    other,
+  ]);
+  assert.equal(maintenance(root, ['check']).enabled, true);
 });
 
 // F-094: work:pr names the PR in its records before it opens, so no follow-up commit is needed.

@@ -240,7 +240,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
 
-💻 **→** Next: B-140-T01 — Read the failing name-the-pr transcripts and name the cause (Planned).
+💻 **→** Next: B-140-T01 — Read the failing name-the-pr transcripts and name the cause (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -252,8 +252,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="b-140-t01"></a>B-140-T01 — Read the failing name-the-pr transcripts and name the cause | — | 0 h | 1 h | Planned | — | [B-140-T02](#b-140-t02) | templates-and-rules | 🤖 | PR #397 recorded |
-| 🟢 Small | <a id="b-140-t02"></a>B-140-T02 — Choose the fix with the owner | — | 0 h | 0 h agent + 0.25 h owner | Planned | [B-140-T01](#b-140-t01) | — | templates-and-rules | ⏳ 🤔 | — |
+| 🟢 Small | <a id="b-140-t01"></a>B-140-T01 — Read the failing name-the-pr transcripts and name the cause | — | 0 h | 1 h | Implemented; verification pending | — | [B-140-T02](#b-140-t02) | templates-and-rules | 🤖 | PR #397 recorded; PR #504 recorded |
+| 🟢 Small | <a id="b-140-t02"></a>B-140-T02 — Choose the fix with the owner | — | 0 h | 0 h agent + 0.25 h owner | Planned | [B-140-T01](#b-140-t01) | — | templates-and-rules | ⏳ 🤔 | PR #504 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
 
 <details>
@@ -263,7 +263,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-140-T01: PR #397 recorded. — |
+| PR / evidence | Steps: B-140-T01: PR #397 recorded; PR #504 recorded · B-140-T02: PR #504 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
@@ -369,9 +369,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-173-T01 — work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep (Planned).
+💻 **→** Next: B-173-T01 — work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -381,10 +381,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-173-t01"></a>B-173-T01 — work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-173-t01"></a>B-173-T01 — work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #505 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -393,7 +393,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-173-T01: PR #505 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
