@@ -231,71 +231,106 @@ if (existsSync(registry)) {
 // F-139-T02: reuse the shared UI library. Its role map ships in the library (owner 2026-12-14: "Bricks itself"; in a
 // consumer it is read from the installed package, so CI needs no network); conventions.uiRoles names it, e.g.
 // "node_modules/@voidbrain/bricks/ui-roles.json". Each role gives the library's part and what hand-builds it: a tag
-// ("dialog") or an ARIA role ("[role=tablist]"). A component that hand-builds a role is reported, unless it is the part
-// itself (its selector, or its component's for a template) or conventions.uiExceptions lists the file and role with a
-// reason. Not configured: nothing is checked.
-if (conventions?.uiRoles !== undefined) {
-  const where = conventions.uiRoles;
-  const mapFile = typeof where === 'string' && !isAbsolute(where) ? join(root, where) : null;
+// ("dialog") or an ARIA role ("[role=tablist]", also set as role: in a host object or [attr.role]). A component that
+// hand-builds a role is reported, unless it is the part itself (its selector, or its component's for a template) or
+// conventions.uiExceptions lists the file and role with a reason; an exception that no longer matches is reported.
+// Not configured: nothing is checked. Lexical path checks only: a linked node_modules may resolve outside the root.
+const badPath = (path) =>
+  typeof path !== 'string' ||
+  !path ||
+  isAbsolute(path) ||
+  path.includes('\\') ||
+  path.split('/').some((part) => part === '..' || part === '.');
+const ui = { roles: conventions?.uiRoles, exceptions: conventions?.uiExceptions };
+if (ui.exceptions !== undefined && ui.roles === undefined)
+  problems.push('conventions.uiExceptions needs conventions.uiRoles');
+if (ui.roles !== undefined) {
   let roles = null;
-  if (!mapFile || !existsSync(mapFile))
+  if (badPath(ui.roles) || !existsSync(join(root, ui.roles)))
     problems.push(
-      `conventions.uiRoles: ${where} is missing (install dependencies, or a library release that ships its role map)`,
+      `conventions.uiRoles: ${typeof ui.roles === 'string' ? ui.roles : JSON.stringify(ui.roles)} is missing or not a path inside the repository (install dependencies, or a library release that ships its role map)`,
     );
   else {
     try {
-      roles = JSON.parse(readFileSync(mapFile, 'utf8')).roles;
+      roles = JSON.parse(readFileSync(join(root, ui.roles), 'utf8')).roles;
     } catch {
       // named below
     }
-    const MATCH = /^(?:[a-z][a-z0-9-]*|\[role=[a-z]+\])$/;
+    const TAG = /^[a-z][a-z0-9-]*$/;
     if (
       !Array.isArray(roles) ||
       roles.some(
         (r) =>
           typeof r?.role !== 'string' ||
-          typeof r.part !== 'string' ||
+          !TAG.test(r.part ?? '') ||
           !Array.isArray(r.match) ||
           !r.match.length ||
-          r.match.some((m) => typeof m !== 'string' || !MATCH.test(m)),
+          r.match.some(
+            (m) => typeof m !== 'string' || !(TAG.test(m) || /^\[role=[a-z]+\]$/.test(m)),
+          ),
       )
     ) {
       problems.push(
-        `${where}: each role needs role, part and match (a tag such as "dialog" or an ARIA role such as "[role=tablist]")`,
+        `${ui.roles}: each role needs role, part and match (part a tag; match a tag such as "dialog" or an ARIA role such as "[role=tablist]")`,
       );
       roles = null;
     }
   }
-  const exceptions = conventions.uiExceptions ?? [];
+  const exceptions = ui.exceptions ?? [];
   if (
     !Array.isArray(exceptions) ||
     exceptions.some(
       (e) =>
-        typeof e?.file !== 'string' ||
+        badPath(e?.file) ||
         typeof e.role !== 'string' ||
         typeof e.reason !== 'string' ||
         !e.reason.trim(),
     )
   ) {
-    problems.push('conventions.uiExceptions: each entry needs file, role and a reason');
+    problems.push(
+      'conventions.uiExceptions: each entry needs file, role and a reason (file a path inside the repository)',
+    );
     roles = null;
   }
+  // HTML comments are blanked (line breaks kept), so commented-out markup is not reported.
+  const uncommented = (code) => code.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
+  const used = new Set();
   for (const { role, part, match } of roles ?? []) {
     const builds = match.map((m) =>
       m.startsWith('[role=')
-        ? new RegExp(`\\brole\\s*=\\s*["']${m.slice(6, -1)}["']`, 'g')
-        : new RegExp(`<${m}(?=[\\s>/])`, 'g'),
+        ? new RegExp(
+            `(?<![\\w-])(?:attr\\.)?role\\]?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
+            'gi',
+          )
+        : new RegExp(`<${m}(?=[\\s>/])`, 'gi'),
     );
-    const selector = new RegExp(`selector:\\s*["'\`]${part}["'\`]`);
+    const selector = new RegExp(`selector:\\s*["'\`]${part}(?=["'\`,\\s])`);
     for (const file of app.filter((f) => /\.(ts|html)$/.test(f))) {
       const component = file.endsWith('.html') ? text[file.replace(/\.html$/, '.ts')] : text[file];
       if (selector.test(component ?? '')) continue;
-      if (exceptions.some((e) => e.role === role && join(root, e.file) === file)) continue;
-      for (const pattern of builds)
-        for (const m of text[file].matchAll(pattern))
-          report(file, m.index, `hand-built ${role}: use ${part} (conventions.uiRoles)`);
+      const code = uncommented(text[file]);
+      const at = [
+        ...new Set(
+          builds.flatMap((pattern) =>
+            [...code.matchAll(pattern)].map((m) => code.lastIndexOf('\n', m.index) + 1),
+          ),
+        ),
+      ];
+      const exception = exceptions.find((e) => e.role === role && join(root, e.file) === file);
+      if (exception) {
+        if (at.length) used.add(exception);
+        continue;
+      }
+      for (const index of at)
+        report(file, index, `hand-built ${role}: use ${part} (conventions.uiRoles)`);
     }
   }
+  if (roles)
+    for (const e of exceptions)
+      if (!used.has(e))
+        problems.push(
+          `conventions.uiExceptions: ${e.file} builds no ${e.role} the role map lists: remove the exception`,
+        );
 }
 
 if (problems.length) {

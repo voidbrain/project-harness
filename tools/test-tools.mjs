@@ -2448,6 +2448,51 @@ test('F-139-T02: check-conventions reports a hand-built role the shared UI libra
     },
   });
   assert.match(run(dir, 'check-conventions.mjs').out, /ui-roles\.json: each role needs role, part and match/);
+  // Review of F-139-T02: a role set in a host object or bound with [attr.role] is hand-built too; data-role, an HTML
+  // comment and a part that is not a tag are not; a path outside the repository, a stale exception and exceptions
+  // without a map are refused.
+  write(dir, {
+    'node_modules/@lib/ui/ui-roles.json': roles,
+    'src/app/host.ts':
+      "@Component({ selector: 'app-host', host: { role: 'tablist' }, template: '' })\nexport class Host {}\n",
+    'src/app/bound.html': '<div [attr.role]="\'tablist\'"></div>\n',
+    'src/app/plan.html': '<div data-role="tablist"></div>\n<!-- <dialog open></dialog> -->\n',
+    'src/app/ask.ts': "@Component({ selector: 'app-ask', template: '' })\nexport class Ask {}\n",
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.match(r.out, /src\/app\/host\.ts:1: hand-built tablist/);
+  assert.match(r.out, /src\/app\/bound\.html:1: hand-built tablist/);
+  assert.doesNotMatch(r.out, /plan\.html|ask\.ts/);
+  write(dir, {
+    '.harness.json': {
+      conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json', uiExceptions: [exception] },
+    },
+    'src/app/host.ts': "@Component({ selector: 'app-host', template: '' })\nexport class Host {}\n",
+    'src/app/bound.html': '<bx-tabs />\n',
+  });
+  assert.match(
+    run(dir, 'check-conventions.mjs').out,
+    /uiExceptions: src\/app\/ask\.ts builds no dialog the role map lists: remove the exception/,
+  );
+  for (const uiRoles of ['../ui-roles.json', 3]) {
+    write(dir, { '.harness.json': { conventions: { uiRoles } } });
+    assert.match(
+      run(dir, 'check-conventions.mjs').out,
+      /conventions\.uiRoles: .* is missing or not a path inside the repository/,
+    );
+  }
+  write(dir, { '.harness.json': { conventions: { uiExceptions: [exception] } } });
+  assert.match(run(dir, 'check-conventions.mjs').out, /uiExceptions needs conventions\.uiRoles/);
+  write(dir, {
+    '.harness.json': { conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json' } },
+    'node_modules/@lib/ui/ui-roles.json': {
+      version: 1,
+      roles: [{ role: 'tablist', part: 'bx-(tabs', match: ['[role=tablist]'] }],
+    },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /each role needs role, part and match/);
 });
 
 // F-130-T02: with a concept registry (docs/entities.json: each entity's `file` and the `names` that define it), a listed
