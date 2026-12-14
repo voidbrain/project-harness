@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 1.75 h across 4 open steps of 1 feature and 1 other record. Generated from the task files.
+**Remaining effort:** 2.75 h across 5 open steps of 1 feature and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -138,6 +138,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-174-T01: PR #527 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="b-176"></a>[🐞 B-176](#top)
+
+**check-conventions walks git-ignored build output: a local core build makes check:conventions fail**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-176-T01 — Skip git-ignored files in the conventions walk (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by FPVBuddy's periodic audit 2026-12-14: angular/tools/check-conventions.mjs collects files with a plain readdirSync walk of the source folders, so git-ignored output under them is checked. In FPVBuddy, npm run core:build writes src/fpv-core/dist/*.d.ts (ignored by src/fpv-core/.gitignore); check:conventions then reports 13 entity redefinitions (for example dist/preflight.d.ts: assessPreflight defines preflight again) and exits 1. CI passes only because it runs the check before the build. |
+| **Reproduce** | In FPVBuddy at 03c6be0: npm ci, npm run core:build, npm run check:conventions (13 problems, exit 1); rm -rf src/fpv-core/dist and rerun (passes). |
+| **Check** | B-176-T01: check-conventions skips files git ignores (or lists files through git), a test committed failing first shows an ignored build file under a source folder is not checked, and FPVBuddy's check passes after core:build once reconciled. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-176-t01"></a>B-176-T01 — Skip git-ignored files in the conventions walk (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #534 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-176.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-176-T01: PR #534 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
