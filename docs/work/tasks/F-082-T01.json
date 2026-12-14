@@ -4,7 +4,7 @@
   "parent": "F-082",
   "title": "Freshness asks for the next milestone",
   "goal": "Report an empty backlog and roadmap as an owner decision",
-  "status": "verified",
+  "status": "closed",
   "prs": [
     {
       "pr": 208,
@@ -14,7 +14,8 @@
   "review": "fresh-context subagent review: initial regex/test findings fixed",
   "acceptance": [
     "A committed test: empty backlog and roadmap give one 🤔 finding; an open record or milestone gives none",
-    "The rule says the agent derives records only from an agreed milestone"
+    "The rule says the agent derives records only from an agreed milestone",
+    "Closed 2026-12-14 (closing sweep): #208 merged 2026-11-15 (4152ff37); tools/test-tools.mjs keeps the empty backlog and roadmap 🤔 test; core/docs/backlog/feature-plans.md says records come only from an agreed milestone"
   ],
   "dependsOn": [],
   "resources": [
