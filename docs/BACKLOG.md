@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 45.5 h agent + 0.5 h owner across 38 open steps of 11 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 44.5 h agent + 0.5 h owner across 38 open steps of 11 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1084,7 +1084,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend (Implemented; verification pending).
 
@@ -1099,8 +1099,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-143-t01"></a>F-143-T01 — Trial modern-web-guidance on one Bricks batch against one without, and recommend | — | 0 h | 0 h | Implemented; verification pending | agent-speed | 🤖 | PR #473 recorded; PR #518 recorded |
-| 🟢 Small | <a id="f-143-t03"></a>F-143-T03 — Adopt modern-web-guidance as a shared skill: one pinned version, telemetry off | — | 0 h | 1 h | Planned | agent-speed | 🤖 | PR #521 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | |
+| 🟢 Small | <a id="f-143-t03"></a>F-143-T03 — Adopt modern-web-guidance as a shared skill: one pinned version, telemetry off | — | 0 h | 0 h | Implemented; verification pending | agent-speed | 🤖 | PR #521 recorded; PR #522 |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0 h | 1 of 3 completed | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -1117,7 +1117,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-143-T01: PR #473 recorded; PR #518 recorded · F-143-T02: PR #518 recorded; PR #521 recorded · F-143-T03: PR #521 recorded. — |
+| PR / evidence | Steps: F-143-T01: PR #473 recorded; PR #518 recorded · F-143-T02: PR #518 recorded; PR #521 recorded · F-143-T03: PR #521 recorded; PR #522. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
