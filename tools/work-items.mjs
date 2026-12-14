@@ -2472,7 +2472,9 @@ export async function openPr(
   const bad = explicit.find((line) => !/^[A-Za-z][A-Za-z0-9-]*: \S.*$/.test(line));
   if (bad !== undefined) throw Error(`Not a commit trailer ("Key: value"): ${bad}`);
   if (!ids.length)
-    throw Error('Name the records this PR touches: work-items.mjs pr F-091[,B-049] or F-091-T01 -- <gh pr create options>');
+    throw Error(
+      'Name the records this PR touches: work-items.mjs pr F-091[,B-049] or F-091-T01 -- <gh pr create options>',
+    );
   const foreign = ghArgs.find((a) => FOREIGN_PR_OPTION.test(a));
   if (foreign)
     throw Error(`The PR opens from the current branch and repository, with its URL printed: drop ${foreign}`);
