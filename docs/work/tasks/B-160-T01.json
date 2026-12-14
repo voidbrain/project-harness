@@ -4,7 +4,7 @@
   "parent": "B-160",
   "title": "merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive",
   "goal": "merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A check (check:backlog or a new archive check, in CI) fails when an archived record block lacks exactly one summary row, with a test committed failing first; and either the archive writer separates appends so a union merge cannot interleave blocks or the procedure says how to repair (rebuild the region from each side's own additions); decision noted in the record"
   ],
@@ -33,6 +33,10 @@
     {
       "pr": 470,
       "note": "recorded from NERV B-322"
+    },
+    {
+      "pr": 497,
+      "note": "implemented, Harness queue round 2"
     }
   ],
   "areas": [

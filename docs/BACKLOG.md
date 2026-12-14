@@ -328,9 +328,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-160-T01 — merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive (Planned).
+💻 **→** Next: B-160-T01 — merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -342,7 +342,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-160-t01"></a>B-160-T01 — merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive | — | 0 h | 1 h | Planned | templates-and-rules | PR #470 recorded from NERV B-322 |
+| 🟢 Small | <a id="b-160-t01"></a>B-160-T01 — merge=union interleaves two archive appends at the same end: record blocks lose their summary row and readers refuse the archive | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #470 recorded from NERV B-322; PR #497 implemented, Harness queue round 2 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -352,7 +352,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-160-T01: PR #470 recorded from NERV B-322. — |
+| PR / evidence | Steps: B-160-T01: PR #470 recorded from NERV B-322; PR #497 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
@@ -1035,9 +1035,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-138-T01 — The marks field: schema, new.mjs --marks, docs and tests (Planned).
+💻 **→** Next: F-138-T01 — The marks field: schema, new.mjs --marks, docs and tests (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1049,7 +1049,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-138-t01"></a>F-138-T01 — The marks field: schema, new.mjs --marks, docs and tests | — | 0 h | 1 h | Planned | templates-and-rules | PR #449 recorded |
+| 🟢 Small | <a id="f-138-t01"></a>F-138-T01 — The marks field: schema, new.mjs --marks, docs and tests | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #449 recorded; PR #496 implemented, Harness queue round 2 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -1059,7 +1059,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-138-T01: PR #449 recorded. — |
+| PR / evidence | Steps: F-138-T01: PR #449 recorded; PR #496 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -1117,9 +1117,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-135-T01 — CI requires the archive recap check in every project (Planned).
+💻 **→** Next: F-135-T01 — CI requires the archive recap check in every project (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1131,7 +1131,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-135-t01"></a>F-135-T01 — CI requires the archive recap check in every project | — | 0 h | 2 h | Planned | templates-and-rules | PR #440 |
+| 🟡 Medium | <a id="f-135-t01"></a>F-135-T01 — CI requires the archive recap check in every project | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #440; PR #497 implemented, Harness queue round 2 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -1141,7 +1141,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-135-T01: PR #440. — |
+| PR / evidence | Steps: F-135-T01: PR #440; PR #497 implemented, Harness queue round 2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
