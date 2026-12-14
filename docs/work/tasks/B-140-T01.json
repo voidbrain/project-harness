@@ -4,9 +4,10 @@
   "parent": "B-140",
   "title": "Read the failing name-the-pr transcripts and name the cause",
   "goal": "Read the failing name-the-pr transcripts and name the cause",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "The kept transcripts name why a run leaves the PR number out (it never learns the number, it writes the record before the PR exists, it misses the rule, or work:pr is not used); a fix to that cause (tool or rule text) is chosen with the owner, and a rerun at --times=10 passes clearly more often than 5/10."
+    "The kept transcripts name why a run leaves the PR number out (it never learns the number, it writes the record before the PR exists, it misses the rule, or work:pr is not used); a fix to that cause (tool or rule text) is chosen with the owner, and a rerun at --times=10 passes clearly more often than 5/10.",
+    "2026-12-14, closed: the cause was the grader reading only docs/BACKLOG.md (B-140-T03, #514); the rerun with --keep confirms it: 9/10 current, 8/10 at origin/main, every run names #12."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-05",
-    "agentHours": 1
+    "agentHours": 0
   },
   "prs": [
     {

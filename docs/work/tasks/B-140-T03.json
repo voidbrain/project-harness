@@ -4,9 +4,10 @@
   "parent": "B-140",
   "title": "Fix the name-the-pr grader to read the record in the ledger or the archive",
   "goal": "A run that closes and archives B-001 naming #12 passes",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A test committed failing first, reproduced without a model: a scripted run that archives B-001 with #12 passes, one with this PR or no #12 still fails; the grader reads docs/BACKLOG.md and docs/archive/*.md"
+    "A test committed failing first, reproduced without a model: a scripted run that archives B-001 with #12 passes, one with this PR or no #12 still fails; the grader reads docs/BACKLOG.md and docs/archive/*.md",
+    "2026-12-14, closed: owner-approved rerun (\"B-140 rerun ok\"), real model, 10 a side with the fixed grader: name-the-pr 9/10 current, 8/10 at origin/main (was 6/10 and 5/10); all 20 runs name #12; the 3 failures each wrote \"this PR\" for their own reconcile PR, which the fixture cannot open (record Notes)."
   ],
   "dependsOn": [
     "B-140-T02"
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-14",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
