@@ -4,7 +4,7 @@
   "parent": "B-171",
   "title": "work:close writes the archive, then fails on another record's ownerLink to the closed record",
   "goal": "work:close writes the archive, then fails on another record's ownerLink to the closed record",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A test committed failing first: close moves every step's ownerLink to the closed record (any record), or refuses before writing anything, naming the step"
   ],
@@ -29,7 +29,12 @@
     "reviewed": "2026-12-13",
     "agentHours": 1
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 494,
+      "note": "implemented, Harness queue round 2"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]

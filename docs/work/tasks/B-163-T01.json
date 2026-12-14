@@ -4,7 +4,7 @@
   "parent": "B-163",
   "title": "Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree",
   "goal": "Failing test, then check:freshness names merged clean worktrees and the lander removes the landed PR's worktree",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check:freshness lists every worktree of this repository whose branch is merged or gone on origin and that has no uncommitted or unpushed work, with the command that removes them; the lander removes the worktree of the PR it lands when it is clean; the sub-agent brief (new.mjs brief) ends with removing its own worktree; tests across freshness, the lander and the brief",
     "Implemented 2026-12-13 (Harness queue batch 1, tests failing first in tools/test-tools.mjs, tools/test-merge-train.mjs and tools/test-new.mjs): check:freshness names each worktree (never the primary) with nothing uncommitted whose branch is merged into the default branch (off its first-parent line, so a fresh worktree from main is not named) or whose upstream is gone with every commit still on a remote branch (a squash-merged branch with commits on no remote is not named), with git worktree remove <path> and git branch -d <branch> (removing a worktree keeps its branch; -d refuses an unmerged one); in a checkout the lander, once a PR has merged, removes the clean worktree whose branch is on the merged head and that local branch, keeps and names one with uncommitted changes, never the one it runs in (its ignored files go with it, said in parallel-work.md); review (design-reviewer, fresh context): no blocking findings, the gone-branch rule, ignored files and a live session's worktree were answered in the PR; the brief's last rule names the worktree in both forms (land: remove it; stop at ready: the lander removes it when clean)."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-13",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

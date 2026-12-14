@@ -16,6 +16,15 @@ import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 const repo = process.cwd();
+// B-169: git's automatic gc and maintenance stay off in every git command this file runs, its tools' included (a
+// background maintenance still writing in a copy's .git made its removal fail with ENOTEMPTY).
+Object.assign(process.env, {
+  GIT_CONFIG_COUNT: '2',
+  GIT_CONFIG_KEY_0: 'gc.auto',
+  GIT_CONFIG_VALUE_0: '0',
+  GIT_CONFIG_KEY_1: 'maintenance.auto',
+  GIT_CONFIG_VALUE_1: 'false',
+});
 // A copy of this repository's tracked files with the template's new.mjs, so the real checks run on it.
 // B-150: { areas: false } drops docs/areas.json, for tests of what new.mjs writes in a project that plans without areas.
 function copy(t, { areas = true } = {}) {
@@ -1147,4 +1156,65 @@ test('B-167: check:work fails when another open PR adds a record or step this br
     'check',
   );
   assert.equal(check.status, 0, check.stderr);
+});
+
+// F-138-T01: new.mjs record and step take --marks "<kind>: <label>" and refuse a wrong one before writing.
+test('F-138-T01: new.mjs takes --marks "<kind>: <label>" on a record and a step', (t) => {
+  const root = copy(t, { areas: false });
+  const rec = (...more) =>
+    node(
+      root,
+      'tools/new.mjs',
+      'record',
+      'F',
+      '--title',
+      'Invented',
+      '--issue',
+      'i',
+      '--reproduce',
+      'r',
+      '--check',
+      'c',
+      ...more,
+    );
+  const made = rec('--marks', 'rule: Merge trains are the default');
+  assert.equal(made.status, 0, made.stderr);
+  const [, id, first] = /Wrote (F-\d{3}) and (F-\d{3}-T01)/.exec(made.stdout) ?? [];
+  const read = (step) => JSON.parse(readFileSync(join(root, 'docs/work/tasks', step + '.json'), 'utf8'));
+  assert.deepEqual(read(first).marks, { kind: 'rule', label: 'Merge trains are the default' });
+  const next = node(
+    root,
+    'tools/new.mjs',
+    'step',
+    id,
+    '--title',
+    'Two',
+    '--acceptance',
+    'a',
+    '--marks',
+    'tool:New lander',
+  );
+  assert.equal(next.status, 0, next.stderr);
+  assert.deepEqual(read(`${id}-T02`).marks, { kind: 'tool', label: 'New lander' });
+  const plain = node(root, 'tools/new.mjs', 'step', id, '--title', 'Three', '--acceptance', 'a');
+  assert.equal(read(`${id}-T03`).marks, undefined, plain.stderr);
+  for (const bad of ['design: x', 'rule', 'rule: ', 'rule: a | b']) {
+    const r = node(root, 'tools/new.mjs', 'step', id, '--title', 'Four', '--acceptance', 'a', '--marks', bad);
+    assert.notEqual(r.status, 0, bad);
+    assert.match(r.stderr, /--marks is "<kind>: <label>"/, bad);
+    assert.equal(existsSync(join(root, 'docs/work/tasks', `${id}-T04.json`)), false, bad);
+    const r2 = rec('--marks', bad);
+    assert.notEqual(r2.status, 0, bad);
+  }
+});
+
+// B-169: git's automatic gc and maintenance stay off in every git command these tests run (directly or through the
+// tools they start), so nothing is still writing in a copy's .git when its folder is removed.
+test('B-169: every git command the tests run has automatic gc and maintenance off', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'b169-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  const get = (key) => spawnSync('git', ['config', '--get', key], { cwd: dir, encoding: 'utf8' }).stdout.trim();
+  assert.equal(get('gc.auto'), '0');
+  assert.equal(get('maintenance.auto'), 'false');
 });
