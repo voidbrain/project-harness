@@ -3951,13 +3951,12 @@ test('F-127-T02: categories proposes a category per step without one, with its r
       ['F-001-T06', 'docs'],
       ['F-001-T07', 'code'],
       ['F-001-T08', 'research'],
-      ['F-001-T09', null],
+      ['F-001-T09', 'code'], // review of #498 (deliberate change): docs is for docs-only lists (workshop-v2.md §1)
       ['F-001-T10', null],
       ['F-001-T11', null],
     ],
     'a step that has a category is left out',
   );
-  assert.match(by['F-001-T09'].reason, /code and docs/);
   assert.match(by['F-001-T10'].reason, /night-run and evaluation/);
   assert.match(by['F-001-T11'].reason, /nothing to go on/);
   assert.match(by['F-001-T07'].reason, /src\/a\.ts/);

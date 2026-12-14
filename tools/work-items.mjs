@@ -2205,13 +2205,13 @@ export function proposeCategories(tasks) {
         /\b(evaluate|evaluation|campaign)\b/i.exec(t.title)?.[0];
       if (evaluation) fits.push(['evaluation', `evaluation: ${evaluation}`]);
       if (!fits.length) {
-        // new.mjs's placeholder resource (AGENTS.md alone) says nothing about the work
+        // AGENTS.md, new.mjs's placeholder resource, says nothing about the work
         const res = (t.resources ?? []).filter((r) => r !== 'AGENTS.md');
         const links = res.filter((r) => /^https?:\/\//.test(r)),
           docs = res.filter((r) => !links.includes(r) && DOC_PATH.test(r)),
           code = res.filter((r) => !links.includes(r) && !DOC_PATH.test(r));
-        if (code.length && docs.length) fits.push(['code', 'source paths'], ['docs', 'documentation paths']);
-        else if (code.length) fits.push(['code', `source paths: ${code.join(', ')}`]);
+        // the decision's docs rule is for a docs-only list; any source path makes it code (review of #498)
+        if (code.length) fits.push(['code', `source paths: ${code.join(', ')}`]);
         else if (docs.length) fits.push(['docs', `documentation paths only: ${docs.join(', ')}`]);
         else if (links.length) fits.push(['research', `links only: ${links.join(', ')}`]);
       }
