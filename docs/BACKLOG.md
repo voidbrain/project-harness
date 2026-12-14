@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 41 h across 32 open steps of 9 features and 13 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 41.25 h across 33 open steps of 9 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -833,6 +833,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-174"></a>[🐞 B-174](#top)
+
+**NERV carried a JSDoc block on verification.mjs plan() that the template lacks**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-174-T01 — Add the JSDoc block on plan() to the template's verification.mjs (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-14: NERV's copy of tools/verification.mjs differs from the 14.2.0 template only by a JSDoc comment block on plan() (NERV B-380-T03 tracks the divergence); owner decided 'upstream it'. |
+| **Reproduce** | diff core/tools/verification.mjs against NERV tools/verification.mjs: five comment lines before export function plan |
+| **Check** | core/tools/verification.mjs carries the JSDoc block; the file is otherwise unchanged and its tests pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-174-t01"></a>B-174-T01 — Add the JSDoc block on plan() to the template's verification.mjs | — | 0 h | 0.25 h | Planned | templates-and-rules | PR #527 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-174.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-174-T01: PR #527 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
