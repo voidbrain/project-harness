@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-179-T01",
+  "parent": "B-179",
+  "title": "Guard rules agent-brief, pr-update and manual-merge in the Claude Code adapter",
+  "goal": "Guard rules agent-brief, pr-update and manual-merge in the Claude Code adapter",
+  "status": "planned",
+  "acceptance": [
+    "B-179-T01: tests, committed with the change, show the Claude Code adapter refuses an Agent call without the standard brief (read-only types exempt), a PR branch update from the base and a manual merge, each citing its rule and HARNESS_GUARD_ALLOW=<rule>, and allows the lander, read-only gh api calls and briefed agents."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
