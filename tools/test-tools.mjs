@@ -422,6 +422,42 @@ test('check-freshness: a reconciled project is fresh', (t) => {
   );
 });
 
+// F-139-T04: a project with docs/ui-baseline.json records each reconcile's hand-built UI total in
+// conventions.uiReconciled { version, total, previous, reason? }; check:freshness fails until the reconcile of the
+// stamped version is recorded, the total matches the baseline, and it is below the previous one (or zero, or the
+// owner accepted a reason).
+test('F-139-T04: check-freshness refuses a reconcile that does not lower hand-built UI', (t) => {
+  const reconciled = (uiReconciled) => ({ version: '2.0.0', conventions: { uiReconciled } });
+  const dir = freshProject(t, { stamp: reconciled(undefined) });
+  write(dir, { 'docs/ui-baseline.json': { version: 1, total: 3, files: { 'src/a.html': { button: 3 } } } });
+  let r = freshness(dir);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /record this reconcile's hand-built UI in conventions\.uiReconciled/);
+  for (const [ui, ok] of [
+    [{ version: '2.0.0', total: 3, previous: 3 }, false],
+    [{ version: '2.0.0', total: 3, previous: 3, reason: 'owner 2026-12-14: the river view moves first' }, true],
+    [{ version: '2.0.0', total: 3, previous: 5 }, true],
+    [{ version: '2.0.0', total: 2, previous: 5 }, false],
+    [{ version: '1.0.0', total: 3, previous: 5 }, false],
+  ]) {
+    write(dir, { '.harness.json': reconciled(ui) });
+    r = freshness(dir);
+    assert.equal(r.code === 0, ok, `${JSON.stringify(ui)}: ${r.out}`);
+  }
+  assert.match(r.out, /record this reconcile's hand-built UI/);
+  write(dir, { '.harness.json': reconciled({ version: '2.0.0', total: 3, previous: 3 }) });
+  assert.match(freshness(dir).out, /hand-built UI did not go down at the 2\.0\.0 reconcile \(3, previous 3\)/);
+  // Review of F-139-T04: the first reconcile with a baseline has no previous total; a PR that lowers the baseline
+  // between reconciles keeps the recorded reconcile valid.
+  write(dir, { '.harness.json': reconciled({ version: '2.0.0', total: 3 }) });
+  assert.equal(freshness(dir).code, 0);
+  write(dir, {
+    '.harness.json': reconciled({ version: '2.0.0', total: 4, previous: 5 }),
+    'docs/ui-baseline.json': { version: 1, total: 3, files: { 'src/a.html': { button: 3 } } },
+  });
+  assert.equal(freshness(dir).code, 0);
+});
+
 test('check-freshness: merge-commit and squash merges are both found; a records-only PR is not', (t) => {
   const dir = freshProject(t);
   land(dir, { pr: 2, files: { 'src/app.txt': 'v2\n' } });
@@ -2493,6 +2529,91 @@ test('F-139-T02: check-conventions reports a hand-built role the shared UI libra
   r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /each role needs role, part and match/);
+});
+
+// F-139-T04: with docs/ui-baseline.json, hand-built roles are counted per file and role (plus --bx- token assignments
+// outside conventions.uiTokenMap) and held to the baseline: a count above it fails, one below it fails until
+// --baseline lowers the file in the same PR, and --baseline refuses to raise a count.
+test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json, which only goes down', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  const baseline = (files, total) => ({ version: 1, total, files });
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/@lib/ui/ui-roles.json': {
+      version: 1,
+      roles: [
+        { role: 'tablist', part: 'bx-tabs', match: ['[role=tablist]'] },
+        { role: 'button', part: 'bx-button', match: ['button'] },
+      ],
+    },
+    '.harness.json': {
+      conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json', uiTokenMap: 'src/styles/tokens.css' },
+    },
+    'src/app/plan.html': '<div role="tablist">\n  <button>One</button>\n  <button>Two</button>\n</div>\n',
+    'src/app/plan.ts': "@Component({ selector: 'app-plan', templateUrl: './plan.html' })\nexport class Plan {}\n",
+    'src/app/plan.css': ':host {\n  --bx-accent: red;\n}\n',
+    'src/styles/tokens.css': ':root {\n  --bx-accent: orange;\n}\n',
+    'docs/ui-baseline.json': baseline(
+      { 'src/app/plan.css': { tokens: 1 }, 'src/app/plan.html': { button: 2, tablist: 1 } },
+      4,
+    ),
+  });
+  // At the baseline: passes, and the hand-built roles are counted, not reported one by one.
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // One more: fails, naming the file, the role, both counts and the part.
+  write(dir, {
+    'src/app/plan.html':
+      '<div role="tablist">\n  <button>One</button>\n  <button>Two</button>\n  <button>3</button>\n</div>\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(
+    r.out,
+    /src\/app\/plan\.html: 3 hand-built button, baseline 2: use bx-button \(docs\/ui-baseline\.json\)/,
+  );
+  // --baseline never raises a count.
+  r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /--baseline only lowers: hand-built button rose from 2 to 3/);
+  // Fewer: fails until the baseline is lowered in the same PR, then passes.
+  write(dir, {
+    'src/app/plan.html': '<bx-tabs>\n  <button>One</button>\n</bx-tabs>\n',
+    'src/app/plan.css': ':host {}\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /hand-built UI went down to 1 \(baseline 4\): run node tools\/check-conventions\.mjs --baseline/);
+  r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(dir, 'docs/ui-baseline.json'), 'utf8')),
+    baseline({ 'src/app/plan.html': { button: 1 } }, 1),
+  );
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  // Review of F-139-T04: code moved to another file passes once --baseline records the move (the role's total did not
+  // rise); the first --baseline writes the file; a hand-edited total that is not the sum is refused.
+  write(dir, {
+    'src/app/plan.html': '<bx-tabs />\n',
+    'src/app/ask.html': '<button>One</button>\n',
+    'src/app/ask.ts': "@Component({ selector: 'app-ask', templateUrl: './ask.html' })\nexport class Ask {}\n",
+  });
+  assert.match(run(dir, 'check-conventions.mjs').out, /src\/app\/ask\.html: 1 hand-built button, baseline 0/);
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  rmSync(join(dir, 'docs/ui-baseline.json'));
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(dir, 'docs/ui-baseline.json'), 'utf8')),
+    baseline({ 'src/app/ask.html': { button: 1 } }, 1),
+  );
+  write(dir, { 'docs/ui-baseline.json': baseline({ 'src/app/ask.html': { button: 1 } }, 0) });
+  assert.match(run(dir, 'check-conventions.mjs').out, /total the sum of the counts/);
 });
 
 // F-130-T02: with a concept registry (docs/entities.json: each entity's `file` and the `names` that define it), a listed
