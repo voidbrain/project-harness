@@ -12,6 +12,7 @@ This file is the index (F-078): each part lives under `docs/apply/`. Read the on
 | apply the harness: steps 0–2, 4 and 5 | [adopt.md](docs/apply/adopt.md) |
 | write the instruction and doc files (step 3) | [write-docs.md](docs/apply/write-docs.md) |
 | write the tools, scripts and lint config (step 3) | [write-tools.md](docs/apply/write-tools.md) |
+| write the lint and format config (step 3) | [write-lint.md](docs/apply/write-lint.md) |
 | write CI, impact, coverage, guard and dotfiles (step 3) | [write-ci.md](docs/apply/write-ci.md) |
 | adopt parallel work, scoped verification, maintenance, task context, audits or the work queue | [optional-b.md](docs/apply/optional-b.md) |
 | adopt built backlog views (stop committing `docs/BACKLOG.md`; the default from 13.0.0) | [built-views.md](docs/apply/built-views.md) |
