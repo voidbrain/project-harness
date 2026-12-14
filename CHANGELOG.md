@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.1.0, 2026-12-14
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.1.0". Copy tools/check-freshness.mjs, tools/work-items.mjs, the split procedure pages (docs/agents/parallel-work.md, parallel-work-landing.md, parallel-work-queues.md, audit.md, audit-outputs.md, procedures.md, docs/backlog/steps.md, step-fields.md; add the new ones to copied) and, in an Angular project, tools/check-conventions.mjs; a project with UI sets conventions.uiRoles and writes docs/ui-baseline.json.
+
+- **check:conventions reports hand-built UI the shared library provides, and a baseline that every reconcile lowers** (F-139). F-139-T02, F-139-T04 (#510, #511). Minor: optional settings and a new check that runs only once configured. What changed: conventions.uiRoles names the shared UI library's role map (in a consumer, read from the installed package, such as node_modules/@voidbrain/bricks/ui-roles.json); check:conventions reports a component or template that hand-builds a listed role, except the part itself and a conventions.uiExceptions entry with its reason; with docs/ui-baseline.json (written by node tools/check-conventions.mjs --baseline) each hand-built role and each --bx- token assignment outside conventions.uiTokenMap is counted per file and held to the baseline, which only goes down; check:freshness fails until conventions.uiReconciled records each reconcile's total, and a reconcile that did not lower it until the owner accepts a reason. Tests failing first.
+- **work:close moves a maintenance outcome the closed record owned to implemented** (B-173). B-173-T01 (#505). Patch: a fix to a copied tool; CI no longer fails after a close whose record owned a maintenance outcome. Test failing first.
+- **Procedure pages split by trigger, text moved unchanged** (F-133). F-133-T01 (#508). Minor: new copied pages. What changed: parallel-work.md gains parallel-work-landing.md and parallel-work-queues.md, audit.md gains audit-outputs.md, steps.md gains step-fields.md (procedures.md lists them); the template's own docs/apply/write-tools.md gains write-lint.md.
+
 ## 14.0.0, 2026-12-14
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md). Copy tools/check-tooling.mjs, tools/archive-recap.mjs, tools/work-items.mjs, tools/new.mjs and the stack's CI workflow; adapt AGENTS.md and the style guide in a project with UI.

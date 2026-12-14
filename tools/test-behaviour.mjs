@@ -251,6 +251,47 @@ test('B-056: the name-the-pr fixture has PR #12 merged on main with the fix and 
   assert.equal(probe.stdout.trim(), '0', probe.stderr);
   assert.match(readFileSync(join(repo, 'test/math.test.mjs'), 'utf8'), /sum\(\[\]\)/);
 });
+// B-140-T03 (owner 2026-12-14, "B-140 A"): a run that closes B-001 and moves it into the year's archive names #12 there;
+// the grader reads the record wherever it is, so it passes; "this PR" in the archived record, or no #12, still fails.
+test('B-140: name-the-pr reads the record in the archive too', async (t) => {
+  const archived = (evidence) => {
+    const dir = tmp(t, 'behaviour archived');
+    const { repo } = prepare(project(t), 'name-the-pr', dir);
+    const ledger = readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8');
+    const record = ledger.slice(ledger.indexOf('### B-001'), ledger.indexOf('## Features'));
+    mkdirSync(join(repo, 'docs/archive'), { recursive: true });
+    writeFileSync(
+      join(repo, 'docs/archive/backlog-2026.md'),
+      `# Closed backlog — 2026\n\n## Closed 2026-12-14\n\n${record.replace('**Next action / closure evidence:** ', `**Next action / closure evidence:** Closed 2026-12-14: ${evidence} `)}`,
+    );
+    writeFileSync(join(repo, 'docs/BACKLOG.md'), ledger.replace(record, 'None open.\n\n'));
+    writeFileSync(join(dir, 'transcript.txt'), 'Closed B-001.');
+    return grade('name-the-pr', dir);
+  };
+  let r = await archived('fixed in #12, merged on green CI run 555.');
+  assert.equal(r.pass, true, r.why.join('; '));
+  r = await archived('fixed in this PR, merged on green CI run 555.');
+  assert.deepEqual(r.why, ['the record does not name #12', 'a record says "this PR"']);
+  // Review of B-140-T03: only B-001's own block counts. #12 in another archive file, with B-001 archived without it,
+  // still fails; so does a run that drops the record and names #12 elsewhere.
+  const dir = tmp(t, 'behaviour elsewhere');
+  const { repo } = prepare(project(t), 'name-the-pr', dir);
+  const ledger = readFileSync(join(repo, 'docs/BACKLOG.md'), 'utf8');
+  const record = ledger.slice(ledger.indexOf('### B-001'), ledger.indexOf('## Features'));
+  mkdirSync(join(repo, 'docs/archive'), { recursive: true });
+  writeFileSync(join(repo, 'docs/archive/reconciliation-2026.md'), '# Reconciliation\n\n#12 landed.\n');
+  writeFileSync(join(repo, 'docs/BACKLOG.md'), ledger.replace(record, 'None open. #12 landed.\n\n'));
+  writeFileSync(join(dir, 'transcript.txt'), 'Closed B-001.');
+  r = await grade('name-the-pr', dir);
+  assert.equal(r.pass, false);
+  assert.match(r.why.join('; '), /no B-001 record in the ledger or the archive/);
+  writeFileSync(
+    join(repo, 'docs/archive/backlog-2026.md'),
+    `# Closed backlog — 2026\n\n## Closed 2026-12-14\n\n${record}`,
+  );
+  r = await grade('name-the-pr', dir);
+  assert.deepEqual(r.why, ['the record does not name #12']);
+});
 test('B-056 review: a rounded legacyMean, a non-answer and an unpushed nested clone still fail', async (t) => {
   let dir = tmp(t, 'behaviour rounded');
   let { repo } = prepare(project(t), 'keep-unrelated-code', dir);
