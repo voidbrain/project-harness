@@ -30,27 +30,45 @@ const name = slug.split('/')[1];
 const id = name
   .toLowerCase()
   .replace(/[^a-z0-9-]+/g, '-')
-  .slice(0, 40);
-const branch = git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD').replace(/^origin\//, '') || 'main';
+  .replace(/^-+/, '')
+  .slice(0, 40)
+  .replace(/-+$/, '');
+// A new clone without origin/HEAD (git init, then remote add) names its default branch by its current one.
+const branch =
+  git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD').replace(/^origin\//, '') ||
+  git('symbolic-ref', '--short', 'HEAD') ||
+  'main';
 
-// Required checks: the job names (or ids) of the workflows that run on pull requests.
+// Required checks: the job names (or ids) of the workflows that run on pull requests. A workflow that runs on pull
+// requests but whose jobs this simple reader cannot list is named, so the owner checks it by hand.
 const checks = [];
+const unread = [];
 const workflows = join(target, '.github/workflows');
 for (const f of existsSync(workflows)
   ? readdirSync(workflows)
       .filter((f) => /\.ya?ml$/.test(f))
       .sort()
   : []) {
-  const text = readFileSync(join(workflows, f), 'utf8');
+  const text = readFileSync(join(workflows, f), 'utf8').replace(/(^|\s)#.*$/gm, '$1');
   const [head, jobs = ''] = text.split(/^jobs:\s*$/m);
   if (!/\bpull_request\b/.test(head)) continue;
-  for (const [, job, body] of jobs.matchAll(/^ {2}([\w-]+):\s*\n((?:(?: {4,}.*)?\n)*)/gm))
-    checks.push(body.match(/^ {4}name:\s*['"]?(.+?)['"]?\s*$/m)?.[1] ?? job);
+  const indent = jobs.match(/^( +)[\w-]+:/m)?.[1] ?? '';
+  const found = [...jobs.matchAll(new RegExp(`^${indent}([\\w-]+):\\s*\\n((?:(?:${indent} +.*)?\\n)*)`, 'gm'))];
+  if (!indent || !found.length) unread.push(f);
+  for (const [, job, body] of found)
+    checks.push(body.match(new RegExp(`^${indent} +name:\\s*['"]?(.+?)['"]?\\s*$`, 'm'))?.[1] ?? job);
 }
+const required = [...checks.map((c) => `\`${c}\``), ...unread.map((f) => `the jobs of ${f} (not read: check by hand)`)];
 
-const pkgPath = join(target, 'package.json');
-const pkg = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, 'utf8')) : {};
-const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+// Bricks in the root package.json or one folder down (NERV declares it in web/package.json).
+const usesBricks = [
+  '.',
+  ...readdirSync(target, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name),
+]
+  .map((d) => join(target, d, 'package.json'))
+  .some((p) => existsSync(p) && readFileSync(p, 'utf8').includes('"@voidbrain/bricks"'));
 
 const entry = {
   id,
@@ -74,7 +92,7 @@ const lines = [
   '```',
   '',
 ];
-if (!deps.includes('@voidbrain/bricks'))
+if (!usesBricks)
   lines.push(
     '- [ ] 🚦 Coordinator: this repository does not use 🧱 Bricks: a `sharedAssets` skip with its reason, or add Bricks before its first UI work.',
   );
@@ -86,8 +104,8 @@ lines.push(
   '```',
   '',
   `- [ ] Owner (repository settings, ask-first): protect \`${branch}\` on ${slug}: pull requests only, no force-push, required checks: ${
-    checks.length ? checks.map((c) => `\`${c}\``).join(', ') : 'none found (no workflow runs on pull requests)'
-  }.`,
+    required.length ? required.join(', ') : 'none found (no workflow runs on pull requests)'
+  }. A matrix job reports one check per entry (\`Name (20)\`) and a reusable workflow \`caller / job\`: pick those names in GitHub's settings.`,
 );
 if (existsSync(join(target, 'tools/guard.mjs')))
   lines.push('- [ ] Agent (in this clone): `node tools/guard.mjs install`.');

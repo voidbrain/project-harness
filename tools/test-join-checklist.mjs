@@ -70,3 +70,23 @@ test('join-checklist: refuses a folder that is not a git repository or has no Gi
   assert.equal(r.status, 2);
   assert.match(r.stderr, /No GitHub origin remote/);
 });
+
+test('join-checklist: comments, other indents, a dotted name, no origin/HEAD and Bricks one folder down (review of #516)', (t) => {
+  const root = repo(t, {
+    'web/package.json': JSON.stringify({ dependencies: { '@voidbrain/bricks': '^0.20.0' } }),
+    '.github/workflows/deploy.yml': 'on: push # not pull_request\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n',
+    '.github/workflows/ci.yml':
+      'on:\n    pull_request:\njobs: # all of them\n    lint:\n        name: Lint\n        runs-on: ubuntu-latest\n    test:\n        runs-on: ubuntu-latest\n',
+    '.github/workflows/odd.yml': 'on: [pull_request]\njobs: {check: {runs-on: ubuntu-latest}}\n',
+  });
+  execFileSync('git', ['-C', root, 'branch', '-m', 'master']);
+  execFileSync('git', ['-C', root, 'remote', 'set-url', 'origin', 'git@github.com:example-owner/_Sample.App.git']);
+  const r = run(root);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /"id": "sample-app"/);
+  assert.match(r.stdout, /"ref": "master"/);
+  assert.match(r.stdout, /"defaultBranch":"master"/);
+  assert.match(r.stdout, /required checks: `Lint`, `test`, the jobs of odd\.yml \(not read: check by hand\)\./);
+  assert.doesNotMatch(r.stdout, /deploy/);
+  assert.doesNotMatch(r.stdout, /does not use 🧱 Bricks/);
+});
