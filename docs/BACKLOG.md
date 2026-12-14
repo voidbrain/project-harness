@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 45 h agent + 0.75 h owner across 37 open steps of 12 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 45 h agent + 1 h owner across 38 open steps of 12 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1076,9 +1076,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-133-T01 — Split the three procedure files over budget by trigger (Planned).
+💻 **→** Next: F-133-T01 — Split the three procedure files over budget by trigger (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1090,7 +1090,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-133-t01"></a>F-133-T01 — Split the three procedure files over budget by trigger | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #432 |
+| 🟡 Medium | <a id="f-133-t01"></a>F-133-T01 — Split the three procedure files over budget by trigger | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #432; PR #508 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -1100,7 +1100,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-133-T01: PR #432. — |
+| PR / evidence | Steps: F-133-T01: PR #432; PR #508 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-08 |
@@ -1158,9 +1158,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h agent + 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
 
-💻 **→** Next: F-142-T01 — Evaluate what a new project still wires by hand after apply-harness, who owns each piece, and propose the steps (Planned).
+💻 **→** Next: F-142-T01 — Evaluate what a new project still wires by hand after apply-harness, who owns each piece, and propose the steps (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1170,10 +1170,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-142-t01"></a>F-142-T01 — Evaluate what a new project still wires by hand after apply-harness, who owns each piece, and propose the steps | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #472 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-142-t01"></a>F-142-T01 — Evaluate what a new project still wires by hand after apply-harness, who owns each piece, and propose the steps | — | 0 h | 1.5 h | Implemented; verification pending | — | [F-142-T02](#f-142-t02) | templates-and-rules | 🤖 | PR #472 recorded; PR #507 recorded |
+| 🟢 Small | <a id="f-142-t02"></a>F-142-T02 — Owner: choose which of the five wiring steps to open, and where | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-142-T01](#f-142-t01) | — | templates-and-rules | ⏳ 🤔 | PR #507 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1182,7 +1183,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-142-T01: PR #472 recorded. — |
+| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded · F-142-T02: PR #507 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
