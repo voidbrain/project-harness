@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 3.75 h across 6 open steps of 1 feature and 3 other records. Generated from the task files.
+**Remaining effort:** 6.75 h across 7 open steps of 2 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -138,6 +138,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-177-T01: PR #536 recorded; PR #538 implementation. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-146"></a>[✨ F-146](#top)
+
+**CI status and freshness watch the extra main-branch workflows a project names**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-146-T01 — Extra main workflows in .harness.json, read by ci-status, verification and check-freshness, with failing-first tests (Planned).
+
+| | |
+|---|---|
+| **Issue** | tools/ci-status.mjs, tools/verification.mjs and tools/check-freshness.mjs read only the CI workflow. A project with another workflow that runs on main after merge or nightly (𖣂 NERV: native.yml, the macOS run) does not see it go red unless someone looks. Owner 2026-12-15 (NERV chat, answering NERV:B-272-T04 "template feature first, or NERV forks the three tools?"): "harness". |
+| **Reproduce** | In a project with a second workflow on main, make its last main run fail: npm run ci:status and npm run check:freshness report nothing about it. |
+| **Check** | .harness.json names extra main workflows (for example "mainWorkflows": ["native.yml"]); ci-status reports each one's last main run beside CI; check:freshness lists a red or missing run older than a day; a test committed failing first with a fake gh for each; projects with no entry behave as today. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-146-t01"></a>F-146-T01 — Extra main workflows in .harness.json, read by ci-status, verification and check-freshness, with failing-first tests | — | 0 h | 3 h | Planned | templates-and-rules |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-146.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
