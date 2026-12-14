@@ -328,7 +328,7 @@ Recorded from the queue's reviews: B-169 (test-new ENOTEMPTY flake), B-170 (a me
 
 Merge train #492: #488, #491, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
 
-## 2026-12-14 — Harness queue sweep after 13.2.0
+## 2026-12-14 — Harness queue sweep after 13.2.0 (#493)
 
 Records only, on main `7e6582c` after release 13.2.0 (#490, tag v13.2.0 on GitHub) and merge train #492 (#488, #491), each landed with every check green.
 
