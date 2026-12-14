@@ -33,6 +33,10 @@
     {
       "pr": 494,
       "note": "implemented, Harness queue round 2"
+    },
+    {
+      "pr": 500,
+      "note": "release 13.2.1"
     }
   ],
   "areas": [

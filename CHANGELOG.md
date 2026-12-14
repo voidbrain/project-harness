@@ -4,6 +4,17 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 13.2.1, 2026-12-14
+
+Upgrade notes: copy tools/work-items.mjs, tools/merge-when-green.mjs, tools/behaviour.mjs, tools/backlog-index.mjs and, in an Angular project, tools/check-conventions.mjs (check:freshness lists them).
+
+- **The lander reads an unset views by the stamp; the refusal below 13 names three ways out** (F-140). F-140-T02, F-140-T03 (#488). Patch: fixes to copied tools; nothing a project must change. What changed: merge-when-green reads an unset workItems.views as solution.mjs does (built from stamp 13.0.0 on, committed before), and the refusal for a project below 13 names all three ways out.
+- **check:conventions reports only a helper name that holds a function** (B-161). B-161-T01 (#488). Patch: a false positive removed.
+- **The copied-page grader counts a bare question after the sentence naming the page** (B-136). B-136-T02 (#488). Patch: behaviour checks only.
+- **work:close moves another record's step link to the closed record's archive entry** (B-171). B-171-T01 (#494). Patch: close no longer stops after writing the archive when a step of another record links to the closed one.
+- **The index says a step waits on a failing record's step** (B-155). B-155-T02 (#495). Patch: backlog-index names each open step whose dependency was cut with a record that fails the record check, instead of showing it as ready.
+- **Tests: no flakes from git maintenance or the status page; a test with its own ledger; npm sbom on an applied solution** (B-169, B-170, B-172, B-137). B-169-T01, B-170-T01, B-172-T01 (#494), B-137-T02 (#495). Patch: harness tests only.
+
 ## 13.2.0, 2026-12-14
 
 - **backlog-index unpacks archives from a file, never a pipe** (B-168). B-168-T01. Minor release (with the checks below); this fix alone needs nothing from a project. What changed: backlog-index piped git archive output and the GitHub tarball into tar, and bsdtar stops reading at the end-of-archive marker, so the write raced its exit and failed with spawnSync tar EPIPE (a repository read as unreadable in the live index); both now go through a temporary file (tar -xf), removed afterwards. Test failing first. Upgrade notes: copy tools/backlog-index.mjs; the coordinator rebuilds its index.

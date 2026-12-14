@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 44 h agent + 0.75 h owner across 36 open steps of 12 features and 13 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 45 h agent + 0.75 h owner across 37 open steps of 12 features and 14 other records. 2 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -203,7 +203,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-136-t02"></a>B-136-T02 — Count a question that follows its context as asking about the copied page | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
+| 🟢 Small | <a id="b-136-t02"></a>B-136-T02 — Count a question that follows its context as asking about the copied page | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4; PR #500 release 13.2.1 |
 | 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0.5 h (1 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -221,7 +221,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-136-T01: PR #464 NERV Queue B batch 5 · B-136-T02: PR #488 implemented, Harness queue batch 4. — |
+| PR / evidence | Steps: B-136-T01: PR #464 NERV Queue B batch 5 · B-136-T02: PR #488 implemented, Harness queue batch 4; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
@@ -363,6 +363,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-173"></a>[🐞 B-173](#top)
+
+**work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-173-T01 — work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-14 (Harness queue round 2, sweep #493): docs/agents/maintenance-review.json kept an outcome with disposition backlog and target B-162; work:close archived B-162, so node tools/maintenance.mjs check failed in CI with 'Outcome must link an owning active backlog record' on the records-only sweep and on every PR built after it. |
+| **Reproduce** | Record a maintenance outcome {disposition: backlog, target: B-001}; npm run work:close -- B-001 --evidence=x; node tools/maintenance.mjs check exits 1 |
+| **Check** | A test committed failing first: work:close refuses a record a maintenance outcome still owns (naming it), or moves that outcome to implemented with the closing evidence; maintenance check passes after a sweep |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-173-t01"></a>B-173-T01 — work:close leaves a maintenance outcome naming the closed record, so CI fails after a closing sweep | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-173.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
 ### <a id="b-137"></a>[🐞 B-137](#top)
 
 **Solution stack lacks the SBOM step F-108-T06 says every stack needs**
@@ -384,7 +425,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-137-t01"></a>B-137-T01 — Add the SBOM step and a version to the solution stack | — | 0 h | 1 h | Implemented; verification pending | — | [B-137-T02](#b-137-t02) | templates-and-rules | PR #465 NERV queue A batch 20 |
-| 🟢 Small | <a id="b-137-t02"></a>B-137-T02 — An applied solution fixture runs npm sbom and carries a version | — | 0 h | 1 h | Implemented; verification pending | [B-137-T01](#b-137-t01) | — | templates-and-rules | PR #495 implemented, Harness queue round 2 |
+| 🟢 Small | <a id="b-137-t02"></a>B-137-T02 — An applied solution fixture runs npm sbom and carries a version | — | 0 h | 1 h | Implemented; verification pending | [B-137-T01](#b-137-t01) | — | templates-and-rules | PR #495 implemented, Harness queue round 2; PR #500 release 13.2.1 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
 
 <details>
@@ -394,7 +435,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-137-T01: PR #465 NERV queue A batch 20 · B-137-T02: PR #495 implemented, Harness queue round 2. — |
+| PR / evidence | Steps: B-137-T01: PR #465 NERV queue A batch 20 · B-137-T02: PR #495 implemented, Harness queue round 2; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
@@ -467,7 +508,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-155-t01"></a>B-155-T01 — backlog-index keeps a repository when a step waits on a failing record's step | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #459 batch 2; PR #463 NERV queue A batch 11 |
-| 🟢 Small | <a id="b-155-t02"></a>B-155-T02 — The record row keeps the dependency on a removed record's step | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #495 implemented, Harness queue round 2 |
+| 🟢 Small | <a id="b-155-t02"></a>B-155-T02 — The record row keeps the dependency on a removed record's step | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #495 implemented, Harness queue round 2; PR #500 release 13.2.1 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | |
 
 <details>
@@ -477,7 +518,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-155-T01: PR #459 batch 2; PR #463 NERV queue A batch 11 · B-155-T02: PR #495 implemented, Harness queue round 2. — |
+| PR / evidence | Steps: B-155-T01: PR #459 batch 2; PR #463 NERV queue A batch 11 · B-155-T02: PR #495 implemented, Harness queue round 2; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -611,8 +652,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-140-t02"></a>F-140-T02 — merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
-| 🟢 Small | <a id="f-140-t03"></a>F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4 |
+| 🟢 Small | <a id="f-140-t02"></a>F-140-T02 — merge-when-green reads views with the same major-version rule as solution.mjs (after F-141-T01 lands) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4; PR #500 release 13.2.1 |
+| 🟢 Small | <a id="f-140-t03"></a>F-140-T03 — work-items check's refusal for a project below 13 with views unset names all three ways out | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #488 implemented, Harness queue batch 4; PR #500 release 13.2.1 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 1.5 h | 1 of 3 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -630,7 +671,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-140-T01: PR #452 recorded; PR #469 NERV queue A batch 26 · F-140-T02: PR #488 implemented, Harness queue batch 4 · F-140-T03: PR #488 implemented, Harness queue batch 4. — |
+| PR / evidence | Steps: F-140-T01: PR #452 recorded; PR #469 NERV queue A batch 26 · F-140-T02: PR #488 implemented, Harness queue batch 4; PR #500 release 13.2.1 · F-140-T03: PR #488 implemented, Harness queue batch 4; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
@@ -705,7 +746,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-161-t01"></a>B-161-T01 — check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #474 recorded; PR #488 implemented, Harness queue batch 4 |
+| 🟢 Small | <a id="b-161-t01"></a>B-161-T01 — check:conventions flags only function definitions that repeat an entity helper, not a local value with the same name | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #474 recorded; PR #488 implemented, Harness queue batch 4; PR #500 release 13.2.1 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -715,7 +756,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-161-T01: PR #474 recorded; PR #488 implemented, Harness queue batch 4. — |
+| PR / evidence | Steps: B-161-T01: PR #474 recorded; PR #488 implemented, Harness queue batch 4; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |
@@ -746,7 +787,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-169-t01"></a>B-169-T01 — tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2 |
+| 🟢 Small | <a id="b-169-t01"></a>B-169-T01 — tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2; PR #500 release 13.2.1 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -756,7 +797,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-169-T01: PR #494 implemented, Harness queue round 2. — |
+| PR / evidence | Steps: B-169-T01: PR #494 implemented, Harness queue round 2; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -787,7 +828,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-170-t01"></a>B-170-T01 — A merge-train test runs close to its 20 s timeout and fails under load | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2 |
+| 🟢 Small | <a id="b-170-t01"></a>B-170-T01 — A merge-train test runs close to its 20 s timeout and fails under load | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2; PR #500 release 13.2.1 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -797,7 +838,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-170-T01: PR #494 implemented, Harness queue round 2. — |
+| PR / evidence | Steps: B-170-T01: PR #494 implemented, Harness queue round 2; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -828,7 +869,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-171-t01"></a>B-171-T01 — work:close writes the archive, then fails on another record's ownerLink to the closed record | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2 |
+| 🟢 Small | <a id="b-171-t01"></a>B-171-T01 — work:close writes the archive, then fails on another record's ownerLink to the closed record | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2; PR #500 release 13.2.1 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -838,7 +879,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-171-T01: PR #494 implemented, Harness queue round 2. — |
+| PR / evidence | Steps: B-171-T01: PR #494 implemented, Harness queue round 2; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -869,7 +910,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-172-t01"></a>B-172-T01 — check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2 |
+| 🟢 Small | <a id="b-172-t01"></a>B-172-T01 — check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #494 implemented, Harness queue round 2; PR #500 release 13.2.1 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -879,7 +920,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-172-T01: PR #494 implemented, Harness queue round 2. — |
+| PR / evidence | Steps: B-172-T01: PR #494 implemented, Harness queue round 2; PR #500 release 13.2.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
