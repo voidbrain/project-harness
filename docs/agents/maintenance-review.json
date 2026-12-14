@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T08:05:40.976Z",
+  "reviewed": "2026-12-14T08:19:19.822Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
     "AGENTS.md": "c7a97c33cd3d8042e7923ee01f27b51465a01464f1139cbe1730d1680674deaa",
@@ -11,7 +11,7 @@
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "bdb1581166512e4bd70a4e9128cca00db2ba510ee913dcd4972be15219dd1668",
+    "core/tools/behaviour.mjs": "e70c9145922f5a1cf36b2ebdab9ef0a1fbe5872dcc153609fe265550ab884113",
     "core/tools/check-audits.mjs": "f3560c105e3f4ac81d4b194637a0505532df99cf7a49ab0732baf3cab2547e93",
     "core/tools/check-freshness.mjs": "e681850f6375a8a9f1ac271eca44dd4ccacccdf1f8e3f5d48d53891ad88df68b",
     "core/tools/check-harness.mjs": "f25b2b5d859a2fc2a5d67d68ccfee6f28d0d7b38e30feb942ff22e9fac652bc8",
@@ -264,6 +264,12 @@
       "disposition": "implemented",
       "target": "core/tools/check-freshness.mjs",
       "evidence": "F-139-T04: check:conventions holds hand-built UI to docs/ui-baseline.json (only goes down); check:freshness fails a reconcile that did not lower it until the owner accepts a reason; tests failing first."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/behaviour.mjs",
+      "evidence": "B-140-T03 (owner 2026-12-14, B-140 A): the name-the-pr grader reads the record in docs/BACKLOG.md and docs/archive/*.md; test failing first."
     }
   ]
 }
