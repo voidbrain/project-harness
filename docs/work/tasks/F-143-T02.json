@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-143-T02",
+  "parent": "F-143",
+  "title": "Owner: adopt modern-web-guidance as a shared skill or not, after the trial",
+  "goal": "A recorded decision",
+  "status": "planned",
+  "acceptance": [
+    "The owner reads docs/evaluations/2026-12-14-modern-web-guidance-trial.md and decides: adopt pinned with telemetry off (the recommendation, then a step to add it through docs/agents/skills.md), or not"
+  ],
+  "dependsOn": [
+    "F-143-T01"
+  ],
+  "resources": [
+    "docs/evaluations/2026-12-14-modern-web-guidance-trial.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 agent; reading a one-page report",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 518,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

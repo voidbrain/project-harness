@@ -4,13 +4,16 @@
   "parent": "F-143",
   "title": "Trial modern-web-guidance on one Bricks batch against one without, and recommend",
   "goal": "Trial modern-web-guidance on one Bricks batch against one without, and recommend",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A measured trial: one Bricks batch with the skill and one comparable batch without (review findings, a11y and legacy-pattern findings, tokens, time); its telemetry and privacy settings read and set off; a recommendation (adopt as a shared skill through docs/agents/skills.md, or no) for the owner"
+    "A measured trial: one Bricks batch with the skill and one comparable batch without (review findings, a11y and legacy-pattern findings, tokens, time); its telemetry and privacy settings read and set off; a recommendation (adopt as a shared skill through docs/agents/skills.md, or no) for the owner",
+    "2026-12-14, implemented: docs/evaluations/2026-12-14-modern-web-guidance-trial.md. modern-web-guidance 1.0.4 unpacked in a scratch folder (no global install, no npx, HOME in the scratch folder, telemetry off; telemetry is on by default and goes to Google Clearcut). One Bricks task (bx-tooltip) by two fresh Sonnet agents, with and without the skill, blind-reviewed: with the skill 0 blockers against 5 (two WCAG 1.4.13), anchor positioning with a fallback, repository token rules kept; 46% more tokens. A one-task batch, not a queue batch (stated). legacy-scan on Bricks: 10 cosmetic toSorted findings that need a TypeScript lib change. Recommendation: adopt as a shared skill, pinned, telemetry off. Owner decision: F-143-T02."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "docs/evaluations/2026-12-14-modern-web-guidance-trial.md",
+    "docs/work/records/F-143.md",
+    "generated:backlog-views"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,12 +30,16 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "evaluation",
   "prs": [
     {
       "pr": 473,
+      "note": "recorded"
+    },
+    {
+      "pr": 518,
       "note": "recorded"
     }
   ],
