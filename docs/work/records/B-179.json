@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-179",
-  "kind": "bug",
-  "title": "The guard does not enforce the brief, PR-update and merge rules: a session briefed agents by hand, updated 25 queued PRs from main and merged outside the lander",
-  "priority": "P1",
-  "opened": "2026-12-14",
-  "reviewed": "2026-12-14"
-}

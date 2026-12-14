@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 14 | 28 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 14 | 30 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8093,6 +8093,78 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-14: PR #531 merged (fix), PR #532 merged (release 14.2.1), main CI green, tag v14.2.1 and its GitHub Release published; npm run test:tools and check:template passed in CI; released in v14.2.1. 2026-12-14: release 14.2.1 prepared (VERSION, CHANGELOG), PR #532. 2026-12-14: opened; first step B-175-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-178
+
+**Sub-agent brief omits the stop-at-ready waiting rule: an agent updates its PR from main or reruns CI while it waits**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v14.3.0.
+
+| | |
+|---|---|
+| **Issue** | The standard sub-agent brief (tools/new.mjs brief) says 'Stop at ready ... do not merge it' but omits the rest of parallel-work-landing.md, 'Agents stop at ready': an agent does not update its PR from main or rerun CI on it while it waits; the lander does. On 2026-12-14 sub-agents in NERV updated their PR branches from main at once and started 28 CI runs together (owner: 'we already had rule for not clogging github'). |
+| **Reproduce** | Run npm run new -- brief --repo example/app --task t (stop at ready): no line says not to update the PR from main or rerun CI while it waits. |
+| **Check** | B-178-T01: a test, committed failing first, shows the stop-at-ready brief carries the waiting rule worded from parallel-work-landing.md and checkBrief names it when missing; every other brief line is unchanged. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: #542 merged on green CI (main CI green on ce4fcf11); test failing first; fresh-context review findings fixed; v14.3.0 tagged and published; released in v14.3.0. 2026-12-14: B-178-T01 implemented on the B-179 branch: the READY line carries the waiting rule; test failing first (b096308d), fix b748a17b. Released with 14.3.0. 2026-12-14: opened; first step B-178-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-179
+
+**The guard does not enforce the brief, PR-update and merge rules: a session briefed agents by hand, updated 25 queued PRs from main and merged outside the lander**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v14.3.0.
+
+| | |
+|---|---|
+| **Issue** | On 2026-12-14 a Claude Code session drifted from rules it had only read: it briefed sub-agents from its own side file instead of npm run new -- brief, ran gh api -X PUT .../pulls/N/update-branch on about 25 queued PRs (28 CI runs at once, against parallel-work-landing.md 'Agents stop at ready' and 'One lander'), and an agent merged with gh pr merge outside the lander. tools/guard.mjs enforces only the push rules. Owner, in chat: add the harness rule. |
+| **Reproduce** | Feed node tools/guard.mjs claude a PreToolUse call: an Agent call with a hand-made prompt, a Bash gh api -X PUT repos/o/r/pulls/1/update-branch, or gh pr merge 1: each exits 0. |
+| **Check** | B-179-T01: tests, committed with the change, show the Claude Code adapter refuses an Agent call without the standard brief (read-only types exempt), a PR branch update from the base and a manual merge, each citing its rule and HARNESS_GUARD_ALLOW=<rule>, and allows the lander, read-only gh api calls and briefed agents. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: #542 merged on green CI (main CI green on ce4fcf11); test failing first; fresh-context review findings fixed; v14.3.0 tagged and published; released in v14.3.0. 2026-12-14: fresh-context review of #542 fixed: gh -R/--repo, $( ) and ( ) subshells, a query string and graphql merges are refused; text in quotes or heredocs is not a command; an approval counts only before the command; shorter agent-brief refusal. Accepted: mechanical-reviewer and design-reviewer are exempt on trust (their tool lists do not enforce read-only); gh run rerun is not refused (the docs name only update-branch and merge). 2026-12-14: B-179-T01 implemented: guard.mjs RULES agent-brief, pr-update, manual-merge; checkToolCall reads new.mjs checkBrief for an Agent or Task call (read-only types exempt) and gh pr update-branch/merge and gh api PUT …/update-branch|merge for Bash; an inline HARNESS_GUARD_ALLOW assignment counts. Test failing first (6c5d4271). 2026-12-14: release 14.3.0 prepared (VERSION, CHANGELOG). 2026-12-14: opened; first step B-179-T01.
 
 **Estimates:** No remaining effort.
 
