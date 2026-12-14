@@ -1206,6 +1206,8 @@ test('F-138-T01: new.mjs takes --marks "<kind>: <label>" on a record and a step'
     const r2 = rec('--marks', bad);
     assert.notEqual(r2.status, 0, bad);
   }
+});
+
 // B-169: git's automatic gc and maintenance stay off in every git command these tests run (directly or through the
 // tools they start), so nothing is still writing in a copy's .git when its folder is removed.
 test('B-169: every git command the tests run has automatic gc and maintenance off', (t) => {
