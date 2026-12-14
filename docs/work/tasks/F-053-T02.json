@@ -43,6 +43,7 @@
     "days": 0,
     "baselineDays": 1
   },
+  "category": "code",
   "escalation": [
     "A material scope or effort increase goes to the owner (BACKLOG-RULES, \"Optional upfront feature plans\")"
   ]

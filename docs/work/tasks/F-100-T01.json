@@ -38,5 +38,6 @@
     "reviewed": "2026-11-25",
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
-  }
+  },
+  "category": "code"
 }

@@ -45,5 +45,6 @@
     "estimate": "0 remaining",
     "basis": "Published v4.5.0 after PR97 green CI42883653995 and independent review; initial estimate retained in Git.",
     "reviewed": "2026-11-10"
-  }
+  },
+  "category": "code"
 }

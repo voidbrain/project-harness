@@ -51,5 +51,6 @@
     "estimate": "0 remaining",
     "basis": "Closed on v4.4.0; original effort was not measured per step.",
     "reviewed": "2026-11-10"
-  }
+  },
+  "category": "code"
 }
