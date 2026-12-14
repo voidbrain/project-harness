@@ -4,6 +4,15 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.0.0, 2026-12-14
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md). Copy tools/check-tooling.mjs, tools/archive-recap.mjs, tools/work-items.mjs, tools/new.mjs and the stack's CI workflow; adapt AGENTS.md and the style guide in a project with UI.
+
+- **CI runs the archive check, and it refuses interleaved record blocks** (F-135, B-160). F-135-T01, B-160-T01 (#497). Major: a project that carries tools/archive-recap.mjs must add the check:archive-recap script and a CI step that runs it, or check:tooling fails (tooling.exempt projects are not asked). What changed: check:archive-recap also refuses an archived record block without exactly one summary table of one row, the trace a union merge of two appends at the same end leaves, and names the repair; the Angular and solution CI templates run it; write-ci.md and reconcile.md say to add it.
+- **An optional marks field on a step** (F-138). F-138-T01 (#496). Minor: an optional field. What changed: a step may carry marks, { kind: rule, format, process, release or tool, label: one line }, so a trend chart marks the day it closes; new.mjs record and step take --marks "<kind>: <label>".
+- **work-items categories proposes a category for every step without one** (F-127). F-127-T02 (#498). Minor: a new command. What changed: node tools/work-items.mjs categories [--out=<file>] writes the migration proposal (owner-check, night-run, evaluation, else code, docs or research from the resources; a step two rules fit, or none, is left to decide) and never writes a step.
+- **Before UI, search the shared library and the project's parts; the style guide's UI families** (F-139). F-139-T01, F-139-T03 (#499). Minor: a template rule and section. What changed: core/AGENTS.md, "Adding things", gains "A UI component or view"; core/docs/STYLE-GUIDE.md gains UI families; the audit's code row reads them.
+
 ## 13.2.1, 2026-12-14
 
 Upgrade notes: copy tools/work-items.mjs, tools/merge-when-green.mjs, tools/behaviour.mjs, tools/backlog-index.mjs and, in an Angular project, tools/check-conventions.mjs (check:freshness lists them).
