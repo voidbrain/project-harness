@@ -52,5 +52,6 @@
     "estimateAgentHours": 2,
     "actualAgentHours": 1.5,
     "actualSource": "stated"
-  }
+  },
+  "category": "code"
 }

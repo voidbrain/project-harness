@@ -50,5 +50,6 @@
     "estimate": "0 implementation remaining; release acceptance is T06",
     "basis": "Private export and conservative calibration are implemented; no automatic estimate or monetary conversion is introduced.",
     "reviewed": "2026-11-11"
-  }
+  },
+  "category": "code"
 }

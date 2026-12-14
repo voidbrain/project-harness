@@ -43,5 +43,6 @@
     "reviewed": "2026-11-11",
     "agentHours": 0,
     "baselineAgentHours": 0.75
-  }
+  },
+  "category": "code"
 }

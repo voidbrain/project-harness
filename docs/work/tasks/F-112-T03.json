@@ -33,6 +33,7 @@
     "agentHours": 0,
     "ownerKind": "decision"
   },
+  "category": "owner-check",
   "prs": [],
   "ownerLink": "docs/work/records/F-112.md"
 }
