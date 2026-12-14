@@ -589,7 +589,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h agent + 0.5 h owner | — | — | 🤖 | — | ⏳ 🤔 |
 
-💻 **→** Next: F-127-T02 — Migration tool: propose a category for every open step (Planned).
+💻 **→** Next: F-127-T02 — Migration tool: propose a category for every open step (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -601,7 +601,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Planned | — | [F-127-T03](#f-127-t03) | templates-and-rules | 🤖 | PR #445 closed steps too |
+| 🟡 Medium | <a id="f-127-t02"></a>F-127-T02 — Migration tool: propose a category for every open step | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-127-T03](#f-127-t03) | templates-and-rules | 🤖 | PR #445 closed steps too; PR #498 implemented, Harness queue round 2 |
 | 🟢 Small | <a id="f-127-t03"></a>F-127-T03 — Owner: confirm the proposed categories before they are written | 0 h | 0 h | 0 h agent + 0.5 h owner | Planned | [F-127-T02](#f-127-t02) | — | templates-and-rules | ⏳ 🤔 | PR #445 closed steps too |
 | 🟡 Medium | **Total** | 3 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 1.5 h agent + 0.5 h owner | 2 of 4 completed | | | | | |
 
@@ -621,7 +621,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-127-T01: PR #413 · F-127-T02: PR #445 closed steps too · F-127-T03: PR #445 closed steps too · F-127-T04: PR #414. — |
+| PR / evidence | Steps: F-127-T01: PR #413 · F-127-T02: PR #445 closed steps too; PR #498 implemented, Harness queue round 2 · F-127-T03: PR #445 closed steps too · F-127-T04: PR #414. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-05 |
@@ -690,7 +690,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 7 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason (Planned).
+💻 **→** Next: F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -702,9 +702,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-139-t01"></a>F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason | — | 0 h | 1 h | Planned | — | [F-139-T02](#f-139-t02), [F-139-T03](#f-139-t03) | templates-and-rules | PR #450 recorded; PR #451 the library too |
+| 🟢 Small | <a id="f-139-t01"></a>F-139-T01 — The rule: before building UI, search the shared library and the project's own parts; extend the library first; a local copy needs a recorded reason | — | 0 h | 1 h | Implemented; verification pending | — | [F-139-T02](#f-139-t02), [F-139-T03](#f-139-t03) | templates-and-rules | PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2 |
+| 🟢 Small | <a id="f-139-t03"></a>F-139-T03 — The style guide's UI families: each family of drawn things names its one shared part | — | 0 h | 1 h | Implemented; verification pending | [F-139-T01](#f-139-t01) | — | templates-and-rules | PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2 |
 | 🟡 Medium | <a id="f-139-t02"></a>F-139-T02 — check:conventions refuses a component that hand-builds what the shared UI library provides | — | 0 h | 2.5 h | Planned | [F-139-T01](#f-139-t01) | [F-139-T04](#f-139-t04) | templates-and-rules | PR #450 recorded; PR #451 the library too |
-| 🟢 Small | <a id="f-139-t03"></a>F-139-T03 — The style guide's UI families: each family of drawn things names its one shared part | — | 0 h | 1 h | Planned | [F-139-T01](#f-139-t01) | — | templates-and-rules | PR #450 recorded; PR #451 the library too |
 | 🟡 Medium | <a id="f-139-t04"></a>F-139-T04 — Hand-built UI is counted, can only go down, and every reconcile lowers it until zero | — | 0 h | 2.5 h | Planned | [F-139-T02](#f-139-t02) | — | templates-and-rules | PR #454 recorded |
 | 🔴 Large | **Total** | — | 0 h (0 of 4 steps recorded) | 7 h | 0 of 4 completed | | | | |
 
@@ -715,7 +715,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-139-T01: PR #450 recorded; PR #451 the library too · F-139-T02: PR #450 recorded; PR #451 the library too · F-139-T03: PR #450 recorded; PR #451 the library too · F-139-T04: PR #454 recorded. — |
+| PR / evidence | Steps: F-139-T01: PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2 · F-139-T02: PR #450 recorded; PR #451 the library too · F-139-T03: PR #450 recorded; PR #451 the library too; PR #499 implemented, Harness queue round 2 · F-139-T04: PR #454 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |

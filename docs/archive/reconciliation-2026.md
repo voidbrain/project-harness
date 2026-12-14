@@ -337,3 +337,7 @@ Closed with release v13.2.0: B-142 (#483), B-158 (#484), B-159 (#485), B-162 (#4
 ## 2026-12-14 — merge train #501
 
 Merge train #501: #496, #497, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-14 — merge train #502
+
+Merge train #502: #498, #499, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
