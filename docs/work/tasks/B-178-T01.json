@@ -4,7 +4,7 @@
   "parent": "B-178",
   "title": "Brief carries the stop-at-ready waiting rule (failing test first)",
   "goal": "Brief carries the stop-at-ready waiting rule (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "B-178-T01: a test, committed failing first, shows the stop-at-ready brief carries the waiting rule worded from parallel-work-landing.md and checkBrief names it when missing; every other brief line is unchanged."
   ],
