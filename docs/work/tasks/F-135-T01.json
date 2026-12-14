@@ -4,7 +4,7 @@
   "parent": "F-135",
   "title": "CI requires the archive recap check in every project",
   "goal": "CI requires the archive recap check in every project",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: a fixture project whose CI lacks check:archive-recap fails the check; APPLY.md and the reconcile steps say to add it; released, and each project adds it on its next reconcile"
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-09",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

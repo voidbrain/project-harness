@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-172",
-  "kind": "bug",
-  "title": "check-backlog's record-size test needs a committed ledger, so it fails in a fresh checkout",
-  "priority": "P3",
-  "opened": "2026-12-13",
-  "reviewed": "2026-12-13"
-}
