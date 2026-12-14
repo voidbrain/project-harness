@@ -6,6 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## Unreleased
 
+- **work:pr refuses a record ID of a JSON record and takes a step ID** (B-175). B-175-T01. Patch: a fix to a copied tool (tools/work-items.mjs). Test failing first. `work:pr -- F-164 <PR>` wrote the PR into every open step (56 in one NERV PR); it now names the step form (`F-164-T11`), which it accepts, and writes all open steps only with `--all-steps`. Markdown records keep the PR / evidence row.
 - **tools/verification.mjs: JSDoc on plan() upstreamed from NERV** (B-174). B-174-T01. Patch: a comment block in a copied tool, no behaviour change; NERV carried it as its only divergence from 14.2.0 and matches again at the next release.
 
 ## 14.2.0, 2026-12-14

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-175-T01",
+  "parent": "B-175",
+  "title": "work:pr writes the PR into every open step when given a record ID",
+  "goal": "work:pr writes the PR into every open step when given a record ID",
+  "status": "planned",
+  "acceptance": [
+    "A record ID of a JSON record is refused with a message naming the step form (F-164-T11) unless --all-steps is given; step IDs name only that step; Markdown records keep the PR / evidence row."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 531,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
