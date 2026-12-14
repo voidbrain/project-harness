@@ -8,7 +8,8 @@
   "acceptance": [
     "When a project has UI, the Angular add-on of apply-harness installs the Bricks app shell that bricks:F-064-T01 documents (version, layout, theme tokens); a project without UI is left as before; a test for both cases",
     "2026-12-14: waits on bricks:F-064-T01: Bricks has no app shell released (latest tag v0.33.0); its record is only opened, in bricks#342 (not merged). Resume when a Bricks release documents the shell (version, layout, theme tokens).",
-    "2026-12-14, implemented, scope set by the owner's queue brief: the shell is today's wiring (𖣂 NERV's angular.json), not waiting for bricks:F-064-T01. tools/bricks-shell.mjs (template only, run from the template clone; docs/apply/adopt.md step 2) pins the latest @voidbrain/bricks release (npm view, then npm install; package.json restored if the install fails; a Bricks already in dependencies is kept), puts @voidbrain/bricks/styles/bricks.css first in each application's build styles (the base theme, on :root); a workspace with no application project (no UI) is left as it was. tools/join-checklist.mjs marks the shell done ([x]) or prints the command. tools/test-bricks-shell.mjs, failing first, applies it to a fresh Angular fixture with an npm stub (no network): wired, idempotent, checklist done, also for a workspace two folders down; a library workspace untouched; refusals. Bricks' documented shell, once released: F-142-T06."
+    "2026-12-14, implemented, scope set by the owner's queue brief: the shell is today's wiring (𖣂 NERV's angular.json), not waiting for bricks:F-064-T01. tools/bricks-shell.mjs (template only, run from the template clone; docs/apply/adopt.md step 2) pins the latest @voidbrain/bricks release (npm view, then npm install; package.json restored if the install fails; a Bricks already in dependencies is kept), puts @voidbrain/bricks/styles/bricks.css first in each application's build styles (the base theme, on :root); a workspace with no application project (no UI) is left as it was. tools/join-checklist.mjs marks the shell done ([x]) or prints the command. tools/test-bricks-shell.mjs, failing first, applies it to a fresh Angular fixture with an npm stub (no network): wired, idempotent, checklist done, also for a workspace two folders down; a library workspace untouched; refusals. Bricks' documented shell, once released: F-142-T06.",
+    "2026-12-14, kept implemented (closing sweep): waits on bricks:F-064-T01: Bricks has no released app shell yet"
   ],
   "dependsOn": [],
   "resources": [
@@ -51,6 +52,10 @@
     {
       "pr": 530,
       "note": "implemented"
+    },
+    {
+      "pr": 535,
+      "note": "closing sweep 2026-12-14"
     }
   ],
   "areas": [
