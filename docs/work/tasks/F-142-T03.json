@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-142-T03",
+  "parent": "F-142",
+  "title": "apply-harness ends with a filled-in join-the-ecosystem checklist",
+  "goal": "apply-harness ends with a filled-in join-the-ecosystem checklist",
+  "status": "planned",
+  "acceptance": [
+    "apply-harness ends by printing, filled in for the new repository, the Coordinator .solution.json repositories entry (or the coordinator:F-046 command once it ships), the NERV coding-repository entry and the owner's repository settings, each with its owner; nothing is written outside the repository; a test of the printed checklist for an invented repository"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

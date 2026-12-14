@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-142-T04",
+  "parent": "F-142",
+  "title": "Angular add-on installs the Bricks app shell when the project has UI",
+  "goal": "Angular add-on installs the Bricks app shell when the project has UI",
+  "status": "planned",
+  "acceptance": [
+    "When a project has UI, the Angular add-on of apply-harness installs the Bricks app shell that bricks:F-064-T01 documents (version, layout, theme tokens); a project without UI is left as before; a test for both cases"
+  ],
+  "dependsOn": [
+    "bricks:F-064-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
