@@ -4,7 +4,7 @@
   "parent": "B-169",
   "title": "tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy",
   "goal": "tools/test-new.mjs fails at random with ENOTEMPTY when it removes its temporary copy",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Every git command the tests run in a copy carries -c gc.auto=0 -c maintenance.auto=false (one helper); ten runs of the B-147 and B-167 tests pass"
   ],
@@ -29,7 +29,12 @@
     "reviewed": "2026-12-13",
     "agentHours": 1
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 494,
+      "note": "implemented, Harness queue round 2"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]

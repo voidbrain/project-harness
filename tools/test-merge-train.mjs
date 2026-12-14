@@ -24,6 +24,7 @@ const env = {
   GIT_AUTHOR_EMAIL: 'test@example.com',
   GIT_COMMITTER_NAME: 'test',
   GIT_COMMITTER_EMAIL: 'test@example.com',
+  MERGE_WHEN_GREEN_STATUS_URL: 'data:application/json,{"incidents":[]}', // B-170: never the network
 };
 delete env.CI;
 delete env.GITHUB_ACTIONS;
@@ -815,7 +816,8 @@ test("merge-when-green: a joined PR that fails, conflicts or gets a new head is 
 test('merge-when-green: a joined PR that breaks the train goes back to its owner without setting the exit (review of #471)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
   f.state({ 7: f.pr(7), 8: f.pr(8) }, [8]);
-  const r = f.run(['7'], f.dir, 20_000);
+  // B-170: a failed train, its split and a watch of the joined PR: 6 to 20 s alone, more on a loaded machine
+  const r = f.run(['7'], f.dir, 60_000);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#8: broke the train; back to its owner/);
   assert.ok(f.log().includes('merge 7'), r.out);
@@ -883,4 +885,10 @@ test('merge-when-green: a train rebuilt down to one joined PR whose own watch en
   assert.match(r.out, /#9: joined this run; it changed during the train, so it is left to its owner/, r.out);
   assert.match(r.out, /#8: joined this run; its watch ended with exit 6, so it is left to its owner/, r.out);
   assert.equal(r.code, 0, r.out);
+});
+
+// B-170: the landers these tests start read a status page of their own, never githubstatus.com: a slow network
+// answer (up to 10 s a round) pushed a train test past its timeout.
+test('merge-when-green tests: the landers read a local status page, never the network (B-170)', () => {
+  assert.match(env.MERGE_WHEN_GREEN_STATUS_URL ?? '', /^data:application\/json,/);
 });

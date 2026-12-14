@@ -4,7 +4,7 @@
   "parent": "B-170",
   "title": "A merge-train test runs close to its 20 s timeout and fails under load",
   "goal": "A merge-train test runs close to its 20 s timeout and fails under load",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The test finishes well inside its timeout (fewer rounds or a shorter --every in its fixture), or its timeout is sized to its work; it passes in a loaded run"
   ],
@@ -29,7 +29,12 @@
     "reviewed": "2026-12-13",
     "agentHours": 1
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 494,
+      "note": "implemented, Harness queue round 2"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]

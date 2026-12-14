@@ -16,6 +16,15 @@ import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 const repo = process.cwd();
+// B-169: git's automatic gc and maintenance stay off in every git command this file runs, its tools' included (a
+// background maintenance still writing in a copy's .git made its removal fail with ENOTEMPTY).
+Object.assign(process.env, {
+  GIT_CONFIG_COUNT: '2',
+  GIT_CONFIG_KEY_0: 'gc.auto',
+  GIT_CONFIG_VALUE_0: '0',
+  GIT_CONFIG_KEY_1: 'maintenance.auto',
+  GIT_CONFIG_VALUE_1: 'false',
+});
 // A copy of this repository's tracked files with the template's new.mjs, so the real checks run on it.
 // B-150: { areas: false } drops docs/areas.json, for tests of what new.mjs writes in a project that plans without areas.
 function copy(t, { areas = true } = {}) {
@@ -1197,4 +1206,13 @@ test('F-138-T01: new.mjs takes --marks "<kind>: <label>" on a record and a step'
     const r2 = rec('--marks', bad);
     assert.notEqual(r2.status, 0, bad);
   }
+// B-169: git's automatic gc and maintenance stay off in every git command these tests run (directly or through the
+// tools they start), so nothing is still writing in a copy's .git when its folder is removed.
+test('B-169: every git command the tests run has automatic gc and maintenance off', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'b169-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  const get = (key) => spawnSync('git', ['config', '--get', key], { cwd: dir, encoding: 'utf8' }).stdout.trim();
+  assert.equal(get('gc.auto'), '0');
+  assert.equal(get('maintenance.auto'), 'false');
 });
