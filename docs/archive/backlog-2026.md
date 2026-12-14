@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 13 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 4 | 13 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -7157,6 +7157,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-14: T01-T05 merged (#468, #471, #475, #479), released in v13.2.0 (#490); every check green; released in v13.2.0. 2026-12-13: F-141-T05 implemented (Queue C batch 5, #479; tests failing first): in a checkout a joined PR changed during a train is named and the train built again without it; a joined PR's exit 4 or 5 is named, never the exit. 2026-12-12: F-141-T05 opened from the F-141-T04 review: in a checkout, a joined PR with a new head during a train's watch still ends the run with exit 6. 2026-12-12: F-141-T04 implemented (Queue B batch 18; test failing first): a joined PR landing alone whose watch ends with exit 6 is named, left to its owner and never taken again (fresh-context review: a train of one never exits 7, so the step's 7 needs nothing); release 13.1.1 prepared (VERSION, CHANGELOG). 2026-12-11: release 13.1.0 prepared (VERSION, CHANGELOG). 2026-12-11: review of PR #468: findings 1-5 fixed in F-141-T01 (machine-wide lock, signals, atomic lock, stale PID, --expect second parent and committer); findings 6 and 7 are F-141-T03. 2026-12-11: release 12.11.0 prepared (VERSION, CHANGELOG). 2026-12-11: opened; first step F-141-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### F-144
+
+**Evaluate gortex (code graph over MCP) for fewer tokens per coding task**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Trial #517 merged (docs/evaluations/2026-12-14-gortex-trial.md), main CI green; owner decision 2026-12-14 "gortex no" (F-144-T02): not adopted, no further step.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat: "yes" to recording evaluations of links the owner shared ("other to check, not strictly related"): https://gortex.dev, a single static binary (SQLite, tree-sitter, LSP servers; Apache-2.0) that indexes a repository into a code graph and serves search, relations, callers and change impact to agents over MCP, claiming 3–50× fewer tokens than reading files (its own 'illustrative' figure). The owner prefers fewer tokens; it overlaps the Harness code:map |
+| **Reproduce** | Agents read files or code:map line ranges; no graph query |
+| **Check** | A measured trial on NERV (the largest repository): the same five tasks with and without it, tokens and time per task, answer quality; what it stores and sends (local only?), its install script read before running; versus code:map; a recommendation for the owner |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Trial #517 merged (docs/evaluations/2026-12-14-gortex-trial.md), main CI green; owner decision 2026-12-14 "gortex no" (F-144-T02): not adopted, no further step. 2026-12-11: opened; first step F-144-T01. 2026-12-14: F-144-T01 implemented: [trial](../evaluations/2026-12-14-gortex-trial.md). On five NERV tasks gortex reads 2–3× fewer bytes where answers match, but its callers miss 9 of 35 files; a 474 MB store and a resident daemon. Recommendation: do not adopt now; keep code:map and grep. Next: F-144-T02, the owner's decision. 2026-12-14: F-144-T02 closed: owner in chat: "gortex no". Not adopted; the Check (trial and recommendation) is met, so F-144 closes.
 
 **Estimates:** No remaining effort.
 

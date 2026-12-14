@@ -4,9 +4,10 @@
   "parent": "F-144",
   "title": "Owner: adopt gortex or not, after the trial",
   "goal": "A recorded decision",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The owner reads docs/evaluations/2026-12-14-gortex-trial.md and decides: not now (the recommendation), or adopt, with a step to install and wire it"
+    "The owner reads docs/evaluations/2026-12-14-gortex-trial.md and decides: not now (the recommendation), or adopt, with a step to install and wire it",
+    "2026-12-14, closed: owner in chat: \"gortex no\". Not adopted (the trial recommendation): agents keep code:map and grep; no install or wiring step."
   ],
   "dependsOn": [
     "F-144-T01"
@@ -30,7 +31,7 @@
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
