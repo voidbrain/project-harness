@@ -45,6 +45,7 @@
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5
   },
+  "category": "code",
   "areas": [
     "live-index-migration"
   ]

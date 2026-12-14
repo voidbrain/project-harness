@@ -54,5 +54,6 @@
     "estimate": "0 remaining",
     "basis": "Published v4.6.0 after PR98 green CI and independent review. Selected Codex/Claude metadata imports, prelaunch and parent handoff accepted; actual source limits retained.",
     "reviewed": "2026-11-10"
-  }
+  },
+  "category": "code"
 }

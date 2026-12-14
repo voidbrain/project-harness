@@ -47,6 +47,7 @@
     "ownerKind": "decision",
     "agentHours": 0
   },
+  "category": "owner-check",
   "areas": [
     "agent-speed"
   ]

@@ -51,5 +51,6 @@
     "estimate": "0 remaining",
     "basis": "Published v4.7.0 after PR99 exact headc43fd46 / CI42887014187 passed169 fixtures/check and independent fixes recheck. Initial estimate retained in Git.",
     "reviewed": "2026-11-10"
-  }
+  },
+  "category": "code"
 }

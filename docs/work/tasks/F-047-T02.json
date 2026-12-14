@@ -27,5 +27,6 @@
   ],
   "escalation": [
     "Stop on missing ownership/evidence or governing-rule conflict"
-  ]
+  ],
+  "category": "code"
 }

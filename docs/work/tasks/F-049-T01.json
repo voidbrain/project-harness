@@ -45,5 +45,6 @@
   "escalation": [
     "An unavailable host API is a capability limit, not proof of reset or new authority",
     "Preserve user instructions and active-work recovery; no safeguard removal for token reduction"
-  ]
+  ],
+  "category": "code"
 }

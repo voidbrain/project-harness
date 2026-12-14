@@ -49,5 +49,6 @@
     "estimate": "0 remaining",
     "basis": "PR101 exact head f298cfe / CI42924669121 passed and merged as 490e235; annotated v4.8.0 tag resolves to that merge.",
     "reviewed": "2026-11-11"
-  }
+  },
+  "category": "code"
 }
