@@ -25,7 +25,7 @@ function repo(t, files) {
 
 const run = (root) => spawnSync(process.execPath, [tool, root], { encoding: 'utf8' });
 
-test('join-checklist: prints the solution entry, the codingRepos entry and the settings, and writes nothing', (t) => {
+test('join-checklist: prints the solution command, the codingRepos entry and the settings, and writes nothing', (t) => {
   const root = repo(t, {
     'package.json': JSON.stringify({ name: 'sample-app', dependencies: {} }),
     '.github/workflows/ci.yml':
@@ -37,10 +37,18 @@ test('join-checklist: prints the solution entry, the codingRepos entry and the s
   const r = run(root);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /## Join the ecosystem: example-owner\/Sample-App/);
+  // F-142-T05: coordinator:F-046-T01's command writes the entry; a field it writes differently is named to correct
+  assert.ok(
+    r.stdout.includes(
+      '`node tools/solution-add.mjs example-owner/Sample-App --emoji=<one emoji, the owner picks>`, then `npm run check:solution`',
+    ),
+    r.stdout,
+  );
   assert.match(
     r.stdout,
-    /"id": "sample-app",\n {2}"repository": "example-owner\/Sample-App",\n {2}"path": "\.\.\/sample-app",\n {2}"ref": "main"/,
+    /then set `"path": "\.\.\/sample-app"` in its entry \(the command writes `\.\.\/Sample-App`\)/,
   );
+  assert.doesNotMatch(r.stdout, /"repository": /);
   assert.ok(r.stdout.includes(JSON.stringify({ id: 'sample-app', localPath: root, defaultBranch: 'main' })));
   assert.match(r.stdout, /required checks: `Check`, `build`\./);
   assert.doesNotMatch(r.stdout, /audit/);
@@ -53,7 +61,12 @@ test('join-checklist: prints the solution entry, the codingRepos entry and the s
 
 test('join-checklist: a Bricks project gets no skip line; no CI and no guard are said plainly', (t) => {
   const root = repo(t, { 'package.json': JSON.stringify({ dependencies: { '@voidbrain/bricks': '^0.20.0' } }) });
+  execFileSync('git', ['-C', root, 'branch', '-m', 'trunk']);
   const r = run(root);
+  assert.match(
+    r.stdout,
+    /then set `"path": "\.\.\/sample-app"`, `"ref": "trunk"` in its entry \(the command writes `\.\.\/Sample-App`, `main`\)/,
+  );
   assert.equal(r.status, 0, r.stderr);
   assert.doesNotMatch(r.stdout, /does not use 🧱 Bricks/);
   assert.doesNotMatch(r.stdout, /guard\.mjs/);
@@ -83,6 +96,8 @@ test('join-checklist: comments, other indents, a dotted name, no origin/HEAD and
   execFileSync('git', ['-C', root, 'remote', 'set-url', 'origin', 'git@github.com:example-owner/_Sample.App.git']);
   const r = run(root);
   assert.equal(r.status, 0, r.stderr);
+  // a name solution-add.mjs refuses (its ID would hold a dot and start with _) keeps the hand-written entry (F-142-T05)
+  assert.doesNotMatch(r.stdout, /solution-add\.mjs/);
   assert.match(r.stdout, /"id": "sample-app"/);
   assert.match(r.stdout, /"ref": "master"/);
   assert.match(r.stdout, /"defaultBranch":"master"/);
