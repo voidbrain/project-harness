@@ -228,6 +228,76 @@ if (existsSync(registry)) {
   }
 }
 
+// F-139-T02: reuse the shared UI library. Its role map ships in the library (owner 2026-12-14: "Bricks itself"; in a
+// consumer it is read from the installed package, so CI needs no network); conventions.uiRoles names it, e.g.
+// "node_modules/@voidbrain/bricks/ui-roles.json". Each role gives the library's part and what hand-builds it: a tag
+// ("dialog") or an ARIA role ("[role=tablist]"). A component that hand-builds a role is reported, unless it is the part
+// itself (its selector, or its component's for a template) or conventions.uiExceptions lists the file and role with a
+// reason. Not configured: nothing is checked.
+if (conventions?.uiRoles !== undefined) {
+  const where = conventions.uiRoles;
+  const mapFile = typeof where === 'string' && !isAbsolute(where) ? join(root, where) : null;
+  let roles = null;
+  if (!mapFile || !existsSync(mapFile))
+    problems.push(
+      `conventions.uiRoles: ${where} is missing (install dependencies, or a library release that ships its role map)`,
+    );
+  else {
+    try {
+      roles = JSON.parse(readFileSync(mapFile, 'utf8')).roles;
+    } catch {
+      // named below
+    }
+    const MATCH = /^(?:[a-z][a-z0-9-]*|\[role=[a-z]+\])$/;
+    if (
+      !Array.isArray(roles) ||
+      roles.some(
+        (r) =>
+          typeof r?.role !== 'string' ||
+          typeof r.part !== 'string' ||
+          !Array.isArray(r.match) ||
+          !r.match.length ||
+          r.match.some((m) => typeof m !== 'string' || !MATCH.test(m)),
+      )
+    ) {
+      problems.push(
+        `${where}: each role needs role, part and match (a tag such as "dialog" or an ARIA role such as "[role=tablist]")`,
+      );
+      roles = null;
+    }
+  }
+  const exceptions = conventions.uiExceptions ?? [];
+  if (
+    !Array.isArray(exceptions) ||
+    exceptions.some(
+      (e) =>
+        typeof e?.file !== 'string' ||
+        typeof e.role !== 'string' ||
+        typeof e.reason !== 'string' ||
+        !e.reason.trim(),
+    )
+  ) {
+    problems.push('conventions.uiExceptions: each entry needs file, role and a reason');
+    roles = null;
+  }
+  for (const { role, part, match } of roles ?? []) {
+    const builds = match.map((m) =>
+      m.startsWith('[role=')
+        ? new RegExp(`\\brole\\s*=\\s*["']${m.slice(6, -1)}["']`, 'g')
+        : new RegExp(`<${m}(?=[\\s>/])`, 'g'),
+    );
+    const selector = new RegExp(`selector:\\s*["'\`]${part}["'\`]`);
+    for (const file of app.filter((f) => /\.(ts|html)$/.test(f))) {
+      const component = file.endsWith('.html') ? text[file.replace(/\.html$/, '.ts')] : text[file];
+      if (selector.test(component ?? '')) continue;
+      if (exceptions.some((e) => e.role === role && join(root, e.file) === file)) continue;
+      for (const pattern of builds)
+        for (const m of text[file].matchAll(pattern))
+          report(file, m.index, `hand-built ${role}: use ${part} (conventions.uiRoles)`);
+    }
+  }
+}
+
 if (problems.length) {
   console.error(problems.join('\n'));
   console.error(
