@@ -4,7 +4,7 @@
   "parent": "F-139",
   "title": "Hand-built UI is counted, can only go down, and every reconcile lowers it until zero",
   "goal": "Hand-built UI is counted, can only go down, and every reconcile lowers it until zero",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-10 in chat, after the counts below: \"ARE THERE OTHER BY HANDS!?!?! all projects! force in next reconile, again and again!\". Counts on origin/main that night (outside tests and the library's catalogue): nerv 197 <button>, 44 <input>, 27 <select>, 15 hand-made tabs, 12 <details>, 19 files mapping --bx- tokens by hand, against 88 bricks elements; openbando 241 buttons, 129 inputs, no bricks; grover 78 buttons, 79 inputs, 3 bricks elements; hobo 21 buttons, 13 inputs, 14 selects, no bricks; fpvbuddy 7 buttons, 6 inputs, no bricks",
     "check:conventions counts each hand-built role the shared library provides (button, input, select, table, dialog, tabs, disclosure, a --bx- token assignment outside the one token map) per file and compares with docs/ui-baseline.json: a count above the baseline fails CI (never a warning); a lower count updates the baseline in the same PR; an exception needs a listed reason per file",
@@ -16,7 +16,10 @@
     "F-139-T02"
   ],
   "resources": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "angular/tools/check-conventions.mjs",
+    "core/tools/check-freshness.mjs",
+    "docs/apply/reconcile.md"
   ],
   "capabilities": [
     "bounded-edit"

@@ -2,7 +2,14 @@
 // Heuristic: the rules are text patterns and the unused-export count is a word count, not type analysis, so a match in a
 // string, an alias or a same-named identifier can mislead it. ESLint owns what it can check; a false result here is
 // fixed in this script (a release), never silenced in the code.
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -295,6 +302,10 @@ if (ui.roles !== undefined) {
   // HTML comments are blanked (line breaks kept), so commented-out markup is not reported.
   const uncommented = (code) => code.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
   const used = new Set();
+  const ledger = existsSync(join(root, 'docs/ui-baseline.json'))
+    ? join(root, 'docs/ui-baseline.json')
+    : null;
+  const counts = {};
   for (const { role, part, match } of roles ?? []) {
     const builds = match.map((m) =>
       m.startsWith('[role=')
@@ -321,8 +332,14 @@ if (ui.roles !== undefined) {
         if (at.length) used.add(exception);
         continue;
       }
-      for (const index of at)
-        report(file, index, `hand-built ${role}: use ${part} (conventions.uiRoles)`);
+      if (!ledger)
+        for (const index of at)
+          report(file, index, `hand-built ${role}: use ${part} (conventions.uiRoles)`);
+      else if (at.length) {
+        const n = builds.reduce((sum, pattern) => sum + [...code.matchAll(pattern)].length, 0);
+        ((counts[relative(root, file).split(sep).join('/')] ??= {})[role] ??= { n: 0, part }).n +=
+          n;
+      }
     }
   }
   if (roles)
@@ -331,6 +348,79 @@ if (ui.roles !== undefined) {
         problems.push(
           `conventions.uiExceptions: ${e.file} builds no ${e.role} the role map lists: remove the exception`,
         );
+  // F-139-T04: with docs/ui-baseline.json the hand-built roles, and --bx- token assignments outside
+  // conventions.uiTokenMap (the one token map), are counted per file and held to the baseline, which only goes down:
+  // a count above it fails, a lower total fails until --baseline lowers the file in the same PR.
+  if (ledger && roles) {
+    const tokenMap = conventions.uiTokenMap;
+    if (tokenMap !== undefined && badPath(tokenMap))
+      problems.push('conventions.uiTokenMap must be a path inside the repository');
+    const styled = SOURCE_DIRS.flatMap((dir) =>
+      existsSync(join(root, dir))
+        ? readdirSync(join(root, dir), { recursive: true })
+            .filter((f) => /\.(css|scss|ts|html)$/.test(f) && !/\.spec\.ts$/.test(f))
+            .map((f) => join(root, dir, String(f)))
+        : [],
+    );
+    for (const file of styled) {
+      const rel = relative(root, file).split(sep).join('/');
+      if (rel === tokenMap) continue;
+      const n = (readFileSync(file, 'utf8').match(/--bx-[\w-]+\s*:/g) ?? []).length;
+      if (n) (counts[rel] ??= {}).tokens = { n, part: 'the token map' };
+    }
+    const flat = Object.fromEntries(
+      Object.keys(counts)
+        .sort()
+        .map((f) => [
+          f,
+          Object.fromEntries(
+            Object.keys(counts[f])
+              .sort()
+              .map((r) => [r, counts[f][r].n]),
+          ),
+        ]),
+    );
+    const total = Object.values(flat).reduce(
+      (sum, f) => sum + Object.values(f).reduce((a, b) => a + b, 0),
+      0,
+    );
+    let base = null;
+    try {
+      base = JSON.parse(readFileSync(ledger, 'utf8'));
+    } catch {
+      // named below
+    }
+    if (!base || typeof base.files !== 'object' || base.files === null)
+      problems.push(
+        'docs/ui-baseline.json must hold { version: 1, total, files: { <file>: { <role>: count } } }',
+      );
+    else {
+      const rose = [];
+      for (const [f, roleCounts] of Object.entries(flat))
+        for (const [r, n] of Object.entries(roleCounts))
+          if (n > (base.files[f]?.[r] ?? 0))
+            rose.push([f, r, n, base.files[f]?.[r] ?? 0, counts[f][r].part]);
+      if (process.argv.includes('--baseline')) {
+        if (rose.length)
+          problems.push(
+            ...rose.map(
+              ([f, r, n, was]) => `--baseline only lowers: ${f} ${r} rose from ${was} to ${n}`,
+            ),
+          );
+        else
+          writeFileSync(ledger, `${JSON.stringify({ version: 1, total, files: flat }, null, 2)}\n`);
+      } else {
+        for (const [f, r, n, was, part] of rose)
+          problems.push(
+            `${f}: ${n} hand-built ${r}, baseline ${was}: use ${part} (docs/ui-baseline.json)`,
+          );
+        if (!rose.length && JSON.stringify(flat) !== JSON.stringify(base.files))
+          problems.push(
+            `hand-built UI went down to ${total} (baseline ${base.total}): run node tools/check-conventions.mjs --baseline and commit docs/ui-baseline.json in this PR`,
+          );
+      }
+    }
+  }
 }
 
 if (problems.length) {

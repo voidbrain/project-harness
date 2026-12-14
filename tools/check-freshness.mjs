@@ -626,6 +626,32 @@ if (stamp.reviews !== undefined) {
   }
 }
 
+// 4d. F-139-T04: hand-built UI goes down at every reconcile. A project with docs/ui-baseline.json (check:conventions)
+// records each reconcile in conventions.uiReconciled { version, total, previous, reason? }: the stamped version, the
+// baseline's total then and the previous reconcile's. It fails until that is recorded and the total went down, is zero,
+// or carries the reason the owner accepted (docs/apply/reconcile.md).
+if (existsSync(new URL('../docs/ui-baseline.json', import.meta.url))) {
+  let total;
+  try {
+    total = JSON.parse(readFileSync(new URL('../docs/ui-baseline.json', import.meta.url), 'utf8')).total;
+  } catch {
+    // named below
+  }
+  const ui = stamp.conventions?.uiReconciled;
+  const text = !Number.isInteger(total)
+    ? 'docs/ui-baseline.json has no total: run node tools/check-conventions.mjs --baseline.'
+    : ui?.version !== stamp.version || ui?.total !== total || !Number.isInteger(ui?.previous)
+      ? `record this reconcile's hand-built UI in conventions.uiReconciled in .harness.json: { "version": "${stamp.version}", "total": ${total}, "previous": <the last reconcile's total> } (docs/apply/reconcile.md).`
+      : total > 0 && total >= ui.previous && !String(ui.reason ?? '').trim()
+        ? `hand-built UI did not go down at the ${stamp.version} reconcile (${total}, previous ${ui.previous}): lower it, or add the reason the owner accepted as conventions.uiReconciled.reason.`
+        : null;
+  if (text) {
+    console.error(github ? `::error title=Hand-built UI::${text}` : `✗ ${text}`);
+    errors.push(text);
+    process.exitCode = 1;
+  }
+}
+
 for (const i of infos) console.log(i);
 if (!notes.length && !infos.length && !errors.length)
   console.log(
