@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-149-T03",
+  "parent": "F-149",
+  "title": "Generate this repository's ledger header from the reconciliation log",
+  "goal": "The ledger header moves with every reconciliation log entry",
+  "status": "planned",
+  "acceptance": [
+    "F-149-T03: docs/work/layout.json uses the {\"header\": \"docs/archive\"} segment (8.4.0, ledger-header.md); log entries are headed '## <date> — <branch> `<sha>`'; entries in the old heading form are converted or listed",
+    "A test or check:backlog run shows the generated header naming the newest entry's sha",
+    "Success, a week after: check:freshness reports at most the PRs merged since the last entry"
+  ],
+  "dependsOn": [
+    "F-149-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 579,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

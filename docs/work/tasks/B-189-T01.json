@@ -4,7 +4,7 @@
   "parent": "B-189",
   "title": "Design note: options to stop shared-record conflicts",
   "goal": "Design note: options to stop shared-record conflicts",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A design note (docs/evaluations/ via tools/new.mjs evaluation) compares four options: (a) per-note fragment files docs/work/notes/<ID>/<date>-<slug>.md rendered into the record view, as Bricks B-064 does for changelogs (voidbrain/bricks#399); (b) append-only notes in the task JSON versus the .md; (c) PR-number naming moved out of records into the PR itself; (d) a lander step that re-merges main into conflicting records-only hunks.",
     "For each option: cost for every project, migration of existing notes, what check:work, check:backlog and the record views must change, and whether GitHub can merge it without a driver.",
@@ -26,10 +26,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "research",
   "prs": [
