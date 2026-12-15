@@ -203,3 +203,24 @@ test('F-147-T02: a worktree with a file held open by a process outside it is nev
   assert.ok(existsSync(file), r.out);
   assert.match(r.out, new RegExp(`process ${child.pid}`));
 });
+
+// Re-check of #551: a lane that only fast-forwarded to main (no commit of its own) is not merged when main moves again.
+test('F-147-T02: a lane that only fast-forwarded to main is never removed as merged', (t) => {
+  const { root, lane } = repo(t);
+  const moveMain = (name) => {
+    write(root, { [`src/${name}.txt`]: name + '\n' });
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', name);
+    git(root, 'push', '-q', 'origin', 'main');
+    git(root, 'fetch', '-q', 'origin');
+  };
+  const dir = lane('follower', { commit: false });
+  moveMain('first');
+  git(dir, 'merge', '-q', '--ff-only', 'origin/main');
+  git(dir, 'push', '-q', 'origin', 'follower');
+  moveMain('second');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, 'src/first.txt')), r.out);
+  assert.doesNotMatch(r.out, /removed/);
+});
