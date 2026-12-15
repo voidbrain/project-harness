@@ -507,6 +507,8 @@ test('check-freshness: with live views, merged PRs are matched to their steps, n
     'docs/work/records/F-001.md': '### F-001\n\n**Invented**\n\n| 🔴 | 🔹 P3 | Open | 🟢 Small |\n\nEvidence: #6.\n',
     'docs/work/tasks/F-001-T01.json': step('F-001-T01', 'planned', [2]),
     'docs/work/tasks/F-001-T02.json': step('F-001-T02', 'implemented', [4]),
+    // B-189-T03: a note fragment names a PR as the record's prose does
+    'docs/work/notes/F-001/2026-12-01-evidence.md': 'Evidence: #10.\n',
   });
   const records = commitAll(dir, 'records').slice(0, 7);
   git(dir, 'push', '-q', 'origin', 'main');
@@ -524,6 +526,7 @@ test('check-freshness: with live views, merged PRs are matched to their steps, n
   land(dir, { pr: 7, files: { 'src/app.txt': 'v7\n' } });
   land(dir, { pr: 8, files: { 'src/app.txt': 'v8\n' } });
   land(dir, { pr: 9, files: { 'src/app.txt': 'v9\n' } });
+  land(dir, { pr: 10, files: { 'src/app.txt': 'v10\n' } });
   write(dir, { 'src/app.txt': 'direct\n' });
   const direct = commitAll(dir, 'direct push').slice(0, 7);
   write(dir, { 'src/app.txt': 'reviewed\n' });
@@ -539,7 +542,7 @@ test('check-freshness: with live views, merged PRs are matched to their steps, n
 const a = process.argv.slice(2);
 if (a[0] === 'pr' && a[1] === 'list') {
   const ok = [{ conclusion: 'SUCCESS' }], bad = [{ conclusion: 'SUCCESS' }, { conclusion: 'FAILURE' }];
-  process.stdout.write(JSON.stringify([2, 3, 4, 6, 7, 8, 9].map((number) => ({ number, statusCheckRollup: number >= 8 ? bad : ok }))));
+  process.stdout.write(JSON.stringify([2, 3, 4, 6, 7, 8, 9, 10].map((number) => ({ number, statusCheckRollup: [8, 9].includes(number) ? bad : ok }))));
 } else process.exit(1);
 `,
   });
@@ -563,8 +566,8 @@ if (a[0] === 'pr' && a[1] === 'list') {
   );
   assert.doesNotMatch(
     out,
-    /#4|#5|#6|#7|#9/,
-    'an implemented step, a records-only PR, named PRs and a recorded failure are fine',
+    /#4|#5|#6|#7|#9|#10/,
+    'an implemented step, a records-only PR, named PRs (in a note fragment too) and a recorded failure are fine',
   );
   assert.doesNotMatch(out, new RegExp(reviewed), 'a reviewed direct push is fine');
   assert.doesNotMatch(out, /header|behind main/, 'no header under live views');
@@ -3486,7 +3489,20 @@ test('check-backlog: a record over its size budget is a warning, measured on its
       'm',
     ),
   );
-  assert.equal(warned().length, 1, 'only the oversized source');
+  assert.equal(warned().length, 1, 'only the oversized source'); // B-189 review: a record's note fragments count toward its size
+  write(dir, { [`docs/work/notes/${ids[1]}/2026-12-15-1200-long.md`]: `${'Dated evidence line. '.repeat(400)}\n` });
+  assert.equal(warned().length, 2, 'the record with long note fragments too'); // B-189 re-check: the sources and their notes sit where workItems.records says
+  write(dir, {
+    '.harness.json': JSON.stringify({ workItems: { records: 'docs/items/records' } }),
+    [`docs/items/records/${ids[0]}.md`]: `### ${ids[0]}\n\nShort source.\n`,
+    [`docs/items/records/${ids[1]}.md`]: `### ${ids[1]}\n\nShort source.\n`,
+    [`docs/items/notes/${ids[1]}/2026-12-15-1200-long.md`]: `${'Dated evidence line. '.repeat(400)}\n`,
+  });
+  assert.deepEqual(
+    warned().map((w) => w.slice(2, 7)),
+    [ids[1]],
+    'only the record whose configured notes are long',
+  );
 });
 
 // -------------------------------------------------------------------------------------------------- reconcile-draft (F-077-T03)
@@ -3564,6 +3580,51 @@ process.stdout.write(JSON.stringify({ title: 'Change 7', statusCheckRollup: [{ c
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /named by no record/);
   assert.match(r.out, /#7: F-001\./);
+});
+
+// B-189-T03: a note fragment is part of its record: a PR it names names that record.
+test('reconcile-draft: a PR named only in a note fragment names that record', (t) => {
+  const dir = freshProject(t);
+  cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
+  land(dir, { pr: 7, files: { 'src/a.txt': 'a\n' } });
+  write(dir, {
+    'docs/work/records/F-001.md': '### F-001\n\nNo PR in the prose.\n',
+    'docs/work/notes/F-001/2026-12-15-landed.md': 'Landed in #7.\n',
+  });
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === '--version') { console.log('gh version fixture'); process.exit(0); }
+if (a[0] !== 'pr') process.exit(1);
+process.stdout.write(JSON.stringify({ title: 'Change 7', statusCheckRollup: [{ conclusion: 'SUCCESS' }] }));
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  git(dir, 'remote', 'set-url', 'origin', 'https://github.com/fixture-owner/fixture-repo.git');
+  const r = run(dir, 'reconcile-draft.mjs', [], { PATH: `${join(dir, 'bin')}:${env.PATH}` });
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /named by no record/);
+  assert.match(r.out, /#7: F-001\./);
+});
+// B-189 review: the notes folder sits beside workItems.records; a four-digit ID counts.
+test('reconcile-draft: a note fragment beside a configured records folder names a four-digit record', (t) => {
+  const dir = freshProject(t, { stamp: { workItems: { records: 'docs/items/records' } } });
+  cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
+  land(dir, { pr: 7, files: { 'src/a.txt': 'a\n' } });
+  write(dir, { 'docs/items/notes/F-1001/2026-12-15-1200-landed.md': 'Landed in #7.\n' });
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === '--version') { console.log('gh version fixture'); process.exit(0); }
+if (a[0] !== 'pr') process.exit(1);
+process.stdout.write(JSON.stringify({ title: 'Change 7', statusCheckRollup: [{ conclusion: 'SUCCESS' }] }));
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  git(dir, 'remote', 'set-url', 'origin', 'https://github.com/fixture-owner/fixture-repo.git');
+  const r = run(dir, 'reconcile-draft.mjs', [], { PATH: `${join(dir, 'bin')}:${env.PATH}` });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#7: F-1001\./);
 });
 
 test('reconcile-draft: a reconciled backlog has nothing to draft', (t) => {

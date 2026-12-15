@@ -4,12 +4,16 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
-## 14.5.5, 2026-12-15
+## 14.6.1, 2026-12-15
 
-Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.5". Re-copy tools/merge-when-green.mjs; a project whose PR workflow has a gate job names it in `.harness.json` `lander.gateJobs`.
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.6.1". Re-copy tools/merge-when-green.mjs; a project whose PR workflow has a gate job names it in `.harness.json` `lander.gateJobs`.
 
 - **merge-when-green reruns once a gate job that failed only because a job it needs never started** (B-191). B-191-T01 (#578). Patch: a fix to a copied tool (tools/merge-when-green.mjs). Test failing first. B-134 reran a run once only when every failing check was a job GitHub cancelled before any runner took it; a gate job (needs: [tests, checks], if: always()) then ran and failed, so the lander stopped with 'a check failed'. A failed job named in the new `.harness.json` key `lander.gateJobs` (default empty: B-134 unchanged) that started only after every other job of its run ended, with one failed step, now counts with an unstarted job of that run and the run is rerun once; any other job that ran and failed still stops it, and so does a second occurrence or a run already at attempt 2. Found reviewing 𖣂 NERV#1788.
 - **Skills**: re-read apply-harness (.harness.json changed); no published skill changed, no upload due.
+
+## 14.6.0, 2026-12-15
+
+- **Record notes and style guide entries are one file each, so parallel PRs stop conflicting on them** (B-189). Minor: nothing to migrate. npm run new -- note <ID> --text T writes docs/work/notes/<ID>/<date>-<HHMM>-<slug>.md (UTC) for a record kept as JSON (release --record too); the record view merges the fragments with its ## Notes by date, the compact ledger links the folder, check:work refuses misnamed or orphan fragments and work-items close archives and removes them; check-freshness, check-pr-record and reconcile-draft read them and check:backlog counts them in the record size budget; check:backlog also refuses a malformed style entry. npm run new -- style-entry writes docs/style-guide/entries/<slug>.md and npm run new -- style-guide prints the guide with its entries at the <!-- style-entries --> line. Copy tools/new.mjs, work-items.mjs, check-backlog.mjs, check-freshness.mjs, check-pr-record.mjs and reconcile-draft.mjs; see the 14.6.0 upgrade note, which also asks each project to find its own readers of ## Notes. npm run skills:affected: re-read apply-harness and modern-web-guidance (they name core/AGENTS.md); no upload is due
 
 ## 14.5.4, 2026-12-15
 

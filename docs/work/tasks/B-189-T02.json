@@ -4,7 +4,7 @@
   "parent": "B-189",
   "title": "Owner chooses an option",
   "goal": "Owner chooses an option",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Owner names one option from the B-189-T01 design note, in chat or on the PR."
   ],
@@ -26,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Owner chose option A plus style guide entries on 2026-12-15 (chat, about 20:40).",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "owner-check",
   "prs": [],

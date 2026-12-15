@@ -46,7 +46,11 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 
 ## Components
 
-<!-- harness: one short entry per shared component: what it is for, its source file, its variants, what not to do. Split into docs/style-guide/<Component>.md when this grows past a screen. -->
+<!-- harness: one short entry per shared component: what it is for, its source file, its variants, what not to do. Each entry is a file of its own, docs/style-guide/entries/<slug>.md holding one list item (`npm run new -- style-entry --name N --text T`), so parallel PRs that add or change entries do not edit the same file; they show at the line below in name order, and `npm run new -- style-guide` prints the guide with them. Split a long one into docs/style-guide/<Component>.md. -->
+
+Component entries live one per file in `docs/style-guide/entries/`; `npm run new -- style-guide` prints this guide with them in place of the line below.
+
+<!-- style-entries -->
 
 ## UI families
 
@@ -74,4 +78,4 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 
 ## Keeping it in step
 
-A change that adds or alters a token, a text style, a shared component or the voice updates this guide in the same PR. A design doc that disagrees with the code becomes a backlog record.
+A change that adds or alters a token, a text style, a shared component or the voice updates this guide in the same PR (a component: its entry file under `docs/style-guide/entries/`). A design doc that disagrees with the code becomes a backlog record.

@@ -18,6 +18,7 @@ import {
   headerSegment,
   nextSteps,
   closeRecord,
+  recordText,
   proposeCategories,
   nameRecordPr,
   nextNumber,
@@ -4146,4 +4147,101 @@ test('F-138-T01: an optional marks on a step, one of five kinds with a one-line 
     { kind: 'rule', label: 'x', extra: 1 },
   ])
     assert.throws(() => (step(marks), taskCatalog(root, planned)), /Invalid marks/, JSON.stringify(marks));
+});
+
+// B-189-T03: a record's notes may be one file per note, docs/work/notes/<ID>/<YYYY-MM-DD>-<slug>.md, so parallel PRs
+// that each add a note never edit the same file; the record view merges them with its own ## Notes by date.
+const notesOf = (out) => /^\*\*Next action \/ closure evidence:\*\* (.*)$/m.exec(out)[1];
+test('B-189-T03: note fragments render with the record notes, newest first', (t) => {
+  const { root, planned } = jsonRecord(t);
+  const notes = join(root, 'docs/work/notes/F-001');
+  mkdirSync(notes, { recursive: true });
+  writeFileSync(join(notes, '2026-12-09-later.md'), 'A later invented note,\nover two lines.\n');
+  writeFileSync(join(notes, '2026-12-05-earlier.md'), 'An earlier invented note.\n');
+  writeFileSync(join(notes, '2026-12-09-again.md'), 'Same day, another note.\n');
+  writeFileSync(join(notes, '.DS_Store'), 'a file the system writes'); // ignored, as a hidden file
+  assert.equal(
+    notesOf(recordText(root, planned, 'F-001.md', [])),
+    '2026-12-09: Same day, another note. 2026-12-09: A later invented note, over two lines. 2026-12-07: opened. ' +
+      '2026-12-05: An earlier invented note.',
+  );
+  // the ledger with plans links the record's prose, and its notes folder when it has one
+  assert.match(
+    renderLedger(root, planned),
+    /\[Full notes & evidence\]\(work\/records\/F-001\.md\) · \[Notes\]\(work\/notes\/F-001\/\)/,
+  );
+  assert.equal(checkWorkItems(root).records, 1);
+  // a record without fragments renders as before
+  const plain = jsonRecord(t);
+  assert.equal(notesOf(recordText(plain.root, plain.planned, 'F-001.md', [])), '2026-12-07: opened.');
+  assert.match(renderLedger(plain.root, plain.planned), /\[Full notes & evidence\]\(work\/records\/F-001\.md\)\n/);
+});
+test('B-189-T03: a misnamed, empty or orphan note fragment is refused', (t) => {
+  for (const [name, text] of [
+    ['note.md', 'x'],
+    ['2026-13-01-bad-day.md', 'x'],
+    ['2026-12-01-Upper.md', 'x'],
+    ['2026-12-01-empty.md', ' \n'],
+    ['2026-12-01-table.md', '| a | b |'],
+    ['2026-12-01-2460-late.md', 'x'], // B-189 review: an HHMM time must be a real one
+  ]) {
+    const { root, planned } = jsonRecord(t);
+    mkdirSync(join(root, 'docs/work/notes/F-001'), { recursive: true });
+    writeFileSync(join(root, 'docs/work/notes/F-001', name), text);
+    assert.throws(() => renderLedger(root, planned), /docs\/work\/notes\/F-001\//, name);
+  }
+  const orphan = jsonRecord(t);
+  mkdirSync(join(orphan.root, 'docs/work/notes/F-009'), { recursive: true });
+  writeFileSync(join(orphan.root, 'docs/work/notes/F-009/2026-12-01-lost.md'), 'Lost.\n');
+  // B-189 review (deliberate change of the message): it says where the notes go and that nothing does it for you
+  assert.throws(
+    () => checkWorkItems(orphan.root),
+    /docs\/work\/notes\/F-009: F-009 is not an active record kept as JSON, and no docs\/archive\/backlog-<year>\.md names it/,
+  );
+  mkdirSync(join(orphan.root, 'docs/archive'), { recursive: true });
+  // B-189 re-check: every heading form the archives use (plain, with words after the ID, anchored and linked)
+  for (const heading of ['### F-009', '### F-009 closure after reopening', '### <a id="f-009"></a>[✨ F-009](#top)']) {
+    writeFileSync(join(orphan.root, 'docs/archive/backlog-2026.md'), `# Closed\n\n${heading}\n\n**Old**\n`);
+    assert.throws(
+      () => checkWorkItems(orphan.root),
+      /docs\/work\/notes\/F-009: F-009 was closed into docs\/archive\/backlog-2026\.md: add each note to its entry there as a new dated line \(the archive only grows\); keep docs\/work\/notes\/F-009 and ask the owner what to do with it/,
+      heading,
+    );
+  }
+  writeFileSync(join(orphan.root, 'docs/archive/backlog-2026.md'), '# Closed\n\n### F-0091\n');
+  assert.throws(
+    () => checkWorkItems(orphan.root),
+    /no docs\/archive\/backlog-<year>\.md names it: keep the folder and ask the owner/,
+  );
+});
+// B-189 review: a note file may name its UTC time, <date>-<HHMM>-<slug>.md, so notes of one day are newest first too;
+// an old name without a time follows the timed ones of its day. A relative link in a note is read from its own folder.
+test('B-189: timed note fragments sort by time; links in a note are relocated', (t) => {
+  const { root, planned } = jsonRecord(t);
+  const notes = join(root, 'docs/work/notes/F-001');
+  mkdirSync(notes, { recursive: true });
+  writeFileSync(join(notes, '2026-12-09-0800-a.md'), 'Morning, see [the review](../../../reviews/r.md).\n');
+  writeFileSync(join(notes, '2026-12-09-1700-b.md'), 'Evening.\n');
+  writeFileSync(join(notes, '2026-12-09-untimed.md'), 'Untimed.\n');
+  assert.equal(
+    notesOf(recordText(root, planned, 'F-001.md', [])),
+    '2026-12-09: Evening. 2026-12-09: Morning, see [the review](../../reviews/r.md). 2026-12-09: Untimed. 2026-12-07: opened.',
+  );
+});
+test('B-189-T03: close archives the note fragments with the record and removes them', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  json(join(root, config.tasks, 'F-001-T01.json'), {
+    ...task(),
+    status: 'implemented',
+    effort: { size: 'small', estimate: '0 remaining', basis: 'Fixture.', reviewed: '2026-11-20', agentHours: 0 },
+  });
+  migrateRecords(root, planned);
+  mkdirSync(join(root, 'docs/work/notes/F-001'), { recursive: true });
+  writeFileSync(join(root, 'docs/work/notes/F-001/2026-11-22-fragment.md'), 'An invented fragment note.\n');
+  await closeRecord(root, planned, 'F-001', closeOptions);
+  assert.equal(existsSync(join(root, 'docs/work/notes/F-001')), false);
+  assert.match(
+    readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8'),
+    /2026-11-22: An invented fragment note\./,
+  );
 });

@@ -1,0 +1,1 @@
+Owner chose option A plus style guide entries (B-189-T02, chat about 20:40): record notes become one file per note under docs/work/notes/<ID>/, style guide entries one file each under docs/style-guide/entries/. Implementation split as the design note proposes: B-189-T03 note fragments (about 6 h), B-189-T04 style guide entries (about 2 h).

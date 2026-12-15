@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-189-T05",
+  "parent": "B-189",
+  "title": "Measure one week after 14.6.0 reaches NERV",
+  "goal": "Measure for one week after 14.6.0 reaches NERV whether note fragments and style entries cut conflicts and are used",
+  "status": "planned",
+  "acceptance": [
+    "Starts one week after NERV records its 14.6.0 reconcile (notBefore is the earliest day, assuming a reconcile by 2026-12-16; move it if the reconcile is later).",
+    "Record and STYLE-GUIDE conflicts in NERV merge trains for one week after the reconcile, measured as in docs/evaluations/2026-12-15-shared-record-conflicts.md, compared with the week before.",
+    "Share of note-adding sessions that use new -- note, and share of UI sessions that read the style entries (new -- style-guide).",
+    "If conflicts do not drop or agents keep editing ## Notes, propose reverting or changing the rule to the owner."
+  ],
+  "dependsOn": [
+    "B-189-T03",
+    "B-189-T04"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 2
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ],
+  "notBefore": "2026-12-23"
+}
