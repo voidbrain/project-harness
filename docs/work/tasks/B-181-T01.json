@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Test committed failing first: new.mjs also skips IDs added on the remote branches pushed in the last 30 days (git for-each-ref refs/remotes, their changed docs/work files against main), bounded in time; says when it could not read them; open PRs as today.",
-    "Implemented 2026-12-15 on branch queue/ha-1215 (Queue HA, tests failing first in tools/test-new.mjs): new.mjs also reads the record and step files that the remote branches with a commit in the last 30 days add or change against origin/<default branch> (git for-each-ref refs/remotes, git diff --name-only from the merge base, 20 s timeout per git call) and skips their IDs, record numbers and a record's next step number; a branch git cannot read (no merge base, no origin/<default branch>) is named on stderr and the next ID is written; open PRs are read as before."
+    "Implemented 2026-12-15 on branch queue/ha-1215 (Queue HA, tests failing first in tools/test-new.mjs): new.mjs also reads the record and step files that the remote branches with a commit in the last 30 days add or change against origin/<default branch> (git for-each-ref refs/remotes, git diff --name-only from the merge base, 20 s timeout per git call) and skips their IDs, record numbers and a record's next step number; a branch git cannot read (no merge base, no origin/<default branch>) is named on stderr and the next ID is written; open PRs are read as before.",
+    "Review of #550 (2026-12-15, tests failing first): only branches not merged into origin/<default branch> are read (for-each-ref --no-merged); a branch with no merge base (an orphan such as backlog-views) is skipped without a warning; reading stops at a 5 s overall deadline and names the branches it did not read."
   ],
   "dependsOn": [],
   "resources": [
