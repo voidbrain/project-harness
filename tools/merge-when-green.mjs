@@ -863,7 +863,10 @@ if (trainSize) {
           joined.add(String(p.number));
           expected.set(String(p.number), p.headRefOid); // review of #471: it lands only on the head it joined with
         }
-        if (joining.length) continue;
+        if (joining.length) {
+          held = 0; // review of #559: a joined PR gets the full wait, not what the ready ones already waited
+          continue;
+        }
       }
       const rest = prs.filter((n) => running.includes(n) || later.includes(n));
       held = running.length && ready.length ? held + 1 : 0;
