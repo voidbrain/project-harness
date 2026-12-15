@@ -372,6 +372,12 @@
       "disposition": "implemented",
       "target": "core/tools/worktree-sweep.mjs",
       "evidence": "Re-check of #551 (F-147-T02): merged needs a commit the lane made in its branch reflog; a fast-forward, reset or pull alone never counts; failing test first in tools/test-worktree-sweep.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "B-184-T01 in #559: ready PRs wait for running checks ten rounds at most, counted per run whatever heads the running PRs get, then the train lands without them; B-152 per-head wait kept for the rest; failing test first in tools/test-merge-train.mjs (fake gh churn: a new head with running checks at each view)"
     }
   ]
 }
