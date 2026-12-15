@@ -3164,6 +3164,24 @@ test('check-freshness: a main workflow whose last run is red, or with no run in 
   assert.match(freshness(freshProject(t), fakeMainRunsGh(dir)).out, /^Fresh: /);
 });
 
+// B-188 (review of #567): a gh answer over Node's 1 MiB default is read, never taken for "gh unavailable".
+test('B-188-T01: check-freshness reads a gh answer larger than 1 MiB', (t) => {
+  const dir = freshProject(t, { stamp: { mainWorkflows: ['big.yml'] } });
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === 'run' && a[1] === 'list')
+  process.stdout.write(JSON.stringify([{ status: 'completed', conclusion: 'failure', createdAt: '2026-10-29T23:00:00Z', url: 'https://example.invalid/' + 'x'.repeat(1_500_000) }]));
+else process.exit(1);
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  const r = freshness(dir, { PATH: `${join(dir, 'bin')}:${env.PATH}` });
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /could not be read/);
+  assert.match(r.out, /! big\.yml's last run on main failed \(2026-10-29T23:00:00Z\)/);
+});
+
 test('check-freshness: maintenance evidence is one line unless --verbose; a failure prints in full', (t) => {
   const dir = freshProject(t, { stamp: { maintenance: { enabled: true } } });
   const stub = (body) => write(dir, { 'tools/maintenance.mjs': body });
