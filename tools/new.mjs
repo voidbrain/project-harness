@@ -268,6 +268,15 @@ function reservedId(root, kind, local) {
   }
   if (typeof repo !== 'string' || !repo) return fallback('no liveIndex.repo in .harness.json');
   const url = process.env.HARNESS_INDEX_URL || 'http://127.0.0.1:7380/mcp';
+  // Review of #588: the token travels in clear over http:, so only to this machine.
+  let address;
+  try {
+    address = new URL(url);
+  } catch {
+    return fallback('HARNESS_INDEX_URL is no URL');
+  }
+  if (address.protocol !== 'https:' && !['127.0.0.1', '[::1]', 'localhost'].includes(address.hostname))
+    return fallback('HARNESS_INDEX_URL is http: and not loopback');
   const tokenFile = process.env.HARNESS_INDEX_TOKEN_FILE || join(homedir(), '.coordinator-index', 'index-token');
   let token;
   try {
@@ -275,6 +284,8 @@ function reservedId(root, kind, local) {
   } catch {
     return fallback(`no token file ${tokenFile}`);
   }
+  // Review of #588: a file that holds no token (an .env, a key) is never sent and never printed.
+  if (!/^[\x21-\x7e]+$/.test(token)) return fallback(`${tokenFile} holds no token`);
   const branch =
     spawnSync('git', ['-C', root, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() || 'HEAD';
   const body = JSON.stringify({
@@ -288,7 +299,7 @@ function reservedId(root, kind, local) {
     'let b="";process.stdin.on("data",(d)=>(b+=d)).on("end",async()=>{try{const r=await fetch(process.argv[1],' +
     '{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+process.env.INDEX_TOKEN},' +
     'body:b,signal:AbortSignal.timeout(8000)});if(!r.ok){console.log(JSON.stringify({why:"answered "+r.status}));return}' +
-    'console.log(JSON.stringify(await r.json()))}catch(e){console.log(JSON.stringify({why:"unreachable: "+e.message}))}})';
+    'console.log(JSON.stringify(await r.json()))}catch{console.log(JSON.stringify({why:"unreachable"}))}})';
   const r = spawnSync(process.execPath, ['-e', ask, url], {
     input: body,
     encoding: 'utf8',
@@ -301,10 +312,16 @@ function reservedId(root, kind, local) {
   } catch {
     return fallback(`no answer from ${url}`);
   }
-  if (answer.why) return fallback(answer.why);
+  if (answer.why) return fallback(String(answer.why));
   const id = answer.result?.structuredContent?.id;
   if (answer.result?.isError || !new RegExp(`^${kind}-\\d{3}$`).test(id ?? ''))
-    return fallback(`refused: ${answer.result?.content?.[0]?.text ?? answer.error?.message ?? 'no ID'}`);
+    return fallback(
+      // Review of #588: the server's words, without control characters, so they cannot drive the terminal.
+      `refused: ${String(answer.result?.content?.[0]?.text ?? answer.error?.message ?? 'no ID')
+        .replace(/[\t\n\r]+/g, ' ')
+        .replace(/[\x00-\x1f\x7f]/g, '')
+        .slice(0, 300)}`,
+    );
   if (Number(id.slice(2, 5)) < Number(local.slice(2, 5))) return fallback(`it gave ${id}, already taken here`);
   return id;
 }
