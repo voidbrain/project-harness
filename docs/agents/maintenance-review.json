@@ -440,7 +440,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "docs/backlog/records-json.md",
-      "evidence": "F-148-T03: backlog/records.md split by trigger (\"Records kept as JSON\" to records-json.md in core/ and the root, text moved unchanged, heading kept as a stub; copied and maintenance inputs list it); check:rule-load: records.md within budget, check:rules and check:template pass; a release carries the core/ change."
+      "evidence": "F-148-T03 in #586: backlog/records.md split by trigger (\"Records kept as JSON\" to records-json.md in core/ and the root, text moved unchanged, heading kept as a stub; copied and maintenance inputs list it); check:rule-load: records.md within budget, check:rules and check:template pass; a release carries the core/ change."
     }
   ]
 }
