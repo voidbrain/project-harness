@@ -3307,6 +3307,43 @@ test('F-096-T04: with built views, every ledger reader reads a fresh build, neve
   assert.match(fresh2.stdout + fresh2.stderr, /Could not build the backlog view/);
   assert.doesNotMatch(fresh2.stderr, /^\s+at /m, 'no stack trace');
 });
+// B-188: a published ledger over Node's 1 MiB default buffer is still read and compared, never taken for "no ledger".
+test('B-188-T01: check-backlog compares with a published ledger larger than 1 MiB', (t) => {
+  const root = builtRepo(t);
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  for (const tool of ['work-items.mjs', 'check-backlog.mjs', 'backlog-dependencies.mjs', 'backlog-queue.mjs'])
+    cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  rmSync(join(root, config.records, 'B-001.md'));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    '### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n' +
+      '💻 **→ Human action required: No**<br />Next: merge this PR.\n\n| | |\n|---|---|\n| **Issue** | An issue. |\n| **Reproduce** | Steps. |\n| **Check** | A check. |\n\n' +
+      '<details>\n<summary>Next action, estimates and evidence</summary>\n\n**Next action / closure evidence:** Merge.\n\n**Estimates:** Small.\n\n' +
+      '| Field | Value |\n|---|---|\n| PR / evidence | None |\n| Opened | 2026-11-15 |\n| Verification | Pending |\n| Reviewed | 2026-11-15 |\n\n</details>\n\n---\n\n',
+  );
+  const ledger = renderLedger(root, settings(root));
+  assert.match(ledger, /^💻 \*\*→\*\* Next: merge this PR\.$/m);
+  // The published build on backlog-views, padded past 1 MiB as a large project's ledger is.
+  const blob = execFileSync('git', ['-C', root, 'hash-object', '-w', '--stdin'], {
+    input: ledger + '<!-- padding -->\n'.repeat(80_000),
+    encoding: 'utf8',
+  }).trim();
+  const docs = execFileSync('git', ['-C', root, 'mktree'], {
+    input: `100644 blob ${blob}\tBACKLOG.md\n`,
+    encoding: 'utf8',
+  });
+  const tree = execFileSync('git', ['-C', root, 'mktree'], {
+    input: `040000 tree ${docs.trim()}\tdocs\n`,
+    encoding: 'utf8',
+  });
+  const published = git(root, ['commit-tree', tree.trim(), '-m', 'Backlog views']);
+  git(root, ['update-ref', 'refs/remotes/origin/backlog-views', published]);
+  const run = spawnSync(process.execPath, ['tools/check-backlog.mjs'], { cwd: root, encoding: 'utf8' });
+  assert.doesNotMatch(run.stderr, /No origin\/backlog-views ledger/);
+  assert.notEqual(run.status, 0);
+  assert.match(run.stdout + run.stderr, /1 line\(s\) already on main still say "this PR"/);
+});
 // B-053: the commits work:pr makes carry the agent's attribution trailer.
 test('B-053: work:pr commits end with the given trailers, or the branch tip Co-Authored-By lines', async (t) => {
   const messages = (f) => f.calls.filter((c) => c[1] === 'commit').map((c) => c[c.indexOf('-m') + 1]);
