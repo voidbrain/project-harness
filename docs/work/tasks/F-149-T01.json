@@ -34,7 +34,12 @@
   },
   "ownerLink": "docs/work/records/F-149.md#notes",
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 579,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
