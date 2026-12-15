@@ -4,6 +4,20 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## Unreleased
+
+- **Agent lanes free their installs: a rule, a worktree sweep and a free-disk guard** (F-147). F-147-T01, F-147-T02, F-147-T03 (#551). Minor: a new copied tool, a new optional `.harness.json` setting and a rule. Tests failing first. `parallel-work.md` "Free the lane's disk" and the `new.mjs` brief: a lane removes its installs and build output once pushed and its worktree once merged. New tool `tools/worktree-sweep.mjs` (`worktree:sweep`; add it to `copied`): lists worktrees with install size; `--apply` frees installs in clean, pushed, idle worktrees no process uses and removes merged ones; dry run by default. `deps:install` refuses below `disk.minFreeGB` (default 10; 0 off); `--check-disk` is the same guard for a project's heavy-work lock; `check:freshness` lists other worktrees holding installs. Adopters copy `worktree-sweep`, `install-deps`, `check-freshness` and `new`, add the script and reconcile `parallel-work.md`.
+
+## 14.4.0, 2026-12-15
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.4.0". Copy tools/ci-status.mjs, tools/check-freshness.mjs, tools/merge-when-green.mjs and tools/new.mjs, and in an Angular project tools/check-conventions.mjs and docs/agents/angular.md; nothing a project must change. A project with another workflow on main may name it in `mainWorkflows`; a library may name its public entries in `conventions.publicEntries`.
+
+- **CI status and freshness watch the extra main workflows a project names** (F-146). F-146-T01 (#547). Minor: a new optional `.harness.json` setting read by copied tools (tools/ci-status.mjs, tools/check-freshness.mjs). Tests failing first. `mainWorkflows` (workflow file names, for example `["native.yml"]`): ci-status prints each one's last main run after the PRs, and check:freshness warns when its last finished main run is red or none ran in the last day; a workflow gh cannot read, or a `mainWorkflows` that is not a list, is named. Projects with no entry behave as before. Asked by the owner from NERV:B-272-T04 (NERV's native.yml macOS run).
+- **check:conventions treats a library's declared public API as used** (B-182). B-182-T01 (#550). Minor: a new optional setting in a copied Angular tool (angular/tools/check-conventions.mjs). Tests failing first. What the files package.json names in `exports` and `types` (when the package is not private), and the files the new `conventions.publicEntries` lists, export and re-export (export *, export { … } from) is public API, not reported as unused; a really unused export still is. Blueprints#45 reported library functions called only by tests (Blueprints:B-002).
+- **new.mjs skips IDs taken on pushed branches without a PR** (B-181). B-181-T01 (#550). Patch: a fix to a copied tool (tools/new.mjs). Tests failing first. It also reads the record and step files that unmerged remote branches with a commit in the last 30 days add or change, skips an orphan branch silently, stops at a 5 s deadline and names a branch it could not read. A NERV PR freeze gave B-404 twice and B-405 once.
+- **The lander reads a conflict again before sending a just-pushed PR back** (B-180). B-180-T01 (#547). Patch: a fix to a copied tool (tools/merge-when-green.mjs). Test failing first. A CONFLICTING answer is read again, twice at most and up to 20 s apart (the lesser of 20 s and `--every`), on the train path and `--one`; still conflicting, the PR goes back as before. Seen on NERV #1701 and #1602 just after a resolved conflict was pushed.
+- **Skills**: none to re-read; no published skill changed, no upload due.
+
 ## 14.3.0, 2026-12-14
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.3.0". Copy tools/guard.mjs and tools/new.mjs; reconcile the AGENTS push-guard line. A project that uses the Claude Code adapter adds Agent|Task to its PreToolUse matcher.
