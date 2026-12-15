@@ -33,6 +33,12 @@ test('a PR named in a record passes', (t) => {
   assert.equal(run(pr(42)).status, 0);
 });
 
+// B-189-T03: a note fragment is part of its record.
+test('a PR named in a note fragment passes', (t) => {
+  const run = project(t, { 'docs/work/notes/F-001/2026-12-15-landed.md': 'Landed in #42.\n' });
+  assert.equal(run(pr(42)).status, 0);
+});
+
 test("a PR in a task's prs passes", (t) => {
   const run = project(t, { 'docs/work/tasks/F-001-T01.json': JSON.stringify({ prs: [{ pr: 42, note: 'x' }] }) });
   assert.equal(run(pr(42)).status, 0);

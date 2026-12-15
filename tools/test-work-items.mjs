@@ -18,6 +18,7 @@ import {
   headerSegment,
   nextSteps,
   closeRecord,
+  recordText,
   proposeCategories,
   nameRecordPr,
   nextNumber,
@@ -4159,14 +4160,20 @@ test('B-189-T03: note fragments render with the record notes, newest first', (t)
   writeFileSync(join(notes, '2026-12-05-earlier.md'), 'An earlier invented note.\n');
   writeFileSync(join(notes, '2026-12-09-again.md'), 'Same day, another note.\n');
   assert.equal(
-    notesOf(renderLedger(root, planned)),
+    notesOf(recordText(root, planned, 'F-001.md', [])),
     '2026-12-09: Same day, another note. 2026-12-09: A later invented note, over two lines. 2026-12-07: opened. ' +
       '2026-12-05: An earlier invented note.',
+  );
+  // the ledger with plans links the record's prose, and its notes folder when it has one
+  assert.match(
+    renderLedger(root, planned),
+    /\[Full notes & evidence\]\(work\/records\/F-001\.md\) · \[Notes\]\(work\/notes\/F-001\/\)/,
   );
   assert.equal(checkWorkItems(root).records, 1);
   // a record without fragments renders as before
   const plain = jsonRecord(t);
-  assert.equal(notesOf(renderLedger(plain.root, plain.planned)), '2026-12-07: opened.');
+  assert.equal(notesOf(recordText(plain.root, plain.planned, 'F-001.md', [])), '2026-12-07: opened.');
+  assert.match(renderLedger(plain.root, plain.planned), /\[Full notes & evidence\]\(work\/records\/F-001\.md\)\n/);
 });
 test('B-189-T03: a misnamed, empty or orphan note fragment is refused', (t) => {
   for (const [name, text] of [
@@ -4198,5 +4205,8 @@ test('B-189-T03: close archives the note fragments with the record and removes t
   writeFileSync(join(root, 'docs/work/notes/F-001/2026-11-22-fragment.md'), 'An invented fragment note.\n');
   await closeRecord(root, planned, 'F-001', closeOptions);
   assert.equal(existsSync(join(root, 'docs/work/notes/F-001')), false);
-  assert.match(readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8'), /2026-11-22: An invented fragment note\./);
+  assert.match(
+    readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8'),
+    /2026-11-22: An invented fragment note\./,
+  );
 });

@@ -1,7 +1,7 @@
 // F-107-T02 (ported from nerv's F-105): a pull request names itself in the backlog before it merges, so the records
-// never fall behind main. Reads the PR number from the GitHub event (or --pr N) and looks for it in the record sources,
-// the task files' `prs` entries, an authored docs/BACKLOG.md and docs/archive on the branch. Skips runs with no PR and
-// bot-authored PRs.
+// never fall behind main. Reads the PR number from the GitHub event (or --pr N) and looks for it in the record sources
+// (their note fragments included), the task files' `prs` entries, an authored docs/BACKLOG.md and docs/archive on the
+// branch. Skips runs with no PR and bot-authored PRs.
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 /** Where a PR may name itself: a record, a task's `prs` entry, an authored ledger, or the archive and its log. */
 export const PLACES = [
   'docs/work/records/*.md',
+  'docs/work/notes/<ID>/*.md',
   'docs/work/tasks/*.json (prs)',
   'docs/BACKLOG.md',
   'docs/archive/*.md',
@@ -34,6 +35,8 @@ export function findPrReferences(root, pr, repo = '') {
   const found = [];
   for (const path of [
     ...files(join(root, 'docs/work/records'), /\.md$/),
+    // B-189-T03: a record's note fragments
+    ...files(join(root, 'docs/work/notes'), /^[BF]-\d{3,}$/).flatMap((dir) => files(dir, /\.md$/)),
     ...files(join(root, 'docs'), /^BACKLOG\.md$/),
     ...files(join(root, 'docs/archive'), /\.md$/),
   ])

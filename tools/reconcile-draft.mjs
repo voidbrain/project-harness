@@ -109,6 +109,10 @@ const sources = [
     id: f.slice(0, 5),
     text: read(`docs/work/records/${f}`),
   })),
+  // B-189-T03: a record's note fragments
+  ...list('docs/work/notes', /^[BF]-\d{3}$/).flatMap((id) =>
+    list(`docs/work/notes/${id}`, /\.md$/).map((f) => ({ id, text: read(`docs/work/notes/${id}/${f}`) })),
+  ),
   ...list('docs/work/tasks', /^[BF]-\d{3}-T\d+\.json$/).map((f) => ({
     id: f.slice(0, 5),
     text: read(`docs/work/tasks/${f}`),

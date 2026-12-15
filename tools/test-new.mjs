@@ -585,7 +585,10 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
   );
   assert.equal(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].version, next);
   assert.equal(
-    readFileSync(join(root, `docs/work/notes/${rec}/2099-01-02-release-${next.replaceAll('.', '-')}-prepared.md`), 'utf8'),
+    readFileSync(
+      join(root, `docs/work/notes/${rec}/2099-01-02-release-${next.replaceAll('.', '-')}-prepared.md`),
+      'utf8',
+    ),
     `release ${next} prepared (VERSION, CHANGELOG).\n`,
   );
   const r = node(root, 'tools/check-template.mjs');
@@ -1377,7 +1380,7 @@ test('B-189-T03: new.mjs note writes one fragment per note and leaves the record
   assert.throws(() => note(root, rec, ['--text', ' '], '2099-01-02'), /--text/);
   const [work] = checks(root);
   assert.equal(work.status, 0, work.stderr);
-  assert.match(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), /2099-01-02: Another invented note\. 2099-01-02: An invented note/);
+  assert.match(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), new RegExp(`\\[Notes\\]\\(work/notes/${rec}/\\)`));
 });
 test('B-189-T03: new.mjs note refuses a record still kept as Markdown', async (t) => {
   const { note } = await import('../core/tools/new.mjs');
@@ -1398,7 +1401,10 @@ test('B-189-T04: new.mjs style-entry writes one file per entry and style-guide p
   assert.equal(styleGuide(root), guide.replace('<!-- style-entries -->\n\n', ''), 'no entries, no marker: as is');
   const made = styleEntry(root, ['--name', 'Invented panel', '--text', 'A titled section; `src/panel.ts`.']);
   assert.equal(made.file, 'docs/style-guide/entries/invented-panel.md');
-  assert.equal(readFileSync(join(root, made.file), 'utf8'), '- **Invented panel**: A titled section; `src/panel.ts`.\n');
+  assert.equal(
+    readFileSync(join(root, made.file), 'utf8'),
+    '- **Invented panel**: A titled section; `src/panel.ts`.\n',
+  );
   assert.throws(() => styleGuide(root), /<!-- style-entries -->/, 'entries need the marker');
   writeFileSync(join(root, 'docs/STYLE-GUIDE.md'), guide);
   styleEntry(root, ['--name', 'Another card', '--text', 'A card.\nIts second line.']);
