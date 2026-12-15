@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 41 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 43 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8707,6 +8707,78 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-15: 2026-12-15 full audit: B-183-T01 implemented in #554 (test-only, failing first), merged in train #555 on green CI; test:tools 638/638 on 1b64e26; nothing to release. 2026-12-15: B-183-T01 implemented in #554 (test failing first, `tools/test-new.mjs` "B-183"): `highest()` counts record and step files and archive and BACKLOG.md headings, as `nextId` does locally. The B-162 and B-181 tests pass on main and on #553's branch with the records archived. Test-only: no copied tool changes, no release needed. 2026-12-15: opened; first step B-183-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-187
+
+**test-main-module runs every tool in the real checkout and can dirty it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.5.4.
+
+| | |
+|---|---|
+| **Issue** | tools/test-main-module.mjs (B-186, v14.5.2) runs every tool with --help in the real checkout (lines ~33-42) and cleans up only impact-map.md at two hard-coded paths. A tool that ignores --help and writes (new.mjs, merge-backlog.mjs, solution.mjs, maintenance.mjs use writeFileSync) would dirty the tree unnoticed, and a stale impact-map page can be regenerated in place. Found by the post-merge review of 060b0987 on 2026-12-15. |
+| **Reproduce** | Add a fixture tool that writes a file when run with --help; run node tools/test-main-module.mjs: it passes and the file is left in the checkout. |
+| **Check** | A fixture tool that writes on --help fails the test, naming the tool, and leaves the checkout clean. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: B-187-T01 merged in #572 on green CI; released in v14.5.4 (#574, tag on green main CI); released in v14.5.4. 2026-12-15: release 14.5.4 prepared in #574 (VERSION, CHANGELOG, upgrade notes). 2026-12-15: B-187-T01 implemented: the tool loop runs in a temp copy and names a tool that writes (test failing first). 2026-12-15: opened; first step B-187-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-188
+
+**check-backlog reads a published ledger over 1 MiB as no ledger and stops comparing with the default branch**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.5.4.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-15 in NERV: core/tools/check-backlog.mjs reads origin/backlog-views:docs/BACKLOG.md through execFileSync with Node's default 1 MiB maxBuffer. NERV's published ledger is now about 1.05 MB (more with CRLF), the read is killed (ENOBUFS), the helper returns null and the check warns 'No origin/backlog-views ledger' and passes without comparing with the default branch: a check that degrades without failing. Same family as B-139, B-157 and B-158. Other core/tools git reads of unbounded output have the same default. |
+| **Reproduce** | Publish a ledger over 1 MiB on refs/remotes/origin/backlog-views whose line already says 'this PR', then run node tools/check-backlog.mjs: it prints 'No origin/backlog-views ledger' and does not report the stale placeholder. |
+| **Check** | B-188-T01: test first (a published ledger over 1 MiB is compared: the stale 'this PR' line fails the check); every core/tools git read of objects or unbounded output gets a 256 MiB maxBuffer, and a read that still overflows fails with a plain message, never as missing. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: B-188-T01 released in v14.5.3 (#569); B-188-T02 merged in #572 on green CI; released in v14.5.4 (#574, tag on green main CI); released in v14.5.4. 2026-12-15: release 14.5.4 prepared in #574 (VERSION, CHANGELOG, upgrade notes). 2026-12-15: B-188-T02 implemented: a scan test of core/tools git and gh calls without maxBuffer (test failing first); work-items run/runEnv covered, small reads exempted with reasons. 2026-12-15: B-188-T01 closed in #570: released in v14.5.3 (tag on green main CI). B-188-T02 stays open. 2026-12-15: release 14.5.3 prepared in #569 (VERSION, CHANGELOG, upgrade notes). 2026-12-15: opened; first step B-188-T01.
 
 **Estimates:** No remaining effort.
 
