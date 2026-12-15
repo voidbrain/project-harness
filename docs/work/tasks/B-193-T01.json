@@ -4,7 +4,7 @@
   "parent": "B-193",
   "title": "Failing test, then nextId skips non-numeric names as reserve_id does",
   "goal": "Failing test, then nextId skips non-numeric names as reserve_id does",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first: with F-12a.md and F-004.md present, new.mjs record F writes F-005; names whose three characters after the prefix are not a number are skipped, as reserve_id does."
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 582,
       "note": "record"
+    },
+    {
+      "pr": 587,
+      "note": "recorded"
     }
   ],
   "areas": [
