@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, cpSync, symlinkSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  existsSync,
+  cpSync,
+  symlinkSync,
+} from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -4243,5 +4253,33 @@ test('B-189-T03: close archives the note fragments with the record and removes t
   assert.match(
     readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8'),
     /2026-11-22: An invented fragment note\./,
+  );
+});
+
+// F-149-T03: this repository's ledger header is generated from its reconciliation log, never written by hand: the layout
+// carries the header segment, and the header names the newest `## <date> — <branch> `<sha>`` entry.
+test("F-149-T03: this repository's ledger header names the newest reconciliation entry's sha", () => {
+  const repo = resolve(import.meta.dirname, '..');
+  const layout = JSON.parse(readFileSync(join(repo, 'docs/work/layout.json'), 'utf8'));
+  assert.ok(
+    layout.segments.some((s) => s.header === 'docs/archive'),
+    'docs/work/layout.json uses the {"header": "docs/archive"} segment',
+  );
+  const log = readFileSync(
+    join(
+      repo,
+      'docs/archive',
+      readdirSync(join(repo, 'docs/archive'))
+        .filter((f) => /^reconciliation-\d{4}\.md$/.test(f))
+        .sort()
+        .at(-1),
+    ),
+    'utf8',
+  );
+  const shas = [...log.matchAll(/^## \d{4}-\d{2}-\d{2} — [A-Za-z0-9._/-]+ `([0-9a-f]{7,40})`$/gm)].map((m) => m[1]);
+  assert.ok(shas.length, 'the log has entries in the generated form');
+  assert.match(
+    headerSegment(repo, 'docs/archive'),
+    new RegExp(`^Current work ledger, reviewed .* \`${shas.at(-1)}\`\\. `),
   );
 });
