@@ -4,7 +4,7 @@
   "parent": "B-183",
   "title": "highest() in test-new.mjs counts step files and archive headings like nextId",
   "goal": "highest() in test-new.mjs counts step files and archive headings like nextId",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "highest() counts what nextId counts locally (record and step files, archive and BACKLOG.md headings); the two B-181 tests pass on #553's branch and on main; no other test expectation changes."
   ],
