@@ -3341,7 +3341,18 @@ test('check-backlog: a record over its size budget is a warning, measured on its
   );
   assert.equal(warned().length, 1, 'only the oversized source'); // B-189 review: a record's note fragments count toward its size
   write(dir, { [`docs/work/notes/${ids[1]}/2026-12-15-1200-long.md`]: `${'Dated evidence line. '.repeat(400)}\n` });
-  assert.equal(warned().length, 2, 'the record with long note fragments too');
+  assert.equal(warned().length, 2, 'the record with long note fragments too'); // B-189 re-check: the sources and their notes sit where workItems.records says
+  write(dir, {
+    '.harness.json': JSON.stringify({ workItems: { records: 'docs/items/records' } }),
+    [`docs/items/records/${ids[0]}.md`]: `### ${ids[0]}\n\nShort source.\n`,
+    [`docs/items/records/${ids[1]}.md`]: `### ${ids[1]}\n\nShort source.\n`,
+    [`docs/items/notes/${ids[1]}/2026-12-15-1200-long.md`]: `${'Dated evidence line. '.repeat(400)}\n`,
+  });
+  assert.deepEqual(
+    warned().map((w) => w.slice(2, 7)),
+    [ids[1]],
+    'only the record whose configured notes are long',
+  );
 });
 
 // -------------------------------------------------------------------------------------------------- reconcile-draft (F-077-T03)

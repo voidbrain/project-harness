@@ -4199,10 +4199,19 @@ test('B-189-T03: a misnamed, empty or orphan note fragment is refused', (t) => {
     /docs\/work\/notes\/F-009: F-009 is not an active record kept as JSON, and no docs\/archive\/backlog-<year>\.md names it/,
   );
   mkdirSync(join(orphan.root, 'docs/archive'), { recursive: true });
-  writeFileSync(join(orphan.root, 'docs/archive/backlog-2026.md'), '# Closed\n\n### F-009\n\n**Old**\n');
+  // B-189 re-check: every heading form the archives use (plain, with words after the ID, anchored and linked)
+  for (const heading of ['### F-009', '### F-009 closure after reopening', '### <a id="f-009"></a>[✨ F-009](#top)']) {
+    writeFileSync(join(orphan.root, 'docs/archive/backlog-2026.md'), `# Closed\n\n${heading}\n\n**Old**\n`);
+    assert.throws(
+      () => checkWorkItems(orphan.root),
+      /docs\/work\/notes\/F-009: F-009 was closed into docs\/archive\/backlog-2026\.md: add each note to its entry there as a new dated line \(the archive only grows\); keep docs\/work\/notes\/F-009 and ask the owner what to do with it/,
+      heading,
+    );
+  }
+  writeFileSync(join(orphan.root, 'docs/archive/backlog-2026.md'), '# Closed\n\n### F-0091\n');
   assert.throws(
     () => checkWorkItems(orphan.root),
-    /docs\/work\/notes\/F-009: F-009 was closed into docs\/archive\/backlog-2026\.md: add each note to its entry there as a new dated line \(the archive only grows\), then delete docs\/work\/notes\/F-009; no command does this/,
+    /no docs\/archive\/backlog-<year>\.md names it: keep the folder and ask the owner/,
   );
 });
 // B-189 review: a note file may name its UTC time, <date>-<HHMM>-<slug>.md, so notes of one day are newest first too;

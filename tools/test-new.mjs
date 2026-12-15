@@ -1441,5 +1441,10 @@ test('B-189-T04: check:backlog refuses a malformed style entry and entries the g
   writeFileSync(join(root, 'docs/style-guide/entries/bad.md'), 'Not a list item.\n');
   r = node(root, 'tools/check-backlog.mjs');
   assert.equal(r.status, 1);
-  assert.match(r.stdout + r.stderr, /docs\/style-guide\/entries\/bad\.md: an entry is one list item/);
+  assert.match(r.stdout + r.stderr, /docs\/style-guide\/entries\/bad\.md: an entry is one list item/); // B-189 re-check: entries in a project with no style guide get a plain message, not ENOENT
+  rmSync(join(root, 'docs/STYLE-GUIDE.md'));
+  r = node(root, 'tools/check-backlog.mjs');
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /docs\/style-guide\/entries\/ holds entries but docs\/STYLE-GUIDE\.md is missing/);
+  assert.doesNotMatch(r.stdout + r.stderr, /ENOENT/);
 });
