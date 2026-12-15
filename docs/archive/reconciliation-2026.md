@@ -384,4 +384,4 @@ Merge train #549: #547, #548, merged together from main and tested by one CI run
 
 ## 2026-12-15 — F-146, B-180, B-181 and B-182 closed, release 14.4.0
 
-[#547](https://github.com/voidbrain/project-harness/pull/547) and [#550](https://github.com/voidbrain/project-harness/pull/550) (extra main workflows in CI status and freshness; declared public API in check:conventions; new.mjs skips IDs on pushed branches; the lander re-reads a conflict) released by [#552](https://github.com/voidbrain/project-harness/pull/552) on green CI, tag v14.4.0 published; F-146, B-180, B-181 and B-182 closed by this records-only PR.
+[#547](https://github.com/voidbrain/project-harness/pull/547) and [#550](https://github.com/voidbrain/project-harness/pull/550) (extra main workflows in CI status and freshness; declared public API in check:conventions; new.mjs skips IDs on pushed branches; the lander re-reads a conflict) released by [#552](https://github.com/voidbrain/project-harness/pull/552) on green CI, tag v14.4.0 published; F-146, B-180, B-181 and B-182 closed by this records-only PR ([#553](https://github.com/voidbrain/project-harness/pull/553)).
