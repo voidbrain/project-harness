@@ -324,7 +324,12 @@ export const affectedSkills = ({ root, changed, skillsDir = join(root, 'skills')
 };
 
 const git = (root, args) =>
-  execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  execFileSync('git', args, {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 256 * 1024 * 1024, // B-188-T02: diff, ls-files and show are unbounded
+  }).trim();
 
 // Files changed since a revision: committed, staged, unstaged and untracked; a rename lists both names.
 export const changedSince = (root, base) => {
