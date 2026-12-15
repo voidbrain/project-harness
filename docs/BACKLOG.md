@@ -3,7 +3,7 @@
 Current work ledger, reviewed 15 December 2026 against main `3858a99` (PRs #572–#578 merged on green CI; releases 14.5.4 to 14.6.1). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 7 h across 10 open steps of 3 features and 2 other records. Generated from the task files.
+**Remaining effort:** 9 h across 11 open steps of 3 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -52,6 +52,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md · B-189-T03: PR #577 recorded · B-189-T04: PR #577 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="b-192"></a>[🐞 B-192](#top)
+
+**merge-when-green gateJobs rerun never fires when another always() job depends on the gate (NERV's CI shape)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-192-T01 — Gate rule ignores dependants of the gate job (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found reviewing 𖣂 NERV#1805 (Harness 14.6.1 reconcile). In tools/merge-when-green.mjs (14.6.1, about :363-404) the B-191 rerun counts a gate job (lander.gateJobs, e.g. validate) only if it started after every other job of its run had ended (:402). In NERV's CI, full-suite is an always() job that needs validate, so it always ends after validate starts, and windows runs alongside; when tests/checks never start, full-suite fails too and is not in gateJobs. The rerun never fires for that job graph. Safety is unaffected: merging still needs every check (:844, :1105). |
+| **Reproduce** | In tools/test-tools.mjs, the B-191 lander fixture with NERV's job graph: tests CANCELLED with no runner, validate FAILURE (needs tests, always()), full-suite FAILURE (needs validate, always(), ends after validate started), windows running in parallel. The lander stops with 'a check failed' instead of one rerun. |
+| **Check** | B-192-T01: the gate rule ignores jobs that depend on the gate job (needs it, such as full-suite) when deciding 'started after every other job ended'; a test committed failing first with NERV's graph (validate <- full-suite always(), windows parallel): rerun once and merge once green, in --one and train mode; the existing no-rerun cases (a real failed job, second attempt, every job started) still stop. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-192-t01"></a>B-192-T01 — Gate rule ignores dependants of the gate job (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | PR #581 records only: opened |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-192.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-192-T01: PR #581 records only: opened. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
