@@ -1671,10 +1671,12 @@ case "$1 $2" in
   "api graphql") echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0;;
   "run rerun") if [ -f "$d/refuse" ]; then echo "HTTP 403: run is still in progress" >&2; exit 1; fi; echo "rerun $3 $4" >> "$d/log"; exit 0;;
   "pr merge") echo "merge $3" >> "$d/log"; exit 0;;
+  "pr list") echo '[]'; exit 0;;
   "pr view") n=$(cat "$d/n" 2>/dev/null || echo 1); f="$d/views/$n.json"; [ -f "$f" ] && echo $((n+1)) > "$d/n" || f="$d/views/last.json"; cat "$f"; exit 0;;
 esac
 case "$2" in
   */actions/jobs/*) cat "$d/jobs/\${2##*/}.json"; exit 0;;
+  */actions/runs/*/jobs*) r="\${2#*/runs/}"; p=1; case "$2" in *"&page="*) p="\${2##*&page=}"; p="\${p%%&*}";; esac; cat "$d/runs/\${r%%/*}-$p.json"; exit 0;;
   *) echo '{"behind_by":0}'; exit 0;;
 esac
 `,
@@ -1695,14 +1697,26 @@ esac
     headRefOid: 'abc',
     statusCheckRollup: checks,
   });
-  const scenario = (views, last, jobs) => {
+  const scenario = (views, last, jobs, args = ['--one', '7']) => {
     rmSync(join(dir, 'views'), { recursive: true, force: true });
     rmSync(join(dir, 'jobs'), { recursive: true, force: true });
+    rmSync(join(dir, 'runs'), { recursive: true, force: true });
     const files = { n: '1', log: '', 'views/last.json': view(last) };
     views.forEach((checks, i) => (files[`views/${i + 1}.json`] = view(checks)));
-    for (const [id, job] of Object.entries(jobs)) files[`jobs/${id}.json`] = job;
+    const runs = {};
+    for (const [id, job] of Object.entries(jobs)) {
+      files[`jobs/${id}.json`] = job;
+      if (job.run_id) (runs[job.run_id] ??= []).push(job);
+    }
+    // the run's jobs in pages of 100, as GitHub's API gives them
+    for (const [id, list] of Object.entries(runs))
+      for (let page = 0; page * 100 < list.length; page++)
+        files[`runs/${id}-${page + 1}.json`] = {
+          total_count: list.length,
+          jobs: list.slice(page * 100, page * 100 + 100),
+        };
     write(dir, files);
-    return run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH });
+    return run(dir, 'merge-when-green.mjs', [...args, '--every', '0'], { PATH });
   };
   const log = () => readFileSync(join(dir, 'log'), 'utf8');
   const unstarted = { steps: [], runner_name: null };
@@ -1768,6 +1782,142 @@ esac
   assert.equal(r.code, 3, r.out);
   assert.match(r.out, /#7: failed: native-macos \(GitHub refused the rerun: HTTP 403: run is still in progress\)/);
   assert.doesNotMatch(r.out, /\n\s+at /);
+  // B-191: the gate jobs a project names in .harness.json (lander.gateJobs); none named, none is rerun
+  write(dir, { '.harness.json': { lander: { gateJobs: ['validate'] } } });
+  // B-191: a gate job (needs: [tests, checks], if: always()) fails only because a job it needs never started: the
+  // run is rerun once, as B-134 reruns the unstarted job alone. A job counts as a gate only when it started after every
+  // other job of its run ended and one step of it failed; a job that ran and failed otherwise is never rerun.
+  const check = (run, id, name, conclusion) => ({
+    name,
+    status: 'COMPLETED',
+    conclusion,
+    detailsUrl: `https://github.com/o/r/actions/runs/${run}/job/${id}`,
+  });
+  const at = (minute) => (minute === null ? null : `2026-12-15T10:${String(minute).padStart(2, '0')}:00Z`);
+  const cutJob = (run, id, minute, extra = {}) => ({
+    id,
+    run_id: run,
+    steps: [],
+    runner_name: null,
+    started_at: null,
+    completed_at: at(minute),
+    ...extra,
+  });
+  const step = (conclusion) => ({ name: conclusion, status: 'completed', conclusion });
+  const ranJob = (run, id, from, to, steps = [step('success'), step('failure')]) => ({
+    id,
+    run_id: run,
+    steps,
+    runner_name: 'GitHub Actions 1',
+    started_at: at(from),
+    completed_at: at(to),
+  });
+  const gateChecks = (run, base, last = 'validate') => [
+    ok,
+    check(run, base, 'tests', 'SUCCESS'),
+    check(run, base + 1, 'checks', 'CANCELLED'),
+    check(run, base + 2, last, 'FAILURE'),
+  ];
+  // the run of gateChecks(run, base): tests ran 1-4, checks cancelled unstarted at 5, the gate ran 6-7
+  const gateJobs = (run, base, { tests = [1, 4], cut = {}, gate = [6, 7], steps } = {}) => ({
+    [base]: ranJob(run, base, tests[0], tests[1], [step('success')]),
+    [base + 1]: cutJob(run, base + 1, 5, cut),
+    [base + 2]: ranJob(run, base + 2, gate[0], gate[1], steps),
+  });
+  const green = [
+    ok,
+    check(18, 40, 'tests', 'SUCCESS'),
+    check(18, 41, 'checks', 'SUCCESS'),
+    check(18, 42, 'validate', 'SUCCESS'),
+  ];
+  // the checks fail, then would read green: a wrong rerun ends merged at once instead of waiting on the stale view
+  const noRerun = (label, checks, jobs, args) => {
+    r = scenario([checks, checks, checks], green, jobs, args);
+    assert.notEqual(r.code, 0, `${label}: ${r.out}`);
+    assert.doesNotMatch(r.out, /rerunning/, label);
+    assert.equal(log(), '', label);
+  };
+  for (const args of [['--one', '7'], ['7']]) {
+    // the unstarted dependency and the gate that failed on it: one rerun of the run, then green and merged
+    r = scenario(
+      [gateChecks(17, 30), gateChecks(17, 30), [ok, { name: 'checks', status: 'IN_PROGRESS' }]],
+      green,
+      gateJobs(17, 30),
+      args,
+    );
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /#7: checks was cancelled before any runner took it; rerunning it once/);
+    assert.match(r.out, /#7: validate failed only because a job it needs never started; rerunning it once/);
+    assert.equal(log(), 'rerun 17 --failed\nmerge 7\n');
+    // the gate started the minute the last other job of its run ended: still a gate
+    r = scenario(
+      [gateChecks(17, 30), gateChecks(17, 30)],
+      green,
+      gateJobs(17, 30, { tests: [1, 5], gate: [5, 7] }),
+      args,
+    );
+    assert.equal(r.code, 0, r.out);
+    assert.equal(log(), 'rerun 17 --failed\nmerge 7\n');
+    // the same again after the one rerun: stops, no second rerun
+    r = scenario([gateChecks(17, 30), gateChecks(17, 30)], gateChecks(19, 50), gateJobs(17, 30), args);
+    assert.notEqual(r.code, 0, r.out);
+    assert.equal(log(), 'rerun 17 --failed\n');
+    // a real failure in tests (it ran and failed) beside an unstarted job and the failed gate
+    noRerun(
+      'tests failed',
+      [
+        ok,
+        check(20, 60, 'tests', 'FAILURE'),
+        check(20, 61, 'checks', 'CANCELLED'),
+        check(20, 62, 'validate', 'FAILURE'),
+      ],
+      gateJobs(20, 60),
+      args,
+    );
+    // a real failure in tests with every job started, the gate failed on it
+    noRerun(
+      'every job started',
+      [ok, check(21, 70, 'tests', 'FAILURE'), check(21, 71, 'checks', 'SUCCESS'), check(21, 72, 'validate', 'FAILURE')],
+      { 70: ranJob(21, 70, 1, 4), 71: ranJob(21, 71, 1, 4, [step('success')]), 72: ranJob(21, 72, 6, 7) },
+      args,
+    );
+    // review of #578: an unrelated job that started after the cancelled one ended, while tests still ran, and failed
+    noRerun('e2e failed', gateChecks(22, 80, 'e2e'), gateJobs(22, 80, { tests: [1, 8], gate: [6, 9] }), args);
+    // re-review of #578: a real e2e failure that started after every other job ended is no gate: not in gateJobs
+    noRerun('late e2e failed', gateChecks(27, 130, 'e2e'), gateJobs(27, 130, { gate: [6, 9] }), args);
+    noRerun('unlisted gate', gateChecks(28, 140, 'gate'), gateJobs(28, 140), args);
+    // a job of the run past the first page of 100 ended after the gate started: it read them all, so no rerun
+    const many = gateJobs(29, 150);
+    for (let i = 0; i < 100; i++) many[1000 + i] = ranJob(29, 1000 + i, 1, 4, [step('success')]);
+    many[1100] = ranJob(29, 1100, 1, 8, [step('success')]);
+    noRerun('job on page 2', gateChecks(29, 150), many, args);
+    // re-review of #578: no gateJobs (the default) is B-134 alone: the listed-gate case is not rerun either
+    write(dir, { '.harness.json': {} });
+    noRerun('no gateJobs', gateChecks(17, 30), gateJobs(17, 30), args);
+    write(dir, { '.harness.json': { lander: { gateJobs: ['validate'] } } });
+    // final re-check of #578: gateJobs not a list of names stops with a plain message, never a substring match or crash
+    for (const bad of ['validate-all', 5, [''], ['validate', 3]]) {
+      write(dir, { '.harness.json': { lander: { gateJobs: bad } } });
+      r = scenario([gateChecks(17, 30), gateChecks(17, 30)], green, gateJobs(17, 30), args);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, /\.harness\.json lander\.gateJobs must be a list of job names/);
+      assert.doesNotMatch(r.out, /\n\s+at /);
+      assert.equal(log(), '');
+    }
+    write(dir, { '.harness.json': { lander: { gateJobs: ['validate'] } } });
+    // a gate with two failed steps failed on more than the unstarted job
+    noRerun(
+      'two failed steps',
+      gateChecks(23, 90),
+      gateJobs(23, 90, { steps: [step('failure'), step('failure')] }),
+      args,
+    );
+    // review of #578: the run was rerun already (a restarted lander): never a second rerun
+    noRerun('run attempt 2', gateChecks(24, 100), gateJobs(24, 100, { cut: { run_attempt: 2 } }), args);
+    // no end time for the cancelled job, or no start time for the gate: no rerun
+    noRerun('no completed_at', gateChecks(25, 110), gateJobs(25, 110, { cut: { completed_at: null } }), args);
+    noRerun('no started_at', gateChecks(26, 120), gateJobs(26, 120, { gate: [null, 7] }), args);
+  }
 });
 
 test('merge-when-green: checks pending for ten rounds read GitHub status and name an Actions outage (F-121-T01)', (t) => {
