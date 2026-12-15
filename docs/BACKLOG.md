@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 10.25 h across 10 open steps of 2 features and 4 other records. Generated from the task files.
+**Remaining effort:** 4.25 h across 7 open steps of 1 feature and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -54,49 +54,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
-
-</details>
-
----
-
-### <a id="f-147"></a>[✨ F-147](#top)
-
-**Agent lanes free their installs: a cleanup rule, a worktree sweep and a free-disk guard**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-147-T01 — Rule: a lane removes its installs and build output once pushed and its worktree once merged; the agent brief says the same (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | On 2026-12-15 about 20 parallel agent worktrees in the NERV ecosystem, each with its own node_modules (0.4–1.5 GB) plus dist and .angular/cache, filled a 926 GB disk; every agent stopped with ENOSPC, mid-commit. Owner 2026-12-15: "each lane now deletes its own installs when it finishes; harness enforcement if needed". |
-| **Reproduce** | Run many parallel worktrees with `npm ci --prefer-offline` each and leave them after their PRs are pushed or merged: `du -sh <worktree>/node_modules` adds up until the disk is full; no rule, tool or check frees or reports them. |
-| **Check** | parallel-work.md and the agent brief say each lane removes its installs and build output once pushed and its worktree once merged (F-147-T01); a worktree sweep lists and frees them, dry run by default (F-147-T02); heavy work and installs refuse to start below a free-disk threshold and check:freshness reports worktrees holding installs (F-147-T03). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-147-t01"></a>F-147-T01 — Rule: a lane removes its installs and build output once pushed and its worktree once merged; the agent brief says the same | — | 0 h | 1 h | Implemented; verification pending | — | [F-147-T02](#f-147-t02) | agent-speed | PR #551 implemented |
-| 🟡 Medium | <a id="f-147-t02"></a>F-147-T02 — Worktree sweep tool: list installs by size, free idle pushed ones, remove merged worktrees; dry run by default | — | 0 h | 3 h | Implemented; verification pending | [F-147-T01](#f-147-t01) | [F-147-T03](#f-147-t03) | agent-speed | PR #551 implemented |
-| 🟡 Medium | <a id="f-147-t03"></a>F-147-T03 — Free-disk guard before heavy work and installs; check:freshness reports worktrees holding installs | — | 0 h | 2 h | Implemented; verification pending | [F-147-T02](#f-147-t02) | — | agent-speed | PR #551 implemented |
-| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6 h | 0 of 3 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-147.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-147-T01: PR #551 implemented · F-147-T02: PR #551 implemented · F-147-T03: PR #551 implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
 
 </details>
 
