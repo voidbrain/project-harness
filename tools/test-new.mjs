@@ -940,12 +940,27 @@ function ghBin(root, prs) {
   return { ...process.env, PATH: `${bin}:${process.env.PATH}` };
 }
 const withEnv = (root, env, ...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', env });
-const highest = (root, kind) =>
-  Math.max(
-    ...readdirSync(join(root, 'docs/work/records'))
-      .filter((f) => f.startsWith(kind + '-'))
-      .map((f) => Number(f.slice(2, 5))),
-  );
+// B-183: what nextId counts locally: record and step files, and archive and BACKLOG.md headings.
+const highest = (root, kind) => {
+  const names = ['docs/work/records', 'docs/work/tasks'].flatMap((d) => readdirSync(join(root, d)));
+  const texts = [join(root, 'docs/BACKLOG.md')];
+  for (const f of readdirSync(join(root, 'docs/archive')))
+    if (f.endsWith('.md')) texts.push(join(root, 'docs/archive', f));
+  for (const p of texts)
+    if (existsSync(p)) for (const m of readFileSync(p, 'utf8').matchAll(/^#{2,4} ([BF]-\d{3})\b/gm)) names.push(m[1]);
+  return Math.max(...names.filter((f) => f.startsWith(kind + '-')).map((f) => Number(f.slice(2, 5))));
+};
+
+// B-183: once the newest records are archived, the helper must still name the number new.mjs counts from.
+test('B-183: highest() counts archived records and their steps as new.mjs does', (t) => {
+  const root = copy(t);
+  const top = highest(root, 'B');
+  const id = `B-${String(top).padStart(3, '0')}`;
+  for (const f of readdirSync(join(root, 'docs/work/records')))
+    if (f.startsWith('B-') && Number(f.slice(2, 5)) === top) rmSync(join(root, 'docs/work/records', f));
+  writeFileSync(join(root, 'docs/work/tasks', `${id}-T01.json`), '{}\n');
+  assert.equal(highest(root, 'B'), top);
+});
 
 test('B-162: new.mjs skips the record and step IDs that open PRs already add', (t) => {
   const { root, id: rec } = seeded(t);
