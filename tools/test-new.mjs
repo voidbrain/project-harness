@@ -1175,6 +1175,96 @@ test('B-167: check:work fails when another open PR adds a record or step this br
   assert.equal(check.status, 0, check.stderr);
 });
 
+// B-181: a branch pushed without a PR holds its new IDs too; new.mjs reads the remote branches of the last 30 days.
+function pushBranch(root, name, files, committed) {
+  const git = fixtureGit(root);
+  git('checkout', '-q', '-b', name, 'refs/remotes/origin/main');
+  for (const f of files) writeFileSync(join(root, f), '{}\n');
+  git('add', '-A');
+  execFileSync(
+    'git',
+    ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'gc.auto=0', 'commit', '-qm', name],
+    { cwd: root, env: { ...process.env, ...(committed ? { GIT_COMMITTER_DATE: committed } : {}) } },
+  );
+  git('update-ref', `refs/remotes/origin/${name}`, 'HEAD');
+  git('checkout', '-q', '-');
+}
+
+test('B-181: new.mjs skips the record and step IDs a branch pushed in the last 30 days adds, not an older one', (t) => {
+  const { root, id: rec } = seeded(t);
+  const git = fixtureGit(root);
+  const env = ghBin(root, []);
+  const n = highest(root, 'B');
+  const id = (k) => `B-${String(k).padStart(3, '0')}`;
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const old = new Date(Date.now() - 40 * 86_400_000).toISOString();
+  pushBranch(root, 'old-work', [`docs/work/records/${id(n + 5)}.md`], old);
+  pushBranch(root, 'pushed-work', [`docs/work/records/${id(n + 1)}.md`, `docs/work/tasks/${rec}-T02.json`]);
+  let r = addRecord(root, env, 'after a pushed branch');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(madeId(r), id(n + 2), r.stdout);
+  assert.doesNotMatch(r.stderr, /could not read/);
+  r = withEnv(root, env, 'tools/new.mjs', 'step', rec, '--title', 'next', '--acceptance', 'a');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(existsSync(join(root, `docs/work/tasks/${rec}-T03.json`)), r.stdout);
+});
+
+test('B-181: when the pushed branches cannot be read, new.mjs writes the next ID and says so', (t) => {
+  const root = copy(t);
+  const git = fixtureGit(root);
+  const n = highest(root, 'B');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  pushBranch(root, 'pushed-work', [`docs/work/records/B-${String(n + 1).padStart(3, '0')}.md`]);
+  git('update-ref', '-d', 'refs/remotes/origin/main');
+  const r = addRecord(root, ghBin(root, []), 'origin/main is gone');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(madeId(r), `B-${String(n + 1).padStart(3, '0')}`, r.stdout);
+  assert.match(r.stderr, /could not read the pushed branches/);
+});
+
+// Review of #550: a branch with no history in common with main (an orphan, such as backlog-views) is skipped silently.
+test('B-181: new.mjs skips an orphan remote branch without a warning and still reads the others', (t) => {
+  const root = copy(t);
+  const git = fixtureGit(root);
+  const n = highest(root, 'B');
+  const id = (k) => `B-${String(k).padStart(3, '0')}`;
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  pushBranch(root, 'pushed-work', [`docs/work/records/${id(n + 1)}.md`]);
+  git('checkout', '-q', '--orphan', 'views');
+  git('rm', '-rq', '--cached', '.');
+  writeFileSync(join(root, 'views.txt'), 'views\n');
+  git('add', 'views.txt');
+  git('commit', '-qm', 'views');
+  git('update-ref', 'refs/remotes/origin/views', 'HEAD');
+  git('checkout', '-qf', '-');
+  const r = addRecord(root, ghBin(root, []), 'beside an orphan branch');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(madeId(r), id(n + 2), r.stdout);
+  assert.doesNotMatch(r.stderr, /could not read|read no further/);
+});
+
+// Review of #550: reading the pushed branches has one overall deadline; the branches it did not reach are named.
+test('B-181: new.mjs stops reading pushed branches at its deadline and names the ones it skipped', (t) => {
+  const root = copy(t);
+  const git = fixtureGit(root);
+  const n = highest(root, 'B');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  for (const k of [1, 2, 3])
+    pushBranch(root, `slow-${k}`, [`docs/work/records/B-${String(n + k).padStart(3, '0')}.md`]);
+  const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+  const bin = join(root, '.slow-git');
+  mkdirSync(bin);
+  // every diff takes 4 s: the deadline (5 s) is reached before the third branch
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\nif [ "$3" = diff ]; then sleep 4; fi\nexec "${real}" "$@"\n`, {
+    mode: 0o755,
+  });
+  const env = ghBin(root, []);
+  const r = addRecord(root, { ...env, PATH: `${bin}:${env.PATH}` }, 'after slow branches');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stderr, /read no further pushed branches after 5 s: .*slow-3/);
+  assert.doesNotMatch(r.stderr, /slow-1/);
+});
+
 // F-138-T01: new.mjs record and step take --marks "<kind>: <label>" and refuse a wrong one before writing.
 test('F-138-T01: new.mjs takes --marks "<kind>: <label>" on a record and a step', (t) => {
   const root = copy(t, { areas: false });
