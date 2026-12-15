@@ -4,7 +4,7 @@
   "parent": "F-147",
   "title": "Free-disk guard before heavy work and installs; check:freshness reports worktrees holding installs",
   "goal": "Free-disk guard before heavy work and installs; check:freshness reports worktrees holding installs",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The heavy-test lock and the install step refuse to start below a free-disk threshold (default 10 GB, .harness.json setting) with a message naming the worktree sweep; an invalid setting is named; check:freshness lists worktrees holding installs and their total size; tests for the threshold and the invalid setting, committed failing first."
   ],
@@ -32,7 +32,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 551,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "agent-speed"
   ]
