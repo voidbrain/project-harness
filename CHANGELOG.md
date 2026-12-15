@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.5.4, 2026-12-15
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.4". Re-copy tools/work-items.mjs; nothing a project must change.
+
+- **work-items reads git and gh output over 1 MiB, and a test scans every git and gh call for a buffer** (B-188). B-188-T02 (#572). Patch: a fix to a copied tool (tools/work-items.mjs). Test failing first. Its two helpers that run git and gh (`run`, `runEnv`) still used Node's default 1 MiB buffer after 14.5.3; they now read up to 256 MiB and an overflow fails with a plain message. The new harness test tools/test-max-buffer.mjs scans core/tools and tools for git and gh calls without maxBuffer (async exec, aliases and piped stderr included; comments and strings masked), with small reads exempted by name and reason, so a fifth recurrence fails in CI.
+- **The main-module test runs every tool in a temp copy** (B-187). B-187-T01 (#572). Harness tests only, nothing to copy: tools/test-main-module.mjs ran each tool with --help in the real checkout and cleaned up one hard-coded file; it now runs them in a temp copy and names a tool that writes.
+- **Skills**: re-read apply-harness (.harness.json changed); no published skill changed, no upload due.
+
 ## 14.5.3, 2026-12-15
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.3". Re-copy the 16 copied tools named below (each tools/<name>.mjs); nothing a project must change.
