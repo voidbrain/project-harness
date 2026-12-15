@@ -4,7 +4,7 @@
   "parent": "F-148",
   "title": "Split apply/upgrades/14.md by trigger, text unchanged",
   "goal": "Split apply/upgrades/14.md by trigger, text unchanged",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "F-148-T02: docs/apply/upgrades/14.md (2,043 tokens on 2026-12-15, after F-148-T01) is split by trigger with its text moved unchanged, as F-148-T01 did; check:rule-load reports no file over budget; check:rules and check:template pass."
   ],
@@ -24,16 +24,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
     {
       "pr": 576,
       "note": "recorded"
+    },
+    {
+      "pr": 585,
+      "note": "implemented"
     }
   ],
   "areas": [
