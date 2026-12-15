@@ -172,6 +172,9 @@ for (const file of [
       problems.push(`${file}: pin every action to a full commit SHA with its release tag comment`);
   }
 }
+const CONCURRENCY = `\nconcurrency:
+  group: ci-\${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: \${{ github.event_name == 'pull_request' }}\n`;
 for (const file of [
   '.github/workflows/ci.yml',
   'angular/.github/workflows/ci.yml',
@@ -184,6 +187,10 @@ for (const file of [
     !workflow.includes('path: sbom.cdx.json')
   )
     problems.push(`${file}: generate and upload a CycloneDX SBOM artifact`);
+  // F-149-T02: a workflow with the F-107 step cancels a PR's run when a newer push supersedes it; any other run (a push
+  // to main, a tag, a release calling it) gets a group of its own, so it is never cancelled nor left pending behind one.
+  if (workflow.includes('The PR names itself in a record') && !workflow.includes(CONCURRENCY))
+    problems.push(`${file}: cancel a PR's superseded run, and only a PR's (F-149-T02):\n${CONCURRENCY}`);
 }
 
 // 6. the root docs: no placeholders or agent notes, and every local link resolves (template files under core/ and

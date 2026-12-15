@@ -403,6 +403,20 @@ const unstartedRuns = (failing) => {
   };
   return jobs.every((j, k) => cut[k] || gate(j, failing[k].name || failing[k].context)) ? jobs.map((j) => j.run) : null;
 };
+// F-149-T02: a CI workflow cancels a PR's run when a newer push supersedes it (its concurrency group): when every
+// failing check is a job cancelled on another head than the PR's, that run was superseded, not failed; the lander waits
+// for the new head's run and never reruns the old one. Unreadable jobs count as failures.
+const superseded = (failing, head) =>
+  failing.length > 0 &&
+  failing.every((c) => String(c.conclusion).toUpperCase() === 'CANCELLED') &&
+  failing.every((c) => {
+    const j = jobOf(c);
+    return Boolean(j?.head_sha) && j.head_sha !== head;
+  });
+const sayingSuperseded = (pr, failing) =>
+  failing.forEach((c) =>
+    console.log(`#${pr}: ${c.name || c.context} was cancelled by a newer push; waiting for the new run`),
+  );
 const rerunWhy = (c) =>
   String(c.conclusion).toUpperCase() === 'CANCELLED'
     ? 'was cancelled before any runner took it'
@@ -809,6 +823,12 @@ if (trainSize) {
                 : '';
         // F-141-T03: a head --expect did not name stops at once, before any wait for its checks
         if (!why && !expectedHead(n, p.headRefOid)) why = 'its head is not the one --expect named';
+        if (!why && failing.length && !replaced && superseded(failing, p.headRefOid)) {
+          sayingSuperseded(n, failing);
+          failedAt.delete(n);
+          running.push(n);
+          continue;
+        }
         if (!why && failing.length && !replaced) {
           // a failure counts when seen twice on the same head, as on the path of one PR (review of #455)
           if (failedAt.get(n) !== p.headRefOid) {
@@ -1060,6 +1080,21 @@ for (;;) {
     }
     const checks = p.statusCheckRollup ?? [];
     const failed = checks.filter((c) => outcome(c) === 'fail').map((c) => c.name || c.context);
+    if (
+      failed.length &&
+      superseded(
+        checks.filter((c) => outcome(c) === 'fail'),
+        p.headRefOid,
+      )
+    ) {
+      sayingSuperseded(
+        pr,
+        checks.filter((c) => outcome(c) === 'fail'),
+      );
+      failedAt.delete(pr);
+      wait(pr, true);
+      continue;
+    }
     // a failure counts when seen twice on the same commit: just after a push, GitHub can still report the last run
     if (failed.length && failedAt.get(pr) === p.headRefOid) {
       const failing = checks.filter((c) => outcome(c) === 'fail');
