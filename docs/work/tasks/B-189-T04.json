@@ -37,7 +37,12 @@
     "kind": "rule",
     "label": "style guide entries one file each"
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 577,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
