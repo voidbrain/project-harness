@@ -15,6 +15,7 @@ Rules and lessons per area of this repository. Read the section of the area you 
 
 - `tools/check-backlog.mjs`, `check-freshness.mjs`, `check-harness.mjs` and `ci-status.mjs` are copies of `core/tools/`, as in any project; `check-template.mjs` and `test-tools.mjs` are this repository's own checks. Change a copied tool in `core/tools/` and copy it to `tools/`; `check:template` fails if they differ.
 - A copied tool never carries a project setting: settings live in `.harness.json` and the tool reads them. A change that makes a project edit a copied file is a design defect here.
+- A tool's main-module check compares real paths: `realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '')` in a try. Compared without realpath, a tool started through a symlinked path (macOS `/var`, a symlinked checkout or home) did nothing and exited 0, so a check passed silently (B-186); `tools/test-main-module.mjs` runs every guarded tool through a symlink.
 - Optional dependency graphs read active and archived records; active reopened records own current prerequisites. Keep reverse links derived and local validation separate from external evidence or acceptance.
 
 - Copied tools read their settings from the project's `.harness.json`, and work when a setting or a folder is missing (empty backlog, no `docs/audits/`, no framework-free layer).
