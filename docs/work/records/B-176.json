@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-176",
-  "kind": "bug",
-  "title": "check-conventions walks git-ignored build output: a local core build makes check:conventions fail",
-  "priority": "P3",
-  "opened": "2026-12-14",
-  "reviewed": "2026-12-14"
-}

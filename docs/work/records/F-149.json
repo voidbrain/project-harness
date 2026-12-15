@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-149",
+  "kind": "feature",
+  "title": "2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

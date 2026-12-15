@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-15T17:00:00.000Z",
+  "baseline": "1b64e263117e885cc2d66330b603da12e055d108",
+  "report": "docs/audits/2026-12-15-full-harness.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "No TODO/FIXME/XXX in `tools/` or `core/`; check:source-sizes, check:conflict-markers, lint and check:tooling pass; one gap found: the root `.gitignore` lacks the `.claude/` lines `core/gitignore.txt` gives projects (B-190).",
+      "limits": "Read the changed tools, not every tool line by line; unused-export check not applicable (no stack convention for tools)."
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "test:tools exercises the end-to-end tool paths (new, close, merge trains, worktree sweep, main-module) on invented fixtures; no behaviour regression found against the records' acceptance.",
+      "limits": "Behaviour in adopted projects is seen only through their reports."
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "`npm run test:tools` at the baseline: 638 tests, 638 pass, 0 skipped; every bug record closed since 2026-12-08 names a failing-first test.",
+      "limits": "Assertion quality sampled on the tests added since 7e6582c, not all 638."
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "check:template, check:rules and check:skills pass; procedure pages match the tools they describe. Finding: check:rule-load reports 3 over budget again (parallel-work.md 2,193 and apply/write-tools.md 2,201 tokens, the parallel-work trigger 5,278) a day after F-133 (F-148).",
+      "limits": "Token counts are the tool's estimate."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "check:template (core and root copies identical), check:rules (no ask-first or never rule only in a procedure), check:overlap and check:dependencies pass. Proposal: make check:rule-load fail here (F-149).",
+      "limits": "Rule wording reviewed for conflicts on the changed files only."
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "`npm audit`: 0 vulnerabilities (with and without dev dependencies); no secrets or personal data in the diff since 7e6582c; tools call `gh`/`git` with argument arrays.",
+      "limits": "No live penetration test; GitHub secret scanning results not read."
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "The last 40 CI runs on main (since 2026-12-08) succeeded; tags v14.5.1 to v14.5.3 published. Of the latest 200 runs since 2026-12-08: 172 success, 27 failure, 1 cancelled; the failures sampled are a PR's first run on the F-107 \"PR names itself\" step, superseded by a later push. Proposal: cancel superseded PR runs (F-149).",
+      "limits": "A merge train is tested by one run; skipped jobs not counted separately."
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "check:backlog, check:work, check:queue and check:archive-recap pass; closable records closed: F-136 and F-134 (v12.6.0), B-152 (v12.7.0), B-174 (v14.2.1), B-176 and B-177 (v14.2.2), B-183 (test only). The ledger header had stayed on 7e6582c while 59 PRs merged; proposal: a generated header (F-149).",
+      "limits": "Open records' estimates are not re-measured."
+    }
+  },
+  "findings": [
+    {
+      "id": "B-190",
+      "text": "The root .gitignore lacks the .claude/ lines core/gitignore.txt gives projects, so an agent worktree makes the template clone read dirty.",
+      "evidence": "docs/work/records/B-190.md"
+    },
+    {
+      "id": "F-148",
+      "text": "check:rule-load is 3 over budget again a day after F-133: parallel-work.md, apply/write-tools.md and the parallel-work trigger.",
+      "evidence": "docs/work/records/F-148.md"
+    },
+    {
+      "id": "F-149",
+      "text": "Three proposals for the owner: cancel superseded PR runs, a generated ledger header, a failing rule-load check.",
+      "evidence": "docs/work/records/F-149.md"
+    }
+  ]
+}
