@@ -1487,7 +1487,7 @@ test('F-149-T02: check-template wants the pull_request-only concurrency group in
 // F-150-T01: new.mjs record asks the live index's reserve_id (🚦 Coordinator:F-034-T01) when the project names its
 // repository in .harness.json liveIndex.repo; the address and the token file come from the environment, never git.
 // An invented MCP fixture answers; new.mjs runs as an async child so this process can serve it.
-function indexFixture(t, { token = 'a'.repeat(64), id = 'B-900' } = {}) {
+function indexFixture(t, { token = 'a'.repeat(64), id = 'B-900', refusal } = {}) {
   const calls = [];
   const server = createServer((req, res) => {
     const chunks = [];
@@ -1500,6 +1500,16 @@ function indexFixture(t, { token = 'a'.repeat(64), id = 'B-900' } = {}) {
       const m = JSON.parse(Buffer.concat(chunks).toString('utf8'));
       calls.push(m);
       const args = m.params?.arguments ?? {};
+      if (refusal !== undefined) {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        return res.end(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: m.id,
+            result: { content: [{ type: 'text', text: refusal }], isError: true },
+          }),
+        );
+      }
       const result = {
         repo: args.repo,
         id,
@@ -1604,4 +1614,45 @@ test('F-150-T01: with no live index (no solution, unreachable, refused) new.mjs 
     assert.equal(r.stderr.match(FALLBACK)?.length, 1, `${label}: ${r.stderr}`);
   }
   assert.equal(index.calls.length, 0);
+});
+
+// Review of #588: a token or a refusal never reaches the terminal as given; a non-loopback http: address is refused.
+test('F-150-T01: a token file that is no token (several lines) is refused before any request and printed nowhere', async (t) => {
+  const root = copy(t);
+  const index = await indexFixture(t);
+  liveIndexRepo(root, 'invented-repo');
+  const file = join(root, '.env-like');
+  writeFileSync(file, 'INVENTED_KEY=firstsecretpart\nOTHER=secondsecretpart\n', { mode: 0o600 });
+  const r = await recordAsync(root, {
+    ...ghBin(root, []),
+    HARNESS_INDEX_URL: index.url,
+    HARNESS_INDEX_TOKEN_FILE: file,
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(r.stderr.match(FALLBACK)?.length, 1, r.stderr);
+  assert.doesNotMatch(r.stdout + r.stderr, /secretpart|INVENTED_KEY|OTHER=/);
+  assert.equal(index.calls.length, 0);
+});
+
+test('F-150-T01: an http: index address that is not loopback is refused; the refusal text loses control characters', async (t) => {
+  const root = copy(t);
+  liveIndexRepo(root, 'invented-repo');
+  let r = await recordAsync(root, {
+    ...ghBin(root, []),
+    HARNESS_INDEX_URL: 'http://index.example.invalid/mcp',
+    HARNESS_INDEX_TOKEN_FILE: tokenFile(root),
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(r.stderr.match(FALLBACK)?.length, 1, r.stderr);
+  assert.match(r.stderr, /not loopback/);
+  const index = await indexFixture(t, { refusal: 'no\u001b[31m such\nrepo\u0007' });
+  r = await recordAsync(root, {
+    ...ghBin(root, []),
+    HARNESS_INDEX_URL: index.url,
+    HARNESS_INDEX_TOKEN_FILE: tokenFile(root),
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const line = r.stderr.split('\n').find((l) => l.includes('live index')) ?? '';
+  assert.match(line, /refused: no\[31m such repo/, r.stderr);
+  assert.doesNotMatch(r.stderr, /[\u0000-\u0008\u000b-\u001f\u007f]/);
 });
