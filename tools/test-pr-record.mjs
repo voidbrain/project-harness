@@ -38,6 +38,14 @@ test('a PR named in a note fragment passes', (t) => {
   const run = project(t, { 'docs/work/notes/F-001/2026-12-15-landed.md': 'Landed in #42.\n' });
   assert.equal(run(pr(42)).status, 0);
 });
+// B-189 review: the notes folder sits beside workItems.records; a four-digit ID counts.
+test('a PR named in a note fragment beside a configured records folder passes', (t) => {
+  const run = project(t, {
+    '.harness.json': JSON.stringify({ workItems: { records: 'docs/items/records' } }),
+    'docs/items/notes/F-1000/2026-12-15-1200-landed.md': 'Landed in #42.\n',
+  });
+  assert.equal(run(pr(42)).status, 0);
+});
 
 test("a PR in a task's prs passes", (t) => {
   const run = project(t, { 'docs/work/tasks/F-001-T01.json': JSON.stringify({ prs: [{ pr: 42, note: 'x' }] }) });

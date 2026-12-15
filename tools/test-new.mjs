@@ -574,6 +574,7 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
     root,
     ['--version', next, '--headline', 'An invented change', '--summary', 'Minor: an invented tool.', '--record', rec],
     '2099-01-02',
+    '1200',
   );
   assert.equal(readFileSync(proseFile, 'utf8'), prose);
   assert.deepEqual(checkRelease(root), []);
@@ -587,7 +588,7 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
   assert.equal(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].version, next);
   assert.equal(
     readFileSync(
-      join(root, `docs/work/notes/${rec}/2099-01-02-release-${next.replaceAll('.', '-')}-prepared.md`),
+      join(root, `docs/work/notes/${rec}/2099-01-02-1200-release-${next.replaceAll('.', '-')}-prepared.md`),
       'utf8',
     ),
     `release ${next} prepared (VERSION, CHANGELOG).\n`,
@@ -1368,14 +1369,16 @@ test('B-189-T03: new.mjs note writes one fragment per note and leaves the record
     .find((f) => /^[BF]-\d+\.json$/.test(f))
     .slice(0, -5);
   const prose = readFileSync(join(root, `docs/work/records/${rec}.md`), 'utf8');
-  const made = note(root, rec, ['--text', 'An invented note | with a bar, see #12.'], '2099-01-02');
-  assert.equal(made.file, `docs/work/notes/${rec}/2099-01-02-an-invented-note-with-a-bar-see-12.md`);
+  const made = note(root, rec, ['--text', 'An invented note | with a bar, see #12.'], '2099-01-02', '0930');
+  // B-189 review (deliberate change): the name carries the UTC time, so one day's notes sort newest first
+  assert.equal(made.file, `docs/work/notes/${rec}/2099-01-02-0930-an-invented-note-with-a-bar-see-12.md`);
   assert.equal(readFileSync(join(root, made.file), 'utf8'), 'An invented note | with a bar, see #12.\n');
   assert.equal(readFileSync(join(root, `docs/work/records/${rec}.md`), 'utf8'), prose);
   // a second note the same day with other words is another file
-  const other = note(root, rec, ['--text', 'Another invented note.'], '2099-01-02');
+  const other = note(root, rec, ['--text', 'Another invented note.'], '2099-01-02', '0930');
   assert.notEqual(other.file, made.file);
-  assert.throws(() => note(root, rec, ['--text', 'Another invented note.'], '2099-01-02'), /already/);
+  assert.throws(() => note(root, rec, ['--text', 'Another invented note.'], '2099-01-02', '0930'), /already/);
+  assert.match(note(root, rec, ['--text', 'Timed now.']).file, /\/\d{4}-\d{2}-\d{2}-\d{4}-timed-now\.md$/);
   assert.throws(() => note(root, 'F-999', ['--text', 'x'], '2099-01-02'), /No active record F-999/);
   assert.throws(() => note(root, rec, ['--text', '| a | b |'], '2099-01-02'), /table/);
   assert.throws(() => note(root, rec, ['--text', ' '], '2099-01-02'), /--text/);
@@ -1419,4 +1422,24 @@ test('B-189-T04: new.mjs style-entry writes one file per entry and style-guide p
   assert.throws(() => styleGuide(root), /docs\/style-guide\/entries\/bad\.md/);
   writeFileSync(join(root, 'docs/style-guide/entries/bad.md'), '- **One**: a.\n- **Two**: b.\n');
   assert.throws(() => styleGuide(root), /docs\/style-guide\/entries\/bad\.md: one entry per file/);
+});
+
+// B-189 review: CI catches a malformed style entry and entries with no marker, through check:backlog.
+test('B-189-T04: check:backlog refuses a malformed style entry and entries the guide has no line for', (t) => {
+  const root = copy(t);
+  mkdirSync(join(root, 'docs/style-guide/entries'), { recursive: true });
+  writeFileSync(join(root, 'docs/style-guide/entries/panel.md'), '- **Panel**: a titled section.\n');
+  let r = node(root, 'tools/check-backlog.mjs');
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /docs\/STYLE-GUIDE\.md needs a <!-- style-entries --> line/);
+  writeFileSync(
+    join(root, 'docs/STYLE-GUIDE.md'),
+    readFileSync(join(root, 'docs/STYLE-GUIDE.md'), 'utf8') + '\n<!-- style-entries -->\n',
+  );
+  r = node(root, 'tools/check-backlog.mjs');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  writeFileSync(join(root, 'docs/style-guide/entries/bad.md'), 'Not a list item.\n');
+  r = node(root, 'tools/check-backlog.mjs');
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /docs\/style-guide\/entries\/bad\.md: an entry is one list item/);
 });

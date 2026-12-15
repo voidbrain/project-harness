@@ -4183,6 +4183,7 @@ test('B-189-T03: a misnamed, empty or orphan note fragment is refused', (t) => {
     ['2026-12-01-Upper.md', 'x'],
     ['2026-12-01-empty.md', ' \n'],
     ['2026-12-01-table.md', '| a | b |'],
+    ['2026-12-01-2460-late.md', 'x'], // B-189 review: an HHMM time must be a real one
   ]) {
     const { root, planned } = jsonRecord(t);
     mkdirSync(join(root, 'docs/work/notes/F-001'), { recursive: true });
@@ -4192,7 +4193,31 @@ test('B-189-T03: a misnamed, empty or orphan note fragment is refused', (t) => {
   const orphan = jsonRecord(t);
   mkdirSync(join(orphan.root, 'docs/work/notes/F-009'), { recursive: true });
   writeFileSync(join(orphan.root, 'docs/work/notes/F-009/2026-12-01-lost.md'), 'Lost.\n');
-  assert.throws(() => checkWorkItems(orphan.root), /docs\/work\/notes\/F-009 names no active record/);
+  // B-189 review (deliberate change of the message): it says where the notes go and that nothing does it for you
+  assert.throws(
+    () => checkWorkItems(orphan.root),
+    /docs\/work\/notes\/F-009: F-009 is not an active record kept as JSON, and no docs\/archive\/backlog-<year>\.md names it/,
+  );
+  mkdirSync(join(orphan.root, 'docs/archive'), { recursive: true });
+  writeFileSync(join(orphan.root, 'docs/archive/backlog-2026.md'), '# Closed\n\n### F-009\n\n**Old**\n');
+  assert.throws(
+    () => checkWorkItems(orphan.root),
+    /docs\/work\/notes\/F-009: F-009 was closed into docs\/archive\/backlog-2026\.md: add each note to its entry there as a new dated line \(the archive only grows\), then delete docs\/work\/notes\/F-009; no command does this/,
+  );
+});
+// B-189 review: a note file may name its UTC time, <date>-<HHMM>-<slug>.md, so notes of one day are newest first too;
+// an old name without a time follows the timed ones of its day. A relative link in a note is read from its own folder.
+test('B-189: timed note fragments sort by time; links in a note are relocated', (t) => {
+  const { root, planned } = jsonRecord(t);
+  const notes = join(root, 'docs/work/notes/F-001');
+  mkdirSync(notes, { recursive: true });
+  writeFileSync(join(notes, '2026-12-09-0800-a.md'), 'Morning, see [the review](../../../reviews/r.md).\n');
+  writeFileSync(join(notes, '2026-12-09-1700-b.md'), 'Evening.\n');
+  writeFileSync(join(notes, '2026-12-09-untimed.md'), 'Untimed.\n');
+  assert.equal(
+    notesOf(recordText(root, planned, 'F-001.md', [])),
+    '2026-12-09: Evening. 2026-12-09: Morning, see [the review](../../reviews/r.md). 2026-12-09: Untimed. 2026-12-07: opened.',
+  );
 });
 test('B-189-T03: close archives the note fragments with the record and removes them', async (t) => {
   const { root, planned } = markdownRecord(t);

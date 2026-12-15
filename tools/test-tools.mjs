@@ -3339,7 +3339,9 @@ test('check-backlog: a record over its size budget is a warning, measured on its
       'm',
     ),
   );
-  assert.equal(warned().length, 1, 'only the oversized source');
+  assert.equal(warned().length, 1, 'only the oversized source'); // B-189 review: a record's note fragments count toward its size
+  write(dir, { [`docs/work/notes/${ids[1]}/2026-12-15-1200-long.md`]: `${'Dated evidence line. '.repeat(400)}\n` });
+  assert.equal(warned().length, 2, 'the record with long note fragments too');
 });
 
 // -------------------------------------------------------------------------------------------------- reconcile-draft (F-077-T03)
@@ -3442,6 +3444,26 @@ process.stdout.write(JSON.stringify({ title: 'Change 7', statusCheckRollup: [{ c
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /named by no record/);
   assert.match(r.out, /#7: F-001\./);
+});
+// B-189 review: the notes folder sits beside workItems.records; a four-digit ID counts.
+test('reconcile-draft: a note fragment beside a configured records folder names a four-digit record', (t) => {
+  const dir = freshProject(t, { stamp: { workItems: { records: 'docs/items/records' } } });
+  cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
+  land(dir, { pr: 7, files: { 'src/a.txt': 'a\n' } });
+  write(dir, { 'docs/items/notes/F-1001/2026-12-15-1200-landed.md': 'Landed in #7.\n' });
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === '--version') { console.log('gh version fixture'); process.exit(0); }
+if (a[0] !== 'pr') process.exit(1);
+process.stdout.write(JSON.stringify({ title: 'Change 7', statusCheckRollup: [{ conclusion: 'SUCCESS' }] }));
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  git(dir, 'remote', 'set-url', 'origin', 'https://github.com/fixture-owner/fixture-repo.git');
+  const r = run(dir, 'reconcile-draft.mjs', [], { PATH: `${join(dir, 'bin')}:${env.PATH}` });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#7: F-1001\./);
 });
 
 test('reconcile-draft: a reconciled backlog has nothing to draft', (t) => {
