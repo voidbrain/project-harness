@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-191",
+  "kind": "bug",
+  "title": "merge-when-green stops on a gate job that failed only because a job it needs never started, instead of B-134's one rerun",
+  "priority": "P2",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}
