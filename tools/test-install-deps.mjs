@@ -93,3 +93,39 @@ test(
     assert.match(readFileSync(join(dir, 'npm-args.txt'), 'utf8'), /^ci .*--prefer-offline/);
   },
 );
+
+// F-147-T03: below a free-disk threshold (disk.minFreeGB in .harness.json, default 10) the install refuses to start
+// and names the worktree sweep; an invalid setting is named.
+const sweep = fileURLToPath(new URL('../core/tools/worktree-sweep.mjs', import.meta.url));
+const guarded = (t, disk) => {
+  const dir = project(t);
+  writeFileSync(join(dir, '.harness.json'), JSON.stringify({ disk }));
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  writeFileSync(join(dir, 'tools', 'worktree-sweep.mjs'), readFileSync(sweep));
+  return dir;
+};
+
+test('F-147-T03: below disk.minFreeGB it refuses to install and names the worktree sweep', (t) => {
+  const dir = guarded(t, { minFreeGB: 1e9 });
+  const r = run(dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /free/);
+  assert.match(r.stderr, /worktree:sweep|worktree-sweep/);
+  assert.ok(!existsSync(join(dir, 'node_modules', '.package-lock.json')));
+});
+
+test('F-147-T03: an invalid disk.minFreeGB is named and nothing is installed', (t) => {
+  for (const minFreeGB of ['ten', -1, null]) {
+    const dir = guarded(t, { minFreeGB });
+    const r = run(dir);
+    assert.equal(r.status, 1, String(minFreeGB));
+    assert.match(r.stderr, /disk\.minFreeGB/);
+    assert.ok(!existsSync(join(dir, 'node_modules', '.package-lock.json')));
+  }
+});
+
+test('F-147-T03: disk.minFreeGB 0 turns the guard off', (t) => {
+  const dir = guarded(t, { minFreeGB: 0 });
+  const r = run(dir);
+  assert.equal(r.status, 0, r.stderr);
+});
