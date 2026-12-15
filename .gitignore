@@ -1,4 +1,9 @@
 
+# Agent-local state, as core/gitignore.txt gives every project (B-190).
+.claude/settings.local.json
+.claude/worktrees/
+.DS_Store
+
 # Optional local friction measurements; never automatic telemetry.
 .harness/friction.jsonl
 # Optional local agent-behaviour run counts (tools/behaviour.mjs); never automatic telemetry.
