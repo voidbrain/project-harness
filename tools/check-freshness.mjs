@@ -658,9 +658,13 @@ if (existsSync(new URL('../docs/ui-baseline.json', import.meta.url))) {
 
 // 4e. F-146-T01: workflows that run on the default branch after a merge or on a schedule (mainWorkflows in
 // .harness.json, file names). Listed when the last finished run there is red, or when none ran in the last day.
-if (Array.isArray(stamp.mainWorkflows)) {
+const mainWorkflows = stamp.mainWorkflows;
+const mainListValid = Array.isArray(mainWorkflows) && mainWorkflows.every((w) => typeof w === 'string' && w.trim());
+if (mainWorkflows !== undefined && !mainListValid)
+  warn('mainWorkflows in .harness.json must be a list of workflow file names; ignored.');
+if (mainListValid) {
   const now = new Date(process.env.FRESHNESS_TODAY ?? Date.now());
-  for (const workflow of stamp.mainWorkflows) {
+  for (const workflow of mainWorkflows) {
     const listed = gh(
       'run',
       'list',
@@ -674,8 +678,8 @@ if (Array.isArray(stamp.mainWorkflows)) {
       'status,conclusion,createdAt,url',
     );
     if (listed === null) {
-      infos.push(
-        `${workflow}'s runs on ${branch} could not be read (gh unavailable): read them with npm run ci:status.`,
+      warn(
+        `${workflow}'s runs on ${branch} could not be read (gh unavailable or no such workflow): check the name in mainWorkflows, then npm run ci:status.`,
       );
       continue;
     }

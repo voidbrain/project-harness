@@ -20,7 +20,11 @@ const settings = JSON.parse(existsSync(stamp) ? readFileSync(stamp, 'utf8') : '{
 const DEFAULT_BRANCH =
   settings.defaultBranch ?? json('repo', 'view', '--json', 'defaultBranchRef').defaultBranchRef.name;
 // F-146-T01: workflows that run on the default branch after a merge or on a schedule (mainWorkflows, file names)
-const MAIN_WORKFLOWS = Array.isArray(settings.mainWorkflows) ? settings.mainWorkflows : [];
+const listed = settings.mainWorkflows;
+const validList = Array.isArray(listed) && listed.every((w) => typeof w === 'string' && w.trim());
+if (listed !== undefined && !validList)
+  console.log('! mainWorkflows in .harness.json must be a list of workflow file names; ignored.');
+const MAIN_WORKFLOWS = validList ? listed : [];
 
 // Quiet by default: a PR whose every run and job succeeded, with nothing to flag, prints one line; --verbose prints all.
 const verbose = process.argv.includes('--verbose');
@@ -88,18 +92,29 @@ for (const n of numbers) {
   );
 }
 for (const workflow of MAIN_WORKFLOWS) {
-  const [last] = json(
-    'run',
-    'list',
-    '--workflow',
-    workflow,
-    '--branch',
-    DEFAULT_BRANCH,
-    '--limit',
-    '1',
-    '--json',
-    'status,conclusion,createdAt,url',
-  );
+  let last;
+  try {
+    [last] = json(
+      'run',
+      'list',
+      '--workflow',
+      workflow,
+      '--branch',
+      DEFAULT_BRANCH,
+      '--limit',
+      '1',
+      '--json',
+      'status,conclusion,createdAt,url',
+    );
+  } catch (e) {
+    // a misnamed workflow: gh says so; the other workflows and the summary still print
+    const why = String(e.stderr || e.message)
+      .trim()
+      .split('\n')
+      .pop();
+    console.log(`main ${workflow}: could not read runs (${why})`);
+    continue;
+  }
   console.log(
     last
       ? `main ${workflow}: ${last.status === 'completed' ? last.conclusion : last.status}, ${last.createdAt} · ${last.url}`
