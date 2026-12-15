@@ -4,9 +4,11 @@
   "parent": "B-186",
   "title": "Compare real paths in every tool's main-module check",
   "goal": "Compare real paths in every tool's main-module check",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Every tool with a main guard in core/tools and tools/ behaves the same started through a symlinked path as directly (tools/test-main-module.mjs in test:tools); copies in tools/ match core/tools."
+    "Reproduce first through a symlinked checkout: each guarded tool run with --help. Use the realpathSync comparison the other 13 tools already use, in every affected core/tools file and its identical tools/ copy, and in tools/skills.mjs. Relates to 𖣂 NERV B-411 (𖣂 NERV#1733); no duplicate found in records, tasks, open PRs or remote branches (searched realpath, symlink, argv[1], main module).",
+    "Every tool with a main guard in core/tools and tools/ behaves the same started through a symlinked path as directly (tools/test-main-module.mjs in test:tools); copies in tools/ match core/tools.",
+    "2026-12-15, implemented in PR #563 (Node v26.13.1): tools/test-main-module.mjs committed failing first (9146dc27): 31 copies printed nothing and exited 0 through a symlink, check-audits --help among them (exit 1 directly), a silent pass. The 15 core/tools files (archive-recap, backlog-dependencies, backlog-queue, check-audits, code-map, friction, maintenance, new, overlap, reconcile-preview, task-claims, usage-launch, verification, work-items, work-usage), their tools/ copies and tools/skills.mjs now compare realpathSync(fileURLToPath(import.meta.url)) with realpathSync(process.argv[1]) in a try; the test finds every guarded tool by itself. npm run test:tools 636 of 636; format:check, lint, check:template, check:rules pass; areas.md Tools names the rule; maintenance review re-recorded."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,13 +26,18 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 563,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
