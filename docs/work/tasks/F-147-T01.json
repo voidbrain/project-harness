@@ -4,7 +4,7 @@
   "parent": "F-147",
   "title": "Rule: a lane removes its installs and build output once pushed and its worktree once merged; the agent brief says the same",
   "goal": "Rule: a lane removes its installs and build output once pushed and its worktree once merged; the agent brief says the same",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "docs/agents/parallel-work.md (core copy and this repository's copy alike) says an agent removes its worktree's installs and build output (node_modules, dist, .angular/cache and the like) once its work is committed and pushed, and removes the worktree itself once merged; new.mjs brief() carries the same line and checkBrief names it when missing; a test committed failing first; check:rules stays green and no existing rule is weakened."
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "docs",
   "marks": {

@@ -4,7 +4,7 @@
   "parent": "F-147",
   "title": "Free-disk guard before heavy work and installs; check:freshness reports worktrees holding installs",
   "goal": "Free-disk guard before heavy work and installs; check:freshness reports worktrees holding installs",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The heavy-test lock and the install step refuse to start below a free-disk threshold (default 10 GB, .harness.json setting) with a message naming the worktree sweep; an invalid setting is named; check:freshness lists worktrees holding installs and their total size; tests for the threshold and the invalid setting, committed failing first."
   ],
@@ -26,10 +26,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
