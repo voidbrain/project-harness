@@ -571,6 +571,21 @@ test('merge-when-green: a PR that keeps getting new heads holds the ready ones b
   );
 });
 
+test('merge-when-green: a PR that joins the run gets the full wait, not what the ready ones already waited (review of #559)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  // #7 waits for #8, which closes after 8 views; #9 (not listed) then joins with running checks that pass after 5 views
+  f.state(
+    { 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }), 9: f.pr(9, { statusCheckRollup: pending }) },
+    [],
+    [],
+    { turn: { 8: [8, { state: 'CLOSED' }] }, ripen: { 9: 5 } },
+  );
+  const r = f.run(['7', '8']);
+  assert.match(r.out, /#9: another PR of this repository runs its checks; waiting for it/);
+  assert.doesNotMatch(r.out, /ready for 10 rounds/);
+  assert.equal(f.log()[0], 'create 101 train/7-9 Merge train: #7, #9', r.out);
+});
+
 // B-154: a run outside a checkout of its repository (no checkout, or one whose origin is another GitHub repository)
 // cannot build a train there: it says so once and lands the ready PRs one at a time, as before trains were the default.
 test('merge-when-green: outside a checkout of its repository it lands the ready PRs one at a time (B-154)', (t) => {
