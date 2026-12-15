@@ -4,7 +4,7 @@
   "parent": "B-192",
   "title": "Gate rule ignores dependants of the gate job (failing test first)",
   "goal": "Gate rule ignores dependants of the gate job (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "B-192-T01: the gate rule ignores jobs that depend on the gate job (needs it, such as full-suite) when deciding 'started after every other job ended'; a test committed failing first with NERV's graph (validate <- full-suite always(), windows parallel): rerun once and merge once green, in --one and train mode; the existing no-rerun cases (a real failed job, second attempt, every job started) still stop."
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 581,
       "note": "records only: opened"
+    },
+    {
+      "pr": 587,
+      "note": "recorded"
     }
   ],
   "areas": [
