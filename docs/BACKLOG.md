@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 10.25 h across 9 open steps of 2 features and 5 other records. Generated from the task files.
+**Remaining effort:** 11.75 h across 10 open steps of 2 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -154,9 +154,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-180-T01 — Re-read a just-pushed PR's mergeability before calling it conflicting, with a failing-first test (Planned).
+💻 **→** Next: B-180-T01 — Re-read a just-pushed PR's mergeability before calling it conflicting, with a failing-first test (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -166,10 +166,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-180-t01"></a>B-180-T01 — Re-read a just-pushed PR's mergeability before calling it conflicting, with a failing-first test | — | 0 h | 2 h | Planned | agent-speed |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-180-t01"></a>B-180-T01 — Re-read a just-pushed PR's mergeability before calling it conflicting, with a failing-first test | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #547 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -178,7 +178,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-180-T01: PR #547 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -236,9 +236,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-146-T01 — Extra main workflows in .harness.json, read by ci-status, verification and check-freshness, with failing-first tests (Planned).
+💻 **→** Next: F-146-T01 — Extra main workflows in .harness.json, read by ci-status and check-freshness, with failing-first tests (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -248,10 +248,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-146-t01"></a>F-146-T01 — Extra main workflows in .harness.json, read by ci-status, verification and check-freshness, with failing-first tests | — | 0 h | 3 h | Planned | templates-and-rules |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-146-t01"></a>F-146-T01 — Extra main workflows in .harness.json, read by ci-status and check-freshness, with failing-first tests | — | 0 h | 3 h | Implemented; verification pending | templates-and-rules | PR #547 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -260,7 +260,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-146-T01: PR #547 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -396,6 +396,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### <a id="b-182"></a>[🐞 B-182](#top)
+
+**check-conventions reports library API used only by tests as unused exports**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-182-T01 — Follow re-exports from the package entry point in the unused-export check, failing-first test (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15, 🏗️ Blueprints#45 (Angular stack v14.2.2): angular/tools/check-conventions.mjs counts a name's uses in the configured source folders only (lines 171-188), so the four functions of src/files.ts that src/index.ts re-exports with export * and test/index.test.ts asserts are reported unused; Blueprints left src/ out of conventions.sourceDirs as a workaround (Blueprints:B-002). |
+| **Reproduce** | A library folder in conventions.sourceDirs whose index.ts does export * from ./files.ts and whose functions are called only by tests: check-conventions exits 1 naming them. |
+| **Check** | Test committed failing first: names reached through an export * (or named re-export) from a package entry point, or a declared public entry, are not reported; a really unused export still is. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-182-t01"></a>B-182-T01 — Follow re-exports from the package entry point in the unused-export check, failing-first test | — | 0 h | 1.5 h | Planned | templates-and-rules |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-182.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 

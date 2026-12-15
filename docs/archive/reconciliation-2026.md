@@ -377,3 +377,7 @@ Merge train #540: #537, #538, merged together from main and tested by one CI run
 ## 2026-12-14 — B-178 and B-179 closed, release 14.3.0
 
 [#542](https://github.com/voidbrain/project-harness/pull/542) (the Claude Code guard refuses an unbriefed agent, a PR update and a manual merge; the brief carries the waiting rule; release 14.3.0) merged on green CI, tag v14.3.0 published; B-178 and B-179 closed by this records-only PR, [#543](https://github.com/voidbrain/project-harness/pull/543).
+
+## 2026-12-15 — merge train #549
+
+Merge train #549: #547, #548, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
