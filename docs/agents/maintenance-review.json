@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T01:21:40.283Z",
+  "reviewed": "2026-12-15T06:51:58.804Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
@@ -330,6 +330,12 @@
       "disposition": "implemented",
       "target": "core/tools/check-freshness.mjs",
       "evidence": "Review of #547 (F-146-T01): an unreadable main workflow is a warning (gh unavailable or no such workflow), ci-status names it and keeps the summary; mainWorkflows that is not a list of non-empty strings is named and ignored; failing tests first in tools/test-tools.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/new.mjs",
+      "evidence": "B-181-T01 on queue/ha-1215: new.mjs also skips the record and step IDs that remote branches pushed in the last 30 days add against the default branch (git for-each-ref refs/remotes, diff from the merge base), names a branch it cannot read; failing tests first in tools/test-new.mjs"
     }
   ]
 }
