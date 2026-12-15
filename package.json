@@ -6,6 +6,7 @@
   "description": "Versioned agent harness template: AGENTS, backlog, style guide, checks",
   "scripts": {
     "deps:install": "node tools/install-deps.mjs",
+    "worktree:sweep": "node tools/worktree-sweep.mjs",
     "deps:audit": "node tools/dependency-audit.mjs",
     "check:template": "node tools/check-template.mjs",
     "check:skills": "node tools/skills.mjs check",

@@ -18,6 +18,8 @@ Store one JSON file per task in the configured tasks directory. Fields: `version
 
 Every worktree holds its own install (one `node_modules` per worktree: [landing queue](parallel-work-landing.md)) and often build output beside it. On 2026-12-15 about twenty idle lanes, 0.4–1.5 GB each, filled a 926 GB disk and stopped every agent mid-commit (F-147). So an agent removes its worktree's installs and build output (`node_modules`, `dist`, `.angular/cache` and the like) once its work is committed and pushed, and removes the worktree itself once its branch is merged (the lander does that for the PRs it lands). A fix after review reinstalls with `npm run deps:install`, quick from the npm cache. The primary checkout and a worktree another session is using keep theirs.
 
+`npm run worktree:sweep` (`tools/worktree-sweep.mjs`, F-147-T02) lists every worktree of the repository with the size of its installs and build output and says what it would do; with `-- --apply` it frees them in each worktree that is clean, pushed, idle for 30 minutes (`--idle N`) and has no process inside, and removes a worktree whose branch is merged. It never touches the primary checkout, a locked, dirty or unpushed worktree, or one with a process inside.
+
 ## Landing queue
 
 Moved to [landing queue](parallel-work-landing.md): "Landing queue" (F-133).

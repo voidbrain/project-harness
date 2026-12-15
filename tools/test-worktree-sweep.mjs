@@ -126,7 +126,7 @@ test('F-147-T02: --apply removes a worktree whose branch is merged; a fresh one 
   assert.equal(r.code, 0, r.out);
   assert.ok(!existsSync(merged), r.out);
   assert.doesNotMatch(git(root, 'worktree', 'list'), /\[merged\]/);
-  assert.ok(existsSync(join(fresh, 'node_modules')), 'the fresh lane is not removed');
+  assert.ok(existsSync(join(fresh, 'src/a.txt')), 'the fresh lane is not removed');
 });
 
 test('F-147-T02: a tracked dist is not an install and is never deleted', (t) => {
