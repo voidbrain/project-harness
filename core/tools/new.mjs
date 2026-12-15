@@ -287,7 +287,10 @@ function reservedId(root, kind, local) {
   // Review of #588: a file that holds no token (an .env, a key) is never sent and never printed.
   if (!/^[\x21-\x7e]+$/.test(token)) return fallback(`${tokenFile} holds no token`);
   const branch =
-    spawnSync('git', ['-C', root, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() || 'HEAD';
+    spawnSync('git', ['-C', root, 'rev-parse', '--abbrev-ref', 'HEAD'], {
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024, // B-188
+    }).stdout?.trim() || 'HEAD';
   const body = JSON.stringify({
     jsonrpc: '2.0',
     id: 1,
