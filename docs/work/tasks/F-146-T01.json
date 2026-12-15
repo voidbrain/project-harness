@@ -4,7 +4,7 @@
   "parent": "F-146",
   "title": "Extra main workflows in .harness.json, read by ci-status, verification and check-freshness, with failing-first tests",
   "goal": "Extra main workflows in .harness.json, read by ci-status, verification and check-freshness, with failing-first tests",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     ".harness.json names extra main workflows (for example \"mainWorkflows\": [\"native.yml\"]); ci-status reports each one's last main run beside CI; check:freshness lists a red or missing run older than a day; a test committed failing first with a fake gh for each; projects with no entry behave as today."
   ],
