@@ -31,7 +31,48 @@ const guarded = (text) =>
   /\bmaxBuffer\b/.test(text) || /\bstdio:\s*(?:'(?:ignore|inherit)'|\[\s*'\w+',\s*'(?:ignore|inherit)')/.test(text);
 
 // Calls whose output stays small by nature, each with its reason. Keyed by file and a piece of the call text.
-const exempt = [];
+const small = 'prints one line or nothing (a path, a ref, a remote URL, a status)';
+const exempt = [
+  {
+    file: 'backlog-index.mjs',
+    call: "execFileSync('git', ['-C', cwd, ...args]",
+    why: `rev-parse and remote get-url: ${small}`,
+  },
+  { file: 'check-harness.mjs', call: "'rev-parse', '--path-format=absolute'", why: small },
+  { file: 'reconcile-preview.mjs', call: "'rev-parse', '--path-format=absolute'", why: small },
+  { file: 'friction.mjs', call: "'rev-parse', '--show-toplevel'", why: small },
+  { file: 'merge-when-green.mjs', call: "['remote', 'get-url', 'origin']", why: small },
+  { file: 'merge-when-green.mjs', call: "['repo', 'view', '--json', 'nameWithOwner'", why: small },
+  { file: 'new.mjs', call: "'symbolic-ref', '--short'", why: small },
+  {
+    file: 'work-items.mjs',
+    call: "spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' })",
+    why: `rev-parse, ls-files --error-unmatch and check-ignore of one path, read by status: ${small}`,
+  },
+  {
+    file: 'work-items.mjs',
+    call: "['ls-remote', '--tags', 'origin', `refs/tags/${tag}`]",
+    why: `one exact tag: ${small}`,
+  },
+  { file: 'work-items.mjs', call: "'merge-base', '--is-ancestor', source, last]", why: `read by status: ${small}` },
+  { file: 'worktree-sweep.mjs', call: "'merge-base', '--is-ancestor', w.head, tip]", why: `read by status: ${small}` },
+  { file: 'worktree-sweep.mjs', call: "'worktree', 'remove', w.path]", why: `stderr only: ${small}` },
+  {
+    file: 'worktree-sweep.mjs',
+    call: "'check-ignore', ...found]",
+    why: 'one line per install folder found under one level of the worktree',
+  },
+  {
+    file: 'check-freshness.mjs',
+    call: 'spawnSync(e.pending[0]',
+    why: "the project's own evaluation command, not git or gh; its output is a short verdict",
+  },
+  {
+    file: 'rule-load.mjs',
+    call: 'spawnSync(command, { shell: true',
+    why: 'the tokenizer command, not git or gh; it prints one count',
+  },
+];
 
 const unguarded = (files) =>
   files.flatMap(([file, src]) =>
