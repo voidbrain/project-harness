@@ -3471,8 +3471,9 @@ test('B-137: an applied solution stack with a lock file runs npm sbom once packa
     return spawnSync('npm', ['sbom', '--sbom-format', 'cyclonedx'], { cwd: dir, encoding: 'utf8' });
   };
   const without = sbom();
-  assert.notEqual(without.status, 0);
-  assert.match(without.stdout + without.stderr, /EINVALIDPURLTYPE/);
+  // The behaviour B-137 needs: no version, no SBOM (a non-zero exit and no CycloneDX document). The error text varies by npm version.
+  assert.notEqual(without.status, 0, 'npm sbom must refuse a package.json without a version');
+  assert.ok(!without.stdout.includes('CycloneDX'), 'no SBOM is written without a version');
   const applied = sbom('0.0.0');
   assert.equal(applied.status, 0, applied.stderr);
   assert.equal(JSON.parse(applied.stdout).metadata.component.version, '0.0.0');

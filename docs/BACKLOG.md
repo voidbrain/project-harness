@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 4.25 h across 7 open steps of 1 feature and 4 other records. Generated from the task files.
+**Remaining effort:** 4.25 h across 8 open steps of 1 feature and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -266,6 +266,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="b-185"></a>[🐞 B-185](#top)
+
+**Local test:tools fails on a clean main (npm sbom message, jsdom missing)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-185-T01 — Make the B-137 sbom test independent of the npm message and the jsdom test skip or name jsdom (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15, releases 14.5.0 and 14.5.1 (this Mac, npm 11.20, Node 26.13): npm run test:tools failed locally on the B-137 npm sbom test ("did not get the error it expects", it asserts npm's EINVALIDPURLTYPE text) while CI passed; the second time the jsdom-dependent F-109-T01 axe test also failed because jsdom was not installed. A local run red on a clean main hides real failures and teaches agents to ignore red. |
+| **Reproduce** | On a clean main with npm 11.20 and Node 26.13: npm run test:tools; the B-137 test (tools/test-tools.mjs) fails. Without node_modules, test-profiles.mjs F-109-T01 fails on import of jsdom. |
+| **Check** | npm run test:tools passes on a clean main with the local npm, with jsdom installed or the jsdom test skipped with a named reason, and still fails when the SBOM template loses its version step. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-185-t01"></a>B-185-T01 — Make the B-137 sbom test independent of the npm message and the jsdom test skip or name jsdom | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #562 implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-185.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-185-T01: PR #562 implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 

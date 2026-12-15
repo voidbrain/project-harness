@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-185-T01",
+  "parent": "B-185",
+  "title": "Make the B-137 sbom test independent of the npm message and the jsdom test skip or name jsdom",
+  "goal": "Make the B-137 sbom test independent of the npm message and the jsdom test skip or name jsdom",
+  "status": "implemented",
+  "acceptance": [
+    "Reproduce first with the local npm (11.20) and Node 26.13: the B-137 test asserts npm's EINVALIDPURLTYPE text (tools/test-tools.mjs, B-137-T02). Then assert the behaviour B-137 needs (npm sbom exits non-zero without a version and succeeds with 0.0.0, whatever the message), or skip with a named reason when the npm in PATH differs from the one CI pins; make the jsdom-dependent F-109-T01 test (tools/test-profiles.mjs) skip with a clear message, or name jsdom and npm ci, where the tools dev dependencies are not installed. Relates to B-137-T02; PR #562; no duplicate found in open PRs or remote branches (searched sbom, jsdom, B-137).",
+    "npm run test:tools passes on a clean main with the local npm, with jsdom installed or the jsdom test skipped with a named reason, and still fails when the SBOM template loses its version step.",
+    "2026-12-15, implemented (npm 11.20.0, Node v26.13.1): npm ci then npm run test:tools passed 633 of 633 here, so neither failure reproduced on a fresh install (the jsdom one was a missing install). Changes: the B-137 test no longer matches npm's EINVALIDPURLTYPE text; it still requires npm sbom to exit non-zero and write no CycloneDX document without a version, and to exit 0 with version 0.0.0 carrying that version in metadata.component, plus the workflow and optional-a.md text checks, so B-137 is not weakened. The F-109-T01 axe test skips with 'jsdom not installed: run npm ci in the harness first' when jsdom cannot be imported."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 562,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-185",
+  "kind": "bug",
+  "title": "Local test:tools fails on a clean main (npm sbom message, jsdom missing)",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}
