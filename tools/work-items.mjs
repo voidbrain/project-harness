@@ -1989,11 +1989,16 @@ export function checkWorkItems(root = process.cwd()) {
       .filter((f) => /^backlog-\d{4}\.md$/.test(f))
       .sort()
       .reverse()
-      .find((f) => new RegExp(`^### ${name}$`, 'm').test(readFileSync(join(archiveDir, f), 'utf8')));
+      // every heading form the archives use: "### F-001", words after the ID, an anchored and linked ID
+      .find((f) =>
+        new RegExp(`^#{2,4} (?:<a id="[^"]*"></a>)?\\[?(?:\\S+ )?${name}(?![\\w-])`, 'm').test(
+          readFileSync(join(archiveDir, f), 'utf8'),
+        ),
+      );
     throw Error(
       archive
-        ? `${notesRel}/${name}: ${name} was closed into docs/archive/${archive}: add each note to its entry there as a new dated line (the archive only grows), then delete ${notesRel}/${name}; no command does this`
-        : `${notesRel}/${name}: ${name} is not an active record kept as JSON, and no docs/archive/backlog-<year>.md names it: move the notes to the right record, or delete the folder`,
+        ? `${notesRel}/${name}: ${name} was closed into docs/archive/${archive}: add each note to its entry there as a new dated line (the archive only grows); keep ${notesRel}/${name} and ask the owner what to do with it`
+        : `${notesRel}/${name}: ${name} is not an active record kept as JSON, and no docs/archive/backlog-<year>.md names it: keep the folder and ask the owner`,
     );
   }
   const expected = renderLedger(root, config);

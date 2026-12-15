@@ -352,13 +352,15 @@ assert(
 );
 // F-077-T05: a record over its size budget (rules.budgets.record, tokens as characters ÷ 4) is a warning: its older
 // evidence belongs in docs/archive/evidence-<year>.md (BACKLOG-RULES, "Record and evidence requirements"). The authored
-// source is measured when the project keeps one (docs/work/records/<ID>.md), else the record's block in the ledger.
+// source is measured when the project keeps one (docs/work/records/<ID>.md, or workItems.records), else the record's
+// block in the ledger.
 const recordBudget = stamp.rules?.budgets?.record ?? 1500;
 for (let i = 0; i < headings.length; i++) {
   const id = headings[i][1];
-  const source = new URL(`../docs/work/records/${id}.md`, import.meta.url);
-  // B-189: a record's note fragments (docs/work/notes/<ID>/) count toward its size
-  const notes = new URL(`../docs/work/notes/${id}/`, import.meta.url);
+  const recordsPath = stamp.workItems?.records ?? 'docs/work/records';
+  const source = new URL(`../${recordsPath}/${id}.md`, import.meta.url);
+  // B-189: a record's note fragments (the notes folder beside the records folder) count toward its size
+  const notes = new URL(`../${recordsPath}/../notes/${id}/`, import.meta.url);
   const body =
     (existsSync(source)
       ? readFileSync(source, 'utf8')

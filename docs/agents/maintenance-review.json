@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T18:53:34.601Z",
+  "reviewed": "2026-12-15T19:09:21.723Z",
   "policy": "eee735e6467d8551b794b0977978f43431d583fe9743db9d86e2e6f94a9927e6",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
@@ -68,13 +68,13 @@
     "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records.md": "313a7c85fee4873654c559d2a81abc224c6b5b6e06a9c19643ca57e9f8b79cc1",
+    "docs/backlog/records.md": "b0c0c96418892bfc2c1ac61ff7dc4df31fe00954adb4c5848cf1f53a887a8057",
     "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
     "docs/backlog/step-fields.md": "b6e31d9eab0ca16969f18e0a0b2143a3abe94a9f0a7e0db06c43ff8660d826c0",
     "docs/backlog/steps.md": "e480d9ca8a80c1df06c0c3c627cc8ce53c494f1f5e779ccf1487b9dcdf250ba5",
     "tools/task-claims.mjs": "38e261747c07a61846dc2a215ad3355f2c4556bca08317cf999a75728580953e",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "35f33919357342a8fbf057cdb48194ab8a5a80a816f9ad520272a58d11505d74"
+    "tools/work-items.mjs": "1cd55ff4f8f22c9a69354c3e81a220f328733f1af766f528b3e283fd40f74602"
   },
   "measurements": {
     "samples": 3,

@@ -89,8 +89,12 @@ export function styleEntry(root, args) {
   return { file };
 }
 export function styleGuide(root) {
-  const guide = readFileSync(join(root, 'docs/STYLE-GUIDE.md'), 'utf8');
   const folder = join(root, STYLE_ENTRIES);
+  if (!existsSync(join(root, 'docs/STYLE-GUIDE.md')))
+    throw Error(
+      `${STYLE_ENTRIES}/ holds entries but docs/STYLE-GUIDE.md is missing: add the guide with its <!-- style-entries --> line`,
+    );
+  const guide = readFileSync(join(root, 'docs/STYLE-GUIDE.md'), 'utf8');
   const entries = (existsSync(folder) ? readdirSync(folder) : [])
     .filter((f) => f.endsWith('.md'))
     .sort()
