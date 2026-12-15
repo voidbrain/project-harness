@@ -1692,14 +1692,14 @@ esac
     headRefOid: 'abc',
     statusCheckRollup: checks,
   });
-  const scenario = (views, last, jobs) => {
+  const scenario = (views, last, jobs, args = ['--one', '7']) => {
     rmSync(join(dir, 'views'), { recursive: true, force: true });
     rmSync(join(dir, 'jobs'), { recursive: true, force: true });
     const files = { n: '1', log: '', 'views/last.json': view(last) };
     views.forEach((checks, i) => (files[`views/${i + 1}.json`] = view(checks)));
     for (const [id, job] of Object.entries(jobs)) files[`jobs/${id}.json`] = job;
     write(dir, files);
-    return run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH });
+    return run(dir, 'merge-when-green.mjs', [...args, '--every', '0'], { PATH });
   };
   const log = () => readFileSync(join(dir, 'log'), 'utf8');
   const unstarted = { steps: [], runner_name: null };
@@ -1765,6 +1765,70 @@ esac
   assert.equal(r.code, 3, r.out);
   assert.match(r.out, /#7: failed: native-macos \(GitHub refused the rerun: HTTP 403: run is still in progress\)/);
   assert.doesNotMatch(r.out, /\n\s+at /);
+  // B-191: a gate job (needs: [tests, checks], if: always()) fails only because a job it needs never started: the
+  // run is rerun once, as B-134 reruns the unstarted job alone; a job that ran and failed beside it is never rerun
+  const job = (run, id, name, conclusion) => ({
+    name,
+    status: 'COMPLETED',
+    conclusion,
+    detailsUrl: `https://github.com/o/r/actions/runs/${run}/job/${id}`,
+  });
+  const at = (minute) => `2026-12-15T10:${String(minute).padStart(2, '0')}:00Z`;
+  const cut = (minute) => ({ steps: [], runner_name: null, started_at: null, completed_at: at(minute) });
+  const ran = (from, to) => ({
+    steps: [{ name: 'Set up job', status: 'completed' }],
+    runner_name: 'GitHub Actions 1',
+    started_at: at(from),
+    completed_at: at(to),
+  });
+  const gateCut = (run, base) => [
+    ok,
+    job(run, base, 'tests', 'SUCCESS'),
+    job(run, base + 1, 'checks', 'CANCELLED'),
+    job(run, base + 2, 'validate', 'FAILURE'),
+  ];
+  for (const args of [['--one', '7'], ['7']]) {
+    // the unstarted dependency and the gate that failed on it: one rerun of the run, then green and merged
+    r = scenario(
+      [gateCut(17, 30), gateCut(17, 30), [ok, { name: 'checks', status: 'IN_PROGRESS' }]],
+      [ok, job(18, 40, 'tests', 'SUCCESS'), job(18, 41, 'checks', 'SUCCESS'), job(18, 42, 'validate', 'SUCCESS')],
+      { 31: cut(5), 32: ran(6, 7) },
+      args,
+    );
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /#7: checks was cancelled before any runner took it; rerunning it once/);
+    assert.equal(log(), 'rerun 17 --failed\nmerge 7\n');
+    // the same again after the one rerun: stops, no second rerun
+    r = scenario(
+      [gateCut(17, 30), gateCut(17, 30)],
+      gateCut(19, 50),
+      { 31: cut(5), 32: ran(6, 7), 51: cut(5), 52: ran(6, 7) },
+      args,
+    );
+    assert.notEqual(r.code, 0, r.out);
+    assert.match(r.out, /checks \(cancelled again after one rerun\)|a check failed/);
+    assert.equal(log(), 'rerun 17 --failed\n');
+    // a real failure in tests (it ran and failed) beside an unstarted job and the failed gate: no rerun
+    r = scenario(
+      [],
+      [ok, job(20, 60, 'tests', 'FAILURE'), job(20, 61, 'checks', 'CANCELLED'), job(20, 62, 'validate', 'FAILURE')],
+      { 60: ran(1, 4), 61: cut(5), 62: ran(6, 7) },
+      args,
+    );
+    assert.notEqual(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /rerunning/);
+    assert.equal(log(), '');
+    // a real failure in tests with every job started, the gate failed on it: no rerun
+    r = scenario(
+      [],
+      [ok, job(21, 70, 'tests', 'FAILURE'), job(21, 71, 'checks', 'SUCCESS'), job(21, 72, 'validate', 'FAILURE')],
+      { 70: ran(1, 4), 72: ran(6, 7) },
+      args,
+    );
+    assert.notEqual(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /rerunning/);
+    assert.equal(log(), '');
+  }
 });
 
 test('merge-when-green: checks pending for ten rounds read GitHub status and name an Actions outage (F-121-T01)', (t) => {
