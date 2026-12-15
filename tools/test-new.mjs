@@ -565,19 +565,16 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
   const rec = readdirSync(join(root, 'docs/work/records'))
     .find((f) => /^F-\d+\.md$/.test(f))
     .slice(0, -3);
-  // F-125-T04 review: a Notes heading followed by one newline still takes the line, in the same section.
+  // B-189-T03 (deliberate change, owner decision 2026-12-15): a record kept as JSON takes the line as a note fragment,
+  // so its prose file is not edited.
   const proseFile = join(root, `docs/work/records/${rec}.md`);
-  if (existsSync(join(root, `docs/work/records/${rec}.json`)))
-    writeFileSync(proseFile, readFileSync(proseFile, 'utf8').replace('\n## Notes\n\n', '\n## Notes\n'));
+  const prose = readFileSync(proseFile, 'utf8');
   release(
     root,
     ['--version', next, '--headline', 'An invented change', '--summary', 'Minor: an invented tool.', '--record', rec],
     '2099-01-02',
   );
-  assert.equal(
-    readFileSync(proseFile, 'utf8').match(/^## Notes/gm)?.length ?? 0,
-    existsSync(join(root, `docs/work/records/${rec}.json`)) ? 1 : 0,
-  );
+  assert.equal(readFileSync(proseFile, 'utf8'), prose);
   assert.deepEqual(checkRelease(root), []);
   assert.match(
     readFileSync(join(root, 'CHANGELOG.md'), 'utf8'),
@@ -587,9 +584,9 @@ test('new.mjs release bumps every version stamp and adds the dated CHANGELOG ent
     ),
   );
   assert.equal(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].version, next);
-  assert.match(
-    readFileSync(join(root, `docs/work/records/${rec}.md`), 'utf8'),
-    new RegExp(`2099-01-02: release ${next} prepared`),
+  assert.equal(
+    readFileSync(join(root, `docs/work/notes/${rec}/2099-01-02-release-${next.replaceAll('.', '-')}-prepared.md`), 'utf8'),
+    `release ${next} prepared (VERSION, CHANGELOG).\n`,
   );
   const r = node(root, 'tools/check-template.mjs');
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -1356,4 +1353,63 @@ test('B-169: every git command the tests run has automatic gc and maintenance of
   const get = (key) => spawnSync('git', ['config', '--get', key], { cwd: dir, encoding: 'utf8' }).stdout.trim();
   assert.equal(get('gc.auto'), '0');
   assert.equal(get('maintenance.auto'), 'false');
+});
+
+// B-189-T03: a note is one file of its own, so two PRs adding a note to the same record never edit the same file.
+test('B-189-T03: new.mjs note writes one fragment per note and leaves the record files alone', async (t) => {
+  const { note } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  copyFileSync(join(repo, 'core/tools/work-items.mjs'), join(root, 'tools/work-items.mjs'));
+  const rec = readdirSync(join(root, 'docs/work/records'))
+    .find((f) => /^[BF]-\d+\.json$/.test(f))
+    .slice(0, -5);
+  const prose = readFileSync(join(root, `docs/work/records/${rec}.md`), 'utf8');
+  const made = note(root, rec, ['--text', 'An invented note | with a bar, see #12.'], '2099-01-02');
+  assert.equal(made.file, `docs/work/notes/${rec}/2099-01-02-an-invented-note-with-a-bar-see-12.md`);
+  assert.equal(readFileSync(join(root, made.file), 'utf8'), 'An invented note | with a bar, see #12.\n');
+  assert.equal(readFileSync(join(root, `docs/work/records/${rec}.md`), 'utf8'), prose);
+  // a second note the same day with other words is another file
+  const other = note(root, rec, ['--text', 'Another invented note.'], '2099-01-02');
+  assert.notEqual(other.file, made.file);
+  assert.throws(() => note(root, rec, ['--text', 'Another invented note.'], '2099-01-02'), /already/);
+  assert.throws(() => note(root, 'F-999', ['--text', 'x'], '2099-01-02'), /No active record F-999/);
+  assert.throws(() => note(root, rec, ['--text', '| a | b |'], '2099-01-02'), /table/);
+  assert.throws(() => note(root, rec, ['--text', ' '], '2099-01-02'), /--text/);
+  const [work] = checks(root);
+  assert.equal(work.status, 0, work.stderr);
+  assert.match(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), /2099-01-02: Another invented note\. 2099-01-02: An invented note/);
+});
+test('B-189-T03: new.mjs note refuses a record still kept as Markdown', async (t) => {
+  const { note } = await import('../core/tools/new.mjs');
+  const root = copy(t);
+  markdownOnly(root);
+  writeFileSync(join(root, 'docs/work/records/F-900.md'), '### F-900\n\n**Invented**\n');
+  assert.throws(() => note(root, 'F-900', ['--text', 'x'], '2099-01-02'), /work-items migrate/);
+});
+
+// B-189-T04: a style guide entry is one file of its own under docs/style-guide/entries/; the guide shows them where it says.
+test('B-189-T04: new.mjs style-entry writes one file per entry and style-guide prints them in the guide', async (t) => {
+  const { styleEntry, styleGuide } = await import('../core/tools/new.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'harness style '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'docs'));
+  const guide = '# Guide\n\n## Components\n\n<!-- style-entries -->\n\n## Other\n\nText.\n';
+  writeFileSync(join(root, 'docs/STYLE-GUIDE.md'), guide.replace('<!-- style-entries -->\n\n', ''));
+  assert.equal(styleGuide(root), guide.replace('<!-- style-entries -->\n\n', ''), 'no entries, no marker: as is');
+  const made = styleEntry(root, ['--name', 'Invented panel', '--text', 'A titled section; `src/panel.ts`.']);
+  assert.equal(made.file, 'docs/style-guide/entries/invented-panel.md');
+  assert.equal(readFileSync(join(root, made.file), 'utf8'), '- **Invented panel**: A titled section; `src/panel.ts`.\n');
+  assert.throws(() => styleGuide(root), /<!-- style-entries -->/, 'entries need the marker');
+  writeFileSync(join(root, 'docs/STYLE-GUIDE.md'), guide);
+  styleEntry(root, ['--name', 'Another card', '--text', 'A card.\nIts second line.']);
+  assert.equal(
+    styleGuide(root),
+    '# Guide\n\n## Components\n\n- **Another card**: A card.\n  Its second line.\n- **Invented panel**: A titled section; `src/panel.ts`.\n\n## Other\n\nText.\n',
+  );
+  assert.throws(() => styleEntry(root, ['--name', 'Invented panel', '--text', 'x']), /already/);
+  assert.throws(() => styleEntry(root, ['--name', ' ', '--text', 'x']), /--name/);
+  writeFileSync(join(root, 'docs/style-guide/entries/bad.md'), 'Not a list item.\n');
+  assert.throws(() => styleGuide(root), /docs\/style-guide\/entries\/bad\.md/);
+  writeFileSync(join(root, 'docs/style-guide/entries/bad.md'), '- **One**: a.\n- **Two**: b.\n');
+  assert.throws(() => styleGuide(root), /docs\/style-guide\/entries\/bad\.md: one entry per file/);
 });

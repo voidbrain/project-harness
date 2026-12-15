@@ -4147,3 +4147,56 @@ test('F-138-T01: an optional marks on a step, one of five kinds with a one-line 
   ])
     assert.throws(() => (step(marks), taskCatalog(root, planned)), /Invalid marks/, JSON.stringify(marks));
 });
+
+// B-189-T03: a record's notes may be one file per note, docs/work/notes/<ID>/<YYYY-MM-DD>-<slug>.md, so parallel PRs
+// that each add a note never edit the same file; the record view merges them with its own ## Notes by date.
+const notesOf = (out) => /^\*\*Next action \/ closure evidence:\*\* (.*)$/m.exec(out)[1];
+test('B-189-T03: note fragments render with the record notes, newest first', (t) => {
+  const { root, planned } = jsonRecord(t);
+  const notes = join(root, 'docs/work/notes/F-001');
+  mkdirSync(notes, { recursive: true });
+  writeFileSync(join(notes, '2026-12-09-later.md'), 'A later invented note,\nover two lines.\n');
+  writeFileSync(join(notes, '2026-12-05-earlier.md'), 'An earlier invented note.\n');
+  writeFileSync(join(notes, '2026-12-09-again.md'), 'Same day, another note.\n');
+  assert.equal(
+    notesOf(renderLedger(root, planned)),
+    '2026-12-09: Same day, another note. 2026-12-09: A later invented note, over two lines. 2026-12-07: opened. ' +
+      '2026-12-05: An earlier invented note.',
+  );
+  assert.equal(checkWorkItems(root).records, 1);
+  // a record without fragments renders as before
+  const plain = jsonRecord(t);
+  assert.equal(notesOf(renderLedger(plain.root, plain.planned)), '2026-12-07: opened.');
+});
+test('B-189-T03: a misnamed, empty or orphan note fragment is refused', (t) => {
+  for (const [name, text] of [
+    ['note.md', 'x'],
+    ['2026-13-01-bad-day.md', 'x'],
+    ['2026-12-01-Upper.md', 'x'],
+    ['2026-12-01-empty.md', ' \n'],
+    ['2026-12-01-table.md', '| a | b |'],
+  ]) {
+    const { root, planned } = jsonRecord(t);
+    mkdirSync(join(root, 'docs/work/notes/F-001'), { recursive: true });
+    writeFileSync(join(root, 'docs/work/notes/F-001', name), text);
+    assert.throws(() => renderLedger(root, planned), /docs\/work\/notes\/F-001\//, name);
+  }
+  const orphan = jsonRecord(t);
+  mkdirSync(join(orphan.root, 'docs/work/notes/F-009'), { recursive: true });
+  writeFileSync(join(orphan.root, 'docs/work/notes/F-009/2026-12-01-lost.md'), 'Lost.\n');
+  assert.throws(() => checkWorkItems(orphan.root), /docs\/work\/notes\/F-009 names no active record/);
+});
+test('B-189-T03: close archives the note fragments with the record and removes them', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  json(join(root, config.tasks, 'F-001-T01.json'), {
+    ...task(),
+    status: 'implemented',
+    effort: { size: 'small', estimate: '0 remaining', basis: 'Fixture.', reviewed: '2026-11-20', agentHours: 0 },
+  });
+  migrateRecords(root, planned);
+  mkdirSync(join(root, 'docs/work/notes/F-001'), { recursive: true });
+  writeFileSync(join(root, 'docs/work/notes/F-001/2026-11-22-fragment.md'), 'An invented fragment note.\n');
+  await closeRecord(root, planned, 'F-001', closeOptions);
+  assert.equal(existsSync(join(root, 'docs/work/notes/F-001')), false);
+  assert.match(readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8'), /2026-11-22: An invented fragment note\./);
+});
