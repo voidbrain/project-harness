@@ -29,7 +29,8 @@
 // runner named; hosted macOS capacity, say), nothing of the PR ran: its run is rerun once (`gh run rerun --failed`) and
 // the wait goes on. A gate job of the same run named in .harness.json `lander.gateJobs` (it needs the others and runs
 // with always()) that started only after every other job of its run ended, with one failed step, counts with it
-// (B-191). The same job cancelled again, a run already rerun (attempt 2 or later), a job that ran, a rerun GitHub
+// (B-191); a job that started only after that gate ended needs it, is left out of "every other job", and when it
+// failed too it is rerun with it (B-192). The same job cancelled again, a run already rerun (attempt 2 or later), a job that ran, a rerun GitHub
 // refuses, or any other failing check still stops it (exit 3).
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
@@ -357,7 +358,8 @@ const jobOf = (c) => {
 };
 // B-134: the workflow run of each failing check when every one is a job GitHub cancelled before any runner took it, or
 // (B-191) a gate job of such a job's run: named in lander.gateJobs, it started at or after every other job of its run
-// ended (so it ran after all it can need, with always()) and only one of its steps failed. Null otherwise: a job that ran and failed is never
+// ended (so it ran after all it can need, with always()) and only one of its steps failed; jobs that started only after
+// the gate ended need it and are left out of that, and when they failed they are rerun with it (B-192). Null otherwise: a job that ran and failed is never
 // rerun, nor a run GitHub already reran (its attempt above 1: a restarted lander forgets its own reruns).
 // B-191: the gate jobs the project names in .harness.json (`lander.gateJobs`); none named, none is rerun
 const gateJobs = (() => {
@@ -393,15 +395,21 @@ const unstartedRuns = (failing) => {
     if (!gateJobs.includes(name) || !jobs.some((u, k) => cut[k] && u.run === j.run)) return false;
     if ((j.steps ?? []).filter((s) => String(s.conclusion).toLowerCase() === 'failure').length > 1) return false;
     const start = Date.parse(j.started_at);
+    const end = Date.parse(j.completed_at);
     let others;
     try {
-      others = runJobs(j.run).filter((o) => o.id !== j.id);
+      // B-192: a job that started only after the gate ended needs it (full-suite, always()): it does not count
+      others = runJobs(j.run).filter((o) => o.id !== j.id && !(Date.parse(o.started_at) >= end));
     } catch {
       return false; // unreadable: a failure like any other
     }
     return others.every((o) => start >= Date.parse(o.completed_at));
   };
-  return jobs.every((j, k) => cut[k] || gate(j, failing[k].name || failing[k].context)) ? jobs.map((j) => j.run) : null;
+  const gates = jobs.map((j, k) => !cut[k] && gate(j, failing[k].name || failing[k].context));
+  // B-192: a failing dependant of such a gate (it started only after the gate ended) is rerun with it
+  const dependant = (j) =>
+    jobs.some((g, k) => gates[k] && g.run === j.run && Date.parse(j.started_at) >= Date.parse(g.completed_at));
+  return jobs.every((j, k) => cut[k] || gates[k] || dependant(j)) ? jobs.map((j) => j.run) : null;
 };
 // F-149-T02: a CI workflow cancels a PR's run when a newer push supersedes it (its concurrency group): when every
 // failing check is a job cancelled on another head than the PR's, that run was superseded, not failed; the lander waits
