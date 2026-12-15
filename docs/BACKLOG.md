@@ -195,9 +195,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-181-T01 — Skip IDs on recent pushed branches without a PR, with a failing-first test (Planned).
+💻 **→** Next: B-181-T01 — Skip IDs on recent pushed branches without a PR, with a failing-first test (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -207,10 +207,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-181-t01"></a>B-181-T01 — Skip IDs on recent pushed branches without a PR, with a failing-first test | — | 0 h | 1.5 h | Planned | agent-speed |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-181-t01"></a>B-181-T01 — Skip IDs on recent pushed branches without a PR, with a failing-first test | — | 0 h | 1.5 h | Implemented; verification pending | agent-speed | PR #550 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -219,7 +219,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-181-T01: PR #550 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
@@ -407,9 +407,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-182-T01 — Follow re-exports from the package entry point in the unused-export check, failing-first test (Planned).
+💻 **→** Next: B-182-T01 — Follow re-exports from the package entry point in the unused-export check, failing-first test (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -419,10 +419,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-182-t01"></a>B-182-T01 — Follow re-exports from the package entry point in the unused-export check, failing-first test | — | 0 h | 1.5 h | Planned | templates-and-rules |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-182-t01"></a>B-182-T01 — Follow re-exports from the package entry point in the unused-export check, failing-first test | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #550 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -431,7 +431,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-182-T01: PR #550 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |

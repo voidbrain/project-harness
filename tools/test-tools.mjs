@@ -2439,6 +2439,76 @@ test('B-176: check-conventions skips files git ignores under a source folder', (
   assert.doesNotMatch(r.out, /built\.mjs/);
 });
 
+// B-182: a library's API, reached through export * (or a named re-export) from an entry package.json declares, is used
+// outside the repository: not reported. A TypeScript stand-in
+// gives each `export function` line as an exported declaration; the tool follows the re-exports itself.
+test('B-182: check-conventions does not report exports a package entry point re-exports, and still reports unused ones', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    '.harness.json': { conventions: { sourceDirs: ['src'] } },
+    'package.json': { type: 'module', exports: { '.': './src/index.ts', './extra': './src/extra/api.js' } },
+    'node_modules/typescript/index.js': `const SyntaxKind={ExportKeyword:95};module.exports={ScriptTarget:{Latest:99},SyntaxKind,createSourceFile:(f,text)=>({statements:[...text.matchAll(/^export function (\\w+)/gm)].map((m)=>({name:{text:m[1],getStart:()=>m.index+16}}))}),getModifiers:()=>[{kind:95}],isVariableStatement:()=>false,isIdentifier:()=>true,isInterfaceDeclaration:()=>false,isTypeAliasDeclaration:()=>false};`,
+    'src/index.ts':
+      "export * from './files.ts';\nexport { sizeOf } from './lib.ts';\nexport function revisionOf() {}\n",
+    'src/files.ts': 'export function readPart() {}\nexport function writePart() {}\n',
+    'src/lib.ts': "export * from './sizes.ts';\n",
+    'src/sizes.ts': 'export function sizeOf() {}\nexport function unusedSize() {}\n',
+    'src/extra/api.ts': "export * from './extra.ts';\n",
+    'src/extra/extra.ts': 'export function extraPart() {}\n',
+    'src/app/unused.ts': 'export function reallyUnused() {}\n',
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const name of ['readPart', 'writePart', 'sizeOf', 'revisionOf', 'extraPart'])
+    assert.doesNotMatch(r.out, new RegExp(`\\b${name} is exported but never used`), r.out);
+  assert.match(r.out, /src\/app\/unused\.ts:1: reallyUnused is exported but never used/);
+  assert.match(r.out, /src\/sizes\.ts:2: unusedSize is exported but never used/);
+});
+
+// Review of #550: only a declared public entry is API: package.json's exports and types in a package that is not
+// private, and conventions.publicEntries. A source folder's index.ts and a private app's entries are checked as before.
+test('B-182: check-conventions still reports unused exports of a private app and of an undeclared index.ts', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    '.harness.json': { conventions: { sourceDirs: ['src'] } },
+    'package.json': { private: true, type: 'module', main: './src/index.ts', exports: { '.': './src/index.ts' } },
+    'node_modules/typescript/index.js': `const SyntaxKind={ExportKeyword:95};module.exports={ScriptTarget:{Latest:99},SyntaxKind,createSourceFile:(f,text)=>({statements:[...text.matchAll(/^export function (\\w+)/gm)].map((m)=>({name:{text:m[1],getStart:()=>m.index+16}}))}),getModifiers:()=>[{kind:95}],isVariableStatement:()=>false,isIdentifier:()=>true,isInterfaceDeclaration:()=>false,isTypeAliasDeclaration:()=>false};`,
+    'src/index.ts': "export * from './files.ts';\nexport function unusedApi() {}\n",
+    'src/files.ts': 'export function readPart() {}\n',
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/index\.ts:2: unusedApi is exported but never used/);
+  assert.match(r.out, /src\/files\.ts:1: readPart is exported but never used/);
+  // not private, but nothing declared: a source folder's index.ts is not public by itself
+  write(dir, { 'package.json': { type: 'module' } });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /unusedApi is exported but never used/);
+  assert.match(r.out, /readPart is exported but never used/);
+  // conventions.publicEntries declares it, in a private package too
+  write(dir, {
+    'package.json': { private: true, type: 'module' },
+    '.harness.json': { conventions: { sourceDirs: ['src'], publicEntries: ['src/index.ts'] } },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  for (const bad of ['src/index.ts', [3], ['../outside.ts']]) {
+    write(dir, { '.harness.json': { conventions: { sourceDirs: ['src'], publicEntries: bad } } });
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /conventions\.publicEntries in \.harness\.json must list files inside the repository/);
+  }
+});
+
 // F-139-T02: the shared UI library ships its role map (owner 2026-12-14: "Bricks itself"); conventions.uiRoles names it
 // (in a consumer, under node_modules), and a component that hand-builds a role the library provides is reported, unless
 // it is the library's own part for that role or conventions.uiExceptions lists the file and role with a reason.
