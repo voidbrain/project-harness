@@ -1596,7 +1596,8 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   assert.equal(r.code, 3);
   assert.match(r.out, /#7: failed: CodeQL/);
   pr('CONFLICTING', [ok]);
-  r = run(dir, 'merge-when-green.mjs', ['--one', '7'], { PATH });
+  // B-180: a conflict is read three times before it counts; --every 0 keeps the re-reads instant
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH });
   assert.equal(r.code, 2);
   assert.equal(merged(), '');
   pr('MERGEABLE', [
