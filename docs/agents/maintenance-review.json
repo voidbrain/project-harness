@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T13:53:10.994Z",
+  "reviewed": "2026-12-15T16:43:17.091Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
@@ -72,7 +72,7 @@
     "docs/backlog/steps.md": "e480d9ca8a80c1df06c0c3c627cc8ce53c494f1f5e779ccf1487b9dcdf250ba5",
     "tools/task-claims.mjs": "38e261747c07a61846dc2a215ad3355f2c4556bca08317cf999a75728580953e",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "fbd9c3c2297931b8bc37bd2f39967fedc3e4309463c14ddcce7179a505a5abe7"
+    "tools/work-items.mjs": "99d8dacf5578585733807cb9a28bd3ae20105e4490de670bef5ada225d2220e8"
   },
   "measurements": {
     "samples": 3,
@@ -393,9 +393,9 @@
     },
     {
       "kind": "tool",
-      "disposition": "backlog",
-      "target": "B-188",
-      "evidence": "B-188-T02: a test that fails on a git or gh call in core/tools without maxBuffer, preferably one shared run() helper"
+      "disposition": "implemented",
+      "target": "tools/test-max-buffer.mjs",
+      "evidence": "B-188-T02: a scan of core/tools and tools/ fails on a git or gh call (sync or async exec, under any imported name) that reads output without maxBuffer; comments and strings blanked; exemptions match exactly their calls; work-items run/runEnv and tools/skills.mjs git() read with 256 MiB; failing tests first. B-187-T01: test-main-module runs its --help loop in a temp copy and names a tool that writes"
     }
   ]
 }
