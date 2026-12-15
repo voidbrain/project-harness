@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.6.0, 2026-12-15
+
+- **Record notes and style guide entries are one file each, so parallel PRs stop conflicting on them** (B-189). Minor: nothing to migrate. npm run new -- note <ID> --text T writes docs/work/notes/<ID>/<date>-<slug>.md for a record kept as JSON (release --record too); the record view merges the fragments with its ## Notes by date, the compact ledger links the folder, check:work refuses misnamed or orphan fragments and work-items close archives and removes them; check-freshness, check-pr-record and reconcile-draft read them. npm run new -- style-entry writes docs/style-guide/entries/<slug>.md and npm run new -- style-guide prints the guide with its entries at the <!-- style-entries --> line. Copy tools/new.mjs, work-items.mjs, check-freshness.mjs, check-pr-record.mjs and reconcile-draft.mjs; see the 14.6.0 upgrade note. npm run skills:affected: re-read apply-harness and modern-web-guidance (they name core/AGENTS.md); no upload is due
+
 ## 14.5.4, 2026-12-15
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.4". Re-copy tools/work-items.mjs; nothing a project must change.

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-189-T04",
+  "parent": "B-189",
+  "title": "Style guide entries one file each",
+  "goal": "Style guide component entries live one per file, so parallel PRs adding entries do not conflict",
+  "status": "implemented",
+  "acceptance": [
+    "new.mjs style-entry writes docs/style-guide/entries/<slug>.md (one list item) and new.mjs style-guide prints docs/STYLE-GUIDE.md with the entries at its <!-- style-entries --> line, refusing a malformed entry; tests first.",
+    "core STYLE-GUIDE, AGENTS style line and the 14.x upgrade note say how."
+  ],
+  "dependsOn": [
+    "B-189-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "marks": {
+    "kind": "rule",
+    "label": "style guide entries one file each"
+  },
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
