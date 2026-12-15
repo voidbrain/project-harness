@@ -10,10 +10,16 @@ import { couplingsTouched, describe, plan } from './impact-map.mjs';
 const github = process.argv.includes('--github');
 // Quiet by default: findings, then one line for the maintenance evidence; --verbose prints its full JSON.
 const verbose = process.argv.includes('--verbose');
+// B-188: a long history passes Node's 1 MiB default; a read that still overflows fails, never reads as missing
 const git = (...args) => {
   try {
-    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch {
+    return execFileSync('git', args, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 256 * 1024 * 1024,
+    }).trim();
+  } catch (e) {
+    if (e.code === 'ENOBUFS') throw Error(`git ${args.join(' ')}: the output is over 256 MiB, too large to read`);
     return null;
   }
 };

@@ -4,9 +4,10 @@
   "parent": "B-188",
   "title": "Read large git objects in core/tools with a 256 MiB buffer; an overflow fails loudly",
   "goal": "Read large git objects in core/tools with a 256 MiB buffer; an overflow fails loudly",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "B-188-T01: test first (a published ledger over 1 MiB is compared: the stale 'this PR' line fails the check); every core/tools git read of objects or unbounded output gets a 256 MiB maxBuffer, and a read that still overflows fails with a plain message, never as missing."
+    "B-188-T01: test first (a published ledger over 1 MiB is compared: the stale 'this PR' line fails the check); every core/tools git read of objects or unbounded output gets a 256 MiB maxBuffer, and a read that still overflows fails with a plain message, never as missing.",
+    "Implemented 2026-12-15 (test failing first): test B-188-T01 in tools/test-work-items.mjs committed failing first (a published ledger over 1 MiB read as no ledger); check-backlog and the other core/tools reads of git objects or unbounded output (check-freshness, check-harness incl. merge-file, coverage-table, merge-backlog, overlap, reconcile-preview, solution, behaviour, check-conflict-markers, check-source-sizes, new, verification, work-items assertNewIdsFree, worktree-sweep, merge-when-green run) use a 256 MiB maxBuffer; helpers that read a failure as missing now throw a plain error on ENOBUFS. task-claims keeps its explicit 1 MiB (its own small claims file). Harness code: fresh-context review before it lands."
   ],
   "dependsOn": [],
   "resources": [
