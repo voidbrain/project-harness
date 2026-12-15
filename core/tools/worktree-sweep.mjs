@@ -5,8 +5,8 @@
 // one folder down, only when git ignores them). With --apply it frees them in a worktree that is clean, whose commit
 // is on the remote, that nothing touched for N minutes (default 30; the last HEAD move or install) and that no
 // process uses (its working folder or a file it holds open is inside); a worktree whose branch is merged is removed
-// instead: the branch is on origin, had commits of its own beyond the point it was created at (its reflog), and they
-// are all on the default branch. A detached worktree is never removed. A dry run (the default) only says what it
+// instead: the branch is on origin, its reflog shows a commit the lane made (a fast-forward, reset or pull alone never
+// counts), and its head is on the default branch. A detached worktree is never removed. A dry run (the default) only says what it
 // would do. It never touches the primary checkout, a locked worktree, a dirty or unpushed one, or one a process uses
 // (lsof, else /proc; when neither answers, none is touched), and checks the processes again just before it acts.
 // F-147-T03: `--check-disk` (and diskCheck, which deps:install runs first) refuses heavy work below disk.minFreeGB of
@@ -134,14 +134,14 @@ function user(files, dir) {
   return files.find((f) => f.path === dir || f.path.startsWith(dir + sep));
 }
 
-// Merged: on origin, with commits of its own beyond where its reflog says it was created, all on the default branch.
+// Merged: on origin, the lane authored a commit (its reflog has a commit, commit (amend) or commit (merge) entry; a
+// fast-forward, reset or pull alone never counts, re-check of #551), and its head is on the default branch.
 function merged(root, w, main, tip) {
   if (!tip || w.detached || !w.branch || w.branch === main) return false;
   if (!git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return false;
-  const created = git(root, 'reflog', 'show', '--format=%H', `refs/heads/${w.branch}`)?.split('\n').at(-1);
-  if (!created || created === w.head) return false;
-  const ancestor = (a, b) => spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', a, b]).status === 0;
-  return ancestor(created, w.head) && ancestor(w.head, tip);
+  const log = git(root, 'reflog', 'show', '--format=%gs', `refs/heads/${w.branch}`) ?? '';
+  if (!log.split('\n').some((entry) => /^commit(?: \((?:amend|merge)\))?:/.test(entry))) return false;
+  return spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', w.head, tip]).status === 0;
 }
 
 function defaultBranch(root) {
