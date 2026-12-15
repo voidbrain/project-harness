@@ -4,9 +4,10 @@
   "parent": "F-149",
   "title": "Owner decides the three audit proposals",
   "goal": "Owner decides the three audit proposals",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "F-149-T01: the owner accepts, declines or postpones each proposal; each decision is recorded in the proposals block with its date and words; an accepted one becomes its own step with tests before any change."
+    "F-149-T01: the owner accepts, declines or postpones each proposal; each decision is recorded in the proposals block with its date and words; an accepted one becomes its own step with tests before any change.",
+    "2026-12-15, closed: owner in chat (~22:30 CET): \"Harness F-149-T01 3 yes\". All three proposals accepted and recorded in the proposals block with date and words; steps F-149-T02 (cancel superseded PR runs, template first: applies to every project), F-149-T03 (generated ledger header), F-149-T04 (check:rule-load fails here, after F-148)."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "basis": "Estimated 2026-12-15: three yes/no/later answers. Not a measurement.",
     "reviewed": "2026-12-15",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "ownerLink": "docs/work/records/F-149.md#notes",
