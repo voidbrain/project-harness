@@ -3,7 +3,7 @@
 Current work ledger, reviewed 15 December 2026 against main `1b64e26` (full audit 2026-12-15: PRs #493–#571 merged on green CI). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 13.75 h agent + 0.25 h owner across 11 open steps of 3 features and 4 other records. Generated from the task files.
+**Remaining effort:** 9.75 h agent + 0.25 h owner across 11 open steps of 3 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,9 +16,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-188-T02 — Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test (Planned).
+💻 **→** Next: B-188-T02 — Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -30,8 +30,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-188-t02"></a>B-188-T02 — Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test | — | 0 h | 3 h | Planned | templates-and-rules | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 1 of 2 completed | | |
+| 🟢 Small | <a id="b-188-t02"></a>B-188-T02 — Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #572 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -48,7 +48,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-188-T01: PR #567 recorded. — |
+| PR / evidence | Steps: B-188-T01: PR #567 recorded · B-188-T02: PR #572 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
@@ -108,9 +108,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-187-T01 — Run test-main-module's tool loop without dirtying the checkout (Planned).
+💻 **→** Next: B-187-T01 — Run test-main-module's tool loop without dirtying the checkout (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -122,8 +122,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-187-t01"></a>B-187-T01 — Run test-main-module's tool loop without dirtying the checkout | — | 0 h | 1 h | Planned | templates-and-rules | PR #566 records B-187 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-187-t01"></a>B-187-T01 — Run test-main-module's tool loop without dirtying the checkout | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #566 records B-187; PR #572 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -132,7 +132,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-187-T01: PR #566 records B-187. — |
+| PR / evidence | Steps: B-187-T01: PR #566 records B-187; PR #572 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
