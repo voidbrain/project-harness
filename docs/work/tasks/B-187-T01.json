@@ -4,7 +4,7 @@
   "parent": "B-187",
   "title": "Run test-main-module's tool loop without dirtying the checkout",
   "goal": "Run test-main-module's tool loop without dirtying the checkout",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A fixture tool that writes on --help fails the test, naming the tool, and leaves the checkout clean. Failing test first: committed before the fix. Run the tool loop in a temp copy of the checkout, or assert git status --porcelain is unchanged before and after and fail naming the tool; drop the hard-coded impact-map.md cleanup. No duplicate found in records, tasks, open PRs or remote branches (searched test-main-module, impact-map).",
     "Implemented 2026-12-15 (test failing first): the fixture test in tools/test-main-module.mjs (a tool that writes on --help is named and the fixture checkout is left as it was) was committed failing first; the loop now runs every main-guarded tool in a temp copy of the checkout (no .git, node_modules or .claude), snapshots the copy around each tool and fails naming a tool that changed it. The hard-coded impact-map.md cleanup is gone. Known writers, listed with their reason: impact-map.mjs (no --help; writes its page) and tools/maintenance.mjs (builds the git-ignored ledger docs/BACKLOG.md before reading it, found by this test). Test-only change: no copied tool changed. Harness code: fresh-context review before it lands.",
@@ -27,7 +27,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Implemented 2026-12-15.",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Implemented 2026-12-15. Closed 2026-12-15 (released in v14.5.4).",
     "reviewed": "2026-12-15",
     "agentHours": 0
   },

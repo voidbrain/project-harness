@@ -3,61 +3,12 @@
 Current work ledger, reviewed 15 December 2026 against main `1b64e26` (full audit 2026-12-15: PRs #493–#571 merged on green CI). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 9.75 h agent + 0.25 h owner across 11 open steps of 3 features and 4 other records. Generated from the task files.
+**Remaining effort:** 9.75 h agent + 0.25 h owner across 9 open steps of 3 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
-
-### <a id="b-188"></a>[🐞 B-188](#top)
-
-**check-backlog reads a published ledger over 1 MiB as no ledger and stops comparing with the default branch**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-188-T02 — Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-15 in NERV: core/tools/check-backlog.mjs reads origin/backlog-views:docs/BACKLOG.md through execFileSync with Node's default 1 MiB maxBuffer. NERV's published ledger is now about 1.05 MB (more with CRLF), the read is killed (ENOBUFS), the helper returns null and the check warns 'No origin/backlog-views ledger' and passes without comparing with the default branch: a check that degrades without failing. Same family as B-139, B-157 and B-158. Other core/tools git reads of unbounded output have the same default. |
-| **Reproduce** | Publish a ledger over 1 MiB on refs/remotes/origin/backlog-views whose line already says 'this PR', then run node tools/check-backlog.mjs: it prints 'No origin/backlog-views ledger' and does not report the stale placeholder. |
-| **Check** | B-188-T01: test first (a published ledger over 1 MiB is compared: the stale 'this PR' line fails the check); every core/tools git read of objects or unbounded output gets a 256 MiB maxBuffer, and a read that still overflows fails with a plain message, never as missing. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-188-t02"></a>B-188-T02 — Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #572 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-188-t01"></a>B-188-T01 — Read large git objects in core/tools with a 256 MiB buffer; an overflow fails loudly | — | 0 h | Completed | PR #567 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-188.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-188-T01: PR #567 recorded · B-188-T02: PR #572 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -92,47 +43,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="b-187"></a>[🐞 B-187](#top)
-
-**test-main-module runs every tool in the real checkout and can dirty it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-187-T01 — Run test-main-module's tool loop without dirtying the checkout (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | tools/test-main-module.mjs (B-186, v14.5.2) runs every tool with --help in the real checkout (lines ~33-42) and cleans up only impact-map.md at two hard-coded paths. A tool that ignores --help and writes (new.mjs, merge-backlog.mjs, solution.mjs, maintenance.mjs use writeFileSync) would dirty the tree unnoticed, and a stale impact-map page can be regenerated in place. Found by the post-merge review of 060b0987 on 2026-12-15. |
-| **Reproduce** | Add a fixture tool that writes a file when run with --help; run node tools/test-main-module.mjs: it passes and the file is left in the checkout. |
-| **Check** | A fixture tool that writes on --help fails the test, naming the tool, and leaves the checkout clean. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-187-t01"></a>B-187-T01 — Run test-main-module's tool loop without dirtying the checkout | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #566 records B-187; PR #572 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-187.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-187-T01: PR #566 records B-187; PR #572 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |

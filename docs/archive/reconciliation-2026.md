@@ -409,3 +409,7 @@ Merge train #557: #553, #556, merged together from main and tested by one CI run
 ## 2026-12-15 — main `1b64e26`
 
 Full audit 2026-12-15 ([report](../audits/2026-12-15-full-harness.md)): the 59 PRs merged since `7e6582c`, [#493](https://github.com/voidbrain/project-harness/pull/493) to [#571](https://github.com/voidbrain/project-harness/pull/571) (releases 13.2.1 to 14.5.3); every CI run on main since 2026-12-08 is green (a merge train is tested by one run). Closed: F-136 and F-134 (v12.6.0), B-152 (v12.7.0), B-174 (v14.2.1), B-176 and B-177 (v14.2.2), B-183 (test only). Opened: B-190, F-148, F-149. PR: [#573](https://github.com/voidbrain/project-harness/pull/573).
+
+## 2026-12-15 — B-187 and B-188 closed, release 14.5.4
+
+[#572](https://github.com/voidbrain/project-harness/pull/572) (B-187-T01: the main-module test runs in a temp copy; B-188-T02: work-items git and gh helpers read up to 256 MiB, and a scan test guards every git and gh call) released by [#574](https://github.com/voidbrain/project-harness/pull/574) on green CI, tag v14.5.4 published; B-187 and B-188 closed by this records-only PR ([#575](https://github.com/voidbrain/project-harness/pull/575)).
