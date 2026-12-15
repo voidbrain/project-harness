@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T06:51:58.804Z",
+  "reviewed": "2026-12-15T06:55:15.536Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
@@ -336,6 +336,12 @@
       "disposition": "implemented",
       "target": "core/tools/new.mjs",
       "evidence": "B-181-T01 on queue/ha-1215: new.mjs also skips the record and step IDs that remote branches pushed in the last 30 days add against the default branch (git for-each-ref refs/remotes, diff from the merge base), names a branch it cannot read; failing tests first in tools/test-new.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "angular/tools/check-conventions.mjs",
+      "evidence": "B-182-T01 on queue/ha-1215: the unused-export check treats what a package entry point exports as public (a source folder index.ts and the files package.json main, module, types and exports name), following export * and named re-exports; a really unused export is still reported; failing test first in tools/test-tools.mjs, also run once with real TypeScript"
     }
   ]
 }
