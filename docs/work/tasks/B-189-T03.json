@@ -4,7 +4,7 @@
   "parent": "B-189",
   "title": "Implement note fragments (option A)",
   "goal": "Record notes become one file per note under docs/work/notes/<ID>/, so parallel PRs adding notes to one record never conflict",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The B-189 check passes: two PRs adding a note to the same record merge cleanly in any order.",
     "new.mjs note (and release --record) write docs/work/notes/<ID>/<date>-<slug>.md; work-items renders them merged by date with the record's ## Notes, links the folder from the compact ledger, refuses misnamed and orphan fragments and archives and removes them on close; check-freshness, check-pr-record and reconcile-draft read them; inline notes stay valid (no migration). Tests first.",
@@ -28,7 +28,7 @@
   ],
   "effort": {
     "size": "large",
-    "estimate": "6 h agent",
+    "estimate": "0 remaining",
     "basis": "Re-estimated 2026-12-15 from the B-189-T01 design note (about 6 h). Not a measurement.",
     "reviewed": "2026-12-15",
     "agentHours": 0
