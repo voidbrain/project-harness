@@ -2,7 +2,7 @@
 // directly; a main-module check without realpath made it print nothing and exit 0, so a check passed silently.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -33,6 +33,10 @@ test('every tool with a main guard runs the same through a symlinked path', (t) 
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   const link = join(tmp, 'link');
   symlinkSync(root, link, 'dir');
+  // impact-map.mjs ignores --help and writes its page next to its own folder: remove a page this run created.
+  const pages = ['core/docs/agents/impact-map.md', 'docs/agents/impact-map.md'].map((p) => join(root, p));
+  const created = pages.filter((p) => !existsSync(p));
+  t.after(() => created.forEach((p) => rmSync(p, { force: true })));
   const silent = [];
   for (const tool of tools) {
     const direct = run(join(root, tool), tmp);
