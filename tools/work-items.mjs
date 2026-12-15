@@ -1181,6 +1181,7 @@ function noteFragments(root, config, id) {
   const folder = local(root, rel);
   if (!existsSync(folder)) return [];
   return readdirSync(folder)
+    .filter((name) => !name.startsWith('.')) // .DS_Store and the like
     .map((name) => {
       const date = NOTE_FILE.exec(name)?.[1];
       if (!isDay(date)) throw Error(`${rel}/${name}: a note file is named <YYYY-MM-DD>-<lowercase-slug>.md`);
@@ -1976,7 +1977,7 @@ export function checkWorkItems(root = process.cwd()) {
   // B-189-T03: a notes folder belongs to an active record kept as JSON; the ledger shows no other's.
   const notesRel = notesDir(config);
   for (const name of existsSync(local(root, notesRel)) ? readdirSync(local(root, notesRel)) : [])
-    if (!sources.includes(`${name}.json`))
+    if (!name.startsWith('.') && !sources.includes(`${name}.json`))
       throw Error(
         `${notesRel}/${name} names no active record kept as JSON (${config.records}/${name}.json): move its notes to the record or its archive entry`,
       );

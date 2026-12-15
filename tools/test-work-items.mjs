@@ -4159,6 +4159,7 @@ test('B-189-T03: note fragments render with the record notes, newest first', (t)
   writeFileSync(join(notes, '2026-12-09-later.md'), 'A later invented note,\nover two lines.\n');
   writeFileSync(join(notes, '2026-12-05-earlier.md'), 'An earlier invented note.\n');
   writeFileSync(join(notes, '2026-12-09-again.md'), 'Same day, another note.\n');
+  writeFileSync(join(notes, '.DS_Store'), 'a file the system writes'); // ignored, as a hidden file
   assert.equal(
     notesOf(recordText(root, planned, 'F-001.md', [])),
     '2026-12-09: Same day, another note. 2026-12-09: A later invented note, over two lines. 2026-12-07: opened. ' +
