@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T08:23:36.034Z",
+  "reviewed": "2026-12-15T10:08:53.736Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "a896e6653e8b311576aafeda50a4f4cd94c5ab87b5e973bab6544872fa43f4fd",
+    "docs/agents/parallel-work-landing.md": "dda2b7b76751564219811839832cf72eae0031ad54853cb247d518e96c1fae6e",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "81ea54d09382d9efd68af429e021a6ba0019527100fa69bb8570c3b3826f4fed",
     "docs/agents/parallel-work.md": "576a9067719a44ffbeccfc6a2df07d4cc63ea2819328987b1db49c817c2ad013",
