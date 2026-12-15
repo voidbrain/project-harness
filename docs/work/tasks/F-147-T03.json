@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-147-T03",
+  "parent": "F-147",
+  "title": "Free-disk guard before heavy work and installs; check:freshness reports worktrees holding installs",
+  "goal": "Free-disk guard before heavy work and installs; check:freshness reports worktrees holding installs",
+  "status": "planned",
+  "acceptance": [
+    "The heavy-test lock and the install step refuse to start below a free-disk threshold (default 10 GB, .harness.json setting) with a message naming the worktree sweep; an invalid setting is named; check:freshness lists worktrees holding installs and their total size; tests for the threshold and the invalid setting, committed failing first."
+  ],
+  "dependsOn": [
+    "F-147-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
