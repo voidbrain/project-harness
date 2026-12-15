@@ -4,7 +4,7 @@
   "parent": "B-177",
   "title": "Regenerate derived archive recap on the merge train (failing test first)",
   "goal": "Regenerate derived archive recap on the merge train (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-177-T01: a test, committed failing first, shows that after a train merges members that change a derived archive recap, the train branch carries the regenerated recap (or the recap does not depend on merge order), so check:backlog passes on the train; merge-when-green regenerates each declared derived output it owns (views and the archive recap) through the project's hook.",
     "2026-12-14, implemented: merge-when-green's buildTrain, after the views, runs the project's own tools/archive-recap.mjs in the train worktree when the project has it and commits 'Regenerate the archive recap (merge train)'; a tool that refuses (an interleaved archive, B-160) writes nothing and the train's CI names it. tools/test-merge-train.mjs 'a train whose members change the archive carries the regenerated archive recap (B-177)' was committed failing first (two members appending under merge=union left a recap with four rows for two weeks) and passes: the archive on main equals its regenerated recap."
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-14",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
