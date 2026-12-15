@@ -1,55 +1,14 @@
 # Project harness backlog
 
-Current work ledger, reviewed 15 December 2026 against main `1b64e26` (full audit 2026-12-15: PRs #493–#571 merged on green CI). History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 15 December 2026 against main `3858a99` (PRs #572–#578 merged on green CI; releases 14.5.4 to 14.6.1). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 9 h across 14 open steps of 3 features and 3 other records. Generated from the task files.
+**Remaining effort:** 7 h across 10 open steps of 3 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
-
-### <a id="b-191"></a>[🐞 B-191](#top)
-
-**merge-when-green stops on a gate job that failed only because a job it needs never started, instead of B-134's one rerun**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-191-T01 — merge-when-green reruns once a gate that failed only on an unstarted needed job (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found reviewing 𖣂 NERV#1788, which splits the required validate job into parallel tests and checks jobs, with validate needs: [plan, checks, tests] and if: always(). When GitHub cancels tests or checks before a runner takes it, validate still runs and ends as failure, not cancelled. merge-when-green's B-134 rerun asked every failing check to be an unstarted cancelled job, so the failing list [checks (unstarted), validate (ran, failed)] read as 'a check failed' and the PR went back to its owner instead of one rerun. |
-| **Reproduce** | In tools/test-tools.mjs, the B-134 lander test: a PR whose checks are tests SUCCESS, checks CANCELLED with no runner and no step, validate FAILURE that started after checks ended; with --one the lander prints '#7: failed: checks, validate' (exit 3), in train mode '#7: not ready (a check failed)'. |
-| **Check** | B-191-T01: a test, committed failing first, in both --one and train mode: an unstarted dependency plus a failed gate reruns the run once and merges once green; the same again after that rerun stops with no second rerun; a job that ran and failed (tests) beside an unstarted job and a failed gate is never rerun, nor with every job started. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-191-t01"></a>B-191-T01 — merge-when-green reruns once a gate that failed only on an unstarted needed job (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #578 implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-191.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-191-T01: PR #578 implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -57,9 +16,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | ⏳ | — | — |
 
-💻 **→** Next: B-189-T01 — Design note: options to stop shared-record conflicts (Implemented; verification pending).
+💻 **→** Next: B-189-T05 — Measure one week after 14.6.0 reaches NERV (Planned).
 
 | | |
 |---|---|
@@ -71,17 +30,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-189-t01"></a>B-189-T01 — Design note: options to stop shared-record conflicts | — | 0 h | 2 h | Implemented; verification pending | — | — | templates-and-rules | PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md |
-| 🟢 Small | <a id="b-189-t03"></a>B-189-T03 — Implement note fragments (option A) | — | 0 h | 0 h | Implemented; verification pending | — | [B-189-T05](#b-189-t05) | templates-and-rules | PR #577 recorded |
-| 🟢 Small | <a id="b-189-t04"></a>B-189-T04 — Style guide entries one file each | — | 0 h | 0 h | Implemented; verification pending | — | [B-189-T05](#b-189-t05) | templates-and-rules | PR #577 recorded |
-| 🟡 Medium | <a id="b-189-t05"></a>B-189-T05 — Measure one week after 14.6.0 reaches NERV | — | 0 h | 2 h | Planned | [B-189-T03](#b-189-t03), [B-189-T04](#b-189-t04), not before 2026-12-23 | — | templates-and-rules | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 5 steps recorded) | 4 h | 1 of 5 completed | | | | |
+| 🟡 Medium | <a id="b-189-t05"></a>B-189-T05 — Measure one week after 14.6.0 reaches NERV | — | 0 h | 2 h | Planned | not before 2026-12-23 | — | templates-and-rules | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 5 steps recorded) | 2 h | 4 of 5 completed | | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (4)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
+| — | <a id="b-189-t01"></a>B-189-T01 — Design note: options to stop shared-record conflicts | — | 0 h | Completed | PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md |
 | — | <a id="b-189-t02"></a>B-189-T02 — Owner chooses an option | — | 0 h | Completed | — |
+| — | <a id="b-189-t03"></a>B-189-T03 — Implement note fragments (option A) | — | 0 h | Completed | PR #577 recorded |
+| — | <a id="b-189-t04"></a>B-189-T04 — Style guide entries one file each | — | 0 h | Completed | PR #577 recorded |
 
 </details>
 
