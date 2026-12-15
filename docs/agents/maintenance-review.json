@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T19:53:19.649Z",
+  "reviewed": "2026-12-15T22:43:29.895Z",
   "policy": "eee735e6467d8551b794b0977978f43431d583fe9743db9d86e2e6f94a9927e6",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
-    "APPLY.md": "1d150f187a835d252db94d95ec4a7f80926e6a92614d41bb381457b93ce877d2",
+    "APPLY.md": "57937c4f14d3c2a29a0497287a55b3b71f5d01c65cdca16cbb7f51123a452fe1",
     "core/AGENTS.md": "be5ae6412955a01c0a591e8e7343344b2902b6c85dfa4ce6544052d5a4365ea0",
     "core/docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "core/docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
@@ -49,7 +49,7 @@
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
-    "docs/apply/reconcile.md": "f77aa35343a6a607d2117e8da1815599d21db2ac9dab6bfb740a0c34fc9698a3",
+    "docs/apply/reconcile.md": "726652fd7b20f79897d29f630380da1a9db1a495151d085d3c32b88dead8486a",
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
@@ -434,6 +434,12 @@
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
       "evidence": "B-191-T01 in #578: B-134 rerun also covers a gate job named in .harness.json lander.gateJobs that failed only because a job it needs was cancelled before any runner took it (it started after every other job of its run ended, one failed step, run attempt 1, jobs read page by page); a malformed gateJobs stops with a plain message; failing tests first in tools/test-tools.mjs (--one and train mode); three fresh-context reviews addressed"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/14-5.md",
+      "evidence": "F-148-T02: apply/upgrades/14.md split by trigger (14.5.0 to 14.7.0 to 14-5.md, text moved unchanged, each moved heading kept as a stub in 14.md; APPLY.md and reconcile.md link both); check:rule-load: 14.md within budget, check:rules and check:template pass."
     }
   ]
 }
