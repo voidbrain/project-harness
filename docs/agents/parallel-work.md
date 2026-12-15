@@ -20,6 +20,8 @@ Every worktree holds its own install (one `node_modules` per worktree: [landing 
 
 `npm run worktree:sweep` (`tools/worktree-sweep.mjs`, F-147-T02) lists every worktree of the repository with the size of its installs and build output and says what it would do; with `-- --apply` it frees them in each worktree that is clean, pushed, idle for 30 minutes (`--idle N`) and has no process inside, and removes a worktree whose branch is merged. It never touches the primary checkout, a locked, dirty or unpushed worktree, or one with a process inside.
 
+The install (`npm run deps:install`) refuses to start below `disk.minFreeGB` of free disk (`.harness.json`, default 10 GB), and a project runs `node tools/worktree-sweep.mjs --check-disk` before other heavy work (full tests, browser runs, builds); `check:freshness` lists the other worktrees holding installs and their total size (F-147-T03).
+
 ## Landing queue
 
 Moved to [landing queue](parallel-work-landing.md): "Landing queue" (F-133).

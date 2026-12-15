@@ -7,7 +7,18 @@
 // process runs inside; a worktree whose branch is merged into the default branch is removed instead. A dry run
 // (the default) only says what it would do. It never touches the primary checkout, a locked worktree, a dirty or
 // unpushed one, or one with a process inside (lsof, else /proc; when neither answers, none is touched).
-import { existsSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from 'node:fs';
+// F-147-T03: `--check-disk` (and diskCheck, which deps:install runs first) refuses heavy work below disk.minFreeGB of
+// free space (.harness.json, default 10; 0 turns it off): exit 1 below it, 2 on an invalid setting.
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  rmSync,
+  statfsSync,
+  statSync,
+} from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -161,8 +172,44 @@ export function sweep(cwd, { apply = false, idle = 30, now = Date.now() } = {}) 
   });
 }
 
+/** Free space against disk.minFreeGB: { ok, freeGB, minGB, message }; throws on an invalid setting. */
+export function diskCheck(root) {
+  let stamp = {};
+  try {
+    stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
+  } catch {
+    /* no stamp: the default */
+  }
+  const minGB = stamp.disk?.minFreeGB === undefined ? 10 : stamp.disk.minFreeGB;
+  if (typeof minGB !== 'number' || !(minGB >= 0))
+    throw Error(
+      `disk.minFreeGB in .harness.json is a number of GB, 0 or more (0 turns the guard off); found ${JSON.stringify(minGB)}`,
+    );
+  const { bavail, bsize } = statfsSync(root);
+  const freeGB = (bavail * bsize) / 1024 ** 3;
+  const ok = minGB === 0 || freeGB >= minGB;
+  return {
+    ok,
+    freeGB,
+    minGB,
+    message: ok
+      ? `${freeGB.toFixed(1)} GB free (disk.minFreeGB ${minGB}).`
+      : `${freeGB.toFixed(1)} GB free, below disk.minFreeGB ${minGB} GB: free idle installs first with npm run worktree:sweep (node tools/worktree-sweep.mjs; a dry run, then --apply), then start again.`,
+  };
+}
+
 if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === '--check-disk') {
+    try {
+      const d = diskCheck(git(process.cwd(), 'rev-parse', '--show-toplevel') ?? process.cwd());
+      (d.ok ? console.log : console.error)(d.message);
+      process.exit(d.ok ? 0 : 1);
+    } catch (e) {
+      console.error(e.message);
+      process.exit(2);
+    }
+  }
   let apply = false,
     idle = 30;
   try {
@@ -172,7 +219,7 @@ if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.
         const v = args[++i];
         idle = Number(v);
         if (!/^\d+$/.test(v ?? '')) throw Error('--idle takes whole minutes (0 or more)');
-      } else throw Error(`unknown option ${args[i]}: use [--apply] [--idle N]`);
+      } else throw Error(`unknown option ${args[i]}: use [--apply] [--idle N] or --check-disk`);
     }
   } catch (e) {
     console.error(`worktree-sweep: ${e.message}`);
