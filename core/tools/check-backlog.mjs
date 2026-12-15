@@ -357,9 +357,17 @@ const recordBudget = stamp.rules?.budgets?.record ?? 1500;
 for (let i = 0; i < headings.length; i++) {
   const id = headings[i][1];
   const source = new URL(`../docs/work/records/${id}.md`, import.meta.url);
-  const body = existsSync(source)
-    ? readFileSync(source, 'utf8')
-    : records.slice(headings[i].index, headings[i + 1]?.index ?? records.length);
+  // B-189: a record's note fragments (docs/work/notes/<ID>/) count toward its size
+  const notes = new URL(`../docs/work/notes/${id}/`, import.meta.url);
+  const body =
+    (existsSync(source)
+      ? readFileSync(source, 'utf8')
+      : records.slice(headings[i].index, headings[i + 1]?.index ?? records.length)) +
+    (existsSync(notes)
+      ? readdirSync(notes)
+          .map((f) => readFileSync(new URL(f, notes), 'utf8'))
+          .join('')
+      : '');
   const tokens = Math.ceil(body.length / 4);
   if (tokens > recordBudget)
     warnings.push(
@@ -514,6 +522,9 @@ if (mocks.size && existsSync(taskDir))
       );
   }
 assert(!mockProblems.length, mockProblems.join('\n'));
+// B-189-T04: style guide entries (docs/style-guide/entries/) are one list item each and the guide has the line they show
+// at; new.mjs style-guide reads them the same way.
+if (existsSync(resolve(root, 'docs/style-guide/entries'))) (await import('./new.mjs')).styleGuide(root);
 // a workflow command's message escapes %, CR and LF
 const annotate = (text) => text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 for (const w of warnings)

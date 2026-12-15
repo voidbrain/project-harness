@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T18:30:28.747Z",
+  "reviewed": "2026-12-15T18:53:34.601Z",
   "policy": "eee735e6467d8551b794b0977978f43431d583fe9743db9d86e2e6f94a9927e6",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
     "APPLY.md": "1d150f187a835d252db94d95ec4a7f80926e6a92614d41bb381457b93ce877d2",
-    "core/AGENTS.md": "d3c00c5d956e41ae60ab2e3cc98a137ebd64c01a8126d9cd3b63a88245291e0d",
+    "core/AGENTS.md": "be5ae6412955a01c0a591e8e7343344b2902b6c85dfa4ce6544052d5a4365ea0",
     "core/docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "core/docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -68,13 +68,13 @@
     "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records.md": "a0c05a78d73c655a33fb9e044423b3a5fe0808c3f134153381792dac51669496",
+    "docs/backlog/records.md": "313a7c85fee4873654c559d2a81abc224c6b5b6e06a9c19643ca57e9f8b79cc1",
     "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
     "docs/backlog/step-fields.md": "b6e31d9eab0ca16969f18e0a0b2143a3abe94a9f0a7e0db06c43ff8660d826c0",
     "docs/backlog/steps.md": "e480d9ca8a80c1df06c0c3c627cc8ce53c494f1f5e779ccf1487b9dcdf250ba5",
     "tools/task-claims.mjs": "38e261747c07a61846dc2a215ad3355f2c4556bca08317cf999a75728580953e",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "5743bcef90729449a35237ca29fc81409dfe999ec8970b4c7e9640ee7729e887"
+    "tools/work-items.mjs": "35f33919357342a8fbf057cdb48194ab8a5a80a816f9ad520272a58d11505d74"
   },
   "measurements": {
     "samples": 3,
@@ -422,6 +422,12 @@
       "disposition": "implemented",
       "target": "core/docs/STYLE-GUIDE.md",
       "evidence": "B-189-T04: style guide component entries one file each under docs/style-guide/entries/ (new.mjs style-entry), shown at the <!-- style-entries --> line (new.mjs style-guide); AGENTS style line names the printer; the update-in-same-PR rule kept. Failing test first in tools/test-new.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-backlog.mjs",
+      "evidence": "B-189 review of #577: style entries validated in check:backlog (CI), timed note names <date>-<HHMM>-<slug>.md sorted newest first, links in a fragment relocated, orphan-notes error names the archive file, notes folder read beside workItems.records and four-digit IDs in check-pr-record and reconcile-draft, fragments counted in the record budget; failing tests first (65d4375f)"
     }
   ]
 }

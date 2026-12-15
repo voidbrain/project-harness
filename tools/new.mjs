@@ -41,8 +41,8 @@ function paths(root) {
   if (!c?.enabled) throw Error('new.mjs record|step needs workItems.enabled in .harness.json');
   return { records: join(root, c.records), tasks: join(root, c.tasks) };
 }
-// B-189-T03: a note on a record kept as JSON is one file of its own, docs/work/notes/<ID>/<date>-<slug>.md, so two PRs
-// that each add a note never edit the same file; the record view merges the notes by date (work-items.mjs).
+// B-189-T03: a note on a record kept as JSON is one file of its own, docs/work/notes/<ID>/<date>-<HHMM>-<slug>.md (UTC),
+// so two PRs that each add a note never edit the same file; the record view merges the notes by date (work-items.mjs).
 const slugOf = (text) =>
   text
     .toLowerCase()
@@ -53,7 +53,8 @@ const slugOf = (text) =>
     .join('-')
     .slice(0, 60)
     .replace(/-$/, '') || 'note';
-function noteFile(root, id, text, date, slug = slugOf(text)) {
+const utcTime = () => new Date().toISOString().slice(11, 16).replace(':', '');
+function noteFile(root, id, text, date, time, slug = slugOf(text)) {
   const { records } = paths(root);
   if (!existsSync(join(records, `${id}.json`)))
     throw Error(
@@ -62,13 +63,13 @@ function noteFile(root, id, text, date, slug = slugOf(text)) {
         : `No active record ${id}`,
     );
   if (/^\s*\|/m.test(text)) throw Error('A note holds no table');
-  const file = `${notesDir(settings(root))}/${id}/${date}-${slug}.md`;
+  const file = `${notesDir(settings(root))}/${id}/${date}-${time}-${slug}.md`;
   if (existsSync(join(root, file))) throw Error(`${file} already exists: give the note other words`);
   return file;
 }
-export function note(root, id, args, date = today()) {
+export function note(root, id, args, date = today(), time = utcTime()) {
   const text = one(options(args, ['text']), 'text').trim();
-  const file = noteFile(root, id, text, date);
+  const file = noteFile(root, id, text, date, time);
   mkdirSync(dirname(join(root, file)), { recursive: true });
   writeFileSync(join(root, file), text + '\n');
   return { file };
@@ -842,7 +843,7 @@ export function checkRelease(root) {
     problems.push(`VERSION ${version} but package.json names another`);
   return problems;
 }
-export function release(root, args, date = today()) {
+export function release(root, args, date = today(), time = utcTime()) {
   // Every input and file is read and checked first; nothing is written until all of it is valid.
   const o = options(args, ['version', 'headline', 'summary', 'record']);
   const version = one(o, 'version');
@@ -863,7 +864,7 @@ export function release(root, args, date = today()) {
     if (existsSync(join(paths(root).records, `${record}.json`))) {
       const line = said.slice(date.length + 2);
       out.set(
-        join(root, noteFile(root, record, line, date, `release-${version.replaceAll('.', '-')}-prepared`)),
+        join(root, noteFile(root, record, line, date, time, `release-${version.replaceAll('.', '-')}-prepared`)),
         line + '\n',
       );
     } else if (!text.includes(lead)) throw Error(`${record} has no Next action / closure evidence line`);
@@ -1039,7 +1040,7 @@ const USAGE = `node tools/new.mjs <kind> [options]
              prints the owner's copy-paste steps, each with its expected result
   audit --topic T --baseline SHA --reviewed ISO-TIME [--areas code,tests…]  writes the report and manifest to fill in
   release --version X.Y.Z --headline H --summary S [--record ID]  bumps VERSION and adds the CHANGELOG entry
-  note <ID> --text T                                         writes docs/work/notes/<ID>/<date>-<slug>.md (a record
+  note <ID> --text T                                         writes docs/work/notes/<ID>/<date>-<HHMM>-<slug>.md (a record
              kept as JSON; one file per note, so parallel PRs do not conflict)
   style-entry --name N --text T                              writes docs/style-guide/entries/<slug>.md
   style-guide                                                prints docs/STYLE-GUIDE.md with its entries in place

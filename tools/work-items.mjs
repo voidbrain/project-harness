@@ -1171,26 +1171,31 @@ function jsonRecord(root, config, id, steps) {
     `| Reviewed | ${data.reviewed} |\n\n</details>\n\n---\n\n`
   );
 }
-// B-189-T03: a record's notes may be one file per note, <ID>/<YYYY-MM-DD>-<slug>.md in the notes folder beside the
-// records folder (docs/work/notes), so parallel PRs that each add a note never edit the same file.
+// B-189-T03: a record's notes may be one file per note, <ID>/<YYYY-MM-DD>-<HHMM>-<slug>.md (UTC time; names without
+// one stay valid) in the notes folder beside the records folder (docs/work/notes), so parallel PRs that each add a
+// note never edit the same file.
 export const notesDir = (config) => `${dirname(config.records)}/notes`;
-const NOTE_FILE = /^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
-// Newest first; notes of one day in file-name order.
+const NOTE_FILE = /^(\d{4}-\d{2}-\d{2})-(?:(\d{4})-)?[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+// Newest first: by day, then time (an untimed note after the timed ones of its day), then file name. A relative link
+// is rewritten from the note's folder to the record's, where the rendered notes stand.
 function noteFragments(root, config, id) {
   const rel = `${notesDir(config)}/${id}`;
   const folder = local(root, rel);
   if (!existsSync(folder)) return [];
+  const recordFile = local(root, `${config.records}/${id}.md`);
   return readdirSync(folder)
     .filter((name) => !name.startsWith('.')) // .DS_Store and the like
     .map((name) => {
-      const date = NOTE_FILE.exec(name)?.[1];
-      if (!isDay(date)) throw Error(`${rel}/${name}: a note file is named <YYYY-MM-DD>-<lowercase-slug>.md`);
+      const [, date, time = ''] = NOTE_FILE.exec(name) ?? [];
+      if (!isDay(date) || (time && (time.slice(0, 2) > '23' || time.slice(2) > '59')))
+        throw Error(`${rel}/${name}: a note file is named <YYYY-MM-DD>-<HHMM>-<lowercase-slug>.md`);
       const text = readFileSync(join(folder, name), 'utf8').trim();
       if (!text) throw Error(`${rel}/${name}: the note is empty`);
       if (/^\s*\|/m.test(text)) throw Error(`${rel}/${name}: a note holds no table`);
-      return { date, name, text: text.replace(/\s*\n\s*/g, ' ') };
+      const moved = relocateLinks(text, join(folder, name), recordFile);
+      return { date, key: `${date} ${time}`, name, text: moved.replace(/\s*\n\s*/g, ' ') };
     })
-    .sort((a, b) => (a.date === b.date ? (a.name < b.name ? -1 : 1) : a.date < b.date ? 1 : -1));
+    .sort((a, b) => (a.key === b.key ? (a.name < b.name ? -1 : 1) : a.key < b.key ? 1 : -1));
 }
 // The record's own ## Notes paragraphs keep their order; each fragment goes before the first dated paragraph older
 // than it, the rest after them.
@@ -1974,13 +1979,23 @@ export function checkWorkItems(root = process.cwd()) {
         throw Error(
           `${f} has no ${f.slice(0, -3)}.json: the records are kept as JSON and prose; run work-items migrate (node tools/work-items.mjs migrate)`,
         );
-  // B-189-T03: a notes folder belongs to an active record kept as JSON; the ledger shows no other's.
+  // B-189-T03: a notes folder belongs to an active record kept as JSON; the ledger shows no other's. One left by a PR
+  // that raced the record's close goes into the archive, which only grows (BACKLOG-RULES, closure).
   const notesRel = notesDir(config);
-  for (const name of existsSync(local(root, notesRel)) ? readdirSync(local(root, notesRel)) : [])
-    if (!name.startsWith('.') && !sources.includes(`${name}.json`))
-      throw Error(
-        `${notesRel}/${name} names no active record kept as JSON (${config.records}/${name}.json): move its notes to the record or its archive entry`,
-      );
+  for (const name of existsSync(local(root, notesRel)) ? readdirSync(local(root, notesRel)) : []) {
+    if (name.startsWith('.') || sources.includes(`${name}.json`)) continue;
+    const archiveDir = local(root, 'docs/archive');
+    const archive = (existsSync(archiveDir) ? readdirSync(archiveDir) : [])
+      .filter((f) => /^backlog-\d{4}\.md$/.test(f))
+      .sort()
+      .reverse()
+      .find((f) => new RegExp(`^### ${name}$`, 'm').test(readFileSync(join(archiveDir, f), 'utf8')));
+    throw Error(
+      archive
+        ? `${notesRel}/${name}: ${name} was closed into docs/archive/${archive}: add each note to its entry there as a new dated line (the archive only grows), then delete ${notesRel}/${name}; no command does this`
+        : `${notesRel}/${name}: ${name} is not an active record kept as JSON, and no docs/archive/backlog-<year>.md names it: move the notes to the right record, or delete the folder`,
+    );
+  }
   const expected = renderLedger(root, config);
   let actual = expected;
   if (localViews(config)) {

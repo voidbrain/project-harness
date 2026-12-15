@@ -22,6 +22,15 @@ const files = (dir, pattern) =>
         .map((name) => join(dir, name))
     : [];
 
+function notesFolder(root) {
+  let records = 'docs/work/records';
+  try {
+    records = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')).workItems?.records ?? records;
+  } catch {
+    /* no stamp: the default folders */
+  }
+  return join(root, records, '..', 'notes');
+}
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
@@ -35,8 +44,8 @@ export function findPrReferences(root, pr, repo = '') {
   const found = [];
   for (const path of [
     ...files(join(root, 'docs/work/records'), /\.md$/),
-    // B-189-T03: a record's note fragments
-    ...files(join(root, 'docs/work/notes'), /^[BF]-\d{3,}$/).flatMap((dir) => files(dir, /\.md$/)),
+    // B-189-T03: a record's note fragments, in the notes folder beside workItems.records
+    ...files(notesFolder(root), /^[BF]-\d{3,}$/).flatMap((dir) => files(dir, /\.md$/)),
     ...files(join(root, 'docs'), /^BACKLOG\.md$/),
     ...files(join(root, 'docs/archive'), /\.md$/),
   ])
