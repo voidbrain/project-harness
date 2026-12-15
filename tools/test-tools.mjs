@@ -1881,6 +1881,32 @@ esac
     assert.match(r.out, /#7: checks was cancelled before any runner took it; rerunning it once/);
     assert.match(r.out, /#7: validate failed only because a job it needs never started; rerunning it once/);
     assert.equal(log(), 'rerun 17 --failed\nmerge 7\n');
+    // B-192: NERV's graph: tests never started, validate (the gate, needs tests, always()) failed on it, full-suite
+    // (needs validate, always()) started after validate ended and failed too, windows ran beside tests. full-suite is a
+    // dependant of the gate: it neither keeps the gate from counting nor stops the rerun. One rerun, then merged.
+    const nervChecks = (run, base, suite = 'FAILURE') => [
+      ok,
+      check(run, base, 'tests', 'CANCELLED'),
+      check(run, base + 1, 'windows', 'SUCCESS'),
+      check(run, base + 2, 'validate', 'FAILURE'),
+      check(run, base + 3, 'full-suite', suite),
+    ];
+    const nervJobs = (run, base, suite = [8, 9]) => ({
+      [base]: cutJob(run, base, 2),
+      [base + 1]: ranJob(run, base + 1, 1, 4, [step('success')]),
+      [base + 2]: ranJob(run, base + 2, 5, 7),
+      [base + 3]: ranJob(run, base + 3, suite[0], suite[1]),
+    });
+    r = scenario([nervChecks(30, 160), nervChecks(30, 160)], green, nervJobs(30, 160), args);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /#7: validate failed only because a job it needs never started; rerunning it once/);
+    assert.equal(log(), 'rerun 30 --failed\nmerge 7\n');
+    // a passing dependant that ended after the gate started does not keep the gate from counting either
+    r = scenario([nervChecks(31, 170, 'SUCCESS'), nervChecks(31, 170, 'SUCCESS')], green, nervJobs(31, 170), args);
+    assert.equal(r.code, 0, r.out);
+    assert.equal(log(), 'rerun 31 --failed\nmerge 7\n');
+    // a failed job that started before the gate ended is no dependant: it ran beside the gate, so no rerun
+    noRerun('full-suite beside the gate', nervChecks(32, 180), nervJobs(32, 180, [6, 9]), args);
     // the gate started the minute the last other job of its run ended: still a gate
     r = scenario(
       [gateChecks(17, 30), gateChecks(17, 30)],
