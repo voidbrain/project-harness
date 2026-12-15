@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T19:09:21.723Z",
+  "reviewed": "2026-12-15T19:53:19.649Z",
   "policy": "eee735e6467d8551b794b0977978f43431d583fe9743db9d86e2e6f94a9927e6",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
@@ -57,7 +57,7 @@
     "docs/apply/write-disk.md": "6e3c9afedded1d6eebde9ffb34b203e80caad85d1f1fd635150a0a0a7b3cffbf",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
-    "docs/apply/write-tools.md": "bc1807d69e6e91b85bd59150e827d46cca07107e09cd0dc3dd8fab59c2a76a56",
+    "docs/apply/write-tools.md": "6379d9bda3482f9875052df22381a9609cd91f5af124da25f0333bb7f326b4cd",
     "docs/backlog/closure.md": "621d7de170f1cf91b1fdbcbe5024f298a1c72f8fb754af8bae3a1c282d5a3ce1",
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
@@ -428,6 +428,12 @@
       "disposition": "implemented",
       "target": "core/tools/check-backlog.mjs",
       "evidence": "B-189 review of #577: style entries validated in check:backlog (CI), timed note names <date>-<HHMM>-<slug>.md sorted newest first, links in a fragment relocated, orphan-notes error names the archive file, notes folder read beside workItems.records and four-digit IDs in check-pr-record and reconcile-draft, fragments counted in the record budget; failing tests first (65d4375f)"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "B-191-T01 in #578: B-134 rerun also covers a gate job named in .harness.json lander.gateJobs that failed only because a job it needs was cancelled before any runner took it (it started after every other job of its run ended, one failed step, run attempt 1, jobs read page by page); a malformed gateJobs stops with a plain message; failing tests first in tools/test-tools.mjs (--one and train mode); three fresh-context reviews addressed"
     }
   ]
 }
