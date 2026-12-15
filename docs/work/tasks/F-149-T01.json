@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-149-T01",
+  "parent": "F-149",
+  "title": "Owner decides the three audit proposals",
+  "goal": "Owner decides the three audit proposals",
+  "status": "planned",
+  "acceptance": [
+    "F-149-T01: the owner accepts, declines or postpones each proposal; each decision is recorded in the proposals block with its date and words; an accepted one becomes its own step with tests before any change."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-15: three yes/no/later answers. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "ownerLink": "docs/work/records/F-149.md#notes",
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

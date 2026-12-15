@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-148-T01",
+  "parent": "F-148",
+  "title": "Split parallel-work.md and apply/write-tools.md by trigger, text unchanged",
+  "goal": "Split parallel-work.md and apply/write-tools.md by trigger, text unchanged",
+  "status": "planned",
+  "acceptance": [
+    "F-148-T01: text moved unchanged by trigger, as F-133 did (each moved heading kept as a stub that points to its new file, core and root copies identical, stamps, maintenance inputs and the procedure index list any new file); check:rule-load within budgets; check:rules and check:template pass; a mechanical review confirms every moved line is byte-identical; a release carries the core/ change."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1.5
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
