@@ -3,16 +3,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -35,20 +37,35 @@ const tools = toolsIn(root);
 const run = (file, cwd) =>
   spawnSync(process.execPath, [file, '--help'], { cwd, encoding: 'utf8', input: '', timeout: 30000 });
 
-// Runs every main-guarded tool under src with --help, directly and through a symlinked path.
+// Files with size and mtime, to see what a run wrote.
+const snapshot = (dir) =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => join(e.parentPath, e.name))
+    .map((f) => `${relative(dir, f)} ${statSync(f).size} ${statSync(f).mtimeMs}`)
+    .sort()
+    .join('\n');
+
+// B-187-T01: runs every main-guarded tool under src with --help, directly and through a symlinked path, in a temp
+// copy of src (no .git, node_modules or .claude worktrees), so a tool that writes never dirties the checkout; a tool
+// that changes the copy is named in wrote.
 const checkTools = (src) => {
   const tmp = mkdtempSync(join(tmpdir(), 'main module '));
+  const copy = join(tmp, 'copy');
+  cpSync(src, copy, { recursive: true, filter: (p) => !['.git', 'node_modules', '.claude'].includes(basename(p)) });
   const link = join(tmp, 'link');
-  symlinkSync(src, link, 'dir');
+  symlinkSync(copy, link, 'dir');
   const silent = [];
   const mute = [];
   const wrote = [];
   try {
-    for (const tool of toolsIn(src)) {
-      const direct = run(join(src, tool), tmp);
+    for (const tool of toolsIn(copy)) {
+      const before = snapshot(copy);
+      const direct = run(join(copy, tool), tmp);
       const linked = run(join(link, tool), tmp);
       if (!`${direct.stdout}${direct.stderr}`.trim()) mute.push(tool);
       if (linked.status !== direct.status || !`${linked.stdout}${linked.stderr}`.trim()) silent.push(tool);
+      if (snapshot(copy) !== before) wrote.push(tool);
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -61,14 +78,18 @@ test('the main-guard list is found', () => {
   assert.ok(tools.includes('tools/skills.mjs'));
 });
 
-test('every tool with a main guard runs the same through a symlinked path', (t) => {
-  // impact-map.mjs ignores --help and writes its page next to its own folder: remove a page this run created.
-  const pages = ['core/docs/agents/impact-map.md', 'docs/agents/impact-map.md'].map((p) => join(root, p));
-  const created = pages.filter((p) => !existsSync(p));
-  t.after(() => created.forEach((p) => rmSync(p, { force: true })));
-  const { silent, mute } = checkTools(root);
+test('every tool with a main guard runs the same through a symlinked path', () => {
+  const { silent, mute, wrote } = checkTools(root);
   assert.deepEqual(mute, [], 'these print nothing when run directly');
   assert.deepEqual(silent, [], 'started through a symlinked path these did nothing (or exited differently)');
+  // known writers, harmless in the copy: impact-map.mjs has no --help and writes its page next to its own folder;
+  // maintenance.mjs builds the git-ignored ledger docs/BACKLOG.md (built views) before it reads it
+  const writes = ['core/tools/impact-map.mjs', 'tools/impact-map.mjs', 'tools/maintenance.mjs'];
+  assert.deepEqual(
+    wrote.filter((tool) => !writes.includes(tool)),
+    [],
+    'run with --help these wrote files',
+  );
 });
 
 // B-187-T01: the loop ran each tool in the real checkout, so a tool that ignores --help and writes dirtied it unnoticed.
