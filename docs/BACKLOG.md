@@ -239,7 +239,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 6.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-189-T01 — Design note: options to stop shared-record conflicts (Planned).
+💻 **→** Next: B-189-T01 — Design note: options to stop shared-record conflicts (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -251,7 +251,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-189-t01"></a>B-189-T01 — Design note: options to stop shared-record conflicts | — | 0 h | 2 h | Planned | — | [B-189-T02](#b-189-t02) | templates-and-rules | PR #568 records B-189 |
+| 🟡 Medium | <a id="b-189-t01"></a>B-189-T01 — Design note: options to stop shared-record conflicts | — | 0 h | 2 h | Implemented; verification pending | — | [B-189-T02](#b-189-t02) | templates-and-rules | PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md |
 | 🟢 Small | <a id="b-189-t02"></a>B-189-T02 — Owner chooses an option | — | 0 h | 0.25 h | Planned | [B-189-T01](#b-189-t01) | [B-189-T03](#b-189-t03) | templates-and-rules | — |
 | 🟡 Medium | <a id="b-189-t03"></a>B-189-T03 — Implement the chosen option | — | 0 h | 4 h | Planned | [B-189-T02](#b-189-t02) | — | templates-and-rules | — |
 | 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6.25 h | 0 of 3 completed | | | | |
@@ -263,7 +263,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-189-T01: PR #568 records B-189. — |
+| PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
