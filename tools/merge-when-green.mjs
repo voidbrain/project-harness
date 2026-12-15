@@ -386,7 +386,8 @@ const runJobs = (run) => {
   }
 };
 // B-192: the names of the jobs that need a gate job, directly or through other jobs, read from the `needs:` of the
-// run's workflow file at the run's head; an empty set when the file cannot be read or parsed (no job is a dependant).
+// run's workflow file at the run's head; an empty set when the file cannot be read or parsed, or when two of its jobs
+// share a display name (no job is a dependant).
 const workflowNeeds = (text) => {
   const lines = text.split('\n');
   const at = lines.findIndex((l) => /^jobs:\s*$/.test(l));
@@ -431,7 +432,9 @@ const dependantsOf = (run, gateName) => {
     if (!path || !sha) return new Set();
     const { content } = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/contents/${path}?ref=${sha}`));
     const jobs = workflowNeeds(Buffer.from(content, 'base64').toString('utf8'));
-    const gate = [...(jobs ?? [])].find(([, j]) => j.name === gateName)?.[0];
+    // two jobs with one display name: a check's name cannot tell them apart, so none is a dependant
+    if (!jobs || new Set([...jobs.values()].map((j) => j.name)).size !== jobs.size) return new Set();
+    const gate = [...jobs].find(([, j]) => j.name === gateName)?.[0];
     if (!gate) return new Set();
     const ids = new Set([gate]);
     for (let grew = true; grew;) {
