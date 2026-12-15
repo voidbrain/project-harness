@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 33 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 34 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8347,6 +8347,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-15: #551; released in v14.5.0 (release #556, train #557); released in v14.5.0. 2026-12-15: released in 14.5.0 (#551; release #556). 2026-12-15: re-check of #551 fixed, failing test first (tools/test-worktree-sweep.mjs, "only fast-forwarded"): a lane that only fast-forwarded to main, then main moved again, was removed as merged. Merged now needs a commit the lane made in its branch reflog (commit, commit (amend) or commit (merge)); a fast-forward, reset or pull alone never counts. 2026-12-15: review of #551 fixed on the same branch, failing tests first (tools/test-worktree-sweep.mjs, tools/test-tools.mjs, "review of #551"). Blocker: a branch with no commits of its own or a detached worktree counted as merged once main moved; now merged means on origin, with commits beyond the point its reflog says it was created at, all on the default branch, and a detached worktree is never removed. The process check also reads open files (lsof -n -P, else /proc fds), not only working folders, and runs again just before freeing or removing. check:freshness lists worktrees holding installs without du (11 s on 94 worktrees); the sweep keeps the sizes. The new disk key needs no stamp schema change: check:template does not list stamp keys. 2026-12-15: F-147-T01, F-147-T02 and F-147-T03 implemented in #551 (branch queue/ha2-1215), failing tests first. T01: parallel-work.md "Free the lane's disk" (core and this copy) and the new.mjs brief rule. T02: tools/worktree-sweep.mjs (copied, worktree:sweep), dry run by default, --apply frees installs in clean, pushed, idle worktrees with no process inside and removes merged worktrees (their local branch stays). T03: deps:install refuses below disk.minFreeGB (default 10, 0 off); the template has no heavy-test lock of its own, so a project runs node tools/worktree-sweep.mjs --check-disk before its lock or heavy script; check:freshness lists other worktrees holding installs and their total size. Assumption, cheap to undo: idle is measured from the last HEAD move or install change; a worktree still at the default tip is never removed as merged. 2026-12-15: opened; first step F-147-T01. PR / evidence: #551.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-184
+
+**The lander builds no train while a listed PR keeps getting new heads**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🔴 Large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.5.1.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15 on NERV (voidbrain/nerv): tools/merge-when-green.mjs (core/tools copy; `if (running.length && !(overdue && ready.length))` near line 858) builds no train while any listed PR has checks running, until that PR has been pending PENDING_ROUNDS (10) rounds on the same head. The B-152 pendingRounds counter (near line 778) resets whenever the head changes. Stewards pushed fixes to listed PRs all day, so one lander run (started 03:41 with 22 PRs) built no train from 05:26 to 10:17 while 5+ PRs were ready ("ready; left for the next train" repeated); a restarted run did the same. Ready PRs wait without bound. |
+| **Reproduce** | With a fake gh: PR 1 gets a new head every round (checks always running), PRs 2 and 3 are ready; node tools/merge-when-green.mjs 1 2 3 never builds a train. |
+| **Check** | B-152 and F-141 are closed and do not cover it. B-184-T01: test first, failing today: a fake gh where one listed PR gets a new head every round while two others are ready builds a train of the two within a bounded number of rounds (count rounds per PR not per head for the wait decision, or build from the ready PRs after N rounds of any waiting, or a wall-clock cap); then the fix, a README or parallel-work-landing.md line, maintenance evidence. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: #559; released in v14.5.1 (release #560); released in v14.5.1. 2026-12-15: release 14.5.1 prepared in #560 (VERSION, CHANGELOG). 2026-12-15: opened; first step B-184-T01. 2026-12-15: opened in #559 (records only). 2026-12-15: B-184-T01 implemented in #559: ready PRs wait ten rounds at most for running checks, then the train lands without them.
 
 **Estimates:** No remaining effort.
 
