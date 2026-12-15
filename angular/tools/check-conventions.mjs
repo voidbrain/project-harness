@@ -47,6 +47,25 @@ if (
   process.exit(1);
 }
 const sourceRoots = SOURCE_DIRS.map((dir) => join(root, dir) + sep);
+// B-182: files the project declares as its public API besides package.json's (conventions.publicEntries), relative to
+// the repository root, e.g. ["src/index.ts"].
+const PUBLIC_ENTRIES = conventions?.publicEntries ?? [];
+if (
+  !Array.isArray(PUBLIC_ENTRIES) ||
+  PUBLIC_ENTRIES.some(
+    (f) =>
+      typeof f !== 'string' ||
+      !f ||
+      isAbsolute(f) ||
+      f.includes('\\') ||
+      f.split('/').includes('..'),
+  )
+) {
+  console.error(
+    `conventions.publicEntries in .harness.json must list files inside the repository: ${JSON.stringify(PUBLIC_ENTRIES)}`,
+  );
+  process.exit(1);
+}
 // Version-specific defaults must not reject explicit settings on older supported projects.
 const packageFile = join(root, 'package.json');
 const pkg = existsSync(packageFile) ? JSON.parse(readFileSync(packageFile, 'utf8')) : {};
@@ -168,9 +187,10 @@ for (const file of app) {
       report(file, m.index, 'use inject() instead of constructor injection');
 }
 
-// B-182: a package's API is used outside the repository. What its entry points export (a source folder's index.ts,
-// and the files package.json's main, module, types and exports name, a .js path read as its .ts source) is public,
-// with what they re-export: all of a module's exports through `export *`, the named ones through `export { … } from`.
+// B-182: a package's API is used outside the repository. What its declared entries export (the files package.json's
+// exports and types name in a package that is not private, a .js path read as its .ts source, and
+// conventions.publicEntries) is public, with what they re-export: all of a module's exports through `export *`, the
+// named ones through `export { … } from`. A source folder's index.ts and a private app's main are not API.
 const sourceOf = (path) =>
   [path, path.replace(/\.m?js$/, '.ts'), `${path}.ts`, join(path, 'index.ts')].find(
     (f) => text[f] !== undefined,
@@ -211,12 +231,10 @@ const declared = (value) =>
       ? Object.values(value).flatMap(declared)
       : [];
 for (const entry of [
-  ...SOURCE_DIRS.map((dir) => join(root, dir, 'index.ts')),
-  ...[pkg.main, pkg.module, pkg.types, pkg.typings, pkg.exports]
-    .flatMap(declared)
-    .map((p) => join(root, p)),
+  ...(pkg.private === true ? [] : [pkg.exports, pkg.types, pkg.typings].flatMap(declared)),
+  ...PUBLIC_ENTRIES,
 ])
-  publish(sourceOf(entry));
+  publish(sourceOf(join(root, entry)));
 
 // An exported function, class or constant whose name appears nowhere but its own declaration is dead code.
 for (const file of app.filter((f) => f.endsWith('.ts'))) {

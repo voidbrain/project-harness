@@ -2439,8 +2439,8 @@ test('B-176: check-conventions skips files git ignores under a source folder', (
   assert.doesNotMatch(r.out, /built\.mjs/);
 });
 
-// B-182: a library's API, reached through export * (or a named re-export) from its entry point (a source folder's
-// index.ts) or from an entry package.json declares, is used outside the repository: not reported. A TypeScript stand-in
+// B-182: a library's API, reached through export * (or a named re-export) from an entry package.json declares, is used
+// outside the repository: not reported. A TypeScript stand-in
 // gives each `export function` line as an exported declaration; the tool follows the re-exports itself.
 test('B-182: check-conventions does not report exports a package entry point re-exports, and still reports unused ones', (t) => {
   const dir = tmp(t);
