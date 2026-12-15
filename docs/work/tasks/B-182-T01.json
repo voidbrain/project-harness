@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-182-T01",
+  "parent": "B-182",
+  "title": "Follow re-exports from the package entry point in the unused-export check, failing-first test",
+  "goal": "Follow re-exports from the package entry point in the unused-export check, failing-first test",
+  "status": "planned",
+  "acceptance": [
+    "Test committed failing first: names reached through an export * (or named re-export) from a package entry point, or a declared public entry, are not reported; a really unused export still is."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
