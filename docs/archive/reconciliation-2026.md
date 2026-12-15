@@ -404,4 +404,4 @@ Merge train #557: #553, #556, merged together from main and tested by one CI run
 
 ## 2026-12-15 — B-185 and B-186 closed, release 14.5.2
 
-[#563](https://github.com/voidbrain/project-harness/pull/563) (copied tools run the same through a symlinked path: 15 copied tools and tools/skills.mjs compare real paths) and [#562](https://github.com/voidbrain/project-harness/pull/562) (local test:tools passes on a clean main) released by [#564](https://github.com/voidbrain/project-harness/pull/564) on green CI, tag v14.5.2 published; B-185 and B-186 closed by this records-only PR (#RECPR).
+[#563](https://github.com/voidbrain/project-harness/pull/563) (copied tools run the same through a symlinked path: 15 copied tools and tools/skills.mjs compare real paths) and [#562](https://github.com/voidbrain/project-harness/pull/562) (local test:tools passes on a clean main) released by [#564](https://github.com/voidbrain/project-harness/pull/564) on green CI, tag v14.5.2 published; B-185 and B-186 closed by this records-only PR ([#565](https://github.com/voidbrain/project-harness/pull/565)).
