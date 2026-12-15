@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 10.25 h across 10 open steps of 1 feature and 6 other records. Generated from the task files.
+**Remaining effort:** 16.5 h across 13 open steps of 1 feature and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -221,6 +221,49 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-188-T01: PR #567 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="b-189"></a>[🐞 B-189](#top)
+
+**Parallel PRs conflict on shared record notes after every merge train**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 6.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-189-T01 — Design note: options to stop shared-record conflicts (Planned).
+
+| | |
+|---|---|
+| **Issue** | Seen in NERV on 2026-12-15: after nearly every merge train (#1737, #1738, #1742, #1744), 4-8 other open PRs conflict with main, almost always on shared record files every PR appends to: docs/work/records/<F>.md notes (F-170, F-174, F-185), task JSON acceptance notes (F-004-T11.json) and docs/STYLE-GUIDE.md entries. Each round costs a steward merge, a CI rerun and a lander wait; it is the main limit on landing throughput. Counted in the lander logs of that session: 14 conflict lines, 3 of them 'conflicts with the train' naming F-174.md and STYLE-GUIDE.md, the rest 'not ready (conflicts with its base)' on #1626, #1662, #1722, #1723, #1736, #1739; 46 NERV PRs merged since 2026-12-15 00:00. GitHub ignores .gitattributes merge drivers, so union merge cannot fix it server-side. |
+| **Reproduce** | Open 5 PRs that each append a note to the same docs/work/records/<F>.md, land one, then ask GitHub whether the others can merge: they report conflicts. |
+| **Check** | Two PRs that each add a note to the same record both merge cleanly, in any order, with no steward merge. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-189-t01"></a>B-189-T01 — Design note: options to stop shared-record conflicts | — | 0 h | 2 h | Planned | — | [B-189-T02](#b-189-t02) | templates-and-rules | PR #568 records B-189 |
+| 🟢 Small | <a id="b-189-t02"></a>B-189-T02 — Owner chooses an option | — | 0 h | 0.25 h | Planned | [B-189-T01](#b-189-t01) | [B-189-T03](#b-189-t03) | templates-and-rules | — |
+| 🟡 Medium | <a id="b-189-t03"></a>B-189-T03 — Implement the chosen option | — | 0 h | 4 h | Planned | [B-189-T02](#b-189-t02) | — | templates-and-rules | — |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6.25 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-189.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-189-T01: PR #568 records B-189. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
