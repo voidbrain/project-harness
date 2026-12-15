@@ -1673,7 +1673,7 @@ case "$1 $2" in
 esac
 case "$2" in
   */actions/jobs/*) cat "$d/jobs/\${2##*/}.json"; exit 0;;
-  */actions/runs/*/jobs*) r="\${2#*/runs/}"; cat "$d/runs/\${r%%/*}.json"; exit 0;;
+  */actions/runs/*/jobs*) r="\${2#*/runs/}"; p=1; case "$2" in *"&page="*) p="\${2##*&page=}"; p="\${p%%&*}";; esac; cat "$d/runs/\${r%%/*}-$p.json"; exit 0;;
   *) echo '{"behind_by":0}'; exit 0;;
 esac
 `,
@@ -1705,7 +1705,13 @@ esac
       files[`jobs/${id}.json`] = job;
       if (job.run_id) (runs[job.run_id] ??= []).push(job);
     }
-    for (const [id, list] of Object.entries(runs)) files[`runs/${id}.json`] = { jobs: list };
+    // the run's jobs in pages of 100, as GitHub's API gives them
+    for (const [id, list] of Object.entries(runs))
+      for (let page = 0; page * 100 < list.length; page++)
+        files[`runs/${id}-${page + 1}.json`] = {
+          total_count: list.length,
+          jobs: list.slice(page * 100, page * 100 + 100),
+        };
     write(dir, files);
     return run(dir, 'merge-when-green.mjs', [...args, '--every', '0'], { PATH });
   };
@@ -1773,6 +1779,8 @@ esac
   assert.equal(r.code, 3, r.out);
   assert.match(r.out, /#7: failed: native-macos \(GitHub refused the rerun: HTTP 403: run is still in progress\)/);
   assert.doesNotMatch(r.out, /\n\s+at /);
+  // B-191: the gate jobs a project names in .harness.json (lander.gateJobs); none named, none is rerun
+  write(dir, { '.harness.json': { lander: { gateJobs: ['validate'] } } });
   // B-191: a gate job (needs: [tests, checks], if: always()) fails only because a job it needs never started: the
   // run is rerun once, as B-134 reruns the unstarted job alone. A job counts as a gate only when it started after every
   // other job of its run ended and one step of it failed; a job that ran and failed otherwise is never rerun.
@@ -1872,6 +1880,18 @@ esac
     );
     // review of #578: an unrelated job that started after the cancelled one ended, while tests still ran, and failed
     noRerun('e2e failed', gateChecks(22, 80, 'e2e'), gateJobs(22, 80, { tests: [1, 8], gate: [6, 9] }), args);
+    // re-review of #578: a real e2e failure that started after every other job ended is no gate: not in gateJobs
+    noRerun('late e2e failed', gateChecks(27, 130, 'e2e'), gateJobs(27, 130, { gate: [6, 9] }), args);
+    noRerun('unlisted gate', gateChecks(28, 140, 'gate'), gateJobs(28, 140), args);
+    // a job of the run past the first page of 100 ended after the gate started: it read them all, so no rerun
+    const many = gateJobs(29, 150);
+    for (let i = 0; i < 100; i++) many[1000 + i] = ranJob(29, 1000 + i, 1, 4, [step('success')]);
+    many[1100] = ranJob(29, 1100, 1, 8, [step('success')]);
+    noRerun('job on page 2', gateChecks(29, 150), many, args);
+    // re-review of #578: no gateJobs (the default) is B-134 alone: the listed-gate case is not rerun either
+    write(dir, { '.harness.json': {} });
+    noRerun('no gateJobs', gateChecks(17, 30), gateJobs(17, 30), args);
+    write(dir, { '.harness.json': { lander: { gateJobs: ['validate'] } } });
     // a gate with two failed steps failed on more than the unstarted job
     noRerun(
       'two failed steps',
