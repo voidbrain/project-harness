@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 43 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 44 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8779,6 +8779,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-15: B-188-T01 released in v14.5.3 (#569); B-188-T02 merged in #572 on green CI; released in v14.5.4 (#574, tag on green main CI); released in v14.5.4. 2026-12-15: release 14.5.4 prepared in #574 (VERSION, CHANGELOG, upgrade notes). 2026-12-15: B-188-T02 implemented: a scan test of core/tools git and gh calls without maxBuffer (test failing first); work-items run/runEnv covered, small reads exempted with reasons. 2026-12-15: B-188-T01 closed in #570: released in v14.5.3 (tag on green main CI). B-188-T02 stays open. 2026-12-15: release 14.5.3 prepared in #569 (VERSION, CHANGELOG, upgrade notes). 2026-12-15: opened; first step B-188-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-191
+
+**merge-when-green stops on a gate job that failed only because a job it needs never started, instead of B-134's one rerun**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.6.1.
+
+| | |
+|---|---|
+| **Issue** | Found reviewing 𖣂 NERV#1788, which splits the required validate job into parallel tests and checks jobs, with validate needs: [plan, checks, tests] and if: always(). When GitHub cancels tests or checks before a runner takes it, validate still runs and ends as failure, not cancelled. merge-when-green's B-134 rerun asked every failing check to be an unstarted cancelled job, so the failing list [checks (unstarted), validate (ran, failed)] read as 'a check failed' and the PR went back to its owner instead of one rerun. |
+| **Reproduce** | In tools/test-tools.mjs, the B-134 lander test: a PR whose checks are tests SUCCESS, checks CANCELLED with no runner and no step, validate FAILURE that started after checks ended; with --one the lander prints '#7: failed: checks, validate' (exit 3), in train mode '#7: not ready (a check failed)'. |
+| **Check** | B-191-T01: a test, committed failing first, in both --one and train mode: an unstarted dependency plus a failed gate reruns the run once and merges once green; the same again after that rerun stops with no second rerun; a job that ran and failed (tests) beside an unstarted job and a failed gate is never rerun, nor with every job started. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: Closed 2026-12-15: B-191-T01 merged in #578 on green CI (merge 3858a998, main CI green), three fresh-context reviews addressed; released in v14.6.1 (tag and GitHub release published 2026-12-15); released in v14.6.1. 2026-12-15: release 14.5.5 prepared (VERSION, CHANGELOG). 2026-12-15: opened; first step B-191-T01. 2026-12-15: B-191-T01 implemented on branch fix/lander-unstarted-dependency: unstartedRuns() in core/tools/merge-when-green.mjs reads each failing check's job; a failed job counts with an unstarted cancelled job of its run when it started at or after that job ended (it can only be a job that needs it, run with always()); every failing check must be one or the other, else the lander stops as before. Both call sites (--one and the train's ready scan) use it; the rerun message for the gate says it failed only because a job it needs never started. Test in tools/test-tools.mjs committed failing first (exit 3 with --one, 'not ready (a check failed)' in train mode). Needs a fresh-context review before merge (harness code). 2026-12-15: B-191-T01 in PR #578. 2026-12-15: review of #578 (blocker): any failed job that started after the unstarted job ended was rerun, a real e2e failure included. A gate now must start at or after every other job of its run ended (the run's jobs read from the API) with at most one failed step; a run whose attempt is above 1 is never rerun (a restarted lander forgets its in-memory once-only map); missing start or end times never rerun. Tests committed failing first (4e6aef85). The reviewer's endless wait after the wrong rerun was the fixture repeating the replaced job's details URL; GitHub gives rerun jobs new job IDs, and the no-rerun cases now turn green after the failures so a wrong rerun fails fast instead of hanging. 2026-12-15: re-review of #578 (blocker): timing and one failed step could not tell a gate from a late real test job (steps after the first failure are skipped). Gates are now named in .harness.json lander.gateJobs (core/.harness.json ships it empty: B-134 alone); the timing and step checks stay as extra guards; the run's jobs are read page by page. Tests committed failing first (b79ca8df). NERV adds "validate" when it reconciles. 2026-12-15: final re-check of #578: lander.gateJobs that is not a list of non-empty names (a string matched by substring, a number crashed) now stops the lander with a plain message naming the key and its shape; test committed failing first.
 
 **Estimates:** No remaining effort.
 
