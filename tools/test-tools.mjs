@@ -1886,7 +1886,7 @@ esac
     // B-192: NERV's graph: tests never started, validate (the gate, needs tests, always()) failed on it, full-suite
     // (needs validate, always()) failed too, windows ran beside tests. The workflow file at the run's head says
     // full-suite needs the gate: it neither keeps the gate from counting nor stops the rerun. One rerun, then merged.
-    const workflow = (suiteNeeds) => ({
+    const workflow = (suiteNeeds, extra = []) => ({
       content: Buffer.from(
         [
           'on: pull_request',
@@ -1905,6 +1905,7 @@ esac
           '    needs:',
           ...suiteNeeds.map((n) => `      - ${n}`),
           '    if: always()',
+          ...extra,
           '',
         ].join('\n'),
       ).toString('base64'),
@@ -1938,6 +1939,15 @@ esac
     // failed is a failure of its own: no rerun
     write(dir, { 'workflow.json': workflow(['tests']) });
     noRerun('late job that does not need the gate', nervChecks(32, 180), nervJobs(32, 180), args);
+    // review of #587: two jobs share a display name (an unrelated job also named full-suite, or a second job named
+    // like the gate): names cannot tell a dependant apart, so none counts (the B-191 rule alone)
+    for (const [label, extra] of [
+      ['two jobs named full-suite', ['  smoke:', '    name: full-suite', '    needs: tests']],
+      ['two jobs named validate', ['  lint:', '    name: validate']],
+    ]) {
+      write(dir, { 'workflow.json': workflow(['validate'], extra) });
+      noRerun(label, nervChecks(34, 200), nervJobs(34, 200), args);
+    }
     // review of #587: the workflow file unreadable: no job counts as a dependant (the B-191 rule alone)
     rmSync(join(dir, 'workflow.json'));
     noRerun('workflow unreadable', nervChecks(33, 190), nervJobs(33, 190), args);
