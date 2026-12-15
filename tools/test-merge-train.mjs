@@ -516,6 +516,19 @@ test('merge-when-green: a PR conflicting with its base or closed is named, the r
   assert.deepEqual(f.log(), ['merge 7']);
 });
 
+// B-180: just after a push GitHub can still report the previous head's conflict; the PR is mergeable seconds later.
+test('merge-when-green: a conflict reported once is read again before the PR goes back to its owner (B-180)', (t) => {
+  for (const args of [['7'], ['--one', '7']]) {
+    const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+    // the first view says CONFLICTING, the next MERGEABLE
+    f.state({ 7: f.pr(7, { mergeable: 'CONFLICTING' }) }, [], [], { turn: { 7: [2, { mergeable: 'MERGEABLE' }] } });
+    const r = f.run(args);
+    assert.equal(r.code, 0, `${args}: ${r.out}`);
+    assert.doesNotMatch(r.out, /conflicts with/, String(args));
+    assert.deepEqual(f.log(), ['merge 7'], String(args));
+  }
+});
+
 test('merge-when-green: a PR pending for ten rounds no longer holds the ready ones back (review of #455)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
   f.state({ 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: [] }) }, [], [], { ripen: { 8: 14 } });
