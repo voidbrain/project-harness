@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 8.75 h across 8 open steps of 2 features and 4 other records. Generated from the task files.
+**Remaining effort:** 10.25 h across 9 open steps of 2 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -184,6 +184,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="b-181"></a>[🐞 B-181](#top)
+
+**new.mjs gives a record number already taken on a pushed branch that has no PR**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-181-T01 — Skip IDs on recent pushed branches without a PR, with a failing-first test (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-14/15, 𖣂 NERV under a PR freeze (agents push branches, no PRs): new.mjs gave B-404 twice (taken on feat/f-170-t25-provider-whatif) and B-405 once (taken on fix/b-405-eva-old-look). B-162 (v13.2.0) skips IDs added by open PRs only; a branch pushed without a PR is not read. |
+| **Reproduce** | Push a branch that adds B-050 without opening a PR; from main run node tools/new.mjs record B …: it writes B-050. |
+| **Check** | Test committed failing first: new.mjs also skips IDs added on the remote branches pushed in the last 30 days (git for-each-ref refs/remotes, their changed docs/work files against main), bounded in time; says when it could not read them; open PRs as today. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-181-t01"></a>B-181-T01 — Skip IDs on recent pushed branches without a PR, with a failing-first test | — | 0 h | 1.5 h | Planned | agent-speed |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-181.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 

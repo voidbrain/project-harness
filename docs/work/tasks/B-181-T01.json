@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-181-T01",
+  "parent": "B-181",
+  "title": "Skip IDs on recent pushed branches without a PR, with a failing-first test",
+  "goal": "Skip IDs on recent pushed branches without a PR, with a failing-first test",
+  "status": "planned",
+  "acceptance": [
+    "Test committed failing first: new.mjs also skips IDs added on the remote branches pushed in the last 30 days (git for-each-ref refs/remotes, their changed docs/work files against main), bounded in time; says when it could not read them; open PRs as today."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
