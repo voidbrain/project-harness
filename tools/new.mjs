@@ -96,24 +96,41 @@ function originNames(root) {
         .map((f) => basename(f))
     : [];
 }
-// B-181: the record and step files the remote branches pushed in the last 30 days add or change against the default
-// branch (as last fetched), so a branch pushed without a PR keeps its IDs; a branch git cannot read is named, once.
+// B-181: the record and step files the remote branches pushed in the last 30 days and not merged add or change against
+// the default branch (as last fetched), so a branch pushed without a PR keeps its IDs. A branch with no history in
+// common with it (an orphan) is skipped; one git cannot read, or not reached within 5 s in all, is named, once.
 let pushedFiles;
 function pushedNames(root) {
   if (pushedFiles !== undefined) return pushedFiles;
   const { records, tasks } = paths(root);
   const dirs = [records, tasks].map((d) => relative(root, d).split('\\').join('/') + '/');
-  const git = (...a) => spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', timeout: 20_000 });
+  const deadline = Date.now() + 5_000;
+  const git = (...a) =>
+    spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', timeout: Math.max(1, deadline - Date.now()) });
   const since = Date.now() / 1000 - 30 * 86_400;
   const base = `refs/remotes/origin/${defaultBranch(root)}`;
-  const refs = git('for-each-ref', '--format=%(committerdate:unix) %(symref) %(refname)', 'refs/remotes');
+  const refs = git(
+    'for-each-ref',
+    '--no-merged',
+    base,
+    '--format=%(committerdate:unix) %(symref) %(refname)',
+    'refs/remotes',
+  );
   const unread = refs.status === 0 ? [] : ['refs/remotes'];
+  const late = [];
   pushedFiles = [];
   for (const line of refs.status === 0 ? refs.stdout.split('\n').filter(Boolean) : []) {
     const [date, symref, ref] = line.split(' ');
     if (symref || ref === base || Number(date) < since) continue;
+    const name = ref.replace('refs/remotes/', '');
+    if (Date.now() >= deadline) {
+      late.push(name);
+      continue;
+    }
     const diff = git('diff', '--name-only', `${base}...${ref}`, '--', ...dirs);
-    if (diff.status !== 0) unread.push(ref.replace('refs/remotes/', ''));
+    if (diff.error || diff.signal) late.push(name);
+    else if (/no merge base/.test(diff.stderr)) continue;
+    else if (diff.status !== 0) unread.push(name);
     else
       pushedFiles.push(
         ...diff.stdout
@@ -125,6 +142,10 @@ function pushedNames(root) {
   if (unread.length)
     process.stderr.write(
       `! new.mjs could not read the pushed branches ${unread.join(', ')}: a branch without a PR may already use this ID.\n`,
+    );
+  if (late.length)
+    process.stderr.write(
+      `! new.mjs read no further pushed branches after 5 s: ${late.join(', ')}: a branch without a PR may already use this ID.\n`,
     );
   return pushedFiles;
 }
