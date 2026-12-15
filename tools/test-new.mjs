@@ -1007,6 +1007,35 @@ test('B-162: new.mjs skips the record and step IDs that open PRs already add', (
   assert.doesNotMatch(r.stderr, /could not check open PRs/);
 });
 
+// B-193: a name whose three characters after the prefix are not a number (F-12a.md) is skipped, as the coordinator's
+// reserve_id does; it never turns the next ID into F-NaN.
+test('B-193: new.mjs skips record names that are not numbered and writes the next number', (t) => {
+  const root = copy(t);
+  const n = highest(root, 'F');
+  writeFileSync(join(root, 'docs/work/records/F-12a.md'), '# F-12a\n');
+  const r = withEnv(
+    root,
+    ghBin(root, []),
+    'tools/new.mjs',
+    'record',
+    'F',
+    '--title',
+    'x',
+    '--issue',
+    'i',
+    '--reproduce',
+    'r',
+    '--check',
+    'c',
+    '--area',
+    'one-version',
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const next = `F-${String(n + 1).padStart(3, '0')}`;
+  assert.match(r.stdout, new RegExp(`Wrote ${next} and ${next}-T01`));
+  assert.ok(!existsSync(join(root, 'docs/work/records/F-NaN.md')));
+});
+
 test('B-162: without an answer from gh, new.mjs writes the next ID on the branch and says it could not check open PRs', (t) => {
   const root = copy(t);
   const n = highest(root, 'B');

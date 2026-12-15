@@ -221,6 +221,7 @@ export function records(markdown, label, file, archived = false) {
 }
 // F-096-T05: a component with workItems.views "built" commits no ledger. Its stamp at the resolved commit says so.
 // F-140-T01: from 13.0.0 an unset views means "built"; a component stamped with an older release still commits it.
+// B-194-T01: "live" commits and publishes none either: its ledger is always rebuilt from the sources.
 const builtViews = (json, where) => {
   if (json === null || json === undefined) return null;
   let stamp;
@@ -231,7 +232,7 @@ const builtViews = (json, where) => {
   }
   const items = stamp?.workItems;
   const views = items?.views ?? (Number(String(stamp?.version).split('.')[0]) >= 13 ? 'built' : 'committed');
-  return items?.enabled && views === 'built' ? items : null;
+  return items?.enabled && ['built', 'live'].includes(views) ? { ...items, views } : null;
 };
 // A publication is trusted only when its tree is the source tree plus the ledger, as work-items publish writes it; the
 // message alone can be written by anyone who can push the branch (review of F-096-T05).
@@ -462,6 +463,8 @@ if (direct) {
             revision,
           );
           let at = revision;
+          if (built?.views === 'live')
+            fail(`live views: no committed or published ledger at ${revision}; read it from a local checkout`);
           if (built) {
             // The publication of exactly this commit; remotely there is no checkout to rebuild from.
             // Up to the 1,000 newest publications; an older commit is read from a local checkout instead.
@@ -525,17 +528,18 @@ if (direct) {
           if (built) {
             // The publication of exactly this commit, as last fetched; else a rebuild from the sources at this commit
             // with this coordinator's own copied tool, in memory: the component checkout is never written.
-            const found = dirty
-              ? null
-              : git(
-                  base,
-                  'log',
-                  '--format=%H',
-                  '-1',
-                  '--fixed-strings',
-                  `--grep=Backlog views for ${revision}`,
-                  `refs/remotes/origin/${VIEWS_BRANCH}`,
-                );
+            const found =
+              dirty || built.views === 'live'
+                ? null
+                : git(
+                    base,
+                    'log',
+                    '--format=%H',
+                    '-1',
+                    '--fixed-strings',
+                    `--grep=Backlog views for ${revision}`,
+                    `refs/remotes/origin/${VIEWS_BRANCH}`,
+                  );
             if (
               found &&
               publishedFor(git(base, 'log', '-1', '--format=%B', found) ?? '', revision) &&
