@@ -2,26 +2,59 @@
 // directly; a main-module check without realpath made it print nothing and exit 0, so a check passed silently.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const guarded = (dir) =>
-  readdirSync(join(root, dir))
-    .filter((f) => f.endsWith('.mjs') && !f.startsWith('test-'))
-    .filter((f) =>
-      readFileSync(join(root, dir, f), 'utf8')
-        .split('\n')
-        .some((l) => l.includes('process.argv[1]') && l.includes('import.meta.url')),
-    )
-    .map((f) => `${dir}/${f}`);
-const tools = [...guarded('core/tools'), ...guarded('tools')];
+const guarded = (src, dir) =>
+  existsSync(join(src, dir))
+    ? readdirSync(join(src, dir))
+        .filter((f) => f.endsWith('.mjs') && !f.startsWith('test-'))
+        .filter((f) =>
+          readFileSync(join(src, dir, f), 'utf8')
+            .split('\n')
+            .some((l) => l.includes('process.argv[1]') && l.includes('import.meta.url')),
+        )
+        .map((f) => `${dir}/${f}`)
+    : [];
+const toolsIn = (src) => [...guarded(src, 'core/tools'), ...guarded(src, 'tools')];
+const tools = toolsIn(root);
 
 const run = (file, cwd) =>
   spawnSync(process.execPath, [file, '--help'], { cwd, encoding: 'utf8', input: '', timeout: 30000 });
+
+// Runs every main-guarded tool under src with --help, directly and through a symlinked path.
+const checkTools = (src) => {
+  const tmp = mkdtempSync(join(tmpdir(), 'main module '));
+  const link = join(tmp, 'link');
+  symlinkSync(src, link, 'dir');
+  const silent = [];
+  const mute = [];
+  const wrote = [];
+  try {
+    for (const tool of toolsIn(src)) {
+      const direct = run(join(src, tool), tmp);
+      const linked = run(join(link, tool), tmp);
+      if (!`${direct.stdout}${direct.stderr}`.trim()) mute.push(tool);
+      if (linked.status !== direct.status || !`${linked.stdout}${linked.stderr}`.trim()) silent.push(tool);
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+  return { silent, mute, wrote };
+};
 
 test('the main-guard list is found', () => {
   assert.ok(tools.includes('core/tools/check-audits.mjs'));
@@ -29,22 +62,40 @@ test('the main-guard list is found', () => {
 });
 
 test('every tool with a main guard runs the same through a symlinked path', (t) => {
-  const tmp = mkdtempSync(join(tmpdir(), 'main module '));
-  t.after(() => rmSync(tmp, { recursive: true, force: true }));
-  const link = join(tmp, 'link');
-  symlinkSync(root, link, 'dir');
   // impact-map.mjs ignores --help and writes its page next to its own folder: remove a page this run created.
   const pages = ['core/docs/agents/impact-map.md', 'docs/agents/impact-map.md'].map((p) => join(root, p));
   const created = pages.filter((p) => !existsSync(p));
   t.after(() => created.forEach((p) => rmSync(p, { force: true })));
-  const silent = [];
-  for (const tool of tools) {
-    const direct = run(join(root, tool), tmp);
-    const linked = run(join(link, tool), tmp);
-    assert.ok(`${direct.stdout}${direct.stderr}`.trim(), `${tool} prints something when run directly`);
-    if (linked.status !== direct.status || !`${linked.stdout}${linked.stderr}`.trim()) silent.push(tool);
-  }
-  assert.deepEqual(silent, [], 'started through a symlink these did nothing (or exited differently)');
+  const { silent, mute } = checkTools(root);
+  assert.deepEqual(mute, [], 'these print nothing when run directly');
+  assert.deepEqual(silent, [], 'started through a symlinked path these did nothing (or exited differently)');
+});
+
+// B-187-T01: the loop ran each tool in the real checkout, so a tool that ignores --help and writes dirtied it unnoticed.
+const tree = (dir) =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => relative(dir, join(e.parentPath, e.name)))
+    .sort();
+
+test('a tool that writes when run with --help fails the loop by name and leaves the checkout clean', (t) => {
+  const src = mkdtempSync(join(tmpdir(), 'main module fixture '));
+  t.after(() => rmSync(src, { recursive: true, force: true }));
+  const guard =
+    "import { realpathSync, writeFileSync } from 'node:fs';\nimport { fileURLToPath } from 'node:url';\n" +
+    'if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {\n';
+  mkdirSync(join(src, 'core/tools'), { recursive: true });
+  mkdirSync(join(src, 'tools'));
+  writeFileSync(join(src, 'tools/quiet.mjs'), `${guard}  console.log('usage: quiet');\n}\n`);
+  writeFileSync(
+    join(src, 'core/tools/writes.mjs'),
+    `${guard}  writeFileSync(new URL('../made.md', import.meta.url), 'x');\n  console.log('wrote');\n}\n`,
+  );
+  const before = tree(src);
+  const { silent, mute, wrote } = checkTools(src);
+  assert.deepEqual(wrote, ['core/tools/writes.mjs'], 'the writing tool is named');
+  assert.deepEqual([silent, mute], [[], []]);
+  assert.deepEqual(tree(src), before, 'the checkout is left as it was');
 });
 
 test('a check started through a symlinked path cannot pass silently', (t) => {
