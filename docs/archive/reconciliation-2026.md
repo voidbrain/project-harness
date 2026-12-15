@@ -400,4 +400,4 @@ Merge train #557: #553, #556, merged together from main and tested by one CI run
 
 ## 2026-12-15 — B-184 closed, release 14.5.1
 
-[#559](https://github.com/voidbrain/project-harness/pull/559) (the lander lands ready PRs while another keeps getting new heads: ready PRs wait for running checks ten rounds at most) released by [#560](https://github.com/voidbrain/project-harness/pull/560) on green CI, tag v14.5.1 published; B-184 closed by this records-only PR (#RECPR).
+[#559](https://github.com/voidbrain/project-harness/pull/559) (the lander lands ready PRs while another keeps getting new heads: ready PRs wait for running checks ten rounds at most) released by [#560](https://github.com/voidbrain/project-harness/pull/560) on green CI, tag v14.5.1 published; B-184 closed by this records-only PR ([#561](https://github.com/voidbrain/project-harness/pull/561)).
