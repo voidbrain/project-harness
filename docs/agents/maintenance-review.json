@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T18:16:22.174Z",
-  "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
+  "reviewed": "2026-12-15T18:30:28.747Z",
+  "policy": "eee735e6467d8551b794b0977978f43431d583fe9743db9d86e2e6f94a9927e6",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
-    "APPLY.md": "7555370d17f8f78ebede98bb7eff435cc144c24c7d1ac7af91df07fff989b50f",
+    "APPLY.md": "1d150f187a835d252db94d95ec4a7f80926e6a92614d41bb381457b93ce877d2",
     "core/AGENTS.md": "d3c00c5d956e41ae60ab2e3cc98a137ebd64c01a8126d9cd3b63a88245291e0d",
     "core/docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "core/docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
@@ -33,8 +33,9 @@
     "docs/agents/parallel-work-landing.md": "dda2b7b76751564219811839832cf72eae0031ad54853cb247d518e96c1fae6e",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "81ea54d09382d9efd68af429e021a6ba0019527100fa69bb8570c3b3826f4fed",
-    "docs/agents/parallel-work.md": "576a9067719a44ffbeccfc6a2df07d4cc63ea2819328987b1db49c817c2ad013",
-    "docs/agents/procedures.md": "b368b36afa6302ca2ed48ff16cfa884a0a260e9804ef5f0dd5577ab4d7d06c92",
+    "docs/agents/parallel-work-tasks.md": "bbb6ce338d8fb12c2d36633480dff9a5d013037b886f9419d8ffba83bffe397c",
+    "docs/agents/parallel-work.md": "d45e6b845d97d63df84412e3f084bba93a7ea8b1de5ab374db6f8f900a33a629",
+    "docs/agents/procedures.md": "01b236507a63e53a9419e8bfd9cd658f56f6020755a5c8f799ca8323b7cddf54",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
     "docs/agents/skills-discovery.md": "ad322a2b93f2dc1b8f27d0b052248d57c050ca852077589ba889447577357057",
@@ -53,9 +54,10 @@
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
     "docs/apply/write-ci.md": "3d56fadea732d71fb00ea31f402b1980ff0451c495c4d5cdd4441f0c66e35e07",
+    "docs/apply/write-disk.md": "6e3c9afedded1d6eebde9ffb34b203e80caad85d1f1fd635150a0a0a7b3cffbf",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
-    "docs/apply/write-tools.md": "8dff2d74e8f469b2d7eb51307bb01f985c47e4f7c76ccf51a4f71dc54f717889",
+    "docs/apply/write-tools.md": "bc1807d69e6e91b85bd59150e827d46cca07107e09cd0dc3dd8fab59c2a76a56",
     "docs/backlog/closure.md": "621d7de170f1cf91b1fdbcbe5024f298a1c72f8fb754af8bae3a1c282d5a3ce1",
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
@@ -396,6 +398,12 @@
       "disposition": "implemented",
       "target": "tools/test-max-buffer.mjs",
       "evidence": "B-188-T02: a scan of core/tools and tools/ fails on a git or gh call (sync or async exec, under any imported name) that reads output without maxBuffer; comments and strings blanked; exemptions match exactly their calls; work-items run/runEnv and tools/skills.mjs git() read with 256 MiB; failing tests first. B-187-T01: test-main-module runs its --help loop in a temp copy and names a tool that writes"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/parallel-work-tasks.md",
+      "evidence": "F-148-T01: parallel-work.md (\"Records, tasks and source ownership\" to parallel-work-tasks.md) and apply/write-tools.md (worktree sweep and free-disk guard to write-disk.md) split by trigger, text moved unchanged; check:rule-load within budgets for both, check:rules and check:template pass."
     },
     {
       "kind": "rule",

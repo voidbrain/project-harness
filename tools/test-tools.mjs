@@ -3022,6 +3022,34 @@ test('gitignore: node_modules is ignored when it is a symlink, as in a git workt
   assert.equal(r.status, 0, 'a node_modules symlink must be ignored, or `git add -A` commits it');
 });
 
+test('gitignore: the root .gitignore holds every core/gitignore.txt line that applies here (B-190-T01)', (t) => {
+  // This repository has no Angular app and no browser tests: only those lines do not apply.
+  const notHere = new Set(['.angular/', 'playwright-report/', 'test-results/']);
+  const entries = (url) =>
+    readFileSync(fileURLToPath(new URL(url, import.meta.url)), 'utf8')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith('#'));
+  const root = new Set(entries('../.gitignore'));
+  const missing = entries('../core/gitignore.txt').filter((line) => !notHere.has(line) && !root.has(line));
+  assert.deepEqual(missing, [], 'the root .gitignore lacks lines core/gitignore.txt gives every project');
+
+  const dir = mkdtempSync(join(tmpdir(), 'harness-gitignore-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  git(dir, 'init', '-q');
+  cpSync(fileURLToPath(new URL('../.gitignore', import.meta.url)), join(dir, '.gitignore'));
+  git(dir, 'add', '.gitignore');
+  git(dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'init');
+  mkdirSync(join(dir, '.claude/worktrees/x'), { recursive: true });
+  writeFileSync(join(dir, '.claude/worktrees/x/a.txt'), 'x\n');
+  writeFileSync(join(dir, '.claude/settings.local.json'), '{}\n');
+  assert.equal(
+    git(dir, 'status', '--porcelain').trim(),
+    '',
+    'an agent worktree under .claude/worktrees/ must leave the clone clean',
+  );
+});
+
 // -------------------------------------------------------------------------------------------------- quiet outputs (F-077-T01)
 
 // A stand-in for gh: PR 1 is green, PR 2 has a failed job. No network.
