@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T19:53:19.649Z",
-  "policy": "eee735e6467d8551b794b0977978f43431d583fe9743db9d86e2e6f94a9927e6",
+  "reviewed": "2026-12-15T22:49:02.051Z",
+  "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
     "APPLY.md": "1d150f187a835d252db94d95ec4a7f80926e6a92614d41bb381457b93ce877d2",
@@ -68,7 +68,8 @@
     "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records.md": "b0c0c96418892bfc2c1ac61ff7dc4df31fe00954adb4c5848cf1f53a887a8057",
+    "docs/backlog/records-json.md": "087495426ed6cee4bb8c3577b70014c38c53bd8ae48656f534b1a63e1cee6ca4",
+    "docs/backlog/records.md": "3817178af883491d16f4a9dc43795655080b6e9e2d029d87d77efd47fc65662c",
     "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
     "docs/backlog/step-fields.md": "b6e31d9eab0ca16969f18e0a0b2143a3abe94a9f0a7e0db06c43ff8660d826c0",
     "docs/backlog/steps.md": "e480d9ca8a80c1df06c0c3c627cc8ce53c494f1f5e779ccf1487b9dcdf250ba5",
@@ -434,6 +435,12 @@
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
       "evidence": "B-191-T01 in #578: B-134 rerun also covers a gate job named in .harness.json lander.gateJobs that failed only because a job it needs was cancelled before any runner took it (it started after every other job of its run ended, one failed step, run attempt 1, jobs read page by page); a malformed gateJobs stops with a plain message; failing tests first in tools/test-tools.mjs (--one and train mode); three fresh-context reviews addressed"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/backlog/records-json.md",
+      "evidence": "F-148-T03: backlog/records.md split by trigger (\"Records kept as JSON\" to records-json.md in core/ and the root, text moved unchanged, heading kept as a stub; copied and maintenance inputs list it); check:rule-load: records.md within budget, check:rules and check:template pass; a release carries the core/ change."
     }
   ]
 }
