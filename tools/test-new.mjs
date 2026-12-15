@@ -1473,4 +1473,12 @@ test('F-149-T02: check-template wants the pull_request-only concurrency group in
   assert.notEqual(r.status, 0);
   for (const file of Object.keys(wrong))
     assert.match(r.stdout + r.stderr, new RegExp(`${file.replaceAll('.', '\\.')}: cancel a PR's superseded run`), file);
+  // review of #583: a workflow without the F-107 step needs no group
+  const solution = join(root, 'solution/.github/workflows/ci.yml');
+  writeFileSync(
+    solution,
+    readFileSync(solution, 'utf8').replace(block, '').replace('The PR names itself in a record', 'Another step'),
+  );
+  r = node(root, 'tools/check-template.mjs');
+  assert.doesNotMatch(r.stdout + r.stderr, /solution\/\.github\/workflows\/ci\.yml: cancel/);
 });

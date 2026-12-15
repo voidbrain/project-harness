@@ -823,13 +823,13 @@ if (trainSize) {
                 : '';
         // F-141-T03: a head --expect did not name stops at once, before any wait for its checks
         if (!why && !expectedHead(n, p.headRefOid)) why = 'its head is not the one --expect named';
-        if (!why && failing.length && !replaced && superseded(failing, p.headRefOid)) {
+        // a superseded run waits as a pending one does, its rounds counted below (review of #583)
+        const stale = !why && failing.length > 0 && !replaced && superseded(failing, p.headRefOid);
+        if (stale) {
           sayingSuperseded(n, failing);
           failedAt.delete(n);
-          running.push(n);
-          continue;
         }
-        if (!why && failing.length && !replaced) {
+        if (!why && failing.length && !replaced && !stale) {
           // a failure counts when seen twice on the same head, as on the path of one PR (review of #455)
           if (failedAt.get(n) !== p.headRefOid) {
             failedAt.set(n, p.headRefOid);
@@ -1080,23 +1080,20 @@ for (;;) {
     }
     const checks = p.statusCheckRollup ?? [];
     const failed = checks.filter((c) => outcome(c) === 'fail').map((c) => c.name || c.context);
-    if (
-      failed.length &&
+    // a superseded run waits as a pending one does, its rounds counted below (review of #583)
+    const stale =
+      failed.length > 0 &&
       superseded(
         checks.filter((c) => outcome(c) === 'fail'),
         p.headRefOid,
-      )
-    ) {
+      );
+    if (stale)
       sayingSuperseded(
         pr,
         checks.filter((c) => outcome(c) === 'fail'),
       );
-      failedAt.delete(pr);
-      wait(pr, true);
-      continue;
-    }
     // a failure counts when seen twice on the same commit: just after a push, GitHub can still report the last run
-    if (failed.length && failedAt.get(pr) === p.headRefOid) {
+    if (!stale && failed.length && failedAt.get(pr) === p.headRefOid) {
       const failing = checks.filter((c) => outcome(c) === 'fail');
       // just after a rerun GitHub can still show the job it replaced: wait for the new one (review of #386)
       if (failing.every((c) => c.detailsUrl && rerun.get(`${pr}\0${failed[failing.indexOf(c)]}`) === c.detailsUrl)) {
@@ -1131,7 +1128,7 @@ for (;;) {
       console.log(`#${pr}: failed: ${named.join(', ')}`);
       process.exit(3);
     }
-    if (failed.length) {
+    if (!stale && failed.length) {
       failedAt.set(pr, p.headRefOid);
       wait(pr, false);
       continue;

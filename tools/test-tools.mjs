@@ -1697,7 +1697,7 @@ esac
     headRefOid: 'abc',
     statusCheckRollup: checks,
   });
-  const scenario = (views, last, jobs, args = ['--one', '7']) => {
+  const scenario = (views, last, jobs, args = ['--one', '7'], extra = {}) => {
     rmSync(join(dir, 'views'), { recursive: true, force: true });
     rmSync(join(dir, 'jobs'), { recursive: true, force: true });
     rmSync(join(dir, 'runs'), { recursive: true, force: true });
@@ -1716,7 +1716,7 @@ esac
           jobs: list.slice(page * 100, page * 100 + 100),
         };
     write(dir, files);
-    return run(dir, 'merge-when-green.mjs', [...args, '--every', '0'], { PATH });
+    return run(dir, 'merge-when-green.mjs', [...args, '--every', '0'], { PATH, ...extra });
   };
   const log = () => readFileSync(join(dir, 'log'), 'utf8');
   const unstarted = { steps: [], runner_name: null };
@@ -1802,6 +1802,17 @@ esac
     r = scenario([], [ok, cancelled(18, 28)], { 28: { ...ran, head_sha: 'abc' } }, args);
     assert.equal(r.code, 3, r.out);
     assert.equal(log(), '');
+    // review of #583: a superseded check that stays counts its rounds like any pending check (overdue after ten)
+    r = scenario(
+      Array.from({ length: 11 }, () => [ok, cancelled(19, 29)]),
+      [ok, { name: 'native-macos', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+      { 29: { ...ran, head_sha: 'old' } },
+      args,
+      { MERGE_WHEN_GREEN_STATUS_URL: 'data:application/json,{"incidents":[]}' },
+    );
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /#7: checks pending for 10 rounds/);
+    assert.equal(log(), 'merge 7\n');
   }
   // B-191: the gate jobs a project names in .harness.json (lander.gateJobs); none named, none is rerun
   write(dir, { '.harness.json': { lander: { gateJobs: ['validate'] } } });
