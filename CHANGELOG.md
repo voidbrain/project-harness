@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.7.0, 2026-12-15
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.7.0". Re-copy tools/merge-when-green.mjs; add the `concurrency` block to the project's CI workflow at the next reconcile.
+
+- **A newer push to a PR cancels its older CI run** (F-149-T02). Minor: projects get it at their next reconcile. `angular/.github/workflows/ci.yml`, `solution/.github/workflows/ci.yml` and this repository's ci.yml carry `concurrency: { group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}, cancel-in-progress: ${{ github.event_name == 'pull_request' }} }`: a PR's superseded run is cancelled; a push to main, a tag or a release run has a group of its own (its run id), so it is never cancelled nor left pending behind another. check-template fails a CI workflow with the F-107 step that lacks the block. Tests failing first.
+- **The lander waits on a run cancelled by a newer push** (F-149-T02). tools/merge-when-green.mjs (copied): when every failing check is a job cancelled on another head than the PR's, that run was superseded: the lander says so and waits for the new head's run as for a pending check (its rounds count, overdue after ten), never reruns or stops on it. A job cancelled on the PR's own head still stops it (B-134 as before). Test failing first.
+- **This repository's ledger header is generated from the reconciliation log** (F-149-T03). Harness repository only, nothing to copy: docs/work/layout.json uses the `{"header": "docs/archive"}` segment; seven older entries whose first paragraph was over 300 characters got a short first paragraph, their text kept; entries headed in another form (merge trains, releases, closures) stay as history. A test checks the header names the newest entry's sha.
+
 ## 14.6.1, 2026-12-15
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.6.1". Re-copy tools/merge-when-green.mjs; a project whose PR workflow has a gate job names it in `.harness.json` `lander.gateJobs`.
