@@ -1596,7 +1596,8 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   assert.equal(r.code, 3);
   assert.match(r.out, /#7: failed: CodeQL/);
   pr('CONFLICTING', [ok]);
-  r = run(dir, 'merge-when-green.mjs', ['--one', '7'], { PATH });
+  // B-180: a conflict is read three times before it counts; --every 0 keeps the re-reads instant
+  r = run(dir, 'merge-when-green.mjs', ['--one', '7', '--every', '0'], { PATH });
   assert.equal(r.code, 2);
   assert.equal(merged(), '');
   pr('MERGEABLE', [
@@ -2972,6 +2973,108 @@ test('ci-status: a green PR is one line, a failing one is printed in full, then 
   const verbose = run(dir, 'ci-status.mjs', ['1', '2', '--verbose'], path);
   assert.match(verbose.out, /#1 Change 1\n.*\n {2}CI success · https:\/\/example\.invalid\/run\/1\n {4}success +check/);
   assert.match(verbose.out, /2 PR\(s\): 1 green, 1 to look at\.\n$/);
+});
+
+// F-146-T01: extra workflows on main named in .harness.json (mainWorkflows). A stand-in for gh: native.yml's last
+// main run failed, nightly.yml has none, weekly.yml's last green run is two days old, fresh.yml is green and recent.
+function fakeMainRunsGh(dir) {
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+const out = (v) => process.stdout.write(JSON.stringify(v));
+const run = (conclusion, createdAt, w) => ({ status: 'completed', conclusion, createdAt, url: 'https://example.invalid/' + w });
+if (a[0] === 'pr' && a[1] === 'view') {
+  out({ number: 1, title: 'Change 1', state: 'MERGED', baseRefName: 'main', headRefOid: 'sha1', mergedAt: '2026-10-29T00:00:00Z', url: 'https://example.invalid/pr/1' });
+} else if (a[0] === 'run' && a[1] === 'list' && a.includes('--commit')) {
+  out([{ databaseId: 1, status: 'completed', conclusion: 'success', url: 'https://example.invalid/run/1' }]);
+} else if (a[0] === 'run' && a[1] === 'view') {
+  out({ jobs: [{ name: 'check', status: 'completed', conclusion: 'success', databaseId: 9 }] });
+} else if (a[0] === 'run' && a[1] === 'list' && a[a.indexOf('--branch') + 1] === 'main') {
+  const w = a[a.indexOf('--workflow') + 1];
+  if (w === 'missing.yml') {
+    process.stderr.write('could not find any workflows named missing.yml\\n');
+    process.exit(1);
+  }
+  out({
+    'native.yml': [run('failure', '2026-10-29T22:00:00Z', w)],
+    'nightly.yml': [],
+    'weekly.yml': [run('success', '2026-10-28T03:00:00Z', w)],
+    'fresh.yml': [run('success', '2026-10-29T23:00:00Z', w)],
+  }[w] ?? []);
+} else process.exit(1);
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  return { PATH: `${join(dir, 'bin')}:${env.PATH}` };
+}
+
+test('ci-status: each main workflow in .harness.json is reported with its last main run (F-146-T01)', (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'ci-status.mjs'), join(dir, 'tools', 'ci-status.mjs'));
+  write(dir, {
+    '.harness.json': JSON.stringify({ defaultBranch: 'main', mainWorkflows: ['native.yml', 'nightly.yml'] }),
+  });
+  const r = run(dir, 'ci-status.mjs', ['1'], fakeMainRunsGh(dir));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /^#1 merged, CI success: Change 1\n/);
+  assert.match(r.out, /\nmain native\.yml: failure, 2026-10-29T22:00:00Z · https:\/\/example\.invalid\/native\.yml\n/);
+  assert.match(r.out, /\nmain nightly\.yml: no run on main\n/);
+  // no entry: as before, no main line
+  write(dir, { '.harness.json': JSON.stringify({ defaultBranch: 'main' }) });
+  assert.doesNotMatch(run(dir, 'ci-status.mjs', ['1'], fakeMainRunsGh(dir)).out, /^main /m);
+});
+
+test('ci-status: a main workflow gh cannot read is named, and a mainWorkflows that is not a list is refused (review of #547)', (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'ci-status.mjs'), join(dir, 'tools', 'ci-status.mjs'));
+  write(dir, {
+    '.harness.json': JSON.stringify({ defaultBranch: 'main', mainWorkflows: ['missing.yml', 'native.yml'] }),
+  });
+  let r = run(dir, 'ci-status.mjs', ['1'], fakeMainRunsGh(dir));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /\nmain missing\.yml: could not read runs \(could not find any workflows named missing\.yml\)\n/);
+  assert.match(r.out, /\nmain native\.yml: failure/);
+  assert.match(r.out, /1 PR\(s\): 1 green/);
+  // invalid input: a string, not a list
+  write(dir, { '.harness.json': JSON.stringify({ defaultBranch: 'main', mainWorkflows: 'native.yml' }) });
+  r = run(dir, 'ci-status.mjs', ['1'], fakeMainRunsGh(dir));
+  assert.match(r.out, /mainWorkflows in \.harness\.json must be a list of workflow file names; ignored/);
+  assert.doesNotMatch(r.out, /^main /m);
+});
+
+test('check-freshness: a main workflow gh cannot read is a warning, and a mainWorkflows that is not a list is refused (review of #547)', (t) => {
+  let dir = freshProject(t, { stamp: { mainWorkflows: ['missing.yml', 'fresh.yml'] } });
+  let r = freshness(dir, fakeMainRunsGh(dir));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /! missing\.yml's runs on main could not be read \(gh unavailable or no such workflow\)/);
+  // invalid input: a string, and a list with a non-string
+  for (const mainWorkflows of ['native.yml', ['fresh.yml', 7]]) {
+    dir = freshProject(t, { stamp: { mainWorkflows } });
+    r = freshness(dir, fakeMainRunsGh(dir));
+    assert.match(
+      r.out,
+      /! mainWorkflows in \.harness\.json must be a list of workflow file names; ignored/,
+      String(mainWorkflows),
+    );
+    assert.doesNotMatch(r.out, /native\.yml's last run/);
+  }
+});
+
+test('check-freshness: a main workflow whose last run is red, or with no run in a day, is listed (F-146-T01)', (t) => {
+  const dir = freshProject(t, {
+    stamp: { mainWorkflows: ['native.yml', 'nightly.yml', 'weekly.yml', 'fresh.yml'] },
+  });
+  const r = freshness(dir, fakeMainRunsGh(dir));
+  assert.equal(r.code, 0, r.out);
+  assert.match(
+    r.out,
+    /! native\.yml's last run on main failed \(2026-10-29T22:00:00Z\): read https:\/\/example\.invalid\/native\.yml/,
+  );
+  assert.match(r.out, /! nightly\.yml has no run on main in the last day \(last: none\)/);
+  assert.match(r.out, /! weekly\.yml has no run on main in the last day \(last: 2026-10-28T03:00:00Z\)/);
+  assert.doesNotMatch(r.out, /fresh\.yml/);
+  // no entry: as before
+  assert.match(freshness(freshProject(t), fakeMainRunsGh(dir)).out, /^Fresh: /);
 });
 
 test('check-freshness: maintenance evidence is one line unless --verbose; a failure prints in full', (t) => {
