@@ -1677,6 +1677,8 @@ esac
 case "$2" in
   */actions/jobs/*) cat "$d/jobs/\${2##*/}.json"; exit 0;;
   */actions/runs/*/jobs*) r="\${2#*/runs/}"; p=1; case "$2" in *"&page="*) p="\${2##*&page=}"; p="\${p%%&*}";; esac; cat "$d/runs/\${r%%/*}-$p.json"; exit 0;;
+  */actions/runs/*) [ -f "$d/workflow.json" ] && echo '{"path":".github/workflows/ci.yml","head_sha":"abc"}' || echo '{}'; exit 0;;
+  */contents/*) [ -f "$d/workflow.json" ] && cat "$d/workflow.json" || echo '{}'; exit 0;;
   *) echo '{"behind_by":0}'; exit 0;;
 esac
 `,
@@ -1882,8 +1884,31 @@ esac
     assert.match(r.out, /#7: validate failed only because a job it needs never started; rerunning it once/);
     assert.equal(log(), 'rerun 17 --failed\nmerge 7\n');
     // B-192: NERV's graph: tests never started, validate (the gate, needs tests, always()) failed on it, full-suite
-    // (needs validate, always()) started after validate ended and failed too, windows ran beside tests. full-suite is a
-    // dependant of the gate: it neither keeps the gate from counting nor stops the rerun. One rerun, then merged.
+    // (needs validate, always()) failed too, windows ran beside tests. The workflow file at the run's head says
+    // full-suite needs the gate: it neither keeps the gate from counting nor stops the rerun. One rerun, then merged.
+    const workflow = (suiteNeeds) => ({
+      content: Buffer.from(
+        [
+          'on: pull_request',
+          'jobs:',
+          '  tests:',
+          '    runs-on: ubuntu-latest',
+          '  windows:',
+          '    runs-on: windows-latest',
+          '  validate:',
+          '    needs: [tests]',
+          '    if: always()',
+          '  report:',
+          '    needs: validate',
+          '  full-suite:',
+          '    name: full-suite',
+          '    needs:',
+          ...suiteNeeds.map((n) => `      - ${n}`),
+          '    if: always()',
+          '',
+        ].join('\n'),
+      ).toString('base64'),
+    });
     const nervChecks = (run, base, suite = 'FAILURE') => [
       ok,
       check(run, base, 'tests', 'CANCELLED'),
@@ -1891,22 +1916,31 @@ esac
       check(run, base + 2, 'validate', 'FAILURE'),
       check(run, base + 3, 'full-suite', suite),
     ];
-    const nervJobs = (run, base, suite = [8, 9]) => ({
+    const nervJobs = (run, base) => ({
       [base]: cutJob(run, base, 2),
       [base + 1]: ranJob(run, base + 1, 1, 4, [step('success')]),
       [base + 2]: ranJob(run, base + 2, 5, 7),
-      [base + 3]: ranJob(run, base + 3, suite[0], suite[1]),
+      [base + 3]: { ...ranJob(run, base + 3, 8, 9), name: 'full-suite' },
     });
-    r = scenario([nervChecks(30, 160), nervChecks(30, 160)], green, nervJobs(30, 160), args);
-    assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /#7: validate failed only because a job it needs never started; rerunning it once/);
-    assert.equal(log(), 'rerun 30 --failed\nmerge 7\n');
-    // a passing dependant that ended after the gate started does not keep the gate from counting either
-    r = scenario([nervChecks(31, 170, 'SUCCESS'), nervChecks(31, 170, 'SUCCESS')], green, nervJobs(31, 170), args);
-    assert.equal(r.code, 0, r.out);
-    assert.equal(log(), 'rerun 31 --failed\nmerge 7\n');
-    // a failed job that started before the gate ended is no dependant: it ran beside the gate, so no rerun
-    noRerun('full-suite beside the gate', nervChecks(32, 180), nervJobs(32, 180, [6, 9]), args);
+    // full-suite needs the gate, directly or through report
+    for (const needs of [['validate'], ['report']]) {
+      write(dir, { 'workflow.json': workflow(needs) });
+      r = scenario([nervChecks(30, 160), nervChecks(30, 160)], green, nervJobs(30, 160), args);
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.out, /#7: validate failed only because a job it needs never started; rerunning it once/);
+      assert.equal(log(), 'rerun 30 --failed\nmerge 7\n');
+      // a passing dependant that ended after the gate started does not keep the gate from counting either
+      r = scenario([nervChecks(31, 170, 'SUCCESS'), nervChecks(31, 170, 'SUCCESS')], green, nervJobs(31, 170), args);
+      assert.equal(r.code, 0, r.out);
+      assert.equal(log(), 'rerun 31 --failed\nmerge 7\n');
+    }
+    // review of #587: a job that started after the gate ended but does not need it (it sat in the runner queue) and
+    // failed is a failure of its own: no rerun
+    write(dir, { 'workflow.json': workflow(['tests']) });
+    noRerun('late job that does not need the gate', nervChecks(32, 180), nervJobs(32, 180), args);
+    // review of #587: the workflow file unreadable: no job counts as a dependant (the B-191 rule alone)
+    rmSync(join(dir, 'workflow.json'));
+    noRerun('workflow unreadable', nervChecks(33, 190), nervJobs(33, 190), args);
     // the gate started the minute the last other job of its run ended: still a gate
     r = scenario(
       [gateChecks(17, 30), gateChecks(17, 30)],
