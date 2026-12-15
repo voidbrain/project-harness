@@ -1448,3 +1448,37 @@ test('B-189-T04: check:backlog refuses a malformed style entry and entries the g
   assert.match(r.stdout + r.stderr, /docs\/style-guide\/entries\/ holds entries but docs\/STYLE-GUIDE\.md is missing/);
   assert.doesNotMatch(r.stdout + r.stderr, /ENOENT/);
 });
+
+// F-149-T02: every CI workflow with the F-107 step cancels a PR's run when a newer push supersedes it, and only then:
+// a push to main, a tag or a release run gets its own group (its run id), so it is never cancelled or queued behind one.
+test('F-149-T02: check-template wants the pull_request-only concurrency group in the CI workflows', (t) => {
+  const root = copy(t);
+  let r = node(root, 'tools/check-template.mjs');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const block = /^concurrency:\n(?: {2}[^\n]+\n)+/m;
+  // one run, each workflow wrong in its own way: no group; always cancelling; main sharing one group (a newer push to
+  // main would cancel the pending one)
+  const wrong = {
+    '.github/workflows/ci.yml': '',
+    'angular/.github/workflows/ci.yml': 'concurrency:\n  group: ci-${{ github.ref }}\n  cancel-in-progress: true\n',
+    'solution/.github/workflows/ci.yml':
+      "concurrency:\n  group: ci-${{ github.ref }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
+  };
+  for (const [file, text] of Object.entries(wrong)) {
+    const reviewed = readFileSync(join(root, file), 'utf8');
+    assert.match(reviewed, block, file);
+    writeFileSync(join(root, file), reviewed.replace(block, text));
+  }
+  r = node(root, 'tools/check-template.mjs');
+  assert.notEqual(r.status, 0);
+  for (const file of Object.keys(wrong))
+    assert.match(r.stdout + r.stderr, new RegExp(`${file.replaceAll('.', '\\.')}: cancel a PR's superseded run`), file);
+  // review of #583: a workflow without the F-107 step needs no group
+  const solution = join(root, 'solution/.github/workflows/ci.yml');
+  writeFileSync(
+    solution,
+    readFileSync(solution, 'utf8').replace(block, '').replace('The PR names itself in a record', 'Another step'),
+  );
+  r = node(root, 'tools/check-template.mjs');
+  assert.doesNotMatch(r.stdout + r.stderr, /solution\/\.github\/workflows\/ci\.yml: cancel/);
+});

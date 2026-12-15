@@ -1,9 +1,11 @@
 # Project harness backlog
 
-Current work ledger, reviewed 15 December 2026 against main `3858a99` (PRs #572–#578 merged on green CI; releases 14.5.4 to 14.6.1). History: [reconciliation log](archive/reconciliation-2026.md).
+Current work ledger, reviewed 15 December 2026 against main `4548e39`. PR #579 merged on green CI (F-149-T01 decided). From here the ledger header is generated from the newest entry of this form (F-149-T03).
+
+History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 9 h across 11 open steps of 3 features and 3 other records. Generated from the task files.
+**Remaining effort:** 10 h across 13 open steps of 4 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -186,6 +188,98 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-193"></a>[🐞 B-193](#top)
+
+**new.mjs prints F-NaN when a record or step name has non-digits after the prefix**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-193-T01 — Failing test, then nextId skips non-numeric names as reserve&#95;id does (Planned).
+
+| | |
+|---|---|
+| **Issue** | tools/new.mjs nextId (line 236) reads Number(id.slice(2, 5)) for every name starting with B- or F-; a name such as F-12a.md makes it NaN, Math.max then stays NaN and new.mjs writes F-NaN. Found in the review of 🚦 Coordinator:F-034-T01 (coordinator#426), whose reserve_id skips such names. |
+| **Reproduce** | In a fixture project add docs/work/records/F-12a.md, then run node tools/new.mjs record F --title x …: the record is written as F-NaN. |
+| **Check** | A failing test first: with F-12a.md and F-004.md present, new.mjs record F writes F-005; names whose three characters after the prefix are not a number are skipped, as reserve_id does. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-193-t01"></a>B-193-T01 — Failing test, then nextId skips non-numeric names as reserve&#95;id does | — | 0 h | 1 h | Planned | templates-and-rules | PR #582 record |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-193.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-193-T01: PR #582 record. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-149"></a>[✨ F-149](#top)
+
+**2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | [F-148-T02](#f-148-t02) | — | 🤖 | — | — |
+
+💻 **→** Next: F-149-T02 — Cancel a PR's superseded CI run (template first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Three improvement proposals from the 2026-12-15 full audit, each in the Notes' proposals block with its value, cost, risk and success criterion. All three accepted by the owner on 2026-12-15 (F-149-T01); each is built in its own step with tests: F-149-T02, F-149-T03, F-149-T04. |
+| **Reproduce** | Evidence in docs/audits/2026-12-15-full-harness.md: 42 of 130 CI runs since 2026-12-08 failed, about 40 of them on the 'PR names itself' step of a PR's first run; the ledger header stayed on 7e6582c while 59 PRs merged; check:rule-load went from within budgets to 3 over in a day (F-148). |
+| **Check** | F-149-T01: the owner accepts, declines or postpones each proposal; each decision is recorded in the proposals block with its date and words; an accepted one becomes its own step with tests before any change. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | 0.25 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
+| 🟢 Small | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | 0.25 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
+| 🟢 Small | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | 0.5 h | Planned | [F-148-T02](#f-148-t02) | — | templates-and-rules | ⏳ 🤖 | PR #579 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 1 h | 1 of 4 completed | | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-149-t01"></a>F-149-T01 — Owner decides the three audit proposals | — | 0 h | Completed | PR #579 recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-149.md) · [Notes](work/notes/F-149/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded · F-149-T03: PR #579 recorded; PR #583 recorded · F-149-T04: PR #579 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
 ### <a id="f-142"></a>[✨ F-142](#top)
 
 **A new project starts as a working whole: Bricks shell, CI, a Gauntlet pack, its Coordinator entry and queue wired with the Harness**
@@ -239,47 +333,37 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-149"></a>[✨ F-149](#top)
+### <a id="f-150"></a>[✨ F-150](#top)
 
-**2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check**
+**new.mjs asks the Coordinator's reserve_id for a new record's number when the live index answers**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | [F-148-T02](#f-148-t02) | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-149-T02 — Cancel a PR's superseded CI run (template first) (Planned).
+💻 **→** Next: F-150-T01 — Failing tests, then new.mjs record asks reserve&#95;id when the Coordinator answers (Planned).
 
 | | |
 |---|---|
-| **Issue** | Three improvement proposals from the 2026-12-15 full audit, each in the Notes' proposals block with its value, cost, risk and success criterion. All three accepted by the owner on 2026-12-15 (F-149-T01); each is built in its own step with tests: F-149-T02, F-149-T03, F-149-T04. |
-| **Reproduce** | Evidence in docs/audits/2026-12-15-full-harness.md: 42 of 130 CI runs since 2026-12-08 failed, about 40 of them on the 'PR names itself' step of a PR's first run; the ledger header stayed on 7e6582c while 59 PRs merged; check:rule-load went from within budgets to 3 over in a day (F-148). |
-| **Check** | F-149-T01: the owner accepts, declines or postpones each proposal; each decision is recorded in the proposals block with its date and words; an accepted one becomes its own step with tests before any change. |
+| **Issue** | Parallel agents still take the same B-/F- number (22 renumbers in two weeks, coordinator docs/reviews/live-index/2026-12-15.md). 🚦 Coordinator:F-034-T01 (coordinator#426) adds the live index MCP tool reserve_id (repo, kind B\|F, branch, request id; 72 h; same number rule as new.mjs). new.mjs record does not ask it yet. |
+| **Reproduce** | Two worktrees run 'npm run new -- record B …' before either pushes: both write the same ID. |
+| **Check** | Failing test first: with a reachable index (an invented MCP fixture) new.mjs record takes the reserved number; with none (no solution, unreachable, refused) it falls back to today's nextId and says so once; the index token and address come from the project's Coordinator settings, never from git. |
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | 1.5 h | Planned | — | — | templates-and-rules | 🤖 | PR #579 recorded |
-| 🟢 Small | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | 1 h | Planned | — | — | templates-and-rules | 🤖 | PR #579 recorded |
-| 🟢 Small | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | 0.5 h | Planned | [F-148-T02](#f-148-t02) | — | templates-and-rules | ⏳ 🤖 | PR #579 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 3 h | 1 of 4 completed | | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-149-t01"></a>F-149-T01 — Owner decides the three audit proposals | — | 0 h | Completed | PR #579 recorded |
-
-</details>
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-150-t01"></a>F-150-T01 — Failing tests, then new.mjs record asks reserve&#95;id when the Coordinator answers | — | 0 h | 2 h | Planned | live-index-migration | PR #582 record |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-149.md)
+[Full notes & evidence](work/records/F-150.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded · F-149-T03: PR #579 recorded · F-149-T04: PR #579 recorded. — |
+| PR / evidence | Steps: F-150-T01: PR #582 record. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
