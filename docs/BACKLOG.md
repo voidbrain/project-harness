@@ -3,7 +3,7 @@
 Current work ledger, reviewed 15 December 2026 against main `1b64e26` (full audit 2026-12-15: PRs #493–#571 merged on green CI). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 8.25 h agent + 0.25 h owner across 10 open steps of 3 features and 2 other records. Generated from the task files.
+**Remaining effort:** 6 h agent + 0.25 h owner across 11 open steps of 3 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,7 +16,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 6.25 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-189-T01 — Design note: options to stop shared-record conflicts (Implemented; verification pending).
 
@@ -30,19 +30,28 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-189-t01"></a>B-189-T01 — Design note: options to stop shared-record conflicts | — | 0 h | 2 h | Implemented; verification pending | — | [B-189-T02](#b-189-t02) | templates-and-rules | PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md |
-| 🟢 Small | <a id="b-189-t02"></a>B-189-T02 — Owner chooses an option | — | 0 h | 0.25 h | Planned | [B-189-T01](#b-189-t01) | [B-189-T03](#b-189-t03) | templates-and-rules | — |
-| 🟡 Medium | <a id="b-189-t03"></a>B-189-T03 — Implement the chosen option | — | 0 h | 4 h | Planned | [B-189-T02](#b-189-t02) | — | templates-and-rules | — |
-| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6.25 h | 0 of 3 completed | | | | |
+| 🟡 Medium | <a id="b-189-t01"></a>B-189-T01 — Design note: options to stop shared-record conflicts | — | 0 h | 2 h | Implemented; verification pending | — | — | templates-and-rules | PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md |
+| 🟢 Small | <a id="b-189-t03"></a>B-189-T03 — Implement note fragments (option A) | — | 0 h | 0 h | Implemented; verification pending | — | [B-189-T05](#b-189-t05) | templates-and-rules | PR #577 recorded |
+| 🟢 Small | <a id="b-189-t04"></a>B-189-T04 — Style guide entries one file each | — | 0 h | 0 h | Implemented; verification pending | — | [B-189-T05](#b-189-t05) | templates-and-rules | PR #577 recorded |
+| 🟡 Medium | <a id="b-189-t05"></a>B-189-T05 — Measure one week after 14.6.0 reaches NERV | — | 0 h | 2 h | Planned | [B-189-T03](#b-189-t03), [B-189-T04](#b-189-t04), not before 2026-12-23 | — | templates-and-rules | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 5 steps recorded) | 4 h | 1 of 5 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-189-t02"></a>B-189-T02 — Owner chooses an option | — | 0 h | Completed | — |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-189.md)
+[Full notes & evidence](work/records/B-189.md) · [Notes](work/notes/B-189/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md. — |
+| PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md · B-189-T03: PR #577 recorded · B-189-T04: PR #577 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
