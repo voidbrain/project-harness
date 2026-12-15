@@ -3171,7 +3171,7 @@ test('B-188-T01: check-freshness reads a gh answer larger than 1 MiB', (t) => {
     'bin/gh': `#!${process.execPath}
 const a = process.argv.slice(2);
 if (a[0] === 'run' && a[1] === 'list')
-  process.stdout.write(JSON.stringify([{ status: 'completed', conclusion: 'failure', createdAt: '2026-10-29T23:00:00Z', url: 'https://example.invalid/' + 'x'.repeat(1_500_000) }]));
+  process.stdout.write(JSON.stringify([{ status: 'completed', conclusion: 'failure', createdAt: '2026-10-29T23:00:00Z', url: 'https://example.invalid/big', pad: 'x'.repeat(1_500_000) }]));
 else process.exit(1);
 `,
   });

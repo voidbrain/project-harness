@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T13:46:53.705Z",
+  "reviewed": "2026-12-15T13:53:10.994Z",
   "policy": "3e9055a0ef3527abe41f2c2d39fe80fe2dfca2055dda5175f6f7e911677bddbd",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
@@ -13,7 +13,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "3a08564ce352edd3b5c30201a65f2e8dadae24fc163d2a23c1d0988647b9fc2f",
     "core/tools/check-audits.mjs": "58c5c9ae5ecb9a52f1163da3c0a4cf35f65ce94b0c572ff66ebd28a4cf36f397",
-    "core/tools/check-freshness.mjs": "69ee07ddf9fa4f23307df28e9a05a8f52f04bb544edd399b2e68091373250025",
+    "core/tools/check-freshness.mjs": "41a13cec267de8074019c095ccf4e51347e08b26039aa6ae8b3a860b15f7b058",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f8ffb63261875acb0b8c5b9e0795bdcb337d72e6ddd00e158",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "469144d2a9b86aeda7eb0c443d275252999be99603b289d67999825f61fabc8e",
@@ -131,7 +131,7 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/check-backlog.mjs",
-      "evidence": "B-188-T01: check-backlog and every core/tools read of git objects or unbounded output (git show, ls-tree, ls-files, log, rev-list, diff, merge-file, gh pr list) use a 256 MiB buffer; an overflow fails with a plain message, never reads as missing; failing test first in tools/test-work-items.mjs (a published ledger over 1 MiB is compared)"
+      "evidence": "B-188-T01: check-backlog and every core/tools read of git objects or unbounded output (git show, ls-tree, ls-files, log, rev-list, diff, merge-file, gh pr list) use a 256 MiB buffer; an overflow fails with a plain message, never reads as missing; failing test first in tools/test-work-items.mjs (a published ledger over 1 MiB is compared); review of #567: check-freshness gh() too (failing test first in tools/test-tools.mjs); a scan test and shared helper are B-188-T02"
     },
     {
       "kind": "tool",
@@ -390,6 +390,12 @@
       "disposition": "implemented",
       "target": "core/tools/check-audits.mjs",
       "evidence": "B-186-T01: 15 copied tools (archive-recap, backlog-dependencies, backlog-queue, check-audits, code-map, friction, maintenance, new, overlap, reconcile-preview, task-claims, usage-launch, verification, work-items, work-usage) and tools/skills.mjs compare real paths in their main-module check; started through a symlinked path they did nothing and exited 0 (a check passed silently); failing test first in tools/test-main-module.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "B-188",
+      "evidence": "B-188-T02: a test that fails on a git or gh call in core/tools without maxBuffer, preferably one shared run() helper"
     }
   ]
 }

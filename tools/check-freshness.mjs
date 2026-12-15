@@ -52,13 +52,19 @@ const branch =
 const tip = git('rev-parse', '--verify', '--quiet', `origin/${branch}`) ? `origin/${branch}` : branch;
 if (tip === branch) warn(`No origin/${branch}: comparing with the local ${branch}, which may be behind GitHub.`);
 
+// B-188: a merged-PR or run list passes Node's 1 MiB default; an overflow fails, never reads as "no PRs"
 const gh = (...args) => {
   try {
     return (
-      execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15_000 }).trim() ||
-      null
+      execFileSync('gh', args, {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: 15_000,
+        maxBuffer: 256 * 1024 * 1024,
+      }).trim() || null
     );
-  } catch {
+  } catch (e) {
+    if (e.code === 'ENOBUFS') throw Error(`gh ${args.join(' ')}: the output is over 256 MiB, too large to read`);
     return null;
   }
 };
