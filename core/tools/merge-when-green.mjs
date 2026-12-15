@@ -27,10 +27,10 @@
 // Every check counts, not only the required ones: a failing optional check (code scanning, say) still stops it.
 // One exception (B-134): when every failing check is a job GitHub cancelled before any runner took it (no step ran, no
 // runner named; hosted macOS capacity, say), nothing of the PR ran: its run is rerun once (`gh run rerun --failed`) and
-// the wait goes on. A gate job of the same run (it needs the others and runs with always()) that started only after
-// every other job of its run ended, with one failed step, failed on such a job alone and counts with it (B-191). The
-// same job cancelled again, a run already rerun (attempt 2 or later), a job that ran, a rerun GitHub refuses, or any
-// other failing check still stops it (exit 3).
+// the wait goes on. A gate job of the same run named in .harness.json `lander.gateJobs` (it needs the others and runs
+// with always()) that started only after every other job of its run ended, with one failed step, counts with it
+// (B-191). The same job cancelled again, a run already rerun (attempt 2 or later), a job that ran, a rerun GitHub
+// refuses, or any other failing check still stops it (exit 3).
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
 // base (GitHub's "update branch": a merge commit, never a force-push) and merges only once the new head's checks pass.
@@ -356,9 +356,28 @@ const jobOf = (c) => {
   }
 };
 // B-134: the workflow run of each failing check when every one is a job GitHub cancelled before any runner took it, or
-// (B-191) a gate job of such a job's run: it started at or after every other job of its run ended (so it ran after all
-// it can need, with always()) and only one of its steps failed. Null otherwise: a job that ran and failed is never
+// (B-191) a gate job of such a job's run: named in lander.gateJobs, it started at or after every other job of its run
+// ended (so it ran after all it can need, with always()) and only one of its steps failed. Null otherwise: a job that ran and failed is never
 // rerun, nor a run GitHub already reran (its attempt above 1: a restarted lander forgets its own reruns).
+// B-191: the gate jobs the project names in .harness.json (`lander.gateJobs`); none named, none is rerun
+const gateJobs = (() => {
+  try {
+    return JSON.parse(readFileSync('.harness.json', 'utf8')).lander?.gateJobs ?? [];
+  } catch {
+    return [];
+  }
+})();
+/** Every job of a workflow run, page by page. */
+const runJobs = (run) => {
+  const all = [];
+  for (let page = 1; ; page++) {
+    const { jobs = [], total_count: total } = JSON.parse(
+      gh('api', `repos/${repoOwner}/${repoName}/actions/runs/${run}/jobs?per_page=100&page=${page}`),
+    );
+    all.push(...jobs);
+    if (!jobs.length || all.length >= total) return all;
+  }
+};
 const unstartedRuns = (failing) => {
   if (!failing.some((c) => String(c.conclusion).toUpperCase() === 'CANCELLED')) return null;
   const jobs = failing.map(jobOf);
@@ -366,21 +385,19 @@ const unstartedRuns = (failing) => {
   const cut = jobs.map(
     (j, k) => String(failing[k].conclusion).toUpperCase() === 'CANCELLED' && !j.runner_name && !(j.steps ?? []).length,
   );
-  const gate = (j) => {
-    if (!jobs.some((u, k) => cut[k] && u.run === j.run)) return false;
+  const gate = (j, name) => {
+    if (!gateJobs.includes(name) || !jobs.some((u, k) => cut[k] && u.run === j.run)) return false;
     if ((j.steps ?? []).filter((s) => String(s.conclusion).toLowerCase() === 'failure').length > 1) return false;
     const start = Date.parse(j.started_at);
     let others;
     try {
-      others = JSON.parse(
-        gh('api', `repos/${repoOwner}/${repoName}/actions/runs/${j.run}/jobs?per_page=100`),
-      ).jobs.filter((o) => o.id !== j.id);
+      others = runJobs(j.run).filter((o) => o.id !== j.id);
     } catch {
       return false; // unreadable: a failure like any other
     }
     return others.every((o) => start >= Date.parse(o.completed_at));
   };
-  return jobs.every((j, k) => cut[k] || gate(j)) ? jobs.map((j) => j.run) : null;
+  return jobs.every((j, k) => cut[k] || gate(j, failing[k].name || failing[k].context)) ? jobs.map((j) => j.run) : null;
 };
 const rerunWhy = (c) =>
   String(c.conclusion).toUpperCase() === 'CANCELLED'

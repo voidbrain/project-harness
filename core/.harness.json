@@ -125,6 +125,9 @@
     "docs/backlog/outcomes.md": "core/docs/backlog/outcomes.md",
     "docs/backlog/ledger-header.md": "core/docs/backlog/ledger-header.md"
   },
+  "lander": {
+    "gateJobs": []
+  },
   "ciStatus": {
     "workflow": "CI",
     "browserJobs": "e2e|browser",
