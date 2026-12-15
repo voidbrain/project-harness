@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-184-T01",
+  "parent": "B-184",
+  "title": "merge-when-green waits a bounded time for running checks however often other listed PRs get new heads",
+  "goal": "merge-when-green waits a bounded time for running checks however often other listed PRs get new heads",
+  "status": "planned",
+  "acceptance": [
+    "B-152 and F-141 are closed and do not cover it. B-184-T01: test first, failing today: a fake gh where one listed PR gets a new head every round while two others are ready builds a train of the two within a bounded number of rounds (count rounds per PR not per head for the wait decision, or build from the ready PRs after N rounds of any waiting, or a wall-clock cap); then the fix, a README or parallel-work-landing.md line, maintenance evidence."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "large",
+    "estimate": "8 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 8
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
