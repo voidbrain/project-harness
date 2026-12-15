@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-188",
+  "kind": "bug",
+  "title": "check-backlog reads a published ledger over 1 MiB as no ledger and stops comparing with the default branch",
+  "priority": "P2",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

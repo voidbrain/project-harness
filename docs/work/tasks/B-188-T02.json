@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-188-T02",
+  "parent": "B-188",
+  "title": "Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test",
+  "goal": "Stop a fifth recurrence of the 1 MiB maxBuffer bug (B-139, B-157, B-158, B-188)",
+  "status": "planned",
+  "acceptance": [
+    "A tools/ test scans core/tools for execFileSync, spawnSync and execSync calls to git or gh and fails when one lacks maxBuffer and is not on a listed exemption of small reads (rev-parse style); preferably the calls move to one shared run() helper that sets maxBuffer and maps ENOBUFS to a plain error.",
+    "The lower-risk calls the review of #567 listed are covered or exempted with a reason: backlog-index.mjs:311, work-items.mjs run/runEnv (:2339, :2438), check-harness.mjs:102, reconcile-preview.mjs:11, merge-when-green.mjs:131 and :157, behaviour.mjs test runs."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
