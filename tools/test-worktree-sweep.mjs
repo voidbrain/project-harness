@@ -167,3 +167,39 @@ test('F-147-T03: --check-disk refuses below disk.minFreeGB, passes at 0, names a
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /disk\.minFreeGB/);
 });
+
+// Review of #551 (blocker): a lane with no commits of its own, or a detached worktree, is not merged when main moves.
+test('F-147-T02: a branch with no commits of its own and a detached worktree are never removed as merged', (t) => {
+  const { base, root, lane } = repo(t);
+  const planning = lane('planning', { commit: false });
+  const detached = join(base, 'detached');
+  git(root, 'worktree', 'add', '-q', '--detach', detached, 'origin/main');
+  write(root, { 'src/b.txt': 'main moves\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'main moves');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(planning, 'src/a.txt')), r.out);
+  assert.ok(existsSync(join(detached, 'src/a.txt')), r.out);
+  assert.doesNotMatch(r.out, /removed/);
+});
+
+// Review of #551: a process that holds a file open inside the worktree, from a working folder elsewhere, counts too.
+test('F-147-T02: a worktree with a file held open by a process outside it is never touched', async (t) => {
+  const { root, lane } = repo(t);
+  const dir = lane('openfile');
+  const file = join(dir, 'node_modules/pkg/index.js');
+  const child = spawn(
+    process.execPath,
+    ['-e', `require('fs').openSync(${JSON.stringify(file)}, 'r'); console.log('open'); setTimeout(() => {}, 60000)`],
+    { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] },
+  );
+  t.after(() => child.kill());
+  await new Promise((resolve) => child.stdout.once('data', resolve));
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(file), r.out);
+  assert.match(r.out, new RegExp(`process ${child.pid}`));
+});
