@@ -2991,6 +2991,10 @@ if (a[0] === 'pr' && a[1] === 'view') {
   out({ jobs: [{ name: 'check', status: 'completed', conclusion: 'success', databaseId: 9 }] });
 } else if (a[0] === 'run' && a[1] === 'list' && a[a.indexOf('--branch') + 1] === 'main') {
   const w = a[a.indexOf('--workflow') + 1];
+  if (w === 'missing.yml') {
+    process.stderr.write('could not find any workflows named missing.yml\\n');
+    process.exit(1);
+  }
   out({
     'native.yml': [run('failure', '2026-10-29T22:00:00Z', w)],
     'nightly.yml': [],
@@ -3018,6 +3022,42 @@ test('ci-status: each main workflow in .harness.json is reported with its last m
   // no entry: as before, no main line
   write(dir, { '.harness.json': JSON.stringify({ defaultBranch: 'main' }) });
   assert.doesNotMatch(run(dir, 'ci-status.mjs', ['1'], fakeMainRunsGh(dir)).out, /^main /m);
+});
+
+test('ci-status: a main workflow gh cannot read is named, and a mainWorkflows that is not a list is refused (review of #547)', (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'ci-status.mjs'), join(dir, 'tools', 'ci-status.mjs'));
+  write(dir, {
+    '.harness.json': JSON.stringify({ defaultBranch: 'main', mainWorkflows: ['missing.yml', 'native.yml'] }),
+  });
+  let r = run(dir, 'ci-status.mjs', ['1'], fakeMainRunsGh(dir));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /\nmain missing\.yml: could not read runs \(could not find any workflows named missing\.yml\)\n/);
+  assert.match(r.out, /\nmain native\.yml: failure/);
+  assert.match(r.out, /1 PR\(s\): 1 green/);
+  // invalid input: a string, not a list
+  write(dir, { '.harness.json': JSON.stringify({ defaultBranch: 'main', mainWorkflows: 'native.yml' }) });
+  r = run(dir, 'ci-status.mjs', ['1'], fakeMainRunsGh(dir));
+  assert.match(r.out, /mainWorkflows in \.harness\.json must be a list of workflow file names; ignored/);
+  assert.doesNotMatch(r.out, /^main /m);
+});
+
+test('check-freshness: a main workflow gh cannot read is a warning, and a mainWorkflows that is not a list is refused (review of #547)', (t) => {
+  let dir = freshProject(t, { stamp: { mainWorkflows: ['missing.yml', 'fresh.yml'] } });
+  let r = freshness(dir, fakeMainRunsGh(dir));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /! missing\.yml's runs on main could not be read \(gh unavailable or no such workflow\)/);
+  // invalid input: a string, and a list with a non-string
+  for (const mainWorkflows of ['native.yml', ['fresh.yml', 7]]) {
+    dir = freshProject(t, { stamp: { mainWorkflows } });
+    r = freshness(dir, fakeMainRunsGh(dir));
+    assert.match(
+      r.out,
+      /! mainWorkflows in \.harness\.json must be a list of workflow file names; ignored/,
+      String(mainWorkflows),
+    );
+    assert.doesNotMatch(r.out, /native\.yml's last run/);
+  }
 });
 
 test('check-freshness: a main workflow whose last run is red, or with no run in a day, is listed (F-146-T01)', (t) => {
