@@ -930,6 +930,17 @@ const highest = (root, kind) =>
       .map((f) => Number(f.slice(2, 5))),
   );
 
+// B-183: once the newest records are archived, the helper must still name the number new.mjs counts from.
+test('B-183: highest() counts archived records and their steps as new.mjs does', (t) => {
+  const root = copy(t);
+  const top = highest(root, 'B');
+  const id = `B-${String(top).padStart(3, '0')}`;
+  for (const f of readdirSync(join(root, 'docs/work/records')))
+    if (f.startsWith('B-') && Number(f.slice(2, 5)) === top) rmSync(join(root, 'docs/work/records', f));
+  writeFileSync(join(root, 'docs/work/tasks', `${id}-T01.json`), '{}\n');
+  assert.equal(highest(root, 'B'), top);
+});
+
 test('B-162: new.mjs skips the record and step IDs that open PRs already add', (t) => {
   const { root, id: rec } = seeded(t);
   const n = highest(root, 'B');
