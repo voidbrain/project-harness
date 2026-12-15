@@ -4,6 +4,13 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.5.1, 2026-12-15
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.1". Copy tools/merge-when-green.mjs and docs/agents/parallel-work-landing.md; nothing a project must change.
+
+- **The lander lands ready PRs while another keeps getting new heads** (B-184). B-184-T01 (#559). Patch: a fix to a copied tool (tools/merge-when-green.mjs) and a line in a copied doc. Test failing first. Ready PRs wait for running checks ten rounds at most, counted per run whatever heads the running PRs get, then the train lands without them; a PR that joins the run gets the full wait; the B-152 per-head wait still holds for the rest. On NERV a lander with 22 PRs built no train for five hours while stewards pushed new heads to listed PRs.
+- **Skills**: re-read apply-harness (.harness.json changed); no published skill changed, no upload due.
+
 ## 14.5.0, 2026-12-15
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.0". Copy tools/worktree-sweep.mjs (add it to `copied` and the `worktree:sweep` script), tools/install-deps.mjs, tools/check-freshness.mjs, tools/new.mjs and docs/agents/parallel-work.md; nothing a project must change. `disk.minFreeGB` in `.harness.json` is optional (default 10; 0 turns the guard off).
