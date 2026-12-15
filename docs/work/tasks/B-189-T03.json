@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-189-T03",
+  "parent": "B-189",
+  "title": "Implement the chosen option",
+  "goal": "Implement the chosen option",
+  "status": "planned",
+  "acceptance": [
+    "The B-189 check passes: two PRs adding a note to the same record merge cleanly in any order.",
+    "Migration of existing notes, the tool changes and a template release note are done, with tests."
+  ],
+  "dependsOn": [
+    "B-189-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
