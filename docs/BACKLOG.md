@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 11.75 h across 10 open steps of 2 features and 6 other records. Generated from the task files.
+**Remaining effort:** 18.25 h across 14 open steps of 3 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -54,6 +54,49 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
+### <a id="f-147"></a>[✨ F-147](#top)
+
+**Agent lanes free their installs: a cleanup rule, a worktree sweep and a free-disk guard**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-147-T01 — Rule: a lane removes its installs and build output once pushed and its worktree once merged; the agent brief says the same (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | On 2026-12-15 about 20 parallel agent worktrees in the NERV ecosystem, each with its own node_modules (0.4–1.5 GB) plus dist and .angular/cache, filled a 926 GB disk; every agent stopped with ENOSPC, mid-commit. Owner 2026-12-15: "each lane now deletes its own installs when it finishes; harness enforcement if needed". |
+| **Reproduce** | Run many parallel worktrees with `npm ci --prefer-offline` each and leave them after their PRs are pushed or merged: `du -sh <worktree>/node_modules` adds up until the disk is full; no rule, tool or check frees or reports them. |
+| **Check** | parallel-work.md and the agent brief say each lane removes its installs and build output once pushed and its worktree once merged (F-147-T01); a worktree sweep lists and frees them, dry run by default (F-147-T02); heavy work and installs refuse to start below a free-disk threshold and check:freshness reports worktrees holding installs (F-147-T03). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-147-t01"></a>F-147-T01 — Rule: a lane removes its installs and build output once pushed and its worktree once merged; the agent brief says the same | — | 0 h | 1 h | Implemented; verification pending | — | [F-147-T02](#f-147-t02) | agent-speed | PR #551 implemented |
+| 🟡 Medium | <a id="f-147-t02"></a>F-147-T02 — Worktree sweep tool: list installs by size, free idle pushed ones, remove merged worktrees; dry run by default | — | 0 h | 3 h | Implemented; verification pending | [F-147-T01](#f-147-t01) | [F-147-T03](#f-147-t03) | agent-speed | PR #551 implemented |
+| 🟡 Medium | <a id="f-147-t03"></a>F-147-T03 — Free-disk guard before heavy work and installs; check:freshness reports worktrees holding installs | — | 0 h | 2 h | Implemented; verification pending | [F-147-T02](#f-147-t02) | — | agent-speed | PR #551 implemented |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-147.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-147-T01: PR #551 implemented · F-147-T02: PR #551 implemented · F-147-T03: PR #551 implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 
@@ -143,6 +186,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="b-183"></a>[🐞 B-183](#top)
+
+**test-new.mjs's highest() counts only active records, so two B-181 tests fail once the newest bug records are archived**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-183-T01 — highest() in test-new.mjs counts step files and archive headings like nextId (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15, closing PR #553 (F-146, B-180, B-181, B-182 archived after 14.4.0): CI failed two B-181 tests in tools/test-new.mjs (lines 1212, 1226). Their helper highest() (line 926) reads only docs/work/records, while nextId in new.mjs also counts step files and archive headings; with B-180 to B-182 archived it expects B-178 and B-179 while new.mjs rightly writes B-183. The tool is right; the test helper is wrong. |
+| **Reproduce** | On #553's branch: npm run test:tools fails the two B-181 tests that start from copy(t). |
+| **Check** | highest() counts what nextId counts locally (record and step files, archive and BACKLOG.md headings); the two B-181 tests pass on #553's branch and on main; no other test expectation changes. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-183-t01"></a>B-183-T01 — highest() in test-new.mjs counts step files and archive headings like nextId | — | 0 h | 0.5 h | Implemented; verification pending | agent-speed | PR #554 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-183.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-183-T01: PR #554 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 

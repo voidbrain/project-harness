@@ -12,6 +12,7 @@
     "tools/check-conflict-markers.mjs": "core/tools/check-conflict-markers.mjs",
     "tools/check-pr-record.mjs": "core/tools/check-pr-record.mjs",
     "tools/install-deps.mjs": "core/tools/install-deps.mjs",
+    "tools/worktree-sweep.mjs": "core/tools/worktree-sweep.mjs",
     "tools/check-source-sizes.mjs": "core/tools/check-source-sizes.mjs",
     "tools/test-timing-reporter.mjs": "core/tools/test-timing-reporter.mjs",
     "tools/check-freshness.mjs": "core/tools/check-freshness.mjs",

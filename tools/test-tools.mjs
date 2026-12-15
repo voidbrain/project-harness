@@ -415,6 +415,23 @@ const freshness = (dir, extra = {}) =>
     ...extra,
   });
 
+// F-147-T03: check:freshness lists the other worktrees that hold installs or build output.
+// Review of #551: freshness counts them without du (sizes stay in the sweep), so a session start stays quick.
+test('F-147-T03: check-freshness reports worktrees holding installs, without their size', (t) => {
+  const dir = freshProject(t);
+  cpSync(join(core, 'worktree-sweep.mjs'), join(dir, 'tools', 'worktree-sweep.mjs'));
+  write(dir, { '.git/info/exclude': 'node_modules/\n', 'node_modules/p/index.js': 'x\n' });
+  assert.doesNotMatch(freshness(dir).out, /hold installs/, 'the checkout it runs in is not listed');
+  const lane = join(tmp(t), 'lane');
+  git(dir, 'worktree', 'add', '-q', '-b', 'lane', lane);
+  write(lane, { 'node_modules/p/index.js': 'x'.repeat(8192) });
+  const out = freshness(dir).out;
+  assert.match(out, /1 other worktree\(s\) hold installs or build output: /);
+  assert.doesNotMatch(out, /\d [KMG]B/);
+  assert.ok(out.includes(realpathSync(lane)), out);
+  assert.match(out, /worktree:sweep/);
+});
+
 test('check-freshness: a reconciled project is fresh', (t) => {
   assert.match(
     freshness(freshProject(t)).out,
