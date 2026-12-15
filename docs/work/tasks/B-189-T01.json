@@ -32,7 +32,12 @@
     "agentHours": 2
   },
   "category": "research",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 568,
+      "note": "records B-189"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
