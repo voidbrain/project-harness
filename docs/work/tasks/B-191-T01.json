@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-191-T01",
+  "parent": "B-191",
+  "title": "merge-when-green reruns once a gate that failed only on an unstarted needed job (failing test first)",
+  "goal": "merge-when-green reruns once a gate that failed only on an unstarted needed job (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "B-191-T01: a test, committed failing first, in both --one and train mode: an unstarted dependency plus a failed gate reruns the run once and merges once green; the same again after that rerun stops with no second rerun; a job that ran and failed (tests) beside an unstarted job and a failed gate is never rerun, nor with every job started."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/merge-when-green.mjs",
+    "tools/test-tools.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 578,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
