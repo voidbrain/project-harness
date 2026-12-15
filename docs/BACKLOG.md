@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 18.25 h across 14 open steps of 3 features and 7 other records. Generated from the task files.
+**Remaining effort:** 10.25 h across 10 open steps of 2 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -232,129 +232,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-180"></a>[🐞 B-180](#top)
-
-**The lander gives up on a PR GitHub still reports as conflicting just after a push that resolved it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-180-T01 — Re-read a just-pushed PR's mergeability before calling it conflicting, with a failing-first test (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Seen twice in 𖣂 NERV on 2026-12-14/15 (#1701, #1602): the conflict with main was resolved and pushed, the lander started at once and printed "not ready (conflicts with its base)" and exited; seconds later gh pr view showed MERGEABLE. GitHub recomputes mergeability after a push and can report the previous head's CONFLICTING for a short while. core/tools/merge-when-green.mjs (around line 738) treats the first CONFLICTING as final and sends the PR back to its owner. |
-| **Reproduce** | Push a merge commit that resolves a conflict to a PR branch and start node tools/merge-when-green.mjs <PR> within a few seconds: it reports a conflict and exits 2 while the PR is mergeable. |
-| **Check** | A CONFLICTING (or UNKNOWN) answer on a head pushed in the last few minutes is read again after a short wait (bounded, for example 3 reads 20 s apart) before the PR is sent back; a PR still conflicting after that is sent back as today; a test committed failing first with a fake gh that answers CONFLICTING then MERGEABLE. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-180-t01"></a>B-180-T01 — Re-read a just-pushed PR's mergeability before calling it conflicting, with a failing-first test | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #547 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-180.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-180-T01: PR #547 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="b-181"></a>[🐞 B-181](#top)
-
-**new.mjs gives a record number already taken on a pushed branch that has no PR**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-181-T01 — Skip IDs on recent pushed branches without a PR, with a failing-first test (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-14/15, 𖣂 NERV under a PR freeze (agents push branches, no PRs): new.mjs gave B-404 twice (taken on feat/f-170-t25-provider-whatif) and B-405 once (taken on fix/b-405-eva-old-look). B-162 (v13.2.0) skips IDs added by open PRs only; a branch pushed without a PR is not read. |
-| **Reproduce** | Push a branch that adds B-050 without opening a PR; from main run node tools/new.mjs record B …: it writes B-050. |
-| **Check** | Test committed failing first: new.mjs also skips IDs added on the remote branches pushed in the last 30 days (git for-each-ref refs/remotes, their changed docs/work files against main), bounded in time; says when it could not read them; open PRs as today. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-181-t01"></a>B-181-T01 — Skip IDs on recent pushed branches without a PR, with a failing-first test | — | 0 h | 1.5 h | Implemented; verification pending | agent-speed | PR #550 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-181.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-181-T01: PR #550 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="f-146"></a>[✨ F-146](#top)
-
-**CI status and freshness watch the extra main-branch workflows a project names**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-146-T01 — Extra main workflows in .harness.json, read by ci-status and check-freshness, with failing-first tests (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | tools/ci-status.mjs, tools/verification.mjs and tools/check-freshness.mjs read only the CI workflow. A project with another workflow that runs on main after merge or nightly (𖣂 NERV: native.yml, the macOS run) does not see it go red unless someone looks. Owner 2026-12-15 (NERV chat, answering NERV:B-272-T04 "template feature first, or NERV forks the three tools?"): "harness". |
-| **Reproduce** | In a project with a second workflow on main, make its last main run fail: npm run ci:status and npm run check:freshness report nothing about it. |
-| **Check** | .harness.json names extra main workflows (for example "mainWorkflows": ["native.yml"]); ci-status reports each one's last main run beside CI; check:freshness lists a red or missing run older than a day; a test committed failing first with a fake gh for each; projects with no entry behave as today. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-146-t01"></a>F-146-T01 — Extra main workflows in .harness.json, read by ci-status and check-freshness, with failing-first tests | — | 0 h | 3 h | Implemented; verification pending | templates-and-rules | PR #547 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-146.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-146-T01: PR #547 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
 ### <a id="b-174"></a>[🐞 B-174](#top)
 
 **NERV carried a JSDoc block on verification.mjs plan() that the template lacks**
@@ -480,47 +357,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
-
-</details>
-
----
-
-### <a id="b-182"></a>[🐞 B-182](#top)
-
-**check-conventions reports library API used only by tests as unused exports**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-182-T01 — Follow re-exports from the package entry point in the unused-export check, failing-first test (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-15, 🏗️ Blueprints#45 (Angular stack v14.2.2): angular/tools/check-conventions.mjs counts a name's uses in the configured source folders only (lines 171-188), so the four functions of src/files.ts that src/index.ts re-exports with export * and test/index.test.ts asserts are reported unused; Blueprints left src/ out of conventions.sourceDirs as a workaround (Blueprints:B-002). |
-| **Reproduce** | A library folder in conventions.sourceDirs whose index.ts does export * from ./files.ts and whose functions are called only by tests: check-conventions exits 1 naming them. |
-| **Check** | Test committed failing first: names reached through an export * (or named re-export) from a package entry point, or a declared public entry, are not reported; a really unused export still is. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-182-t01"></a>B-182-T01 — Follow re-exports from the package entry point in the unused-export check, failing-first test | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #550 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-182.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-182-T01: PR #550 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
 
 </details>
 

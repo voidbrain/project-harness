@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 14 | 30 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 15 | 33 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8165,6 +8165,152 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-14: #542 merged on green CI (main CI green on ce4fcf11); test failing first; fresh-context review findings fixed; v14.3.0 tagged and published; released in v14.3.0. 2026-12-14: fresh-context review of #542 fixed: gh -R/--repo, $( ) and ( ) subshells, a query string and graphql merges are refused; text in quotes or heredocs is not a command; an approval counts only before the command; shorter agent-brief refusal. Accepted: mechanical-reviewer and design-reviewer are exempt on trust (their tool lists do not enforce read-only); gh run rerun is not refused (the docs name only update-branch and merge). 2026-12-14: B-179-T01 implemented: guard.mjs RULES agent-brief, pr-update, manual-merge; checkToolCall reads new.mjs checkBrief for an Agent or Task call (read-only types exempt) and gh pr update-branch/merge and gh api PUT …/update-branch|merge for Bash; an inline HARNESS_GUARD_ALLOW assignment counts. Test failing first (6c5d4271). 2026-12-14: release 14.3.0 prepared (VERSION, CHANGELOG). 2026-12-14: opened; first step B-179-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+## Closed 2026-12-15
+
+### F-146
+
+**CI status and freshness watch the extra main-branch workflows a project names**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.4.0.
+
+| | |
+|---|---|
+| **Issue** | tools/ci-status.mjs, tools/verification.mjs and tools/check-freshness.mjs read only the CI workflow. A project with another workflow that runs on main after merge or nightly (𖣂 NERV: native.yml, the macOS run) does not see it go red unless someone looks. Owner 2026-12-15 (NERV chat, answering NERV:B-272-T04 "template feature first, or NERV forks the three tools?"): "harness". |
+| **Reproduce** | In a project with a second workflow on main, make its last main run fail: npm run ci:status and npm run check:freshness report nothing about it. |
+| **Check** | .harness.json names extra main workflows (for example "mainWorkflows": ["native.yml"]); ci-status reports each one's last main run beside CI; check:freshness lists a red or missing run older than a day; a test committed failing first with a fake gh for each; projects with no entry behave as today. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: released in v14.4.0 (https://github.com/voidbrain/project-harness/releases/tag/v14.4.0); released in v14.4.0. 2026-12-15: released in 14.4.0 (#547; release #552). 2026-12-15: review of #547 fixed on the same branch, failing tests first (`tools/test-tools.mjs`, "review of #547"): a workflow gh cannot read prints `main <workflow>: could not read runs (<gh's reason>)` in ci-status and is a warning in check:freshness ("gh unavailable or no such workflow"); a `mainWorkflows` that is not a list of non-empty strings is named and ignored by both. The step title no longer names `tools/verification.mjs`, which this step leaves unchanged (the acceptance never named it). 2026-12-15: F-146-T01 implemented (queue HHA, branch `queue-hha/harness`): `mainWorkflows` (top level of `.harness.json`, workflow file names). `core/tools/ci-status.mjs` prints `main <workflow>: <state>, <time> · <url>` (or `no run on main`) for each after the PRs; `core/tools/check-freshness.mjs` (section 4e) warns when a workflow's last finished main run is red, and when none ran in the last day; both copied to `tools/`. Documented in `docs/apply/write-tools.md`. Assumption, cheap to undo: "a red or missing run older than a day" is read as a red last run at any age, or no run in the last day. `tools/verification.mjs` is unchanged: the acceptance names only ci-status and check:freshness, and verification plans full runs of the PR workflow. Failing-first tests (fake gh for each) in `tools/test-tools.mjs`, "F-146-T01", committed before the change; projects with no entry print nothing new. 2026-12-14: opened; first step F-146-T01. PR / evidence: [#544](https://github.com/voidbrain/project-harness/pull/544) (record).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-182
+
+**check-conventions reports library API used only by tests as unused exports**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.4.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15, 🏗️ Blueprints#45 (Angular stack v14.2.2): angular/tools/check-conventions.mjs counts a name's uses in the configured source folders only (lines 171-188), so the four functions of src/files.ts that src/index.ts re-exports with export * and test/index.test.ts asserts are reported unused; Blueprints left src/ out of conventions.sourceDirs as a workaround (Blueprints:B-002). |
+| **Reproduce** | A library folder in conventions.sourceDirs whose index.ts does export * from ./files.ts and whose functions are called only by tests: check-conventions exits 1 naming them. |
+| **Check** | Test committed failing first: names reached through an export * (or named re-export) from a package entry point, or a declared public entry, are not reported; a really unused export still is. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: released in v14.4.0 (https://github.com/voidbrain/project-harness/releases/tag/v14.4.0); released in v14.4.0. 2026-12-15: released in 14.4.0 (#550; release #552). 2026-12-15: opened; first step B-182-T01. 2026-12-15: B-182-T01 implemented on branch queue/ha-1215 in [#550](https://github.com/voidbrain/project-harness/pull/550) (Queue HA; test failing first): check-conventions treats what a package entry point exports and re-exports as public; Blueprints can put src/ back in conventions.sourceDirs once it takes the release (Blueprints:B-002). 2026-12-15: review of #550 fixed (tests failing first): only declared entries are public API (package.json exports and types when not private, conventions.publicEntries); a private app's unused exports are reported again. PR / evidence: [#548](https://github.com/voidbrain/project-harness/pull/548) (record).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-181
+
+**new.mjs gives a record number already taken on a pushed branch that has no PR**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.4.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-14/15, 𖣂 NERV under a PR freeze (agents push branches, no PRs): new.mjs gave B-404 twice (taken on feat/f-170-t25-provider-whatif) and B-405 once (taken on fix/b-405-eva-old-look). B-162 (v13.2.0) skips IDs added by open PRs only; a branch pushed without a PR is not read. |
+| **Reproduce** | Push a branch that adds B-050 without opening a PR; from main run node tools/new.mjs record B …: it writes B-050. |
+| **Check** | Test committed failing first: new.mjs also skips IDs added on the remote branches pushed in the last 30 days (git for-each-ref refs/remotes, their changed docs/work files against main), bounded in time; says when it could not read them; open PRs as today. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: released in v14.4.0 (https://github.com/voidbrain/project-harness/releases/tag/v14.4.0); released in v14.4.0. 2026-12-15: released in 14.4.0 (#550; release #552). 2026-12-15: opened; first step B-181-T01. 2026-12-15: B-181-T01 implemented on branch queue/ha-1215 in [#550](https://github.com/voidbrain/project-harness/pull/550) (Queue HA; tests failing first): new.mjs skips the IDs remote branches pushed in the last 30 days add and names a branch it cannot read. 2026-12-15: review of #550 fixed (tests failing first): only unmerged branches are read, an orphan branch is skipped silently, and reading stops at a 5 s deadline naming the branches left. PR / evidence: [#546](https://github.com/voidbrain/project-harness/pull/546) (record).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-180
+
+**The lander gives up on a PR GitHub still reports as conflicting just after a push that resolved it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.4.0.
+
+| | |
+|---|---|
+| **Issue** | Seen twice in 𖣂 NERV on 2026-12-14/15 (#1701, #1602): the conflict with main was resolved and pushed, the lander started at once and printed "not ready (conflicts with its base)" and exited; seconds later gh pr view showed MERGEABLE. GitHub recomputes mergeability after a push and can report the previous head's CONFLICTING for a short while. core/tools/merge-when-green.mjs (around line 738) treats the first CONFLICTING as final and sends the PR back to its owner. |
+| **Reproduce** | Push a merge commit that resolves a conflict to a PR branch and start node tools/merge-when-green.mjs <PR> within a few seconds: it reports a conflict and exits 2 while the PR is mergeable. |
+| **Check** | A CONFLICTING (or UNKNOWN) answer on a head pushed in the last few minutes is read again after a short wait (bounded, for example 3 reads 20 s apart) before the PR is sent back; a PR still conflicting after that is sent back as today; a test committed failing first with a fake gh that answers CONFLICTING then MERGEABLE. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: released in v14.4.0 (https://github.com/voidbrain/project-harness/releases/tag/v14.4.0); released in v14.4.0. 2026-12-15: released in 14.4.0 (#547; release #552). 2026-12-15: B-180-T01 implemented (queue HHA, branch `queue-hha/harness`): `core/tools/merge-when-green.mjs` (copied to `tools/`) reads a CONFLICTING answer again, twice at most and up to 20 s apart (`settleConflict`, the lesser of 20 s and `--every`), on both the train path and `--one`; still conflicting, the PR goes back as before (exit 2). Assumption, cheap to undo: every CONFLICTING is re-read, not only on a head pushed in the last few minutes, because `gh pr view` gives no push time; a real conflict costs at most 40 s more. UNKNOWN already waited a round. Failing-first test: `tools/test-merge-train.mjs` "a conflict reported once is read again" (fake gh answers CONFLICTING then MERGEABLE), committed before the fix; the older `--one` conflict case in `tools/test-tools.mjs` now runs with `--every 0` (expectation unchanged). 2026-12-14: opened; first step B-180-T01. PR / evidence: [#545](https://github.com/voidbrain/project-harness/pull/545) (record).
 
 **Estimates:** No remaining effort.
 
