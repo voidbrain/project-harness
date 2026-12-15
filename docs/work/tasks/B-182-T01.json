@@ -4,7 +4,7 @@
   "parent": "B-182",
   "title": "Follow re-exports from the package entry point in the unused-export check, failing-first test",
   "goal": "Follow re-exports from the package entry point in the unused-export check, failing-first test",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Test committed failing first: names reached through an export * (or named re-export) from a package entry point, or a declared public entry, are not reported; a really unused export still is.",
     "Implemented 2026-12-15 on branch queue/ha-1215 (Queue HA, test failing first in tools/test-tools.mjs): angular/tools/check-conventions.mjs treats what a package entry point exports as public API, not reported as unused: a source folder's index.ts and the files package.json's main, module, types, typings and exports name (a .js path read as its .ts source), following export * (all of a module's exports) and export { … } from (the named ones, through further export * chains); a really unused export, and an export a named re-export leaves out, is still reported. Also run once on a scratch fixture with real TypeScript.",
@@ -26,10 +26,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
