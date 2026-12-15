@@ -4,9 +4,11 @@
 // worktrees with the size of their installs and build output (node_modules, dist, .angular/cache at the top level and
 // one folder down, only when git ignores them). With --apply it frees them in a worktree that is clean, whose commit
 // is on the remote, that nothing touched for N minutes (default 30; the last HEAD move or install) and that no
-// process runs inside; a worktree whose branch is merged into the default branch is removed instead. A dry run
-// (the default) only says what it would do. It never touches the primary checkout, a locked worktree, a dirty or
-// unpushed one, or one with a process inside (lsof, else /proc; when neither answers, none is touched).
+// process uses (its working folder or a file it holds open is inside); a worktree whose branch is merged is removed
+// instead: the branch is on origin, had commits of its own beyond the point it was created at (its reflog), and they
+// are all on the default branch. A detached worktree is never removed. A dry run (the default) only says what it
+// would do. It never touches the primary checkout, a locked worktree, a dirty or unpushed one, or one a process uses
+// (lsof, else /proc; when neither answers, none is touched), and checks the processes again just before it acts.
 // F-147-T03: `--check-disk` (and diskCheck, which deps:install runs first) refuses heavy work below disk.minFreeGB of
 // free space (.harness.json, default 10; 0 turns it off): exit 1 below it, 2 on an invalid setting.
 import {
@@ -88,36 +90,58 @@ export const human = (kb) =>
         ? `${(kb / 1024).toFixed(1)} MB`
         : `${kb} KB`;
 
-/** Each worktree with its installs and their size in KB, without judging them (check:freshness reads this). */
-export function list(cwd) {
+/** Each worktree with its installs and (unless sizes is false: no du, check:freshness) their size in KB. */
+export function list(cwd, { sizes = true } = {}) {
   return worktrees(cwd)
     .filter((w) => !w.bare && !w.prunable && existsSync(w.path))
     .map((w) => {
       const paths = installs(w.path);
-      return { ...w, installs: paths, kb: kilobytes(w.path, paths) };
+      return { ...w, installs: paths, kb: sizes ? kilobytes(w.path, paths) : null };
     });
 }
 
-/** The working folder of every process: lsof, else /proc; null when neither answers. */
-function processFolders() {
-  const r = spawnSync('lsof', ['-w', '-d', 'cwd', '-Fpn'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+/** Every process's working folder and open files ({ pid, path }): lsof (-n -P: no name lookups, so it is quick), else
+ * /proc; null when neither answers. */
+function processFiles() {
+  const r = spawnSync('lsof', ['-w', '-n', '-P', '-Fpn'], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
   if (r.stdout) {
     const out = [];
     let pid;
     for (const line of r.stdout.split('\n'))
       if (line[0] === 'p') pid = Number(line.slice(1));
-      else if (line[0] === 'n') out.push({ pid, cwd: line.slice(1) });
+      else if (line[0] === 'n' && line[1] === '/') out.push({ pid, path: line.slice(1) });
     return out;
   }
   if (!existsSync('/proc')) return null;
   const out = [];
   for (const pid of readdirSync('/proc').filter((p) => /^\d+$/.test(p)))
     try {
-      out.push({ pid: Number(pid), cwd: readlinkSync(`/proc/${pid}/cwd`) });
+      out.push({ pid: Number(pid), path: readlinkSync(`/proc/${pid}/cwd`) });
+      for (const fd of readdirSync(`/proc/${pid}/fd`))
+        try {
+          out.push({ pid: Number(pid), path: readlinkSync(`/proc/${pid}/fd/${fd}`) });
+        } catch {
+          /* closed meanwhile */
+        }
     } catch {
       /* gone, or not ours to read */
     }
   return out;
+}
+// The first process that uses the folder; undefined when none; null when processes cannot be read.
+function user(files, dir) {
+  if (files === null) return null;
+  return files.find((f) => f.path === dir || f.path.startsWith(dir + sep));
+}
+
+// Merged: on origin, with commits of its own beyond where its reflog says it was created, all on the default branch.
+function merged(root, w, main, tip) {
+  if (!tip || w.detached || !w.branch || w.branch === main) return false;
+  if (!git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return false;
+  const created = git(root, 'reflog', 'show', '--format=%H', `refs/heads/${w.branch}`)?.split('\n').at(-1);
+  if (!created || created === w.head) return false;
+  const ancestor = (a, b) => spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', a, b]).status === 0;
+  return ancestor(created, w.head) && ancestor(w.head, tip);
 }
 
 function defaultBranch(root) {
@@ -143,30 +167,29 @@ export function sweep(cwd, { apply = false, idle = 30, now = Date.now() } = {}) 
   const root = all.find((w) => w.primary)?.path ?? real(cwd);
   const main = defaultBranch(root);
   const tip = git(root, 'rev-parse', '--verify', '--quiet', `origin/${main}`);
-  const folders = processFolders();
+  const files = processFiles();
   return all.map((w) => {
     const keep = (state) => ({ ...w, state, action: 'kept' });
     if (w.primary) return keep('primary checkout');
     if (w.locked) return keep('locked');
-    if (folders === null) return keep('processes cannot be checked (no lsof or /proc)');
-    const inside = folders.find((f) => f.cwd === w.path || f.cwd.startsWith(w.path + sep));
-    if (inside) return keep(`process ${inside.pid} runs inside`);
+    const inside = user(files, w.path);
+    if (inside === null) return keep('processes cannot be checked (no lsof or /proc)');
+    if (inside) return keep(`process ${inside.pid} uses it`);
+    // Review of #551: the first scan can be minutes old by the time this worktree's turn comes; look again.
+    const stillFree = () => user(processFiles(), w.path) === undefined;
     if (git(w.path, 'status', '--porcelain') !== '') return keep('uncommitted changes');
     if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);
-    const merged =
-      tip &&
-      w.branch !== main &&
-      w.head !== tip &&
-      spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', w.head, tip]).status === 0;
-    if (merged) {
+    if (merged(root, w, main, tip)) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
+      if (!stillFree()) return keep('a process started using it');
       const r = spawnSync('git', ['-C', root, 'worktree', 'remove', w.path], { encoding: 'utf8' });
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
     if (!w.installs.length) return keep('no installs');
     if (!apply) return { ...w, state: `idle ${minutes} min`, action: 'would free' };
+    if (!stillFree()) return keep('a process started using it');
     for (const p of w.installs) rmSync(join(w.path, p), { recursive: true, force: true });
     return { ...w, state: `idle ${minutes} min`, action: 'freed' };
   });
