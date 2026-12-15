@@ -1892,6 +1892,16 @@ esac
     write(dir, { '.harness.json': {} });
     noRerun('no gateJobs', gateChecks(17, 30), gateJobs(17, 30), args);
     write(dir, { '.harness.json': { lander: { gateJobs: ['validate'] } } });
+    // final re-check of #578: gateJobs not a list of names stops with a plain message, never a substring match or crash
+    for (const bad of ['validate-all', 5, [''], ['validate', 3]]) {
+      write(dir, { '.harness.json': { lander: { gateJobs: bad } } });
+      r = scenario([gateChecks(17, 30), gateChecks(17, 30)], green, gateJobs(17, 30), args);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, /\.harness\.json lander\.gateJobs must be a list of job names/);
+      assert.doesNotMatch(r.out, /\n\s+at /);
+      assert.equal(log(), '');
+    }
+    write(dir, { '.harness.json': { lander: { gateJobs: ['validate'] } } });
     // a gate with two failed steps failed on more than the unstarted job
     noRerun(
       'two failed steps',
