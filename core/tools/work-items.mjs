@@ -2336,7 +2336,8 @@ export function nameRecordPr(root, config, ids, number, repository, stale = [], 
   return { link, changed };
 }
 const run = (root, cmd, args) => {
-  const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8' });
+  const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }); // B-188-T02
+  if (r.error?.code === 'ENOBUFS') throw Error(`${cmd} ${args[0]}: the output is over 256 MiB, too large to read`);
   if (r.status !== 0) throw Error(`${cmd} ${args[0]} failed: ${(r.stderr || r.stdout || '').trim()}`);
   return r.stdout.trim();
 };
@@ -2435,7 +2436,13 @@ export function prepareViews(root, config, { git = (args) => runEnv(root, args) 
   return { ledger: readFileSync(file, 'utf8'), hooks: hooks.length, output };
 }
 const runEnv = (root, args, env = {}) => {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } });
+  const r = spawnSync('git', args, {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, ...env },
+    maxBuffer: 256 * 1024 * 1024, // B-188-T02
+  });
+  if (r.error?.code === 'ENOBUFS') throw Error(`git ${args[0]}: the output is over 256 MiB, too large to read`);
   if (r.status !== 0) throw Error(`git ${args[0]} failed: ${(r.stderr || r.stdout || '').trim()}`);
   return r.stdout.trim();
 };
