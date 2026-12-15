@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 34 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 36 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8383,6 +8383,78 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-15: #559; released in v14.5.1 (release #560); released in v14.5.1. 2026-12-15: release 14.5.1 prepared in #560 (VERSION, CHANGELOG). 2026-12-15: opened; first step B-184-T01. 2026-12-15: opened in #559 (records only). 2026-12-15: B-184-T01 implemented in #559: ready PRs wait ten rounds at most for running checks, then the train lands without them.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-186
+
+**Tools started through a symlinked path do nothing and exit 0 (main-module check without realpath)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.5.2.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15, found in NERV (B-411, PR #1733): 15 copied tools in core/tools (archive-recap, backlog-dependencies, backlog-queue, check-audits, code-map, friction, maintenance, new, overlap, reconcile-preview, task-claims, usage-launch, verification, work-items, work-usage) and tools/skills.mjs decide whether they are the main module by comparing import.meta.url with process.argv[1] without resolving symlinks. Started through a symlinked path (macOS /var to /private/var, a symlinked checkout or home) they print nothing and exit 0, so a check started that way silently passes: check-audits --help exits 1 directly and 0 with no output through a symlink. The other 13 tools with a main guard already compare real paths. |
+| **Reproduce** | ln -s "$PWD" /tmp/h-link; node /tmp/h-link/core/tools/check-audits.mjs --help; echo $? prints nothing and 0, while node core/tools/check-audits.mjs --help prints its usage and exits 1. |
+| **Check** | Every tool with a main guard in core/tools and tools/ behaves the same started through a symlinked path as directly (tools/test-main-module.mjs in test:tools); copies in tools/ match core/tools. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: #563; released in v14.5.2. 2026-12-15: release 14.5.2 prepared in #564 (VERSION, CHANGELOG). 2026-12-15: opened; first step B-186-T01, implemented in PR #563.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-185
+
+**Local test:tools fails on a clean main (npm sbom message, jsdom missing)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.5.2.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15, releases 14.5.0 and 14.5.1 (this Mac, npm 11.20, Node 26.13): npm run test:tools failed locally on the B-137 npm sbom test ("did not get the error it expects", it asserts npm's EINVALIDPURLTYPE text) while CI passed; the second time the jsdom-dependent F-109-T01 axe test also failed because jsdom was not installed. A local run red on a clean main hides real failures and teaches agents to ignore red. |
+| **Reproduce** | On a clean main with npm 11.20 and Node 26.13: npm run test:tools; the B-137 test (tools/test-tools.mjs) fails. Without node_modules, test-profiles.mjs F-109-T01 fails on import of jsdom. |
+| **Check** | npm run test:tools passes on a clean main with the local npm, with jsdom installed or the jsdom test skipped with a named reason, and still fails when the SBOM template loses its version step. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: #562; released in v14.5.2. 2026-12-15: release 14.5.2 prepared in #564 (VERSION, CHANGELOG). 2026-12-15: opened; first step B-185-T01.
 
 **Estimates:** No remaining effort.
 
