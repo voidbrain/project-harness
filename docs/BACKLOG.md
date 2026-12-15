@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 12.25 h across 8 open steps of 1 feature and 5 other records. Generated from the task files.
+**Remaining effort:** 4.25 h across 7 open steps of 1 feature and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -54,47 +54,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
-
-</details>
-
----
-
-### <a id="b-184"></a>[🐞 B-184](#top)
-
-**The lander builds no train while a listed PR keeps getting new heads**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🔴 Large | 8 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-184-T01 — merge-when-green waits a bounded time for running checks however often other listed PRs get new heads (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-15 on NERV (voidbrain/nerv): tools/merge-when-green.mjs (core/tools copy; `if (running.length && !(overdue && ready.length))` near line 858) builds no train while any listed PR has checks running, until that PR has been pending PENDING_ROUNDS (10) rounds on the same head. The B-152 pendingRounds counter (near line 778) resets whenever the head changes. Stewards pushed fixes to listed PRs all day, so one lander run (started 03:41 with 22 PRs) built no train from 05:26 to 10:17 while 5+ PRs were ready ("ready; left for the next train" repeated); a restarted run did the same. Ready PRs wait without bound. |
-| **Reproduce** | With a fake gh: PR 1 gets a new head every round (checks always running), PRs 2 and 3 are ready; node tools/merge-when-green.mjs 1 2 3 never builds a train. |
-| **Check** | B-152 and F-141 are closed and do not cover it. B-184-T01: test first, failing today: a fake gh where one listed PR gets a new head every round while two others are ready builds a train of the two within a bounded number of rounds (count rounds per PR not per head for the wait decision, or build from the ready PRs after N rounds of any waiting, or a wall-clock cap); then the fix, a README or parallel-work-landing.md line, maintenance evidence. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🔴 Large | <a id="b-184-t01"></a>B-184-T01 — merge-when-green waits a bounded time for running checks however often other listed PRs get new heads | — | 0 h | 8 h | Implemented; verification pending | templates-and-rules | PR #559 implemented |
-| 🔴 Large | **Total** | — | 0 h (0 of 1 steps recorded) | 8 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-184.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-184-T01: PR #559 implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
 
 </details>
 
