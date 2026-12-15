@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-189-T02",
+  "parent": "B-189",
+  "title": "Owner chooses an option",
+  "goal": "Owner chooses an option",
+  "status": "planned",
+  "acceptance": [
+    "Owner names one option from the B-189-T01 design note, in chat or on the PR."
+  ],
+  "dependsOn": [
+    "B-189-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.25
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
