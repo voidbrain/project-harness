@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-184",
+  "kind": "bug",
+  "title": "The lander builds no train while a listed PR keeps getting new heads",
+  "priority": "P1",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

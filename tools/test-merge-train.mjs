@@ -5,7 +5,8 @@
 // members when a train opens (closed, or a new head pushed while the train runs); `race` gives the train a number one
 // past the predicted one, as when someone opens an issue meanwhile; `plant` ([branch, sha]) makes another lander push
 // that branch while this run predicts its number, just before it pushes. `ripen` (PR → views) turns a PR's pending
-// checks green after that many views of it (B-152); `turn` (PR → [views, change]) changes a PR after that many views.
+// checks green after that many views of it (B-152); `turn` (PR → [views, change]) changes a PR after that many views;
+// `churn` (PR → views) gives a PR a new head with running checks at each view, then green ones after that many (B-184).
 // Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -119,6 +120,17 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   if (st.childPending && process.env.MERGE_WHEN_GREEN_PARENT) {
     console.log(JSON.stringify({ ...p, statusCheckRollup: [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }] }));
     process.exit(0);
+  }
+  // \`churn\` (PR → views): a new head with running checks at each view, as when its owner keeps pushing fixes
+  if (st.churn && st.churn[a[2]] !== undefined) {
+    const left = --st.churn[a[2]];
+    // the pushes stand in for fixes: the last head is the PR's own commit again, so it can merge
+    st.churned ??= {};
+    st.churned[a[2]] ??= p.headRefOid;
+    p.headRefOid = left > 0 ? 'c' + a[2] + '-' + left : st.churned[a[2]];
+    p.statusCheckRollup = left > 0 ? [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }] : check(true);
+    if (left <= 0) delete st.churn[a[2]];
+    save();
   }
   if (st.ripen && st.ripen[a[2]] !== undefined) {
     if (--st.ripen[a[2]] <= 0) {
@@ -537,6 +549,41 @@ test('merge-when-green: a PR pending for ten rounds no longer holds the ready on
   assert.match(r.out, /#8: checks pending for 10 rounds; the ready PRs land without it/);
   // #7 lands alone; #8 lands once its checks pass, updated from main first
   assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
+});
+
+test('merge-when-green: a PR that keeps getting new heads holds the ready ones back ten rounds at most (B-184)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  f.state({ 7: f.pr(7, { statusCheckRollup: pending }), 8: f.pr(8), 9: f.pr(9) }, [], [], { churn: { 7: 30 } });
+  const r = f.run(['7', '8', '9']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#8: ready for 10 rounds; the train lands without the PRs still running/);
+  // #8 and #9 land as one train while #7 still runs; #7 lands alone once its checks pass, updated from main first
+  assert.deepEqual(f.log(), ['create 101 train/8-9 Merge train: #8, #9', 'merge 101', 'update 7', 'merge 7']);
+  // the train formed within ten rounds of waiting, not when #7's checks passed (thirty views)
+  const views = f.viewed();
+  assert.ok(
+    views
+      .slice(
+        0,
+        views.findIndex((v) => v.startsWith('101 ')),
+      )
+      .filter((v) => v.startsWith('7 ')).length <= 12,
+  );
+});
+
+test('merge-when-green: a PR that joins the run gets the full wait, not what the ready ones already waited (review of #559)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
+  // #7 waits for #8, which closes after 8 views; #9 (not listed) then joins with running checks that pass after 5 views
+  f.state(
+    { 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }), 9: f.pr(9, { statusCheckRollup: pending }) },
+    [],
+    [],
+    { turn: { 8: [8, { state: 'CLOSED' }] }, ripen: { 9: 5 } },
+  );
+  const r = f.run(['7', '8']);
+  assert.match(r.out, /#9: another PR of this repository runs its checks; waiting for it/);
+  assert.doesNotMatch(r.out, /ready for 10 rounds/);
+  assert.equal(f.log()[0], 'create 101 train/7-9 Merge train: #7, #9', r.out);
 });
 
 // B-154: a run outside a checkout of its repository (no checkout, or one whose origin is another GitHub repository)
