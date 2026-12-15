@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-187-T01",
+  "parent": "B-187",
+  "title": "Run test-main-module's tool loop without dirtying the checkout",
+  "goal": "Run test-main-module's tool loop without dirtying the checkout",
+  "status": "planned",
+  "acceptance": [
+    "A fixture tool that writes on --help fails the test, naming the tool, and leaves the checkout clean. Failing test first: committed before the fix. Run the tool loop in a temp copy of the checkout, or assert git status --porcelain is unchanged before and after and fail naming the tool; drop the hard-coded impact-map.md cleanup. No duplicate found in records, tasks, open PRs or remote branches (searched test-main-module, impact-map)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 566,
+      "note": "records B-187"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
