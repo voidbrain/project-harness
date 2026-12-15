@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.5.2, 2026-12-15
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.2". Re-copy the 15 copied tools named below (each tools/<name>.mjs); nothing a project must change.
+
+- **Copied tools run the same through a symlinked path** (B-186). B-186-T01 (#563). Patch: a fix to 15 copied tools (tools/archive-recap.mjs, tools/backlog-dependencies.mjs, tools/backlog-queue.mjs, tools/check-audits.mjs, tools/code-map.mjs, tools/friction.mjs, tools/maintenance.mjs, tools/new.mjs, tools/overlap.mjs, tools/reconcile-preview.mjs, tools/task-claims.mjs, tools/usage-launch.mjs, tools/verification.mjs, tools/work-items.mjs and tools/work-usage.mjs) and the harness-only tools/skills.mjs. Test failing first. They compared import.meta.url with process.argv[1] without resolving symlinks, so started through a symlinked path (macOS /var to /private/var, a symlinked checkout or home) they printed nothing and exited 0: a check started that way passed silently. They now compare real paths, like the other 13 tools with a main guard; tools/test-main-module.mjs runs every guarded tool directly and through a symlink. Found in NERV (B-411, #1733).
+- **Local test:tools passes on a clean main** (B-185). B-185-T01 (#562). Harness tests only, nothing to copy: the B-137 npm sbom test asserts the behaviour (non-zero without a version, a CycloneDX document with 0.0.0) instead of npm's message text, and the F-109-T01 axe test skips with a named reason when jsdom is not installed.
+- **Skills**: re-read apply-harness (.harness.json changed); no published skill changed, no upload due.
+
 ## 14.5.1, 2026-12-15
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.1". Copy tools/merge-when-green.mjs and docs/agents/parallel-work-landing.md; nothing a project must change.
