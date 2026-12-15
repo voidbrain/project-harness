@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 16.5 h across 13 open steps of 1 feature and 7 other records. Generated from the task files.
+**Remaining effort:** 14.5 h across 12 open steps of 1 feature and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -195,9 +195,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-188-T01 — Read large git objects in core/tools with a 256 MiB buffer; an overflow fails loudly (Implemented; verification pending).
+💻 **→** Next: B-188-T02 — Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test (Planned).
 
 | | |
 |---|---|
@@ -209,9 +209,16 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-188-t01"></a>B-188-T01 — Read large git objects in core/tools with a 256 MiB buffer; an overflow fails loudly | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #567 recorded |
 | 🟡 Medium | <a id="b-188-t02"></a>B-188-T02 — Guard every git and gh call in core/tools with a buffer: one run() helper and a scan test | — | 0 h | 3 h | Planned | templates-and-rules | — |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-188-t01"></a>B-188-T01 — Read large git objects in core/tools with a 256 MiB buffer; an overflow fails loudly | — | 0 h | Completed | PR #567 recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
