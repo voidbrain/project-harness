@@ -38,12 +38,15 @@ const safeFile = (base, path) => {
 };
 const git = (cwd, ...params) => {
   try {
+    // B-188: a built ledger grows past Node's 1 MiB default; a read that still overflows fails, never reads as missing
     const value = execFileSync('git', ['-C', cwd, ...params], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 256 * 1024 * 1024,
     });
     return params[0] === 'show' ? value : value.trim();
-  } catch {
+  } catch (e) {
+    if (e.code === 'ENOBUFS') throw Error(`git ${params.join(' ')}: the output is over 256 MiB, too large to read`);
     return null;
   }
 };

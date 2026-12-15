@@ -4,6 +4,13 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.5.3, 2026-12-15
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.3". Re-copy the 16 copied tools named below (each tools/<name>.mjs); nothing a project must change.
+
+- **Checks read git objects and gh answers over 1 MiB instead of skipping them** (B-188). B-188-T01 (#567). Patch: a fix to 16 copied tools (tools/behaviour.mjs, tools/check-backlog.mjs, tools/check-conflict-markers.mjs, tools/check-freshness.mjs, tools/check-harness.mjs, tools/check-source-sizes.mjs, tools/coverage-table.mjs, tools/merge-backlog.mjs, tools/merge-when-green.mjs, tools/new.mjs, tools/overlap.mjs, tools/reconcile-preview.mjs, tools/verification.mjs, tools/work-items.mjs and tools/worktree-sweep.mjs, and in a solution coordinator tools/solution.mjs). Tests failing first. check-backlog read the published ledger on origin/backlog-views with Node's default 1 MiB buffer, so a ledger over 1 MiB (NERV's) read as "No origin/backlog-views ledger" and the check stopped comparing with the default branch without failing; check-freshness read a gh answer over 1 MiB as "gh unavailable". Every read of git objects or unbounded output in these tools (git show, ls-tree, ls-files, log, rev-list, diff, merge-file; gh pr list, gh run list) now uses a 256 MiB buffer, and a read that still overflows fails with a plain message instead of reading as missing. Found in NERV. A test against a fifth recurrence is B-188-T02.
+- **Skills**: re-read apply-harness (.harness.json changed); no published skill changed, no upload due.
+
 ## 14.5.2, 2026-12-15
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.2". Re-copy the 15 copied tools named below (each tools/<name>.mjs); nothing a project must change.
