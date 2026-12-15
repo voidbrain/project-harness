@@ -437,3 +437,7 @@ PRs [#573](https://github.com/voidbrain/project-harness/pull/573) to [#578](http
 PR #579 merged on green CI (F-149-T01 decided). From here the ledger header is generated from the newest entry of this form (F-149-T03).
 
 Entries headed in another form (a merge train, a release, a closure) stay as history; the generator reads only the form above.
+
+## 2026-12-15 — merge train #584
+
+Merge train #584: #583, #582, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
