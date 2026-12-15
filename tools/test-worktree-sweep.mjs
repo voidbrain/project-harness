@@ -151,3 +151,19 @@ test('F-147-T02: an invalid --idle is refused', (t) => {
   }
   assert.equal(sweep(root, '--bogus').code, 2);
 });
+
+// F-147-T03: --check-disk is the free-disk guard a project's heavy-test lock or script runs first.
+test('F-147-T03: --check-disk refuses below disk.minFreeGB, passes at 0, names an invalid setting', (t) => {
+  const { root } = repo(t);
+  write(root, { '.harness.json': JSON.stringify({ disk: { minFreeGB: 1e9 } }) });
+  let r = sweep(root, '--check-disk');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /GB free.*below.*1000000000 GB/);
+  assert.match(r.out, /worktree:sweep/);
+  write(root, { '.harness.json': JSON.stringify({ disk: { minFreeGB: 0 } }) });
+  assert.equal(sweep(root, '--check-disk').code, 0);
+  write(root, { '.harness.json': JSON.stringify({ disk: { minFreeGB: '10' } }) });
+  r = sweep(root, '--check-disk');
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /disk\.minFreeGB/);
+});
