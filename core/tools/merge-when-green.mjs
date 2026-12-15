@@ -27,9 +27,10 @@
 // Every check counts, not only the required ones: a failing optional check (code scanning, say) still stops it.
 // One exception (B-134): when every failing check is a job GitHub cancelled before any runner took it (no step ran, no
 // runner named; hosted macOS capacity, say), nothing of the PR ran: its run is rerun once (`gh run rerun --failed`) and
-// the wait goes on. A gate job of the same run that started only after such a job ended (needs it, runs with always())
-// failed on it alone and counts with it (B-191); a job that ran and failed beside them still stops it. The same job cancelled again, a job that ran, a rerun GitHub refuses, or any other failing check
-// still stops it (exit 3).
+// the wait goes on. A gate job of the same run (it needs the others and runs with always()) that started only after
+// every other job of its run ended, with one failed step, failed on such a job alone and counts with it (B-191). The
+// same job cancelled again, a run already rerun (attempt 2 or later), a job that ran, a rerun GitHub refuses, or any
+// other failing check still stops it (exit 3).
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
 // base (GitHub's "update branch": a merge commit, never a force-push) and merges only once the new head's checks pass.
@@ -355,19 +356,31 @@ const jobOf = (c) => {
   }
 };
 // B-134: the workflow run of each failing check when every one is a job GitHub cancelled before any runner took it, or
-// (B-191) a gate job that started only once such a job of its run had ended: it needs that job and runs with always(),
-// so it failed only because the job never started. Null otherwise: a job that ran and failed is never rerun.
+// (B-191) a gate job of such a job's run: it started at or after every other job of its run ended (so it ran after all
+// it can need, with always()) and only one of its steps failed. Null otherwise: a job that ran and failed is never
+// rerun, nor a run GitHub already reran (its attempt above 1: a restarted lander forgets its own reruns).
 const unstartedRuns = (failing) => {
   if (!failing.some((c) => String(c.conclusion).toUpperCase() === 'CANCELLED')) return null;
   const jobs = failing.map(jobOf);
+  if (jobs.some((j) => !j || (j.run_attempt ?? 1) > 1)) return null;
   const cut = jobs.map(
-    (j, k) =>
-      j && String(failing[k].conclusion).toUpperCase() === 'CANCELLED' && !j.runner_name && !(j.steps ?? []).length,
+    (j, k) => String(failing[k].conclusion).toUpperCase() === 'CANCELLED' && !j.runner_name && !(j.steps ?? []).length,
   );
-  const gate = (j) =>
-    j.started_at &&
-    jobs.some((u, k) => cut[k] && u.run === j.run && Date.parse(j.started_at) >= Date.parse(u.completed_at));
-  return jobs.every((j, k) => j && (cut[k] || gate(j))) ? jobs.map((j) => j.run) : null;
+  const gate = (j) => {
+    if (!jobs.some((u, k) => cut[k] && u.run === j.run)) return false;
+    if ((j.steps ?? []).filter((s) => String(s.conclusion).toLowerCase() === 'failure').length > 1) return false;
+    const start = Date.parse(j.started_at);
+    let others;
+    try {
+      others = JSON.parse(
+        gh('api', `repos/${repoOwner}/${repoName}/actions/runs/${j.run}/jobs?per_page=100`),
+      ).jobs.filter((o) => o.id !== j.id);
+    } catch {
+      return false; // unreadable: a failure like any other
+    }
+    return others.every((o) => start >= Date.parse(o.completed_at));
+  };
+  return jobs.every((j, k) => cut[k] || gate(j)) ? jobs.map((j) => j.run) : null;
 };
 const rerunWhy = (c) =>
   String(c.conclusion).toUpperCase() === 'CANCELLED'
