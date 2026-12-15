@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `7e6582c` (Harness queue sweep after 13.2.0: PRs #480–#492 green). History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 4.25 h across 9 open steps of 1 feature and 6 other records. Generated from the task files.
+**Remaining effort:** 4.25 h across 7 open steps of 1 feature and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -189,47 +189,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-186"></a>[🐞 B-186](#top)
-
-**Tools started through a symlinked path do nothing and exit 0 (main-module check without realpath)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-186-T01 — Compare real paths in every tool's main-module check (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-15, found in NERV (B-411, PR #1733): 15 copied tools in core/tools (archive-recap, backlog-dependencies, backlog-queue, check-audits, code-map, friction, maintenance, new, overlap, reconcile-preview, task-claims, usage-launch, verification, work-items, work-usage) and tools/skills.mjs decide whether they are the main module by comparing import.meta.url with process.argv[1] without resolving symlinks. Started through a symlinked path (macOS /var to /private/var, a symlinked checkout or home) they print nothing and exit 0, so a check started that way silently passes: check-audits --help exits 1 directly and 0 with no output through a symlink. The other 13 tools with a main guard already compare real paths. |
-| **Reproduce** | ln -s "$PWD" /tmp/h-link; node /tmp/h-link/core/tools/check-audits.mjs --help; echo $? prints nothing and 0, while node core/tools/check-audits.mjs --help prints its usage and exits 1. |
-| **Check** | Every tool with a main guard in core/tools and tools/ behaves the same started through a symlinked path as directly (tools/test-main-module.mjs in test:tools); copies in tools/ match core/tools. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-186-t01"></a>B-186-T01 — Compare real paths in every tool's main-module check | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #563 implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-186.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-186-T01: PR #563 implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
 ### <a id="b-174"></a>[🐞 B-174](#top)
 
 **NERV carried a JSDoc block on verification.mjs plan() that the template lacks**
@@ -307,47 +266,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="b-185"></a>[🐞 B-185](#top)
-
-**Local test:tools fails on a clean main (npm sbom message, jsdom missing)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-185-T01 — Make the B-137 sbom test independent of the npm message and the jsdom test skip or name jsdom (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-15, releases 14.5.0 and 14.5.1 (this Mac, npm 11.20, Node 26.13): npm run test:tools failed locally on the B-137 npm sbom test ("did not get the error it expects", it asserts npm's EINVALIDPURLTYPE text) while CI passed; the second time the jsdom-dependent F-109-T01 axe test also failed because jsdom was not installed. A local run red on a clean main hides real failures and teaches agents to ignore red. |
-| **Reproduce** | On a clean main with npm 11.20 and Node 26.13: npm run test:tools; the B-137 test (tools/test-tools.mjs) fails. Without node_modules, test-profiles.mjs F-109-T01 fails on import of jsdom. |
-| **Check** | npm run test:tools passes on a clean main with the local npm, with jsdom installed or the jsdom test skipped with a named reason, and still fails when the SBOM template loses its version step. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-185-t01"></a>B-185-T01 — Make the B-137 sbom test independent of the npm message and the jsdom test skip or name jsdom | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #562 implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-185.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-185-T01: PR #562 implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
 
 </details>
 
