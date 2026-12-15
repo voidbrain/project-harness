@@ -31,7 +31,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 567,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
