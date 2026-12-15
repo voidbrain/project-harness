@@ -1,0 +1,226 @@
+// F-147-T02: the worktree sweep lists each worktree's installs and build output with their size, frees them only in a
+// worktree that is clean, pushed, idle and has no process inside, and removes a worktree whose branch is merged; dry
+// run unless --apply; never the primary checkout.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const tool = fileURLToPath(new URL('../core/tools/worktree-sweep.mjs', import.meta.url));
+const env = {
+  ...process.env,
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'test',
+  GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'test',
+  GIT_COMMITTER_EMAIL: 'test@example.com',
+};
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
+const write = (dir, files) => {
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), content);
+  }
+};
+const install = (dir) => write(dir, { 'node_modules/pkg/index.js': 'x'.repeat(4096), 'dist/app.js': 'built\n' });
+
+// A primary checkout published to a bare origin, and worktrees beside it.
+function repo(t) {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), 'worktree sweep ')));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const root = join(base, 'app');
+  mkdirSync(root);
+  git(root, 'init', '-q', '-b', 'main');
+  write(root, { '.gitignore': 'node_modules/\ndist/\n.angular/\n', 'src/a.txt': 'v1\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'start');
+  git(root, 'clone', '-q', '--bare', root, join(base, 'origin.git'));
+  git(root, 'remote', 'add', 'origin', join(base, 'origin.git'));
+  git(root, 'fetch', '-q', 'origin');
+  install(root);
+  const lane = (name, { commit = true, push = true } = {}) => {
+    const dir = join(base, name);
+    git(root, 'worktree', 'add', '-q', '-b', name, dir, 'origin/main');
+    if (commit) {
+      write(dir, { [`src/${name}.txt`]: name + '\n' });
+      git(dir, 'add', '-A');
+      git(dir, 'commit', '-q', '-m', name);
+    }
+    if (push) git(dir, 'push', '-q', 'origin', name);
+    install(dir);
+    return dir;
+  };
+  return { base, root, lane };
+}
+const sweep = (cwd, ...args) => {
+  const r = spawnSync(process.execPath, [tool, ...args], { cwd, env, encoding: 'utf8' });
+  return { code: r.status, out: r.stdout + r.stderr };
+};
+
+test('F-147-T02: a dry run lists every worktree with its install size and changes nothing', (t) => {
+  const { root, lane } = repo(t);
+  const done = lane('done');
+  const r = sweep(root, '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /primary checkout/);
+  assert.match(r.out, new RegExp(`${done.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*\\d+(\\.\\d+)? [KMG]B`));
+  assert.match(r.out, /would free/);
+  assert.match(r.out, /--apply/);
+  assert.ok(existsSync(join(done, 'node_modules')) && existsSync(join(root, 'node_modules')));
+});
+
+test('F-147-T02: --apply frees installs only in a clean, pushed, idle worktree; never the primary checkout', (t) => {
+  const { root, lane } = repo(t);
+  const done = lane('done');
+  const dirty = lane('dirty');
+  write(dirty, { 'src/a.txt': 'edited\n' });
+  const unpushed = lane('unpushed', { push: false });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(join(done, 'node_modules')) && !existsSync(join(done, 'dist')), r.out);
+  assert.ok(existsSync(join(done, 'src/done.txt')), 'tracked files stay');
+  assert.ok(existsSync(join(dirty, 'node_modules')), 'dirty kept');
+  assert.ok(existsSync(join(unpushed, 'node_modules')), 'unpushed kept');
+  assert.ok(existsSync(join(root, 'node_modules')), 'primary kept');
+  assert.match(r.out, /uncommitted changes/);
+  assert.match(r.out, /not pushed/);
+});
+
+test('F-147-T02: a worktree touched within the idle minutes keeps its installs (default 30)', (t) => {
+  const { root, lane } = repo(t);
+  const busy = lane('recent');
+  const r = sweep(root, '--apply');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(busy, 'node_modules')));
+  assert.match(r.out, /active/);
+});
+
+test('F-147-T02: a worktree with a running process inside is never touched', async (t) => {
+  const { root, lane } = repo(t);
+  const dir = lane('running');
+  const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { cwd: dir, stdio: 'ignore' });
+  t.after(() => child.kill());
+  await new Promise((resolve) => child.once('spawn', resolve));
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, 'node_modules')), r.out);
+  assert.match(r.out, new RegExp(`process ${child.pid}`));
+});
+
+test('F-147-T02: --apply removes a worktree whose branch is merged; a fresh one at the default tip stays', (t) => {
+  const { root, lane } = repo(t);
+  const merged = lane('merged');
+  git(root, 'merge', '-q', '--no-ff', '-m', 'Merge merged', 'merged');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const fresh = lane('fresh', { commit: false, push: false });
+  git(fresh, 'merge', '-q', '--ff-only', 'origin/main');
+  let r = sweep(root, '--idle', '0');
+  assert.match(r.out, /merged.*would remove/);
+  assert.ok(existsSync(merged));
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(merged), r.out);
+  assert.doesNotMatch(git(root, 'worktree', 'list'), /\[merged\]/);
+  assert.ok(existsSync(join(fresh, 'src/a.txt')), 'the fresh lane is not removed');
+});
+
+test('F-147-T02: a tracked dist is not an install and is never deleted', (t) => {
+  const { root, lane } = repo(t);
+  const dir = lane('tracked');
+  write(dir, { '.gitignore': 'node_modules/\n', 'dist/kept.js': 'tracked\n' });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'track dist');
+  git(dir, 'push', '-q', 'origin', 'tracked');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, 'dist/kept.js')));
+  assert.ok(!existsSync(join(dir, 'node_modules')));
+});
+
+test('F-147-T02: an invalid --idle is refused', (t) => {
+  const { root } = repo(t);
+  for (const bad of ['-1', 'soon', '']) {
+    const r = sweep(root, '--idle', bad);
+    assert.equal(r.code, 2, bad);
+    assert.match(r.out, /--idle/);
+  }
+  assert.equal(sweep(root, '--bogus').code, 2);
+});
+
+// F-147-T03: --check-disk is the free-disk guard a project's heavy-test lock or script runs first.
+test('F-147-T03: --check-disk refuses below disk.minFreeGB, passes at 0, names an invalid setting', (t) => {
+  const { root } = repo(t);
+  write(root, { '.harness.json': JSON.stringify({ disk: { minFreeGB: 1e9 } }) });
+  let r = sweep(root, '--check-disk');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /GB free.*below.*1000000000 GB/);
+  assert.match(r.out, /worktree:sweep/);
+  write(root, { '.harness.json': JSON.stringify({ disk: { minFreeGB: 0 } }) });
+  assert.equal(sweep(root, '--check-disk').code, 0);
+  write(root, { '.harness.json': JSON.stringify({ disk: { minFreeGB: '10' } }) });
+  r = sweep(root, '--check-disk');
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /disk\.minFreeGB/);
+});
+
+// Review of #551 (blocker): a lane with no commits of its own, or a detached worktree, is not merged when main moves.
+test('F-147-T02: a branch with no commits of its own and a detached worktree are never removed as merged', (t) => {
+  const { base, root, lane } = repo(t);
+  const planning = lane('planning', { commit: false });
+  const detached = join(base, 'detached');
+  git(root, 'worktree', 'add', '-q', '--detach', detached, 'origin/main');
+  write(root, { 'src/b.txt': 'main moves\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'main moves');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(planning, 'src/a.txt')), r.out);
+  assert.ok(existsSync(join(detached, 'src/a.txt')), r.out);
+  assert.doesNotMatch(r.out, /removed/);
+});
+
+// Review of #551: a process that holds a file open inside the worktree, from a working folder elsewhere, counts too.
+test('F-147-T02: a worktree with a file held open by a process outside it is never touched', async (t) => {
+  const { root, lane } = repo(t);
+  const dir = lane('openfile');
+  const file = join(dir, 'node_modules/pkg/index.js');
+  const child = spawn(
+    process.execPath,
+    ['-e', `require('fs').openSync(${JSON.stringify(file)}, 'r'); console.log('open'); setTimeout(() => {}, 60000)`],
+    { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] },
+  );
+  t.after(() => child.kill());
+  await new Promise((resolve) => child.stdout.once('data', resolve));
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(file), r.out);
+  assert.match(r.out, new RegExp(`process ${child.pid}`));
+});
+
+// Re-check of #551: a lane that only fast-forwarded to main (no commit of its own) is not merged when main moves again.
+test('F-147-T02: a lane that only fast-forwarded to main is never removed as merged', (t) => {
+  const { root, lane } = repo(t);
+  const moveMain = (name) => {
+    write(root, { [`src/${name}.txt`]: name + '\n' });
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', name);
+    git(root, 'push', '-q', 'origin', 'main');
+    git(root, 'fetch', '-q', 'origin');
+  };
+  const dir = lane('follower', { commit: false });
+  moveMain('first');
+  git(dir, 'merge', '-q', '--ff-only', 'origin/main');
+  git(dir, 'push', '-q', 'origin', 'follower');
+  moveMain('second');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, 'src/first.txt')), r.out);
+  assert.doesNotMatch(r.out, /removed/);
+});

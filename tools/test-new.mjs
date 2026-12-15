@@ -378,6 +378,23 @@ test('new.mjs brief: an agent that stops at ready does not update its PR from ma
   assert.deepEqual(checkBrief(text.replace(ready, '- ' + old)), ['missing rule: land or stop at ready']);
 });
 
+test('F-147-T01: a lane frees its installs once pushed and its worktree once merged (brief and parallel-work.md)', async () => {
+  const { brief, checkBrief, BRIEF_RULES } = await import('../core/tools/new.mjs');
+  const text = brief(['--repo', 'example/app', '--task', 't']);
+  const rule = BRIEF_RULES.find((r) => /node_modules/.test(r) && /pushed/.test(r));
+  assert.ok(rule, 'the brief names freeing installs once pushed');
+  for (const part of [/node_modules/, /\bdist\b/, /\.angular\/cache/, /merged/]) assert.match(rule, part);
+  assert.ok(text.includes(rule));
+  assert.deepEqual(checkBrief(text.replace(rule, '')), ['missing rule: ' + rule]);
+  for (const doc of ['core/docs/agents/parallel-work.md', 'docs/agents/parallel-work.md']) {
+    const body = readFileSync(join(repo, doc), 'utf8');
+    assert.match(body, /## Free the lane's disk/, doc);
+    const section = body.split("## Free the lane's disk")[1].split('\n## ')[0];
+    for (const part of [/node_modules/, /\bdist\b/, /\.angular\/cache/, /committed and pushed/, /merged/])
+      assert.match(section, part, doc);
+  }
+});
+
 test('new.mjs decision writes a page with every section and indexes it; a hand-made page missing one fails', async (t) => {
   const { decision, checkDecision } = await import('../core/tools/new.mjs');
   const root = copy(t);

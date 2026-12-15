@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-147",
+  "kind": "feature",
+  "title": "Agent lanes free their installs: a cleanup rule, a worktree sweep and a free-disk guard",
+  "priority": "P1",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

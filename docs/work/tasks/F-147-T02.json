@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-147-T02",
+  "parent": "F-147",
+  "title": "Worktree sweep tool: list installs by size, free idle pushed ones, remove merged worktrees; dry run by default",
+  "goal": "Worktree sweep tool: list installs by size, free idle pushed ones, remove merged worktrees; dry run by default",
+  "status": "implemented",
+  "acceptance": [
+    "tools/worktree-sweep.mjs (core copy identical, copied into projects) lists the repository's worktrees with their install size; with --apply it frees installs and build output in worktrees that are clean, fully pushed and idle for --idle minutes (default 30) and removes worktrees whose branch is merged; it never touches the primary checkout, a dirty or unpushed worktree, or one with a running process inside; tests with temporary repositories, committed failing first."
+  ],
+  "dependsOn": [
+    "F-147-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 3
+  },
+  "category": "code",
+  "marks": {
+    "kind": "tool",
+    "label": "worktree sweep"
+  },
+  "prs": [
+    {
+      "pr": 551,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}
