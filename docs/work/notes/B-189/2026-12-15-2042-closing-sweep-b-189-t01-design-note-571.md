@@ -1,1 +1,1 @@
-Closing sweep: B-189-T01 (design note, #571), B-189-T03 and B-189-T04 (#577) closed: merged on green CI and released in v14.6.0 (tag and GitHub release published). B-189-T05, the one-week measurement, stays open.
+Closing sweep (#580): B-189-T01 (design note, #571), B-189-T03 and B-189-T04 (#577) closed: merged on green CI and released in v14.6.0 (tag and GitHub release published). B-189-T05, the one-week measurement, stays open.
