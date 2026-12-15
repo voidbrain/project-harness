@@ -4,7 +4,7 @@
   "parent": "F-147",
   "title": "Worktree sweep tool: list installs by size, free idle pushed ones, remove merged worktrees; dry run by default",
   "goal": "Worktree sweep tool: list installs by size, free idle pushed ones, remove merged worktrees; dry run by default",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "tools/worktree-sweep.mjs (core copy identical, copied into projects) lists the repository's worktrees with their install size; with --apply it frees installs and build output in worktrees that are clean, fully pushed and idle for --idle minutes (default 30) and removes worktrees whose branch is merged; it never touches the primary checkout, a dirty or unpushed worktree, or one with a running process inside; tests with temporary repositories, committed failing first."
   ],
@@ -26,10 +26,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "marks": {

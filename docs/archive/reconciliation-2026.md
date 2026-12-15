@@ -393,3 +393,7 @@ Merge train #555: #551, #554, merged together from main and tested by one CI run
 ## 2026-12-15 — merge train #557
 
 Merge train #557: #553, #556, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-15 — F-147 closed, release 14.5.0
+
+[#551](https://github.com/voidbrain/project-harness/pull/551) (agent lanes free their installs: the parallel-work rule, tools/worktree-sweep.mjs and the free-disk guard in deps:install) released by [#556](https://github.com/voidbrain/project-harness/pull/556) (train [#557](https://github.com/voidbrain/project-harness/pull/557)) on green CI, tag v14.5.0 published; F-147 closed by this records-only PR (#RECPR).

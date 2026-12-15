@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 15 | 33 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 33 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8322,6 +8322,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-147
+
+**Agent lanes free their installs: a cleanup rule, a worktree sweep and a free-disk guard**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🔴 Large |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: released in v14.5.0.
+
+| | |
+|---|---|
+| **Issue** | On 2026-12-15 about 20 parallel agent worktrees in the NERV ecosystem, each with its own node_modules (0.4–1.5 GB) plus dist and .angular/cache, filled a 926 GB disk; every agent stopped with ENOSPC, mid-commit. Owner 2026-12-15: "each lane now deletes its own installs when it finishes; harness enforcement if needed". |
+| **Reproduce** | Run many parallel worktrees with `npm ci --prefer-offline` each and leave them after their PRs are pushed or merged: `du -sh <worktree>/node_modules` adds up until the disk is full; no rule, tool or check frees or reports them. |
+| **Check** | parallel-work.md and the agent brief say each lane removes its installs and build output once pushed and its worktree once merged (F-147-T01); a worktree sweep lists and frees them, dry run by default (F-147-T02); heavy work and installs refuse to start below a free-disk threshold and check:freshness reports worktrees holding installs (F-147-T03). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: #551; released in v14.5.0 (release #556, train #557); released in v14.5.0. 2026-12-15: released in 14.5.0 (#551; release #556). 2026-12-15: re-check of #551 fixed, failing test first (tools/test-worktree-sweep.mjs, "only fast-forwarded"): a lane that only fast-forwarded to main, then main moved again, was removed as merged. Merged now needs a commit the lane made in its branch reflog (commit, commit (amend) or commit (merge)); a fast-forward, reset or pull alone never counts. 2026-12-15: review of #551 fixed on the same branch, failing tests first (tools/test-worktree-sweep.mjs, tools/test-tools.mjs, "review of #551"). Blocker: a branch with no commits of its own or a detached worktree counted as merged once main moved; now merged means on origin, with commits beyond the point its reflog says it was created at, all on the default branch, and a detached worktree is never removed. The process check also reads open files (lsof -n -P, else /proc fds), not only working folders, and runs again just before freeing or removing. check:freshness lists worktrees holding installs without du (11 s on 94 worktrees); the sweep keeps the sizes. The new disk key needs no stamp schema change: check:template does not list stamp keys. 2026-12-15: F-147-T01, F-147-T02 and F-147-T03 implemented in #551 (branch queue/ha2-1215), failing tests first. T01: parallel-work.md "Free the lane's disk" (core and this copy) and the new.mjs brief rule. T02: tools/worktree-sweep.mjs (copied, worktree:sweep), dry run by default, --apply frees installs in clean, pushed, idle worktrees with no process inside and removes merged worktrees (their local branch stays). T03: deps:install refuses below disk.minFreeGB (default 10, 0 off); the template has no heavy-test lock of its own, so a project runs node tools/worktree-sweep.mjs --check-disk before its lock or heavy script; check:freshness lists other worktrees holding installs and their total size. Assumption, cheap to undo: idle is measured from the last HEAD move or install change; a worktree still at the default tip is never removed as merged. 2026-12-15: opened; first step F-147-T01. PR / evidence: #551.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 
