@@ -4,9 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
-## Unreleased
+## 14.5.0, 2026-12-15
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.0". Copy tools/worktree-sweep.mjs (add it to `copied` and the `worktree:sweep` script), tools/install-deps.mjs, tools/check-freshness.mjs, tools/new.mjs and docs/agents/parallel-work.md; nothing a project must change. `disk.minFreeGB` in `.harness.json` is optional (default 10; 0 turns the guard off).
 
 - **Agent lanes free their installs: a rule, a worktree sweep and a free-disk guard** (F-147). F-147-T01, F-147-T02, F-147-T03 (#551). Minor: a new copied tool, a new optional `.harness.json` setting and a rule. Tests failing first. `parallel-work.md` "Free the lane's disk" and the `new.mjs` brief: a lane removes its installs and build output once pushed and its worktree once merged. New tool `tools/worktree-sweep.mjs` (`worktree:sweep`; add it to `copied`): lists worktrees with install size; `--apply` frees installs in clean, pushed, idle worktrees no process uses and removes merged ones; dry run by default. `deps:install` refuses below `disk.minFreeGB` (default 10; 0 off); `--check-disk` is the same guard for a project's heavy-work lock; `check:freshness` lists other worktrees holding installs. Adopters copy `worktree-sweep`, `install-deps`, `check-freshness` and `new`, add the script and reconcile `parallel-work.md`.
+- **Skills**: re-read apply-harness (.harness.json changed); no published skill changed, no upload due.
 
 ## 14.4.0, 2026-12-15
 
