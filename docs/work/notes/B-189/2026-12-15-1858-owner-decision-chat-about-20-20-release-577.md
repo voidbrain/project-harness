@@ -1,0 +1,1 @@
+Owner decision (chat, about 20:20): "release 577 without run, will still monitor effect and eventually go back". The 14.6.0 rule change ships without the before-and-after behaviour run; B-189-T05 measures the effect for one week after NERV reconciles.
