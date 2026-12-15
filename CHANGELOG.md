@@ -8,7 +8,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.5.5". Re-copy tools/merge-when-green.mjs; nothing a project must change.
 
-- **merge-when-green reruns once a gate job that failed only because a job it needs never started** (B-191). B-191-T01. Patch: a fix to a copied tool (tools/merge-when-green.mjs). Test failing first. B-134 reran a run once only when every failing check was a job GitHub cancelled before any runner took it; a gate job (needs: [tests, checks], if: always()) then ran and failed, so the lander stopped with 'a check failed'. A failed job that started only after an unstarted job of its run ended now counts with it and the run is rerun once; a job that ran and failed beside them still stops it, and a second occurrence after the rerun stops. Found reviewing 𖣂 NERV#1788.
+- **merge-when-green reruns once a gate job that failed only because a job it needs never started** (B-191). B-191-T01 (#578). Patch: a fix to a copied tool (tools/merge-when-green.mjs). Test failing first. B-134 reran a run once only when every failing check was a job GitHub cancelled before any runner took it; a gate job (needs: [tests, checks], if: always()) then ran and failed, so the lander stopped with 'a check failed'. A failed job that started only after an unstarted job of its run ended now counts with it and the run is rerun once; a job that ran and failed beside them still stops it, and a second occurrence after the rerun stops. Found reviewing 𖣂 NERV#1788.
 - **Skills**: re-read apply-harness (.harness.json changed); no published skill changed, no upload due.
 
 ## 14.5.4, 2026-12-15
