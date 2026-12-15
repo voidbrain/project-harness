@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-182",
+  "kind": "bug",
+  "title": "check-conventions reports library API used only by tests as unused exports",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}
