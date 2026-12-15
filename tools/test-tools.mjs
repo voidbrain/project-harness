@@ -1668,6 +1668,7 @@ case "$1 $2" in
   "api graphql") echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0;;
   "run rerun") if [ -f "$d/refuse" ]; then echo "HTTP 403: run is still in progress" >&2; exit 1; fi; echo "rerun $3 $4" >> "$d/log"; exit 0;;
   "pr merge") echo "merge $3" >> "$d/log"; exit 0;;
+  "pr list") echo '[]'; exit 0;;
   "pr view") n=$(cat "$d/n" 2>/dev/null || echo 1); f="$d/views/$n.json"; [ -f "$f" ] && echo $((n+1)) > "$d/n" || f="$d/views/last.json"; cat "$f"; exit 0;;
 esac
 case "$2" in
