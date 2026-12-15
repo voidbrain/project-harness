@@ -75,6 +75,7 @@ function checks(root) {
 function markdownOnly(root) {
   for (const dir of ['docs/work/records', 'docs/work/tasks'])
     for (const f of readdirSync(join(root, dir))) if (/^[BF]-\d{3}/.test(f)) rmSync(join(root, dir, f));
+  rmSync(join(root, 'docs/work/notes'), { recursive: true, force: true }); // B-189-T03: their note fragments too
   execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qam', 'markdown only'], {
     cwd: root,
   });
