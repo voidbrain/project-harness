@@ -426,8 +426,14 @@ Full audit 2026-12-15 ([report](../audits/2026-12-15-full-harness.md)): the 59 P
 
 [#572](https://github.com/voidbrain/project-harness/pull/572) (B-187-T01: the main-module test runs in a temp copy; B-188-T02: work-items git and gh helpers read up to 256 MiB, and a scan test guards every git and gh call) released by [#574](https://github.com/voidbrain/project-harness/pull/574) on green CI, tag v14.5.4 published; B-187 and B-188 closed by this records-only PR ([#575](https://github.com/voidbrain/project-harness/pull/575)).
 
+## 2026-12-15 — main `3858a99`
+
+PRs #573–#578 merged on green CI (releases 14.5.4 to 14.6.1).
+
+PRs [#573](https://github.com/voidbrain/project-harness/pull/573) to [#578](https://github.com/voidbrain/project-harness/pull/578) merged on green CI. Records: #572, #574: B-187, B-188; #576: B-190, F-148; #577: B-189 (release 14.6.0); #578: B-191 (release 14.6.1). Named by no record, records only, each says why in its title: #573 (the 2026-12-15 full audit and the records it closed or opened) and #575 (B-187 and B-188 closed on 14.5.4). This sweep ([#580](https://github.com/voidbrain/project-harness/pull/580)) closes B-191 on v14.6.1 and B-189-T01, B-189-T03 and B-189-T04 on v14.6.0; B-189-T05 (one-week measurement) stays open.
+
 ## 2026-12-15 — main `4548e39`
 
-PRs #572–#579 merged on green CI (releases 14.5.4, 14.6.0 and 14.6.1; F-149-T01 decided). From here the ledger header is generated from the newest entry of this form (F-149-T03).
+PR #579 merged on green CI (F-149-T01 decided). From here the ledger header is generated from the newest entry of this form (F-149-T03).
 
 Entries headed in another form (a merge train, a release, a closure) stay as history; the generator reads only the form above.
