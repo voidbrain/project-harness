@@ -361,11 +361,15 @@ const jobOf = (c) => {
 // rerun, nor a run GitHub already reran (its attempt above 1: a restarted lander forgets its own reruns).
 // B-191: the gate jobs the project names in .harness.json (`lander.gateJobs`); none named, none is rerun
 const gateJobs = (() => {
+  let names;
   try {
-    return JSON.parse(readFileSync('.harness.json', 'utf8')).lander?.gateJobs ?? [];
+    names = JSON.parse(readFileSync('.harness.json', 'utf8')).lander?.gateJobs ?? [];
   } catch {
     return [];
   }
+  if (Array.isArray(names) && names.every((n) => typeof n === 'string' && n)) return names;
+  console.log(`.harness.json lander.gateJobs must be a list of job names (["validate"]), not ${JSON.stringify(names)}`);
+  process.exit(1);
 })();
 /** Every job of a workflow run, page by page. */
 const runJobs = (run) => {
