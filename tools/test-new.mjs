@@ -1239,6 +1239,50 @@ test('B-167: check:work fails when another open PR adds a record or step this br
   assert.equal(check.status, 0, check.stderr);
 });
 
+// B-196: a PR stacked on another PR's branch carries that branch's records; the PRs it stacks on (its base, that
+// base's base) are no clash, an unrelated PR adding the same ID still is.
+test('B-196: check:work exempts the records a stacked PR inherits from the PRs it stacks on, not an unrelated PR', (t) => {
+  const root = copy(t);
+  const git = fixtureGit(root);
+  const outsideCi = (prs) => ({ ...ghBin(root, prs), GITHUB_EVENT_PATH: '' });
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('checkout', '-q', '-b', 'base');
+  const r = addRecord(root, ghBin(root, []), 'on the base branch');
+  assert.equal(r.status, 0, r.stderr);
+  const id = madeId(r);
+  git('add', '-A');
+  git('commit', '-qm', 'base adds a record');
+  git('checkout', '-q', '-b', 'stacked');
+  const files = [{ path: `docs/work/records/${id}.md` }, { path: `docs/work/tasks/${id}-T01.json` }];
+  const mine = { number: 6, headRefName: 'stacked', baseRefName: 'base', files: [] };
+  const basePr = { number: 5, headRefName: 'base', baseRefName: 'main', files };
+  let check = withEnv(root, outsideCi([mine, basePr]), 'tools/work-items.mjs', 'check');
+  assert.equal(check.status, 0, check.stderr);
+  // two levels: stacked on mid, mid on base
+  const two = [
+    { ...mine, baseRefName: 'mid' },
+    { number: 7, headRefName: 'mid', baseRefName: 'base', files: [] },
+    basePr,
+  ];
+  check = withEnv(root, outsideCi(two), 'tools/work-items.mjs', 'check');
+  assert.equal(check.status, 0, check.stderr);
+  // in CI the event names the base branch
+  const event = join(root, '.event.json');
+  writeFileSync(event, JSON.stringify({ pull_request: { number: 6, base: { ref: 'base' } } }));
+  check = withEnv(root, { ...ghBin(root, [basePr]), GITHUB_EVENT_PATH: event }, 'tools/work-items.mjs', 'check');
+  assert.equal(check.status, 0, check.stderr);
+  // an unrelated PR that adds the same ID still clashes
+  check = withEnv(
+    root,
+    outsideCi([mine, basePr, { number: 8, headRefName: 'other', baseRefName: 'main', files }]),
+    'tools/work-items.mjs',
+    'check',
+  );
+  assert.notEqual(check.status, 0, check.stdout);
+  assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #8`));
+  assert.doesNotMatch(check.stderr, /open PR #5/);
+});
+
 // B-181: a branch pushed without a PR holds its new IDs too; new.mjs reads the remote branches of the last 30 days.
 function pushBranch(root, name, files, committed) {
   const git = fixtureGit(root);
