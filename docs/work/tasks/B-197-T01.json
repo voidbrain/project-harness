@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-197-T01",
+  "parent": "B-197",
+  "title": "check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name",
+  "goal": "check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name",
+  "status": "planned",
+  "acceptance": [
+    "check:work fails naming open PR #9 when a cross-repository PR on a same-name branch adds the same ID; the in-repo PR of the branch is still no clash; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
