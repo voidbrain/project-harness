@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-195-T01",
+  "parent": "B-195",
+  "title": "Contain a bad note fragment to its record in the backlog index",
+  "goal": "Contain a bad note fragment to its record in the backlog index",
+  "status": "planned",
+  "acceptance": [
+    "The same build keeps every other record and step; the record with the bad note is one problem row naming that record's file and the note; tools/test-backlog-index.mjs covers a misnamed note, a subfolder and an unmovable link."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "live-index-migration"
+  ]
+}
