@@ -39,6 +39,10 @@
     {
       "pr": 600,
       "note": "adds the later-checks rule"
+    },
+    {
+      "pr": 604,
+      "note": "derived closing 2026-12-17"
     }
   ],
   "areas": [
