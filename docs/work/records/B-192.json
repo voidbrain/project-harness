@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-192",
-  "kind": "bug",
-  "title": "merge-when-green gateJobs rerun never fires when another always() job depends on the gate (NERV's CI shape)",
-  "priority": "P2",
-  "opened": "2026-12-15",
-  "reviewed": "2026-12-15"
-}
