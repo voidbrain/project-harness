@@ -5,7 +5,7 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 8.5 h across 9 open steps of 4 features and 2 other records. Generated from the task files.
+**Remaining effort:** 10.5 h across 11 open steps of 5 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -43,6 +43,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-152-T01: PR #600 adds the later-checks rule. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="f-153"></a>[✨ F-153](#top)
+
+**Give the audit trigger room under its rule-load budget**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-153-T01 — Give the audit trigger room under its rule-load budget (Planned).
+
+| | |
+|---|---|
+| **Issue** | Under check:rule-load --strict (F-149-T04, CI fails on an overrun) the trigger 'run an audit, or record its findings or an improvement proposal' reads 4,984 of its 5,000 tokens after #601's AGENTS.md line; the next rule edit to AGENTS.md or the audit pages fails CI. |
+| **Reproduce** | node tools/rule-load.mjs --json: the audit trigger's total is 4,984 against the 5,000 trigger budget. |
+| **Check** | The audit trigger reads at most about 4,700 tokens (node tools/rule-load.mjs --check --strict passes with room); docs/agents/audit.md or AGENTS.md wording is trimmed or moved behind a pointer, every requirement kept (rule-review.md, 'Periodic rule consolidation': old location, requirement, new owner listed in the step); check:rules passes; done before the next rule edit to those files |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-153-t01"></a>F-153-T01 — Give the audit trigger room under its rule-load budget | — | 0 h | 1 h | Planned | templates-and-rules | PR #602 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-153.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-153-T01: PR #602 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
@@ -177,6 +218,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="b-197"></a>[🐞 B-197](#top)
+
+**check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-197-T01 — check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name (Planned).
+
+| | |
+|---|---|
+| **Issue** | assertNewIdsFree in tools/work-items.mjs leaves out every open PR whose headRefName equals the checked-out branch, so a fork PR on a branch of the same name that adds the same record or step ID is never compared (found in the review of #601; B-196 already skips fork PRs in its stack chain). |
+| **Reproduce** | In a fixture, check out branch 'work' adding B-001; gh lists an open PR #9 with headRefName 'work', isCrossRepository true, adding B-001; node tools/work-items.mjs check passes. |
+| **Check** | check:work fails naming open PR #9 when a cross-repository PR on a same-name branch adds the same ID; the in-repo PR of the branch is still no clash; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-197-t01"></a>B-197-T01 — check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name | — | 0 h | 1 h | Planned | agent-speed | PR #602 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-197.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-197-T01: PR #602 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
