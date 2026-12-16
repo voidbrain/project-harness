@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-197",
+  "kind": "bug",
+  "title": "check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name",
+  "priority": "P3",
+  "opened": "2026-12-16",
+  "reviewed": "2026-12-16"
+}
