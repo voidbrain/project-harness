@@ -5,12 +5,108 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 10.5 h across 11 open steps of 5 features and 3 other records. Generated from the task files.
+**Remaining effort:** 6.5 h across 9 open steps of 4 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
+
+### <a id="b-196"></a>[🐞 B-196](#top)
+
+**check:work reports a stacked PR's records as clashing with its base PR**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | check:work's new-ID guard (assertNewIdsFree, tools/work-items.mjs, B-167) refuses a record or step file this branch adds when another open PR also adds a file of the same name. A PR stacked on another PR's branch carries that branch's records and steps, so the guard reports them as 'also added by open PR #N', although the stacked PR did not write them and the base PR will land first. Only a train/ branch is exempt. Found the night of 2026-12-16 on stacked PRs sharing a branch base. |
+| **Reproduce** | Open PR A adding B-900.json and PR B on A's branch (B's diff vs the merge-base with origin/main includes B-900.json); run npm run check:work in B with gh answering: it fails with 'B-900-T01: also added by open PR #A'. |
+| **Check** | A PR stacked on another PR's branch passes check:work when the overlapping files are the base PR's own; two unrelated PRs adding the same ID still fail; a test in tools/test-work-items.mjs covers both. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-196-t01"></a>B-196-T01 — Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison | — | 0 h | Completed | PR #601 recorded; PR #603 closed |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-196.md) · [Notes](work/notes/B-196/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-196-T01: PR #601 recorded; PR #603 closed. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="f-151"></a>[✨ F-151](#top)
+
+**Run the worktree sweep at the end of every queue batch and nightly**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | F-147 gave the sweep tool (tools/worktree-sweep.mjs, F-147-T02), per-agent cleanup and the --check-disk gate (F-147-T03; parallel-work.md lines 13-17), but no rule makes the coordinator, a queue lane or a lander run worktree-sweep --apply when a queue or batch ends, nor nightly. The owner expected it to be harness already (2026-12-16). Evidence 2026-12-16: about 260 worktrees had built up across NERV and Bricks, the disk was at 98% (24 GB free); one manual sweep freed 14 GB. |
+| **Reproduce** | Run a queue batch to its closing sweep, then run node tools/worktree-sweep.mjs in each repository the batch touched: idle merged worktrees and their installs remain; grep parallel-work.md for a batch-end or nightly sweep: none. |
+| **Check** | parallel-work.md says the lane or lander that closes a batch runs worktree-sweep --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution; the sweep has a solution or --all mode if needed; the sweep's safety-rule tests pass unchanged; the projects get it at the next harness release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | Completed | PR #599 record opened; PR #601 recorded; PR #603 closed |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-151.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
 
 ### <a id="f-152"></a>[✨ F-152](#top)
 
@@ -141,88 +237,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="b-196"></a>[🐞 B-196](#top)
-
-**check:work reports a stacked PR's records as clashing with its base PR**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-196-T01 — Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | check:work's new-ID guard (assertNewIdsFree, tools/work-items.mjs, B-167) refuses a record or step file this branch adds when another open PR also adds a file of the same name. A PR stacked on another PR's branch carries that branch's records and steps, so the guard reports them as 'also added by open PR #N', although the stacked PR did not write them and the base PR will land first. Only a train/ branch is exempt. Found the night of 2026-12-16 on stacked PRs sharing a branch base. |
-| **Reproduce** | Open PR A adding B-900.json and PR B on A's branch (B's diff vs the merge-base with origin/main includes B-900.json); run npm run check:work in B with gh answering: it fails with 'B-900-T01: also added by open PR #A'. |
-| **Check** | A PR stacked on another PR's branch passes check:work when the overlapping files are the base PR's own; two unrelated PRs adding the same ID still fail; a test in tools/test-work-items.mjs covers both. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-196-t01"></a>B-196-T01 — Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #601 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-196.md) · [Notes](work/notes/B-196/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-196-T01: PR #601 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
-### <a id="f-151"></a>[✨ F-151](#top)
-
-**Run the worktree sweep at the end of every queue batch and nightly**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | F-147 gave the sweep tool (tools/worktree-sweep.mjs, F-147-T02), per-agent cleanup and the --check-disk gate (F-147-T03; parallel-work.md lines 13-17), but no rule makes the coordinator, a queue lane or a lander run worktree-sweep --apply when a queue or batch ends, nor nightly. The owner expected it to be harness already (2026-12-16). Evidence 2026-12-16: about 260 worktrees had built up across NERV and Bricks, the disk was at 98% (24 GB free); one manual sweep freed 14 GB. |
-| **Reproduce** | Run a queue batch to its closing sweep, then run node tools/worktree-sweep.mjs in each repository the batch touched: idle merged worktrees and their installs remain; grep parallel-work.md for a batch-end or nightly sweep: none. |
-| **Check** | parallel-work.md says the lane or lander that closes a batch runs worktree-sweep --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution; the sweep has a solution or --all mode if needed; the sweep's safety-rule tests pass unchanged; the projects get it at the next harness release. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #599 record opened; PR #601 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-151.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
 
 </details>
 
