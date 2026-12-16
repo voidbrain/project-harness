@@ -4,11 +4,12 @@
   "parent": "F-149",
   "title": "Make check:rule-load fail in this repository's CI",
   "goal": "A rule-load budget overrun fails CI here",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "F-149-T04: the rule-load step exits 1 in this repository's CI when a file is over budget; a fixture test covers over and within budget",
     "Starts after F-148 brings every file within budget",
-    "Success: check:rule-load stays within budgets for two consecutive weekly audits"
+    "Success: check:rule-load stays within budgets for two consecutive weekly audits",
+    "Implemented 2026-12-16 (queue H1, branch queue/h1-1216): tools/rule-load.mjs (core/tools first, copied) gains --strict: with --check an overrun exits 1 and is annotated as an error in Actions; --check alone still only warns, so projects' CI (angular/.github/workflows/ci.yml) is unchanged. This repository's ci.yml runs node tools/rule-load.mjs --check --strict (step renamed). A fixture test in tools/test-rule-load.mjs covers over budget (exit 1) and within (exit 0); the existing never-fails test passes unchanged. Every file is within budget today (F-148). Open: the success measure, two consecutive weekly audits within budgets."
   ],
   "dependsOn": [
     "F-149-T01",

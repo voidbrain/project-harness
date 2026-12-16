@@ -92,8 +92,8 @@ jobs:
 
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
-      - name: Rule load budgets (warnings only)
-        run: node tools/rule-load.mjs --check
+      - name: Rule load budgets (an overrun fails here, F-149-T04)
+        run: node tools/rule-load.mjs --check --strict
 
       - name: Backlog records and layout
         run: npm run check:backlog
