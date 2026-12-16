@@ -4,12 +4,13 @@
   "parent": "F-151",
   "title": "Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed",
   "goal": "Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Rule: docs/agents/parallel-work.md says the lane or lander that closes a queue batch runs node tools/worktree-sweep.mjs --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution.",
     "Tool: tools/worktree-sweep.mjs gains an --all (solution) mode that sweeps every repository of the solution, if the rule needs it; new options come with tests for invalid input.",
     "Test: the existing tests of the sweep's safety rules (clean, pushed, idle, no process using it, merged before removal) pass unchanged.",
-    "Reconcile: the projects receive the rule and the tool at the next harness release. Commands stay on npm (F-118 decision, 2026-12-05, docs/evaluations/2026-12-05-pnpm-trial.md)."
+    "Reconcile: the projects receive the rule and the tool at the next harness release. Commands stay on npm (F-118 decision, 2026-12-05, docs/evaluations/2026-12-05-pnpm-trial.md).",
+    "Implemented 2026-12-16 (queue H1, branch queue/h1-1216): core/docs/agents/parallel-work.md (and the root copy), \"Free the lane's disk\", says the lane or lander that closes a queue batch runs node tools/worktree-sweep.mjs --apply in each repository the batch touched, and a nightly run does the same in every repository of the solution, one checkout after another (the solution profile lists them). No --all mode: the rule runs the existing per-repository sweep in each checkout, so the tool is unchanged (decision taken here, cheap to undo: an --all mode can follow if the nightly runner needs one). tools/test-worktree-sweep.mjs passes unchanged (11 tests); check:rule-load within budgets. Installing the nightly job itself is not part of this step (a scheduled job stays with the owner or the coordinator). Projects get the rule at the next release (re-copy docs/agents/parallel-work.md); commands stay on npm."
   ],
   "dependsOn": [],
   "resources": [
