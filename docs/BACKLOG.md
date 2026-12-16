@@ -5,12 +5,60 @@ Current work ledger, reviewed 16 December 2026 against main `79adeae`. PRs #580�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 8 h across 8 open steps of 2 features and 3 other records. Generated from the task files.
+**Remaining effort:** 6 h across 7 open steps of 2 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
+
+### <a id="b-195"></a>[🐞 B-195](#top)
+
+**backlog-index: one bad note fragment fails the whole repository**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | Since 14.6.0 renderLedger refuses a misnamed note file, a notes subfolder and a note link it cannot relocate. backlog-index.mjs then marks the whole repository as a problem: the link error and a subfolder's read error (EISDIR) name no record, so the index cannot tie them to one. On the Coordinator's live index one bad note fails a whole component (12 Coordinator B-032 tests in test/record-document.test.mjs, found by its 14.8.0 reconcile, draft PR #433). |
+| **Reproduce** | Build the index (core/tools/backlog-index.mjs build) of a source-owned repository whose docs/work/notes/B-00N/ holds a subfolder or a note whose link holds a space inside angle brackets: every record is missing and one problem row names the records folder. |
+| **Check** | The same build keeps every other record and step; the record with the bad note is one problem row naming that record's file and the note; tools/test-backlog-index.mjs covers a misnamed note, a subfolder and an unmovable link. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-195-t01"></a>B-195-T01 — Contain a bad note fragment to its record in the backlog index | — | 0 h | Completed | PR #593 recorded; PR #597 derived closing 2026-12-16 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-195.md) · [Notes](work/notes/B-195/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-195-T01: PR #593 recorded; PR #597 derived closing 2026-12-16. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -59,47 +107,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="b-195"></a>[🐞 B-195](#top)
-
-**backlog-index: one bad note fragment fails the whole repository**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-195-T01 — Contain a bad note fragment to its record in the backlog index (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Since 14.6.0 renderLedger refuses a misnamed note file, a notes subfolder and a note link it cannot relocate. backlog-index.mjs then marks the whole repository as a problem: the link error and a subfolder's read error (EISDIR) name no record, so the index cannot tie them to one. On the Coordinator's live index one bad note fails a whole component (12 Coordinator B-032 tests in test/record-document.test.mjs, found by its 14.8.0 reconcile, draft PR #433). |
-| **Reproduce** | Build the index (core/tools/backlog-index.mjs build) of a source-owned repository whose docs/work/notes/B-00N/ holds a subfolder or a note whose link holds a space inside angle brackets: every record is missing and one problem row names the records folder. |
-| **Check** | The same build keeps every other record and step; the record with the bad note is one problem row naming that record's file and the note; tools/test-backlog-index.mjs covers a misnamed note, a subfolder and an unmovable link. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-195-t01"></a>B-195-T01 — Contain a bad note fragment to its record in the backlog index | — | 0 h | 2 h | Implemented; verification pending | live-index-migration | PR #593 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-195.md) · [Notes](work/notes/B-195/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-195-T01: PR #593 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
 
 </details>
 
