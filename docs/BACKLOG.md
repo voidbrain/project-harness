@@ -5,7 +5,7 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 6 h across 7 open steps of 2 features and 2 other records. Generated from the task files.
+**Remaining effort:** 8 h across 8 open steps of 3 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -95,6 +95,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="f-151"></a>[✨ F-151](#top)
+
+**Run the worktree sweep at the end of every queue batch and nightly**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed (Planned).
+
+| | |
+|---|---|
+| **Issue** | F-147 gave the sweep tool (tools/worktree-sweep.mjs, F-147-T02), per-agent cleanup and the --check-disk gate (F-147-T03; parallel-work.md lines 13-17), but no rule makes the coordinator, a queue lane or a lander run worktree-sweep --apply when a queue or batch ends, nor nightly. The owner expected it to be harness already (2026-12-16). Evidence 2026-12-16: about 260 worktrees had built up across NERV and Bricks, the disk was at 98% (24 GB free); one manual sweep freed 14 GB. |
+| **Reproduce** | Run a queue batch to its closing sweep, then run node tools/worktree-sweep.mjs in each repository the batch touched: idle merged worktrees and their installs remain; grep parallel-work.md for a batch-end or nightly sweep: none. |
+| **Check** | parallel-work.md says the lane or lander that closes a batch runs worktree-sweep --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution; the sweep has a solution or --all mode if needed; the sweep's safety-rule tests pass unchanged; the projects get it at the next harness release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | 2 h | Planned | agent-speed | PR #599 record opened |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-151.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-151-T01: PR #599 record opened. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
