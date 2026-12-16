@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-194",
+  "kind": "bug",
+  "title": "solution.mjs cannot read a component with live views",
+  "priority": "P2",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

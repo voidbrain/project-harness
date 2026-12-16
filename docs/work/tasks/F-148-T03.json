@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-148-T03",
+  "parent": "F-148",
+  "title": "Split docs/backlog/records.md by trigger, text unchanged",
+  "goal": "Split docs/backlog/records.md by trigger, text unchanged",
+  "status": "implemented",
+  "acceptance": [
+    "F-148-T03: docs/backlog/records.md (2,261 tokens on 2026-12-15) is split by trigger with its text moved unchanged, as F-148-T01 did (moved heading kept as a stub that points to the new file, core and root copies of the moved text identical, stamps, maintenance inputs and the procedure index list the new file); check:rule-load reports no file over budget; check:rules and check:template pass; a release carries the core/ change."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 586,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

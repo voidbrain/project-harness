@@ -441,3 +441,7 @@ Entries headed in another form (a merge train, a release, a closure) stay as his
 ## 2026-12-15 — merge train #584
 
 Merge train #584: #583, #582, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-15 — merge train #590
+
+Merge train #590: #587, #589, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

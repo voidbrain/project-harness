@@ -800,6 +800,78 @@ test('F-140-T01: a component whose .harness.json is null reads its committed led
   assert.equal(r.code, 0, r.err);
   assert.equal(recordOf(r.json, 'component', 'F-001').effort, '🟡 Medium');
 });
+// B-194-T01: a project with workItems.views "live" commits and publishes no ledger: the coordinator rebuilds it from
+// the record and step sources with its own copied tool, never reads a publication, and a remote read says so.
+const liveViews = (component) => {
+  const stamp = JSON.parse(readFileSync(join(component, '.harness.json'), 'utf8'));
+  write(join(component, '.harness.json'), { ...stamp, workItems: { ...stamp.workItems, views: 'live' } });
+  return commit(component);
+};
+test('B-194-T01: a live-views component is rebuilt from its sources, never read from a publication', (t) => {
+  const { home, component } = builtComponent(t);
+  const sha = liveViews(component);
+  // A stale publication of this very commit is still on backlog-views: live views never read it.
+  git(component, 'checkout', '-q', '-b', 'views');
+  write(join(component, 'docs/BACKLOG.md'), '# Backlog\n\n' + record('F-001', { title: 'Published title' }));
+  git(component, 'add', '-f', 'docs/BACKLOG.md');
+  git(component, 'commit', '-qm', `Backlog views for ${sha}\n\nBuilt by work-items publish from ${sha}.`);
+  git(component, 'update-ref', 'refs/remotes/origin/backlog-views', git(component, 'rev-parse', 'HEAD'));
+  git(component, 'checkout', '-q', 'main');
+  cpSync(join(source, 'work-items.mjs'), join(home, 'tools/work-items.mjs'));
+  const r = readJson(home);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(recordOf(r.json, 'component', 'F-001').title, 'Rebuilt title');
+  assert.equal(r.json.repositories[1].view, `view rebuilt from sources at ${sha.slice(0, 12)}`);
+});
+test('B-194-T01: a coordinator with live views is read from its own sources', (t) => {
+  const { home } = solution(t);
+  const stamp = JSON.parse(readFileSync(join(home, '.harness.json'), 'utf8'));
+  write(join(home, '.harness.json'), {
+    ...stamp,
+    workItems: {
+      enabled: true,
+      views: 'live',
+      layout: 'docs/work/layout.json',
+      records: 'docs/work/records',
+      tasks: 'docs/work/tasks',
+      profiles: 'docs/agents/model-profiles.json',
+    },
+  });
+  write(join(home, 'docs/work/layout.json'), { version: 1, segments: [{ text: '# Backlog\n\n' }, { records: 'all' }] });
+  write(
+    join(home, 'docs/work/records/F-001.md'),
+    record('F-001', { links: 'component:F-001', title: 'Live coordinator' }),
+  );
+  write(join(home, '.gitignore'), 'docs/BACKLOG.md\n');
+  git(home, 'rm', '-q', '--cached', 'docs/BACKLOG.md');
+  rmSync(join(home, 'docs/BACKLOG.md'));
+  cpSync(join(source, 'work-items.mjs'), join(home, 'tools/work-items.mjs'));
+  commit(home);
+  const r = readJson(home);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(recordOf(r.json, 'solution', 'F-001').title, 'Live coordinator');
+  assert.deepEqual(recordOf(r.json, 'solution', 'F-001').refs, ['component:F-001']);
+});
+test('B-194-T01: remotely, a live-views component is named, not read as a missing ledger', (t) => {
+  const { home, component } = builtComponent(t);
+  const sha = liveViews(component);
+  const mock = join(home, 'mock.mjs');
+  const stamp = Buffer.from(JSON.stringify({ workItems: { enabled: true, views: 'live' } })).toString('base64');
+  write(
+    mock,
+    `globalThis.fetch=async url=>{const j=(x)=>new Response(JSON.stringify(x));
+if(url.endsWith('/commits/main'))return j({sha:'${sha}'});
+if(url.includes('/contents/.harness.json?ref=${sha}'))return j({encoding:'base64',content:'${stamp}'});
+throw Error('unexpected '+url);};`,
+  );
+  const r = readJson(home, ['--remote'], mock);
+  assert.equal(r.code, 1);
+  assert.match(
+    r.err,
+    /component: live views: no committed or published ledger at [0-9a-f]{40}; read it from a local checkout/,
+  );
+  assert.equal(r.json.repositories[1].available, false);
+});
 test('F-096-T05: remotely, the published view of the resolved commit is read through GitHub', (t) => {
   const { home, sha } = builtComponent(t);
   const mock = join(home, 'mock.mjs');
