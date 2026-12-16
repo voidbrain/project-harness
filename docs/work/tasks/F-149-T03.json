@@ -4,12 +4,13 @@
   "parent": "F-149",
   "title": "Generate this repository's ledger header from the reconciliation log",
   "goal": "The ledger header moves with every reconciliation log entry",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "F-149-T03: docs/work/layout.json uses the {\"header\": \"docs/archive\"} segment (8.4.0, ledger-header.md); log entries are headed '## <date> — <branch> `<sha>`'; entries in the old heading form are converted or listed",
     "A test or check:backlog run shows the generated header naming the newest entry's sha",
     "Success, a week after: check:freshness reports at most the PRs merged since the last entry",
-    "Implemented 2026-12-15 (lane S6): docs/work/layout.json uses the {\"header\": \"docs/archive\"} segment. Converted: seven entries in the generated form whose first paragraph was over 300 characters (b071dcc, f2d407e, 7ae24ea, 364274a, 05a7447, 1b64e26, 3858a99) got a short first paragraph, their text kept. Listed, not converted: the entries headed in another form (merge trains, releases, closures; 44 of 97 headings) stay as history, which the generator ignores; the lander still writes '## <date> — merge train #N', so the header moves with reconcile entries, not with train entries. New entry '## 2026-12-15 — main `4548e39`' (#579, green CI), after main's 3858a99 entry (#573–#578). A test (tools/test-work-items.mjs) checks the layout carries the segment and the header names the newest entry's sha; it fails on the old hand-written layout. Open: the week-after success measure."
+    "Implemented 2026-12-15 (lane S6): docs/work/layout.json uses the {\"header\": \"docs/archive\"} segment. Converted: seven entries in the generated form whose first paragraph was over 300 characters (b071dcc, f2d407e, 7ae24ea, 364274a, 05a7447, 1b64e26, 3858a99) got a short first paragraph, their text kept. Listed, not converted: the entries headed in another form (merge trains, releases, closures; 44 of 97 headings) stay as history, which the generator ignores; the lander still writes '## <date> — merge train #N', so the header moves with reconcile entries, not with train entries. New entry '## 2026-12-15 — main `4548e39`' (#579, green CI), after main's 3858a99 entry (#573–#578). A test (tools/test-work-items.mjs) checks the layout carries the segment and the header names the newest entry's sha; it fails on the old hand-written layout. Open: the week-after success measure.",
+    "2026-12-16, closed (derived closing, F-034-T02): #579 merged 2026-12-15 and #583 merged 2026-12-15, on green CI; validation automated"
   ],
   "dependsOn": [
     "F-149-T01"
@@ -32,7 +33,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Remaining 2026-12-15: verification after the merge.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

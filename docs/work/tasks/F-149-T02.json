@@ -4,13 +4,14 @@
   "parent": "F-149",
   "title": "Cancel a PR's superseded CI run (template first)",
   "goal": "A newer push to a PR cancels its older CI run; push runs on main never cancel",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "F-149-T02: ci.yml here and every template workflow that carries the F-107 'PR names itself' step get concurrency { group: ci-${{ github.ref }}, cancel-in-progress: true } for pull_request runs only, never push on main; the template changes first (it applies to every project) and a release carries it",
     "A fixture test fails when a template workflow with the F-107 step lacks the pull_request-only concurrency group, or when push on main could cancel",
     "The lander treats a run cancelled by a newer head as superseded, not failed, with a test",
     "Success, measured 7 days after the release: under 10% of PR runs end failed on the F-107 step",
-    "Implemented 2026-12-15 (lane S6, release 14.7.0): template first. angular/ and solution/ ci.yml and this repository's ci.yml carry concurrency { group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}, cancel-in-progress: ${{ github.event_name == 'pull_request' }} }: a PR's superseded run is cancelled; a push to main, a tag or a release run (angular's workflow_call included) has a group of its own, its run id, so it is never cancelled nor left pending behind another (a shared group with cancel-in-progress false would still cancel a pending main run). check-template fails a CI workflow with the F-107 step that lacks the block (tools/test-new.mjs, failing first). The lander: a failing check that is a job cancelled on another head than the PR's is superseded, waited on as a pending check (rounds counted, overdue after ten; review of #583), never rerun; one on the PR's own head still stops (tools/test-tools.mjs, failing first, --one and train paths). Projects take it at their next reconcile (upgrades/14.md, 14.7.0). Open: the 7-day success measure after the release; a fresh-context review before merge."
+    "Implemented 2026-12-15 (lane S6, release 14.7.0): template first. angular/ and solution/ ci.yml and this repository's ci.yml carry concurrency { group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}, cancel-in-progress: ${{ github.event_name == 'pull_request' }} }: a PR's superseded run is cancelled; a push to main, a tag or a release run (angular's workflow_call included) has a group of its own, its run id, so it is never cancelled nor left pending behind another (a shared group with cancel-in-progress false would still cancel a pending main run). check-template fails a CI workflow with the F-107 step that lacks the block (tools/test-new.mjs, failing first). The lander: a failing check that is a job cancelled on another head than the PR's is superseded, waited on as a pending check (rounds counted, overdue after ten; review of #583), never rerun; one on the PR's own head still stops (tools/test-tools.mjs, failing first, --one and train paths). Projects take it at their next reconcile (upgrades/14.md, 14.7.0). Open: the 7-day success measure after the release; a fresh-context review before merge.",
+    "2026-12-16, closed (derived closing, F-034-T02): #579 merged 2026-12-15 and #583 merged 2026-12-15, on green CI; validation automated"
   ],
   "dependsOn": [
     "F-149-T01"
@@ -33,7 +34,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Remaining 2026-12-15: verification after the merge.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
