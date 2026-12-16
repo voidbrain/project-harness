@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-151-T01",
+  "parent": "F-151",
+  "title": "Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed",
+  "goal": "Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed",
+  "status": "planned",
+  "acceptance": [
+    "Rule: docs/agents/parallel-work.md says the lane or lander that closes a queue batch runs node tools/worktree-sweep.mjs --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution.",
+    "Tool: tools/worktree-sweep.mjs gains an --all (solution) mode that sweeps every repository of the solution, if the rule needs it; new options come with tests for invalid input.",
+    "Test: the existing tests of the sweep's safety rules (clean, pushed, idle, no process using it, merged before removal) pass unchanged.",
+    "Reconcile: the projects receive the rule and the tool at the next harness release. Commands stay on npm (F-118 decision, 2026-12-05, docs/evaluations/2026-12-05-pnpm-trial.md)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "docs/agents/parallel-work.md",
+    "tools/worktree-sweep.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}

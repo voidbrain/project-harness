@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-151",
+  "kind": "feature",
+  "title": "Run the worktree sweep at the end of every queue batch and nightly",
+  "priority": "P2",
+  "opened": "2026-12-16",
+  "reviewed": "2026-12-16"
+}
