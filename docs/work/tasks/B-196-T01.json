@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-196-T01",
+  "parent": "B-196",
+  "title": "Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison",
+  "goal": "Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison",
+  "status": "planned",
+  "acceptance": [
+    "A PR stacked on another PR's branch passes check:work when the overlapping files are the base PR's own; two unrelated PRs adding the same ID still fail; a test in tools/test-work-items.mjs covers both."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
