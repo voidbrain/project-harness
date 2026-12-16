@@ -1912,7 +1912,16 @@ function assertNewIdsFree(root, config) {
   if (current.startsWith('train/')) return;
   const r = spawnSync(
     'gh',
-    ['pr', 'list', '--state', 'open', '--limit', '200', '--json', 'number,headRefName,baseRefName,files'],
+    [
+      'pr',
+      'list',
+      '--state',
+      'open',
+      '--limit',
+      '200',
+      '--json',
+      'number,headRefName,baseRefName,isCrossRepository,files',
+    ],
     {
       cwd: root,
       encoding: 'utf8',
@@ -1933,10 +1942,12 @@ function assertNewIdsFree(root, config) {
   }
   const mine = new Set(added.map((f) => f.split('/').pop()));
   const stackedOn = new Set();
-  let stackBase = event?.base?.ref ?? prs.find((pr) => pr.headRefName === current)?.baseRefName;
+  // a branch name names a PR of this repository only (a fork's main is not ours); the chain ends at the default branch
+  const own = prs.filter((pr) => !pr.isCrossRepository);
+  let stackBase = event?.base?.ref ?? own.find((pr) => pr.headRefName === current)?.baseRefName;
   for (
     let pr;
-    (pr = prs.find((p) => p.headRefName === stackBase)) && !stackedOn.has(pr.number);
+    stackBase !== branch && (pr = own.find((p) => p.headRefName === stackBase)) && !stackedOn.has(pr.number);
     stackBase = pr.baseRefName
   )
     stackedOn.add(pr.number);
