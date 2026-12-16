@@ -35,7 +35,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -46,6 +46,10 @@
     {
       "pr": 601,
       "note": "recorded"
+    },
+    {
+      "pr": 603,
+      "note": "closed"
     }
   ],
   "areas": [
