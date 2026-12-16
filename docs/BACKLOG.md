@@ -90,7 +90,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-195.md)
+[Full notes & evidence](work/records/B-195.md) · [Notes](work/notes/B-195/)
 
 | Field | Value |
 |---|---|
