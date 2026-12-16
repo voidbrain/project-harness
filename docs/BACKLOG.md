@@ -1,6 +1,6 @@
 # Project harness backlog
 
-Current work ledger, reviewed 16 December 2026 against main `79adeae`. PRs #580–#591 merged on green CI (releases 14.7.0 and 14.8.0).
+Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing sweep #598, records only, after derived-closing #597 (B-195-T01; F-149-T02 and T03 removed, as their success measures come after the release): B-195 archived (released in 14.8.1).
 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
@@ -11,54 +11,6 @@ History: [reconciliation log](archive/reconciliation-2026.md).
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
-
-### <a id="b-195"></a>[🐞 B-195](#top)
-
-**backlog-index: one bad note fragment fails the whole repository**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Since 14.6.0 renderLedger refuses a misnamed note file, a notes subfolder and a note link it cannot relocate. backlog-index.mjs then marks the whole repository as a problem: the link error and a subfolder's read error (EISDIR) name no record, so the index cannot tie them to one. On the Coordinator's live index one bad note fails a whole component (12 Coordinator B-032 tests in test/record-document.test.mjs, found by its 14.8.0 reconcile, draft PR #433). |
-| **Reproduce** | Build the index (core/tools/backlog-index.mjs build) of a source-owned repository whose docs/work/notes/B-00N/ holds a subfolder or a note whose link holds a space inside angle brackets: every record is missing and one problem row names the records folder. |
-| **Check** | The same build keeps every other record and step; the record with the bad note is one problem row naming that record's file and the note; tools/test-backlog-index.mjs covers a misnamed note, a subfolder and an unmovable link. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-195-t01"></a>B-195-T01 — Contain a bad note fragment to its record in the backlog index | — | 0 h | Completed | PR #593 recorded; PR #597 derived closing 2026-12-16 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-195.md) · [Notes](work/notes/B-195/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-195-T01: PR #593 recorded; PR #597 derived closing 2026-12-16. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -173,7 +125,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14 |
+| 🟢 Small | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16 |
 | 🟢 Small | <a id="f-142-t06"></a>F-142-T06 — bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it | — | 0 h | 1 h | Planned | `bricks:F-064-T01` | — | templates-and-rules | ⏳ 🤖 | PR #530 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 6 steps recorded) | 1 h | 4 of 6 completed | | | | | |
 
@@ -195,7 +147,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14 · F-142-T05: PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep · F-142-T06: PR #530 recorded. — |
+| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16 · F-142-T05: PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep · F-142-T06: PR #530 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |

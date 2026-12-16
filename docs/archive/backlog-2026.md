@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 48 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -9044,6 +9044,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-195
+
+**backlog-index: one bad note fragment fails the whole repository**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (B-195-T01), each with its own dated evidence; PRs #593, #597, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Since 14.6.0 renderLedger refuses a misnamed note file, a notes subfolder and a note link it cannot relocate. backlog-index.mjs then marks the whole repository as a problem: the link error and a subfolder's read error (EISDIR) name no record, so the index cannot tie them to one. On the Coordinator's live index one bad note fails a whole component (12 Coordinator B-032 tests in test/record-document.test.mjs, found by its 14.8.0 reconcile, draft PR #433). |
+| **Reproduce** | Build the index (core/tools/backlog-index.mjs build) of a source-owned repository whose docs/work/notes/B-00N/ holds a subfolder or a note whose link holds a space inside angle brackets: every record is missing and one problem row names the records folder. |
+| **Check** | The same build keeps every other record and step; the record with the bad note is one problem row naming that record's file and the note; tools/test-backlog-index.mjs covers a misnamed note, a subfolder and an unmovable link. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (B-195-T01), each with its own dated evidence; PRs #593, #597, merged on green CI. 2026-12-16: Fix in core/tools/work-items.mjs noteFragments (each note error names its path); patch release 14.8.1. 2026-12-16: Template's choice, an assumption (assumed by the main session 2026-12-16; owner may choose otherwise; cheap to undo): renderLedger stays strict (a bad note still fails the record check). The index contains the damage: each note error names its record's notes path, only that record leaves the index (a problem row; its notes are not read without it), and the rest of the repository stays. The alternative, skipping a bad note and keeping its record, as the Coordinator's B-032 tests expect for its B-004 and B-008 fixtures, was not taken. 2026-12-16: release 14.8.1 in PR #595. 2026-12-16: release 14.8.1 prepared (VERSION, CHANGELOG); the 14.8.0 upgrade note corrected in it: records-json.md is adapted, parallel-work-tasks.md copied (found by the Grover reconcile). 2026-12-16: release 14.8.1 prepared (VERSION, CHANGELOG).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 
