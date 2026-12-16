@@ -4,11 +4,12 @@
   "parent": "B-196",
   "title": "Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison",
   "goal": "Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A PR stacked on another PR's branch passes check:work when the overlapping files are the base PR's own; two unrelated PRs adding the same ID still fail; a test in tools/test-work-items.mjs covers both.",
     "Implemented 2026-12-16 (queue H1, branch queue/h1-1216): assertNewIdsFree in tools/work-items.mjs (and core/tools/work-items.mjs) asks gh for each open PR's baseRefName and leaves out the PRs this one stacks on: its base (the CI event's base.ref, else its own PR's baseRefName in gh's list), that base's base and so on; every other PR is compared as before. The test is in tools/test-new.mjs beside the B-167 test, whose fixtures (gh stub, record helper) it reuses, not in tools/test-work-items.mjs (an assumption, cheap to undo). It covers a one- and two-level stack, the CI event's base, and an unrelated PR with the same ID, which still fails; committed failing first (b19b90f0). Projects get it at the next release (re-copy tools/work-items.mjs).",
-    "Review of #601 (2026-12-16): the stack chain ends at the default branch and skips cross-repository PRs (gh's isCrossRepository), so a fork PR whose head is the fork's main is still compared; failing test first (50be1fb0)."
+    "Review of #601 (2026-12-16): the stack chain ends at the default branch and skips cross-repository PRs (gh's isCrossRepository), so a fork PR whose head is the fork's main is still compared; failing test first (50be1fb0).",
+    "Closed 2026-12-16 (closing sweep): #601 merged 12:23Z with every check green, main CI green after #602; the acceptance is automated (tests and the parallel-work rule)."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,13 +30,17 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 601,
       "note": "recorded"
+    },
+    {
+      "pr": 603,
+      "note": "closed"
     }
   ],
   "areas": [
