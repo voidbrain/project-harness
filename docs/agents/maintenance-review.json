@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T23:26:06.420Z",
+  "reviewed": "2026-12-16T00:04:32.312Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
@@ -57,7 +57,7 @@
     "docs/apply/write-disk.md": "6e3c9afedded1d6eebde9ffb34b203e80caad85d1f1fd635150a0a0a7b3cffbf",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
-    "docs/apply/write-tools.md": "6379d9bda3482f9875052df22381a9609cd91f5af124da25f0333bb7f326b4cd",
+    "docs/apply/write-tools.md": "57564c815e26573e77b10166a05baa10a53686f5f5042d529a7238d60d9bf361",
     "docs/backlog/closure.md": "621d7de170f1cf91b1fdbcbe5024f298a1c72f8fb754af8bae3a1c282d5a3ce1",
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
@@ -447,6 +447,12 @@
       "disposition": "implemented",
       "target": "docs/backlog/records-json.md",
       "evidence": "F-148-T03 in #586: backlog/records.md split by trigger (\"Records kept as JSON\" to records-json.md in core/ and the root, text moved unchanged, heading kept as a stub; copied and maintenance inputs list it); check:rule-load: records.md within budget, check:rules and check:template pass; a release carries the core/ change."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/new.mjs",
+      "evidence": "F-150-T01 in #588: new.mjs record asks the live index's reserve_id when .harness.json names liveIndex.repo (address and token file from HARNESS_INDEX_URL and HARNESS_INDEX_TOKEN_FILE, never git), falling back to nextId with one line; security review addressed (no token or control character printed, non-loopback http: refused) and maxBuffer on the branch read; failing tests first (bf19da86, 7e2d6b6a); docs/apply/write-tools.md names the setting"
     }
   ]
 }

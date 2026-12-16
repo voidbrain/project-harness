@@ -13,7 +13,8 @@ import {
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 
 const repo = process.cwd();
 // B-169: git's automatic gc and maintenance stay off in every git command this file runs, its tools' included (a
@@ -1510,4 +1511,177 @@ test('F-149-T02: check-template wants the pull_request-only concurrency group in
   );
   r = node(root, 'tools/check-template.mjs');
   assert.doesNotMatch(r.stdout + r.stderr, /solution\/\.github\/workflows\/ci\.yml: cancel/);
+});
+
+// F-150-T01: new.mjs record asks the live index's reserve_id (🚦 Coordinator:F-034-T01) when the project names its
+// repository in .harness.json liveIndex.repo; the address and the token file come from the environment, never git.
+// An invented MCP fixture answers; new.mjs runs as an async child so this process can serve it.
+function indexFixture(t, { token = 'a'.repeat(64), id = 'B-900', refusal } = {}) {
+  const calls = [];
+  const server = createServer((req, res) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      if (req.headers.authorization !== `Bearer ${token}`) {
+        res.writeHead(401);
+        return res.end();
+      }
+      const m = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      calls.push(m);
+      const args = m.params?.arguments ?? {};
+      if (refusal !== undefined) {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        return res.end(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: m.id,
+            result: { content: [{ type: 'text', text: refusal }], isError: true },
+          }),
+        );
+      }
+      const result = {
+        repo: args.repo,
+        id,
+        branch: args.branch,
+        request: args.request,
+        expires: '2026-12-18T00:00:00Z',
+      };
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: m.id,
+          result: { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result },
+        }),
+      );
+    });
+  });
+  t.after(() => server.close());
+  return new Promise((done) =>
+    server.listen(0, '127.0.0.1', () => done({ url: `http://127.0.0.1:${server.address().port}/mcp`, calls })),
+  );
+}
+function liveIndexRepo(root, repo) {
+  const file = join(root, '.harness.json');
+  const harness = JSON.parse(readFileSync(file, 'utf8'));
+  if (repo) harness.liveIndex = { repo };
+  else delete harness.liveIndex;
+  writeFileSync(file, JSON.stringify(harness, null, 2) + '\n');
+}
+function tokenFile(root, token = 'a'.repeat(64)) {
+  const file = join(root, '.index-token');
+  writeFileSync(file, token + '\n', { mode: 0o600 });
+  return file;
+}
+const recordAsync = (root, env) =>
+  new Promise((done) => {
+    const child = spawn(
+      process.execPath,
+      [
+        'tools/new.mjs',
+        'record',
+        'B',
+        '--title',
+        'reserved',
+        '--issue',
+        'i',
+        '--reproduce',
+        'r',
+        '--check',
+        'c',
+        '--area',
+        'one-version',
+      ],
+      { cwd: root, env },
+    );
+    let stdout = '',
+      stderr = '';
+    child.stdout.on('data', (d) => (stdout += d));
+    child.stderr.on('data', (d) => (stderr += d));
+    child.on('close', (status) => done({ status, stdout, stderr }));
+  });
+const FALLBACK = /live index/g;
+
+test('F-150-T01: with a reachable live index, new.mjs record takes the number reserve_id gives', async (t) => {
+  const root = copy(t);
+  const index = await indexFixture(t, { id: 'B-900' });
+  liveIndexRepo(root, 'invented-repo');
+  const env = { ...ghBin(root, []), HARNESS_INDEX_URL: index.url, HARNESS_INDEX_TOKEN_FILE: tokenFile(root) };
+  const r = await recordAsync(root, env);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(existsSync(join(root, 'docs/work/tasks/B-900-T01.json')), r.stdout);
+  assert.equal(index.calls.length, 1);
+  const call = index.calls[0];
+  assert.equal(call.method, 'tools/call');
+  assert.equal(call.params.name, 'reserve_id');
+  assert.equal(call.params.arguments.repo, 'invented-repo');
+  assert.equal(call.params.arguments.kind, 'B');
+  assert.ok(call.params.arguments.branch);
+  assert.match(call.params.arguments.request, /^[A-Za-z0-9._:-]{8,100}$/);
+  assert.doesNotMatch(r.stderr, FALLBACK);
+});
+
+test('F-150-T01: with no live index (no solution, unreachable, refused) new.mjs takes the next number here and says so once', async (t) => {
+  const root = copy(t);
+  const n = highest(root, 'B');
+  const index = await indexFixture(t, { token: 'b'.repeat(64) });
+  const next = (k) => `docs/work/tasks/B-${String(n + k).padStart(3, '0')}-T01.json`;
+  const cases = [
+    ['no solution', null, {}],
+    [
+      'unreachable',
+      'invented-repo',
+      { HARNESS_INDEX_URL: 'http://127.0.0.1:9/mcp', HARNESS_INDEX_TOKEN_FILE: tokenFile(root) },
+    ],
+    ['refused', 'invented-repo', { HARNESS_INDEX_URL: index.url, HARNESS_INDEX_TOKEN_FILE: tokenFile(root) }],
+  ];
+  for (const [i, [label, repo, extra]] of cases.entries()) {
+    liveIndexRepo(root, repo);
+    const r = await recordAsync(root, { ...ghBin(root, []), ...extra });
+    assert.equal(r.status, 0, `${label}: ${r.stdout}${r.stderr}`);
+    assert.ok(existsSync(join(root, next(i + 1))), `${label}: ${r.stdout}`);
+    assert.equal(r.stderr.match(FALLBACK)?.length, 1, `${label}: ${r.stderr}`);
+  }
+  assert.equal(index.calls.length, 0);
+});
+
+// Review of #588: a token or a refusal never reaches the terminal as given; a non-loopback http: address is refused.
+test('F-150-T01: a token file that is no token (several lines) is refused before any request and printed nowhere', async (t) => {
+  const root = copy(t);
+  const index = await indexFixture(t);
+  liveIndexRepo(root, 'invented-repo');
+  const file = join(root, '.env-like');
+  writeFileSync(file, 'INVENTED_KEY=firstsecretpart\nOTHER=secondsecretpart\n', { mode: 0o600 });
+  const r = await recordAsync(root, {
+    ...ghBin(root, []),
+    HARNESS_INDEX_URL: index.url,
+    HARNESS_INDEX_TOKEN_FILE: file,
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(r.stderr.match(FALLBACK)?.length, 1, r.stderr);
+  assert.doesNotMatch(r.stdout + r.stderr, /secretpart|INVENTED_KEY|OTHER=/);
+  assert.equal(index.calls.length, 0);
+});
+
+test('F-150-T01: an http: index address that is not loopback is refused; the refusal text loses control characters', async (t) => {
+  const root = copy(t);
+  liveIndexRepo(root, 'invented-repo');
+  let r = await recordAsync(root, {
+    ...ghBin(root, []),
+    HARNESS_INDEX_URL: 'http://index.example.invalid/mcp',
+    HARNESS_INDEX_TOKEN_FILE: tokenFile(root),
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(r.stderr.match(FALLBACK)?.length, 1, r.stderr);
+  assert.match(r.stderr, /not loopback/);
+  const index = await indexFixture(t, { refusal: 'no\u001b[31m such\nrepo\u0007' });
+  r = await recordAsync(root, {
+    ...ghBin(root, []),
+    HARNESS_INDEX_URL: index.url,
+    HARNESS_INDEX_TOKEN_FILE: tokenFile(root),
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const line = r.stderr.split('\n').find((l) => l.includes('live index')) ?? '';
+  assert.match(line, /refused: no\[31m such repo/, r.stderr);
+  assert.doesNotMatch(r.stderr, /[\u0000-\u0008\u000b-\u001f\u007f]/);
 });

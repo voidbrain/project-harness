@@ -4,7 +4,7 @@
   "parent": "F-150",
   "title": "Failing tests, then new.mjs record asks reserve_id when the Coordinator answers",
   "goal": "Failing tests, then new.mjs record asks reserve_id when the Coordinator answers",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Failing test first: with a reachable index (an invented MCP fixture) new.mjs record takes the reserved number; with none (no solution, unreachable, refused) it falls back to today's nextId and says so once; the index token and address come from the project's Coordinator settings, never from git."
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 582,
       "note": "record"
+    },
+    {
+      "pr": 588,
+      "note": "implementation"
     }
   ],
   "areas": [
