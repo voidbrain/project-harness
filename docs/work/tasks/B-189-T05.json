@@ -6,10 +6,10 @@
   "goal": "Measure for one week after 14.6.0 reaches NERV whether note fragments and style entries cut conflicts and are used",
   "status": "planned",
   "acceptance": [
-    "Starts one week after NERV records its 14.6.0 reconcile (notBefore is the earliest day, assuming a reconcile by 2026-12-16; move it if the reconcile is later).",
+    "Starts one week after 14.6.0 reached NERV: NERV's reconcile 14.5.3 -> 14.6.1 (voidbrain/nerv#1805) merged 2026-12-16, so notBefore 2026-12-23 is the due date.",
     "Record and STYLE-GUIDE conflicts in NERV merge trains for one week after the reconcile, measured as in docs/evaluations/2026-12-15-shared-record-conflicts.md, compared with the week before.",
     "Share of note-adding sessions that use new -- note, and share of UI sessions that read the style entries (new -- style-guide).",
-    "If conflicts do not drop or agents keep editing ## Notes, propose reverting or changing the rule to the owner."
+    "If conflicts do not drop or agents keep editing ## Notes, open a B- record that reopens the B-189 work, and propose reverting or changing the rule to the owner."
   ],
   "dependsOn": [
     "B-189-T03",
@@ -36,9 +36,14 @@
     "agentHours": 2
   },
   "category": "evaluation",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 600,
+      "note": "moves the step to later-checks, due 2026-12-23"
+    }
+  ],
   "areas": [
-    "templates-and-rules"
+    "later-checks"
   ],
   "notBefore": "2026-12-23"
 }
