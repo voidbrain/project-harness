@@ -5,7 +5,7 @@ Current work ledger, reviewed 15 December 2026 against main `4548e39`. PR #579 m
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 10.5 h across 14 open steps of 4 features and 5 other records. Generated from the task files.
+**Remaining effort:** 10.5 h across 15 open steps of 4 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -168,7 +168,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-148-t01"></a>F-148-T01 — Split parallel-work.md and apply/write-tools.md by trigger, text unchanged | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | PR #576 implemented |
 | 🟢 Small | <a id="f-148-t02"></a>F-148-T02 — Split apply/upgrades/14.md by trigger, text unchanged | — | 0 h | 0 h | Implemented; verification pending | — | [F-149-T04](#f-149-t04) | templates-and-rules | PR #576 recorded; PR #585 implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | | |
+| 🟢 Small | <a id="f-148-t03"></a>F-148-T03 — Split docs/backlog/records.md by trigger, text unchanged | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | PR #586 implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -177,7 +178,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-148-T01: PR #576 implemented · F-148-T02: PR #576 recorded; PR #585 implemented. — |
+| PR / evidence | Steps: F-148-T01: PR #576 implemented · F-148-T02: PR #576 recorded; PR #585 implemented · F-148-T03: PR #586 implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
