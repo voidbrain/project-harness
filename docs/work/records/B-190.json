@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-190",
-  "kind": "bug",
-  "title": "The harness's own .gitignore lacks the .claude/ lines core/gitignore.txt gives projects, so an agent worktree makes the template clone read dirty",
-  "priority": "P3",
-  "opened": "2026-12-15",
-  "reviewed": "2026-12-15"
-}

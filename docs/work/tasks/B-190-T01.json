@@ -4,7 +4,7 @@
   "parent": "B-190",
   "title": "Root .gitignore takes the .claude/ lines of core/gitignore.txt (failing test first)",
   "goal": "Root .gitignore takes the .claude/ lines of core/gitignore.txt (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-190-T01: a test, committed failing first, shows that the root .gitignore holds every core/gitignore.txt line that applies to this repository (the .claude/ lines at least); with the lines added, a worktree under .claude/worktrees/ leaves git status --porcelain empty and check:harness prints no uncommitted-changes warning."
   ],
@@ -25,7 +25,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-16.",
     "reviewed": "2026-12-15",
     "agentHours": 0
   },
@@ -34,6 +34,10 @@
     {
       "pr": 576,
       "note": "implemented"
+    },
+    {
+      "pr": 592,
+      "note": "closed in the 2026-12-16 closing sweep"
     }
   ],
   "areas": [

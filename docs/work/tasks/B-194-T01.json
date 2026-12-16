@@ -4,7 +4,7 @@
   "parent": "B-194",
   "title": "solution.mjs reads live-view projects from their sources",
   "goal": "solution.mjs reads live-view projects from their sources",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "solution.mjs reads a project with live views from its record and step sources (a rebuild in memory with the coordinator's work-items.mjs), never a publication; a remote read of a live component says to read it from a local checkout; tests committed failing first.",
     "2026-12-16, implemented (queue XB, branch queue/xb2-1215, #589): builtViews in solution.mjs (core/ and the root copy) also returns a project stamped workItems.views \"live\"; a local read (the coordinator itself or a component checkout) never looks for a backlog-views publication and rebuilds the ledger in memory from the sources with the coordinator's work-items.mjs; a remote read of a live component fails with \"live views: no committed or published ledger at <sha>; read it from a local checkout\" instead of a 404 on docs/BACKLOG.md. Three tests in tools/test-profiles.mjs, committed failing first (9bb2fe60): a live component with a stale publication is rebuilt, a live coordinator is read from its own sources, and the remote message. Not built: a remote rebuild from the sources through the GitHub API (no live component is read remotely today)"
@@ -27,15 +27,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-16.",
     "reviewed": "2026-12-15",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 589
+    },
+    {
+      "pr": 592,
+      "note": "closed in the 2026-12-16 closing sweep"
     }
   ],
   "areas": [

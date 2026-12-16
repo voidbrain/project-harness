@@ -1,57 +1,16 @@
 # Project harness backlog
 
-Current work ledger, reviewed 15 December 2026 against main `4548e39`. PR #579 merged on green CI (F-149-T01 decided). From here the ledger header is generated from the newest entry of this form (F-149-T03).
+Current work ledger, reviewed 16 December 2026 against main `79adeae`. PRs #580–#591 merged on green CI (releases 14.7.0 and 14.8.0).
 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 10.5 h across 15 open steps of 4 features and 5 other records. Generated from the task files.
+**Remaining effort:** 6 h across 7 open steps of 2 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
-
-### <a id="b-194"></a>[🐞 B-194](#top)
-
-**solution.mjs cannot read a component with live views**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-194-T01 — solution.mjs reads live-view projects from their sources (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | A component (or the coordinator) with workItems.views "live" commits no docs/BACKLOG.md and publishes none, but tools/solution.mjs only rebuilds the ledger for views "built" and otherwise reads the committed file: check reports "Committed source unavailable: docs/BACKLOG.md" (found on coordinator#430). |
-| **Reproduce** | Set workItems.views to "live" in a solution fixture's component and run node tools/solution.mjs check --json from the coordinator. |
-| **Check** | solution.mjs reads a project with live views from its record and step sources (a rebuild in memory with the coordinator's work-items.mjs), never a publication; a remote read of a live component says to read it from a local checkout; tests committed failing first. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-194-t01"></a>B-194-T01 — solution.mjs reads live-view projects from their sources | — | 0 h | 1 h | Implemented; verification pending | live-index-migration | PR #589 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-194.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-194-T01: PR #589. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -105,167 +64,95 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-192"></a>[🐞 B-192](#top)
+### <a id="b-195"></a>[🐞 B-195](#top)
 
-**merge-when-green gateJobs rerun never fires when another always() job depends on the gate (NERV's CI shape)**
+**backlog-index: one bad note fragment fails the whole repository**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-192-T01 — Gate rule ignores dependants of the gate job (failing test first) (Implemented; verification pending).
+💻 **→** Next: B-195-T01 — Contain a bad note fragment to its record in the backlog index (Implemented; verification pending).
 
 | | |
 |---|---|
-| **Issue** | Found reviewing 𖣂 NERV#1805 (Harness 14.6.1 reconcile). In tools/merge-when-green.mjs (14.6.1, about :363-404) the B-191 rerun counts a gate job (lander.gateJobs, e.g. validate) only if it started after every other job of its run had ended (:402). In NERV's CI, full-suite is an always() job that needs validate, so it always ends after validate starts, and windows runs alongside; when tests/checks never start, full-suite fails too and is not in gateJobs. The rerun never fires for that job graph. Safety is unaffected: merging still needs every check (:844, :1105). |
-| **Reproduce** | In tools/test-tools.mjs, the B-191 lander fixture with NERV's job graph: tests CANCELLED with no runner, validate FAILURE (needs tests, always()), full-suite FAILURE (needs validate, always(), ends after validate started), windows running in parallel. The lander stops with 'a check failed' instead of one rerun. |
-| **Check** | B-192-T01: the gate rule ignores jobs that depend on the gate job (needs it, such as full-suite) when deciding 'started after every other job ended'; a test committed failing first with NERV's graph (validate <- full-suite always(), windows parallel): rerun once and merge once green, in --one and train mode; the existing no-rerun cases (a real failed job, second attempt, every job started) still stop. |
+| **Issue** | Since 14.6.0 renderLedger refuses a misnamed note file, a notes subfolder and a note link it cannot relocate. backlog-index.mjs then marks the whole repository as a problem: the link error and a subfolder's read error (EISDIR) name no record, so the index cannot tie them to one. On the Coordinator's live index one bad note fails a whole component (12 Coordinator B-032 tests in test/record-document.test.mjs, found by its 14.8.0 reconcile, draft PR #433). |
+| **Reproduce** | Build the index (core/tools/backlog-index.mjs build) of a source-owned repository whose docs/work/notes/B-00N/ holds a subfolder or a note whose link holds a space inside angle brackets: every record is missing and one problem row names the records folder. |
+| **Check** | The same build keeps every other record and step; the record with the bad note is one problem row naming that record's file and the note; tools/test-backlog-index.mjs covers a misnamed note, a subfolder and an unmovable link. |
 
 **Steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-192-t01"></a>B-192-T01 — Gate rule ignores dependants of the gate job (failing test first) | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #581 records only: opened; PR #587 recorded |
+| 🟡 Medium | <a id="b-195-t01"></a>B-195-T01 — Contain a bad note fragment to its record in the backlog index | — | 0 h | 2 h | Implemented; verification pending | live-index-migration | PR #593 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-192.md)
+[Full notes & evidence](work/records/B-195.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-192-T01: PR #581 records only: opened; PR #587 recorded. — |
+| PR / evidence | Steps: B-195-T01: PR #593 recorded. — |
 | Components | — |
 | Decisions | — |
-| Opened | 2026-12-15 |
+| Opened | 2026-12-16 |
 | Verification | Pending |
-| Reviewed | 2026-12-15 |
+| Reviewed | 2026-12-16 |
 
 </details>
 
 ---
 
-### <a id="f-148"></a>[✨ F-148](#top)
+### <a id="f-142"></a>[✨ F-142](#top)
 
-**Procedure files back within the rule-load budgets after F-133**
+**A new project starts as a working whole: Bricks shell, CI, a Gauntlet pack, its Coordinator entry and queue wired with the Harness**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | [F-149-T04](#f-149-t04) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | `bricks:F-064-T01` | — | 🤖 | — | — |
 
-💻 **→** Next: F-148-T01 — Split parallel-work.md and apply/write-tools.md by trigger, text unchanged (Implemented; verification pending).
+💻 **→** Next: F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI (Implemented; verification pending).
 
 | | |
 |---|---|
-| **Issue** | F-133 closed on 2026-12-14 with check:rule-load within budgets (was 5 over). On 2026-12-15 it reports 3 over again: docs/agents/parallel-work.md 2,193 tokens and docs/apply/write-tools.md 2,201 tokens (budget 2,000 per procedure file), and the trigger 'work in parallel: claimed tasks, branches, model assignments' 5,278 tokens in all (budget 5,000). The growth came with F-147's lane-disk rules (14.5.0) and later tool rows. The check only warns, so nothing stopped it. Found by the 2026-12-15 full audit. |
-| **Reproduce** | npm run check:rule-load on main 1b64e26: '! docs/agents/parallel-work.md is 2,193 tokens…', '! docs/apply/write-tools.md is 2,201 tokens…', 'Rule load: 3 over budget'. |
-| **Check** | F-148-T01: text moved unchanged by trigger, as F-133 did (each moved heading kept as a stub that points to its new file, core and root copies identical, stamps, maintenance inputs and the procedure index list any new file); check:rule-load within budgets; check:rules and check:template pass; a mechanical review confirms every moved line is byte-identical; a release carries the core/ change. |
+| **Issue** | Owner 2026-12-12 in chat, after reading Agno AgentOS (docs.agno.com/agent-os): "Their template idea ... template idea is a logic block? (we have blocks project parked)". AgentOS templates give 'a working platform with deployment, persistence, evals, and coding-agent workflows already built in'. Today apply-harness gives a new repository its docs, CI and backlog; the Bricks app shell, a Gauntlet pack for its model-facing parts, its entry in the Coordinator's solution and a queue for its coding agents are wired by hand later. Not a 🧊 Blocks package: Blocks holds shared domain logic once two projects import it; this is how a project is set up, which the Harness owns |
+| **Reproduce** | Start a new ecosystem repository and list what is still wired by hand after apply-harness |
+| **Check** | Evaluation first (T01): each missing piece, the repository that owns it (Harness, Bricks, Gauntlet, Coordinator, NERV), and proposed steps for the owner's OK; nothing built before it |
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-148-t01"></a>F-148-T01 — Split parallel-work.md and apply/write-tools.md by trigger, text unchanged | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | PR #576 implemented |
-| 🟢 Small | <a id="f-148-t02"></a>F-148-T02 — Split apply/upgrades/14.md by trigger, text unchanged | — | 0 h | 0 h | Implemented; verification pending | — | [F-149-T04](#f-149-t04) | templates-and-rules | PR #576 recorded; PR #585 implemented |
-| 🟢 Small | <a id="f-148-t03"></a>F-148-T03 — Split docs/backlog/records.md by trigger, text unchanged | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | PR #586 implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0 h | 0 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14 |
+| 🟢 Small | <a id="f-142-t06"></a>F-142-T06 — bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it | — | 0 h | 1 h | Planned | `bricks:F-064-T01` | — | templates-and-rules | ⏳ 🤖 | PR #530 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 6 steps recorded) | 1 h | 4 of 6 completed | | | | | |
 
-<details>
-<summary>Next action, estimates and evidence</summary>
+<details><summary>Done steps (4)</summary>
 
-[Full notes & evidence](work/records/F-148.md) · [Notes](work/notes/F-148/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-148-T01: PR #576 implemented · F-148-T02: PR #576 recorded; PR #585 implemented · F-148-T03: PR #586 implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-142-t01"></a>F-142-T01 — Evaluate what a new project still wires by hand after apply-harness, who owns each piece, and propose the steps | — | 0 h | Completed | PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep |
+| — | <a id="f-142-t02"></a>F-142-T02 — Owner: choose which of the five wiring steps to open, and where | — | 0 h | Completed | PR #507 recorded; PR #512 closed |
+| — | <a id="f-142-t03"></a>F-142-T03 — apply-harness ends with a filled-in join-the-ecosystem checklist | — | 0 h | Completed | PR #512 recorded; PR #516 recorded |
+| — | <a id="f-142-t05"></a>F-142-T05 — The join checklist prints coordinator:F-046's solution.mjs add command once it ships | — | 0 h | Completed | PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep |
 
 </details>
 
----
-
-### <a id="b-190"></a>[🐞 B-190](#top)
-
-**The harness's own .gitignore lacks the .claude/ lines core/gitignore.txt gives projects, so an agent worktree makes the template clone read dirty**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-190-T01 — Root .gitignore takes the .claude/ lines of core/gitignore.txt (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | AGENTS.md lets an agent put its worktree under .claude/worktrees/, and core/gitignore.txt (merged into every project's .gitignore, docs/apply/write-ci.md) ignores .claude/worktrees/ and .claude/settings.local.json. This repository's own .gitignore has neither line, although it follows its own harness. Found by the 2026-12-15 full audit. |
-| **Reproduce** | In the primary checkout: git worktree add .claude/worktrees/x origin/main; git status --porcelain prints '?? .claude/worktrees/'; npm run check:harness (here, or in any project whose template.path is this clone) warns 'The template clone … has uncommitted changes: projects are checked against release tags only.' |
-| **Check** | B-190-T01: a test, committed failing first, shows that the root .gitignore holds every core/gitignore.txt line that applies to this repository (the .claude/ lines at least); with the lines added, a worktree under .claude/worktrees/ leaves git status --porcelain empty and check:harness prints no uncommitted-changes warning. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-190-t01"></a>B-190-T01 — Root .gitignore takes the .claude/ lines of core/gitignore.txt (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #576 implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-190.md)
+[Full notes & evidence](work/records/F-142.md) · [Notes](work/notes/F-142/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-190-T01: PR #576 implemented. — |
+| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14 · F-142-T05: PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep · F-142-T06: PR #530 recorded. — |
 | Components | — |
 | Decisions | — |
-| Opened | 2026-12-15 |
+| Opened | 2026-12-11 |
 | Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="b-193"></a>[🐞 B-193](#top)
-
-**new.mjs prints F-NaN when a record or step name has non-digits after the prefix**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-193-T01 — Failing test, then nextId skips non-numeric names as reserve&#95;id does (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | tools/new.mjs nextId (line 236) reads Number(id.slice(2, 5)) for every name starting with B- or F-; a name such as F-12a.md makes it NaN, Math.max then stays NaN and new.mjs writes F-NaN. Found in the review of 🚦 Coordinator:F-034-T01 (coordinator#426), whose reserve_id skips such names. |
-| **Reproduce** | In a fixture project add docs/work/records/F-12a.md, then run node tools/new.mjs record F --title x …: the record is written as F-NaN. |
-| **Check** | A failing test first: with F-12a.md and F-004.md present, new.mjs record F writes F-005; names whose three characters after the prefix are not a number are skipped, as reserve_id does. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-193-t01"></a>B-193-T01 — Failing test, then nextId skips non-numeric names as reserve&#95;id does | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #582 record; PR #587 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-193.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-193-T01: PR #582 record; PR #587 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
+| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -277,7 +164,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | [F-148-T02](#f-148-t02) | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-149-T02 — Cancel a PR's superseded CI run (template first) (Implemented; verification pending).
 
@@ -289,12 +176,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | 0.25 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
-| 🟢 Small | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | 0.25 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
-| 🟢 Small | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | 0.5 h | Planned | [F-148-T02](#f-148-t02) | — | templates-and-rules | ⏳ 🤖 | PR #579 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 1 h | 1 of 4 completed | | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
+| 🟢 Small | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
+| 🟢 Small | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | 0.5 h | Planned | templates-and-rules | 🤖 | PR #579 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 1 h | 1 of 4 completed | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -312,100 +199,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded · F-149-T03: PR #579 recorded; PR #583 recorded · F-149-T04: PR #579 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="f-142"></a>[✨ F-142](#top)
-
-**A new project starts as a working whole: Bricks shell, CI, a Gauntlet pack, its Coordinator entry and queue wired with the Harness**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | `coordinator:F-046-T01`, `bricks:F-064-T01` | — | 🤖 | — | — |
-
-💻 **→** Next: F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-12 in chat, after reading Agno AgentOS (docs.agno.com/agent-os): "Their template idea ... template idea is a logic block? (we have blocks project parked)". AgentOS templates give 'a working platform with deployment, persistence, evals, and coding-agent workflows already built in'. Today apply-harness gives a new repository its docs, CI and backlog; the Bricks app shell, a Gauntlet pack for its model-facing parts, its entry in the Coordinator's solution and a queue for its coding agents are wired by hand later. Not a 🧊 Blocks package: Blocks holds shared domain logic once two projects import it; this is how a project is set up, which the Harness owns |
-| **Reproduce** | Start a new ecosystem repository and list what is still wired by hand after apply-harness |
-| **Check** | Evaluation first (T01): each missing piece, the repository that owns it (Harness, Bricks, Gauntlet, Coordinator, NERV), and proposed steps for the owner's OK; nothing built before it |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14 |
-| 🟢 Small | <a id="f-142-t05"></a>F-142-T05 — The join checklist prints coordinator:F-046's solution.mjs add command once it ships | — | 0 h | 0.5 h | Implemented; verification pending | `coordinator:F-046-T01` | — | templates-and-rules | 🤖 | PR #516 recorded; PR #539 implementation |
-| 🟢 Small | <a id="f-142-t06"></a>F-142-T06 — bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it | — | 0 h | 1 h | Planned | `bricks:F-064-T01` | — | templates-and-rules | ⏳ 🤖 | PR #530 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 6 steps recorded) | 1.5 h | 3 of 6 completed | | | | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-142-t01"></a>F-142-T01 — Evaluate what a new project still wires by hand after apply-harness, who owns each piece, and propose the steps | — | 0 h | Completed | PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep |
-| — | <a id="f-142-t02"></a>F-142-T02 — Owner: choose which of the five wiring steps to open, and where | — | 0 h | Completed | PR #507 recorded; PR #512 closed |
-| — | <a id="f-142-t03"></a>F-142-T03 — apply-harness ends with a filled-in join-the-ecosystem checklist | — | 0 h | Completed | PR #512 recorded; PR #516 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-142.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14 · F-142-T05: PR #516 recorded; PR #539 implementation · F-142-T06: PR #530 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="f-150"></a>[✨ F-150](#top)
-
-**new.mjs asks the Coordinator's reserve_id for a new record's number when the live index answers**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-150-T01 — Failing tests, then new.mjs record asks reserve&#95;id when the Coordinator answers (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Parallel agents still take the same B-/F- number (22 renumbers in two weeks, coordinator docs/reviews/live-index/2026-12-15.md). 🚦 Coordinator:F-034-T01 (coordinator#426) adds the live index MCP tool reserve_id (repo, kind B\|F, branch, request id; 72 h; same number rule as new.mjs). new.mjs record does not ask it yet. |
-| **Reproduce** | Two worktrees run 'npm run new -- record B …' before either pushes: both write the same ID. |
-| **Check** | Failing test first: with a reachable index (an invented MCP fixture) new.mjs record takes the reserved number; with none (no solution, unreachable, refused) it falls back to today's nextId and says so once; the index token and address come from the project's Coordinator settings, never from git. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-150-t01"></a>F-150-T01 — Failing tests, then new.mjs record asks reserve&#95;id when the Coordinator answers | — | 0 h | 2 h | Implemented; verification pending | live-index-migration | PR #582 record; PR #588 implementation |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-150.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-150-T01: PR #582 record; PR #588 implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |

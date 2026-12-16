@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-195",
+  "kind": "bug",
+  "title": "backlog-index: one bad note fragment fails the whole repository",
+  "priority": "P2",
+  "opened": "2026-12-16",
+  "reviewed": "2026-12-16"
+}

@@ -91,7 +91,8 @@ export function dump(db) {
 // The rows of one snapshot directory (every file at one commit). Each reader failure is a problem row, never no work.
 // B-151: one record that fails the record check costs only that record. When the ledger does not render and the error
 // names a record of this repository, that record is a problem row and the rest is read from a copy without it and its
-// steps; an error that names no record still fails the whole repository. B-155: another step's dependsOn naming a
+// steps; an error that names no record still fails the whole repository. B-195: each note error names its record's
+// notes folder, so a bad note fails only that record. B-155: another step's dependsOn naming a
 // removed record or step is taken out of the copy, so the render does not fail on it, and put back on the step read,
 // so its dependency row stays; B-155-T02: `cut` names those steps, so their record's row says it waits.
 function renderWithout(dir, config, problem) {
