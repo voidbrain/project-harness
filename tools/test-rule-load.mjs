@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -191,6 +191,19 @@ test('budgets: warnings name what is over, and --check never fails', () => {
   assert.match(out, /over budget \(a warning, not a failure\)/);
   writeFileSync(join(root, '.harness.json'), '{}');
   assert.match(execFileSync(process.execPath, [tool, '--check'], { cwd: root, encoding: 'utf8' }), /within budgets/);
+});
+
+// F-149-T04: --strict makes an overrun fail (this repository's CI); --check alone still only warns.
+test('budgets: --check --strict exits 1 over budget and 0 within it', () => {
+  const { root } = project();
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ rules: { budgets: { always: 10 } } }));
+  const over = spawnSync(process.execPath, [tool, '--check', '--strict'], { cwd: root, encoding: 'utf8' });
+  assert.equal(over.status, 1, over.stdout);
+  assert.match(over.stdout, /over budget \(--strict: a failure\)/);
+  writeFileSync(join(root, '.harness.json'), '{}');
+  const within = spawnSync(process.execPath, [tool, '--check', '--strict'], { cwd: root, encoding: 'utf8' });
+  assert.equal(within.status, 0, within.stdout);
+  assert.match(within.stdout, /within budgets/);
 });
 
 test('docs/backlog files are procedures by default', () => {

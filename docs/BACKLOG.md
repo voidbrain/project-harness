@@ -111,9 +111,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-196-T01 — Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison (Planned).
+💻 **→** Next: B-196-T01 — Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -123,10 +123,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-196-t01"></a>B-196-T01 — Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison | — | 0 h | 2 h | Planned | agent-speed |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-196-t01"></a>B-196-T01 — Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #601 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -135,7 +135,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-196-T01: PR #601 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
@@ -152,9 +152,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed (Planned).
+💻 **→** Next: F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -166,7 +166,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | 2 h | Planned | agent-speed | PR #599 record opened |
+| 🟡 Medium | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #599 record opened; PR #601 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -176,7 +176,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-151-T01: PR #599 record opened. — |
+| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
@@ -246,7 +246,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-149-T02 — Cancel a PR's superseded CI run (template first) (Implemented; verification pending).
 
@@ -262,7 +262,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
 | 🟢 Small | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
-| 🟢 Small | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | 0.5 h | Planned | templates-and-rules | 🤖 | PR #579 recorded |
+| 🟢 Small | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #601 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 1 h | 1 of 4 completed | | | |
 
 <details><summary>Done steps (1)</summary>
@@ -280,7 +280,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded · F-149-T03: PR #579 recorded; PR #583 recorded · F-149-T04: PR #579 recorded. — |
+| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded · F-149-T03: PR #579 recorded; PR #583 recorded · F-149-T04: PR #579 recorded; PR #601 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |

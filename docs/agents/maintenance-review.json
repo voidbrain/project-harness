@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-16T11:55:42.833Z",
+  "reviewed": "2026-12-16T12:14:26.390Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
-    "AGENTS.md": "b2eba24653e3969e4354fff4736292a29cce5d3b9d85cbfcd790d8a88752c224",
+    "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
     "APPLY.md": "57937c4f14d3c2a29a0497287a55b3b71f5d01c65cdca16cbb7f51123a452fe1",
-    "core/AGENTS.md": "be5ae6412955a01c0a591e8e7343344b2902b6c85dfa4ce6544052d5a4365ea0",
+    "core/AGENTS.md": "3db236bf72d7a5514ac9aaa3361ac221a780ee751530f580387813fba9ded777",
     "core/docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "core/docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -32,9 +32,9 @@
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-landing.md": "dda2b7b76751564219811839832cf72eae0031ad54853cb247d518e96c1fae6e",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work-queues.md": "81ea54d09382d9efd68af429e021a6ba0019527100fa69bb8570c3b3826f4fed",
+    "docs/agents/parallel-work-queues.md": "cbd4dce910164fdff4deb778f427eeb1932b034961f8f0974fa684ded840ebda",
     "docs/agents/parallel-work-tasks.md": "bbb6ce338d8fb12c2d36633480dff9a5d013037b886f9419d8ffba83bffe397c",
-    "docs/agents/parallel-work.md": "d45e6b845d97d63df84412e3f084bba93a7ea8b1de5ab374db6f8f900a33a629",
+    "docs/agents/parallel-work.md": "4b56a082615a95e2b3a0d175d18ae567748c883bf362ff54f104bb3b5ae6811d",
     "docs/agents/procedures.md": "01b236507a63e53a9419e8bfd9cd658f56f6020755a5c8f799ca8323b7cddf54",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -75,7 +75,7 @@
     "docs/backlog/steps.md": "e480d9ca8a80c1df06c0c3c627cc8ce53c494f1f5e779ccf1487b9dcdf250ba5",
     "tools/task-claims.mjs": "38e261747c07a61846dc2a215ad3355f2c4556bca08317cf999a75728580953e",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "82a673609cf3fafa007268b611a08277d5799f3b213daf4a05d5747b87359181"
+    "tools/work-items.mjs": "2a36d681f659b0bf3071584cb84e4cb8f2a49f589038f6d3b16eb58bd2969870"
   },
   "measurements": {
     "samples": 3,
@@ -130,6 +130,24 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/parallel-work.md",
+      "evidence": "F-151-T01 in #601: the lane or lander closing a queue batch runs node tools/worktree-sweep.mjs --apply in each repository it touched, and a nightly run in every repository of the solution; review of #601: stated as the one bounded exception to the ask-first 'deleting what it did not create' (owner's standing OK to delete fully merged branches and worktrees, never dirty, unpushed or recently touched ones) in core/AGENTS.md, AGENTS.md and parallel-work-queues.md 'Batches': the sweep may remove worktrees other sessions created, only clean, pushed, idle, unused and merged with commits of its own, never the primary checkout or a detached worktree; every other requirement kept word for word; check:rules and check:rule-load --strict pass"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/rule-load.mjs",
+      "evidence": "F-149-T04 in #601: --check --strict exits 1 over budget; this repository's CI uses it, projects' CI keeps the warning; fixture test over and within budget in tools/test-rule-load.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-196-T01 in #601: check:work leaves out the open PRs a stacked PR stacks on; review of #601: the chain ends at the default branch and skips cross-repository (fork) PRs; failing tests first in tools/test-new.mjs"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",
