@@ -36,7 +36,12 @@
     "agentHours": 2
   },
   "category": "evaluation",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 600,
+      "note": "moves the step to later-checks, due 2026-12-23"
+    }
+  ],
   "areas": [
     "later-checks"
   ],

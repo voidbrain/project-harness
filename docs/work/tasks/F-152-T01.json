@@ -4,7 +4,7 @@
   "parent": "F-152",
   "title": "Add the later-checks rule to step-fields.md",
   "goal": "Add the later-checks rule to step-fields.md",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "step-fields.md says such a step sits in the later-checks area with its due date, and a failed check opens a B- record that reopens the work."
   ],
@@ -34,7 +34,12 @@
     "kind": "rule",
     "label": "Later measures sit in the later-checks area"
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 600,
+      "note": "adds the later-checks rule"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
