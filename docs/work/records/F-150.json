@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-150",
-  "kind": "feature",
-  "title": "new.mjs asks the Coordinator's reserve_id for a new record's number when the live index answers",
-  "priority": "P3",
-  "opened": "2026-12-15",
-  "reviewed": "2026-12-15"
-}

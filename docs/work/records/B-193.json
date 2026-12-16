@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-193",
-  "kind": "bug",
-  "title": "new.mjs prints F-NaN when a record or step name has non-digits after the prefix",
-  "priority": "P3",
-  "opened": "2026-12-15",
-  "reviewed": "2026-12-15"
-}
