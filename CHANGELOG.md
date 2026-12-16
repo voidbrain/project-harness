@@ -4,6 +4,13 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.8.1, 2026-12-16
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.8.1". Re-copy tools/work-items.mjs and tools/backlog-index.mjs. Skills to re-read: none; no published skill to upload.
+
+- **One bad note fragment fails only its record in the backlog index** (B-195-T01, #593). Patch: since 14.6.0 a note file `renderLedger` refuses (a subfolder, a link it cannot relocate) gave an error that named no record, so the live index marked the whole repository as a problem. `noteFragments` in work-items.mjs now names the note's path on every refusal (a subfolder is refused by name), and backlog-index.mjs leaves only that record out, as for any failing record (B-151). `renderLedger` stays strict: a bad note still fails the record check (an assumption, cheap to undo, recorded in B-195). Found by the Coordinator's 14.8.0 reconcile. Tests failing first.
+- **The 14.8.0 upgrade note is corrected** (B-195). Patch, docs: `docs/backlog/records-json.md` is `adapted`, not `copied`, and `docs/agents/parallel-work-tasks.md`, `copied` since 14.6.0 (F-148-T01), was named in no note; the 14.8.0 entry below said `copied` too. Found by the Grover reconcile.
+
 ## 14.8.0, 2026-12-16
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.8.0". Re-copy tools/new.mjs, tools/merge-when-green.mjs and tools/solution.mjs, and docs/backlog/records.md; add docs/backlog/records-json.md to `copied`. Skills to re-read: apply-harness (.harness.json, APPLY.md changed); no published skill to upload.
