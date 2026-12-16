@@ -381,9 +381,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-150-T01 — Failing tests, then new.mjs record asks reserve&#95;id when the Coordinator answers (Planned).
+💻 **→** Next: F-150-T01 — Failing tests, then new.mjs record asks reserve&#95;id when the Coordinator answers (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -395,7 +395,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-150-t01"></a>F-150-T01 — Failing tests, then new.mjs record asks reserve&#95;id when the Coordinator answers | — | 0 h | 2 h | Planned | live-index-migration | PR #582 record |
+| 🟡 Medium | <a id="f-150-t01"></a>F-150-T01 — Failing tests, then new.mjs record asks reserve&#95;id when the Coordinator answers | — | 0 h | 2 h | Implemented; verification pending | live-index-migration | PR #582 record; PR #588 implementation |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -405,7 +405,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-150-T01: PR #582 record. — |
+| PR / evidence | Steps: F-150-T01: PR #582 record; PR #588 implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
