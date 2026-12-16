@@ -5,12 +5,53 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 8 h across 8 open steps of 3 features and 2 other records. Generated from the task files.
+**Remaining effort:** 8.5 h across 9 open steps of 4 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
+
+### <a id="f-152"></a>[✨ F-152](#top)
+
+**A later measure never holds a work area open**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-152-T01 — Add the later-checks rule to step-fields.md (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A step whose acceptance is a measurement dated after the work ("measure one week after X") sat in its work area and kept the area open after the work was applied. |
+| **Reproduce** | B-189-T05 (measure one week after 14.6.0 reaches NERV) was the open step holding templates-and-rules on 2026-12-16. |
+| **Check** | step-fields.md says such a step sits in the later-checks area with its due date, and a failed check opens a B- record that reopens the work. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-152-t01"></a>F-152-T01 — Add the later-checks rule to step-fields.md | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #600 adds the later-checks rule |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-152.md) · [Notes](work/notes/F-152/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-152-T01: PR #600 adds the later-checks rule. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -32,7 +73,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-189-t05"></a>B-189-T05 — Measure one week after 14.6.0 reaches NERV | — | 0 h | 2 h | Planned | not before 2026-12-23 | — | templates-and-rules | — |
+| 🟡 Medium | <a id="b-189-t05"></a>B-189-T05 — Measure one week after 14.6.0 reaches NERV | — | 0 h | 2 h | Planned | not before 2026-12-23 | — | later-checks | PR #600 moves the step to later-checks, due 2026-12-23 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 5 steps recorded) | 2 h | 4 of 5 completed | | | | |
 
 <details><summary>Done steps (4)</summary>
@@ -53,7 +94,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md · B-189-T03: PR #577 recorded · B-189-T04: PR #577 recorded. — |
+| PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md · B-189-T03: PR #577 recorded · B-189-T04: PR #577 recorded · B-189-T05: PR #600 moves the step to later-checks, due 2026-12-23. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
