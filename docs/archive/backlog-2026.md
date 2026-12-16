@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 18 | 44 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 48 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 16 | 21 |
@@ -8815,6 +8815,224 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-15: Closed 2026-12-15: B-191-T01 merged in #578 on green CI (merge 3858a998, main CI green), three fresh-context reviews addressed; released in v14.6.1 (tag and GitHub release published 2026-12-15); released in v14.6.1. 2026-12-15: release 14.5.5 prepared (VERSION, CHANGELOG). 2026-12-15: opened; first step B-191-T01. 2026-12-15: B-191-T01 implemented on branch fix/lander-unstarted-dependency: unstartedRuns() in core/tools/merge-when-green.mjs reads each failing check's job; a failed job counts with an unstarted cancelled job of its run when it started at or after that job ended (it can only be a job that needs it, run with always()); every failing check must be one or the other, else the lander stops as before. Both call sites (--one and the train's ready scan) use it; the rerun message for the gate says it failed only because a job it needs never started. Test in tools/test-tools.mjs committed failing first (exit 3 with --one, 'not ready (a check failed)' in train mode). Needs a fresh-context review before merge (harness code). 2026-12-15: B-191-T01 in PR #578. 2026-12-15: review of #578 (blocker): any failed job that started after the unstarted job ended was rerun, a real e2e failure included. A gate now must start at or after every other job of its run ended (the run's jobs read from the API) with at most one failed step; a run whose attempt is above 1 is never rerun (a restarted lander forgets its in-memory once-only map); missing start or end times never rerun. Tests committed failing first (4e6aef85). The reviewer's endless wait after the wrong rerun was the fixture repeating the replaced job's details URL; GitHub gives rerun jobs new job IDs, and the no-rerun cases now turn green after the failures so a wrong rerun fails fast instead of hanging. 2026-12-15: re-review of #578 (blocker): timing and one failed step could not tell a gate from a late real test job (steps after the first failure are skipped). Gates are now named in .harness.json lander.gateJobs (core/.harness.json ships it empty: B-134 alone); the timing and step checks stay as extra guards; the run's jobs are read page by page. Tests committed failing first (b79ca8df). NERV adds "validate" when it reconciles. 2026-12-15: final re-check of #578: lander.gateJobs that is not a list of non-empty names (a string matched by substring, a number crashed) now stops the lander with a plain message naming the key and its shape; test committed failing first.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+## Closed 2026-12-16
+
+### B-190
+
+**The harness's own .gitignore lacks the .claude/ lines core/gitignore.txt gives projects, so an agent worktree makes the template clone read dirty**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: merged PRs and main CI 49682297633 green on 79adeae, tests named in the record's 2026-12-16 note; closing sweep #592.
+
+| | |
+|---|---|
+| **Issue** | AGENTS.md lets an agent put its worktree under .claude/worktrees/, and core/gitignore.txt (merged into every project's .gitignore, docs/apply/write-ci.md) ignores .claude/worktrees/ and .claude/settings.local.json. This repository's own .gitignore has neither line, although it follows its own harness. Found by the 2026-12-15 full audit. |
+| **Reproduce** | In the primary checkout: git worktree add .claude/worktrees/x origin/main; git status --porcelain prints '?? .claude/worktrees/'; npm run check:harness (here, or in any project whose template.path is this clone) warns 'The template clone … has uncommitted changes: projects are checked against release tags only.' |
+| **Check** | B-190-T01: a test, committed failing first, shows that the root .gitignore holds every core/gitignore.txt line that applies to this repository (the .claude/ lines at least); with the lines added, a worktree under .claude/worktrees/ leaves git status --porcelain empty and check:harness prints no uncommitted-changes warning. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: merged PRs and main CI 49682297633 green on 79adeae, tests named in the record's 2026-12-16 note; closing sweep #592. 2026-12-16: 2026-12-16, closing sweep (#592): B-190-T01 closed. #576 merged on green CI; test 'gitignore: the root .gitignore holds every core/gitignore.txt line that applies here (B-190-T01)' in tools/test-tools.mjs; on main 79adeae git check-ignore names .gitignore:4 for .claude/worktrees/x. Repository only, no release needed. 2026-12-15: opened; first step B-190-T01. 2026-12-15: B-190-T01 implemented on branch queue/hy-1215: the root .gitignore takes core/gitignore.txt's .claude/settings.local.json, .claude/worktrees/ and .DS_Store lines; a test in tools/test-tools.mjs (committed failing first) checks every core/gitignore.txt line that applies here (all but .angular/, playwright-report/, test-results/) and that a worktree under .claude/worktrees/ leaves git status --porcelain empty. check:harness prints no uncommitted-changes warning. 2026-12-15: B-190-T01 in PR #576.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-192
+
+**merge-when-green gateJobs rerun never fires when another always() job depends on the gate (NERV's CI shape)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: released in v14.8.0.
+
+| | |
+|---|---|
+| **Issue** | Found reviewing 𖣂 NERV#1805 (Harness 14.6.1 reconcile). In tools/merge-when-green.mjs (14.6.1, about :363-404) the B-191 rerun counts a gate job (lander.gateJobs, e.g. validate) only if it started after every other job of its run had ended (:402). In NERV's CI, full-suite is an always() job that needs validate, so it always ends after validate starts, and windows runs alongside; when tests/checks never start, full-suite fails too and is not in gateJobs. The rerun never fires for that job graph. Safety is unaffected: merging still needs every check (:844, :1105). |
+| **Reproduce** | In tools/test-tools.mjs, the B-191 lander fixture with NERV's job graph: tests CANCELLED with no runner, validate FAILURE (needs tests, always()), full-suite FAILURE (needs validate, always(), ends after validate started), windows running in parallel. The lander stops with 'a check failed' instead of one rerun. |
+| **Check** | B-192-T01: the gate rule ignores jobs that depend on the gate job (needs it, such as full-suite) when deciding 'started after every other job ended'; a test committed failing first with NERV's graph (validate <- full-suite always(), windows parallel): rerun once and merge once green, in --one and train mode; the existing no-rerun cases (a real failed job, second attempt, every job started) still stop. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: merged PRs and main CI 49682297633 green on 79adeae, tests named in the record's 2026-12-16 note; closing sweep #592; released in v14.8.0. 2026-12-16: 2026-12-16, closing sweep (#592): B-192-T01 closed, released in v14.8.0 (#587 in train #590, #591; main CI 49682297633 green). Tests in tools/test-tools.mjs ('merge-when-green: a job cancelled before any runner took it is rerun once; a second time, or a job that ran, stops'): NERV's graph reruns once and merges in --one and train mode; the no-rerun cases still stop; commits 1e427b38, 6401e456, 102d6ade failing first. Each consumer adopts it at its own reconcile. 2026-12-15: opened; first step B-192-T01. 2026-12-15: consumer NERV (found in NERV#1805; follows closed B-191). 2026-12-15: B-192-T01 in [#581](https://github.com/voidbrain/project-harness/pull/581). 2026-12-15: B-192-T01 implemented on branch queue/xi-1215: in core/tools/merge-when-green.mjs (and its copy tools/merge-when-green.mjs) a job that started only after the gate job ended counts as its dependant (it needs the gate): it is left out of "started after every other job ended", and a failed dependant is rerun with the gate. A test in tools/test-tools.mjs (committed failing first) with NERV's graph as the record names it (tests never started, validate failed, full-suite after validate, windows beside tests) reruns once and merges in --one and train mode; a failed job that started before the gate ended still stops. Assumption: the GitHub jobs API gives no needs, so a dependant is told by its start time; windows is modelled as ending before validate started (a job still running when the gate started still stops the rerun). 2026-12-15: B-192-T01 in PR #587. 2026-12-16: review of #587 (should-fix): a dependant is no longer told by its start time, which made a late-queued unrelated job (or clock skew) look like one and broke B-134's "a job that ran and failed is never rerun". merge-when-green now reads the run's workflow file at its head (the run's path, contents?ref=<head sha>) and counts a job as a dependant only when its needs reach the gate, directly or through other jobs; an unreadable or unparsable file means no dependants (the B-191 rule alone). Tests (committed failing first): a job that needs the gate directly or through another is rerun, a late job that does not need it and failed is not, an unreadable workflow falls back to the strict rule. This replaces the start-time assumption in the note above. 2026-12-16: review of #587: when two jobs of the workflow share a display name (checks are matched by name), no job is a dependant (the B-191 rule alone); tests for an unrelated job named like a dependant and a second job named like the gate, committed failing first.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-193
+
+**new.mjs prints F-NaN when a record or step name has non-digits after the prefix**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: released in v14.8.0.
+
+| | |
+|---|---|
+| **Issue** | tools/new.mjs nextId (line 236) reads Number(id.slice(2, 5)) for every name starting with B- or F-; a name such as F-12a.md makes it NaN, Math.max then stays NaN and new.mjs writes F-NaN. Found in the review of 🚦 Coordinator:F-034-T01 (coordinator#426), whose reserve_id skips such names. |
+| **Reproduce** | In a fixture project add docs/work/records/F-12a.md, then run node tools/new.mjs record F --title x …: the record is written as F-NaN. |
+| **Check** | A failing test first: with F-12a.md and F-004.md present, new.mjs record F writes F-005; names whose three characters after the prefix are not a number are skipped, as reserve_id does. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: merged PRs and main CI 49682297633 green on 79adeae, tests named in the record's 2026-12-16 note; closing sweep #592; released in v14.8.0. 2026-12-16: 2026-12-16, closing sweep (#592): B-193-T01 closed, released in v14.8.0 (#587 in train #590, #591; main CI 49682297633 green). Test 'B-193: new.mjs skips record names that are not numbered and writes the next number' in tools/test-new.mjs. 2026-12-15: opened; first step B-193-T01. 2026-12-15: B-193-T01 implemented on branch queue/xi-1215: nextId in core/tools/new.mjs (and its copy tools/new.mjs) skips names whose three characters after the prefix are not a number, as reserve_id does; a test in tools/test-new.mjs (committed failing first: F-12a.md made new.mjs fail on F-NaN) checks that new.mjs record F writes the next number. 2026-12-15: B-193-T01 in PR #587.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-194
+
+**solution.mjs cannot read a component with live views**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: released in v14.8.0.
+
+| | |
+|---|---|
+| **Issue** | A component (or the coordinator) with workItems.views "live" commits no docs/BACKLOG.md and publishes none, but tools/solution.mjs only rebuilds the ledger for views "built" and otherwise reads the committed file: check reports "Committed source unavailable: docs/BACKLOG.md" (found on coordinator#430). |
+| **Reproduce** | Set workItems.views to "live" in a solution fixture's component and run node tools/solution.mjs check --json from the coordinator. |
+| **Check** | solution.mjs reads a project with live views from its record and step sources (a rebuild in memory with the coordinator's work-items.mjs), never a publication; a remote read of a live component says to read it from a local checkout; tests committed failing first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: merged PRs and main CI 49682297633 green on 79adeae, tests named in the record's 2026-12-16 note; closing sweep #592; released in v14.8.0. 2026-12-16: 2026-12-16, closing sweep (#592): B-194-T01 closed, released in v14.8.0 (#589 in train #590, #591; main CI 49682297633 green). Three 'B-194-T01' tests in tools/test-profiles.mjs. The coordinator's own read of live views is its own record (coordinator#430). 2026-12-15: opened; first step B-194-T01. 2026-12-16: B-194-T01 implemented in #589.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-148
+
+**Procedure files back within the rule-load budgets after F-133**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: released in v14.8.0.
+
+| | |
+|---|---|
+| **Issue** | F-133 closed on 2026-12-14 with check:rule-load within budgets (was 5 over). On 2026-12-15 it reports 3 over again: docs/agents/parallel-work.md 2,193 tokens and docs/apply/write-tools.md 2,201 tokens (budget 2,000 per procedure file), and the trigger 'work in parallel: claimed tasks, branches, model assignments' 5,278 tokens in all (budget 5,000). The growth came with F-147's lane-disk rules (14.5.0) and later tool rows. The check only warns, so nothing stopped it. Found by the 2026-12-15 full audit. |
+| **Reproduce** | npm run check:rule-load on main 1b64e26: '! docs/agents/parallel-work.md is 2,193 tokens…', '! docs/apply/write-tools.md is 2,201 tokens…', 'Rule load: 3 over budget'. |
+| **Check** | F-148-T01: text moved unchanged by trigger, as F-133 did (each moved heading kept as a stub that points to its new file, core and root copies identical, stamps, maintenance inputs and the procedure index list any new file); check:rule-load within budgets; check:rules and check:template pass; a mechanical review confirms every moved line is byte-identical; a release carries the core/ change. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: merged PRs and main CI 49682297633 green on 79adeae, tests named in the record's 2026-12-16 note; closing sweep #592; released in v14.8.0. 2026-12-16: 2026-12-16, closing sweep (#592): F-148-T01 to F-148-T03 closed, released in v14.6.0 (T01) and v14.8.0 (T02, T03; #591, main CI 49682297633 green). Mechanical check of the moved lines: every removed Markdown line of #576 and #586 is in the same diff verbatim; in #585 every removed line is too, except the two index rows that gained the 14-5.md link. On main 79adeae: check:rule-load within budgets, check:rules and check:template pass. 2026-12-16: release 14.8.0 in PR #591. 2026-12-16: release 14.8.0 prepared (VERSION, CHANGELOG). 2026-12-15: opened; first step F-148-T01. 2026-12-15: F-148-T01 implemented on branch queue/hy-1215, text moved unchanged as F-133 did: parallel-work.md's "Records, tasks and source ownership" to [records and tasks](../agents/parallel-work-tasks.md) (core and root copies identical, in `copied` and the maintenance inputs, a row in the procedure index), apply/write-tools.md's worktree sweep and free-disk guard bullets to [write-disk.md](../apply/write-disk.md) (APPLY.md index, maintenance inputs); each moved heading or bullet kept as a stub. check:rule-load: parallel-work.md 1,115, write-tools.md 1,790, the parallel-work trigger 4,200; check:rules and check:template pass; maintenance review recorded. Left: a mechanical review of the moved lines (the PR asks for it) and a release for the core/ change. Follow-up F-148-T02: apply/upgrades/14.md went over budget meanwhile (2,043 tokens), outside this step's two files. 2026-12-15: F-148-T01 and F-148-T02 in PR #576. 2026-12-15: F-148-T02 implemented on branch queue/xk-1215: apply/upgrades/14.md split by release range, 14.5.0 to 14.7.0 moved unchanged to [14-5.md](../apply/upgrades/14-5.md) (concatenation diffed byte-identical), each moved heading kept as a stub in 14.md so CHANGELOG links still resolve; APPLY.md and reconcile.md link both; maintenance review recorded. check:rule-load: 14.md within budget. No core/ change. 2026-12-15: F-148-T02 in PR #585. 2026-12-15: F-148-T03 implemented on branch queue/xk2-1215: backlog/records.md's "Records kept as JSON" moved unchanged to [records-json.md](../backlog/records-json.md) (core and root, in `copied` and the maintenance inputs; stub left in records.md; text diffed identical). records.md within the rule-load budget. Left: a release for the core/ change. 2026-12-15: F-148-T03 in PR #586.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-150
+
+**new.mjs asks the Coordinator's reserve_id for a new record's number when the live index answers**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: released in v14.8.0.
+
+| | |
+|---|---|
+| **Issue** | Parallel agents still take the same B-/F- number (22 renumbers in two weeks, coordinator docs/reviews/live-index/2026-12-15.md). 🚦 Coordinator:F-034-T01 (coordinator#426) adds the live index MCP tool reserve_id (repo, kind B\|F, branch, request id; 72 h; same number rule as new.mjs). new.mjs record does not ask it yet. |
+| **Reproduce** | Two worktrees run 'npm run new -- record B …' before either pushes: both write the same ID. |
+| **Check** | Failing test first: with a reachable index (an invented MCP fixture) new.mjs record takes the reserved number; with none (no solution, unreachable, refused) it falls back to today's nextId and says so once; the index token and address come from the project's Coordinator settings, never from git. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: merged PRs and main CI 49682297633 green on 79adeae, tests named in the record's 2026-12-16 note; closing sweep #592; released in v14.8.0. 2026-12-16: security review of #588 fixed (tests failing first in 7e2d6b6a): a token file that is not one printable token (an .env, several lines) is refused before any request and never printed; an `http:` `HARNESS_INDEX_URL` that is not loopback is refused; a failed request prints a fixed reason, never the error text; the server's refusal text loses its control characters. 2026-12-16: 2026-12-16, closing sweep (#592): F-150-T01 closed, released in v14.8.0 (#588, #591; main CI 49682297633 green). Tests in tools/test-new.mjs: 'F-150-T01: with a reachable live index, new.mjs record takes the number reserve_id gives', the no-index fallback that says so once, and the token-file and http-address refusals. Projects take it at their own reconcile (their own records). 2026-12-15: F-150-T01 implemented (queue XJ, branch `queue/xj-1215`, [#588](https://github.com/voidbrain/project-harness/pull/588); tests committed failing first in bf19da86): `new.mjs record` asks the live index's `reserve_id` (repo, kind, the current branch, a fresh request id) when `.harness.json` names the project's repository id in the solution as `liveIndex.repo`; the address and the token file come from `HARNESS_INDEX_URL` and `HARNESS_INDEX_TOKEN_FILE` (by default `http://127.0.0.1:7380/mcp` and `~/.coordinator-index/index-token`, the coordinator's documented ones), never from git; the token goes to the one request through the environment of a child process (new.mjs stays synchronous; 10 s bound). Without `liveIndex.repo`, an unreadable token file, no answer, a refusal (401, a tool error) or a number below what the checkout already holds, it takes `nextId` and says so in one line. `nextId` itself is unchanged (queue XI edits it for B-193). Documented in `docs/apply/write-tools.md` (the `.harness.json` setting). Assumption, cheap to undo: "the project's Coordinator settings" read as a committed `liveIndex.repo` (the repository id is no secret) plus environment and the coordinator's own token file for address and token. Tests in `tools/test-new.mjs` (F-150-T01): an invented MCP fixture reserves B-900 and the record takes it; no solution, unreachable and refused each fall back with one line. No project sets `liveIndex.repo` yet: turning it on in a project is that project's reconcile, after a release. 2026-12-15: opened; first step F-150-T01.
 
 **Estimates:** No remaining effort.
 

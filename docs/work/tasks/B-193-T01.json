@@ -4,7 +4,7 @@
   "parent": "B-193",
   "title": "Failing test, then nextId skips non-numeric names as reserve_id does",
   "goal": "Failing test, then nextId skips non-numeric names as reserve_id does",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: with F-12a.md and F-004.md present, new.mjs record F writes F-005; names whose three characters after the prefix are not a number are skipped, as reserve_id does."
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-16.",
     "reviewed": "2026-12-15",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -38,6 +38,10 @@
     {
       "pr": 587,
       "note": "recorded"
+    },
+    {
+      "pr": 592,
+      "note": "closed in the 2026-12-16 closing sweep"
     }
   ],
   "areas": [
