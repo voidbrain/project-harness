@@ -453,3 +453,7 @@ PRs #580–#591 merged on green CI (releases 14.7.0 and 14.8.0).
 PRs [#580](https://github.com/voidbrain/project-harness/pull/580) to [#591](https://github.com/voidbrain/project-harness/pull/591) merged on green CI; every CI run on main since `4548e39` is green. Records: #580: B-189, B-191 (closing sweep); #581: B-192; #585, #586: F-148; #588: F-150; #591: F-148, F-150, B-192, B-193, B-194 (release 14.8.0). Named by no record, merge trains, each logged above: #584 (#583: F-149-T02, F-149-T03, release 14.7.0; #582: B-193, F-150 records) and #590 (#587: B-192-T01, B-193-T01; #589: B-194-T01). Flake history: the failed PR runs since 2026-12-15 are real failures fixed before merge (a missing maxBuffer on #588, the F-107 self-naming step on records PRs), none on main.
 
 This sweep ([#592](https://github.com/voidbrain/project-harness/pull/592)) closes B-192, B-193, B-194, F-148 and F-150 on v14.8.0 (F-148-T01 on v14.6.0), B-190 (repository only, #576) and F-142-T05 (v14.2.2, coordinator#390 merged). Kept open: F-149-T02 and F-149-T03 (their week-after measures, due 2026-12-22), F-142-T04 (waits on bricks:F-064-T01), B-189-T05 (planned measure).
+
+## 2026-12-16 — merge train #594
+
+Merge train #594: #592, #593, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
