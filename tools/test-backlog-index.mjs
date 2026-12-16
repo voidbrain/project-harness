@@ -442,6 +442,43 @@ test('B-155: only open waiting steps are named, every one of them', (t) => {
   assert.doesNotMatch(both, /F-001-T01 waits/);
 });
 
+// B-195-T01: a bad note fragment (a misnamed file, a subfolder, a link renderLedger cannot relocate) fails the record
+// check of its record only: that record is a problem row naming its file and the note, and the repository's other
+// records and steps stay in the index.
+const noteRecord = {
+  'docs/work/records/B-003.json': {
+    version: 1,
+    id: 'B-003',
+    kind: 'bug',
+    title: 'Invented record with a bad note',
+    priority: 'P2',
+    opened: '2026-11-26',
+    reviewed: '2026-11-26',
+  },
+  'docs/work/records/B-003.md': '# B-003\n\n## Issue\n\nAn issue.\n\n## Reproduce\n\nSteps.\n\n## Check\n\nA check.\n',
+  'docs/work/tasks/B-003-T01.json': task('B-003-T01', { title: 'Bad note step', effort: effort({ agentHours: 1 }) }),
+};
+for (const [name, path, content] of [
+  ['a misnamed note file', 'docs/work/notes/B-003/Misnamed note.md', 'Misnamed.\n'],
+  ['a subfolder named like a note', 'docs/work/notes/B-003/2026-12-15-0800-folder.md/2026-12-15-inner.md', 'Inner.\n'],
+  ['a link that cannot be relocated', 'docs/work/notes/B-003/2026-12-15-link.md', 'See [a](<a b.md>).\n'],
+])
+  test(`B-195: ${name} costs only its record; the rest of the repository stays`, (t) => {
+    const root = temp(t),
+      repo = join(root, 'alpha'),
+      commit = repository(repo, { ...sourceOwned, ...noteRecord, [path]: content });
+    build(root, 'index.db', 'alpha', repo);
+    const { tables } = JSON.parse(dump(root, 'index.db'));
+    const expected = expectedSourceOwned(commit).tables;
+    assert.deepEqual(tables.records, expected.records);
+    assert.deepEqual(tables.steps, expected.steps);
+    assert.deepEqual(
+      tables.problems.map((p) => p.file),
+      ['docs/work/records/B-003.md'],
+    );
+    assert.match(tables.problems[0].message, /docs\/work\/notes\/B-003\//);
+  });
+
 // B-135-T01: a #N right after another repository's name ("NERV #404", "Harness #350", "nerv PR #405", "gauntlet-protocol
 // #406", "nerv#974") is that repository's PR, not this one's; the names come from the caller (--others: the solution's
 // other repositories). "#12", "PR #12", "Merged #59", "See #60", "F-002 #61", this repository's own name and a link to
