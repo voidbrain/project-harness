@@ -174,7 +174,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-148.md)
+[Full notes & evidence](work/records/F-148.md) · [Notes](work/notes/F-148/)
 
 | Field | Value |
 |---|---|

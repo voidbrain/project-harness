@@ -4,6 +4,16 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.8.0, 2026-12-16
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.8.0". Re-copy tools/new.mjs, tools/merge-when-green.mjs and tools/solution.mjs, and docs/backlog/records.md; add docs/backlog/records-json.md to `copied`. Skills to re-read: apply-harness (.harness.json, APPLY.md changed); no published skill to upload.
+
+- **new.mjs record takes the number the live index reserves** (F-150-T01). Minor: nothing runs until a project sets `liveIndex.repo` in `.harness.json`. `new.mjs record` then asks the coordinator's live index `reserve_id` (repo, kind, branch, request id) for the next B-/F- number, so parallel agents stop taking the same one; the address and token file come from `HARNESS_INDEX_URL` and `HARNESS_INDEX_TOKEN_FILE` (defaults `http://127.0.0.1:7380/mcp`, `~/.coordinator-index/index-token`), never from git. Without the setting, a readable token or an answer it falls back to the number read in the checkout and says so once. A token file that is not one printable token is refused and never printed; a non-loopback `http:` address is refused. Documented in docs/apply/write-tools.md. Tests failing first.
+- **new.mjs skips record names that are not numbered** (B-193-T01). Patch: `nextId` skipped no name, so `F-12a.md` made new.mjs write `F-NaN`; such names are now skipped, as `reserve_id` does. Test failing first.
+- **The lander reruns a gate together with the jobs that need it** (B-192-T01). Patch: tools/merge-when-green.mjs reads the run's workflow file at its head and counts a job as a dependant of a `lander.gateJobs` gate only when its `needs` reach the gate (directly or through other jobs); a failed dependant no longer stops the B-191 rerun, and it is rerun with the gate. An unreadable workflow, or two jobs sharing a display name, means no dependants (the B-191 rule alone). Tests failing first.
+- **solution.mjs reads a live-views project from its sources** (B-194-T01). Patch: a component or coordinator with `workItems.views` `"live"` commits no docs/BACKLOG.md; solution.mjs now rebuilds its ledger in memory from its record and step sources instead of reporting "Committed source unavailable"; a remote read of one says to read it from a local checkout. Tests failing first.
+- **Records kept as JSON have their own page; the 14.x upgrade notes are split** (F-148-T02, F-148-T03). Minor: docs/backlog/records.md's "Records kept as JSON" moved unchanged to the new copied page docs/backlog/records-json.md (a stub stays in records.md); docs/apply/upgrades/14.md's 14.5.0 to 14.7.0 notes moved unchanged to [upgrades/14-5.md](docs/apply/upgrades/14-5.md), stubs kept. Both keep check:rule-load within budget.
+
 ## 14.7.0, 2026-12-15
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.7.0". Re-copy tools/merge-when-green.mjs; add the `concurrency` block to the project's CI workflow at the next reconcile.
