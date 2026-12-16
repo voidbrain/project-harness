@@ -7,7 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "The same build keeps every other record and step; the record with the bad note is one problem row naming that record's file and the note; tools/test-backlog-index.mjs covers a misnamed note, a subfolder and an unmovable link.",
-    "2026-12-16, implemented (branch fix/backlog-index-note-errors): noteFragments in work-items.mjs names the note on every refusal (a subfolder is refused by name before it is read; a link relocateLinks refuses gets the note's path), so backlog-index.mjs ties the error to its record; renderWithout drops that record's notes folder from the copy with its record and steps; core/ and the root copies. Test: tools/test-backlog-index.mjs, three B-195 tests committed failing first (bb6174d9; the misnamed-file case already passed and stays as a guard)."
+    "2026-12-16, implemented (branch fix/backlog-index-note-errors): noteFragments in work-items.mjs names the note on every refusal (a subfolder is refused by name before it is read; a link relocateLinks refuses gets the note's path), so backlog-index.mjs renderWithout (B-151) ties the error to its record and drops only it; core/ and the root copies. Review of #593 (design-reviewer, fresh context): a notes-folder removal in renderWithout was not needed (renderLedger reads notes only of records it renders) and was dropped; no other finding. Test: tools/test-backlog-index.mjs, three B-195 tests committed failing first (bb6174d9; the misnamed-file case already passed and stays as a guard)."
   ],
   "dependsOn": [],
   "resources": [

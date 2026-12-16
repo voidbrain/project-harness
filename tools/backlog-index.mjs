@@ -16,7 +16,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { records, ownerKind } from './solution.mjs';
-import { settings, renderLedger, taskCatalog, notesDir } from './work-items.mjs';
+import { settings, renderLedger, taskCatalog } from './work-items.mjs';
 
 export const SCHEMA_VERSION = 1;
 const TABLES = {
@@ -91,8 +91,8 @@ export function dump(db) {
 // The rows of one snapshot directory (every file at one commit). Each reader failure is a problem row, never no work.
 // B-151: one record that fails the record check costs only that record. When the ledger does not render and the error
 // names a record of this repository, that record is a problem row and the rest is read from a copy without it and its
-// steps; an error that names no record still fails the whole repository. B-195: so is its notes folder, whose bad note
-// (each note error names it) fails only that record. B-155: another step's dependsOn naming a
+// steps; an error that names no record still fails the whole repository. B-195: each note error names its record's
+// notes folder, so a bad note fails only that record. B-155: another step's dependsOn naming a
 // removed record or step is taken out of the copy, so the render does not fail on it, and put back on the step read,
 // so its dependency row stays; B-155-T02: `cut` names those steps, so their record's row says it waits.
 function renderWithout(dir, config, problem) {
@@ -118,7 +118,6 @@ function renderWithout(dir, config, problem) {
         failed.push({ id, message: error.message });
         for (const f of readdirSync(join(copy, config.records)))
           if (f.startsWith(`${id}.`)) rmSync(join(copy, config.records, f));
-        rmSync(join(copy, notesDir(config), id), { recursive: true, force: true });
         if (existsSync(join(copy, config.tasks)))
           for (const f of readdirSync(join(copy, config.tasks)))
             if (f.startsWith(`${id}-`)) rmSync(join(copy, config.tasks, f));

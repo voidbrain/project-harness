@@ -458,7 +458,7 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/backlog-index.mjs",
-      "evidence": "B-195-T01: a bad note fragment (misnamed file, subfolder, link relocateLinks refuses) fails only its record in the backlog index: work-items.mjs noteFragments names the note on every refusal and backlog-index.mjs drops that record with its notes folder, the rest of the repository stays; renderLedger stays strict (main-session assumption, owner may choose otherwise); failing tests first in tools/test-backlog-index.mjs (bb6174d9)"
+      "evidence": "B-195-T01: a bad note fragment (misnamed file, subfolder, link relocateLinks refuses) fails only its record in the backlog index: work-items.mjs noteFragments names the note on every refusal and backlog-index.mjs drops only that record, the rest of the repository stays; renderLedger stays strict (main-session assumption, owner may choose otherwise); failing tests first in tools/test-backlog-index.mjs (bb6174d9)"
     }
   ]
 }
