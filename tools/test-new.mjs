@@ -1281,6 +1281,18 @@ test('B-196: check:work exempts the records a stacked PR inherits from the PRs i
   assert.notEqual(check.status, 0, check.stdout);
   assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #8`));
   assert.doesNotMatch(check.stderr, /open PR #5/);
+  // review of B-196: a PR based on main stacks on nothing; a fork PR whose head is the fork's main is still compared
+  check = withEnv(
+    root,
+    outsideCi([
+      { ...mine, baseRefName: 'main' },
+      { number: 9, headRefName: 'main', baseRefName: 'main', isCrossRepository: true, files },
+    ]),
+    'tools/work-items.mjs',
+    'check',
+  );
+  assert.notEqual(check.status, 0, check.stdout);
+  assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #9`));
 });
 
 // B-181: a branch pushed without a PR holds its new IDs too; new.mjs reads the remote branches of the last 30 days.
