@@ -457,3 +457,9 @@ This sweep ([#592](https://github.com/voidbrain/project-harness/pull/592)) close
 ## 2026-12-16 — merge train #594
 
 Merge train #594: #592, #593, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-16 — main `7e3007b8`
+
+Closing sweep #598, records only, after derived-closing #597 (B-195-T01; F-149-T02 and T03 removed, as their success measures come after the release): B-195 archived (released in 14.8.1).
+
+F-142-T04 stays implemented with a dated note: its notes disagree on whether it waits on bricks:F-064-T01.
