@@ -235,7 +235,9 @@ function pushedNames(root) {
 export function nextId(root, kind) {
   const { records, tasks } = paths(root);
   let max = 0;
-  const see = (id) => id?.startsWith(kind + '-') && (max = Math.max(max, Number(id.slice(2, 5))));
+  // B-193: a name whose three characters after the prefix are not a number (F-12a.md) is skipped, as reserve_id does.
+  const see = (id) =>
+    id?.startsWith(kind + '-') && /^\d{3}$/.test(id.slice(2, 5)) && (max = Math.max(max, Number(id.slice(2, 5))));
   for (const dir of [records, tasks]) if (existsSync(dir)) for (const f of readdirSync(dir)) see(f);
   for (const f of openPrNames(root) ?? []) see(f);
   for (const f of pushedNames(root)) see(f);

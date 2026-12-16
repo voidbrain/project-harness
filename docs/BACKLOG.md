@@ -5,12 +5,53 @@ Current work ledger, reviewed 15 December 2026 against main `4548e39`. PR #579 m
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 9.5 h across 13 open steps of 4 features and 4 other records. Generated from the task files.
+**Remaining effort:** 10.5 h across 14 open steps of 4 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
+
+### <a id="b-194"></a>[🐞 B-194](#top)
+
+**solution.mjs cannot read a component with live views**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-194-T01 — solution.mjs reads live-view projects from their sources (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A component (or the coordinator) with workItems.views "live" commits no docs/BACKLOG.md and publishes none, but tools/solution.mjs only rebuilds the ledger for views "built" and otherwise reads the committed file: check reports "Committed source unavailable: docs/BACKLOG.md" (found on coordinator#430). |
+| **Reproduce** | Set workItems.views to "live" in a solution fixture's component and run node tools/solution.mjs check --json from the coordinator. |
+| **Check** | solution.mjs reads a project with live views from its record and step sources (a rebuild in memory with the coordinator's work-items.mjs), never a publication; a remote read of a live component says to read it from a local checkout; tests committed failing first. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-194-t01"></a>B-194-T01 — solution.mjs reads live-view projects from their sources | — | 0 h | 1 h | Implemented; verification pending | live-index-migration | PR #589 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-194.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-194-T01: PR #589. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -70,9 +111,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-192-T01 — Gate rule ignores dependants of the gate job (failing test first) (Planned).
+💻 **→** Next: B-192-T01 — Gate rule ignores dependants of the gate job (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -84,7 +125,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-192-t01"></a>B-192-T01 — Gate rule ignores dependants of the gate job (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | PR #581 records only: opened |
+| 🟡 Medium | <a id="b-192-t01"></a>B-192-T01 — Gate rule ignores dependants of the gate job (failing test first) | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #581 records only: opened; PR #587 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -94,7 +135,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-192-T01: PR #581 records only: opened. — |
+| PR / evidence | Steps: B-192-T01: PR #581 records only: opened; PR #587 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
@@ -194,9 +235,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-193-T01 — Failing test, then nextId skips non-numeric names as reserve&#95;id does (Planned).
+💻 **→** Next: B-193-T01 — Failing test, then nextId skips non-numeric names as reserve&#95;id does (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -208,7 +249,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-193-t01"></a>B-193-T01 — Failing test, then nextId skips non-numeric names as reserve&#95;id does | — | 0 h | 1 h | Planned | templates-and-rules | PR #582 record |
+| 🟢 Small | <a id="b-193-t01"></a>B-193-T01 — Failing test, then nextId skips non-numeric names as reserve&#95;id does | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #582 record; PR #587 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -218,7 +259,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-193-T01: PR #582 record. — |
+| PR / evidence | Steps: B-193-T01: PR #582 record; PR #587 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
