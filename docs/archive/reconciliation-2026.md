@@ -445,3 +445,9 @@ Merge train #584: #583, #582, merged together from main and tested by one CI run
 ## 2026-12-15 — merge train #590
 
 Merge train #590: #587, #589, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-16 — main `79adeae`
+
+PRs #580–#591 merged on green CI (releases 14.7.0 and 14.8.0).
+
+PRs [#580](https://github.com/voidbrain/project-harness/pull/580) to [#591](https://github.com/voidbrain/project-harness/pull/591) merged on green CI; every CI run on main since `4548e39` is green. Records: #580: B-189, B-191 (closing sweep); #581: B-192; #585, #586: F-148; #588: F-150; #591: F-148, F-150, B-192, B-193, B-194 (release 14.8.0). Named by no record, merge trains, each logged above: #584 (#583: F-149-T02, F-149-T03, release 14.7.0; #582: B-193, F-150 records) and #590 (#587: B-192-T01, B-193-T01; #589: B-194-T01). Flake history: the failed PR runs since 2026-12-15 are real failures fixed before merge (a missing maxBuffer on #588, the F-107 self-naming step on records PRs), none on main.
