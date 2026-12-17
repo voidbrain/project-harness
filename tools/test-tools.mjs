@@ -2985,6 +2985,58 @@ test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json,
   assert.match(run(dir, 'check-conventions.mjs').out, /total the sum of the counts/);
 });
 
+// B-198-T01: conventions.uiTokenMap takes a string or a list; an entry ending in / covers every file under that folder,
+// so a library that is the token source (Bricks: styles/) counts no token it defines; each entry must be inside the
+// repository, and a string keeps the single-file behaviour.
+test('B-198-T01: check-conventions takes a list of token sources, folders included', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  const conventions = (uiTokenMap) => ({
+    conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json', uiTokenMap },
+  });
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/@lib/ui/ui-roles.json': {
+      version: 1,
+      roles: [{ role: 'button', part: 'bx-button', match: ['button'] }],
+    },
+    '.harness.json': conventions('src/styles/tokens.css'),
+    'src/styles/tokens.css': ':root {\n  --bx-accent: orange;\n}\n',
+    'src/styles/themes/base.css': ':root {\n  --bx-x: 1px;\n}\n',
+    'src/app/plan.css': ':host {\n  --bx-accent: red;\n}\n',
+    'docs/ui-baseline.json': { version: 1, total: 1, files: { 'src/app/plan.css': { tokens: 1 } } },
+  });
+  // A string names one file: a token in another file under styles/ is hand-built.
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/styles\/themes\/base\.css: 1 hand-built tokens, baseline 0/);
+  // A folder entry covers every file under it; plan.css is still counted.
+  write(dir, { '.harness.json': conventions(['src/styles/']) });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // A list of files works too.
+  write(dir, { '.harness.json': conventions(['src/styles/tokens.css', 'src/styles/themes/base.css']) });
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  // A folder entry does not cover a sibling whose name only starts the same.
+  write(dir, {
+    '.harness.json': conventions(['src/styles/themes/']),
+    'src/styles/themes-old.css': ':root {\n  --bx-y: 1px;\n}\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.match(r.out, /src\/styles\/themes-old\.css: 1 hand-built tokens/);
+  // Each entry must name a file or folder inside the repository.
+  for (const bad of [['src/styles/', 'src/missing.css'], ['../outside/'], [], [7], ['src/styles/tokens.css/']]) {
+    write(dir, { '.harness.json': conventions(bad) });
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, `${JSON.stringify(bad)}: ${r.out}`);
+    assert.match(r.out, /conventions\.uiTokenMap must name a file or folder inside the repository/);
+  }
+});
+
 // F-130-T02: with a concept registry (docs/entities.json: each entity's `file` and the `names` that define it), a listed
 // name defined in any other source file is reported; an entity without them, or no registry, checks nothing new.
 test('F-130-T02: check-conventions reports a registered name defined outside its module', (t) => {
