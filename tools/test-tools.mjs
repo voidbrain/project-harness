@@ -3037,6 +3037,34 @@ test('B-198-T01: check-conventions takes a list of token sources, folders includ
   }
 });
 
+// Review of B-198-T01: a string that names a folder covered nothing before and is now refused (a folder entry ends in
+// /); a bad string, an absolute path, a backslash or a nested list are refused too.
+test('B-198-T01: check-conventions refuses a uiTokenMap folder without / and other bad entries', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/@lib/ui/ui-roles.json': {
+      version: 1,
+      roles: [{ role: 'button', part: 'bx-button', match: ['button'] }],
+    },
+    'src/styles/tokens.css': ':root {\n  --bx-accent: orange;\n}\n',
+    'docs/ui-baseline.json': { version: 1, total: 0, files: {} },
+  });
+  for (const bad of ['src/styles', join(dir, 'src/styles/tokens.css'), 'src\\styles\\tokens.css', [['src/styles/']]]) {
+    write(dir, {
+      '.harness.json': { conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json', uiTokenMap: bad } },
+    });
+    const r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, `${JSON.stringify(bad)}: ${r.out}`);
+    assert.match(r.out, /conventions\.uiTokenMap must name a file or folder inside the repository/);
+  }
+});
+
 // F-130-T02: with a concept registry (docs/entities.json: each entity's `file` and the `names` that define it), a listed
 // name defined in any other source file is reported; an entity without them, or no registry, checks nothing new.
 test('F-130-T02: check-conventions reports a registered name defined outside its module', (t) => {
