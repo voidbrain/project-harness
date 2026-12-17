@@ -4,7 +4,7 @@
   "parent": "B-198",
   "title": "check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token",
   "goal": "check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "conventions.uiTokenMap accepts a string or a list; an entry ending in / covers every file under that folder; each entry must name a file or folder inside the repository; a string keeps today's behaviour. Test committed failing first in tools/test-tools.mjs."
   ],
