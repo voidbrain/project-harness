@@ -35,6 +35,10 @@
     {
       "pr": 605,
       "note": "uiTokenMap list and folders; release 14.8.2"
+    },
+    {
+      "pr": 608,
+      "note": "derived closing 2026-12-18"
     }
   ],
   "areas": [
