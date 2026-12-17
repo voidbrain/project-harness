@@ -6,9 +6,15 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 14.8.2, 2026-12-17
 
-Upgrade notes: [upgrades/14-8.md](docs/apply/upgrades/14-8.md), "14.8.2". Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: apply-harness (.harness.json, AGENTS.md changed), modern-web-guidance (AGENTS.md changed); no published skill to upload.
+Upgrade notes: [upgrades/14-8.md](docs/apply/upgrades/14-8.md), "14.8.2". Re-copy tools/work-items.mjs, tools/rule-load.mjs, docs/agents/parallel-work.md and docs/agents/parallel-work-queues.md; carry the AGENTS.md ask-first line and the docs/backlog/step-fields.md paragraph; Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: apply-harness (.harness.json, AGENTS.md changed), modern-web-guidance (AGENTS.md changed); no published skill to upload.
 
 - **check:conventions takes a list of token sources, folders included**. B-198-T01, #605. Patch, as a fix of B-198 (the check failed every token a library defines outside its one token map), though it adds an optional form: conventions.uiTokenMap is a file, as before, or a list; an entry ending in / covers every file under that folder, so a library that defines its tokens in several files (🧱 Bricks: projects/bricks/styles/) counts none of them as hand-built. Each entry must be a file or folder inside the repository (an empty list is refused, and so is a string naming a folder, which never excluded anything). Found by Bricks #421. Test failing first.
+
+- **The 14.8.2 entry is completed** (B-198). Docs: the release also carried #600 and #601, merged after 14.8.1 and named here only after the tag; their changes are below. By the versioning rule above, the two rules made this a minor release; the tag stays (published), and the note says what a project does.
+- **A closing batch sweeps worktrees** (F-151-T01, #601). The lane or lander that closes a queue batch runs `node tools/worktree-sweep.mjs --apply` in each repository the batch touched, and a nightly run in every repository of the solution; the ask-first "deleting what it did not create" in AGENTS.md names the sweep as its one bounded exception (clean, pushed, idle, merged worktrees only). parallel-work.md and parallel-work-queues.md, "Batches".
+- **A later measure never holds a work area open** (F-152-T01, #600). docs/backlog/step-fields.md: a step whose acceptance is a later measure sits in the `later-checks` area with its due date in `notBefore`; a failed measure opens a B- record.
+- **rule-load --check --strict fails over budget** (F-149-T04, #601). This repository's CI uses it; a project's CI keeps the warning.
+- **check:work leaves out the PRs a stacked PR stacks on** (B-196-T01, #601).
 
 ## 14.8.1, 2026-12-16
 
