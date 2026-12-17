@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 14.8.2, 2026-12-17
 
-Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.8.2". Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: apply-harness (.harness.json, AGENTS.md changed), modern-web-guidance (AGENTS.md changed); no published skill to upload.
+Upgrade notes: [upgrades/14-8.md](docs/apply/upgrades/14-8.md), "14.8.2". Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: apply-harness (.harness.json, AGENTS.md changed), modern-web-guidance (AGENTS.md changed); no published skill to upload.
 
 - **check:conventions takes a list of token sources, folders included**. B-198-T01, #605. Patch, as a fix of B-198 (the check failed every token a library defines outside its one token map), though it adds an optional form: conventions.uiTokenMap is a file, as before, or a list; an entry ending in / covers every file under that folder, so a library that defines its tokens in several files (🧱 Bricks: projects/bricks/styles/) counts none of them as hand-built. Each entry must be a file or folder inside the repository (an empty list is refused, and so is a string naming a folder, which never excluded anything). Found by Bricks #421. Test failing first.
 
