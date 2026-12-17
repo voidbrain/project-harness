@@ -463,3 +463,7 @@ Merge train #594: #592, #593, merged together from main and tested by one CI run
 Closing sweep #598, records only, after derived-closing #597 (B-195-T01; F-149-T02 and T03 removed, as their success measures come after the release): B-195 archived (released in 14.8.1).
 
 F-142-T04 stays implemented with a dated note: its notes disagree on whether it waits on bricks:F-064-T01.
+
+## 2026-12-17 — merge train #606
+
+Merge train #606: #605, #604, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

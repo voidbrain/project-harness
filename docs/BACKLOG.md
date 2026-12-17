@@ -5,12 +5,53 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 6.5 h across 9 open steps of 4 features and 2 other records. Generated from the task files.
+**Remaining effort:** 7.5 h across 8 open steps of 3 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
+
+### <a id="b-198"></a>[🐞 B-198](#top)
+
+**check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-198-T01 — check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-17, 🧱 Bricks #421 (F-062-T01): with docs/ui-baseline.json, every --bx- assignment outside conventions.uiTokenMap counts as a hand-built token and --baseline only lowers. Bricks is the token source: projects/bricks/styles/tokens.css and styles/themes/*.css define tokens by design, so every new token fails. Owner decision 2026-12-17: every file under styles/ counts as a token source for Bricks; lists are supported in the template, off by default. |
+| **Reproduce** | In a project with docs/ui-baseline.json and uiTokenMap: 'styles/tokens.css', add --bx-x: 1px to styles/themes/base.css; check:conventions fails with a hand-built token. |
+| **Check** | conventions.uiTokenMap accepts a string or a list; an entry ending in / covers every file under that folder; each entry must name a file or folder inside the repository; a string keeps today's behaviour. Test committed failing first in tools/test-tools.mjs. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-198-t01"></a>B-198-T01 — check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #605 uiTokenMap list and folders; release 14.8.2 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-198.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-198-T01: PR #605 uiTokenMap list and folders; release 14.8.2. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
+
+</details>
+
+---
 
 ### <a id="b-196"></a>[🐞 B-196](#top)
 
@@ -114,9 +155,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-152-T01 — Add the later-checks rule to step-fields.md (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -126,10 +167,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-152-t01"></a>F-152-T01 — Add the later-checks rule to step-fields.md | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #600 adds the later-checks rule |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-152-t01"></a>F-152-T01 — Add the later-checks rule to step-fields.md | — | 0 h | Completed | PR #600 adds the later-checks rule; PR #604 derived closing 2026-12-17 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -138,7 +186,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-152-T01: PR #600 adds the later-checks rule. — |
+| PR / evidence | Steps: F-152-T01: PR #600 adds the later-checks rule; PR #604 derived closing 2026-12-17. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
@@ -342,7 +390,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-149-T02 — Cancel a PR's superseded CI run (template first) (Implemented; verification pending).
 
@@ -358,14 +406,14 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
 | 🟢 Small | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded |
-| 🟢 Small | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #601 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 1 h | 1 of 4 completed | | | |
+| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0.5 h | 2 of 4 completed | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-149-t01"></a>F-149-T01 — Owner decides the three audit proposals | — | 0 h | Completed | PR #579 recorded |
+| — | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | Completed | PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17 |
 
 </details>
 
@@ -376,7 +424,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded · F-149-T03: PR #579 recorded; PR #583 recorded · F-149-T04: PR #579 recorded; PR #601 recorded. — |
+| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded · F-149-T03: PR #579 recorded; PR #583 recorded · F-149-T04: PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
