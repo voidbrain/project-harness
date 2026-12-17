@@ -1,6 +1,6 @@
 {
   "name": "project-harness",
-  "version": "14.8.1",
+  "version": "14.8.2",
   "private": true,
   "license": "MIT",
   "description": "Versioned agent harness template: AGENTS, backlog, style guide, checks",

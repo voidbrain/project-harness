@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-16T12:14:26.390Z",
+  "reviewed": "2026-12-17T13:12:57.906Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
-    "APPLY.md": "57937c4f14d3c2a29a0497287a55b3b71f5d01c65cdca16cbb7f51123a452fe1",
+    "APPLY.md": "3e7e39645908ca224e65029cc167c44df309e02cfa31bd9882a391b6261d8089",
     "core/AGENTS.md": "3db236bf72d7a5514ac9aaa3361ac221a780ee751530f580387813fba9ded777",
     "core/docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "core/docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
@@ -49,7 +49,7 @@
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
-    "docs/apply/reconcile.md": "726652fd7b20f79897d29f630380da1a9db1a495151d085d3c32b88dead8486a",
+    "docs/apply/reconcile.md": "6023cf65dcbda5d4fc253c77a3e0823b05766dcb41768a31ecb49db7e4c0078c",
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
@@ -483,6 +483,12 @@
       "disposition": "implemented",
       "target": "core/docs/backlog/step-fields.md",
       "evidence": "F-152-T01 in #600 (owner decision 2026-12-16): a step whose acceptance is a later measure sits in the later-checks area with its notBefore due date and never holds a work area open; a failed measure opens a B- record that reopens the work. Rule review: one paragraph added to step-fields.md and its core copy (identical, check:template passes); no requirement removed or weakened; consistent with the notBefore rule above it and closure.md's reopen path; duplicates no other rule (grep of BACKLOG-RULES and docs/backlog for area/later/measure); check:rules, check:rule-load, check:backlog pass. Projects take it at their next reconcile (F-152 note)."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/14-8.md",
+      "evidence": "B-198-T01: apply/upgrades/14.md split by the rule load budget (14.8.0 to 14.8.2 to 14-8.md, text moved unchanged, each moved heading kept as a stub in 14.md; APPLY.md and reconcile.md link it); rule-load --check --strict within budgets, check:rules and check:template pass."
     }
   ]
 }
