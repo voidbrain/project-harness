@@ -8,7 +8,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.8.2". Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: apply-harness (.harness.json, AGENTS.md changed), modern-web-guidance (AGENTS.md changed); no published skill to upload.
 
-- **check:conventions takes a list of token sources, folders included**. B-198-T01, #PR. Patch: conventions.uiTokenMap is a file, as before, or a list; an entry ending in / covers every file under that folder, so a library that defines its tokens in several files (🧱 Bricks: projects/bricks/styles/) counts none of them as hand-built. Each entry must be a file or folder inside the repository (an empty list is refused). Found by Bricks #421. Test failing first.
+- **check:conventions takes a list of token sources, folders included**. B-198-T01, #605. Patch: conventions.uiTokenMap is a file, as before, or a list; an entry ending in / covers every file under that folder, so a library that defines its tokens in several files (🧱 Bricks: projects/bricks/styles/) counts none of them as hand-built. Each entry must be a file or folder inside the repository (an empty list is refused). Found by Bricks #421. Test failing first.
 
 ## 14.8.1, 2026-12-16
 

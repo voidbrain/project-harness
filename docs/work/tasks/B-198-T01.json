@@ -30,7 +30,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 605,
+      "note": "uiTokenMap list and folders; release 14.8.2"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
