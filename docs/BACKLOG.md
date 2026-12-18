@@ -5,7 +5,7 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 32.5 h across 18 open steps of 7 features and 3 other records. Generated from the task files.
+**Remaining effort:** 31 h across 18 open steps of 8 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,9 +18,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-198-T01 — check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -30,10 +30,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-198-t01"></a>B-198-T01 — check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #605 uiTokenMap list and folders; release 14.8.2 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-198-t01"></a>B-198-T01 — check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token | — | 0 h | Completed | PR #605 uiTokenMap list and folders; release 14.8.2; PR #608 derived closing 2026-12-18 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -42,7 +49,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-198-T01: PR #605 uiTokenMap list and folders; release 14.8.2. — |
+| PR / evidence | Steps: B-198-T01: PR #605 uiTokenMap list and folders; release 14.8.2; PR #608 derived closing 2026-12-18. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-17 |
@@ -233,6 +240,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-16 |
 | Verification | Pending |
 | Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="f-158"></a>[✨ F-158](#top)
+
+**Architecture review: a change that moves a duty to another actor re-checks the closed steps that named the old one**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-158-T01 — Add the moved-duty question to the architecture review table (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | From 𖣂 NERV:B-460 (owner 2026-12-18: 'harness for all'). NERV's F-185-T05 (closed) planned the queue batch closing as 'the agent does it after its steps'; F-185-T04 then ran one job per step, so nothing wrote the closing and every queue waited for a session at every batch end (NERV:F-185-T37 restores it). The architecture review had no question about duties moving between actors. |
+| **Reproduce** | Move a duty to another actor and close the step: earlier closed steps assuming the old actor stay closed while their duty stops. |
+| **Check** | core/docs/agents/architecture-review.md (and this repository's copy) asks, for each material choice, whether it moves a duty to another actor, with the closed steps and notes naming the old actor re-verified or given a step; released, and NERV reconciles it (NERV:B-460-T01). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-158-t01"></a>F-158-T01 — Add the moved-duty question to the architecture review table | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #614 implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-158.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-158-T01: PR #614 implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
 
 </details>
 
