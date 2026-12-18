@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-155-T03",
+  "parent": "F-155",
+  "title": "PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log",
+  "goal": "PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log",
+  "status": "planned",
+  "acceptance": [
+    "Tests that fail first, committed before the change (tools/test-merge-train.mjs, test-tools.mjs, test-work-items.mjs): merge-when-green records a landing (PR, train, merge commit, date) in the step's prs and history fields instead of appending to docs/archive/reconciliation-<year>.md; check-pr-record (the PR-naming check) accepts the step's prs and the no-record place T01 names and no longer the log; check-freshness, reconcile-draft and work-items (the ledger header of F-149-T03) read the newest entry from the JSON fields; a pin PR records itself the same way; no tool writes to docs/archive/reconciliation-*.md",
+    "The guard (tools/guard.mjs) refuses any added, changed or removed line in docs/archive/evidence-*.md and docs/archive/reconciliation-*.md, as F-154-T02 does for backlog-*.md; merge=union for them is dropped; core/tools and tools copies match; npm run test:tools, check:template and lint pass"
+  ],
+  "dependsOn": [
+    "F-155-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 610,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

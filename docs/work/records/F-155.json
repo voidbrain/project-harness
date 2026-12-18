@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-155",
+  "kind": "feature",
+  "title": "Evidence, PR history and check results live on the step's JSON; the evidence and reconciliation logs are frozen",
+  "priority": "P2",
+  "opened": "2026-12-18",
+  "reviewed": "2026-12-18"
+}
