@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-157-T01",
+  "parent": "F-157",
+  "title": "Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release",
+  "goal": "A project registry of shared things cannot silently miss one: check:conventions names every shared import the registry neither lists nor allow-lists",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-18 in chat (\"ok both\") approved recording this, every project rather than a NERV-only override",
+    "A failing test is committed first: a fixture where a type exported from one file is imported by two pages and is in neither entities nor the allow-list makes check:conventions fail; listing it, or allow-listing it with a reason, makes it pass; an allow-list entry without a reason fails; a project with no docs/entities.json checks nothing",
+    "A page is an app source file check:conventions already reads (tests excluded); a shared thing is an exported type, interface, class or function, or a module, imported by two or more pages",
+    "docs/entities.json gains an optional allow-list (each entry: name or module, file, reason), documented where the registry is (the Angular conventions doc and the template entities example, if any)",
+    "Released (CHANGELOG and VERSION through the release procedure) so projects adopt it by reconcile; 𖣂 NERV:F-245-T01 adopts it",
+    "Related: F-130 (the registry, closed), F-156 (#611)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "angular/tools/check-conventions.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "one-version"
+  ]
+}
