@@ -4,9 +4,10 @@
   "parent": "B-198",
   "title": "check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token",
   "goal": "check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "conventions.uiTokenMap accepts a string or a list; an entry ending in / covers every file under that folder; each entry must name a file or folder inside the repository; a string keeps today's behaviour. Test committed failing first in tools/test-tools.mjs."
+    "conventions.uiTokenMap accepts a string or a list; an entry ending in / covers every file under that folder; each entry must name a file or folder inside the repository; a string keeps today's behaviour. Test committed failing first in tools/test-tools.mjs.",
+    "2026-12-18, closed (derived closing, F-034-T02): #605 merged 2026-12-17, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,13 +28,17 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
     "reviewed": "2026-12-17",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 605,
       "note": "uiTokenMap list and folders; release 14.8.2"
+    },
+    {
+      "pr": 608,
+      "note": "derived closing 2026-12-18"
     }
   ],
   "areas": [
