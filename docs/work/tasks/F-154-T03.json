@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-154-T03",
+  "parent": "F-154",
+  "title": "Generated closed view for projects without a live index",
+  "goal": "Generated closed view for projects without a live index",
+  "status": "planned",
+  "acceptance": [
+    "A test that fails first: a project with workItems enabled but no live index (workItems.views not live) gets a generated, git-ignored or regenerated closed view listing closed records by closing date, built from the record and step sources; a project on the live index gets none (it filters closed in the index); documented in core/docs/backlog/closure.md"
+  ],
+  "dependsOn": [
+    "F-154-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
