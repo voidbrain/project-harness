@@ -36,7 +36,12 @@
     "kind": "release",
     "label": "JSON evidence, history and check results"
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 610,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
