@@ -39,7 +39,12 @@
     "kind": "rule",
     "label": "change-impact names the architecture section"
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 611,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
