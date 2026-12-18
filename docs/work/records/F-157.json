@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-157",
+  "kind": "feature",
+  "title": "check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason",
+  "priority": "P2",
+  "opened": "2026-12-18",
+  "reviewed": "2026-12-18"
+}

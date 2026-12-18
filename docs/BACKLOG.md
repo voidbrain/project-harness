@@ -5,7 +5,7 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 7.5 h across 8 open steps of 3 features and 3 other records. Generated from the task files.
+**Remaining effort:** 32.5 h across 18 open steps of 7 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -285,6 +285,176 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-156"></a>[✨ F-156](#top)
+
+**Change impact names the architecture section a boundary file changes; projects declare generated architecture sections**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-18 in chat ("ok"), from 𖣂 NERV:F-245. Projects keep architecture docs that change only through the 30-day architecture review (reviews.architecture; docs/agents/architecture-review.md); NERV's last was 2026-12-09 and its runtime.md last changed 2026-11-25. A broad change-impact row such as NERV's 'core' (src/** → 'reconcile the architecture and commands') fires on every source PR, so agents skip it; nothing in docs/agents/change-impact.md lets a project name which architecture section a boundary file (sandbox, tokens, process split, runner environment) feeds, or say which sections a tool generates from code. Related, not duplicates: F-130 (the docs/entities.json registry in check:conventions), F-075-T03 and F-078-T04 (change-impact skill and impact route, closed). |
+| **Reproduce** | In a project whose .harness.json has a row with when: ["src/**"] and then: "reconcile the architecture", change one sandbox file on a branch: npm run check:freshness lists that whole row, the same as for any src change, and names no architecture section. |
+| **Check** | Change impact takes narrow architecture triggers: a project declares boundary files per architecture section (sandbox, tokens, process split, runner environment), and check:freshness names that exact section when one changes, instead of 'any src/** change'; a project declares its generated architecture sections (file, section, generator command, freshness check) and check:freshness and the architecture review treat them as derived outputs; tests committed first; rule change made through docs/agents/rule-review.md with no safeguard removed (the 30-day architecture review and the broad core row's regression-test duty stay); released, then adopted by 𖣂 NERV:F-245-T03 |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Planned | templates-and-rules | PR #611 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-156.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-156-T01: PR #611 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### <a id="f-157"></a>[✨ F-157](#top)
+
+**check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-18 in chat ("ok both"), from 𖣂 NERV:F-245-T01. The optional registry docs/entities.json (F-130-T02, closed; angular/tools/check-conventions.mjs ~261-320) refuses code that redefines a listed entity, but nothing says the list is complete: a shared type or module nobody listed is not protected. NERV's own registry calls itself 'a first pass, not exhaustive'. The owner chose every project over a NERV-only override because tools/check-conventions.mjs is a copied Harness file. Related, not duplicates: F-130 (the registry, closed), F-156 (#611, change impact names architecture sections; same NERV record F-245, a different step). |
+| **Reproduce** | In a project with docs/entities.json, export a type from one source file and import it from two pages, list it nowhere: npm run check:conventions passes. |
+| **Check** | With docs/entities.json present, check:conventions fails on a type, interface, class, function or module imported by two or more pages (app source files it already reads, tests excluded) that the registry neither lists nor allow-lists; an allow-list entry (name or module, file, reason) without a reason fails; no registry still checks nothing; a failing test first; released, then adopted by 𖣂 NERV:F-245-T01. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-157-t01"></a>F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release | — | 0 h | 4 h | Planned | one-version | PR #612 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-157.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-157-T01: PR #612 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### <a id="f-154"></a>[✨ F-154](#top)
+
+**Closing a record leaves it in place; the year archive is frozen**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-154-T01 — Change the archiving rule: closing leaves the record in place, the year archive is frozen (Planned).
+
+| | |
+|---|---|
+| **Issue** | With records and steps kept as JSON files and a live index reading them, closing still moves a record into docs/archive/backlog-<year>.md. A moved record breaks the IDs and links that cite it (2026-12-18: NERV's threat map broke because B-376 was archived while cited, NERV B-445-T03). The archive also grows without bound (NERV's backlog-2026.md is 1.45 MB, 15,684 lines). Owner decision 2026-12-18 in chat ('approve'): closing sets status closed and the date and the record stays in docs/work/records and docs/work/tasks; the live index shows active by default and closed through a filter; the weekly closure recap becomes a query, not a file; docs/archive/backlog-*.md is frozen as historical (read-only, no more appends); the closing sweep only closes; projects without a live index get a generated closed view. |
+| **Reproduce** | core/docs/backlog/closure.md, 'Closure and archives': 'Move closed records ... into the year's archive'; core/tools/work-items.mjs close, tools/archive-recap.mjs and the guard's archive rule (tools/guard.mjs) all assume records move into a growing archive kept with merge=union. |
+| **Check** | Closing a record leaves its source files in docs/work/records and docs/work/tasks with status closed and the date, and every ID and link to it still resolves; BACKLOG-RULES and the backlog docs say so; docs/archive/backlog-*.md is frozen and the guard refuses any change to it (the 'archive only grows' safeguard becomes 'the frozen archive never changes', no safeguard removed); the closing sweep only closes; a project without a live index gets a generated closed view; each tool change starts from a test that fails first; a release carries it |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-154-t01"></a>F-154-T01 — Change the archiving rule: closing leaves the record in place, the year archive is frozen | — | 0 h | 2 h | Planned | — | [F-154-T02](#f-154-t02) | templates-and-rules | PR #609 recorded |
+| 🟡 Medium | <a id="f-154-t02"></a>F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged | — | 0 h | 3 h | Planned | [F-154-T01](#f-154-t01) | [F-154-T03](#f-154-t03) | templates-and-rules | PR #609 recorded |
+| 🟡 Medium | <a id="f-154-t03"></a>F-154-T03 — Generated closed view for projects without a live index | — | 0 h | 2 h | Planned | [F-154-T02](#f-154-t02) | [F-154-T04](#f-154-t04) | templates-and-rules | PR #609 recorded |
+| 🟢 Small | <a id="f-154-t04"></a>F-154-T04 — Release the closing-in-place change | — | 0 h | 0.5 h | Planned | [F-154-T03](#f-154-t03) | — | templates-and-rules | PR #609 recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 4 steps recorded) | 7.5 h | 0 of 4 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-154.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-154-T01: PR #609 recorded · F-154-T02: PR #609 recorded · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### <a id="f-155"></a>[✨ F-155](#top)
+
+**Evidence, PR history and check results live on the step's JSON; the evidence and reconciliation logs are frozen**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 9.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen (Planned).
+
+| | |
+|---|---|
+| **Issue** | Records and steps are JSON with a live index reading them, but three kinds of data still go to appended Markdown files: older evidence to docs/archive/evidence-<year>.md (NERV's is 213 KB), PR and landing history to docs/archive/reconciliation-<year>.md (NERV's is 122 KB; merge-when-green writes it, check-pr-record, check-freshness, reconcile-draft and work-items read it), and owner and live check results to Markdown files linked through ownerLink (NERV has 72 in docs/acceptance). The live index cannot read them, they grow without bound and they split a step's proof from the step. Owner rule 2026-12-07: data in JSON, Markdown for prose only. Owner decision 2026-12-18 in chat ('ok record all'): evidence moves onto the step it proves as a JSON field; PR and landing history moves to the step's prs and a history field; check results go onto the step they check; evidence-<year>.md and reconciliation-<year>.md are frozen and the tools that append to them stop; existing files stay as dated evidence. Companion of F-154 (closing leaves the record in place; backlog-<year>.md frozen). |
+| **Reproduce** | core/docs/backlog/records.md ('Record size': move evidence older than the last reconciliation to docs/archive/evidence-<year>.md); core/docs/archive/README.md; core/tools/check-backlog.mjs record-budget message; core/tools/merge-when-green.mjs line ~748 appends to docs/archive/reconciliation-<year>.md; core/tools/check-pr-record.mjs accepts the reconciliation log as a place a PR names itself; core/tools/work-items.mjs ~516 and check-freshness.mjs ~121 read the newest log entry; ownerLink steps point to Markdown result files. |
+| **Check** | A step's evidence, PR and landing history and owner or live check results are JSON fields on that step, validated by check:backlog and read by the live index; no harness tool appends to docs/archive/evidence-*.md or docs/archive/reconciliation-*.md; the guard refuses any change to them (frozen, the same safeguard F-154 gives backlog-*.md); every check that read the logs (check-pr-record, check-freshness, reconcile-draft, work-items, merge-when-green) reads the JSON fields, each change from a test that fails first; the rules say so, done under rule review with no safeguard removed; existing log and result files stay unchanged as dated evidence; a release carries it |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-155-t01"></a>F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen | — | 0 h | 2 h | Planned | — | [F-155-T02](#f-155-t02) | templates-and-rules | PR #610 recorded |
+| 🟡 Medium | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 3 h | Planned | [F-155-T01](#f-155-t01) | [F-155-T03](#f-155-t03) | templates-and-rules | PR #610 recorded |
+| 🟡 Medium | <a id="f-155-t03"></a>F-155-T03 — PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log | — | 0 h | 4 h | Planned | [F-155-T02](#f-155-t02) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #610 recorded |
+| 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T03](#f-155-t03) | — | templates-and-rules | PR #610 recorded |
+| 🟣 Very large | **Total** | — | 0 h (0 of 4 steps recorded) | 9.5 h | 0 of 4 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-155.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-155-T01: PR #610 recorded · F-155-T02: PR #610 recorded · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
 
 </details>
 

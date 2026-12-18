@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-155-T02",
+  "parent": "F-155",
+  "title": "Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log",
+  "goal": "Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log",
+  "status": "planned",
+  "acceptance": [
+    "Tests that fail first, committed before the change (tools/test-work-items.mjs, test-tools.mjs): the step schema accepts an evidence list (date, text, link) and a checks list (date, by, kind owner or live, result, evidence link) and check:backlog refuses a malformed entry; the live index and work views show them; check-backlog's record-budget message points to the step's evidence field, not docs/archive/evidence-<year>.md; no tool writes to docs/archive/evidence-*.md",
+    "core/tools and tools copies match; npm run test:tools, check:template and lint pass"
+  ],
+  "dependsOn": [
+    "F-155-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 610,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
