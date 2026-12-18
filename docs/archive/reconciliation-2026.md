@@ -467,3 +467,7 @@ F-142-T04 stays implemented with a dated note: its notes disagree on whether it 
 ## 2026-12-17 — merge train #606
 
 Merge train #606: #605, #604, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-18 — merge train #613
+
+Merge train #613: #609, #610, #611, #612, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
