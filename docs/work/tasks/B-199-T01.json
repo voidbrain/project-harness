@@ -4,9 +4,10 @@
   "parent": "B-199",
   "title": "Exclude fork PRs from the train's joining and add a flag that turns joining off",
   "goal": "Exclude fork PRs from the train's joining and add a flag that turns joining off",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Joining excludes cross-repository PRs, and a flag (e.g. --no-join) lets a caller turn joining off; the header and usage name both. Failing test committed first in tools/test-tools.mjs."
+    "Joining excludes cross-repository PRs, and a flag (e.g. --no-join) lets a caller turn joining off; the header and usage name both. Failing test committed first in tools/test-tools.mjs.",
+    "2026-12-20, closed (derived closing, F-034-T02): #622 merged 2026-12-19, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
     "reviewed": "2026-12-19",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
