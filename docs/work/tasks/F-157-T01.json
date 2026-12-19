@@ -4,7 +4,7 @@
   "parent": "F-157",
   "title": "Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release",
   "goal": "A project registry of shared things cannot silently miss one: check:conventions names every shared import the registry neither lists nor allow-lists",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-18 in chat (\"ok both\") approved recording this, every project rather than a NERV-only override",
     "A failing test is committed first: a fixture where a type exported from one file is imported by two pages and is in neither entities nor the allow-list makes check:conventions fail; listing it, or allow-listing it with a reason, makes it pass; an allow-list entry without a reason fails; a project with no docs/entities.json checks nothing",
@@ -12,7 +12,7 @@
     "docs/entities.json gains an optional allow-list (each entry: name or module, file, reason), documented where the registry is (the Angular conventions doc and the template entities example, if any)",
     "Released (CHANGELOG and VERSION through the release procedure) so projects adopt it by reconcile; 𖣂 NERV:F-245-T01 adopts it",
     "Related: F-130 (the registry, closed), F-156 (#611)",
-    "Implemented 2026-12-19 (queue Q-03 batch 8, job branch, not yet pushed or merged; the PR number is named by the batch's PR): the failing test came first (its own commit, tools/test-tools.mjs); angular/tools/check-conventions.mjs names each exported type, interface, class or function, or module, that two or more app files import and the registry neither lists (a name in an entity's names, or its file) nor allow-lists; the optional top-level allow list (name or module, file, reason) fails without a reason, a name or module, or a source file; no registry checks nothing. Documented in angular/docs/agents/angular.md; release 14.9.0 prepared (VERSION, CHANGELOG, upgrade note, package files). Tag and publish stay after the merge ('Releasing', step 4), and NERV:F-245-T01 adopts it by reconcile. Checks run: the new test and the neighbouring check-conventions tests, check:template, check:backlog, format:check, lint; the full test:tools suite is CI's (its git fixtures cannot run in the job sandbox)."
+    "Implemented 2026-12-19 in PR #617 (queue Q-03 batch 8): the failing test came first (its own commit, tools/test-tools.mjs); angular/tools/check-conventions.mjs names each exported type, interface, class or function, or module, that two or more app files import and the registry neither lists (a name in an entity's names, or its file) nor allow-lists; the optional top-level allow list (name or module, file, reason) fails without a reason, a name or module, or a source file; no registry checks nothing. Documented in angular/docs/agents/angular.md; release 14.9.0 prepared (VERSION, CHANGELOG, upgrade note, package files). Tag and publish stay after the merge ('Releasing', step 4), and NERV:F-245-T01 adopts it by reconcile. Checks run: the new test and the neighbouring check-conventions tests, check:template, check:backlog, format:check, lint; the full test:tools suite is CI's (its git fixtures cannot run in the job sandbox)."
   ],
   "dependsOn": [],
   "resources": [
@@ -41,6 +41,10 @@
     {
       "pr": 612,
       "note": "recorded"
+    },
+    {
+      "pr": 617,
+      "note": "implemented"
     }
   ],
   "areas": [

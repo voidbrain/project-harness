@@ -366,8 +366,10 @@ if (existsSync(registry)) {
       );
       const tsApp = app.filter((f) => f.endsWith('.ts'));
       const resolveImport = (from, spec) => {
-        const base = join(dirname(from), spec.replace(/\.[mc]?js$/, ''));
-        return [`${base}.ts`, join(base, 'index.ts')].find((f) => tsApp.includes(f));
+        // an explicit .ts extension is the file as written; a .js one names its .ts source
+        const written = join(dirname(from), spec);
+        const base = written.replace(/\.[mc]?js$/, '');
+        return [written, `${base}.ts`, join(base, 'index.ts')].find((f) => tsApp.includes(f));
       };
       // file\0name (name * : the module as a whole, by a default or namespace import) -> the pages importing it
       const importers = new Map();
@@ -386,7 +388,8 @@ if (existsSync(registry)) {
                   .replace(/^type\s+/, '')
                   .split(/\s+as\s+/)[0],
             )
-            .filter(Boolean);
+            // only a name goes on (a comment in the braces does not): it is put into a regular expression below
+            .filter((n) => IDENT.test(n));
           if (m[1].replace(/\{[^}]*\}/, '').replace(/[\s,]/g, '')) names.push('*');
           for (const n of names) {
             const key = `${target}\0${n}`;
@@ -400,7 +403,7 @@ if (existsSync(registry)) {
         if (name !== '*') {
           const declaration = text[file].match(
             new RegExp(
-              `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:async\\s+)?(?:type|interface|class|function\\*?)\\s+${name.replace(/\$/g, '\\$')}(?![\\w$])`,
+              `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:async\\s+)?(?:type|interface|class|function\\*?)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
               'm',
             ),
           );

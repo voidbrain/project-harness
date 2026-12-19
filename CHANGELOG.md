@@ -8,7 +8,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.9.0". Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: none; no published skill to upload.
 
-- **check:conventions names a shared import the registry misses** (F-157). F-157-T01, #612. Minor: optional. With docs/entities.json, a type, interface, class or function (or a module) that two or more pages import must be listed (an entity's names or file) or allow-listed in the new optional top-level allow list (name or module, file, reason); check:conventions names each one that is neither, and an allow entry without a reason fails. No registry: nothing is checked. Documented in docs/agents/angular.md. Test failing first. 𖣂 NERV:F-245-T01 adopts it.
+- **check:conventions names a shared import the registry misses** (F-157). F-157-T01, #612, #617. Minor: optional. With docs/entities.json, a type, interface, class or function (or a module) that two or more pages import must be listed (an entity's names or file) or allow-listed in the new optional top-level allow list (name or module, file, reason); check:conventions names each one that is neither, and an allow entry without a reason fails. No registry: nothing is checked. A relative import is resolved with or without its .ts or .js extension. Documented in docs/agents/angular.md. Test failing first. 𖣂 NERV:F-245-T01 adopts it.
 
 ## 14.8.2, 2026-12-17
 
