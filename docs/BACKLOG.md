@@ -5,7 +5,7 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 30.5 h across 17 open steps of 7 features and 2 other records. Generated from the task files.
+**Remaining effort:** 31.5 h across 18 open steps of 7 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -55,6 +55,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-17 |
 | Verification | Pending |
 | Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### <a id="b-199"></a>[🐞 B-199](#top)
+
+**merge-when-green's train of one joins fork PRs and PRs sent back**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-199-T01 — Exclude fork PRs from the train's joining and add a flag that turns joining off (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-19, 𖣂 NERV#2023 security review: a train of one joins every other open PR of its base that is not a draft, a train, conflicting or failing and has checks (tools/merge-when-green.mjs ~978-1013, F-141-T02; core/tools/merge-when-green.mjs the same). The filter reads neither isCrossRepository nor any review verdict, so a cross-repository (fork) PR and a PR whose latest verdict is CHANGES join and merge. On a public repository a stranger's green fork PR (a returning contributor's fork runs Actions without approval) can be merged unattended whenever a lander lands one PR; a caller that starts landers unattended cannot turn joining off (--one avoids it only by giving up trains). NERV#2023 works around it with --one. |
+| **Reproduce** | In a test with a fake gh: list #1 (green, named) and #2 (green, isCrossRepository true, not named); run merge-when-green 1: #2 joins the train and merges. |
+| **Check** | Joining excludes cross-repository PRs, and a flag (e.g. --no-join) lets a caller turn joining off; the header and usage name both. Failing test committed first in tools/test-tools.mjs. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-199-t01"></a>B-199-T01 — Exclude fork PRs from the train's joining and add a flag that turns joining off | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-199.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-19 |
+| Verification | Pending |
+| Reviewed | 2026-12-19 |
 
 </details>
 
