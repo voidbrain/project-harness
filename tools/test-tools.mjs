@@ -3248,6 +3248,32 @@ test('F-157-T01: check-conventions names a shared import the registry neither li
   }
 });
 
+// F-157-T01 review: an import written with its .ts extension (Node native TypeScript) is resolved as written, and text
+// in the braces that is not a name (a comment) is skipped, never put into a regular expression.
+test('F-157-T01: check-conventions resolves .ts import specifiers and skips non-names in the braces', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts': 'export interface Step { id: string }\n',
+    'src/app/a.ts': 'import type { Step } from "../core/steps.ts";\nconst a: Step = { id: "a" };\n',
+    'src/app/b.ts': 'import { Step } from "../core/steps.ts";\nconst b: Step = { id: "b" };\n',
+    'src/core/rows.ts': 'export interface Row { id: string }\n',
+    'src/app/c.ts': 'import {\n  Row, // the row (see a.ts\n} from "../core/rows";\nconst c: Row = { id: "c" };\n',
+    'src/app/d.ts': 'import {\n  Row, // the row (see a.ts\n} from "../core/rows";\nconst d: Row = { id: "d" };\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/core\/steps\.ts:1: Step is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+  assert.match(r.out, /src\/core\/rows\.ts:1: Row is imported by 2 pages \(src\/app\/c\.ts, src\/app\/d\.ts\)/);
+  assert.doesNotMatch(r.out, /SyntaxError|Invalid regular expression/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
