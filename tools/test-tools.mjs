@@ -3197,7 +3197,8 @@ test('F-157-T01: check-conventions names a shared import the registry neither li
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
     'src/core/steps.ts': 'export interface Step { id: string }\nexport function once() { return 1; }\n',
-    'src/app/a.ts': 'import type { Step } from "../core/steps";\nimport { once } from "../core/steps";\nconst a: Step = { id: String(once()) };\n',
+    'src/app/a.ts':
+      'import type { Step } from "../core/steps";\nimport { once } from "../core/steps";\nconst a: Step = { id: String(once()) };\n',
     'src/app/b.ts': 'import {\n  type Step as Row,\n} from "../core/steps";\nconst b: Row = { id: "b" };\n',
   });
   // No registry: nothing is checked.
@@ -3211,14 +3212,13 @@ test('F-157-T01: check-conventions names a shared import the registry neither li
   assert.doesNotMatch(r.out, /once/);
   // Listing it by name passes.
   write(dir, {
-    'docs/entities.json': { version: 1, entities: [{ id: 's', file: 'src/core/other.ts', names: ['Step'] }] },
-    'src/core/other.ts': 'export const other = 1;\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 's', file: 'src/core/steps.ts', names: ['Step'] }] },
   });
   r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 0, r.out);
-  // Listing its module (the entity's file) passes.
+  // Listing its module (the entity's file) passes, whatever names the entity lists.
   write(dir, {
-    'docs/entities.json': { version: 1, entities: [{ id: 's', file: 'src/core/steps.ts', names: ['Other'] }] },
+    'docs/entities.json': { version: 1, entities: [{ id: 's', file: 'src/core/steps.ts', names: ['once'] }] },
   });
   r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 0, r.out);
@@ -3241,7 +3241,10 @@ test('F-157-T01: check-conventions names a shared import the registry neither li
     write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft' }], allow: [entry] } });
     r = run(dir, 'check-conventions.mjs');
     assert.equal(r.code, 1, JSON.stringify(entry));
-    assert.match(r.out, /docs\/entities\.json allow: each entry needs a name or module, a file \(a source file\) and a reason/);
+    assert.match(
+      r.out,
+      /docs\/entities\.json allow: each entry needs a name or module, a file \(a source file\) and a reason/,
+    );
   }
 });
 
