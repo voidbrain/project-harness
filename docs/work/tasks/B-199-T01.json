@@ -4,7 +4,7 @@
   "parent": "B-199",
   "title": "Exclude fork PRs from the train's joining and add a flag that turns joining off",
   "goal": "Exclude fork PRs from the train's joining and add a flag that turns joining off",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Joining excludes cross-repository PRs, and a flag (e.g. --no-join) lets a caller turn joining off; the header and usage name both. Failing test committed first in tools/test-tools.mjs."
   ],
