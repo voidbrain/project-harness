@@ -17,7 +17,7 @@ The rules are split by trigger so an agent reads only what its task needs (F-076
 | move the ledger header, add a backlog reconcile entry or edit Other changes (not with live views) | [ledger header](backlog/ledger-header.md) | Ledger header |
 | track the outcome of a procedure | [outcomes](backlog/outcomes.md) | Procedures and tracked outcomes |
 | change documentation | [documentation](backlog/documentation.md) | Documentation consistency |
-| close a record (it stays in place) or read the frozen archive | [closure](backlog/closure.md) | Closure and archives |
+| close a record (it stays in place from F-154-T02) or read the frozen archive | [closure](backlog/closure.md) | Closure and archives |
 | touch another repository or a solution | [ownership](backlog/ownership.md) | One repository, one backlog (Ownership rejection and dependency direction, Solution coordinators) |
 | add a prerequisite or reorder the queue | [ordering](backlog/ordering.md) | Linked prerequisites (optional), Optional work queue |
 | pin or run an evaluation dependency | [evaluations](backlog/evaluations.md) | Evaluation dependencies |
