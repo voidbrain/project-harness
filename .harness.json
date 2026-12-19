@@ -173,7 +173,7 @@
         "core/tools/archive-recap.mjs",
         "tools/archive-recap.mjs"
       ],
-      "then": "Regenerate the weekly closure index without changing archived record lines.",
+      "then": "Regenerate the weekly closure index without changing archived record lines; until F-154-T02/T03 (closing leaves records in place, the recap becomes a query on the live index or the generated closed view), then a frozen archive's recap block stays as it is.",
       "run": "npm run archive:recap",
       "checked": "check:archive-recap, check:backlog history guard and owned fixtures",
       "after": []
