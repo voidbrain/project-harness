@@ -1295,6 +1295,33 @@ test('B-196: check:work exempts the records a stacked PR inherits from the PRs i
   assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #9`));
 });
 
+// B-197: a fork PR whose head branch has the checked-out branch's name is another PR, not this branch's own.
+test('B-197: check:work compares a cross-repository PR on a same-name branch, not the in-repo PR of the branch', (t) => {
+  const root = copy(t);
+  const git = fixtureGit(root);
+  const outsideCi = (prs) => ({ ...ghBin(root, prs), GITHUB_EVENT_PATH: '' });
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('checkout', '-q', '-b', 'work');
+  const r = addRecord(root, ghBin(root, []), 'on the branch');
+  assert.equal(r.status, 0, r.stderr);
+  const id = madeId(r);
+  git('add', '-A');
+  git('commit', '-qm', 'branch adds a record');
+  const files = [{ path: `docs/work/records/${id}.md` }, { path: `docs/work/tasks/${id}-T01.json` }];
+  const own = { number: 6, headRefName: 'work', baseRefName: 'main', files };
+  let check = withEnv(root, outsideCi([own]), 'tools/work-items.mjs', 'check');
+  assert.equal(check.status, 0, check.stderr);
+  check = withEnv(
+    root,
+    outsideCi([own, { number: 9, headRefName: 'work', baseRefName: 'main', isCrossRepository: true, files }]),
+    'tools/work-items.mjs',
+    'check',
+  );
+  assert.notEqual(check.status, 0, check.stdout);
+  assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #9`));
+  assert.doesNotMatch(check.stderr, /open PR #6/);
+});
+
 // B-181: a branch pushed without a PR holds its new IDs too; new.mjs reads the remote branches of the last 30 days.
 function pushBranch(root, name, files, committed) {
   const git = fixtureGit(root);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-18T22:44:36.279Z",
+  "reviewed": "2026-12-19T02:45:54.759Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -75,7 +75,7 @@
     "docs/backlog/steps.md": "e480d9ca8a80c1df06c0c3c627cc8ce53c494f1f5e779ccf1487b9dcdf250ba5",
     "tools/task-claims.mjs": "38e261747c07a61846dc2a215ad3355f2c4556bca08317cf999a75728580953e",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "2a36d681f659b0bf3071584cb84e4cb8f2a49f589038f6d3b16eb58bd2969870"
+    "tools/work-items.mjs": "f44834be5ab163177b8b987c948f7925257048e14ebca49af2e9d07b6e333404"
   },
   "measurements": {
     "samples": 3,
@@ -495,6 +495,12 @@
       "disposition": "implemented",
       "target": "core/docs/agents/architecture-review.md",
       "evidence": "F-158-T01 in #614 (owner 2026-12-18, NERV B-460: harness for all): the architecture review asks whether a change moves a duty to another actor; closed steps and notes naming the old actor are re-verified or get a step. Case: NERV F-185-T05 planned batch closing for one agent per batch, F-185-T04 moved to one job per step, nothing wrote the closing."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-197-T01 in #618: check:work's B-167 filter skips only the in-repository PR of the checked-out branch; a cross-repository (fork) PR on a same-name branch is still compared; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests"
     }
   ]
 }

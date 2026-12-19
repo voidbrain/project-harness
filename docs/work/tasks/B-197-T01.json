@@ -4,7 +4,7 @@
   "parent": "B-197",
   "title": "check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name",
   "goal": "check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "check:work fails naming open PR #9 when a cross-repository PR on a same-name branch adds the same ID; the in-repo PR of the branch is still no clash; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 602,
       "note": "recorded"
+    },
+    {
+      "pr": 618,
+      "note": "fix"
     }
   ],
   "areas": [
