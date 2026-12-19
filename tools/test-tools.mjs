@@ -3185,6 +3185,66 @@ test('B-161: check-conventions reports a helper defined again, not a local value
   for (const f of ['a', 'b', 'c', 'c2', 'c3']) assert.doesNotMatch(r.out, new RegExp(`src/app/${f}\\.ts`), f);
 });
 
+// F-157-T01: a registry cannot silently miss a shared thing. A type, interface, class or function (or a module) that two
+// or more pages import is listed in docs/entities.json (names, or its file) or allow-listed there with a reason.
+test('F-157-T01: check-conventions names a shared import the registry neither lists nor allow-lists', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts': 'export interface Step { id: string }\nexport function once() { return 1; }\n',
+    'src/app/a.ts': 'import type { Step } from "../core/steps";\nimport { once } from "../core/steps";\nconst a: Step = { id: String(once()) };\n',
+    'src/app/b.ts': 'import {\n  type Step as Row,\n} from "../core/steps";\nconst b: Row = { id: "b" };\n',
+  });
+  // No registry: nothing is checked.
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // A registry that lists neither the type nor its module: Step (two pages) is named, once (one page) is not.
+  write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft', module: 'none yet' }] } });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/core\/steps\.ts:1: Step is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+  assert.doesNotMatch(r.out, /once/);
+  // Listing it by name passes.
+  write(dir, {
+    'docs/entities.json': { version: 1, entities: [{ id: 's', file: 'src/core/other.ts', names: ['Step'] }] },
+    'src/core/other.ts': 'export const other = 1;\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // Listing its module (the entity's file) passes.
+  write(dir, {
+    'docs/entities.json': { version: 1, entities: [{ id: 's', file: 'src/core/steps.ts', names: ['Other'] }] },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // Allow-listing it with a reason passes; the module form covers every name of the file.
+  for (const entry of [
+    { name: 'Step', file: 'src/core/steps.ts', reason: 'a plain data shape, no rule to keep in one place' },
+    { module: 'steps', file: 'src/core/steps.ts', reason: 'a plain data shape, no rule to keep in one place' },
+  ]) {
+    write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft' }], allow: [entry] } });
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 0, r.out);
+  }
+  // An allow-list entry without a reason (or name/module, or a source file) fails.
+  for (const entry of [
+    { name: 'Step', file: 'src/core/steps.ts' },
+    { name: 'Step', file: 'src/core/steps.ts', reason: '  ' },
+    { file: 'src/core/steps.ts', reason: 'why' },
+    { name: 'Step', file: 'src/core/missing.ts', reason: 'why' },
+  ]) {
+    write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft' }], allow: [entry] } });
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, JSON.stringify(entry));
+    assert.match(r.out, /docs\/entities\.json allow: each entry needs a name or module, a file \(a source file\) and a reason/);
+  }
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
