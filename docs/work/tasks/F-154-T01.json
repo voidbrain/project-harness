@@ -4,7 +4,7 @@
   "parent": "F-154",
   "title": "Change the archiving rule: closing leaves the record in place, the year archive is frozen",
   "goal": "Change the archiving rule: closing leaves the record in place, the year archive is frozen",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "core/docs/BACKLOG-RULES.md (closure row and summary), core/docs/backlog/closure.md, records-json.md, ledger-header.md, ordering.md, steps.md and the parallel-work pages say: closing sets status closed and the date and the record stays in docs/work/records and docs/work/tasks; docs/archive/backlog-<year>.md is frozen historical evidence, read-only, no appends; the closing sweep only closes; the weekly closure recap is a query on the live index; a project without a live index reads a generated closed view; this repository's copies match (check:template passes)",
     "Rule change, done under rule review (docs/agents/rule-review.md, \"Periodic rule consolidation\"): the step lists each old location, the requirement it enforced, its new owner and why; no safeguard is removed: the archive-only-grows safeguard becomes \"the frozen archive never changes\"; check:rules and rule-load --check --strict pass"
@@ -37,6 +37,10 @@
     {
       "pr": 609,
       "note": "recorded"
+    },
+    {
+      "pr": 619,
+      "note": "queue coding job"
     }
   ],
   "areas": [

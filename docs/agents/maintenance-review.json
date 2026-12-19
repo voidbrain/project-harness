@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-18T22:44:36.279Z",
+  "reviewed": "2026-12-19T05:38:17.556Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
     "APPLY.md": "3e7e39645908ca224e65029cc167c44df309e02cfa31bd9882a391b6261d8089",
     "core/AGENTS.md": "3db236bf72d7a5514ac9aaa3361ac221a780ee751530f580387813fba9ded777",
-    "core/docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
-    "core/docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
+    "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
+    "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
@@ -20,12 +20,12 @@
     "core/tools/friction.mjs": "9fc02400105e8fcccf315dba6de9fb31fe77ef1668321441e970506adfcfd8b4",
     "core/tools/maintenance.mjs": "fdbb2688e42004cfc45a21f739a4f437b8e8b90c898fc24f9e212f220342019d",
     "core/tools/work-usage.mjs": "dce1d86985bebe45ab0885608d76ef5cf9d0d15e422e52c9939991383d58df20",
-    "docs/BACKLOG-RULES.md": "60adc82413530a40d7a28233fdabfa1ea8ec20bbeea5bb1594b37ce0477be610",
+    "docs/BACKLOG-RULES.md": "6961cd274ad73ccf5a61e9d9810f1f02b51e466c9d1ec2c94dc32dd590fb3cad",
     "docs/agents/architecture-review.md": "8ce97ccb0de183650bf4cd7f53ddeeb859c4d8eddb41e18dfdb3852115154059",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f5c1a31b0405e4c7c9d8752cf5a3565b2b5517cf5c1ca84b8840d377e0c32268",
-    "docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
-    "docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
+    "docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
+    "docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -33,7 +33,7 @@
     "docs/agents/parallel-work-landing.md": "dda2b7b76751564219811839832cf72eae0031ad54853cb247d518e96c1fae6e",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "cbd4dce910164fdff4deb778f427eeb1932b034961f8f0974fa684ded840ebda",
-    "docs/agents/parallel-work-tasks.md": "bbb6ce338d8fb12c2d36633480dff9a5d013037b886f9419d8ffba83bffe397c",
+    "docs/agents/parallel-work-tasks.md": "66893af19593fc5b0c7d1e683fc5f1c7251c07e7b4004647de40be3d7a491618",
     "docs/agents/parallel-work.md": "4b56a082615a95e2b3a0d175d18ae567748c883bf362ff54f104bb3b5ae6811d",
     "docs/agents/procedures.md": "01b236507a63e53a9419e8bfd9cd658f56f6020755a5c8f799ca8323b7cddf54",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
@@ -58,24 +58,24 @@
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
     "docs/apply/write-tools.md": "57564c815e26573e77b10166a05baa10a53686f5f5042d529a7238d60d9bf361",
-    "docs/backlog/closure.md": "621d7de170f1cf91b1fdbcbe5024f298a1c72f8fb754af8bae3a1c282d5a3ce1",
+    "docs/backlog/closure.md": "a12d17d048a26b0c5e29fcd1ce4483f336ad223ea1078b71905027f4e36e0b4f",
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
     "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
     "docs/backlog/feature-plans.md": "1de8df9ba6d0e736aa7abd0ae59c41d6a81c631215824f0d80398294a8b6e1a0",
     "docs/backlog/human-action.md": "b260512f54a80f0cda65e7b3ff9a45d3b8005de8653071d62b285bd57637c68a",
-    "docs/backlog/ledger-header.md": "fd567f899c50abc9980af3351d5f475db62df57c52299e2d2021dd08b7d48996",
-    "docs/backlog/ordering.md": "d8ce4bc274180852634c5cc33517346653c35c60aac4db669525358c74c43db2",
+    "docs/backlog/ledger-header.md": "d1a81e1a8c178958632af0e83624df275b6e58dacc84c7092cce4fb1a798b812",
+    "docs/backlog/ordering.md": "e301f0fcfc895ec535ae33e9f27cb6313debc39acaa35e465deab3db62320d39",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records-json.md": "087495426ed6cee4bb8c3577b70014c38c53bd8ae48656f534b1a63e1cee6ca4",
-    "docs/backlog/records.md": "3817178af883491d16f4a9dc43795655080b6e9e2d029d87d77efd47fc65662c",
-    "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
+    "docs/backlog/records-json.md": "7d0f312ef09b454b0878c53f9a3d9a0702b31e52d253e277f3b72d9d5d302bde",
+    "docs/backlog/records.md": "b51fcf31f06009533928ac631065b3fb7821f096575ac417924bcd2f7ac1d4db",
+    "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "e69c66ee9246ae03a21228d0e2373ac626a41ba18782d4ab28a7dfe8ecc1755f",
-    "docs/backlog/steps.md": "e480d9ca8a80c1df06c0c3c627cc8ce53c494f1f5e779ccf1487b9dcdf250ba5",
+    "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
     "tools/task-claims.mjs": "38e261747c07a61846dc2a215ad3355f2c4556bca08317cf999a75728580953e",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "2a36d681f659b0bf3071584cb84e4cb8f2a49f589038f6d3b16eb58bd2969870"
+    "tools/work-items.mjs": "f44834be5ab163177b8b987c948f7925257048e14ebca49af2e9d07b6e333404"
   },
   "measurements": {
     "samples": 3,
@@ -495,6 +495,24 @@
       "disposition": "implemented",
       "target": "core/docs/agents/architecture-review.md",
       "evidence": "F-158-T01 in #614 (owner 2026-12-18, NERV B-460: harness for all): the architecture review asks whether a change moves a duty to another actor; closed steps and notes naming the old actor are re-verified or get a step. Case: NERV F-185-T05 planned batch closing for one agent per batch, F-185-T04 moved to one job per step, nothing wrote the closing."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-197-T01 in #618: check:work's B-167 filter skips only the in-repository PR of the checked-out branch; a cross-repository (fork) PR on a same-name branch is still compared; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/backlog/closure.md",
+      "evidence": "F-154-T01 in #619 (owner 2026-12-18, approve): closing leaves the record in place and docs/archive/backlog-<year>.md is frozen, stated as the rule from F-154-T02; until then work:close and check:backlog behave as before and the page says so. The only-grows and never-truncate rules still cover evidence-<year>.md, reconciliation-<year>.md and plans/; an orphaned notes folder still waits for the owner. Docs only; the tools change in F-154-T02, the closed view in F-154-T03. Second review: docs/work/layout.json's Closed row matches core/docs/BACKLOG.md; records-json.md keeps a closed record's JSON only from F-154-T02; the archive-recap wording (copied stamp, links to each week's first section, no migration without an index) stays until F-154-T02/T03."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/audit-outputs.md",
+      "evidence": "F-153-T01 in #623: rule consolidation by trigger (rule-review.md, \"Periodic rule consolidation\"): audit.md baseline, area-result, due-audit and coordinator text and audit-findings.md Reference and closing text moved to audit-outputs.md (root and core/ identical), each old place keeps a short statement and a pointer; the \"Baseline and area results\" bullets reword the original sentences, the other moved text is unchanged; every requirement traced to its new owner, none dropped (review of #623); the audit trigger reads 4,747 tokens, rule-load --check --strict, check:rules and check:template pass"
     }
   ]
 }
