@@ -5,7 +5,7 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 31 h across 18 open steps of 8 features and 2 other records. Generated from the task files.
+**Remaining effort:** 30.5 h across 17 open steps of 7 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -251,9 +251,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-158-T01 — Add the moved-duty question to the architecture review table (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -263,10 +263,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-158-t01"></a>F-158-T01 — Add the moved-duty question to the architecture review table | — | 0 h | 0.5 h | Implemented; verification pending | templates-and-rules | PR #614 implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-158-t01"></a>F-158-T01 — Add the moved-duty question to the architecture review table | — | 0 h | Completed | PR #614 implemented; PR #616 derived closing 2026-12-19 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -275,7 +282,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-158-T01: PR #614 implemented. — |
+| PR / evidence | Steps: F-158-T01: PR #614 implemented; PR #616 derived closing 2026-12-19. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -514,9 +521,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-197-T01 — check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name (Planned).
+💻 **→** Next: B-197-T01 — check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -528,7 +535,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-197-t01"></a>B-197-T01 — check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name | — | 0 h | 1 h | Planned | agent-speed | PR #602 recorded |
+| 🟢 Small | <a id="b-197-t01"></a>B-197-T01 — check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #602 recorded; PR #618 fix |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -538,7 +545,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-197-T01: PR #602 recorded. — |
+| PR / evidence | Steps: B-197-T01: PR #602 recorded; PR #618 fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |

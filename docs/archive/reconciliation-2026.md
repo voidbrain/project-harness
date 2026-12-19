@@ -475,3 +475,7 @@ Merge train #613: #609, #610, #611, #612, merged together from main and tested b
 ## 2026-12-18 — merge train #615
 
 Merge train #615: #614, #608, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-19 — merge train #620
+
+Merge train #620: #618, #616, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

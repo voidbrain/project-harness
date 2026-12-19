@@ -1955,7 +1955,7 @@ function assertNewIdsFree(root, config) {
     .filter(
       (pr) =>
         pr.number !== event?.number &&
-        pr.headRefName !== current &&
+        (pr.isCrossRepository || pr.headRefName !== current) && // B-197: a fork's same-name branch
         !pr.headRefName?.startsWith('train/') &&
         !stackedOn.has(pr.number),
     )
