@@ -998,7 +998,7 @@ if (trainSize) {
             !prs.includes(String(p.number)) &&
             !dropped.has(String(p.number)) &&
             !p.isDraft &&
-            !p.isCrossRepository && // B-199: a fork's PR is never taken unattended
+            p.isCrossRepository === false && // B-199: a fork's PR, or one whose field is missing, is never taken unattended
             (p.statusCheckRollup ?? []).length && // review of #471: a PR with no checks would be waited for forever
             p.mergeable !== 'CONFLICTING' &&
             !p.headRefName.startsWith('train/') &&

@@ -194,6 +194,7 @@ const setup = (t, branches, { views = false, files = {} } = {}) => {
     state: 'OPEN',
     mergeable: 'MERGEABLE',
     isDraft: false,
+    isCrossRepository: false,
     headRefOid: heads[n],
     headRefName: `pr-${n}`,
     baseRefName: 'main',
@@ -786,18 +787,31 @@ test("merge-when-green: a single ready PR waits for the repository's other ready
   assert.deepEqual(f.log(), ['create 101 train/7-8-9 Merge train: #7, #8, #9', 'merge 101']);
 });
 
-test('merge-when-green: a fork PR never joins a train, and --no-join turns joining off (B-199-T01)', (t) => {
-  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
-  // #8 is a green fork PR, #9 a green PR of this repository; neither is named
-  f.state({ 7: f.pr(7), 8: f.pr(8, { isCrossRepository: true }), 9: f.pr(9) });
-  let r = f.run(['7']);
+test('merge-when-green: a fork PR never joins a train, nor one whose fork field is missing (B-199-T01)', (t) => {
+  const f = setup(t, {
+    7: { 'a.txt': 'seven\n' },
+    8: { 'b.txt': 'eight\n' },
+    9: { 'c.txt': 'nine\n' },
+    10: { 'd.txt': 'ten\n' },
+  });
+  // #8 is a green fork PR, #10 a green PR with no isCrossRepository field, #9 a green PR of this repository; none is named
+  f.state({
+    7: f.pr(7),
+    8: f.pr(8, { isCrossRepository: true }),
+    9: f.pr(9),
+    10: f.pr(10, { isCrossRepository: undefined }),
+  });
+  const r = f.run(['7']);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /#9: another ready PR of this repository; it joins the train/);
-  assert.doesNotMatch(r.out, /#8:/);
+  assert.doesNotMatch(r.out, /#8:|#10:/);
   assert.deepEqual(f.log(), ['create 101 train/7-9 Merge train: #7, #9', 'merge 101']);
-  // --no-join: nothing joins, the named PR lands alone
+});
+
+test('merge-when-green --no-join: nothing joins, the named PR lands alone (B-199-T01)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 9: { 'c.txt': 'nine\n' } });
   f.state({ 7: f.pr(7), 9: f.pr(9) });
-  r = f.run(['--no-join', '7']);
+  const r = f.run(['--no-join', '7']);
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /joins the train/);
   assert.deepEqual(f.log(), ['merge 7']);
