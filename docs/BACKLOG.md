@@ -5,7 +5,7 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 31.5 h across 18 open steps of 7 features and 3 other records. Generated from the task files.
+**Remaining effort:** 33.5 h across 19 open steps of 7 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -427,47 +427,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-157"></a>[✨ F-157](#top)
-
-**check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-18 in chat ("ok both"), from 𖣂 NERV:F-245-T01. The optional registry docs/entities.json (F-130-T02, closed; angular/tools/check-conventions.mjs ~261-320) refuses code that redefines a listed entity, but nothing says the list is complete: a shared type or module nobody listed is not protected. NERV's own registry calls itself 'a first pass, not exhaustive'. The owner chose every project over a NERV-only override because tools/check-conventions.mjs is a copied Harness file. Related, not duplicates: F-130 (the registry, closed), F-156 (#611, change impact names architecture sections; same NERV record F-245, a different step). |
-| **Reproduce** | In a project with docs/entities.json, export a type from one source file and import it from two pages, list it nowhere: npm run check:conventions passes. |
-| **Check** | With docs/entities.json present, check:conventions fails on a type, interface, class or module (never a function, constant or enum: owner 2026-12-19) imported by two or more pages (app source files it already reads, tests excluded) that the registry neither lists nor allow-lists; an allow-list entry (name or module, file, reason) without a reason fails; no registry still checks nothing; a failing test first; released, then adopted by 𖣂 NERV:F-245-T01. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-157-t01"></a>F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release | — | 0 h | 4 h | Implemented; verification pending | one-version | PR #612 recorded; PR #617 implemented |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-157.md) · [Notes](work/notes/F-157/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-157-T01: PR #612 recorded; PR #617 implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-18 |
-| Verification | Pending |
-| Reviewed | 2026-12-18 |
-
-</details>
-
----
-
 ### <a id="f-154"></a>[✨ F-154](#top)
 
 **Closing a record leaves it in place; the year archive is frozen**
@@ -502,6 +461,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job · F-154-T02: PR #609 recorded · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### <a id="f-157"></a>[✨ F-157](#top)
+
+**check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-18 in chat ("ok both"), from 𖣂 NERV:F-245-T01. The optional registry docs/entities.json (F-130-T02, closed; angular/tools/check-conventions.mjs ~261-320) refuses code that redefines a listed entity, but nothing says the list is complete: a shared type or module nobody listed is not protected. NERV's own registry calls itself 'a first pass, not exhaustive'. The owner chose every project over a NERV-only override because tools/check-conventions.mjs is a copied Harness file. Related, not duplicates: F-130 (the registry, closed), F-156 (#611, change impact names architecture sections; same NERV record F-245, a different step). |
+| **Reproduce** | In a project with docs/entities.json, export a type from one source file and import it from two pages, list it nowhere: npm run check:conventions passes. |
+| **Check** | With docs/entities.json present, check:conventions fails on a type, interface, class or module (never a function, constant or enum: owner 2026-12-19) imported by two or more pages (app source files it already reads, tests excluded) that the registry neither lists nor allow-lists; an allow-list entry (name or module, file, reason) without a reason fails; no registry still checks nothing; a failing test first; released, then adopted by 𖣂 NERV:F-245-T01. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-157-t01"></a>F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release | — | 0 h | 4 h | Implemented; verification pending | — | [F-157-T02](#f-157-t02) | one-version | PR #612 recorded; PR #617 implemented |
+| 🟡 Medium | <a id="f-157-t02"></a>F-157-T02 — Registry completeness check: no module finding for function-only modules, and a message for barrel re-exports | — | 0 h | 2 h | Planned | [F-157-T01](#f-157-t01) | — | one-version | PR #627 follow-ups recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 6 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-157.md) · [Notes](work/notes/F-157/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-157-T01: PR #612 recorded; PR #617 implemented · F-157-T02: PR #627 follow-ups recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |

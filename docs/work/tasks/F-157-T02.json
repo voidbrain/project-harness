@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-157-T02",
+  "parent": "F-157",
+  "title": "Registry completeness check: no module finding for function-only modules, and a message for barrel re-exports",
+  "goal": "Registry completeness check: no module finding for function-only modules, and a message for barrel re-exports",
+  "status": "planned",
+  "acceptance": [
+    "Review of #617 (2026-12-19, APPROVE with should-fix): a default or namespace import of a module that exports only functions or constants is not reported (owner 2026-12-19: never a function); a type re-exported through a barrel (export type {X} from) is followed to its declaration or named in a message, never skipped silently",
+    "Failing tests first for both; also an apostrophe in a comment inside import braces no longer skips the import",
+    "Notes for later, not this step: tsconfig paths aliases; a name listed under one entity counts for other files"
+  ],
+  "dependsOn": [
+    "F-157-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-19",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 627,
+      "note": "follow-ups recorded"
+    }
+  ],
+  "areas": [
+    "one-version"
+  ]
+}
