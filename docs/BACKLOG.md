@@ -435,7 +435,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-154-T01 — Change the archiving rule: closing leaves the record in place, the year archive is frozen (Planned).
+💻 **→** Next: F-154-T01 — Change the archiving rule: closing leaves the record in place, the year archive is frozen (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -447,7 +447,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-154-t01"></a>F-154-T01 — Change the archiving rule: closing leaves the record in place, the year archive is frozen | — | 0 h | 2 h | Planned | — | [F-154-T02](#f-154-t02) | templates-and-rules | PR #609 recorded |
+| 🟡 Medium | <a id="f-154-t01"></a>F-154-T01 — Change the archiving rule: closing leaves the record in place, the year archive is frozen | — | 0 h | 2 h | Implemented; verification pending | — | [F-154-T02](#f-154-t02) | templates-and-rules | PR #609 recorded; PR #619 queue coding job |
 | 🟡 Medium | <a id="f-154-t02"></a>F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged | — | 0 h | 3 h | Planned | [F-154-T01](#f-154-t01) | [F-154-T03](#f-154-t03) | templates-and-rules | PR #609 recorded |
 | 🟡 Medium | <a id="f-154-t03"></a>F-154-T03 — Generated closed view for projects without a live index | — | 0 h | 2 h | Planned | [F-154-T02](#f-154-t02) | [F-154-T04](#f-154-t04) | templates-and-rules | PR #609 recorded |
 | 🟢 Small | <a id="f-154-t04"></a>F-154-T04 — Release the closing-in-place change | — | 0 h | 0.5 h | Planned | [F-154-T03](#f-154-t03) | — | templates-and-rules | PR #609 recorded |
@@ -456,11 +456,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-154.md)
+[Full notes & evidence](work/records/F-154.md) · [Notes](work/notes/F-154/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-154-T01: PR #609 recorded · F-154-T02: PR #609 recorded · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
+| PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job · F-154-T02: PR #609 recorded · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -673,7 +673,7 @@ Earlier release notes (v2.2.2 – v4.7.0) are archived in [Reconciliation log](a
 | **🟡 Implemented** | Code exists; required verification remains pending. | - **Verified** when all acceptance checks pass (automated ones: the merged PR's green CI run)<br>- Open or Investigate if a check fails<br>- **Blocked** if a required check cannot proceed. | Coloured |
 | **🟢 Verified** | All acceptance checks passed; date, method and evidence recorded, including human/device checks when required. | - **Closed** when no action remains and resolution is recorded<br>- **Open** or **Investigate** if new evidence invalidates verification. Do not leave completed items here indefinitely. | Coloured |
 | **🟣 Blocked** | Specific blocker, affected work/check and resume condition recorded. | - Return to **Open**, **Investigate** or **Implemented** when unblocked<br>- **Verified** only after all checks pass<br>- **Closed** if cancelled/superseded, with reason. | Grey ◻️ |
-| **🔵 Closed** | Resolution recorded and item archived. | - **Open** or **Investigate** if reopened by new evidence<br>Retain ID, original Opened date and historical closure record. | Grey ◻️ |
+| **🔵 Closed** | Resolution recorded and item closed; the record stays in place (from F-154-T02; until then `work:close` archives it). | - **Open** or **Investigate** if reopened by new evidence<br>Retain ID, original Opened date and historical closure record. | Grey ◻️ |
 
 Follow [Backlog rules](BACKLOG-RULES.md) for updating records, reconciling PR/CI evidence, stale-state review, closure/archiving, human dependencies and table validation. Preserve stable IDs and existing user edits.
 
