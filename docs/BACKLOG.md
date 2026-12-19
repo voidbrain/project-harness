@@ -66,9 +66,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-199-T01 — Exclude fork PRs from the train's joining and add a flag that turns joining off (Planned).
+💻 **→** Next: B-199-T01 — Exclude fork PRs from the train's joining and add a flag that turns joining off (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -78,19 +78,19 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-199-t01"></a>B-199-T01 — Exclude fork PRs from the train's joining and add a flag that turns joining off | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-199-t01"></a>B-199-T01 — Exclude fork PRs from the train's joining and add a flag that turns joining off | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #622 queue coding job |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-199.md)
+[Full notes & evidence](work/records/B-199.md) · [Notes](work/notes/B-199/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-199-T01: PR #622 queue coding job. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-19 |
@@ -251,9 +251,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-153-T01 — Give the audit trigger room under its rule-load budget (Planned).
+💻 **→** Next: F-153-T01 — Give the audit trigger room under its rule-load budget (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -265,7 +265,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-153-t01"></a>F-153-T01 — Give the audit trigger room under its rule-load budget | — | 0 h | 1 h | Planned | templates-and-rules | PR #602 recorded |
+| 🟢 Small | <a id="f-153-t01"></a>F-153-T01 — Give the audit trigger room under its rule-load budget | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #602 recorded; PR #623 queue coding job |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -275,7 +275,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-153-T01: PR #602 recorded. — |
+| PR / evidence | Steps: F-153-T01: PR #602 recorded; PR #623 queue coding job. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
