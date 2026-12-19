@@ -89,6 +89,7 @@
     "backlogDays": 1
   },
   "impact": [],
+  "architecture": [],
   "couplings": [],
   "outside": [],
   "pages": [],

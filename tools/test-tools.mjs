@@ -924,6 +924,72 @@ test('check-freshness: inputs set a row off like code; a changed side of a coupl
   );
 });
 
+// F-156-T01: a project declares the boundary files of each architecture section; a branch that changes one is told
+// the exact section (file and heading); a change outside every boundary names none.
+const architectureStamp = {
+  impact: [{ id: 'core', when: ['src/**'], then: 'add a regression test', checked: 'CI' }],
+  architecture: [
+    {
+      file: 'docs/architecture.md',
+      heading: 'Sandbox',
+      boundary: ['src/sandbox/**', 'src/runner-env.ts'],
+    },
+    {
+      file: 'docs/architecture.md',
+      heading: 'Commands',
+      boundary: ['src/cli/**'],
+      generated: { command: 'npm run docs:commands', checked: 'npm run check:docs' },
+    },
+  ],
+};
+
+test('F-156-T01: check-freshness names the architecture section a changed boundary file feeds', (t) => {
+  const dir = freshProject(t, { stamp: architectureStamp });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/sandbox/policy.ts': 'x\n' });
+  const out = freshness(dir).out;
+  assert.match(out, /Architecture section "Sandbox" \(docs\/architecture\.md\): src\/sandbox\/policy\.ts changed/);
+  assert.doesNotMatch(out, /Architecture section "Commands"/);
+  assert.match(out, /Impact 1\/1 \(core\): add a regression test/, 'the broad row keeps its regression-test duty');
+});
+
+test('F-156-T01: a change outside every declared boundary names no architecture section', (t) => {
+  const dir = freshProject(t, { stamp: architectureStamp });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/ui/button.ts': 'x\n' });
+  const out = freshness(dir).out;
+  assert.doesNotMatch(out, /Architecture section/);
+  assert.match(out, /Impact 1\/1 \(core\)/);
+});
+
+test('F-156-T01: a generated architecture section is a derived output: the generator runs, the prose is not reviewed', (t) => {
+  const dir = freshProject(t, { stamp: architectureStamp });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/cli/run.ts': 'x\n' });
+  const out = freshness(dir).out;
+  assert.match(
+    out,
+    /Architecture section "Commands" \(docs\/architecture\.md\): src\/cli\/run\.ts changed; generated: run npm run docs:commands \(checked by npm run check:docs\)/,
+  );
+});
+
+test('F-156-T01: impact-map lists the architecture sections, their boundaries and generators', (t) => {
+  const dir = tmp(t);
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  cpSync(join(core, 'impact-map.mjs'), join(dir, 'tools', 'impact-map.mjs'));
+  write(dir, { '.harness.json': architectureStamp });
+  assert.equal(run(dir, 'impact-map.mjs').code, 0);
+  const page = readFileSync(join(dir, 'docs/agents/impact-map.md'), 'utf8');
+  assert.match(
+    page,
+    /## Architecture sections[\s\S]*\| `docs\/architecture\.md` \| Sandbox \| `src\/sandbox\/\*\*`, `src\/runner-env\.ts` \| {2}\| {2}\|/,
+  );
+  assert.match(
+    page,
+    /\| `docs\/architecture\.md` \| Commands \| `src\/cli\/\*\*` \| `npm run docs:commands` \| npm run check:docs \|/,
+  );
+});
+
 test('impact-map: the page lists content dependencies, value couplings and what lies outside', (t) => {
   const dir = tmp(t);
   mkdirSync(join(dir, 'tools'), { recursive: true });

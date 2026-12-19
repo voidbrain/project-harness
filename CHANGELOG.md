@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.9.0, 2026-12-19
+
+Upgrade notes: [upgrades/14-9.md](docs/apply/upgrades/14-9.md), "14.9.0". Re-copy tools/impact-map.mjs, tools/check-freshness.mjs, docs/agents/change-impact.md and docs/agents/architecture-review.md; add `"architecture": []` to `.harness.json`. Skills to re-read: apply-harness (.harness.json changed); no published skill to upload.
+
+- **Change impact names the architecture section a boundary file feeds** (F-156). Minor: nothing runs until a project declares architecture in .harness.json, as a list of sections (file, heading, boundary globs, optional generated command and check). check:freshness then names the exact section (file and heading) when a branch changes a boundary file, and none for a change outside every boundary; tools/impact-map.mjs lists them on its page. A section a tool writes from code is declared generated: it is a derived output, left to its generator by the architecture review. The broad source row keeps its regression-test duty and the 30-day architecture review stays. Tests failing first.
+
 ## 14.8.2, 2026-12-17
 
 Upgrade notes: [upgrades/14-8.md](docs/apply/upgrades/14-8.md), "14.8.2". Re-copy tools/work-items.mjs, tools/rule-load.mjs, docs/agents/parallel-work.md and docs/agents/parallel-work-queues.md; carry the AGENTS.md ask-first line and the docs/backlog/step-fields.md paragraph; Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: apply-harness (.harness.json, AGENTS.md changed), modern-web-guidance (AGENTS.md changed); no published skill to upload.

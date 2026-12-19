@@ -4,7 +4,7 @@
   "parent": "F-156",
   "title": "Narrow architecture triggers and declared generated sections in change impact (test first)",
   "goal": "check:freshness names the exact architecture section a changed boundary file feeds, and projects declare which architecture sections a tool generates from code",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-18 in chat (\"ok\") approved recording this, from 𖣂 NERV:F-245",
     "A failing test is committed first: a fixture project declares a boundary file for an architecture section, a branch changes it, and check:freshness names that section (file and heading), not only the broad row",
@@ -43,6 +43,10 @@
     {
       "pr": 611,
       "note": "recorded"
+    },
+    {
+      "pr": 626,
+      "note": "queue coding job"
     }
   ],
   "areas": [
