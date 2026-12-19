@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-199",
+  "kind": "bug",
+  "title": "merge-when-green's train of one joins fork PRs and PRs sent back",
+  "priority": "P1",
+  "opened": "2026-12-19",
+  "reviewed": "2026-12-19"
+}
