@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.9.0, 2026-12-19
+
+Upgrade notes: [upgrades/14.md](docs/apply/upgrades/14.md), "14.9.0". Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: none; no published skill to upload.
+
+- **check:conventions names a shared import the registry misses** (F-157). F-157-T01, #612, #617. Minor: optional. With docs/entities.json, a type, interface or class (or a module) that two or more pages import (functions, constants and enums never count: owner 2026-12-19) must be listed (an entity's names or file) or allow-listed in the new optional top-level allow list (name or module, file, reason); check:conventions names each one that is neither, and an allow entry without a reason fails. No registry: nothing is checked. A relative import is resolved with or without its .ts or .js extension. Documented in docs/agents/angular.md. Test failing first. 𖣂 NERV:F-245-T01 adopts it.
+
 ## 14.8.2, 2026-12-17
 
 Upgrade notes: [upgrades/14-8.md](docs/apply/upgrades/14-8.md), "14.8.2". Re-copy tools/work-items.mjs, tools/rule-load.mjs, docs/agents/parallel-work.md and docs/agents/parallel-work-queues.md; carry the AGENTS.md ask-first line and the docs/backlog/step-fields.md paragraph; Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: apply-harness (.harness.json, AGENTS.md changed), modern-web-guidance (AGENTS.md changed); no published skill to upload.
