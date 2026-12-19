@@ -34,7 +34,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 627,
+      "note": "follow-ups recorded"
+    }
+  ],
   "areas": [
     "one-version"
   ]
