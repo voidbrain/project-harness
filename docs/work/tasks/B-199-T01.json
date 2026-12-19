@@ -35,6 +35,10 @@
     {
       "pr": 622,
       "note": "queue coding job"
+    },
+    {
+      "pr": 628,
+      "note": "derived closing 2026-12-20"
     }
   ],
   "areas": [
