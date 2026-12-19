@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-19T03:30:00.256Z",
+  "reviewed": "2026-12-19T03:35:05.226Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -58,7 +58,7 @@
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
     "docs/apply/write-tools.md": "57564c815e26573e77b10166a05baa10a53686f5f5042d529a7238d60d9bf361",
-    "docs/backlog/closure.md": "7f84ad8f00c5ffa9a8f40cc5936505a0fc168baa68877e77566845525d0c1ba7",
+    "docs/backlog/closure.md": "a12d17d048a26b0c5e29fcd1ce4483f336ad223ea1078b71905027f4e36e0b4f",
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
     "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
@@ -68,7 +68,7 @@
     "docs/backlog/ordering.md": "e301f0fcfc895ec535ae33e9f27cb6313debc39acaa35e465deab3db62320d39",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records-json.md": "ddebac904c9c3882c968241dcd605ec7449cdec49669db04c8b9344cb9fdb41c",
+    "docs/backlog/records-json.md": "7d0f312ef09b454b0878c53f9a3d9a0702b31e52d253e277f3b72d9d5d302bde",
     "docs/backlog/records.md": "b51fcf31f06009533928ac631065b3fb7821f096575ac417924bcd2f7ac1d4db",
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "e69c66ee9246ae03a21228d0e2373ac626a41ba18782d4ab28a7dfe8ecc1755f",
@@ -506,7 +506,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "core/docs/backlog/closure.md",
-      "evidence": "F-154-T01 in #619 (owner 2026-12-18, approve): closing leaves the record in place and docs/archive/backlog-<year>.md is frozen, stated as the rule from F-154-T02; until then work:close and check:backlog behave as before and the page says so. The only-grows and never-truncate rules still cover evidence-<year>.md, reconciliation-<year>.md and plans/; an orphaned notes folder still waits for the owner. Docs only; the tools change in F-154-T02, the closed view in F-154-T03."
+      "evidence": "F-154-T01 in #619 (owner 2026-12-18, approve): closing leaves the record in place and docs/archive/backlog-<year>.md is frozen, stated as the rule from F-154-T02; until then work:close and check:backlog behave as before and the page says so. The only-grows and never-truncate rules still cover evidence-<year>.md, reconciliation-<year>.md and plans/; an orphaned notes folder still waits for the owner. Docs only; the tools change in F-154-T02, the closed view in F-154-T03. Second review: docs/work/layout.json's Closed row matches core/docs/BACKLOG.md; records-json.md keeps a closed record's JSON only from F-154-T02; the archive-recap wording (copied stamp, links to each week's first section, no migration without an index) stays until F-154-T02/T03."
     }
   ]
 }
