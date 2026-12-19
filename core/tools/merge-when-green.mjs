@@ -5,6 +5,7 @@
 //
 //   node tools/merge-when-green.mjs 12 13 [--every 60]            lands them in trains (below)
 //   node tools/merge-when-green.mjs --one 12 13 [--every 60]      lands them one at a time, for exceptions
+//   node tools/merge-when-green.mjs --no-join 12 13 [--every 60]  trains of the listed PRs only: no other PR joins (B-199)
 //
 // Trains are built in a worktree of the checkout the lander runs in: run it from a checkout of the repository. Outside
 // one (or in a checkout of another GitHub repository) it says so and lands the ready PRs one at a time (B-154).
@@ -87,7 +88,8 @@
 //
 // F-141-T02: a train of one lands alone only when no other PR of the repository is ready or running its checks: before
 // it lands, the lander lists the open PRs, and each ready or running one (not a draft, a train, conflicting, failing,
-// on another base or with no checks) joins the run, named, pinned to the head it joined with. Review of #471: a joined
+// on another base or with no checks) joins the run, named, pinned to the head it joined with. B-199: a PR from a fork
+// (cross-repository) never joins, and --no-join turns joining off. Review of #471: a joined
 // PR is left to its owner once pending for ten rounds, or once the listed PRs are settled (then the lander exits); one
 // whose own watch ends with exit 4, 5 or 6 (F-141-T04, F-141-T05), one closed, made a draft or given a new head while
 // its train runs in a checkout (the train is then built again without it, F-141-T05), or one
@@ -105,6 +107,7 @@ const args = process.argv.slice(2);
 const at = args.indexOf('--every'),
   every = at >= 0 && Number.isFinite(Number(args[at + 1])) ? Number(args[at + 1]) : 60;
 const one = args.includes('--one'),
+  noJoin = args.includes('--no-join'), // B-199
   trainAt = args.indexOf('--train'),
   trainSize = one ? 0 : trainAt >= 0 ? Number(args[trainAt + 1]) : 5;
 let prs = args.filter((a, i) => /^\d+$/.test(a) && !['--every', '--train'].includes(args[i - 1]));
@@ -117,7 +120,7 @@ if (
   expectArgs.some((e) => !/^\d+=[0-9a-f]{40}$/.test(e) || !prs.includes(e.split('=')[0]))
 ) {
   console.error(
-    'usage: node tools/merge-when-green.mjs [--train N | --one] <PR number>... [--expect <PR>=<sha>]... [--every seconds]',
+    'usage: node tools/merge-when-green.mjs [--train N | --one] [--no-join] <PR number>... [--expect <PR>=<sha>]... [--every seconds]',
   );
   process.exit(64);
 }
@@ -975,7 +978,7 @@ if (trainSize) {
       }
       // F-141-T02: a train of one lands alone only when no other PR of the repository is ready or running its checks:
       // those join this run (drafts, conflicting or failing PRs, trains and other bases stay their owners')
-      if (ready.length === 1 && !running.length && !later.length) {
+      if (!noJoin && ready.length === 1 && !running.length && !later.length) {
         const open = JSON.parse(
           await patient('gh pr list', () =>
             gh(
@@ -986,7 +989,7 @@ if (trainSize) {
               '--limit',
               '100',
               '--json',
-              'number,isDraft,mergeable,headRefName,headRefOid,baseRefName,statusCheckRollup',
+              'number,isDraft,isCrossRepository,mergeable,headRefName,headRefOid,baseRefName,statusCheckRollup',
             ),
           ),
         );
@@ -995,6 +998,7 @@ if (trainSize) {
             !prs.includes(String(p.number)) &&
             !dropped.has(String(p.number)) &&
             !p.isDraft &&
+            p.isCrossRepository === false && // B-199: a fork's PR, or one whose field is missing, is never taken unattended
             (p.statusCheckRollup ?? []).length && // review of #471: a PR with no checks would be waited for forever
             p.mergeable !== 'CONFLICTING' &&
             !p.headRefName.startsWith('train/') &&

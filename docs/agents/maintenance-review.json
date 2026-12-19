@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-19T03:35:05.226Z",
+  "reviewed": "2026-12-19T05:38:17.556Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
     "APPLY.md": "3e7e39645908ca224e65029cc167c44df309e02cfa31bd9882a391b6261d8089",
     "core/AGENTS.md": "3db236bf72d7a5514ac9aaa3361ac221a780ee751530f580387813fba9ded777",
-    "core/docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
-    "core/docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
+    "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
+    "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "core/docs/agents/task-context.md": "ef77c0b5f751e848cb7046cd9a19207eec608e60b1ec5a0028251398b54fb8d5",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
@@ -24,8 +24,8 @@
     "docs/agents/architecture-review.md": "8ce97ccb0de183650bf4cd7f53ddeeb859c4d8eddb41e18dfdb3852115154059",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f5c1a31b0405e4c7c9d8752cf5a3565b2b5517cf5c1ca84b8840d377e0c32268",
-    "docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
-    "docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
+    "docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
+    "docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -507,6 +507,12 @@
       "disposition": "implemented",
       "target": "core/docs/backlog/closure.md",
       "evidence": "F-154-T01 in #619 (owner 2026-12-18, approve): closing leaves the record in place and docs/archive/backlog-<year>.md is frozen, stated as the rule from F-154-T02; until then work:close and check:backlog behave as before and the page says so. The only-grows and never-truncate rules still cover evidence-<year>.md, reconciliation-<year>.md and plans/; an orphaned notes folder still waits for the owner. Docs only; the tools change in F-154-T02, the closed view in F-154-T03. Second review: docs/work/layout.json's Closed row matches core/docs/BACKLOG.md; records-json.md keeps a closed record's JSON only from F-154-T02; the archive-recap wording (copied stamp, links to each week's first section, no migration without an index) stays until F-154-T02/T03."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/audit-outputs.md",
+      "evidence": "F-153-T01 in #623: rule consolidation by trigger (rule-review.md, \"Periodic rule consolidation\"): audit.md baseline, area-result, due-audit and coordinator text and audit-findings.md Reference and closing text moved to audit-outputs.md (root and core/ identical), each old place keeps a short statement and a pointer; the \"Baseline and area results\" bullets reword the original sentences, the other moved text is unchanged; every requirement traced to its new owner, none dropped (review of #623); the audit trigger reads 4,747 tokens, rule-load --check --strict, check:rules and check:template pass"
     }
   ]
 }
