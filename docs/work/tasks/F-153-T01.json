@@ -4,7 +4,7 @@
   "parent": "F-153",
   "title": "Give the audit trigger room under its rule-load budget",
   "goal": "Give the audit trigger room under its rule-load budget",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The audit trigger reads at most about 4,700 tokens (node tools/rule-load.mjs --check --strict passes with room); docs/agents/audit.md or AGENTS.md wording is trimmed or moved behind a pointer, every requirement kept (rule-review.md, 'Periodic rule consolidation': old location, requirement, new owner listed in the step); check:rules passes; done before the next rule edit to those files",
     "Context, 2026-12-16 on main 1eeae01a: two other triggers are also near 5,000 ('work across repositories' 4,954, 'add or use a shared skill' 4,872); not in this step's scope."
