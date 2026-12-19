@@ -3185,7 +3185,7 @@ test('B-161: check-conventions reports a helper defined again, not a local value
   for (const f of ['a', 'b', 'c', 'c2', 'c3']) assert.doesNotMatch(r.out, new RegExp(`src/app/${f}\\.ts`), f);
 });
 
-// F-157-T01: a registry cannot silently miss a shared thing. A type, interface, class or function (or a module) that two
+// F-157-T01: a registry cannot silently miss a shared thing. A type, interface or class (or a module) that two
 // or more pages import is listed in docs/entities.json (names, or its file) or allow-listed there with a reason.
 test('F-157-T01: check-conventions names a shared import the registry neither lists nor allow-lists', (t) => {
   const dir = tmp(t);

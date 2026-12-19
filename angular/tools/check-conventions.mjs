@@ -325,8 +325,8 @@ if (existsSync(registry)) {
       }
     }
 
-    // F-157-T01: completeness. A shared thing is an exported type, interface, class or function, or a module, that two
-    // or more pages (app source files) import. Each must be listed (an entity's names, or its file) or allow-listed
+    // F-157-T01: completeness. A shared thing is an exported type, interface or class, or a module, that two or more
+    // pages (app source files) import; a function or constant never is (owner 2026-12-19). Each must be listed (an entity's names, or its file) or allow-listed
     // (docs/entities.json `allow`: name or module, file, reason), so the registry cannot silently miss one.
     const sourceFile = (p) => typeof p === 'string' && app.includes(join(root, p));
     const allowList = allow ?? [];
@@ -403,11 +403,11 @@ if (existsSync(registry)) {
         if (name !== '*') {
           const declaration = text[file].match(
             new RegExp(
-              `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:async\\s+)?(?:type|interface|class|function\\*?)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
+              `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
               'm',
             ),
           );
-          // a constant, or a name this file only re-exports, is not a shared type, class or function
+          // a function, a constant, or a name this file only re-exports is not a shared type, interface or class
           if (!declaration) continue;
           index = declaration.index + declaration[0].indexOf('export');
         }
