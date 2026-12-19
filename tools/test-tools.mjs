@@ -3274,6 +3274,29 @@ test('F-157-T01: check-conventions resolves .ts import specifiers and skips non-
   assert.doesNotMatch(r.out, /SyntaxError|Invalid regular expression/);
 });
 
+// F-157-T01, owner 2026-12-19 ("types, interfaces and classes ok"): only exported types, interfaces and classes count as
+// shared things; an exported function or constant that two pages import is never named.
+test('F-157-T01: check-conventions counts shared types, interfaces and classes, never functions', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts':
+      'export interface Step { id: string }\nexport type Id = string;\nexport abstract class Store {}\nexport async function load() { return 1; }\nexport function* walk() {}\nexport const LIMIT = 3;\n',
+    'src/app/a.ts': 'import { Step, Id, Store, load, walk, LIMIT } from "../core/steps";\n',
+    'src/app/b.ts': 'import { Step, Id, Store, load, walk, LIMIT } from "../core/steps";\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const name of ['Step', 'Id', 'Store']) assert.match(r.out, new RegExp(`: ${name} is imported by 2 pages`), name);
+  for (const name of ['load', 'walk', 'LIMIT']) assert.doesNotMatch(r.out, new RegExp(`: ${name} is imported`), name);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
