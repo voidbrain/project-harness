@@ -40,6 +40,10 @@
     {
       "pr": 631,
       "note": "release 14.9.0"
+    },
+    {
+      "pr": 632,
+      "note": "derived closing 2026-12-21"
     }
   ],
   "areas": [
