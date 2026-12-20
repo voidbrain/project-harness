@@ -454,7 +454,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-159-t01"></a>F-159-T01 — Records-only trains in merge-when-green (tests first) | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #630 implemented |
+| 🟡 Medium | <a id="f-159-t01"></a>F-159-T01 — Records-only trains in merge-when-green (tests first) | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #630 implemented; PR #631 release 14.9.0 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -464,7 +464,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-159-T01: PR #630 implemented. — |
+| PR / evidence | Steps: F-159-T01: PR #630 implemented; PR #631 release 14.9.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
