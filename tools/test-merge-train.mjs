@@ -1015,6 +1015,61 @@ test('merge-when-green: a train rebuilt down to one joined PR whose own watch en
   assert.equal(r.code, 0, r.out);
 });
 
+// F-159-T01: a records-only PR (every changed file under docs/, a Markdown file at the root, or LICENSE) passes CI in
+// minutes where the project skips its tests for such paths; in a train with code PRs it waited for their full suite.
+test('merge-when-green: records-only PRs land in their own train first, then the code PRs; never mixed (F-159-T01)', (t) => {
+  const f = setup(t, {
+    7: { 'docs/work/records/F-007.md': 'seven\n' },
+    8: { 'a.txt': 'eight\n' },
+    9: { 'NOTES.md': 'nine\n', LICENSE: 'neutral\n' },
+    10: { 'b.txt': 'ten\n', 'docs/guide.md': 'ten\n' },
+  });
+  f.state({ 8: f.pr(8), 7: f.pr(7), 10: f.pr(10), 9: f.pr(9) });
+  const r = f.run(['8', '7', '10', '9']);
+  assert.equal(r.code, 0, r.out);
+  // the records-only train goes first, though a code PR was listed first; each kind keeps the queue order
+  assert.deepEqual(f.log(), [
+    'create 101 train/7-9 Merge train: #7, #9',
+    'merge 101',
+    'create 102 train/8-10 Merge train: #8, #10',
+    'merge 102',
+  ]);
+  assert.match(r.out, /#7: merged \(train #101\)/);
+  assert.match(r.out, /#10: merged \(train #102\)/);
+});
+
+test('merge-when-green: a PR is records-only only when every changed path is; a rename counts both paths (F-159-T01)', (t) => {
+  const f = setup(
+    t,
+    {
+      7: { 'docs/work/tasks/F-007-T01.json': '{}\n' },
+      // a Markdown file below the root is code, as is a file moved from code into docs/
+      8: { 'web/notes.md': 'eight\n' },
+      10: { 'LICENSE.txt': 'ten\n' },
+    },
+    { files: { 'src/moved.txt': 'moved\n' } },
+  );
+  git(f.dir, 'checkout', '-q', '-b', 'pr-9', 'main');
+  git(f.dir, 'mv', 'src/moved.txt', 'docs/moved.txt');
+  git(f.dir, 'commit', '-q', '-m', 'change 9');
+  const nine = git(f.dir, 'rev-parse', 'HEAD');
+  git(f.dir, 'push', '-q', 'origin', 'HEAD:refs/pull/9/head');
+  git(f.dir, 'checkout', '-q', 'main');
+  f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9, { headRefOid: nine, headRefName: 'pr-9' }), 10: f.pr(10) });
+  const r = f.run(['7', '8', '9', '10']);
+  assert.equal(r.code, 0, r.out);
+  // #7 alone is records-only: a train of one, a plain merge, before the code train
+  assert.deepEqual(f.log(), ['merge 7', 'create 101 train/8-9-10 Merge train: #8, #9, #10', 'merge 101']);
+});
+
+test('merge-when-green --one: a records-only PR keeps its place in the list (F-159-T01)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'docs/work/records/F-008.md': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  const r = f.run(['--one', '7', '8']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
+});
+
 // B-170: the landers these tests start read a status page of their own, never githubstatus.com: a slow network
 // answer (up to 10 s a round) pushed a train test past its timeout.
 test('merge-when-green tests: the landers read a local status page, never the network (B-170)', () => {
