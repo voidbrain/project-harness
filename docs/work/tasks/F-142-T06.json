@@ -4,7 +4,7 @@
   "parent": "F-142",
   "title": "bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it",
   "goal": "The Angular add-on installs the shell Bricks documents, not NERV's wiring",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "When a Bricks release documents its app shell (bricks:F-064-T01: version, layout, theme tokens), tools/bricks-shell.mjs wires that shell instead of the stylesheet and base theme it wires today; test updated"
   ],
