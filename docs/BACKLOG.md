@@ -5,7 +5,7 @@ Current work ledger, reviewed 16 December 2026 against main `7e3007b8`. Closing 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 33.5 h across 18 open steps of 8 features and 1 other record. Generated from the task files.
+**Remaining effort:** 30.5 h across 16 open steps of 7 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -341,6 +341,54 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-159"></a>[✨ F-159](#top)
+
+**The lander lands records-only PRs in their own trains, never mixed with code PRs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | From 𖣂 NERV (owner 2026-12-20: 'ok'). A records-only PR (every changed file under docs/, a Markdown file at the root, or LICENSE) passes a project's CI in minutes when its CI skips the tests for such paths (NERV:B-139, about 3 minutes), but merge-when-green puts it in a train with code PRs: it waits for the full suite (20+ minutes) and fails with their flaky tests. No existing record covers it (searched records-only, train, docs_only, merge-when-green; B-152, F-141, B-199 and B-189 are about other parts of the trains). |
+| **Reproduce** | Give the lander a records-only PR and a code PR, both ready: today they land as one train on the code PR's full CI run. |
+| **Check** | core/tools/merge-when-green.mjs splits the ready PRs of each round into records-only (every changed file, renames as both paths, matches ^(docs/.+\|[^/]+\\.md\|LICENSE)$, defined once in the tool) and code; the records-only train lands first, then the code train; the two are never mixed; --one is unchanged; core/docs/agents/parallel-work-landing.md says so; tests in tools/test-merge-train.mjs; released, and NERV reconciles it. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-159-t01"></a>F-159-T01 — Records-only trains in merge-when-green (tests first) | — | 0 h | Completed | PR #630 implemented; PR #631 release 14.9.0; PR #632 derived closing 2026-12-21 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-159.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-159-T01: PR #630 implemented; PR #631 release 14.9.0; PR #632 derived closing 2026-12-21. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
 **Parallel PRs conflict on shared record notes after every merge train**
@@ -429,47 +477,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="f-159"></a>[✨ F-159](#top)
-
-**The lander lands records-only PRs in their own trains, never mixed with code PRs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-159-T01 — Records-only trains in merge-when-green (tests first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | From 𖣂 NERV (owner 2026-12-20: 'ok'). A records-only PR (every changed file under docs/, a Markdown file at the root, or LICENSE) passes a project's CI in minutes when its CI skips the tests for such paths (NERV:B-139, about 3 minutes), but merge-when-green puts it in a train with code PRs: it waits for the full suite (20+ minutes) and fails with their flaky tests. No existing record covers it (searched records-only, train, docs_only, merge-when-green; B-152, F-141, B-199 and B-189 are about other parts of the trains). |
-| **Reproduce** | Give the lander a records-only PR and a code PR, both ready: today they land as one train on the code PR's full CI run. |
-| **Check** | core/tools/merge-when-green.mjs splits the ready PRs of each round into records-only (every changed file, renames as both paths, matches ^(docs/.+\|[^/]+\\.md\|LICENSE)$, defined once in the tool) and code; the records-only train lands first, then the code train; the two are never mixed; --one is unchanged; core/docs/agents/parallel-work-landing.md says so; tests in tools/test-merge-train.mjs; released, and NERV reconciles it. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-159-t01"></a>F-159-T01 — Records-only trains in merge-when-green (tests first) | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #630 implemented; PR #631 release 14.9.0 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-159.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-159-T01: PR #630 implemented; PR #631 release 14.9.0. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
 
 </details>
 
@@ -659,7 +666,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | `bricks:F-064-T01` | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI (Implemented; verification pending).
 
@@ -671,13 +678,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | 0 h | Implemented; verification pending | — | — | templates-and-rules | 🤖 | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16 |
-| 🟢 Small | <a id="f-142-t06"></a>F-142-T06 — bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it | — | 0 h | 1 h | Implemented; verification pending | `bricks:F-064-T01` | — | templates-and-rules | 🤖 | PR #530 recorded; PR #629 |
-| 🟢 Small | **Total** | — | 0 h (0 of 6 steps recorded) | 1 h | 4 of 6 completed | | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16 |
+| 🟢 Small | **Total** | — | 0 h (0 of 6 steps recorded) | 0 h | 5 of 6 completed | | | |
 
-<details><summary>Done steps (4)</summary>
+<details><summary>Done steps (5)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -685,6 +691,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | — | <a id="f-142-t02"></a>F-142-T02 — Owner: choose which of the five wiring steps to open, and where | — | 0 h | Completed | PR #507 recorded; PR #512 closed |
 | — | <a id="f-142-t03"></a>F-142-T03 — apply-harness ends with a filled-in join-the-ecosystem checklist | — | 0 h | Completed | PR #512 recorded; PR #516 recorded |
 | — | <a id="f-142-t05"></a>F-142-T05 — The join checklist prints coordinator:F-046's solution.mjs add command once it ships | — | 0 h | Completed | PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep |
+| — | <a id="f-142-t06"></a>F-142-T06 — bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it | — | 0 h | Completed | PR #530 recorded; PR #629; PR #632 derived closing 2026-12-21 |
 
 </details>
 
@@ -695,7 +702,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16 · F-142-T05: PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep · F-142-T06: PR #530 recorded; PR #629. — |
+| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16 · F-142-T05: PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep · F-142-T06: PR #530 recorded; PR #629; PR #632 derived closing 2026-12-21. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
