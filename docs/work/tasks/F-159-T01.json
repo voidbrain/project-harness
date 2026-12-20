@@ -4,10 +4,11 @@
   "parent": "F-159",
   "title": "Records-only trains in merge-when-green (tests first)",
   "goal": "Records-only trains in merge-when-green (tests first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "core/tools/merge-when-green.mjs splits the ready PRs of each round into records-only (every changed file, renames as both paths, matches ^(docs/.+|[^/]+\\.md|LICENSE)$, defined once in the tool) and code; the records-only train lands first, then the code train; the two are never mixed; --one is unchanged; core/docs/agents/parallel-work-landing.md says so; tests in tools/test-merge-train.mjs; released, and NERV reconciles it.",
-    "2026-12-20, implemented: byKind in core/tools/merge-when-green.mjs splits each round's ready PRs (in a checkout) by git diff --no-renames --name-only origin/<base>...<head> against RECORDS_ONLY, defined once in the tool (the template's CI has no docs-only rule; NERV's CI uses the same paths); records-only train first, then code; unreadable files count as code; --one and outside a checkout unchanged. Three tests in tools/test-merge-train.mjs, committed first and failing without the change (2 of 3; the --one one pins unchanged behaviour). Review: design-reviewer (Opus, fresh context), APPROVE, no must-fix; optional notes on a repeated fetch and per-PR diffs left as is. Release and NERV's reconcile still to come."
+    "2026-12-20, implemented: byKind in core/tools/merge-when-green.mjs splits each round's ready PRs (in a checkout) by git diff --no-renames --name-only origin/<base>...<head> against RECORDS_ONLY, defined once in the tool (the template's CI has no docs-only rule; NERV's CI uses the same paths); records-only train first, then code; unreadable files count as code; --one and outside a checkout unchanged. Three tests in tools/test-merge-train.mjs, committed first and failing without the change (2 of 3; the --one one pins unchanged behaviour). Review: design-reviewer (Opus, fresh context), APPROVE, no must-fix; optional notes on a repeated fetch and per-PR diffs left as is. Release and NERV's reconcile still to come.",
+    "2026-12-21, closed (derived closing, F-034-T02): #630 merged 2026-12-20 and #631 merged 2026-12-20, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
     "reviewed": "2026-12-20",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -39,6 +40,10 @@
     {
       "pr": 631,
       "note": "release 14.9.0"
+    },
+    {
+      "pr": 632,
+      "note": "derived closing 2026-12-21"
     }
   ],
   "areas": [
