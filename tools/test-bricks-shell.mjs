@@ -179,6 +179,31 @@ test("bricks-shell: a root component of the project's own and a page with no vie
   );
 });
 
+test('bricks-shell: a viewport tag with content before name gets viewport-fit=cover once, never a second tag', (t) => {
+  const { root, run, read } = fixture(t, 'application');
+  writeFileSync(
+    join(root, 'src/index.html'),
+    INDEX_HTML.replace(
+      '<meta name="viewport" content="width=device-width, initial-scale=1" />',
+      '<meta content="width=device-width, initial-scale=1" name="viewport">',
+    ),
+  );
+  const r = run(tool);
+  assert.equal(r.status, 0, r.stderr);
+  const html = read('src/index.html');
+  assert.equal(html.match(/name="viewport"/g).length, 1, html);
+  assert.ok(html.includes('<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">'));
+});
+
+test('bricks-shell: an app that already sets data-bx-theme gets no second theme root, only a by-hand line', (t) => {
+  const { root, run, read } = fixture(t, 'application');
+  writeFileSync(join(root, 'src/app/app.html'), '<div data-bx-theme="eva"><router-outlet /></div>\n');
+  const r = run(tool);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(read('src/app/app.ts'), APP_TS);
+  assert.match(r.stdout, /app\.html already sets data-bx-theme: keep one theme root/);
+});
+
 test('join-checklist: finds the shell in a workspace two folders down that loads Bricks from its stylesheet', (t) => {
   const { root, run } = fixture(t, 'application');
   mkdirSync(join(root, 'apps/client'), { recursive: true });

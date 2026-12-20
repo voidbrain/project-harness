@@ -8,7 +8,7 @@
 // page's call fits in; otherwise the tool says what to add. A workspace with no application project is left as it was.
 // A package path, not node_modules/…, so it resolves in a monorepo with node_modules at its root (review of the PR).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const BRICKS_CSS = '@voidbrain/bricks/styles/bricks.css';
@@ -57,11 +57,16 @@ else {
 function wireViewport(name, path) {
   if (!existsSync(path)) return console.log(`${name}: no ${path}, viewport not wired.`);
   const html = readFileSync(path, 'utf8');
-  const meta = /<meta\s+name="viewport"\s+content="([^"]*)"\s*\/?>/i.exec(html);
+  // Either attribute order (review of #629): a viewport tag is never added twice.
+  const meta = /<meta\b[^>]*\bname=["']viewport["'][^>]*>/i.exec(html);
   let next;
   if (meta) {
-    if (meta[1].includes('viewport-fit=cover')) return;
-    next = html.replace(meta[0], meta[0].replace(meta[1], `${meta[1]}, viewport-fit=cover`));
+    const content = /\bcontent=(["'])([^"']*)\1/i.exec(meta[0]);
+    if (!content)
+      return console.log(`${name}: the viewport in ${path} has no content: add viewport-fit=cover by hand.`);
+    if (content[2].includes('viewport-fit=cover')) return;
+    const tag = meta[0].replace(content[0], `content=${content[1]}${content[2]}, viewport-fit=cover${content[1]}`);
+    next = html.replace(meta[0], tag);
   } else if (/<\/head>/i.test(html)) next = html.replace(/(\s*)<\/head>/i, `$1  ${VIEWPORT}$1</head>`);
   else return console.log(`${name}: ${path} has no <head>: add ${VIEWPORT} by hand.`);
   writeFileSync(path, next);
@@ -69,11 +74,17 @@ function wireViewport(name, path) {
 }
 
 /** Makes the app element the theme root: the page's applyThemeChoice call in the root component's constructor. */
-function wireTheme(name, dir) {
+function wireTheme(name, dir, index) {
   const path = ['app.ts', 'app.component.ts'].map((f) => join(dir, f)).find((p) => existsSync(p));
   if (!path) return console.log(`${name}: no root component in ${dir}: add the theme root as ${SHELL_PAGE} shows.`);
   const ts = readFileSync(path, 'utf8');
   if (ts.includes('applyThemeChoice')) return;
+  // The app already sets a theme root (in its page or its root component's files): never a second one.
+  const own = [index, ...readdirSync(dir).map((f) => join(dir, f))].find(
+    (f) => /\.(html|ts)$/.test(f) && existsSync(f) && readFileSync(f, 'utf8').includes('data-bx-theme'),
+  );
+  if (own)
+    return console.log(`${name}: ${own} already sets data-bx-theme: keep one theme root, as ${SHELL_PAGE} shows.`);
   const core = /import\s*\{([^}]*)\}\s*from\s*'@angular\/core';/.exec(ts);
   const cls = /export class \w+ \{\n/.exec(ts);
   if (!core || !cls || ts.includes('constructor(')) {
@@ -110,6 +121,6 @@ for (const [name, project] of apps) {
   const src = join(target, project.sourceRoot ?? join(project.root ?? '', 'src'));
   const index = options.index?.input ?? options.index ?? join(src, 'index.html');
   wireViewport(name, resolve(target, index));
-  wireTheme(name, join(src, 'app'));
+  wireTheme(name, join(src, 'app'), resolve(target, index));
 }
 if (changed) writeFileSync(file('angular.json'), JSON.stringify(workspace, null, 2) + '\n');

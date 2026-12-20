@@ -78,8 +78,8 @@
     "tools/work-items.mjs": "f44834be5ab163177b8b987c948f7925257048e14ebca49af2e9d07b6e333404"
   },
   "measurements": {
-    "samples": 0,
-    "latestAt": null,
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
     "operations": {
       "adoption": {
         "samples": 0,
@@ -105,26 +105,26 @@
         }
       },
       "reconciliation": {
-        "samples": 0,
+        "samples": 3,
         "durationMs": {
-          "observed": 0,
+          "observed": 3,
           "missing": 0,
-          "median": null
+          "median": 48494
         },
         "conflicts": {
-          "observed": 0,
+          "observed": 3,
           "missing": 0,
-          "median": null
+          "median": 0
         },
         "unnecessaryPrompts": {
-          "observed": 0,
+          "observed": 3,
           "missing": 0,
-          "median": null
+          "median": 0
         },
         "repeatedContextLoads": {
-          "observed": 0,
+          "observed": 3,
           "missing": 0,
-          "median": null
+          "median": 0
         }
       }
     }
@@ -314,7 +314,7 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "tools/bricks-shell.mjs",
-      "evidence": "F-142-T04, F-142-T06: docs/apply/adopt.md step 2 wires the Bricks app shell in an Angular project with UI with tools/bricks-shell.mjs, now the shell Bricks documents in docs/adoption/app-shell.md (Bricks main 50c6a03): @voidbrain/bricks at the page's range ^0.34.0, bricks.css first in the build styles, viewport-fit=cover, the app element as the theme root through applyThemeChoice where the root component takes the call; join-checklist marks it done; tools/test-bricks-shell.mjs; fresh-context review of F-142-T04."
+      "evidence": "F-142-T04, F-142-T06: docs/apply/adopt.md step 2 wires the Bricks app shell in an Angular project with UI with tools/bricks-shell.mjs, now the shell Bricks documents in docs/adoption/app-shell.md (Bricks main 50c6a03): @voidbrain/bricks at the page's range ^0.34.0, bricks.css first in the build styles, viewport-fit=cover, the app element as the theme root through applyThemeChoice where the root component takes the call and no data-bx-theme is set yet; join-checklist marks it done; tools/test-bricks-shell.mjs; fresh-context reviews of F-142-T04 and of #629 (F-142-T06), findings fixed."
     },
     {
       "kind": "tool",
