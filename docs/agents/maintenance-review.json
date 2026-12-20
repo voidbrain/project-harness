@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-20T07:30:34.756Z",
+  "reviewed": "2026-12-20T16:59:55.063Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "dda2b7b76751564219811839832cf72eae0031ad54853cb247d518e96c1fae6e",
+    "docs/agents/parallel-work-landing.md": "a40913b754db2c5c35bbf4c53e902580be4bbf098c3a896bcbe2190e11aff4df",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "cbd4dce910164fdff4deb778f427eeb1932b034961f8f0974fa684ded840ebda",
     "docs/agents/parallel-work-tasks.md": "66893af19593fc5b0c7d1e683fc5f1c7251c07e7b4004647de40be3d7a491618",
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-159-T01 in #630: in a checkout the lander splits each round's ready PRs into records-only (every changed path, renames as both, matches RECORDS_ONLY: docs/, a root Markdown file, LICENSE; defined once in the tool) and code; the records-only train lands first, the two never mix; --one unchanged; parallel-work-landing.md 'Merge trains' says so; tests first in tools/test-merge-train.mjs (44 pass); fresh-context design review APPROVE"
+    },
     {
       "kind": "rule",
       "disposition": "implemented",
