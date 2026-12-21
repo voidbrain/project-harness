@@ -4,12 +4,13 @@
   "parent": "F-160",
   "title": "Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first",
   "goal": "Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "With landing.waitService set in .harness.json, the lander asks that local endpoint to watch its PRs and waits on their events, polling GitHub only when the service does not answer (and says so); unset, behaviour is unchanged; tests failing first; tools/ and core/tools/ copies identical.",
     "2026-12-21, set ready (assumption, cheap to undo): the Harness defines the waitService endpoint contract (request and event shape) with a stub service in its tests; NERV:F-173-T07 implements that endpoint in NERV.",
     "Implemented 2026-12-21 (#648): merge-when-green reads .harness.json landing.waitService (a local http URL; anything else refused); between rounds it POSTs { repo, prs, timeoutSeconds } and wakes on the 2xx answer; when the service does not answer, it says so and polls every --every s; unset, unchanged. Contract documented in docs/agents/parallel-work-landing.md; NERV:F-173-T07 implements the endpoint. Test failing first (tools/test-tools.mjs). Open: fresh-context review, release.",
-    "2026-12-21, review of #648 (CHANGES at 46b28de) addressed: rounds woken early by the service count toward the ten-round limits (overdue, held ready PRs, an update not seen) only once about --every seconds have passed since the last counted round, so those limits keep their length; a minimum of 5 s (or --every) between rounds; contract wording (repo may be null); usage header; failing test first on the train path (tools/test-merge-train.mjs)."
+    "2026-12-21, review of #648 (CHANGES at 46b28de) addressed: rounds woken early by the service count toward the ten-round limits (overdue, held ready PRs, an update not seen) only once about --every seconds have passed since the last counted round, so those limits keep their length; a minimum of 5 s (or --every) between rounds; contract wording (repo may be null); usage header; failing test first on the train path (tools/test-merge-train.mjs).",
+    "2026-12-22, closed (derived closing, F-034-T02): #634 merged 2026-12-21, #644 merged 2026-12-21, and #648 merged 2026-12-21, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-21 at agent speed. Not a measurement. Remaining 2026-12-21: review and release.",
     "reviewed": "2026-12-21",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
