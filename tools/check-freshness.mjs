@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'n
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { architectureTouched, couplingsTouched, describe, plan } from './impact-map.mjs';
+import { architectureProblems, architectureTouched, couplingsTouched, describe, plan } from './impact-map.mjs';
 
 const github = process.argv.includes('--github');
 // Quiet by default: findings, then one line for the maintenance evidence; --verbose prints its full JSON.
@@ -318,7 +318,8 @@ for (const { coupling: c, files } of couplingsTouched(stamp.couplings, changed))
   );
 
 // the architecture sections a changed boundary file feeds (.harness.json "architecture"): the exact section, not only the
-// broad row; a generated one is left to its generator
+// broad row; a generated one is left to its generator; an entry without file, heading or boundary is named (F-156-T02)
+for (const p of architectureProblems(stamp.architecture)) warn(`${p}.`);
 for (const { section: s, files } of architectureTouched(stamp.architecture, changed)) {
   const shown = `${files.slice(0, 3).join(', ')}${files.length > 3 ? ` (+${files.length - 3})` : ''}`;
   warn(

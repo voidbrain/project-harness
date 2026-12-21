@@ -4,10 +4,11 @@
   "parent": "F-156",
   "title": "Change impact: the review of #626's should-fixes for architecture sections",
   "goal": "The change-impact skill, its template and change-impact.md name the architecture sections; a malformed architecture entry is warned about, not dropped silently",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "From the review of #626 (APPROVE with should-fix, 2026-12-21): skills/change-impact/templates/impact-map.json and SKILL.md:35 show an architecture entry; docs/agents/change-impact.md:12 lists the new Architecture sections table of the impact page; change-impact.md:9's \"so it names no section and is skipped\" says who skips it (agents skip a row that fires on every change); check:freshness and impact-map warn about an architecture entry without file, heading or boundary instead of dropping it, with a test that fails first; core and tools copies match",
-    "2026-12-21, ready: F-156-T01 merged (#626); the record is owner-approved (owner 2026-12-18 \"ok\", 2026-12-21 \"ok all\"); no owner decision open on this step."
+    "2026-12-21, ready: F-156-T01 merged (#626); the record is owner-approved (owner 2026-12-18 \"ok\", 2026-12-21 \"ok all\"); no owner decision open on this step.",
+    "2026-12-21, built (claim fence 26): failing tests committed first (2ab1a271: two F-156-T02 tests in tools/test-tools.mjs fail, the four F-156-T01 ones pass); core/tools/impact-map.mjs gains architectureProblems, and check:freshness and impact-map.mjs name each architecture entry without file, heading or boundary; skills/change-impact SKILL.md (step 3, Optional template; 1.1.0) and templates/impact-map.json show an architecture entry; change-impact.md says agents skip the broad row's \"reconcile the architecture\" wording, names the warning and lists the page's Architecture sections table; core and tools copies match; maintenance receipt re-recorded. Open: fresh-context review, release."
   ],
   "dependsOn": [
     "F-156-T01"
@@ -30,7 +31,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
     "reviewed": "2026-12-21",
-    "agentHours": 1
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
@@ -41,6 +42,10 @@
     {
       "pr": 656,
       "note": "ready"
+    },
+    {
+      "pr": 658,
+      "note": "recorded"
     }
   ],
   "areas": [
