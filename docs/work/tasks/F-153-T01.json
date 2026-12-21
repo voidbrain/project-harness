@@ -4,11 +4,12 @@
   "parent": "F-153",
   "title": "Give the audit trigger room under its rule-load budget",
   "goal": "Give the audit trigger room under its rule-load budget",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The audit trigger reads at most about 4,700 tokens (node tools/rule-load.mjs --check --strict passes with room); docs/agents/audit.md or AGENTS.md wording is trimmed or moved behind a pointer, every requirement kept (rule-review.md, 'Periodic rule consolidation': old location, requirement, new owner listed in the step); check:rules passes; done before the next rule edit to those files",
     "Context, 2026-12-16 on main 1eeae01a: two other triggers are also near 5,000 ('work across repositories' 4,954, 'add or use a shared skill' 4,872); not in this step's scope.",
-    "Consolidation list (review of #623), old location, requirement, new owner: (1) audit.md, \"Triggers and scope\" baseline paragraph: state changed files, inputs, external dependencies and limits; a full audit reviews all active records, checking merged CI and acceptance; to audit-outputs.md, \"Baseline and area results\" (reworded), pinning the baseline, inspecting current code and no silent scope expansion stay in audit.md. (2) audit.md, after the area table: checked is not fixed; record method, evidence, exclusions and residual risks per area; to audit-outputs.md, \"Baseline and area results\" (reworded), all eight, subset and blocked-never-fresh stay in audit.md. (3) audit.md, \"Triggers and scope\" due paragraph tail: audit after regressions or repeated conflicts; a scoped review resets nothing; restart; reuse of evidence; age alone; to audit-outputs.md, \"When an audit is due\", scoped-review-never-resets stays in audit.md. (4) audit.md, code row last sentence: the coordinator's gap review and cross-project audit, findings by link; to audit-outputs.md, \"When an audit is due\". (5) audit-findings.md, Reference sentences and last paragraph: OpenCRE and pinned standard IDs; authorized fixes; closing the audit; no promise of completeness; to audit-outputs.md, \"Closing an audit\". No requirement dropped."
+    "Consolidation list (review of #623), old location, requirement, new owner: (1) audit.md, \"Triggers and scope\" baseline paragraph: state changed files, inputs, external dependencies and limits; a full audit reviews all active records, checking merged CI and acceptance; to audit-outputs.md, \"Baseline and area results\" (reworded), pinning the baseline, inspecting current code and no silent scope expansion stay in audit.md. (2) audit.md, after the area table: checked is not fixed; record method, evidence, exclusions and residual risks per area; to audit-outputs.md, \"Baseline and area results\" (reworded), all eight, subset and blocked-never-fresh stay in audit.md. (3) audit.md, \"Triggers and scope\" due paragraph tail: audit after regressions or repeated conflicts; a scoped review resets nothing; restart; reuse of evidence; age alone; to audit-outputs.md, \"When an audit is due\", scoped-review-never-resets stays in audit.md. (4) audit.md, code row last sentence: the coordinator's gap review and cross-project audit, findings by link; to audit-outputs.md, \"When an audit is due\". (5) audit-findings.md, Reference sentences and last paragraph: OpenCRE and pinned standard IDs; authorized fixes; closing the audit; no promise of completeness; to audit-outputs.md, \"Closing an audit\". No requirement dropped.",
+    "Closed 2026-12-21 (closing sweep): #623 merged 2026-12-19 05:45Z with every check green (CI run 50449998220), main CI green on every run since (50450601891 onward, no failures in the last 15 main runs); the acceptance is automated: rule-load --check --strict and check:rules pass on main bd7de00f (audit trigger 4,747 tokens, within budget)."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
@@ -40,6 +41,10 @@
     {
       "pr": 623,
       "note": "queue coding job"
+    },
+    {
+      "pr": 636,
+      "note": "closed"
     }
   ],
   "areas": [
