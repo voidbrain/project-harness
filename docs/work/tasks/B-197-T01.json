@@ -4,9 +4,10 @@
   "parent": "B-197",
   "title": "check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name",
   "goal": "check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "check:work fails naming open PR #9 when a cross-repository PR on a same-name branch adds the same ID; the in-repo PR of the branch is still no clash; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests"
+    "check:work fails naming open PR #9 when a cross-repository PR on a same-name branch adds the same ID; the in-repo PR of the branch is still no clash; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests",
+    "2026-12-20, closed (derived closing, F-034-T02): #602 merged 2026-12-16 and #618 merged 2026-12-19, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -38,6 +39,10 @@
     {
       "pr": 618,
       "note": "fix"
+    },
+    {
+      "pr": 628,
+      "note": "derived closing 2026-12-20"
     }
   ],
   "areas": [

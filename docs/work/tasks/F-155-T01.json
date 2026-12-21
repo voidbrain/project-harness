@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "core/docs/BACKLOG-RULES.md, core/docs/backlog/records.md (Record size), records-json.md, ledger-header.md, core/docs/archive/README.md, core/docs/agents/session-start.md and parallel-work-landing.md say: evidence that leaves a record goes onto the step it proves as a JSON field (no more docs/archive/evidence-<year>.md); PR and landing history goes in the step's prs and a history field (no more docs/archive/reconciliation-<year>.md); owner and live check results go onto the step they check as a JSON field, while how-to procedures stay Markdown linked by ownerLink; evidence-<year>.md and reconciliation-<year>.md are frozen dated evidence, read-only; the rules name where a change with no product record names its PR once the log is frozen; data in JSON, Markdown for prose only (owner 2026-12-07); this repository's copies match (check:template passes)",
-    "Rule change, done under rule review (docs/agents/rule-review.md, \"Periodic rule consolidation\"): the step lists each old location, the requirement it enforced, its new owner and why; no safeguard is removed: no evidence is discarded, every PR still names itself, and the logs' only-grows protection becomes the frozen-file protection F-154 gives backlog-*.md; wording agrees with F-154-T01 (PR #609); check:rules and rule-load --check --strict pass"
+    "Rule change, done under rule review (docs/agents/rule-review.md, \"Periodic rule consolidation\"): the step lists each old location, the requirement it enforced, its new owner and why; no safeguard is removed: no evidence is discarded, every PR still names itself, and the logs' only-grows protection becomes the frozen-file protection F-154 gives backlog-*.md; wording agrees with F-154-T01 (PR #609); check:rules and rule-load --check --strict pass",
+    "2026-12-21, ready: owner 2026-12-21 in chat: \"ok all\" (rebuild draft #624 on today's main with its review fixed, then a fresh-context review)."
   ],
   "dependsOn": [],
   "resources": [
@@ -42,6 +43,10 @@
     {
       "pr": 624,
       "note": "queue coding job"
+    },
+    {
+      "pr": 652,
+      "note": "ready, owner ok all"
     }
   ],
   "areas": [

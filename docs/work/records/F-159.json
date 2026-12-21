@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-159",
+  "kind": "feature",
+  "title": "The lander lands records-only PRs in their own trains, never mixed with code PRs",
+  "priority": "P2",
+  "opened": "2026-12-20",
+  "reviewed": "2026-12-20"
+}
