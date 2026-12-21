@@ -4,7 +4,7 @@
   "parent": "F-156",
   "title": "Narrow architecture triggers and declared generated sections in change impact (test first)",
   "goal": "check:freshness names the exact architecture section a changed boundary file feeds, and projects declare which architecture sections a tool generates from code",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-18 in chat (\"ok\") approved recording this, from 𖣂 NERV:F-245",
     "A failing test is committed first: a fixture project declares a boundary file for an architecture section, a branch changes it, and check:freshness names that section (file and heading), not only the broad row",
@@ -31,10 +31,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement. Closed 2026-12-21: #626 merged as 13c143c73 after a fresh-context design review (APPROVE) with every check green; released in v14.10.0 (#654, merged 49d36b41, main CI runs 50840193075, 50840193190, 50840192635 green).",
     "reviewed": "2026-12-18",
-    "agentHours": 4
+    "agentHours": 0,
+    "baselineAgentHours": 4
   },
   "category": "code",
   "marks": {
@@ -53,6 +54,10 @@
     {
       "pr": 652,
       "note": "ready, owner ok all"
+    },
+    {
+      "pr": 657,
+      "note": "records: closed"
     }
   ],
   "areas": [
