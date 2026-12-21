@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `bd7de00`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 23.5 h across 13 open steps of 6 features and 1 other record. Generated from the task files.
+**Remaining effort:** 24.5 h across 14 open steps of 6 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -103,6 +103,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-19 |
 | Verification | Pending |
 | Reviewed | 2026-12-19 |
+
+</details>
+
+---
+
+### <a id="b-201"></a>[🐞 B-201](#top)
+
+**task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-201-T01 — task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | new.mjs writes resources ["AGENTS.md"] as a placeholder on every new step (work-items.mjs already filters it out as saying nothing about the work), but task-claims.mjs counts it as a claimed resource. Every claim then holds AGENTS.md and refuses every other claim in the repository with 'Task or resource is already claimed'. Seen in 𖣂 NERV on 2026-12-21: parallel River agents serialized behind one stale claim (B-459-T01), defeating parallel work. Also: a finished agent's claim cannot be recovered before it expires, even with stopped-work evidence. |
+| **Reproduce** | Two steps made with new.mjs; acquire a claim on one, then on the other: the second is refused for AGENTS.md. |
+| **Check** | A failing test first: two steps whose only resource is the placeholder AGENTS.md can both be claimed; a real shared resource still conflicts. new.mjs stops writing the placeholder, or task-claims ignores it as work-items does. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-201-t01"></a>B-201-T01 — task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #635 implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-201.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-201-T01: PR #635 implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
 
 </details>
 
