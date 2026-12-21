@@ -126,17 +126,18 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-201-t02"></a>B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented |
-| 🟢 Small | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.5 h | 1 of 3 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-201-t02"></a>B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | 🤖 | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented; PR #650 review follow-up |
+| 🟢 Small | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | 🤖 | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented; PR #650 review follow-up |
+| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0.5 h | 2 of 4 completed | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="b-201-t01"></a>B-201-T01 — task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time | — | 0 h | Completed | PR #635 implemented; PR #643 closed |
+| — | <a id="b-201-t04"></a>B-201-T04 — Owner confirms: a claim may be recovered before its lease expires | — | 0 h | Completed | PR #650 recorded; closed: owner yes, keep it |
 
 </details>
 
@@ -147,7 +148,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented · B-201-T03: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented. — |
+| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented; PR #650 review follow-up · B-201-T03: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented; PR #650 review follow-up · B-201-T04: PR #650 recorded; closed: owner yes, keep it. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
