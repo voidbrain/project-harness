@@ -7,6 +7,9 @@
 //   node tools/merge-when-green.mjs --one 12 13 [--every 60]      lands them one at a time, for exceptions
 //   node tools/merge-when-green.mjs --no-join 12 13 [--every 60]  trains of the listed PRs only: no other PR joins (B-199)
 //
+// With .harness.json `landing.waitService` set (F-160-T01, below), the lander waits between rounds on a local service's
+// PR events instead of sleeping --every seconds, and polls when the service does not answer.
+//
 // Trains are built in a worktree of the checkout the lander runs in: run it from a checkout of the repository. Outside
 // one (or in a checkout of another GitHub repository) it says so and lands the ready PRs one at a time (B-154).
 //
@@ -339,6 +342,16 @@ const failures = { view: 0, compare: 0, update: 0 };
 const STATUS_URL =
   process.env.MERGE_WHEN_GREEN_STATUS_URL || 'https://www.githubstatus.com/api/v2/incidents/unresolved.json';
 const PENDING_ROUNDS = 10;
+// review of #648: a round counts toward PENDING_ROUNDS (and the other ten-round limits) only once about --every seconds
+// have passed since the last counted one, so rounds that landing.waitService wakes early keep the limits about ten
+// --every intervals long; polling, every round counts, as before (a sleep never ends early; 10% slack for the clock)
+let lastCounted = -Infinity;
+const countedRound = () => {
+  const now = Date.now();
+  if (now - lastCounted < every * 900) return 0;
+  lastCounted = now;
+  return 1;
+};
 const pendingRounds = new Map(),
   reported = new Set();
 let roundIncident; // one status read per round, shared by every pending PR (review of #371)
@@ -382,10 +395,12 @@ const gateJobs = (() => {
   console.log(`.harness.json lander.gateJobs must be a list of job names (["validate"]), not ${JSON.stringify(names)}`);
   process.exit(1);
 })();
-// F-160-T01: .harness.json `landing.waitService`, a local endpoint that watches PR threads (NERV F-173-T03). Between
-// rounds the lander POSTs { repo, prs, timeoutSeconds } to it; the service answers (any 2xx) once one of those PRs gets
-// an event, or at the timeout, and the lander reads GitHub again. When it does not answer, the lander says so and polls
-// GitHub every --every seconds until it answers again. Unset, the lander polls as before.
+// F-160-T01: .harness.json `landing.waitService`, a local endpoint that watches PR threads (NERV:F-173-T07). Between
+// rounds the lander POSTs { repo, prs, timeoutSeconds } to it (repo is owner/name, or null when the lander cannot tell);
+// the service answers (any 2xx) once one of those PRs gets an event, or at the timeout, and the lander reads GitHub
+// again, at most once every MIN_ROUND seconds (review of #648: a service answering at once cannot drain the API limit).
+// When it does not answer, the lander says so and polls GitHub every --every seconds until it answers again. Unset,
+// the lander polls as before. Rounds woken early do not count toward PENDING_ROUNDS: see countedRound.
 const waitService = (() => {
   let url;
   try {
@@ -407,10 +422,12 @@ const waitService = (() => {
   process.exit(1);
 })();
 let serviceDown = false;
+const MIN_ROUND = Math.min(every, 5);
 /** Waits until the next round: on the service's events when it answers, else a poll interval (F-160-T01). */
 const nextRound = async (waiting) => {
   if (waitService)
     try {
+      const asked = Date.now();
       const res = await fetch(waitService, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -418,6 +435,8 @@ const nextRound = async (waiting) => {
         signal: AbortSignal.timeout((every + 30) * 1000),
       });
       if (!res.ok) throw Error(`HTTP ${res.status}`);
+      const left = MIN_ROUND * 1000 - (Date.now() - asked);
+      if (left > 0) await new Promise((r) => setTimeout(r, left));
       if (serviceDown) console.log(`landing.waitService ${waitService} answers again: waiting on its PR events`);
       serviceDown = false;
       return;
@@ -947,7 +966,8 @@ if (trainSize) {
     for (;;) {
       const ready = [],
         later = [],
-        running = [];
+        running = [],
+        counts = countedRound();
       let overdue = false; // a PR pending for PENDING_ROUNDS on one head, or ready PRs held as long (B-184): they land
       for (const n of prs) {
         const view = () =>
@@ -1016,7 +1036,7 @@ if (trainSize) {
         if (!why && (!checks.length || checks.some((c) => outcome(c) !== 'pass') || p.mergeable !== 'MERGEABLE')) {
           // B-152: a PR whose checks run is waited for, so the train takes it once they pass; counted per head
           const last = pendingRounds.get(n);
-          const rounds = (last?.head === p.headRefOid ? last.rounds : 0) + 1;
+          const rounds = last?.head === p.headRefOid ? last.rounds + counts : 1;
           pendingRounds.set(n, { head: p.headRefOid, rounds });
           if (joined.has(n) && rounds >= PENDING_ROUNDS) {
             // review of #471: a joined PR never holds the lander: left to its owner once overdue
@@ -1098,7 +1118,7 @@ if (trainSize) {
         }
       }
       const rest = prs.filter((n) => running.includes(n) || later.includes(n));
-      held = running.length && ready.length ? held + 1 : 0;
+      held = running.length && ready.length ? (held ? held + counts : 1) : 0;
       if (held >= PENDING_ROUNDS && !overdue) {
         overdue = true;
         say(`#${ready[0].n}: ready for ${PENDING_ROUNDS} rounds; the train lands without the PRs still running`);
@@ -1181,7 +1201,8 @@ if (trainSize) {
   }
 }
 for (;;) {
-  const left = [];
+  const left = [],
+    counts = countedRound();
   const inCI = []; // B-148: PRs ahead of the current one this round whose checks are running (not drafts, not held)
   /** Keeps the PR for the next round; `ci`: its checks are running, so it takes one of the two CI places. */
   const wait = (pr, ci) => {
@@ -1290,9 +1311,9 @@ for (;;) {
     const pending = !checks.length || checks.some((c) => outcome(c) !== 'pass');
     // counted per head: a push restarts the checks, so it restarts the count (review of #371)
     const last = pendingRounds.get(pr);
-    const rounds = pending ? (last?.head === p.headRefOid ? last.rounds : 0) + 1 : 0;
+    const rounds = pending ? (last?.head === p.headRefOid ? last.rounds + counts : 1) : 0;
     pendingRounds.set(pr, { head: p.headRefOid, rounds });
-    if (rounds >= PENDING_ROUNDS) {
+    if (rounds >= PENDING_ROUNDS && counts) {
       const incident = await actionsIncident();
       if (incident && !reported.has(`${pr}\0${incident.name}`)) {
         reported.add(`${pr}\0${incident.name}`);
@@ -1309,7 +1330,7 @@ for (;;) {
       if (!q.isMergeQueueEnabled) {
         // just after an update GitHub can still report the old head: wait for the new one
         if (updatedFrom.get(pr) === p.headRefOid) {
-          const n = (waitedOn.get(pr) ?? 0) + 1;
+          const n = waitedOn.has(pr) ? waitedOn.get(pr) + counts : 1;
           waitedOn.set(pr, n);
           // ten rounds without a new head: the update did not happen; ask again (a refusal then stops the run)
           if (n >= 10) {
