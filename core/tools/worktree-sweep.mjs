@@ -28,7 +28,7 @@ import {
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
-import { basename, dirname, join, sep } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
@@ -143,13 +143,14 @@ function user(files, dir) {
 }
 
 const ancestor = (root, commit, tip) =>
-  spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', commit, tip]).status === 0;
+  spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', commit, tip], { stdio: 'ignore' }).status === 0;
 
-/** B-200-T01: a job runner's coding jobs as its database sees them (tables queue_jobs(job_id, state) and
- * eva_jobs(id, state, started)): a job id gives 'active' (a queue job running or interrupted,
- * or its last run not completed, failed or cancelled), 'finished' or undefined (not in the database). Null when the
- * database is missing or cannot be read; nothing is ever written. */
-export function jobStates(path) {
+/** B-200-T01: a job runner's coding jobs as its database sees them, the contract in parallel-work.md ("Free the lane's
+ * disk"): tables queue_jobs(job_id, state) and eva_jobs(id, state, started), a job's runs coding-<id>, then
+ * coding-<id>-c<4 hex> or -r<4 hex>. A job id gives 'active' (a queue job running or interrupted, or its last run not
+ * completed, failed or cancelled), 'finished' or undefined (not in the database). Null when the database is missing
+ * or cannot be read (the sweep then keeps every job worktree); nothing is ever written. */
+function jobStates(path) {
   if (!path || !existsSync(path)) return null;
   let db;
   try {
@@ -185,17 +186,29 @@ function jobId(root, w) {
   return dirname(w.path) === join(dirname(root), `${basename(root)}.worktrees`) ? name.slice(4) : null;
 }
 
-// B-200-T01, review of NERV#2255: a job runner points a job's HEAD at its branch tip before every run, so a job that
-// never committed has its head on the default branch too, and may still resume (`worktree add -b` again). Merged only
-// when the branch has commits after the one it was created from, its tip and the worktree's head are on the default
-// branch, and the job database (when it can be read) does not show the job running, interrupted or pending.
-function jobMerged(root, w, tip, id, jobs) {
+// B-200-T01, review of the job runner's own copy: a job runner points a job's HEAD at its branch tip before every run,
+// so a job that never committed has its head on the default branch too, and may still resume (`worktree add -b`
+// again). Merged only when the branch has commits of its own (it moved past the commit it was created from, and not
+// to a commit origin/<default> held before: a fast-forward to the default branch, a `branch -f` or an update-ref to it
+// never counts; with no reflog for origin/<default> nothing tells, so it stays), its tip and the worktree's head are
+// on the default branch, and the job database (when one is set) does not show the job running, interrupted or pending.
+function jobMerged(root, w, main, tip, id, jobs) {
   const ref = `refs/heads/coding/${id}`;
   const head = git(root, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
   if (!head) return false;
-  const created = (git(root, 'reflog', 'show', '--format=%H %gs', ref) ?? '').split('\n').at(-1);
-  const start = /^([0-9a-f]+) branch: Created from /.exec(created ?? '')?.[1];
+  // Each reflog entry as [commit, when the ref moved there (Unix seconds), message].
+  const entries = (r) =>
+    (git(root, 'reflog', 'show', '--date=unix', '--format=%H %gd %gs', r) ?? '')
+      .split('\n')
+      .map((e) => /^([0-9a-f]+) \S+@\{(\d+)\} ?(.*)$/.exec(e))
+      .filter(Boolean)
+      .map(([, commit, at, message]) => [commit, Number(at), message]);
+  const log = entries(ref);
+  const start = log.at(-1)?.[2].startsWith('branch: Created from ') ? log.at(-1)[0] : null;
   if (!start || start === head) return false;
+  const reached = Math.min(...log.filter(([c]) => c === head).map(([, at]) => at));
+  const mainLog = entries(`refs/remotes/origin/${main}`);
+  if (!mainLog.length || mainLog.some(([c, at]) => c === head && at < reached)) return false;
   if (!ancestor(root, head, tip) || !ancestor(root, w.head, tip)) return false;
   return jobs?.state(id) !== 'active';
 }
@@ -204,7 +217,7 @@ function jobMerged(root, w, tip, id, jobs) {
 // fast-forward, reset or pull alone never counts, re-check of #551), and its head is on the default branch.
 function merged(root, w, main, tip, jobs) {
   const id = jobId(root, w);
-  if (tip && id) return jobMerged(root, w, tip, id, jobs);
+  if (tip && id) return jobMerged(root, w, main, tip, id, jobs);
   if (!tip || w.detached || !w.branch || w.branch === main) return false;
   if (!git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return false;
   const log = git(root, 'reflog', 'show', '--format=%gs', `refs/heads/${w.branch}`) ?? '';
@@ -239,13 +252,13 @@ export function sweep(cwd, { apply = false, idle = 30, now = Date.now(), db, pro
   const tip = git(root, 'rev-parse', '--verify', '--quiet', `origin/${main}`);
   const jobs = jobStates(db);
   try {
-    return judge(all, { root, main, tip, jobs, apply, idle, now, probe });
+    return judge(all, { root, main, tip, db, jobs, apply, idle, now, probe });
   } finally {
     jobs?.close();
   }
 }
 
-function judge(all, { root, main, tip, jobs, apply, idle, now, probe }) {
+function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
   const files = probe();
   return all.map((w) => {
     const keep = (state) => ({ ...w, state, action: 'kept' });
@@ -260,6 +273,7 @@ function judge(all, { root, main, tip, jobs, apply, idle, now, probe }) {
     if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);
+    if (db && !jobs && jobId(root, w)) return keep(`the job database ${db} cannot be read`);
     if (merged(root, w, main, tip, jobs)) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
@@ -274,16 +288,16 @@ function judge(all, { root, main, tip, jobs, apply, idle, now, probe }) {
   });
 }
 
-/** B-200-T01: worktreeSweep.jobsDatabase from .harness.json, a leading ~/ as the home folder; undefined when unset;
- * throws on an invalid setting. */
-export function jobsDatabase(root) {
+/** B-200-T01: worktreeSweep.jobsDatabase from .harness.json, a leading ~/ as the home folder, a relative path from
+ * the repository; undefined when unset; throws on an invalid setting. */
+function jobsDatabase(root) {
   const path = readStamp(root).worktreeSweep?.jobsDatabase;
   if (path === undefined) return undefined;
   if (typeof path !== 'string' || !path)
     throw Error(
       `worktreeSweep.jobsDatabase in .harness.json is the path of the job runner's database; found ${JSON.stringify(path)}`,
     );
-  return path.startsWith('~/') ? join(homedir(), path.slice(2)) : path;
+  return path.startsWith('~/') ? join(homedir(), path.slice(2)) : resolve(root, path);
 }
 
 function readStamp(root) {

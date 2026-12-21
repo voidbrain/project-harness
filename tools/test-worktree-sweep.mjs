@@ -298,3 +298,42 @@ test('B-200-T01: an invalid worktreeSweep.jobsDatabase is refused', (t) => {
     assert.match(r.out, /worktreeSweep\.jobsDatabase/);
   }
 });
+
+// Review of B-200-T01: a job branch moved to the default branch without a commit of its own (a fast-forward, a
+// `branch -f` or an update-ref to origin/main) has not committed: it stays.
+test('B-200-T01: a job branch moved to origin/main without a commit of its own is kept', (t) => {
+  const { root, job } = jobs(t);
+  const ff = job('ff', { commit: false });
+  write(root, { 'src/b.txt': 'main moves\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'main moves');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const later = { ...env, GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) + 60} +0000` };
+  execFileSync('git', ['update-ref', 'refs/heads/coding/ff', 'origin/main'], { cwd: root, env: later });
+  git(ff, 'checkout', '-q', '--detach', 'coding/ff');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(ff, 'src/b.txt')), r.out);
+});
+
+// Review of B-200-T01: a job database that is set but cannot be read keeps every job worktree and says why.
+test('B-200-T01: a set job database that cannot be read keeps a merged job worktree', (t) => {
+  const { base, root, job } = jobs(t);
+  const merged = job('merged');
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: join(base, 'missing.sqlite') } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(merged), r.out);
+  assert.match(r.out, /job database .* cannot be read/);
+});
+
+// sweep() takes the process list (probe), for a project's own tests on a system with neither lsof nor /proc.
+test('B-200-T01: sweep() reads the processes from its probe', async (t) => {
+  const { root, job } = jobs(t);
+  const merged = job('merged');
+  const { sweep: run } = await import(tool);
+  const rows = run(root, { apply: true, idle: 0, probe: () => [{ pid: 4242, path: merged }] });
+  assert.equal(rows.find((w) => w.path === merged)?.state, 'process 4242 uses it');
+  assert.ok(existsSync(merged));
+});
