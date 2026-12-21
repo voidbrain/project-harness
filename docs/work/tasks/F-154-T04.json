@@ -9,7 +9,8 @@
     "A minor release (node tools/new.mjs release) whose CHANGELOG entry tells adopting projects: closing no longer archives, backlog-*.md is frozen, the guard rule changed, how to read closed records; tag pushed after merge as docs/agents/releasing.md says; NERV's adoption step names this release"
   ],
   "dependsOn": [
-    "F-154-T03"
+    "F-154-T03",
+    "F-154-T06"
   ],
   "resources": [
     "AGENTS.md"

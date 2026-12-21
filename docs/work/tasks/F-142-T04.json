@@ -4,14 +4,15 @@
   "parent": "F-142",
   "title": "Angular add-on installs the Bricks app shell when the project has UI",
   "goal": "Angular add-on installs the Bricks app shell when the project has UI",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "When a project has UI, the Angular add-on of apply-harness installs the Bricks app shell that bricks:F-064-T01 documents (version, layout, theme tokens); a project without UI is left as before; a test for both cases",
     "2026-12-14: waits on bricks:F-064-T01: Bricks has no app shell released (latest tag v0.33.0); its record is only opened, in bricks#342 (not merged). Resume when a Bricks release documents the shell (version, layout, theme tokens).",
     "2026-12-14, implemented, scope set by the owner's queue brief: the shell is today's wiring (𖣂 NERV's angular.json), not waiting for bricks:F-064-T01. tools/bricks-shell.mjs (template only, run from the template clone; docs/apply/adopt.md step 2) pins the latest @voidbrain/bricks release (npm view, then npm install; package.json restored if the install fails; a Bricks already in dependencies is kept), puts @voidbrain/bricks/styles/bricks.css first in each application's build styles (the base theme, on :root); a workspace with no application project (no UI) is left as it was. tools/join-checklist.mjs marks the shell done ([x]) or prints the command. tools/test-bricks-shell.mjs, failing first, applies it to a fresh Angular fixture with an npm stub (no network): wired, idempotent, checklist done, also for a workspace two folders down; a library workspace untouched; refusals. Bricks' documented shell, once released: F-142-T06.",
     "2026-12-14, kept implemented (closing sweep): waits on bricks:F-064-T01: Bricks has no released app shell yet",
     "2026-12-16, kept implemented (closing sweep): its notes disagree: line 3 (2026-12-14) rescopes it, by the owner's queue brief, to today's wiring (#530 merged on green CI), with Bricks' documented shell moved to F-142-T06; line 4 and F-142's notes still make it wait on bricks:F-064-T01, which is implemented in Bricks but not released. Close it as rescoped, with F-142-T06 carrying the rest, once that reading is confirmed",
-    "2026-12-21, kept implemented (closing sweep): the 2026-12-16 note still applies: close it as rescoped (#530, green CI; F-142-T06 closed) only once that reading is confirmed; no confirmation recorded since."
+    "2026-12-21, kept implemented (closing sweep): the 2026-12-16 note still applies: close it as rescoped (#530, green CI; F-142-T06 closed) only once that reading is confirmed; no confirmation recorded since.",
+    "2026-12-21, closed as rescoped: owner 2026-12-21 in chat: \"ok all\" (confirms the 2026-12-16 reading). Delivered as today's wiring in #530 on green CI; Bricks' documented shell is carried by F-142-T06 (closed)."
   ],
   "dependsOn": [],
   "resources": [
@@ -37,9 +38,10 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-14",
-    "agentHours": 0
+    "agentHours": 0,
+    "ownerHours": 0
   },
   "category": "code",
   "prs": [

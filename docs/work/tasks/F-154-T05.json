@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-154-T05",
+  "parent": "F-154",
+  "title": "Every reader of closed records reads them in place; backlog-index keeps archived=1",
+  "goal": "Every tool that finds closed records in docs/archive also finds records closed in place; the backlog index keeps archived=1 for them, so the Coordinator contract is unchanged",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-21 in chat: \"ok all\" (accepts the split proposed in #647). Split (b) of F-154-T02. Tests failing first: backlog-dependencies, backlog-queue, check-freshness, check-pr-record, reconcile-draft, solution, behaviour, merge-when-green and backlog-index each treat a record with a closed date on its JSON as closed, as they treat an archived one; backlog-index gives it archived=1; core/tools and tools copies match. Ordered after 𖣂 NERV's River and Code page work."
+  ],
+  "dependsOn": [
+    "F-154-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

@@ -2,13 +2,14 @@
   "version": 1,
   "id": "F-154-T02",
   "parent": "F-154",
-  "title": "Close tools leave the record in place; the guard keeps the frozen archive unchanged",
-  "goal": "Close tools leave the record in place; the guard keeps the frozen archive unchanged",
+  "title": "A closed date on the record JSON: close, ledger, check-backlog, taskCatalog and new treat the record as closed in place",
+  "goal": "work:close sets a closed date on the record JSON and leaves the record and its steps in place; the ledger build, check-backlog, taskCatalog and new treat such a record as closed",
   "status": "planned",
   "acceptance": [
     "Tests that fail first, committed before the fix (tools/test-work-items.mjs, test-archive-recap.mjs, test-guard.mjs): work:close sets status closed and the date and leaves docs/work/records/<ID>.* and docs/work/tasks/<ID>-T*.json in place, appending nothing to docs/archive; archive-recap no longer writes a recap file (the recap is a query) or is removed with its state, helpers and tests; the guard's archive rule refuses any added, changed or removed line in docs/archive/backlog-*.md (was: refuses a lost or changed line); the merge=union setup for the archive is dropped where nothing appends any more",
     "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
-    "2026-12-21, back to planned (escalation: effort and a cross-repo contract). Started by harness-lane and stopped before any code: the 3 h estimate is far short. Leaving a record in place touches about 14 copied tools: work-items close, renderLedger, taskCatalog, check-backlog, new, backlog-dependencies, backlog-queue, check-freshness, check-pr-record, reconcile-draft, solution, behaviour, merge-when-green and guard. Each now finds closed records in docs/archive. backlog-index also changes its archived column, which the Coordinator live index reads (a cross-repo contract). Markdown-only records also need a closed form. Proposed split for the owner (a material change to the adopted plan, so the owner asks first): (a) a closed date on the record JSON; work:close, the ledger build, check-backlog, taskCatalog and new treat such a record as closed in place (Markdown-only records are refused until migrated). (b) Every reader of closed records reads them in place, and backlog-index keeps archived=1 for them, so the Coordinator contract does not change. (c) The frozen archive: archive-recap stops writing, merge-when-green drops the recap rebuild, the guard refuses any change to backlog-*.md, and merge=union is dropped. Tests come first in each."
+    "2026-12-21, back to planned (escalation: effort and a cross-repo contract). Started by harness-lane and stopped before any code: the 3 h estimate is far short. Leaving a record in place touches about 14 copied tools: work-items close, renderLedger, taskCatalog, check-backlog, new, backlog-dependencies, backlog-queue, check-freshness, check-pr-record, reconcile-draft, solution, behaviour, merge-when-green and guard. Each now finds closed records in docs/archive. backlog-index also changes its archived column, which the Coordinator live index reads (a cross-repo contract). Markdown-only records also need a closed form. Proposed split for the owner (a material change to the adopted plan, so the owner asks first): (a) a closed date on the record JSON; work:close, the ledger build, check-backlog, taskCatalog and new treat such a record as closed in place (Markdown-only records are refused until migrated). (b) Every reader of closed records reads them in place, and backlog-index keeps archived=1 for them, so the Coordinator contract does not change. (c) The frozen archive: archive-recap stops writing, merge-when-green drops the recap rebuild, the guard refuses any change to backlog-*.md, and merge=union is dropped. Tests come first in each.",
+    "2026-12-21: Owner 2026-12-21 in chat: \"ok all\" (accepts the split proposed in #647). This step is split (a): tests failing first; work:close writes the closed date and the closure evidence onto the record JSON and leaves docs/work/records/<ID>.* and its steps in place, appending nothing to docs/archive; the ledger build leaves the record out of the active view; check-backlog, taskCatalog and new treat it as closed (its ID stays taken); a Markdown-only record is refused until migrated. Readers of closed records move in F-154-T05 (b); the frozen archive in F-154-T06 (c). Ordered after 𖣂 NERV's River and Code page work, so it stays planned."
   ],
   "dependsOn": [
     "F-154-T01"
@@ -29,8 +30,8 @@
   "effort": {
     "size": "medium",
     "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-18",
+    "basis": "Re-estimated 2026-12-21 at agent speed after the split. Not a measurement.",
+    "reviewed": "2026-12-21",
     "agentHours": 3
   },
   "category": "code",
