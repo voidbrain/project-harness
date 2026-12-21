@@ -3525,6 +3525,45 @@ test('F-114: an optional areas list on a step tags project areas, shown in an Ar
   ])
     assert.throws(() => (step('F-001-T01', { areas }), taskCatalog(root, planned)), /Invalid areas/);
 });
+// F-155-T02: a step's evidence and owner or live check results are JSON fields the work views show.
+test('F-155-T02: a step carries evidence and results; a malformed entry is refused and the ledger shows them', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n| PR / evidence | — |\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  const evidence = [
+    { date: '2026-12-01', text: 'Ran the fixture suite' },
+    { date: '2026-12-02', text: 'Screenshot', link: 'docs/acceptance/F-001.md' },
+  ];
+  const results = [{ date: '2026-12-03', by: 'owner', kind: 'owner', result: 'passed', link: 'https://example.com/r' }];
+  step('F-001-T01', { evidence, results });
+  const found = taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01');
+  assert.deepEqual([found.evidence, found.results], [evidence, results]);
+  const out = renderLedger(root, planned);
+  assert.match(out, /F-001-T01: [^\n]*evidence: 2 entries, newest 2026-12-02 Screenshot/);
+  assert.match(out, /F-001-T01: [^\n]*result: 2026-12-03 owner owner passed/);
+  for (const more of [
+    { evidence: 'text' },
+    { evidence: [{ date: '2026-12-01' }] },
+    { evidence: [{ date: '12 Dec', text: 'x' }] },
+    { evidence: [{ date: '2026-12-01', text: 'x', extra: 1 }] },
+    { evidence: Array.from({ length: 201 }, () => ({ date: '2026-12-01', text: 'x' })) },
+    { results: [{ ...results[0], kind: 'agent' }] },
+    { results: [{ ...results[0], by: undefined }] },
+    { results: [{ ...results[0], link: 'a b' }] },
+  ])
+    assert.throws(() => (step('F-001-T01', more), taskCatalog(root, planned)), /Invalid (evidence|results)/);
+});
 // F-129-T01: an optional `relates` list settles a close match found by check:overlap.
 test('F-129-T01: a step may say how it relates to another; a malformed note is refused', (t) => {
   const root = fixture(t);
