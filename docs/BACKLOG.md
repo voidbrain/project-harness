@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 22.5 h across 15 open steps of 5 features and 2 other records. Generated from the task files.
+**Remaining effort:** 26.5 h across 17 open steps of 7 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -633,6 +633,88 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-162"></a>[✨ F-162](#top)
+
+**merge-when-green --wait queues behind the running lander of the repository instead of exiting 10**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) (Ready).
+
+| | |
+|---|---|
+| **Issue** | A lander started while another holds the repository lock exits 10 (give it the PRs once it ends). On 2026-12-21 a NERV session hand-wrote the same shell loop 8+ times: sleep, poll the lock file's PID, retry git fetch until it works (NERV B-452 makes fetch fail while a job runs), detach to origin/main, run merge-when-green with the PRs. |
+| **Reproduce** | Start node tools/merge-when-green.mjs <PR> while another lander of the same repository runs: it names the running lander and exits 10, landing nothing; the caller has to wait and start it again by hand. |
+| **Check** | With --wait a second lander waits for the lock, then takes it and runs as if started then; without --wait it still exits 10; one lander per repository holds; a fetch error while it waits or starts is retried, never fatal on the first try. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-162-t01"></a>F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) | — | 0 h | 2 h | Ready | agent-speed | PR #663 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-162.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-162-T01: PR #663 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### <a id="f-163"></a>[✨ F-163](#top)
+
+**new.mjs accept appends a dated acceptance line, a prs entry and a status to an existing step**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) (Ready).
+
+| | |
+|---|---|
+| **Issue** | new.mjs has note and step but no command to add to an existing step. On 2026-12-21 a NERV session added a dated acceptance line, a prs entry ({pr, note}) and a dated note to steps by hand with ad-hoc python 6+ times. |
+| **Reproduce** | Try to record on F-xxx-T01 that PR N was opened or that a check passed: no new.mjs command does it; the step JSON is edited by hand or with a one-off script, and its formatting and the check:backlog rules are kept by luck. |
+| **Check** | node tools/new.mjs accept <STEP> --text T, optionally with --pr N, --pr-note N and --status S, appends the dated line to acceptance, the prs entry and the status in the step's JSON, keeps its formatting byte for byte elsewhere, refuses an unknown step, a bad status or a duplicate prs entry, and the result passes check:backlog. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-163-t01"></a>F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) | — | 0 h | 2 h | Ready | agent-speed | PR #663 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-163.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-163-T01: PR #663 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
 
 </details>
 
