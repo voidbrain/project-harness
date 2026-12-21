@@ -196,7 +196,7 @@ test("a finished agent's live claim is recovered before expiry only with confirm
     a = transition(empty, 'acquire', { ...request(), minutes: 120 }, 1000),
     live = { task: a.claim.task, fence: a.claim.fence, owner: 'agent-b' };
   assert.throws(
-    () => transition(a.state, 'recover', { ...live, reason: 'PR pushed, no process in its worktree' }, 2000),
+    () => transition(a.state, 'recover', { ...live, reason: 'session reported finished; PR pushed' }, 2000),
     /confirmed stopped/,
   );
   assert.throws(() => transition(a.state, 'recover', { ...live, confirmedStopped: true }, 2000), /evidence/);
@@ -207,11 +207,11 @@ test("a finished agent's live claim is recovered before expiry only with confirm
   const recovered = transition(
     a.state,
     'recover',
-    { ...live, confirmedStopped: true, reason: 'PR pushed, no process in its worktree' },
+    { ...live, confirmedStopped: true, reason: 'session reported finished; PR pushed' },
     2000,
   );
   assert.equal(recovered.claim.state, 'released');
-  assert.equal(recovered.claim.recovery.reason, 'PR pushed, no process in its worktree');
+  assert.equal(recovered.claim.recovery.reason, 'session reported finished; PR pushed');
   // review of #645: the recovery names who recovered the claim; without a valid name it is refused
   assert.equal(recovered.claim.recovery.by, 'agent-b');
   for (const owner of [undefined, '', 'two words'])
