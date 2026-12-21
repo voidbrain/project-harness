@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T14:56:30.125Z",
+  "reviewed": "2026-12-21T15:01:50.800Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -69,7 +69,7 @@
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records-json.md": "9db5d91ba58bbcac78fd43990f5c67a3ef12c80236c7a961f22b8b214495a826",
-    "docs/backlog/records.md": "98ca1813936db97fdb06f4bca6e56d7a8b07738c223c530e4d43acdf5061b177",
+    "docs/backlog/records.md": "8a33d391f87c262ac37b92c0f66be0e00ee361e50e85f1587b85758197af2eb3",
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "de5ef40446e83ae012fa164fc6df57c328cbe534ed88a205956852e80871cc3b",
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
@@ -134,7 +134,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "core/docs/backlog/records.md",
-      "evidence": "F-155-T01 in #624, under rule review (no safeguard removed): evidence, PR history and check results move to JSON fields on the step from F-155-T02/T03; until then the evidence and reconciliation logs take appended entries and moved evidence is still linked from PR / evidence; BACKLOG-RULES, closure, ledger-header, records-json, archive README, session-start and parallel-work-landing say so; review of #624 fixed"
+      "evidence": "F-155-T01 in #624, under rule review (no safeguard removed): evidence, PR history and check results move to JSON fields on the step from F-155-T02/T03; until then the evidence and reconciliation logs take appended entries and moved evidence is still linked from PR / evidence; BACKLOG-RULES, closure, ledger-header, records-json, archive README, session-start and parallel-work-landing say so; review of #624 fixed; second review: evidence, history and results entries only grow"
     },
     {
       "kind": "tool",
