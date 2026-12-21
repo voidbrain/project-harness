@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T11:28:32.811Z",
+  "reviewed": "2026-12-21T14:01:33.701Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "a40913b754db2c5c35bbf4c53e902580be4bbf098c3a896bcbe2190e11aff4df",
+    "docs/agents/parallel-work-landing.md": "cb35f0a95694a3f27afe92fb2193467bf5fc882c63665405e32b3e142a6881e0",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "cbd4dce910164fdff4deb778f427eeb1932b034961f8f0974fa684ded840ebda",
     "docs/agents/parallel-work-tasks.md": "1348c2a750312090f359363941f44404533f875e3e02b176b02bde5ec75c7604",
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-160-T01: optional .harness.json landing.waitService (a local http URL; anything else refused): between rounds the lander POSTs { repo, prs, timeoutSeconds } and wakes on the answer; when the service does not answer it says so and polls; unset unchanged; parallel-work-landing.md documents it; test first in tools/test-tools.mjs"
+    },
     {
       "kind": "none",
       "disposition": "no-change",
