@@ -401,7 +401,9 @@ const waitService = (() => {
     /* refused below */
   }
   if (typeof url === 'string' && ['127.0.0.1', 'localhost', '[::1]'].includes(host)) return url;
-  console.log(`.harness.json landing.waitService must be a local http URL (http://127.0.0.1:<port>/…), not ${JSON.stringify(url)}`);
+  console.log(
+    `.harness.json landing.waitService must be a local http URL (http://127.0.0.1:<port>/…), not ${JSON.stringify(url)}`,
+  );
   process.exit(1);
 })();
 let serviceDown = false;
@@ -421,7 +423,9 @@ const nextRound = async (waiting) => {
       return;
     } catch (e) {
       if (!serviceDown)
-        console.log(`landing.waitService ${waitService} did not answer (${e.message}): polling GitHub every ${every} s`);
+        console.log(
+          `landing.waitService ${waitService} did not answer (${e.message}): polling GitHub every ${every} s`,
+        );
       serviceDown = true;
     }
   await new Promise((r) => setTimeout(r, every * 1000));

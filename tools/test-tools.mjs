@@ -1728,7 +1728,10 @@ test('merge-when-green: landing.waitService wakes the lander on PR events, falls
   await new Promise((resolve) => service.once('exit', resolve));
   r = lander(['--one', '9', '--every', '0']);
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, new RegExp(`landing.waitService http://127.0.0.1:${port}/pr-events did not answer .*: polling GitHub`));
+  assert.match(
+    r.out,
+    new RegExp(`landing.waitService http://127.0.0.1:${port}/pr-events did not answer .*: polling GitHub`),
+  );
 
   // unset: unchanged, no mention of a service
   fresh();
