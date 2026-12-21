@@ -388,3 +388,21 @@ test('B-200-T01: a usage-limited job whose reset time has passed is finished; it
   assert.equal(r.code, 0, r.out);
   assert.ok(!existsSync(old), r.out);
 });
+
+test('B-200-T01: a usage-limited job keeps its worktree for a day past its reset, and while its reset time is unreadable', (t) => {
+  const { base, root, job } = jobs(t);
+  const recent = job('recent');
+  const unreadable = job('unreadable');
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  const twoHoursAgo = new Date(Date.now() - 2 * 3600_000).toISOString();
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL, reset_at TEXT);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('recent', 'failed', '${twoHoursAgo}'), ('unreadable', 'failed', 'soon');
+    INSERT INTO eva_jobs VALUES ('coding-recent', 'failed', '1'), ('coding-unreadable', 'failed', '2');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const kept of [recent, unreadable]) assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
+});
