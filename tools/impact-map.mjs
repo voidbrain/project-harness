@@ -87,6 +87,21 @@ export function architectureTouched(sections, changed) {
     .filter((x) => x.files.length);
 }
 
+/** F-156-T02: an architecture entry without file, heading or boundary, one line each, so a typo is never dropped silently. */
+export function architectureProblems(sections) {
+  return (Array.isArray(sections) ? sections : []).flatMap((s, i) => {
+    const named = `architecture entry ${i + 1} (${s?.heading ? `"${s.heading}"` : (s?.file ?? 'unnamed')})`;
+    const missing = [
+      !s?.file && 'file',
+      !s?.heading && 'heading',
+      !(Array.isArray(s?.boundary) && s.boundary.length) && 'boundary',
+    ].filter(Boolean);
+    return missing.map(
+      (m) => `${named} has no ${m} in .harness.json; it names no section until it has file, heading and boundary`,
+    );
+  });
+}
+
 /** One line for a planned step. */
 export const describe = (s) =>
   `${s.row.then}${s.row.run ? ` (${s.row.run})` : ''}${s.files.length ? ` — ${s.files.slice(0, 3).join(', ')}${s.files.length > 3 ? ` (+${s.files.length - 3})` : ''} changed` : ''}${s.after.length ? ` — after ${s.after.join(', ')}` : ''}; ${s.row.checked ? `checked by ${s.row.checked}` : 'nothing checks it'}`;
@@ -163,4 +178,5 @@ if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpath
   console.log(
     `${fileURLToPath(page)}: ${rows.length} row(s), ${couplings.length} coupling(s), ${outside.length} outside`,
   );
+  for (const p of architectureProblems(stamp.architecture)) console.log(`! ${p}`);
 }
