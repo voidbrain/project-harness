@@ -4,7 +4,7 @@
   "parent": "F-155",
   "title": "Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen",
   "goal": "Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "core/docs/BACKLOG-RULES.md, core/docs/backlog/records.md (Record size), records-json.md, ledger-header.md, core/docs/archive/README.md, core/docs/agents/session-start.md and parallel-work-landing.md say: evidence that leaves a record goes onto the step it proves as a JSON field (no more docs/archive/evidence-<year>.md); PR and landing history goes in the step's prs and a history field (no more docs/archive/reconciliation-<year>.md); owner and live check results go onto the step they check as a JSON field, while how-to procedures stay Markdown linked by ownerLink; evidence-<year>.md and reconciliation-<year>.md are frozen dated evidence, read-only; the rules name where a change with no product record names its PR once the log is frozen; data in JSON, Markdown for prose only (owner 2026-12-07); this repository's copies match (check:template passes)",
     "Rule change, done under rule review (docs/agents/rule-review.md, \"Periodic rule consolidation\"): the step lists each old location, the requirement it enforced, its new owner and why; no safeguard is removed: no evidence is discarded, every PR still names itself, and the logs' only-grows protection becomes the frozen-file protection F-154 gives backlog-*.md; wording agrees with F-154-T01 (PR #609); check:rules and rule-load --check --strict pass",
@@ -31,10 +31,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement. Closed 2026-12-21: #624 merged as 6fac2c139 after a fresh-context design review (APPROVE) with every check green; released in v14.10.0 (#654, merged 49d36b41, main CI runs 50840193075, 50840193190, 50840192635 green).",
     "reviewed": "2026-12-18",
-    "agentHours": 2
+    "agentHours": 0,
+    "baselineAgentHours": 2
   },
   "category": "docs",
   "prs": [
@@ -49,6 +50,10 @@
     {
       "pr": 652,
       "note": "ready, owner ok all"
+    },
+    {
+      "pr": 657,
+      "note": "records: closed"
     }
   ],
   "areas": [

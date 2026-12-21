@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 29.25 h across 17 open steps of 5 features and 2 other records. Generated from the task files.
+**Remaining effort:** 23.25 h across 15 open steps of 5 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -351,6 +351,55 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-156"></a>[✨ F-156](#top)
+
+**Change impact names the architecture section a boundary file changes; projects declare generated architecture sections**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections (Ready).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-18 in chat ("ok"), from 𖣂 NERV:F-245. Projects keep architecture docs that change only through the 30-day architecture review (reviews.architecture; docs/agents/architecture-review.md); NERV's last was 2026-12-09 and its runtime.md last changed 2026-11-25. A broad change-impact row such as NERV's 'core' (src/** → 'reconcile the architecture and commands') fires on every source PR, so agents skip it; nothing in docs/agents/change-impact.md lets a project name which architecture section a boundary file (sandbox, tokens, process split, runner environment) feeds, or say which sections a tool generates from code. Related, not duplicates: F-130 (the docs/entities.json registry in check:conventions), F-075-T03 and F-078-T04 (change-impact skill and impact route, closed). |
+| **Reproduce** | In a project whose .harness.json has a row with when: ["src/**"] and then: "reconcile the architecture", change one sandbox file on a branch: npm run check:freshness lists that whole row, the same as for any src change, and names no architecture section. |
+| **Check** | Change impact takes narrow architecture triggers: a project declares boundary files per architecture section (sandbox, tokens, process split, runner environment), and check:freshness names that exact section when one changes, instead of 'any src/** change'; a project declares its generated architecture sections (file, section, generator command, freshness check) and check:freshness and the architecture review treat them as derived outputs; tests committed first; rule change made through docs/agents/rule-review.md with no safeguard removed (the 30-day architecture review and the broad core row's regression-test duty stay); released, then adopted by 𖣂 NERV:F-245-T03 |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 1 h | Ready | templates-and-rules | PR #655 recorded; PR #656 ready |
+| 🟢 Small | **Total** | 4 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | 4 h | 0 h | Completed | PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-156.md) · [Notes](work/notes/F-156/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-156-T02: PR #655 recorded; PR #656 ready. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
 ### <a id="f-157"></a>[✨ F-157](#top)
 
 **check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
@@ -589,38 +638,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-156"></a>[✨ F-156](#top)
+### <a id="f-155"></a>[✨ F-155](#top)
 
-**Change impact names the architecture section a boundary file changes; projects declare generated architecture sections**
+**Evidence, PR history and check results live on the step's JSON; the evidence and reconciliation logs are frozen**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) (Implemented; verification pending).
+💻 **→** Next: F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log (Ready).
 
 | | |
 |---|---|
-| **Issue** | Owner 2026-12-18 in chat ("ok"), from 𖣂 NERV:F-245. Projects keep architecture docs that change only through the 30-day architecture review (reviews.architecture; docs/agents/architecture-review.md); NERV's last was 2026-12-09 and its runtime.md last changed 2026-11-25. A broad change-impact row such as NERV's 'core' (src/** → 'reconcile the architecture and commands') fires on every source PR, so agents skip it; nothing in docs/agents/change-impact.md lets a project name which architecture section a boundary file (sandbox, tokens, process split, runner environment) feeds, or say which sections a tool generates from code. Related, not duplicates: F-130 (the docs/entities.json registry in check:conventions), F-075-T03 and F-078-T04 (change-impact skill and impact route, closed). |
-| **Reproduce** | In a project whose .harness.json has a row with when: ["src/**"] and then: "reconcile the architecture", change one sandbox file on a branch: npm run check:freshness lists that whole row, the same as for any src change, and names no architecture section. |
-| **Check** | Change impact takes narrow architecture triggers: a project declares boundary files per architecture section (sandbox, tokens, process split, runner environment), and check:freshness names that exact section when one changes, instead of 'any src/** change'; a project declares its generated architecture sections (file, section, generator command, freshness check) and check:freshness and the architecture review treat them as derived outputs; tests committed first; rule change made through docs/agents/rule-review.md with no safeguard removed (the 30-day architecture review and the broad core row's regression-test duty stay); released, then adopted by 𖣂 NERV:F-245-T03 |
+| **Issue** | Records and steps are JSON with a live index reading them, but three kinds of data still go to appended Markdown files: older evidence to docs/archive/evidence-<year>.md (NERV's is 213 KB), PR and landing history to docs/archive/reconciliation-<year>.md (NERV's is 122 KB; merge-when-green writes it, check-pr-record, check-freshness, reconcile-draft and work-items read it), and owner and live check results to Markdown files linked through ownerLink (NERV has 72 in docs/acceptance). The live index cannot read them, they grow without bound and they split a step's proof from the step. Owner rule 2026-12-07: data in JSON, Markdown for prose only. Owner decision 2026-12-18 in chat ('ok record all'): evidence moves onto the step it proves as a JSON field; PR and landing history moves to the step's prs and a history field; check results go onto the step they check; evidence-<year>.md and reconciliation-<year>.md are frozen and the tools that append to them stop; existing files stay as dated evidence. Companion of F-154 (closing leaves the record in place; backlog-<year>.md frozen). |
+| **Reproduce** | core/docs/backlog/records.md ('Record size': move evidence older than the last reconciliation to docs/archive/evidence-<year>.md); core/docs/archive/README.md; core/tools/check-backlog.mjs record-budget message; core/tools/merge-when-green.mjs line ~748 appends to docs/archive/reconciliation-<year>.md; core/tools/check-pr-record.mjs accepts the reconciliation log as a place a PR names itself; core/tools/work-items.mjs ~516 and check-freshness.mjs ~121 read the newest log entry; ownerLink steps point to Markdown result files. |
+| **Check** | A step's evidence, PR and landing history and owner or live check results are JSON fields on that step, validated by check:backlog and read by the live index; no harness tool appends to docs/archive/evidence-*.md or docs/archive/reconciliation-*.md; the guard refuses any change to them (frozen, the same safeguard F-154 gives backlog-*.md); every check that read the logs (check-pr-record, check-freshness, reconcile-draft, work-items, merge-when-green) reads the JSON fields, each change from a test that fails first; the rules say so, done under rule review with no safeguard removed; existing log and result files stay unchanged as dated evidence; a release carries it |
 
 **Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Implemented; verification pending | — | [F-156-T02](#f-156-t02) | templates-and-rules | PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all |
-| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 1 h | Ready | [F-156-T01](#f-156-t01) | — | templates-and-rules | PR #655 recorded; PR #656 ready |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
+| 🟡 Medium | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 3 h | Ready | — | [F-155-T03](#f-155-t03) | templates-and-rules | PR #610 recorded; PR #656 ready |
+| 🟡 Medium | <a id="f-155-t03"></a>F-155-T03 — PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log | — | 0 h | 4 h | Planned | [F-155-T02](#f-155-t02) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #610 recorded |
+| 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T03](#f-155-t03) | — | templates-and-rules | PR #610 recorded |
+| 🔴 Large | **Total** | 2 h (1 of 4 steps) | 0 h (0 of 4 steps recorded) | 7.5 h | 1 of 4 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-155-t01"></a>F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen | 2 h | 0 h | Completed | PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-156.md) · [Notes](work/notes/F-156/)
+[Full notes & evidence](work/records/F-155.md) · [Notes](work/notes/F-155/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all · F-156-T02: PR #655 recorded; PR #656 ready. — |
+| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -674,50 +732,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job; PR #636 closed · F-154-T02: PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #647 back to planned: scope and split for the owner; PR #651 split (a), owner ok all · F-154-T03: PR #609 recorded; PR #651 waits on T05 too · F-154-T04: PR #609 recorded; PR #651 waits on T06 · F-154-T05: PR #651 recorded · F-154-T06: PR #651 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-18 |
-| Verification | Pending |
-| Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="f-155"></a>[✨ F-155](#top)
-
-**Evidence, PR history and check results live on the step's JSON; the evidence and reconciliation logs are frozen**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 9.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Records and steps are JSON with a live index reading them, but three kinds of data still go to appended Markdown files: older evidence to docs/archive/evidence-<year>.md (NERV's is 213 KB), PR and landing history to docs/archive/reconciliation-<year>.md (NERV's is 122 KB; merge-when-green writes it, check-pr-record, check-freshness, reconcile-draft and work-items read it), and owner and live check results to Markdown files linked through ownerLink (NERV has 72 in docs/acceptance). The live index cannot read them, they grow without bound and they split a step's proof from the step. Owner rule 2026-12-07: data in JSON, Markdown for prose only. Owner decision 2026-12-18 in chat ('ok record all'): evidence moves onto the step it proves as a JSON field; PR and landing history moves to the step's prs and a history field; check results go onto the step they check; evidence-<year>.md and reconciliation-<year>.md are frozen and the tools that append to them stop; existing files stay as dated evidence. Companion of F-154 (closing leaves the record in place; backlog-<year>.md frozen). |
-| **Reproduce** | core/docs/backlog/records.md ('Record size': move evidence older than the last reconciliation to docs/archive/evidence-<year>.md); core/docs/archive/README.md; core/tools/check-backlog.mjs record-budget message; core/tools/merge-when-green.mjs line ~748 appends to docs/archive/reconciliation-<year>.md; core/tools/check-pr-record.mjs accepts the reconciliation log as a place a PR names itself; core/tools/work-items.mjs ~516 and check-freshness.mjs ~121 read the newest log entry; ownerLink steps point to Markdown result files. |
-| **Check** | A step's evidence, PR and landing history and owner or live check results are JSON fields on that step, validated by check:backlog and read by the live index; no harness tool appends to docs/archive/evidence-*.md or docs/archive/reconciliation-*.md; the guard refuses any change to them (frozen, the same safeguard F-154 gives backlog-*.md); every check that read the logs (check-pr-record, check-freshness, reconcile-draft, work-items, merge-when-green) reads the JSON fields, each change from a test that fails first; the rules say so, done under rule review with no safeguard removed; existing log and result files stay unchanged as dated evidence; a release carries it |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-155-t01"></a>F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen | — | 0 h | 2 h | Implemented; verification pending | — | [F-155-T02](#f-155-t02) | templates-and-rules | PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all |
-| 🟡 Medium | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 3 h | Ready | [F-155-T01](#f-155-t01) | [F-155-T03](#f-155-t03) | templates-and-rules | PR #610 recorded; PR #656 ready |
-| 🟡 Medium | <a id="f-155-t03"></a>F-155-T03 — PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log | — | 0 h | 4 h | Planned | [F-155-T02](#f-155-t02) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #610 recorded |
-| 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T03](#f-155-t03) | — | templates-and-rules | PR #610 recorded |
-| 🟣 Very large | **Total** | — | 0 h (0 of 4 steps recorded) | 9.5 h | 0 of 4 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-155.md) · [Notes](work/notes/F-155/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all · F-155-T02: PR #610 recorded; PR #656 ready · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
