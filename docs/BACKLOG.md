@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 25 h across 15 open steps of 6 features and 2 other records. Generated from the task files.
+**Remaining effort:** 22.25 h across 15 open steps of 6 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -495,6 +495,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-160"></a>[✨ F-160](#top)
+
+**merge-when-green can wait on a local service's PR events instead of polling GitHub**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | tools/merge-when-green.mjs polls GitHub for every PR's checks while it waits. A project whose machine runs a service that already watches PR threads (NERV F-173-T03) could wait on that service's events instead. Owner 2026-12-21 (NERV:F-173-T07): the wait goes in the template for every project, as an optional setting a project turns on, not a NERV-only fork; a project without it keeps polling. |
+| **Reproduce** | Run node tools/merge-when-green.mjs on a PR with pending checks: it calls gh every poll interval until they finish. |
+| **Check** | With landing.waitService set in .harness.json, the lander asks that local endpoint to watch its PRs and waits on their events, polling GitHub only when the service does not answer (and says so); unset, behaviour is unchanged; tests failing first; tools/ and core/tools/ copies identical. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-160-t01"></a>F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #648 implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-160.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-160-T01: PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #648 implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
 **Parallel PRs conflict on shared record notes after every merge train**
@@ -583,47 +624,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="f-160"></a>[✨ F-160](#top)
-
-**merge-when-green can wait on a local service's PR events instead of polling GitHub**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first (Ready).
-
-| | |
-|---|---|
-| **Issue** | tools/merge-when-green.mjs polls GitHub for every PR's checks while it waits. A project whose machine runs a service that already watches PR threads (NERV F-173-T03) could wait on that service's events instead. Owner 2026-12-21 (NERV:F-173-T07): the wait goes in the template for every project, as an optional setting a project turns on, not a NERV-only fork; a project without it keeps polling. |
-| **Reproduce** | Run node tools/merge-when-green.mjs on a PR with pending checks: it calls gh every poll interval until they finish. |
-| **Check** | With landing.waitService set in .harness.json, the lander asks that local endpoint to watch its PRs and waits on their events, polling GitHub only when the service does not answer (and says so); unset, behaviour is unchanged; tests failing first; tools/ and core/tools/ copies identical. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-160-t01"></a>F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first | — | 0 h | 3 h | Ready | agent-speed | PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-160.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-160-T01: PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-21 |
 
 </details>
 

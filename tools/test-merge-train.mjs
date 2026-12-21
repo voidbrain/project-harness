@@ -552,6 +552,32 @@ test('merge-when-green: a PR pending for ten rounds no longer holds the ready on
   assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
 });
 
+// F-160-T01, review of #648: with landing.waitService, events wake rounds sooner than --every; the ten pending rounds
+// stay about ten --every intervals, so a PR whose many checks keep sending events is not overdue within seconds
+test('merge-when-green: rounds woken by landing.waitService do not make a running PR overdue early (F-160-T01)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8, { statusCheckRollup: pending }) });
+  const asked = join(f.root, 'asked');
+  const service = spawn(
+    process.execPath,
+    [
+      '-e',
+      `const fs=require('fs');require('http').createServer((q,s)=>{q.resume().on('end',()=>{fs.appendFileSync(process.argv[1],'x');s.end('{}')})}).listen(0,'127.0.0.1',function(){console.log(this.address().port)})`,
+      asked,
+    ],
+    { stdio: ['ignore', 'pipe', 'inherit'] },
+  );
+  t.after(() => service.kill());
+  const port = await new Promise((resolve) => service.stdout.once('data', (d) => resolve(String(d).trim())));
+  write(f.dir, { '.harness.json': { landing: { waitService: `http://127.0.0.1:${port}/pr-events` } } });
+  const lander = f.start(['7', '8', '--every', '30']);
+  await new Promise((r) => setTimeout(r, 12000));
+  const out = lander.out();
+  assert.ok(readFileSync(asked, 'utf8').length >= 2, out); // rounds came sooner than every 30 s
+  assert.doesNotMatch(out, /pending for 10 rounds|land without/, out);
+  assert.deepEqual(f.log(), []);
+});
+
 test('merge-when-green: a PR that keeps getting new heads holds the ready ones back ten rounds at most (B-184)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
   f.state({ 7: f.pr(7, { statusCheckRollup: pending }), 8: f.pr(8), 9: f.pr(9) }, [], [], { churn: { 7: 30 } });
