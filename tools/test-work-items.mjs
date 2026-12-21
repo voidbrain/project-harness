@@ -195,6 +195,17 @@ test('leases are fenced, expiry never grants takeover and stale release cannot r
   );
   assert.equal(recovered.claim.state, 'released');
 });
+test("new.mjs's placeholder resource AGENTS.md is never claimed; a real shared resource still conflicts (B-201)", () => {
+  const empty = { version: 1, fence: 0, claims: [] },
+    a = transition(empty, 'acquire', request('F-001-T01', ['AGENTS.md']), 1000);
+  const b = transition(a.state, 'acquire', request('F-002-T01', ['AGENTS.md']), 2000);
+  assert.equal(b.state.claims.filter((c) => c.state === 'active').length, 2);
+  const c = transition(b.state, 'acquire', request('F-003-T01', ['AGENTS.md', 'src/a.ts']), 3000);
+  assert.throws(
+    () => transition(c.state, 'acquire', request('F-004-T01', ['AGENTS.md', 'src/a.ts']), 4000),
+    /already claimed/,
+  );
+});
 test('unknown or duplicate flags fail before Git operations', () => {
   for (const args of [
     ['acquire', '--force'],

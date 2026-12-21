@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-201-T01",
+  "parent": "B-201",
+  "title": "task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time",
+  "goal": "task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time",
+  "status": "implemented",
+  "acceptance": [
+    "A failing test first: two steps whose only resource is the placeholder AGENTS.md can both be claimed; a real shared resource still conflicts. new.mjs stops writing the placeholder, or task-claims ignores it as work-items does.",
+    "2026-12-21, implemented: core/tools/work-items.mjs exports PLACEHOLDER_RESOURCE ('AGENTS.md'), used by its category proposal and by core/tools/task-claims.mjs, whose acquire conflict check leaves it out on both sides; a claim still records it. new.mjs keeps writing the placeholder (the check does not need it gone; removing it would leave new steps with an empty resource list, which claims refuse). core/docs/agents/parallel-work-tasks.md says a claim never holds it. Test in tools/test-work-items.mjs, committed first and failing without the change. Release and the projects' reconcile still to come."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 635,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}
