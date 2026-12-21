@@ -159,7 +159,7 @@ function jobStates(path, now) {
   try {
     db = new DatabaseSync(path, { readOnly: true });
     // A queue job stopped by a usage limit ends failed with a reset time and resumes after it (reset_at, when present;
-    // never cleared, so it counts only until a day past the reset, as long as a resume stays armed).
+    // never cleared, so it counts for a day past the reset, the job runner's resume window, whether or not a resume was armed).
     const limited = db.prepare("SELECT 1 FROM pragma_table_info('queue_jobs') WHERE name = 'reset_at'").get();
     const queue = db.prepare(
       `SELECT state, ${limited ? 'reset_at' : 'NULL'} AS resetAt FROM queue_jobs WHERE job_id = ?`,
