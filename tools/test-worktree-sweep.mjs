@@ -242,7 +242,9 @@ function jobs(t) {
     if (commit) {
       write(wt, { [`src/${id}.txt`]: id + '\n' });
       git(wt, 'add', '-A');
-      git(wt, 'commit', '-q', '-m', id);
+      // A job commits well before its work reaches main: its reflog entry a minute back, so no same-second tie.
+      const earlier = `${Math.floor(Date.now() / 1000) - 60} +0000`;
+      execFileSync('git', ['commit', '-q', '-m', id], { cwd: wt, env: { ...env, GIT_COMMITTER_DATE: earlier } });
       git(wt, 'push', '-q', 'origin', merge ? 'HEAD:main' : `HEAD:refs/heads/coding/${id}`);
       git(root, 'fetch', '-q', 'origin');
     }

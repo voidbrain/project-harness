@@ -147,7 +147,8 @@ const ancestor = (root, commit, tip) =>
 
 /** B-200-T01: a job runner's coding jobs as its database sees them, the contract in parallel-work.md ("Free the lane's
  * disk"): tables queue_jobs(job_id, state) and eva_jobs(id, state, started), a job's runs coding-<id>, then
- * coding-<id>-c<4 hex> or -r<4 hex>. A job id gives 'active' (a queue job running or interrupted, or its last run not
+ * coding-<id>-c<4 hex> or -r<4 hex>; queue_jobs may have reset_at. A job id gives 'active' (a queue job running or
+ * interrupted, or failed with a reset_at (a usage limit: it resumes), or its last run not
  * completed, failed or cancelled), 'finished' or undefined (not in the database). Null when the database is missing
  * or cannot be read (the sweep then keeps every job worktree); nothing is ever written. */
 function jobStates(path) {
@@ -155,18 +156,25 @@ function jobStates(path) {
   let db;
   try {
     db = new DatabaseSync(path, { readOnly: true });
-    const queue = db.prepare('SELECT state FROM queue_jobs WHERE job_id = ?');
+    // A queue job stopped by a usage limit ends failed with a reset time and resumes after it (reset_at, when present).
+    const limited = db.prepare("SELECT 1 FROM pragma_table_info('queue_jobs') WHERE name = 'reset_at'").get();
+    const queue = db.prepare(
+      `SELECT state, ${limited ? 'reset_at' : 'NULL'} AS resetAt FROM queue_jobs WHERE job_id = ?`,
+    );
     const runs = db.prepare("SELECT id, state FROM eva_jobs WHERE id LIKE 'coding-%' ORDER BY started").all();
     return {
       state(id) {
-        const queued = queue.all(id).map((r) => r.state);
+        const queued = queue.all(id);
         // A job's runs are coding-<id>, then coding-<id>-c<4 hex> (a continuation) and -r<4 hex> (a resume).
         const run = `coding-${id}`;
         const own = runs.filter(
           (r) => r.id === run || (r.id.startsWith(run) && /^-[cr][0-9a-f]{4}$/.test(r.id.slice(run.length))),
         );
         if (!queued.length && !own.length) return undefined;
-        if (queued.some((s) => s === 'running' || s === 'interrupted')) return 'active';
+        if (
+          queued.some((q) => q.state === 'running' || q.state === 'interrupted' || (q.state === 'failed' && q.resetAt))
+        )
+          return 'active';
         if (own.length && !['completed', 'failed', 'cancelled'].includes(own.at(-1).state)) return 'active';
         return 'finished';
       },
@@ -189,7 +197,7 @@ function jobId(root, w) {
 // B-200-T01, review of the job runner's own copy: a job runner points a job's HEAD at its branch tip before every run,
 // so a job that never committed has its head on the default branch too, and may still resume (`worktree add -b`
 // again). Merged only when the branch has commits of its own (it moved past the commit it was created from, and not
-// to a commit origin/<default> held before: a fast-forward to the default branch, a `branch -f` or an update-ref to it
+// to a commit origin/<default> held before or moved to in the same second (reflog times are whole seconds): a fast-forward to the default branch, a `branch -f` or an update-ref to it
 // never counts; with no reflog for origin/<default> nothing tells, so it stays), its tip and the worktree's head are
 // on the default branch, and the job database (when one is set) does not show the job running, interrupted or pending.
 function jobMerged(root, w, main, tip, id, jobs) {
@@ -208,7 +216,7 @@ function jobMerged(root, w, main, tip, id, jobs) {
   if (!start || start === head) return false;
   const reached = Math.min(...log.filter(([c]) => c === head).map(([, at]) => at));
   const mainLog = entries(`refs/remotes/origin/${main}`);
-  if (!mainLog.length || mainLog.some(([c, at]) => c === head && at < reached)) return false;
+  if (!mainLog.length || mainLog.some(([c, at]) => c === head && at <= reached)) return false;
   if (!ancestor(root, head, tip) || !ancestor(root, w.head, tip)) return false;
   return jobs?.state(id) !== 'active';
 }
