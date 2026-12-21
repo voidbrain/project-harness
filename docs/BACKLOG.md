@@ -610,7 +610,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Implemented; verification pending | — | [F-156-T02](#f-156-t02) | templates-and-rules | PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all |
-| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 1 h | Planned | [F-156-T01](#f-156-t01) | — | templates-and-rules | PR #655 recorded |
+| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 1 h | Ready | [F-156-T01](#f-156-t01) | — | templates-and-rules | PR #655 recorded; PR #656 ready |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
 
 <details>
@@ -620,7 +620,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all · F-156-T02: PR #655 recorded. — |
+| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all · F-156-T02: PR #655 recorded; PR #656 ready. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -705,7 +705,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-155-t01"></a>F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen | — | 0 h | 2 h | Implemented; verification pending | — | [F-155-T02](#f-155-t02) | templates-and-rules | PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all |
-| 🟡 Medium | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 3 h | Planned | [F-155-T01](#f-155-t01) | [F-155-T03](#f-155-t03) | templates-and-rules | PR #610 recorded |
+| 🟡 Medium | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 3 h | Ready | [F-155-T01](#f-155-t01) | [F-155-T03](#f-155-t03) | templates-and-rules | PR #610 recorded; PR #656 ready |
 | 🟡 Medium | <a id="f-155-t03"></a>F-155-T03 — PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log | — | 0 h | 4 h | Planned | [F-155-T02](#f-155-t02) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #610 recorded |
 | 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T03](#f-155-t03) | — | templates-and-rules | PR #610 recorded |
 | 🟣 Very large | **Total** | — | 0 h (0 of 4 steps recorded) | 9.5 h | 0 of 4 completed | | | | |
@@ -717,7 +717,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all · F-155-T02: PR #610 recorded · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
+| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all · F-155-T02: PR #610 recorded; PR #656 ready · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
