@@ -110,7 +110,7 @@ export function list(cwd, { sizes = true } = {}) {
 
 /** Every process's working folder and open files ({ pid, path }): lsof (-n -P: no name lookups, so it is quick), else
  * /proc; null when neither answers. */
-export function processFiles() {
+function processFiles() {
   const r = spawnSync('lsof', ['-w', '-n', '-P', '-Fpn'], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
   if (r.stdout) {
     const out = [];
