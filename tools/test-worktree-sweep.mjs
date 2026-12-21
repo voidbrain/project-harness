@@ -337,3 +337,36 @@ test('B-200-T01: sweep() reads the processes from its probe', async (t) => {
   assert.equal(rows.find((w) => w.path === merged)?.state, 'process 4242 uses it');
   assert.ok(existsSync(merged));
 });
+
+test('B-200-T01: a job branch pulled to main in the same second origin/main moved there is kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('pull', { commit: false });
+  const other = join(base, 'other');
+  git(base, 'clone', '-q', join(base, 'origin.git'), other);
+  write(other, { 'src/c.txt': 'c\n' });
+  git(other, 'add', '-A');
+  git(other, 'commit', '-q', '-m', 'other');
+  git(other, 'push', '-q', 'origin', 'main');
+  git(wt, 'checkout', '-q', 'coding/pull');
+  git(wt, 'pull', '-q', '--ff-only', 'origin', 'main');
+  git(wt, 'checkout', '-q', '--detach', 'coding/pull');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/a.txt')), r.out);
+});
+
+test('B-200-T01: a job stopped by a usage limit (failed, with a reset time) is pending and kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const limited = job('limited');
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL, reset_at TEXT);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('limited', 'failed', '2026-01-01T10:00:00.000Z');
+    INSERT INTO eva_jobs VALUES ('coding-limited', 'failed', '1');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(limited, 'src/a.txt')), r.out);
+});
