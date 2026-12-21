@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-162-T01",
+  "parent": "F-162",
+  "title": "merge-when-green --wait: wait for the repository lock, then land (failing test first)",
+  "goal": "merge-when-green --wait: wait for the repository lock, then land (failing test first)",
+  "status": "ready",
+  "acceptance": [
+    "Tests that fail first, committed before the change (tools/test-merge-train.mjs or test-tools.mjs): with --wait a lander started while another holds the repository lock (either lock name) waits, polling slowly, and once the lock is free or stale takes it as F-141-T01 does and lands its PRs; without --wait it still exits 10, unchanged; two waiting landers never both take the lock",
+    "A git fetch that fails while the lander starts or waits is retried with backoff (the existing patient() helper or its like), so a caller no longer pre-fetches and detaches to origin/main by hand; the header comment and the exit-10 message name --wait",
+    "One lander per repository still holds: --wait queues, never appends to the running lander's train (a running lander already joins other ready PRs of the repository before it lands a train of one, F-141-T02); if the T01 author finds appending simpler and safe, that is a scope change to the owner first",
+    "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
+    "2026-12-21, ready: the owner asked for scripts for work done by hand (\"other things done by hand that already have or deserve a script?\"); no prerequisite step; no owner decision open on this step."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 663,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}
