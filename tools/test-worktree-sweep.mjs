@@ -364,11 +364,27 @@ test('B-200-T01: a job stopped by a usage limit (failed, with a reset time) is p
   const d = new DatabaseSync(db);
   d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL, reset_at TEXT);
     CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
-    INSERT INTO queue_jobs VALUES ('limited', 'failed', '2026-01-01T10:00:00.000Z');
+    INSERT INTO queue_jobs VALUES ('limited', 'failed', '2999-01-01T10:00:00.000Z');
     INSERT INTO eva_jobs VALUES ('coding-limited', 'failed', '1');`);
   d.close();
   write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
   const r = sweep(root, '--apply', '--idle', '0');
   assert.equal(r.code, 0, r.out);
   assert.ok(existsSync(join(limited, 'src/a.txt')), r.out);
+});
+
+test('B-200-T01: a usage-limited job whose reset time has passed is finished; its merged worktree is removed', (t) => {
+  const { base, root, job } = jobs(t);
+  const old = job('old');
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL, reset_at TEXT);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('old', 'failed', '2020-01-01T10:00:00.000Z');
+    INSERT INTO eva_jobs VALUES ('coding-old', 'failed', '1');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(old), r.out);
 });
