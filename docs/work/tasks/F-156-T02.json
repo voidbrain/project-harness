@@ -4,9 +4,10 @@
   "parent": "F-156",
   "title": "Change impact: the review of #626's should-fixes for architecture sections",
   "goal": "The change-impact skill, its template and change-impact.md name the architecture sections; a malformed architecture entry is warned about, not dropped silently",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
-    "From the review of #626 (APPROVE with should-fix, 2026-12-21): skills/change-impact/templates/impact-map.json and SKILL.md:35 show an architecture entry; docs/agents/change-impact.md:12 lists the new Architecture sections table of the impact page; change-impact.md:9's \"so it names no section and is skipped\" says who skips it (agents skip a row that fires on every change); check:freshness and impact-map warn about an architecture entry without file, heading or boundary instead of dropping it, with a test that fails first; core and tools copies match"
+    "From the review of #626 (APPROVE with should-fix, 2026-12-21): skills/change-impact/templates/impact-map.json and SKILL.md:35 show an architecture entry; docs/agents/change-impact.md:12 lists the new Architecture sections table of the impact page; change-impact.md:9's \"so it names no section and is skipped\" says who skips it (agents skip a row that fires on every change); check:freshness and impact-map warn about an architecture entry without file, heading or boundary instead of dropping it, with a test that fails first; core and tools copies match",
+    "2026-12-21, ready: F-156-T01 merged (#626); the record is owner-approved (owner 2026-12-18 \"ok\", 2026-12-21 \"ok all\"); no owner decision open on this step."
   ],
   "dependsOn": [
     "F-156-T01"
