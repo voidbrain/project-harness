@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-160",
+  "kind": "feature",
+  "title": "merge-when-green can wait on a local service's PR events instead of polling GitHub",
+  "priority": "P2",
+  "opened": "2026-12-21",
+  "reviewed": "2026-12-21"
+}
