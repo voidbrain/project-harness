@@ -4,9 +4,10 @@
   "parent": "F-160",
   "title": "Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first",
   "goal": "Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
-    "With landing.waitService set in .harness.json, the lander asks that local endpoint to watch its PRs and waits on their events, polling GitHub only when the service does not answer (and says so); unset, behaviour is unchanged; tests failing first; tools/ and core/tools/ copies identical."
+    "With landing.waitService set in .harness.json, the lander asks that local endpoint to watch its PRs and waits on their events, polling GitHub only when the service does not answer (and says so); unset, behaviour is unchanged; tests failing first; tools/ and core/tools/ copies identical.",
+    "2026-12-21, set ready (assumption, cheap to undo): the Harness defines the waitService endpoint contract (request and event shape) with a stub service in its tests; NERV:F-173-T07 implements that endpoint in NERV."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 634,
       "note": "record opened"
+    },
+    {
+      "pr": 644,
+      "note": "ready 2026-12-21: prerequisites met, an agent can start"
     }
   ],
   "areas": [
