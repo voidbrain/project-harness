@@ -597,7 +597,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) (Ready).
+💻 **→** Next: F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -609,18 +609,18 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Ready | — | [F-156-T02](#f-156-t02) | templates-and-rules | PR #611 recorded; PR #652 ready, owner ok all |
+| 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Implemented; verification pending | — | [F-156-T02](#f-156-t02) | templates-and-rules | PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all |
 | 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 1 h | Planned | [F-156-T01](#f-156-t01) | — | templates-and-rules | PR #655 recorded |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-156.md)
+[Full notes & evidence](work/records/F-156.md) · [Notes](work/notes/F-156/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #652 ready, owner ok all · F-156-T02: PR #655 recorded. — |
+| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all · F-156-T02: PR #655 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
