@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-160-T01",
+  "parent": "F-160",
+  "title": "Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first",
+  "goal": "Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first",
+  "status": "planned",
+  "acceptance": [
+    "With landing.waitService set in .harness.json, the lander asks that local endpoint to watch its PRs and waits on their events, polling GitHub only when the service does not answer (and says so); unset, behaviour is unchanged; tests failing first; tools/ and core/tools/ copies identical."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 634,
+      "note": "record opened"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

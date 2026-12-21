@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-201-T02",
+  "parent": "B-201",
+  "title": "A finished agent's claim can be recovered before it expires, with stopped-work evidence",
+  "goal": "A finished agent's claim can be recovered before it expires, with stopped-work evidence",
+  "status": "planned",
+  "acceptance": [
+    "Seen 2026-12-21 in NERV: river-axe's B-459-T01 claim (agent finished, PR pushed, no process in its worktree) blocked other claims for an hour because recover requires expired ownership. A failing test first: recover with --confirmed-stopped and an evidence reason succeeds on a live lease; without them it is refused as today"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 637,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}
