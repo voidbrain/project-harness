@@ -12,7 +12,8 @@
     "Projects declare their generated architecture sections (file, section, generator command, freshness check); check:freshness lists them as derived outputs and the architecture review (docs/agents/architecture-review.md) leaves them to their generator, reviewing the prose only",
     "Rule change made through docs/agents/rule-review.md: old and new locations, the requirement each keeps, and the check that none was lost; no safeguard removed: the 30-day architecture review stays and a broad source row keeps its regression-test duty, only its \"reconcile the architecture\" wording moves to the narrow triggers; docs/agents/change-impact.md, the template .harness.json schema and their tests updated in the same change",
     "Released with a CHANGELOG entry; 𖣂 NERV:F-245-T03 adopts it",
-    "2026-12-21, ready: owner 2026-12-21 in chat: \"ok all\" (rebuild draft #626 on today's main with its review fixed, then a fresh-context review); after F-155-T01."
+    "2026-12-21, ready: owner 2026-12-21 in chat: \"ok all\" (rebuild draft #626 on today's main with its review fixed, then a fresh-context review); after F-155-T01.",
+    "2026-12-21, rebuilt on main in #626 (owner \"ok all\"): main merged in, the job's 14.9.0 release bits dropped (VERSION, CHANGELOG, package version, upgrade note, APPLY/reconcile links), since 14.9.0 and 14.9.1 shipped without it; the CHANGELOG entry and NERV:F-245-T03's adoption come with the next release, prepared separately. Tests: the four architecture tests in tools/test-tools.mjs pass. Open: fresh-context review, release."
   ],
   "dependsOn": [],
   "resources": [

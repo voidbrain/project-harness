@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T14:42:06.569Z",
+  "reviewed": "2026-12-21T14:58:35.303Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -13,7 +13,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "3a08564ce352edd3b5c30201a65f2e8dadae24fc163d2a23c1d0988647b9fc2f",
     "core/tools/check-audits.mjs": "58c5c9ae5ecb9a52f1163da3c0a4cf35f65ce94b0c572ff66ebd28a4cf36f397",
-    "core/tools/check-freshness.mjs": "1c1c82cb7243f98468c1d61f113230ff293d9c322aef0da1e88007f77692843f",
+    "core/tools/check-freshness.mjs": "de938a9f8b4b2e237c418474c8f98236a8282c55b1b289257cbb90ebaec34af2",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f8ffb63261875acb0b8c5b9e0795bdcb337d72e6ddd00e158",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "469144d2a9b86aeda7eb0c443d275252999be99603b289d67999825f61fabc8e",
@@ -21,13 +21,13 @@
     "core/tools/maintenance.mjs": "fdbb2688e42004cfc45a21f739a4f437b8e8b90c898fc24f9e212f220342019d",
     "core/tools/work-usage.mjs": "dce1d86985bebe45ab0885608d76ef5cf9d0d15e422e52c9939991383d58df20",
     "docs/BACKLOG-RULES.md": "6961cd274ad73ccf5a61e9d9810f1f02b51e466c9d1ec2c94dc32dd590fb3cad",
-    "docs/agents/architecture-review.md": "8ce97ccb0de183650bf4cd7f53ddeeb859c4d8eddb41e18dfdb3852115154059",
+    "docs/agents/architecture-review.md": "85b25c304497685212f58599b92df3d85bf0d947ec231736feab00ae63610fb6",
     "docs/agents/areas-maintenance.md": "cfe51adbd0ce6074e2ad693de5343db855e2402c932895a36d298f4e575a278c",
     "docs/agents/areas.md": "f5c1a31b0405e4c7c9d8752cf5a3565b2b5517cf5c1ca84b8840d377e0c32268",
     "docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
-    "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
+    "docs/agents/change-impact.md": "3076dd9fc19a34e8e674f984a7c7017c5a6f9053ebee95eab786c96fd23e839c",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-landing.md": "285777ba8aa6cefc8548fb18b67f6a17acf984f24b8d089bde417b562368ff4f",
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/change-impact.md",
+      "evidence": "F-156-T01 in #626, under rule review (no safeguard removed): .harness.json architecture sections (file, heading, boundary globs, optional generated command and check); check:freshness names the exact section a changed boundary file feeds; impact-map lists them; architecture-review.md leaves generated sections to their generator; tests first in tools/test-tools.mjs"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",
