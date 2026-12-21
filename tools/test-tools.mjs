@@ -990,6 +990,37 @@ test('F-156-T01: impact-map lists the architecture sections, their boundaries an
   );
 });
 
+// F-156-T02: an architecture entry without file, heading or boundary is warned about, not dropped silently.
+const malformedArchitecture = [
+  { file: 'docs/architecture.md', boundary: ['src/a/**'] },
+  { heading: 'Tokens', boundary: ['src/b/**'] },
+  { file: 'docs/architecture.md', heading: 'Process split' },
+  { file: 'docs/architecture.md', heading: 'Sandbox', boundary: ['src/sandbox/**'] },
+];
+
+test('F-156-T02: check-freshness warns about an architecture entry without file, heading or boundary', (t) => {
+  const dir = freshProject(t, { stamp: { architecture: malformedArchitecture } });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/sandbox/policy.ts': 'x\n' });
+  const out = freshness(dir).out;
+  assert.match(out, /Architecture entry #1 .*heading/);
+  assert.match(out, /Architecture entry #2 .*file/);
+  assert.match(out, /Architecture entry #3 \("Process split"\) .*boundary/);
+  assert.doesNotMatch(out, /Architecture entry #4/);
+  assert.match(out, /Architecture section "Sandbox"/, 'the valid entry still works');
+});
+
+test('F-156-T02: impact-map warns about an architecture entry without file, heading or boundary', (t) => {
+  const dir = tmp(t);
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  cpSync(join(core, 'impact-map.mjs'), join(dir, 'tools', 'impact-map.mjs'));
+  write(dir, { '.harness.json': { architecture: malformedArchitecture } });
+  const r = run(dir, 'impact-map.mjs');
+  assert.equal(r.code, 0);
+  assert.match(r.out, /Architecture entry #1 .*heading/);
+  assert.match(r.out, /Architecture entry #3 \("Process split"\) .*boundary/);
+});
+
 test('impact-map: the page lists content dependencies, value couplings and what lies outside', (t) => {
   const dir = tmp(t);
   mkdirSync(join(dir, 'tools'), { recursive: true });
