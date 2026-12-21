@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-201-T01",
+  "parent": "B-201",
+  "title": "task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time",
+  "goal": "task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time",
+  "status": "planned",
+  "acceptance": [
+    "A failing test first: two steps whose only resource is the placeholder AGENTS.md can both be claimed; a real shared resource still conflicts. new.mjs stops writing the placeholder, or task-claims ignores it as work-items does."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
