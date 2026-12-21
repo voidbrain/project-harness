@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 29 h across 19 open steps of 7 features and 3 other records. Generated from the task files.
+**Remaining effort:** 29.25 h across 20 open steps of 8 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -576,6 +576,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-160-T01: PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #648 implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### <a id="f-161"></a>[✨ F-161](#top)
+
+**After a context compaction the agent re-reads the procedure the next action triggers**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-161-T01 — One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A compacted or summarised context keeps AGENTS.md (it loads every session) but not the procedures read earlier. In NERV on 2026-12-21, after a compaction, the agent worked from memory of docs/agents/pull-requests.md and missed the fresh-context review a P1 closure needs (NERV #2325 merged unreviewed, reviewed afterwards), feat(<ID>)/fix(<ID>) titles, opening with npm run work:pr, and pushing no new work to a green PR. F-049-T01 (task context) says when to compact, not that the procedures must be read again after it. Owner 2026-12-21 (chat): after any compaction, re-reading the procedures belongs in the harness. |
+| **Reproduce** | Compact a session that read docs/agents/pull-requests.md, then open a PR: nothing in AGENTS.md says to read that procedure again. task-context.md has one line ("Reload current AGENTS and applicable procedures at the start; a summary is not a replacement for governing rules"), but it sits with starting a handoff and is easy to miss on a compacted continuation of the same task. |
+| **Check** | core/AGENTS.md (procedures section) says a compacted or summarised context keeps AGENTS.md but not the procedures, so the agent re-reads a procedure before the next action it triggers; core/docs/agents/task-context.md's compaction row says the same; this repository's copies match; rule-load within budgets; the behaviour run a rule change needs is recorded before release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-161-t01"></a>F-161-T01 — One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #662 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-161.md) · [Notes](work/notes/F-161/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-161-T01: PR #662 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
