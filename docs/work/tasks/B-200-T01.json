@@ -30,7 +30,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 633,
+      "note": "template fix and release 14.10.0, from NERV#2255"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
