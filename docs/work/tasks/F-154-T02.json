@@ -4,7 +4,7 @@
   "parent": "F-154",
   "title": "Close tools leave the record in place; the guard keeps the frozen archive unchanged",
   "goal": "Close tools leave the record in place; the guard keeps the frozen archive unchanged",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Tests that fail first, committed before the fix (tools/test-work-items.mjs, test-archive-recap.mjs, test-guard.mjs): work:close sets status closed and the date and leaves docs/work/records/<ID>.* and docs/work/tasks/<ID>-T*.json in place, appending nothing to docs/archive; archive-recap no longer writes a recap file (the recap is a query) or is removed with its state, helpers and tests; the guard's archive rule refuses any added, changed or removed line in docs/archive/backlog-*.md (was: refuses a lost or changed line); the merge=union setup for the archive is dropped where nothing appends any more",
     "core/tools and tools copies match; npm run test:tools, check:template and lint pass"
@@ -37,6 +37,10 @@
     {
       "pr": 609,
       "note": "recorded"
+    },
+    {
+      "pr": 0,
+      "note": "ready 2026-12-21: prerequisites met, an agent can start"
     }
   ],
   "areas": [
