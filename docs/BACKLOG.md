@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 23.25 h across 15 open steps of 5 features and 2 other records. Generated from the task files.
+**Remaining effort:** 22.5 h across 15 open steps of 5 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -357,9 +357,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections (Ready).
+💻 **→** Next: F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -371,8 +371,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 1 h | Ready | templates-and-rules | PR #655 recorded; PR #656 ready |
-| 🟢 Small | **Total** | 4 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
+| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #655 recorded; PR #656 ready; PR #658 recorded |
+| 🟢 Small | **Total** | 4 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -389,7 +389,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-156-T02: PR #655 recorded; PR #656 ready. — |
+| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-156-T02: PR #655 recorded; PR #656 ready; PR #658 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |

@@ -10,6 +10,19 @@
       "after": []
     }
   ],
+  "architecture": [
+    {
+      "file": "ARCHITECTURE.md",
+      "heading": "Sandbox",
+      "boundary": ["src/sandbox/**", "src/runner-env.ts"]
+    },
+    {
+      "file": "ARCHITECTURE.md",
+      "heading": "Commands",
+      "boundary": ["src/cli/**"],
+      "generated": { "command": "npm run docs:commands", "checked": "git diff --exit-code -- ARCHITECTURE.md" }
+    }
+  ],
   "couplings": [
     {
       "value": "default timeout (ms)",

@@ -990,6 +990,38 @@ test('F-156-T01: impact-map lists the architecture sections, their boundaries an
   );
 });
 
+// F-156-T02 (review of #626): a malformed architecture entry is warned about, never dropped silently.
+const malformedArchitecture = {
+  architecture: [
+    { heading: 'Tokens', boundary: ['src/tokens/**'] },
+    { file: 'docs/architecture.md', boundary: ['src/split/**'] },
+    { file: 'docs/architecture.md', heading: 'Runner' },
+  ],
+};
+const malformedLines = [
+  /architecture entry 1 \("Tokens"\) has no file/,
+  /architecture entry 2 \(docs\/architecture\.md\) has no heading/,
+  /architecture entry 3 \("Runner"\) has no boundary/,
+];
+
+test('F-156-T02: check-freshness warns about an architecture entry without file, heading or boundary', (t) => {
+  const dir = freshProject(t, { stamp: malformedArchitecture });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/tokens/key.ts': 'x\n' });
+  const out = freshness(dir).out;
+  for (const line of malformedLines) assert.match(out, line);
+});
+
+test('F-156-T02: impact-map warns about an architecture entry without file, heading or boundary', (t) => {
+  const dir = tmp(t);
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  cpSync(join(core, 'impact-map.mjs'), join(dir, 'tools', 'impact-map.mjs'));
+  write(dir, { '.harness.json': malformedArchitecture });
+  const { code, out } = run(dir, 'impact-map.mjs');
+  assert.equal(code, 0);
+  for (const line of malformedLines) assert.match(out, line);
+});
+
 test('impact-map: the page lists content dependencies, value couplings and what lies outside', (t) => {
   const dir = tmp(t);
   mkdirSync(join(dir, 'tools'), { recursive: true });
