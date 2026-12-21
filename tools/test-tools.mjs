@@ -1664,9 +1664,12 @@ test('merge-when-green: merges only when every check passed and it can merge; st
 test('merge-when-green: landing.waitService wakes the lander on PR events, falls back to polling when it is down', async (t) => {
   const dir = tmp(t);
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
-  // a fake gh: the first `pr view` shows the check running, every later one shows it passed
+  // a fake gh: `pr view` shows the check running until the file "event" exists (the service writes it when asked, as
+  // a check finishing would), or until the view count reaches the file "limit"
+  const at = (f) => join(dir, f);
   write(dir, {
-    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\nif [ -e "${join(dir, 'seen')}" ]; then cat "${join(dir, 'done.json')}"; else touch "${join(dir, 'seen')}"; cat "${join(dir, 'running.json')}"; fi\n`,
+    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${at('log')}"; exit 0; fi\nif [ "$2" != view ]; then exit 1; fi\nn=$(cat "${at('n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${at('n')}"\nif [ -e "${at('event')}" ] || [ "$n" -ge "$(cat "${at('limit')}")" ]; then cat "${at('done.json')}"; else cat "${at('running.json')}"; fi\n`,
+    limit: '1000',
   });
   execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
   const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
@@ -1678,14 +1681,18 @@ test('merge-when-green: landing.waitService wakes the lander on PR events, falls
     statusCheckRollup: [{ name: 'check', status, conclusion }],
   });
   write(dir, { 'running.json': pr('IN_PROGRESS', null), 'done.json': pr('COMPLETED', 'SUCCESS') });
-  const fresh = () => rmSync(join(dir, 'seen'), { force: true });
-  // the service: a separate process (the lander runs synchronously here), logging each request and answering at once
+  const fresh = () => {
+    rmSync(at('event'), { force: true });
+    write(dir, { n: '0', limit: '3' });
+  };
+  // the service: a separate process (the lander runs synchronously here); it logs each request, writes "event" and answers
   const service = spawn(
     process.execPath,
     [
       '-e',
-      `const fs=require('fs');require('http').createServer((q,s)=>{let b='';q.on('data',d=>b+=d).on('end',()=>{fs.appendFileSync(process.argv[1],q.method+' '+q.url+' '+b+'\\n');s.end('{}')})}).listen(0,'127.0.0.1',function(){console.log(this.address().port)})`,
-      join(dir, 'service.log'),
+      `const fs=require('fs');require('http').createServer((q,s)=>{let b='';q.on('data',d=>b+=d).on('end',()=>{fs.appendFileSync(process.argv[1],q.method+' '+q.url+' '+b+'\\n');fs.writeFileSync(process.argv[2],'');s.end('{}')})}).listen(0,'127.0.0.1',function(){console.log(this.address().port)})`,
+      at('service.log'),
+      at('event'),
     ],
     { stdio: ['ignore', 'pipe', 'inherit'] },
   );
@@ -1701,7 +1708,7 @@ test('merge-when-green: landing.waitService wakes the lander on PR events, falls
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
   };
 
-  // set: a round that waits asks the service, which answers at once, so a 300 s poll interval is never slept
+  // set: the round that waits asks the service, whose answer wakes it at once: the 300 s poll interval is never slept
   write(dir, { '.harness.json': { landing: { waitService: `http://127.0.0.1:${port}/pr-events` } } });
   let r = lander(['--one', '9', '--every', '300']);
   assert.equal(r.code, 0, r.out);
