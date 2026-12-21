@@ -32,7 +32,12 @@
     "ownerKind": "decision"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 650,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "agent-speed"
   ],
