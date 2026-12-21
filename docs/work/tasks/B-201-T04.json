@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-201-T04",
+  "parent": "B-201",
+  "title": "Owner confirms: a claim may be recovered before its lease expires",
+  "goal": "The owner confirms or rejects the safeguard change B-201-T02 made: recovery before lease expiry, with the holding session's ended or finished report as evidence",
+  "status": "planned",
+  "acceptance": [
+    "🧑 Decision: B-201-T02 (#645) dropped the wait for lease expiry from recover; that is a deliberate change to a safeguard, and no owner words cover it (B-201's issue line was the agent's own). Owner answers yes (keep it) or no (restore the expiry wait, a fix step follows). Options and evidence in docs/work/records/B-201.md#notes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-21: one yes/no answer. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ],
+  "ownerLink": "docs/work/records/B-201.md#notes",
+  "runner": "owner"
+}

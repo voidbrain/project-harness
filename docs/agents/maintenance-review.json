@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T14:16:27.648Z",
+  "reviewed": "2026-12-21T14:30:08.391Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -71,9 +71,9 @@
     "docs/backlog/records-json.md": "7d0f312ef09b454b0878c53f9a3d9a0702b31e52d253e277f3b72d9d5d302bde",
     "docs/backlog/records.md": "b51fcf31f06009533928ac631065b3fb7821f096575ac417924bcd2f7ac1d4db",
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
-    "docs/backlog/step-fields.md": "e69c66ee9246ae03a21228d0e2373ac626a41ba18782d4ab28a7dfe8ecc1755f",
+    "docs/backlog/step-fields.md": "de5ef40446e83ae012fa164fc6df57c328cbe534ed88a205956852e80871cc3b",
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
-    "tools/task-claims.mjs": "f4de9070d8902294b0697af1974805647a1d555d49da347db11fccab9dfdde50",
+    "tools/task-claims.mjs": "4bd49d69ec65ddc31cd24190045935868f797024476253da8c984a469c44a436",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
     "tools/work-items.mjs": "9559daa4cb37bbe6f267b173d4e95c416071ebb21980d5dea92b7795ef94b18a"
   },
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/task-claims.mjs",
+      "evidence": "Review follow-up of #645 and #646: recover requires --owner and records recovery.by (test first); claims.md asks for the holding session ended or finished report; step-fields.md and new.mjs help point at contract:agents-md; the expiry-wait change goes to the owner in B-201-T04"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",

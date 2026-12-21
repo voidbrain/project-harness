@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Seen 2026-12-21 in NERV: river-axe's B-459-T01 claim (agent finished, PR pushed, no process in its worktree) blocked other claims for an hour because recover requires expired ownership. A failing test first: recover with --confirmed-stopped and an evidence reason succeeds on a live lease; without them it is refused as today",
-    "Implemented 2026-12-21 (#645): tools/task-claims.mjs recover no longer requires an expired lease; --confirmed-stopped and an evidence reason are still required, without them it is refused. claims.md says so. Test failing first (tools/test-work-items.mjs); the fenced-lease test drops its refusal-before-expiry expectation, a requirement this step changes. Open: fresh-context review, release."
+    "Implemented 2026-12-21 (#645): tools/task-claims.mjs recover no longer requires an expired lease; --confirmed-stopped and an evidence reason are still required, without them it is refused. claims.md says so. Test failing first (tools/test-work-items.mjs); the fenced-lease test drops its refusal-before-expiry expectation, a requirement this step changes. Open: fresh-context review, release.",
+    "2026-12-21, review of #645 (APPROVE with should-fix), in #0: recover names who recovered (--owner, recovery.by; test first); claims.md asks for the holding session's ended or finished report, not only a pushed PR or an empty worktree; dropping the expiry wait is a deliberate safeguard change the owner confirms in B-201-T04."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,7 +25,7 @@
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
-    "size": "medium",
+    "size": "small",
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-21 at agent speed. Not a measurement. Remaining 2026-12-21: review and release.",
     "reviewed": "2026-12-21",
