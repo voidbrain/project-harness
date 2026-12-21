@@ -47,6 +47,10 @@
     {
       "pr": 647,
       "note": "back to planned: scope and split for the owner"
+    },
+    {
+      "pr": 651,
+      "note": "split (a), owner ok all"
     }
   ],
   "areas": [

@@ -37,6 +37,10 @@
     {
       "pr": 609,
       "note": "recorded"
+    },
+    {
+      "pr": 651,
+      "note": "waits on T06"
     }
   ],
   "areas": [
