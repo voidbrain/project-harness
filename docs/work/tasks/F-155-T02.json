@@ -4,12 +4,13 @@
   "parent": "F-155",
   "title": "Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log",
   "goal": "Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Tests that fail first, committed before the change (tools/test-work-items.mjs, test-tools.mjs): the step schema accepts an evidence list (date, text, link) and a results list (date, by, kind owner or live, result, evidence link) and check:backlog refuses a malformed entry; the live index and work views show them; check-backlog's record-budget message points to the step's evidence field, not docs/archive/evidence-<year>.md; no tool writes to docs/archive/evidence-*.md",
     "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
     "Only grows (review of #624): check:backlog refuses a branch that changes or removes an evidence or results entry already on the default branch, while adding entries passes; a test fails first",
-    "2026-12-21, ready: F-155-T01 merged (#624); the record is owner-approved (owner 2026-12-18 \"ok record all\", 2026-12-21 \"ok all\"); no owner decision open on this step."
+    "2026-12-21, ready: F-155-T01 merged (#624); the record is owner-approved (owner 2026-12-18 \"ok record all\", 2026-12-21 \"ok all\"); no owner decision open on this step.",
+    "2026-12-21, implemented on the NERV job branch (the agent does not push): failing tests first in commit ea62a914, then the step fields (evidence, results), the only-grows check and the record-budget message in core/tools and tools. test-tools.mjs could not run in the job sandbox (git init is refused there); its CI run is the first proof of the check-backlog cases."
   ],
   "dependsOn": [
     "F-155-T01"

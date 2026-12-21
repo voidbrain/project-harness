@@ -1503,7 +1503,9 @@ test('check-backlog: step evidence and results are validated and only grow', (t)
   git(dir, 'init', '-q', '-b', 'main');
   cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
   const evidence = [{ date: '2026-12-01', text: 'Ran the suite', link: 'docs/acceptance/F-001.md' }];
-  const results = [{ date: '2026-12-02', by: 'owner', kind: 'owner', result: 'passed', link: 'https://example.com/r/1' }];
+  const results = [
+    { date: '2026-12-02', by: 'owner', kind: 'owner', result: 'passed', link: 'https://example.com/r/1' },
+  ];
   const step = (more = {}) => JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'planned', ...more });
   write(dir, {
     'docs/BACKLOG.md': '# Backlog\n',
@@ -1518,7 +1520,10 @@ test('check-backlog: step evidence and results are validated and only grow', (t)
     [{ evidence: [{ date: '2026-02-31', text: 'x' }] }, /F-001-T01: evidence\[0\] needs date/],
     [{ evidence: [{ date: '2026-12-01', text: ' ' }] }, /F-001-T01: evidence\[0\] needs text/],
     [{ evidence: [{ date: '2026-12-01', text: 'x', extra: 1 }] }, /F-001-T01: evidence\[0\] has unknown field extra/],
-    [{ evidence: [{ date: '2026-12-01', text: 'x', link: 'a b' }] }, /F-001-T01: evidence\[0\] link is one path or URL/],
+    [
+      { evidence: [{ date: '2026-12-01', text: 'x', link: 'a b' }] },
+      /F-001-T01: evidence\[0\] link is one path or URL/,
+    ],
     [{ results: [{ ...results[0], kind: 'agent' }] }, /F-001-T01: results\[0\] kind is owner or live/],
     [{ results: [{ ...results[0], by: '' }] }, /F-001-T01: results\[0\] needs by/],
     [{ results: [{ ...results[0], result: undefined }] }, /F-001-T01: results\[0\] needs result/],
@@ -1534,7 +1539,10 @@ test('check-backlog: step evidence and results are validated and only grow', (t)
   write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence: [...evidence, added], results }) });
   assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
   write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence: [{ ...evidence[0], text: 'Edited' }], results }) });
-  assert.match(run(dir, 'check-backlog.mjs').out, /F-001-T01: evidence entry 2026-12-01 "Ran the suite" is changed or removed/);
+  assert.match(
+    run(dir, 'check-backlog.mjs').out,
+    /F-001-T01: evidence entry 2026-12-01 "Ran the suite" is changed or removed/,
+  );
   write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence }) });
   const removed = run(dir, 'check-backlog.mjs');
   assert.notEqual(removed.code, 0);

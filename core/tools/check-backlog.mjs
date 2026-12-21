@@ -351,7 +351,7 @@ assert(
   `docs/BACKLOG.md: ## Other changes has ${otherParagraphs.length} paragraph(s) (${otherSection.length} chars); keep at most 2 paragraphs and 1000 chars and move older entries to docs/archive/reconciliation-<year>.md (BACKLOG-RULES, "When to update and review")`,
 );
 // F-077-T05: a record over its size budget (rules.budgets.record, tokens as characters ÷ 4) is a warning: its older
-// evidence belongs in docs/archive/evidence-<year>.md (BACKLOG-RULES, "Record and evidence requirements"). The authored
+// evidence belongs in a step's evidence field (BACKLOG-RULES, "Record and evidence requirements"). The authored
 // source is measured when the project keeps one (docs/work/records/<ID>.md, or workItems.records), else the record's
 // block in the ledger.
 const recordBudget = stamp.rules?.budgets?.record ?? 1500;
@@ -373,7 +373,7 @@ for (let i = 0; i < headings.length; i++) {
   const tokens = Math.ceil(body.length / 4);
   if (tokens > recordBudget)
     warnings.push(
-      `${id}: about ${tokens.toLocaleString('en')} tokens, over the ${recordBudget.toLocaleString('en')}-token record budget (rules.budgets.record): move evidence older than the last reconciliation to docs/archive/evidence-<year>.md and link it (BACKLOG-RULES, "Record and evidence requirements")`,
+      `${id}: about ${tokens.toLocaleString('en')} tokens, over the ${recordBudget.toLocaleString('en')}-token record budget (rules.budgets.record): move evidence older than the last reconciliation to the step's evidence field (docs/work/tasks/<step>.json, entries date, text, link; BACKLOG-RULES, "Record and evidence requirements")`,
     );
 }
 // F-137-T01 (nerv docs/decisions/workshop-v2.md §7): a fenced proposals block in a record source or a document a task
@@ -427,6 +427,52 @@ const checkProposals = (file, text) => {
     }
   }
 };
+// F-155-T02: a step's evidence ({ date, text, link? }) and results ({ date, by, kind: owner | live, result, link? }) are
+// dated JSON entries that only grow: an entry already on the default branch is neither changed nor removed.
+const proofProblems = [];
+const PROOF = {
+  evidence: { keys: ['date', 'text', 'link'], texts: ['text'] },
+  results: { keys: ['date', 'by', 'kind', 'result', 'link'], texts: ['by', 'result'] },
+};
+const entryLabel = (e) => `${e?.date} "${String(e?.text ?? e?.result ?? '').slice(0, 40)}"`;
+const checkProof = (id, task, file) => {
+  const published = (() => {
+    try {
+      return JSON.parse(git('show', `${base}:docs/work/tasks/${file}`) ?? 'null');
+    } catch {
+      return null;
+    }
+  })();
+  for (const [field, { keys, texts }] of Object.entries(PROOF)) {
+    const list = task?.[field];
+    if (list !== undefined && !Array.isArray(list)) proofProblems.push(`${id}: ${field} is a list of entries`);
+    else
+      (list ?? []).forEach((e, i) => {
+        const at = `${id}: ${field}[${i}]`;
+        if (!e || typeof e !== 'object' || Array.isArray(e)) return proofProblems.push(`${at} is not an entry`);
+        const unknown = Object.keys(e).filter((k) => !keys.includes(k));
+        if (unknown.length) proofProblems.push(`${at} has unknown field ${unknown.join(', ')}`);
+        if (!day(e.date)) proofProblems.push(`${at} needs date (YYYY-MM-DD)`);
+        for (const k of texts) if (!filled(e[k])) proofProblems.push(`${at} needs ${k}`);
+        if (field === 'results' && !['owner', 'live'].includes(e.kind))
+          proofProblems.push(`${at} kind is owner or live`);
+        if (e.link !== undefined && (!filled(e.link) || /\s/.test(e.link)))
+          proofProblems.push(`${at} link is one path or URL`);
+      });
+    const left = new Map();
+    for (const e of Array.isArray(list) ? list : [])
+      left.set(JSON.stringify(e), (left.get(JSON.stringify(e)) ?? 0) + 1);
+    // only a step file still here is compared: one that left docs/work/tasks moved with its record
+    for (const e of Array.isArray(published?.[field]) ? published[field] : []) {
+      const key = JSON.stringify(e);
+      if (left.get(key)) left.set(key, left.get(key) - 1);
+      else
+        proofProblems.push(
+          `${id}: ${field} entry ${entryLabel(e)} is changed or removed; entries only grow, add a dated entry instead`,
+        );
+    }
+  }
+};
 const recordDir = resolve(root, 'docs/work/records'),
   taskDir = resolve(root, 'docs/work/tasks');
 if (existsSync(recordDir))
@@ -452,6 +498,7 @@ if (existsSync(taskDir))
       warnings.push(
         `${task.id ?? f}: an open step with no area; give it one of docs/areas.json's areas (areas, or new.mjs step --area).`,
       );
+    checkProof(task?.id ?? f, task, f);
     if (task?.proposals === undefined) continue;
     const m = typeof task.proposals === 'string' ? /^([\w./-]+\.md)#[\w-]+$/.exec(task.proposals) : null;
     const path = m && !m[1].startsWith('/') && !m[1].split('/').includes('..') ? m[1] : null; // never outside
@@ -465,6 +512,7 @@ if (existsSync(taskDir))
     }
   }
 assert(!proposalProblems.length, proposalProblems.join('\n'));
+assert(!proofProblems.length, proofProblems.join('\n'));
 // F-145-T02: a UI step (capability ui) of a feature whose record names a mock, once implemented, verified or closed,
 // names in one evidence entry (an acceptance entry, a prs note or its review) the words side-by-side, an existing image
 // under the mock's docs/design/<feature>/ folder and the mock's picture (BACKLOG-RULES, "Approved mocks").
