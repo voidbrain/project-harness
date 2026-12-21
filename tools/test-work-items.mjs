@@ -177,16 +177,6 @@ test('leases are fenced, expiry never grants takeover and stale release cannot r
     b = transition(released.state, 'acquire', request(), 3000);
   assert.ok(b.claim.fence > a.claim.fence);
   assert.throws(() => transition(b.state, 'release', { ...a.claim, confirmedStopped: true }, 4000), /Stale/);
-  assert.throws(
-    () =>
-      transition(
-        b.state,
-        'recover',
-        { task: b.claim.task, fence: b.claim.fence, confirmedStopped: true, reason: 'Observed stopped worker' },
-        4000,
-      ),
-    /expired/,
-  );
   const recovered = transition(
     b.state,
     'recover',
@@ -194,6 +184,23 @@ test('leases are fenced, expiry never grants takeover and stale release cannot r
     64000,
   );
   assert.equal(recovered.claim.state, 'released');
+});
+test('a finished agent\'s live claim is recovered before expiry only with confirmed stopped work and evidence (B-201-T02)', () => {
+  const empty = { version: 1, fence: 0, claims: [] },
+    a = transition(empty, 'acquire', { ...request(), minutes: 120 }, 1000),
+    live = { task: a.claim.task, fence: a.claim.fence };
+  assert.throws(() => transition(a.state, 'recover', { ...live, reason: 'PR pushed, no process in its worktree' }, 2000), /confirmed stopped/);
+  assert.throws(() => transition(a.state, 'recover', { ...live, confirmedStopped: true }, 2000), /evidence/);
+  assert.throws(() => transition(a.state, 'recover', { ...live, confirmedStopped: true, reason: 'done' }, 2000), /evidence/);
+  const recovered = transition(
+    a.state,
+    'recover',
+    { ...live, confirmedStopped: true, reason: 'PR pushed, no process in its worktree' },
+    2000,
+  );
+  assert.equal(recovered.claim.state, 'released');
+  assert.equal(recovered.claim.recovery.reason, 'PR pushed, no process in its worktree');
+  assert.ok(transition(recovered.state, 'acquire', request(), 3000).claim.fence > a.claim.fence);
 });
 test("new.mjs's placeholder resource AGENTS.md is never claimed; a real shared resource still conflicts (B-201)", () => {
   const empty = { version: 1, fence: 0, claims: [] },
