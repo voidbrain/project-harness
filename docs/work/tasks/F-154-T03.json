@@ -9,7 +9,8 @@
     "A test that fails first: a project with workItems enabled but no live index (workItems.views not live) gets a generated, git-ignored or regenerated closed view listing closed records by closing date, built from the record and step sources; a project on the live index gets none (it filters closed in the index); documented in core/docs/backlog/closure.md"
   ],
   "dependsOn": [
-    "F-154-T02"
+    "F-154-T02",
+    "F-154-T05"
   ],
   "resources": [
     "AGENTS.md"
@@ -36,6 +37,10 @@
     {
       "pr": 609,
       "note": "recorded"
+    },
+    {
+      "pr": 651,
+      "note": "waits on T05 too"
     }
   ],
   "areas": [
