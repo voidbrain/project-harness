@@ -6,9 +6,11 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 14.9.1, 2026-12-21
 
-Upgrade notes: [upgrades/14-9.md](docs/apply/upgrades/14-9.md), "14.9.1". Re-copy tools/task-claims.mjs, tools/work-items.mjs and docs/agents/parallel-work-tasks.md. Skills to re-read: apply-harness (.harness.json changed); no published skill to upload.
+Upgrade notes: [upgrades/14-9.md](docs/apply/upgrades/14-9.md), "14.9.1". Re-copy tools/task-claims.mjs, tools/work-items.mjs and docs/agents/parallel-work-tasks.md; Angular: re-copy tools/check-conventions.mjs. Skills to re-read: apply-harness (.harness.json changed); no published skill to upload.
 
 - **A claim never holds the AGENTS.md placeholder resource** (B-201). Patch: tools/task-claims.mjs leaves AGENTS.md, the placeholder resource npm run new writes on every step, out of the acquire conflict check on both sides (a claim still records it), so two steps whose only resource is the placeholder can both be claimed and parallel agents no longer serialize behind one claim; a real shared resource still conflicts. tools/work-items.mjs exports PLACEHOLDER_RESOURCE, used by the category proposal and task-claims; docs/agents/parallel-work-tasks.md says a claim never holds it. B-201-T01, #635. Test failing first (tools/test-work-items.mjs).
+- **The 14.9.1 entry is completed** (F-157). Docs: the tag also carries #638, landed in the same merge train (#641) as the release PR #640 and named here only after the tag.
+- **check:conventions' registry check skips function-only modules and follows barrels** (F-157-T02, #638). Patch: angular/tools/check-conventions.mjs no longer names a module imported whole that declares no type, interface or class; follows `export [type] { X [as Y] } from` barrels to the declaring file (pages of both routes counted together); blanks comments before reading imports, so an apostrophe inside the braces no longer skips an import. Test failing first (tools/test-tools.mjs).
 
 ## 14.9.0, 2026-12-20
 
