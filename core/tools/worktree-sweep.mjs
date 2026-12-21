@@ -145,18 +145,20 @@ function user(files, dir) {
 const ancestor = (root, commit, tip) =>
   spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', commit, tip], { stdio: 'ignore' }).status === 0;
 
+const RESUME_GRACE_MS = 60 * 60 * 1000;
 /** B-200-T01: a job runner's coding jobs as its database sees them, the contract in parallel-work.md ("Free the lane's
  * disk"): tables queue_jobs(job_id, state) and eva_jobs(id, state, started), a job's runs coding-<id>, then
  * coding-<id>-c<4 hex> or -r<4 hex>; queue_jobs may have reset_at. A job id gives 'active' (a queue job running or
- * interrupted, or failed with a reset_at (a usage limit: it resumes), or its last run not
+ * interrupted, or failed with a reset_at less than an hour past (a usage limit: it resumes), or its last run not
  * completed, failed or cancelled), 'finished' or undefined (not in the database). Null when the database is missing
  * or cannot be read (the sweep then keeps every job worktree); nothing is ever written. */
-function jobStates(path) {
+function jobStates(path, now) {
   if (!path || !existsSync(path)) return null;
   let db;
   try {
     db = new DatabaseSync(path, { readOnly: true });
-    // A queue job stopped by a usage limit ends failed with a reset time and resumes after it (reset_at, when present).
+    // A queue job stopped by a usage limit ends failed with a reset time and resumes after it (reset_at, when present;
+    // never cleared, so it counts only until an hour past the reset, when the job has resumed or been retried).
     const limited = db.prepare("SELECT 1 FROM pragma_table_info('queue_jobs') WHERE name = 'reset_at'").get();
     const queue = db.prepare(
       `SELECT state, ${limited ? 'reset_at' : 'NULL'} AS resetAt FROM queue_jobs WHERE job_id = ?`,
@@ -172,7 +174,12 @@ function jobStates(path) {
         );
         if (!queued.length && !own.length) return undefined;
         if (
-          queued.some((q) => q.state === 'running' || q.state === 'interrupted' || (q.state === 'failed' && q.resetAt))
+          queued.some(
+            (q) =>
+              q.state === 'running' ||
+              q.state === 'interrupted' ||
+              (q.state === 'failed' && q.resetAt && !(Date.parse(q.resetAt) + RESUME_GRACE_MS <= now)),
+          )
         )
           return 'active';
         if (own.length && !['completed', 'failed', 'cancelled'].includes(own.at(-1).state)) return 'active';
@@ -258,7 +265,7 @@ export function sweep(cwd, { apply = false, idle = 30, now = Date.now(), db, pro
   const root = all.find((w) => w.primary)?.path ?? real(cwd);
   const main = defaultBranch(root);
   const tip = git(root, 'rev-parse', '--verify', '--quiet', `origin/${main}`);
-  const jobs = jobStates(db);
+  const jobs = jobStates(db, now);
   try {
     return judge(all, { root, main, tip, db, jobs, apply, idle, now, probe });
   } finally {
