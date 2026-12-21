@@ -116,7 +116,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔺 P1 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence (Planned).
+💻 **→** Next: B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence (Ready).
 
 | | |
 |---|---|
@@ -128,8 +128,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-201-t02"></a>B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence | — | 0 h | 2 h | Planned | agent-speed | PR #637 recorded |
-| 🟡 Medium | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | 1.5 h | Planned | agent-speed | PR #637 recorded |
+| 🟡 Medium | <a id="b-201-t02"></a>B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence | — | 0 h | 2 h | Ready | agent-speed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start |
+| 🟡 Medium | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | 1.5 h | Ready | agent-speed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start |
 | 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3.5 h | 1 of 3 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -147,7 +147,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded · B-201-T03: PR #637 recorded. — |
+| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start · B-201-T03: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
@@ -596,7 +596,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first (Planned).
+💻 **→** Next: F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first (Ready).
 
 | | |
 |---|---|
@@ -608,7 +608,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-160-t01"></a>F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first | — | 0 h | 3 h | Planned | agent-speed | PR #634 record opened |
+| 🟡 Medium | <a id="f-160-t01"></a>F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first | — | 0 h | 3 h | Ready | agent-speed | PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
 
 <details>
@@ -618,7 +618,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-160-T01: PR #634 record opened. — |
+| PR / evidence | Steps: F-160-T01: PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
@@ -637,7 +637,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 5.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged (Planned).
+💻 **→** Next: F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged (Ready).
 
 | | |
 |---|---|
@@ -649,7 +649,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-154-t02"></a>F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged | — | 0 h | 3 h | Planned | — | [F-154-T03](#f-154-t03) | templates-and-rules | PR #609 recorded |
+| 🟡 Medium | <a id="f-154-t02"></a>F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged | — | 0 h | 3 h | Ready | — | [F-154-T03](#f-154-t03) | templates-and-rules | PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start |
 | 🟡 Medium | <a id="f-154-t03"></a>F-154-T03 — Generated closed view for projects without a live index | — | 0 h | 2 h | Planned | [F-154-T02](#f-154-t02) | [F-154-T04](#f-154-t04) | templates-and-rules | PR #609 recorded |
 | 🟢 Small | <a id="f-154-t04"></a>F-154-T04 — Release the closing-in-place change | — | 0 h | 0.5 h | Planned | [F-154-T03](#f-154-t03) | — | templates-and-rules | PR #609 recorded |
 | 🔴 Large | **Total** | — | 0 h (0 of 4 steps recorded) | 5.5 h | 1 of 4 completed | | | | |
@@ -669,7 +669,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job; PR #636 closed · F-154-T02: PR #609 recorded · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
+| PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job; PR #636 closed · F-154-T02: PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
