@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 28.25 h across 16 open steps of 5 features and 2 other records. Generated from the task files.
+**Remaining effort:** 29.25 h across 17 open steps of 5 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -595,7 +595,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) (Ready).
 
@@ -607,10 +607,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Ready | templates-and-rules | PR #611 recorded; PR #652 ready, owner ok all |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Ready | — | [F-156-T02](#f-156-t02) | templates-and-rules | PR #611 recorded; PR #652 ready, owner ok all |
+| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 1 h | Planned | [F-156-T01](#f-156-t01) | — | templates-and-rules | PR #655 recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -619,7 +620,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #652 ready, owner ok all. — |
+| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #652 ready, owner ok all · F-156-T02: PR #655 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
