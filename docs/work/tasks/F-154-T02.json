@@ -4,10 +4,11 @@
   "parent": "F-154",
   "title": "Close tools leave the record in place; the guard keeps the frozen archive unchanged",
   "goal": "Close tools leave the record in place; the guard keeps the frozen archive unchanged",
-  "status": "ready",
+  "status": "planned",
   "acceptance": [
     "Tests that fail first, committed before the fix (tools/test-work-items.mjs, test-archive-recap.mjs, test-guard.mjs): work:close sets status closed and the date and leaves docs/work/records/<ID>.* and docs/work/tasks/<ID>-T*.json in place, appending nothing to docs/archive; archive-recap no longer writes a recap file (the recap is a query) or is removed with its state, helpers and tests; the guard's archive rule refuses any added, changed or removed line in docs/archive/backlog-*.md (was: refuses a lost or changed line); the merge=union setup for the archive is dropped where nothing appends any more",
-    "core/tools and tools copies match; npm run test:tools, check:template and lint pass"
+    "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
+    "2026-12-21, back to planned (escalation: effort and a cross-repo contract). Started by harness-lane and stopped before any code: the 3 h estimate is far short. Leaving a record in place touches about 14 copied tools: work-items close, renderLedger, taskCatalog, check-backlog, new, backlog-dependencies, backlog-queue, check-freshness, check-pr-record, reconcile-draft, solution, behaviour, merge-when-green and guard. Each now finds closed records in docs/archive. backlog-index also changes its archived column, which the Coordinator live index reads (a cross-repo contract). Markdown-only records also need a closed form. Proposed split for the owner (a material change to the adopted plan, so the owner asks first): (a) a closed date on the record JSON; work:close, the ledger build, check-backlog, taskCatalog and new treat such a record as closed in place (Markdown-only records are refused until migrated). (b) Every reader of closed records reads them in place, and backlog-index keeps archived=1 for them, so the Coordinator contract does not change. (c) The frozen archive: archive-recap stops writing, merge-when-green drops the recap rebuild, the guard refuses any change to backlog-*.md, and merge=union is dropped. Tests come first in each."
   ],
   "dependsOn": [
     "F-154-T01"
@@ -41,6 +42,10 @@
     {
       "pr": 644,
       "note": "ready 2026-12-21: prerequisites met, an agent can start"
+    },
+    {
+      "pr": 647,
+      "note": "back to planned: scope and split for the owner"
     }
   ],
   "areas": [

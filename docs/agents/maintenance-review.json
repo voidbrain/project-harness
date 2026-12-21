@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T13:56:48.776Z",
+  "reviewed": "2026-12-21T14:16:27.648Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -33,7 +33,7 @@
     "docs/agents/parallel-work-landing.md": "a40913b754db2c5c35bbf4c53e902580be4bbf098c3a896bcbe2190e11aff4df",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "cbd4dce910164fdff4deb778f427eeb1932b034961f8f0974fa684ded840ebda",
-    "docs/agents/parallel-work-tasks.md": "1348c2a750312090f359363941f44404533f875e3e02b176b02bde5ec75c7604",
+    "docs/agents/parallel-work-tasks.md": "19582f9cba8e685d20673859c0a584c99a62555f79e48a57d3691f90f1c9534b",
     "docs/agents/parallel-work.md": "4b56a082615a95e2b3a0d175d18ae567748c883bf362ff54f104bb3b5ae6811d",
     "docs/agents/procedures.md": "01b236507a63e53a9419e8bfd9cd658f56f6020755a5c8f799ca8323b7cddf54",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
@@ -135,6 +135,12 @@
       "disposition": "implemented",
       "target": "core/tools/task-claims.mjs",
       "evidence": "B-201-T02 in #645: recover no longer waits for the lease to expire; --confirmed-stopped and an evidence reason are still required; claims.md says so; test first in tools/test-work-items.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/parallel-work-tasks.md",
+      "evidence": "B-201-T03 in #646: a step that really edits AGENTS.md lists contract:agents-md and two such steps conflict; the AGENTS.md placeholder exemption is stated as deliberate; test in tools/test-work-items.mjs"
     },
     {
       "kind": "none",

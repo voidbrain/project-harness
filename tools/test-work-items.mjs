@@ -219,6 +219,14 @@ test("new.mjs's placeholder resource AGENTS.md is never claimed; a real shared r
     /already claimed/,
   );
 });
+test('a step that really edits AGENTS.md reserves it as contract:agents-md; two such steps conflict (B-201-T03)', () => {
+  const empty = { version: 1, fence: 0, claims: [] },
+    edit = ['AGENTS.md', 'contract:agents-md'],
+    a = transition(empty, 'acquire', request('F-001-T01', edit), 1000);
+  assert.throws(() => transition(a.state, 'acquire', request('F-002-T01', edit), 2000), /already claimed/);
+  const b = transition(a.state, 'acquire', request('F-003-T01', ['AGENTS.md']), 2000);
+  assert.equal(b.state.claims.filter((c) => c.state === 'active').length, 2);
+});
 test('unknown or duplicate flags fail before Git operations', () => {
   for (const args of [
     ['acquire', '--force'],

@@ -4,9 +4,10 @@
   "parent": "B-201",
   "title": "A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate",
   "goal": "A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
-    "From #635's review (APPROVE with should-fix): since the placeholder AGENTS.md is never claimed, two rule-change steps that both edit AGENTS.md can be claimed together. Add a reserve form for a real edit (e.g. a distinct resource name new.mjs or the step author uses) with a test that two such steps conflict; docs/agents/parallel-work-tasks.md:13 says the placeholder exemption is deliberate next to 'Unknown scope is a reason to serialize work'"
+    "From #635's review (APPROVE with should-fix): since the placeholder AGENTS.md is never claimed, two rule-change steps that both edit AGENTS.md can be claimed together. Add a reserve form for a real edit (e.g. a distinct resource name new.mjs or the step author uses) with a test that two such steps conflict; docs/agents/parallel-work-tasks.md:13 says the placeholder exemption is deliberate next to 'Unknown scope is a reason to serialize work'",
+    "Implemented 2026-12-21 (#646): a step that really edits AGENTS.md lists contract:agents-md (the existing contract:name kind; no tool change); a test shows two such steps conflict and a placeholder-only step still claims beside them (passes on main too: it pins documented behaviour); docs/agents/parallel-work-tasks.md says the placeholder exemption is deliberate. Open: fresh-context review, release."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement. Remaining 2026-12-21: review and release.",
     "reviewed": "2026-12-21",
-    "agentHours": 1.5
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
@@ -38,6 +39,10 @@
     {
       "pr": 644,
       "note": "ready 2026-12-21: prerequisites met, an agent can start"
+    },
+    {
+      "pr": 646,
+      "note": "implemented"
     }
   ],
   "areas": [
