@@ -4,7 +4,7 @@
   "parent": "F-157",
   "title": "Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release",
   "goal": "A project registry of shared things cannot silently miss one: check:conventions names every shared import the registry neither lists nor allow-lists",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-18 in chat (\"ok both\") approved recording this, every project rather than a NERV-only override",
     "A failing test is committed first: a fixture where a type exported from one file is imported by two pages and is in neither entities nor the allow-list makes check:conventions fail; listing it, or allow-listing it with a reason, makes it pass; an allow-list entry without a reason fails; a project with no docs/entities.json checks nothing",
@@ -13,7 +13,8 @@
     "Released (CHANGELOG and VERSION through the release procedure) so projects adopt it by reconcile; 𖣂 NERV:F-245-T01 adopts it",
     "Related: F-130 (the registry, closed), F-156 (#611)",
     "Implemented 2026-12-19 in PR #617 (queue Q-03 batch 8): the failing test came first (its own commit, tools/test-tools.mjs); angular/tools/check-conventions.mjs names each exported type, interface or class, or module, that two or more app files import and the registry neither lists (a name in an entity's names, or its file) nor allow-lists; the optional top-level allow list (name or module, file, reason) fails without a reason, a name or module, or a source file; no registry checks nothing. Documented in angular/docs/agents/angular.md; release 14.9.0 prepared (VERSION, CHANGELOG, upgrade note, package files). Tag and publish stay after the merge ('Releasing', step 4), and NERV:F-245-T01 adopts it by reconcile. Checks run: the new test and the neighbouring check-conventions tests, check:template, check:backlog, format:check, lint; the full test:tools suite is CI's (its git fixtures cannot run in the job sandbox).",
-    "Narrowed 2026-12-19 in PR #617 (owner \"types, interfaces and classes ok\"): a failing test came first (a function and a constant two pages import are not named; an interface, a type and a class still are); the declaration match no longer takes function. Enums stay out (the owner named types, interfaces and classes only). Re-measured on a copy of NERV origin/main: see the PR comment."
+    "Narrowed 2026-12-19 in PR #617 (owner \"types, interfaces and classes ok\"): a failing test came first (a function and a constant two pages import are not named; an interface, a type and a class still are); the declaration match no longer takes function. Enums stay out (the owner named types, interfaces and classes only). Re-measured on a copy of NERV origin/main: see the PR comment.",
+    "Closed 2026-12-21 (closing sweep): #617 merged 2026-12-19 08:27Z with every check green (CI run 50465022204), main CI green after it (50465304055) and on every run since; released in v14.9.0 (published 2026-12-20); the acceptance is automated (tools/test-tools.mjs fixture tests). Adoption by 𖣂 NERV:F-245-T01 is NERV's own step."
   ],
   "dependsOn": [],
   "resources": [
@@ -35,7 +36,7 @@
     "estimate": "4 h agent",
     "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
     "reviewed": "2026-12-18",
-    "agentHours": 4
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
