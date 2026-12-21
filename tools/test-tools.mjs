@@ -3309,7 +3309,8 @@ test('F-157-T02: check-conventions skips function-only modules, follows barrels,
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
-    'src/core/util.ts': 'export function once() { return 1; }\nexport const LIMIT = 3;\nexport default function main() {}\n',
+    'src/core/util.ts':
+      'export function once() { return 1; }\nexport const LIMIT = 3;\nexport default function main() {}\n',
     'src/core/model.ts': 'export interface Step { id: string }\n',
     'src/core/index.ts': 'export type { Step } from "./model";\n',
     'src/core/rows.ts': 'export interface Row { id: string }\n',
