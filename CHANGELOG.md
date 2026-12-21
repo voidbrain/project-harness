@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.9.1, 2026-12-21
+
+Upgrade notes: [upgrades/14-9.md](docs/apply/upgrades/14-9.md), "14.9.1". Re-copy tools/task-claims.mjs, tools/work-items.mjs and docs/agents/parallel-work-tasks.md. Skills to re-read: apply-harness (.harness.json changed); no published skill to upload.
+
+- **A claim never holds the AGENTS.md placeholder resource** (B-201). Patch: tools/task-claims.mjs leaves AGENTS.md, the placeholder resource npm run new writes on every step, out of the acquire conflict check on both sides (a claim still records it), so two steps whose only resource is the placeholder can both be claimed and parallel agents no longer serialize behind one claim; a real shared resource still conflicts. tools/work-items.mjs exports PLACEHOLDER_RESOURCE, used by the category proposal and task-claims; docs/agents/parallel-work-tasks.md says a claim never holds it. B-201-T01, #635. Test failing first (tools/test-work-items.mjs).
+
 ## 14.9.0, 2026-12-20
 
 Upgrade notes: [upgrades/14-9.md](docs/apply/upgrades/14-9.md), "14.9.0". Re-copy tools/merge-when-green.mjs, tools/work-items.mjs, docs/agents/parallel-work-landing.md, docs/agents/parallel-work-tasks.md, docs/agents/architecture-review.md, docs/agents/audit.md, docs/agents/audit-outputs.md, docs/agents/audit-findings.md and docs/agents/session-start.md; reconcile the adapted docs/BACKLOG-RULES.md, docs/BACKLOG.md, docs/archive/README.md and docs/backlog/closure.md, ledger-header.md, ordering.md, records.md, records-json.md, review.md and steps.md from the template diff; Angular: re-copy tools/check-conventions.mjs and docs/agents/angular.md. Skills to re-read: apply-harness (.harness.json, README.md, docs/archive/README.md changed), docs-hygiene (README.md, docs/archive/README.md changed); no published skill to upload.
