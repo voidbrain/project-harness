@@ -4,7 +4,7 @@
 // cover version-specific text rules with a neutral TS stub, not the real compiler/unused-export analysis.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
   cpSync,
@@ -1724,6 +1724,98 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   assert.match(r.out, /gh failed 10 times in a row: TLS handshake timeout/);
 });
 
+// F-160-T01: with .harness.json landing.waitService set, the lander waits on the service's PR events between rounds
+// (a POST of { repo, prs, timeoutSeconds } answered when one of them changes or at the timeout), polling GitHub only
+// when the service does not answer, and says so; unset, it polls as before; a value that is not a local http URL is refused.
+test('merge-when-green: landing.waitService wakes the lander on PR events, falls back to polling when it is down', async (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  // a fake gh: `pr view` shows the check running until the file "event" exists (the service writes it when asked, as
+  // a check finishing would), or until the view count reaches the file "limit"
+  const at = (f) => join(dir, f);
+  write(dir, {
+    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${at('log')}"; exit 0; fi\nif [ "$2" != view ]; then exit 1; fi\nn=$(cat "${at('n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${at('n')}"\nif [ -e "${at('event')}" ] || [ "$n" -ge "$(cat "${at('limit')}")" ]; then cat "${at('done.json')}"; else cat "${at('running.json')}"; fi\n`,
+    limit: '1000',
+  });
+  execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
+  const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
+  const pr = (status, conclusion) => ({
+    state: 'OPEN',
+    mergeable: 'MERGEABLE',
+    isDraft: false,
+    headRefOid: 'abc',
+    statusCheckRollup: [{ name: 'check', status, conclusion }],
+  });
+  write(dir, { 'running.json': pr('IN_PROGRESS', null), 'done.json': pr('COMPLETED', 'SUCCESS') });
+  const fresh = () => {
+    rmSync(at('event'), { force: true });
+    write(dir, { n: '0', limit: '3' });
+  };
+  // the service: a separate process (the lander runs synchronously here); it logs each request, writes "event" and answers
+  const service = spawn(
+    process.execPath,
+    [
+      '-e',
+      `const fs=require('fs');require('http').createServer((q,s)=>{let b='';q.on('data',d=>b+=d).on('end',()=>{fs.appendFileSync(process.argv[1],q.method+' '+q.url+' '+b+'\\n');fs.writeFileSync(process.argv[2],'');s.end('{}')})}).listen(0,'127.0.0.1',function(){console.log(this.address().port)})`,
+      at('service.log'),
+      at('event'),
+    ],
+    { stdio: ['ignore', 'pipe', 'inherit'] },
+  );
+  t.after(() => service.kill());
+  const port = await new Promise((resolve) => service.stdout.once('data', (d) => resolve(String(d).trim())));
+  const lander = (args) => {
+    const r = spawnSync(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args], {
+      cwd: dir,
+      env: { ...env, PATH },
+      encoding: 'utf8',
+      timeout: 20000,
+    });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+
+  // set: the round that waits asks the service, whose answer wakes it at once: the 300 s poll interval is never slept
+  write(dir, { '.harness.json': { landing: { waitService: `http://127.0.0.1:${port}/pr-events` } } });
+  let r = lander(['--one', '9', '--every', '300']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#9: merged/);
+  const asked = readFileSync(join(dir, 'service.log'), 'utf8').trim().split('\n');
+  assert.equal(asked.length, 1, asked.join('\n'));
+  assert.match(asked[0], /^POST \/pr-events /);
+  assert.deepEqual(JSON.parse(asked[0].replace(/^POST \/pr-events /, '')), {
+    repo: null,
+    prs: [9],
+    timeoutSeconds: 300,
+  });
+
+  // down: the lander says so and polls GitHub instead
+  fresh();
+  service.kill();
+  await new Promise((resolve) => service.once('exit', resolve));
+  r = lander(['--one', '9', '--every', '0']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(
+    r.out,
+    new RegExp(`landing.waitService http://127.0.0.1:${port}/pr-events did not answer .*: polling GitHub`),
+  );
+
+  // unset: unchanged, no mention of a service
+  fresh();
+  write(dir, { '.harness.json': {} });
+  r = lander(['--one', '9', '--every', '0']);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /waitService/);
+
+  // only a local http URL is accepted
+  for (const bad of ['https://example.invalid/pr-events', 'pr-events', 42]) {
+    fresh();
+    write(dir, { '.harness.json': { landing: { waitService: bad } } });
+    r = lander(['--one', '9', '--every', '0']);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /landing.waitService must be a local http URL/);
+  }
+});
+
 // B-134: a job GitHub cancelled before any runner took it (no step, no runner) is rerun once; anything else stops.
 test('merge-when-green: a job cancelled before any runner took it is rerun once; a second time, or a job that ran, stops', (t) => {
   const dir = tmp(t);
@@ -3249,6 +3341,148 @@ test('B-161: check-conventions reports a helper defined again, not a local value
   for (const f of 'defghij')
     assert.match(r.out, new RegExp(`src/app/${f}\\.ts:1: toVerify defines step-state again`), f);
   for (const f of ['a', 'b', 'c', 'c2', 'c3']) assert.doesNotMatch(r.out, new RegExp(`src/app/${f}\\.ts`), f);
+});
+
+// F-157-T01: a registry cannot silently miss a shared thing. A type, interface or class (or a module) that two
+// or more pages import is listed in docs/entities.json (names, or its file) or allow-listed there with a reason.
+test('F-157-T01: check-conventions names a shared import the registry neither lists nor allow-lists', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts': 'export interface Step { id: string }\nexport function once() { return 1; }\n',
+    'src/app/a.ts':
+      'import type { Step } from "../core/steps";\nimport { once } from "../core/steps";\nconst a: Step = { id: String(once()) };\n',
+    'src/app/b.ts': 'import {\n  type Step as Row,\n} from "../core/steps";\nconst b: Row = { id: "b" };\n',
+  });
+  // No registry: nothing is checked.
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // A registry that lists neither the type nor its module: Step (two pages) is named, once (one page) is not.
+  write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft', module: 'none yet' }] } });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/core\/steps\.ts:1: Step is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+  assert.doesNotMatch(r.out, /once/);
+  // Listing it by name passes.
+  write(dir, {
+    'docs/entities.json': { version: 1, entities: [{ id: 's', file: 'src/core/steps.ts', names: ['Step'] }] },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // Listing its module (the entity's file) passes, whatever names the entity lists.
+  write(dir, {
+    'docs/entities.json': { version: 1, entities: [{ id: 's', file: 'src/core/steps.ts', names: ['once'] }] },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // Allow-listing it with a reason passes; the module form covers every name of the file.
+  for (const entry of [
+    { name: 'Step', file: 'src/core/steps.ts', reason: 'a plain data shape, no rule to keep in one place' },
+    { module: 'steps', file: 'src/core/steps.ts', reason: 'a plain data shape, no rule to keep in one place' },
+  ]) {
+    write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft' }], allow: [entry] } });
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 0, r.out);
+  }
+  // An allow-list entry without a reason (or name/module, or a source file) fails.
+  for (const entry of [
+    { name: 'Step', file: 'src/core/steps.ts' },
+    { name: 'Step', file: 'src/core/steps.ts', reason: '  ' },
+    { file: 'src/core/steps.ts', reason: 'why' },
+    { name: 'Step', file: 'src/core/missing.ts', reason: 'why' },
+  ]) {
+    write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft' }], allow: [entry] } });
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, JSON.stringify(entry));
+    assert.match(
+      r.out,
+      /docs\/entities\.json allow: each entry needs a name or module, a file \(a source file\) and a reason/,
+    );
+  }
+});
+
+// F-157-T01 review: an import written with its .ts extension (Node native TypeScript) is resolved as written, and text
+// in the braces that is not a name (a comment) is skipped, never put into a regular expression.
+test('F-157-T01: check-conventions resolves .ts import specifiers and skips non-names in the braces', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts': 'export interface Step { id: string }\n',
+    'src/app/a.ts': 'import type { Step } from "../core/steps.ts";\nconst a: Step = { id: "a" };\n',
+    'src/app/b.ts': 'import { Step } from "../core/steps.ts";\nconst b: Step = { id: "b" };\n',
+    'src/core/rows.ts': 'export interface Row { id: string }\n',
+    'src/app/c.ts': 'import {\n  Row, // the row (see a.ts\n} from "../core/rows";\nconst c: Row = { id: "c" };\n',
+    'src/app/d.ts': 'import {\n  Row, // the row (see a.ts\n} from "../core/rows";\nconst d: Row = { id: "d" };\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/core\/steps\.ts:1: Step is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+  assert.match(r.out, /src\/core\/rows\.ts:1: Row is imported by 2 pages \(src\/app\/c\.ts, src\/app\/d\.ts\)/);
+  assert.doesNotMatch(r.out, /SyntaxError|Invalid regular expression/);
+});
+
+// F-157-T01, owner 2026-12-19 ("types, interfaces and classes ok"): only exported types, interfaces and classes count as
+// shared things; an exported function or constant that two pages import is never named.
+test('F-157-T01: check-conventions counts shared types, interfaces and classes, never functions', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts':
+      'export interface Step { id: string }\nexport type Id = string;\nexport abstract class Store {}\nexport async function load() { return 1; }\nexport function* walk() {}\nexport const LIMIT = 3;\n',
+    'src/app/a.ts': 'import { Step, Id, Store, load, walk, LIMIT } from "../core/steps";\n',
+    'src/app/b.ts': 'import { Step, Id, Store, load, walk, LIMIT } from "../core/steps";\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const name of ['Step', 'Id', 'Store']) assert.match(r.out, new RegExp(`: ${name} is imported by 2 pages`), name);
+  for (const name of ['load', 'walk', 'LIMIT']) assert.doesNotMatch(r.out, new RegExp(`: ${name} is imported`), name);
+});
+
+// F-157-T02 (review of #617, owner 2026-12-19: never a function): a module that exports only functions or constants is not
+// a shared thing for a default or namespace import; a type re-exported through a barrel is followed to its declaration;
+// an apostrophe in a comment inside the import braces does not skip the import.
+test('F-157-T02: check-conventions skips function-only modules, follows barrels, reads imports past an apostrophe', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/util.ts':
+      'export function once() { return 1; }\nexport const LIMIT = 3;\nexport default function main() {}\n',
+    'src/core/model.ts': 'export interface Step { id: string }\n',
+    'src/core/index.ts': 'export type { Step } from "./model";\n',
+    'src/core/rows.ts': 'export interface Row { id: string }\n',
+    'src/app/a.ts':
+      'import * as util from "../core/util";\nimport main from "../core/util";\nimport type { Step } from "../core/index";\nimport {\n  Row, // don\'t rename\n} from "../core/rows";\n',
+    'src/app/b.ts':
+      'import * as util from "../core/util";\nimport main from "../core/util";\nimport { Step } from "../core/index";\nimport {\n  Row, // don\'t rename\n} from "../core/rows";\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.doesNotMatch(r.out, /util\.ts/);
+  assert.match(r.out, /src\/core\/model\.ts:1: Step is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+  assert.match(r.out, /src\/core\/rows\.ts:1: Row is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
 });
 
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {

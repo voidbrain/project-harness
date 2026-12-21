@@ -1112,7 +1112,8 @@ const USAGE = `node tools/new.mjs <kind> [options]
              [--marks "K: label"] writes the record and its T01 step
   step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H] [--category C] [--area A]
              [--marks "K: label"]
-             writes the next step of <ID>; C is code, docs, research, evaluation, owner-check, night-run, purchase or
+             writes the next step of <ID> (resources: the AGENTS.md placeholder; a step that edits AGENTS.md adds
+             contract:agents-md to them, B-201-T03); C is code, docs, research, evaluation, owner-check, night-run, purchase or
              hardware, required once workItems.categoryRequired is true; A is one of docs/areas.json's areas, required
              there unless the record's other steps have one (the step takes the newest); K is rule, format, process,
              release or tool, the label one line (a trend chart marks the day the step closes)

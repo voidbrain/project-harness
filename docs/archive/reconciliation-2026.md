@@ -483,3 +483,29 @@ Merge train #620: #618, #616, merged together from main and tested by one CI run
 ## 2026-12-19 — merge train #625
 
 Merge train #625: #622, #623, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — main `bd7de00`
+
+Closing sweep #636, records only: PRs #598–#632 since 7e3007b8 merged on green CI. Closed F-153-T01 (#623), F-154-T01 (#619), F-157-T01 (#617, released in 14.9.0); records stay in place.
+
+Main CI green on every run since 2026-12-17; trains #606, #613, #615, #620 and #625 have their own entries above.
+
+Kept implemented with a dated note: F-149-T02 and F-149-T03 (success measures due 2026-12-22, a week after 14.7.0); F-142-T04 (rescoped reading still to be confirmed).
+
+## 2026-12-21 — merge train #639
+
+Merge train #639: #634, #637, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #641
+
+Merge train #641: #640, #638, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — main `3c23d1e`
+
+Sweep 2 #643, records only: PRs #634–#642 since bd7de00 merged on green CI. Closed B-201-T01 (#635, #640) and F-157-T02 (#638), both released in 14.9.1; records stay in place.
+
+Trains #639 and #641 have their own entries above; main CI green on every run since (last 50794707826). F-157-T02's status was still planned on main. B-201-T02, B-201-T03 and F-160 stay open.
+
+## 2026-12-21 — merge train #653
+
+Merge train #653: #651, #652, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

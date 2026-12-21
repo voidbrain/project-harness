@@ -11,7 +11,8 @@
     "change impact gains narrow architecture triggers: a project declares boundary file globs per architecture section (for example sandbox, tokens, process split, runner environment); check:freshness and tools/impact-map.mjs read them and name the exact section; a change outside every declared boundary names none",
     "Projects declare their generated architecture sections (file, section, generator command, freshness check); check:freshness lists them as derived outputs and the architecture review (docs/agents/architecture-review.md) leaves them to their generator, reviewing the prose only",
     "Rule change made through docs/agents/rule-review.md: old and new locations, the requirement each keeps, and the check that none was lost; no safeguard removed: the 30-day architecture review stays and a broad source row keeps its regression-test duty, only its \"reconcile the architecture\" wording moves to the narrow triggers; docs/agents/change-impact.md, the template .harness.json schema and their tests updated in the same change",
-    "Released with a CHANGELOG entry; 𖣂 NERV:F-245-T03 adopts it"
+    "Released with a CHANGELOG entry; 𖣂 NERV:F-245-T03 adopts it",
+    "2026-12-21, ready: owner 2026-12-21 in chat: \"ok all\" (rebuild draft #626 on today's main with its review fixed, then a fresh-context review); after F-155-T01."
   ],
   "dependsOn": [],
   "resources": [
@@ -47,6 +48,10 @@
     {
       "pr": 626,
       "note": "queue coding job"
+    },
+    {
+      "pr": 652,
+      "note": "ready, owner ok all"
     }
   ],
   "areas": [
