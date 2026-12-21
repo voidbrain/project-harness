@@ -7,7 +7,8 @@
   "status": "ready",
   "acceptance": [
     "From the review of #626 (APPROVE with should-fix, 2026-12-21): skills/change-impact/templates/impact-map.json and SKILL.md:35 show an architecture entry; docs/agents/change-impact.md:12 lists the new Architecture sections table of the impact page; change-impact.md:9's \"so it names no section and is skipped\" says who skips it (agents skip a row that fires on every change); check:freshness and impact-map warn about an architecture entry without file, heading or boundary instead of dropping it, with a test that fails first; core and tools copies match",
-    "2026-12-21, ready: F-156-T01 merged (#626); the record is owner-approved (owner 2026-12-18 \"ok\", 2026-12-21 \"ok all\"); no owner decision open on this step."
+    "2026-12-21, ready: F-156-T01 merged (#626); the record is owner-approved (owner 2026-12-18 \"ok\", 2026-12-21 \"ok all\"); no owner decision open on this step.",
+    "2026-12-21, implemented on branch queue/q2-b153 (batch 153): failing test first (71a18c67), then the fix (6f37b4de): architectureProblems in impact-map warns, check:freshness and impact-map print it; skill, template and change-impact.md (core copy too) name the sections. Branch not pushed: NERV pushes and opens the PR. Verified: check:template and the impact-map tests pass; the git-fixture tests (including the check-freshness one) cannot run in the job sandbox (git init blocked), and format:check/lint need node_modules: CI runs them."
   ],
   "dependsOn": [
     "F-156-T01"
