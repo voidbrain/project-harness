@@ -495,3 +495,7 @@ Kept implemented with a dated note: F-149-T02 and F-149-T03 (success measures du
 ## 2026-12-21 — merge train #639
 
 Merge train #639: #634, #637, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #641
+
+Merge train #641: #640, #638, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
