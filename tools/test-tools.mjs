@@ -3297,6 +3297,35 @@ test('F-157-T01: check-conventions counts shared types, interfaces and classes, 
   for (const name of ['load', 'walk', 'LIMIT']) assert.doesNotMatch(r.out, new RegExp(`: ${name} is imported`), name);
 });
 
+// F-157-T02 (review of #617, owner 2026-12-19: never a function): a module that exports only functions or constants is not
+// a shared thing for a default or namespace import; a type re-exported through a barrel is followed to its declaration;
+// an apostrophe in a comment inside the import braces does not skip the import.
+test('F-157-T02: check-conventions skips function-only modules, follows barrels, reads imports past an apostrophe', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/util.ts': 'export function once() { return 1; }\nexport const LIMIT = 3;\nexport default function main() {}\n',
+    'src/core/model.ts': 'export interface Step { id: string }\n',
+    'src/core/index.ts': 'export type { Step } from "./model";\n',
+    'src/core/rows.ts': 'export interface Row { id: string }\n',
+    'src/app/a.ts':
+      'import * as util from "../core/util";\nimport main from "../core/util";\nimport type { Step } from "../core/index";\nimport {\n  Row, // don\'t rename\n} from "../core/rows";\n',
+    'src/app/b.ts':
+      'import * as util from "../core/util";\nimport main from "../core/util";\nimport { Step } from "../core/index";\nimport {\n  Row, // don\'t rename\n} from "../core/rows";\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.doesNotMatch(r.out, /util\.ts/);
+  assert.match(r.out, /src\/core\/model\.ts:1: Step is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+  assert.match(r.out, /src\/core\/rows\.ts:1: Row is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
