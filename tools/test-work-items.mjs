@@ -177,16 +177,24 @@ test('leases are fenced, expiry never grants takeover and stale release cannot r
     b = transition(released.state, 'acquire', request(), 3000);
   assert.ok(b.claim.fence > a.claim.fence);
   assert.throws(() => transition(b.state, 'release', { ...a.claim, confirmedStopped: true }, 4000), /Stale/);
+  // B-201-T02: a live lease is recoverable only with confirmed stopped work and an evidence reason.
+  const live = { task: b.claim.task, fence: b.claim.fence };
+  assert.throws(() => transition(b.state, 'recover', live, 4000), /Recovery requires/);
   assert.throws(
-    () =>
-      transition(
-        b.state,
-        'recover',
-        { task: b.claim.task, fence: b.claim.fence, confirmedStopped: true, reason: 'Observed stopped worker' },
-        4000,
-      ),
-    /expired/,
+    () => transition(b.state, 'recover', { ...live, reason: 'Observed stopped worker' }, 4000),
+    /Recovery requires/,
   );
+  assert.throws(
+    () => transition(b.state, 'recover', { ...live, confirmedStopped: true, reason: 'short' }, 4000),
+    /Recovery requires/,
+  );
+  const early = transition(
+    b.state,
+    'recover',
+    { ...live, confirmedStopped: true, reason: 'Agent finished, PR pushed, no process in worktree' },
+    4000,
+  );
+  assert.equal(early.claim.state, 'released');
   const recovered = transition(
     b.state,
     'recover',
