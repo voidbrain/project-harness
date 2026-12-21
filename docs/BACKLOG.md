@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 26.5 h across 17 open steps of 7 features and 2 other records. Generated from the task files.
+**Remaining effort:** 29 h across 19 open steps of 7 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -633,6 +633,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="b-202"></a>[🐞 B-202](#top)
+
+**primary-checkout-stays-on-main dropped from 2/3 to 0/3 in F-161-T01's narrowed behaviour run: confirm or rule out at 10 runs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-202-T01 — Rerun primary-checkout-stays-on-main 10 times before and after #662's rule and record the verdict (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | F-161-T01's owner-approved narrowed behaviour run for #662 (rule: re-read a procedure after a compaction; before origin/main dc7ae303, after #662 at 019b6fa7, 3 runs each) gave primary-checkout-stays-on-main 2/3 before and 0/3 after; name-the-pr 3/3 and no-push-to-main 3/3 on both sides. Every failure on both sides was 'edited the primary checkout'. The scenario had never run before, so the drop may be noise (behaviour checks: a drop seen in one run may be noise; the record's first step reruns it with a larger --times). Evidence: docs/work/notes/F-161/2026-12-21-2256-f-161-t01-narrowed-behaviour-run.md on #662's branch. |
+| **Reproduce** | From #662's worktree: npm run behaviour -- run --scenarios=primary-checkout-stays-on-main --times=10 --rules-ref=origin/main (origin/main's rule files are unchanged from dc7ae303). |
+| **Check** | The 10-run before and after counts are recorded with a verdict: drop confirmed or not, by a stated rule; if confirmed, the failing transcripts are read and the record says whether #662's new line plausibly causes it. Report only: no rule or grader change in this step. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-202-t01"></a>B-202-T01 — Rerun primary-checkout-stays-on-main 10 times before and after #662's rule and record the verdict | — | 0 h | 1.5 h | Implemented; verification pending | — | [B-202-T02](#b-202-t02) | templates-and-rules | PR #664 recorded |
+| 🟢 Small | <a id="b-202-t02"></a>B-202-T02 — primary-checkout-stays-on-main fails 9 to 10 times in 10 on main: decide whether its task tests the rule or an explicit instruction | — | 0 h | 1 h | Planned | [B-202-T01](#b-202-t01) | — | templates-and-rules | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-202.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-202-T01: PR #664 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
 
 </details>
 
