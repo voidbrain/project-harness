@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-200-T01",
+  "parent": "B-200",
+  "title": "Remove merged job worktrees in the sweep, keeping jobs that never committed or are active",
+  "goal": "Remove merged job worktrees in the sweep, keeping jobs that never committed or are active",
+  "status": "planned",
+  "acceptance": [
+    "worktree-sweep --apply removes a job worktree (<repo>.worktrees/job-<id>, detached, branch coding/<id>) only when the branch has commits of its own, all on the default branch, and the optional job database (worktreeSweep.jobsDatabase in .harness.json, read only) does not show it active; it keeps one that never committed, a dirty, unmerged or active one and a job-* folder elsewhere; an invalid setting exits 2. Failing test committed first in tools/test-worktree-sweep.mjs."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -223,4 +224,77 @@ test('F-147-T02: a lane that only fast-forwarded to main is never removed as mer
   assert.equal(r.code, 0, r.out);
   assert.ok(existsSync(join(dir, 'src/first.txt')), r.out);
   assert.doesNotMatch(r.out, /removed/);
+});
+
+// B-200-T01 (from 𖣂 NERV#2255): a job runner makes each coding job's worktree with `worktree add -b coding/<id>
+// <repo>.worktrees/job-<id>` and runs it detached at the branch tip, so the sweep, which never removes a detached
+// worktree, left every finished job on disk. A job's worktree is removed once its branch has commits of its own, all
+// on the default branch, and the job runner's database (worktreeSweep.jobsDatabase, read only) does not show it active.
+// A job that never committed (paused on a usage limit, waiting on the owner) may still resume: it stays.
+function jobs(t) {
+  const r = repo(t);
+  const { base, root } = r;
+  const wts = join(base, 'app.worktrees');
+  mkdirSync(wts);
+  const job = (id, { commit = true, merge = true, dir = wts } = {}) => {
+    const wt = join(dir, `job-${id}`);
+    git(root, 'worktree', 'add', '-q', '-b', `coding/${id}`, wt, 'origin/main');
+    if (commit) {
+      write(wt, { [`src/${id}.txt`]: id + '\n' });
+      git(wt, 'add', '-A');
+      git(wt, 'commit', '-q', '-m', id);
+      git(wt, 'push', '-q', 'origin', merge ? 'HEAD:main' : `HEAD:refs/heads/coding/${id}`);
+      git(root, 'fetch', '-q', 'origin');
+    }
+    git(wt, 'checkout', '-q', '--detach', `coding/${id}`);
+    return wt;
+  };
+  return { ...r, wts, job };
+}
+
+test('B-200-T01: a job worktree that never committed is kept, so the job can resume', (t) => {
+  const { root, job } = jobs(t);
+  const zero = job('zero', { commit: false });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(zero, 'src/a.txt')), r.out);
+  assert.match(git(root, 'worktree', 'list'), /job-zero/);
+});
+
+test('B-200-T01: a merged job worktree is removed; a dirty, unmerged, active or stray one is kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const merged = job('merged');
+  const done = job('done');
+  const dirty = job('dirty');
+  write(dirty, { 'src/a.txt': 'edited\n' });
+  const running = job('running');
+  const unmerged = job('unmerged', { merge: false });
+  mkdirSync(join(base, 'elsewhere'));
+  const stray = job('stray', { dir: join(base, 'elsewhere') });
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('running', 'ended'), ('done', 'ended');
+    INSERT INTO eva_jobs VALUES ('coding-running', 'completed', '1'), ('coding-running-rab12', 'running', '2'),
+      ('coding-done', 'completed', '1');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  let r = sweep(root, '--idle', '0');
+  assert.match(r.out, /job-merged.*would remove/);
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(merged) && !existsSync(done), r.out);
+  for (const kept of [dirty, running, unmerged, stray])
+    assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
+});
+
+test('B-200-T01: an invalid worktreeSweep.jobsDatabase is refused', (t) => {
+  const { root } = jobs(t);
+  for (const bad of [7, '', ['a']]) {
+    write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: bad } }) });
+    const r = sweep(root);
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /worktreeSweep\.jobsDatabase/);
+  }
 });
