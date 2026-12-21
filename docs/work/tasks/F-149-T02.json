@@ -10,7 +10,8 @@
     "A fixture test fails when a template workflow with the F-107 step lacks the pull_request-only concurrency group, or when push on main could cancel",
     "The lander treats a run cancelled by a newer head as superseded, not failed, with a test",
     "Success, measured 7 days after the release: under 10% of PR runs end failed on the F-107 step",
-    "Implemented 2026-12-15 (lane S6, release 14.7.0): template first. angular/ and solution/ ci.yml and this repository's ci.yml carry concurrency { group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}, cancel-in-progress: ${{ github.event_name == 'pull_request' }} }: a PR's superseded run is cancelled; a push to main, a tag or a release run (angular's workflow_call included) has a group of its own, its run id, so it is never cancelled nor left pending behind another (a shared group with cancel-in-progress false would still cancel a pending main run). check-template fails a CI workflow with the F-107 step that lacks the block (tools/test-new.mjs, failing first). The lander: a failing check that is a job cancelled on another head than the PR's is superseded, waited on as a pending check (rounds counted, overdue after ten; review of #583), never rerun; one on the PR's own head still stops (tools/test-tools.mjs, failing first, --one and train paths). Projects take it at their next reconcile (upgrades/14.md, 14.7.0). Open: the 7-day success measure after the release; a fresh-context review before merge."
+    "Implemented 2026-12-15 (lane S6, release 14.7.0): template first. angular/ and solution/ ci.yml and this repository's ci.yml carry concurrency { group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}, cancel-in-progress: ${{ github.event_name == 'pull_request' }} }: a PR's superseded run is cancelled; a push to main, a tag or a release run (angular's workflow_call included) has a group of its own, its run id, so it is never cancelled nor left pending behind another (a shared group with cancel-in-progress false would still cancel a pending main run). check-template fails a CI workflow with the F-107 step that lacks the block (tools/test-new.mjs, failing first). The lander: a failing check that is a job cancelled on another head than the PR's is superseded, waited on as a pending check (rounds counted, overdue after ten; review of #583), never rerun; one on the PR's own head still stops (tools/test-tools.mjs, failing first, --one and train paths). Projects take it at their next reconcile (upgrades/14.md, 14.7.0). Open: the 7-day success measure after the release; a fresh-context review before merge.",
+    "2026-12-21, kept implemented (closing sweep): the success measure (under 10% of PR runs failed on the F-107 step) is taken 7 days after release 14.7.0, not before 2026-12-22."
   ],
   "dependsOn": [
     "F-149-T01"
@@ -44,6 +45,10 @@
     {
       "pr": 583,
       "note": "recorded"
+    },
+    {
+      "pr": 636,
+      "note": "closing sweep 2026-12-21"
     }
   ],
   "areas": [
