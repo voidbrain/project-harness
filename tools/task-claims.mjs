@@ -114,13 +114,12 @@ export function transition(input, operation, request, now = Date.now()) {
   if (!old || old.state !== 'active' || old.fence !== request.fence) throw Error('Stale or absent claim');
   if (operation === 'recover') {
     if (
-      old.expires > now ||
       !request.confirmedStopped ||
       typeof request.reason !== 'string' ||
       request.reason.trim().length < 12 ||
       request.reason.length > 500
     )
-      throw Error('Recovery requires expired ownership, confirmed stopped work and evidence');
+      throw Error('Recovery requires confirmed stopped work and evidence');
     old.state = 'released';
     old.recovery = { reason: request.reason, at: now };
     return { state, claim: old };
