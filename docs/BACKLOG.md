@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 28 h across 15 open steps of 6 features and 2 other records. Generated from the task files.
+**Remaining effort:** 26.75 h across 15 open steps of 6 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -114,7 +114,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 2.25 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence (Ready).
 
@@ -129,8 +129,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-201-t02"></a>B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence | — | 0 h | 2 h | Ready | agent-speed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start |
-| 🟡 Medium | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | 1.5 h | Ready | agent-speed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3.5 h | 1 of 3 completed | | |
+| 🟢 Small | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2.25 h | 1 of 3 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -147,7 +147,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start · B-201-T03: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start. — |
+| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start · B-201-T03: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
