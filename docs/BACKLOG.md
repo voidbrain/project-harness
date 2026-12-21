@@ -637,7 +637,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🔴 Large | 5.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged (Ready).
+💻 **→** Next: F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged (Planned).
 
 | | |
 |---|---|
@@ -649,7 +649,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-154-t02"></a>F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged | — | 0 h | 3 h | Ready | — | [F-154-T03](#f-154-t03) | templates-and-rules | PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start |
+| 🟡 Medium | <a id="f-154-t02"></a>F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged | — | 0 h | 3 h | Planned | — | [F-154-T03](#f-154-t03) | templates-and-rules | PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #647 back to planned: scope and split for the owner |
 | 🟡 Medium | <a id="f-154-t03"></a>F-154-T03 — Generated closed view for projects without a live index | — | 0 h | 2 h | Planned | [F-154-T02](#f-154-t02) | [F-154-T04](#f-154-t04) | templates-and-rules | PR #609 recorded |
 | 🟢 Small | <a id="f-154-t04"></a>F-154-T04 — Release the closing-in-place change | — | 0 h | 0.5 h | Planned | [F-154-T03](#f-154-t03) | — | templates-and-rules | PR #609 recorded |
 | 🔴 Large | **Total** | — | 0 h (0 of 4 steps recorded) | 5.5 h | 1 of 4 completed | | | | |
@@ -669,7 +669,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job; PR #636 closed · F-154-T02: PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
+| PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job; PR #636 closed · F-154-T02: PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #647 back to planned: scope and split for the owner · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
