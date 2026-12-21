@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T13:57:04.545Z",
+  "reviewed": "2026-12-21T14:16:27.648Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
@@ -73,7 +73,7 @@
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "e69c66ee9246ae03a21228d0e2373ac626a41ba18782d4ab28a7dfe8ecc1755f",
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
-    "tools/task-claims.mjs": "b1e8ae8168e05a98bf82579d74315b376797cfa58549997925a52eaa0c1abd03",
+    "tools/task-claims.mjs": "f4de9070d8902294b0697af1974805647a1d555d49da347db11fccab9dfdde50",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
     "tools/work-items.mjs": "9559daa4cb37bbe6f267b173d4e95c416071ebb21980d5dea92b7795ef94b18a"
   },
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/task-claims.mjs",
+      "evidence": "B-201-T02 in #645: recover no longer waits for the lease to expire; --confirmed-stopped and an evidence reason are still required; claims.md says so; test first in tools/test-work-items.mjs"
+    },
     {
       "kind": "rule",
       "disposition": "implemented",
