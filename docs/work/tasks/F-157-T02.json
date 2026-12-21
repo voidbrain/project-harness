@@ -8,7 +8,8 @@
   "acceptance": [
     "Review of #617 (2026-12-19, APPROVE with should-fix): a default or namespace import of a module that exports only functions or constants is not reported (owner 2026-12-19: never a function); a type re-exported through a barrel (export type {X} from) is followed to its declaration or named in a message, never skipped silently",
     "Failing tests first for both; also an apostrophe in a comment inside import braces no longer skips the import",
-    "Notes for later, not this step: tsconfig paths aliases; a name listed under one entity counts for other files"
+    "Notes for later, not this step: tsconfig paths aliases; a name listed under one entity counts for other files",
+    "Implemented 2026-12-21 (queue Q-01 batch 216, branch queue/q1-b216, PR number named once opened): the failing test came first (its own commit, tools/test-tools.mjs); angular/tools/check-conventions.mjs no longer names a module imported whole that declares no type, interface or class; follows `export [type] { X [as Y] } from` barrels to the declaring file (reported there, pages of both routes counted together); blanks comments before reading imports, so an apostrophe in one inside the braces no longer skips the import. A barrel path it cannot resolve to an app file is still not followed (tsconfig paths stay a later note). The full test:tools suite is CI's (its git fixtures cannot run in the job sandbox)."
   ],
   "dependsOn": [
     "F-157-T01"
@@ -38,6 +39,10 @@
     {
       "pr": 627,
       "note": "follow-ups recorded"
+    },
+    {
+      "pr": 638,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
