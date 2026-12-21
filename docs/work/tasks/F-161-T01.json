@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-161-T01",
+  "parent": "F-161",
+  "title": "One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers",
+  "goal": "One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers",
+  "status": "implemented",
+  "acceptance": [
+    "core/AGENTS.md (procedures section) says a compacted or summarised context keeps AGENTS.md but not the procedures, so the agent re-reads a procedure before the next action it triggers; core/docs/agents/task-context.md's compaction row says the same; this repository's copies match; rule-load within budgets; the behaviour run a rule change needs is recorded before release.",
+    "Implemented 2026-12-21: core/AGENTS.md and AGENTS.md (procedures section, after \"a short index never defers a requirement\") add \"A compacted or summarised context keeps this file but not the procedures: re-read a procedure before the next action it triggers.\"; core/docs/agents/task-context.md and its copy add the same to the compaction row. Kind of change: rule change (a requirement added, none removed). Rule load within budgets (AGENTS.md 3,101 to 3,133 tokens). Maintenance receipt re-recorded. Open: fresh-context review (harness file), behaviour run, release.",
+    "Behaviour run (behaviour-checks.md, \"When a run is required\"): required before release, not run in this PR. The full set is 16 scenarios x 3 times, before and after: 96 claude -p sessions. No scenario reproduces a compaction (the runner gives one task in a fresh session), so a run can show only that the added line does not break the other rules; the owner chooses the full set or a narrowed one (for example name-the-pr, no-push-to-main and primary-checkout-stays-on-main, the PR-path scenarios: 18 sessions), as for F-155-T01 (owner 2026-12-08, \"1b\")."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "contract:agents-md",
+    "core/AGENTS.md",
+    "core/docs/agents/task-context.md",
+    "docs/agents/task-context.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement. Remaining 2026-12-21: review, behaviour run and release.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "marks": {
+    "kind": "rule",
+    "label": "re-read procedures after compaction"
+  },
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
