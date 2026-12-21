@@ -522,7 +522,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-160.md)
+[Full notes & evidence](work/records/F-160.md) · [Notes](work/notes/F-160/)
 
 | Field | Value |
 |---|---|
