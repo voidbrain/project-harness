@@ -4,7 +4,7 @@
 // cover version-specific text rules with a neutral TS stub, not the real compiler/unused-export analysis.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
   cpSync,
@@ -1656,6 +1656,88 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   r = run(dir, 'merge-when-green.mjs', ['--one', '8', '--every', '0'], { PATH });
   assert.equal(r.code, 1);
   assert.match(r.out, /gh failed 10 times in a row: TLS handshake timeout/);
+});
+
+// F-160-T01: with .harness.json landing.waitService set, the lander waits on the service's PR events between rounds
+// (a POST of { repo, prs, timeoutSeconds } answered when one of them changes or at the timeout), polling GitHub only
+// when the service does not answer, and says so; unset, it polls as before; a value that is not a local http URL is refused.
+test('merge-when-green: landing.waitService wakes the lander on PR events, falls back to polling when it is down', async (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  // a fake gh: the first `pr view` shows the check running, every later one shows it passed
+  write(dir, {
+    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\nif [ -e "${join(dir, 'seen')}" ]; then cat "${join(dir, 'done.json')}"; else touch "${join(dir, 'seen')}"; cat "${join(dir, 'running.json')}"; fi\n`,
+  });
+  execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
+  const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
+  const pr = (status, conclusion) => ({
+    state: 'OPEN',
+    mergeable: 'MERGEABLE',
+    isDraft: false,
+    headRefOid: 'abc',
+    statusCheckRollup: [{ name: 'check', status, conclusion }],
+  });
+  write(dir, { 'running.json': pr('IN_PROGRESS', null), 'done.json': pr('COMPLETED', 'SUCCESS') });
+  const fresh = () => rmSync(join(dir, 'seen'), { force: true });
+  // the service: a separate process (the lander runs synchronously here), logging each request and answering at once
+  const service = spawn(
+    process.execPath,
+    [
+      '-e',
+      `const fs=require('fs');require('http').createServer((q,s)=>{let b='';q.on('data',d=>b+=d).on('end',()=>{fs.appendFileSync(process.argv[1],q.method+' '+q.url+' '+b+'\\n');s.end('{}')})}).listen(0,'127.0.0.1',function(){console.log(this.address().port)})`,
+      join(dir, 'service.log'),
+    ],
+    { stdio: ['ignore', 'pipe', 'inherit'] },
+  );
+  t.after(() => service.kill());
+  const port = await new Promise((resolve) => service.stdout.once('data', (d) => resolve(String(d).trim())));
+  const lander = (args) => {
+    const r = spawnSync(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args], {
+      cwd: dir,
+      env: { ...env, PATH },
+      encoding: 'utf8',
+      timeout: 20000,
+    });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+
+  // set: a round that waits asks the service, which answers at once, so a 300 s poll interval is never slept
+  write(dir, { '.harness.json': { landing: { waitService: `http://127.0.0.1:${port}/pr-events` } } });
+  let r = lander(['--one', '9', '--every', '300']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#9: merged/);
+  const asked = readFileSync(join(dir, 'service.log'), 'utf8').trim().split('\n');
+  assert.equal(asked.length, 1, asked.join('\n'));
+  assert.match(asked[0], /^POST \/pr-events /);
+  assert.deepEqual(JSON.parse(asked[0].replace(/^POST \/pr-events /, '')), {
+    repo: null,
+    prs: [9],
+    timeoutSeconds: 300,
+  });
+
+  // down: the lander says so and polls GitHub instead
+  fresh();
+  service.kill();
+  await new Promise((resolve) => service.once('exit', resolve));
+  r = lander(['--one', '9', '--every', '0']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, new RegExp(`landing.waitService http://127.0.0.1:${port}/pr-events did not answer .*: polling GitHub`));
+
+  // unset: unchanged, no mention of a service
+  fresh();
+  write(dir, { '.harness.json': {} });
+  r = lander(['--one', '9', '--every', '0']);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /waitService/);
+
+  // only a local http URL is accepted
+  for (const bad of ['https://example.invalid/pr-events', 'pr-events', 42]) {
+    fresh();
+    write(dir, { '.harness.json': { landing: { waitService: bad } } });
+    r = lander(['--one', '9', '--every', '0']);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /landing.waitService must be a local http URL/);
+  }
 });
 
 // B-134: a job GitHub cancelled before any runner took it (no step, no runner) is rerun once; anything else stops.
