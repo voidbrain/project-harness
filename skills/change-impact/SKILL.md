@@ -32,4 +32,4 @@ Keep every derived output, shared constant, and external dependency synchronized
 
 ## Optional template
 
-See [impact-map.json](templates/impact-map.json) for a portable JSON schema you can keep in any repository to document `impact`, `couplings`, and `outside` entries.
+See [impact-map.json](templates/impact-map.json) for a portable JSON schema you can keep in any repository to document `impact`, `architecture` (the section of an architecture page a boundary file feeds; `generated` is optional), `couplings`, and `outside` entries.

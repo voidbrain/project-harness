@@ -10,6 +10,14 @@
       "after": []
     }
   ],
+  "architecture": [
+    {
+      "file": "docs/architecture.md",
+      "heading": "Sandbox",
+      "boundary": ["src/sandbox/**", "src/runner-env.ts"],
+      "generated": { "command": "npm run docs:commands", "checked": "npm run check:docs" }
+    }
+  ],
   "couplings": [
     {
       "value": "default timeout (ms)",
