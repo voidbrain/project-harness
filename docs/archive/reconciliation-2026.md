@@ -505,3 +505,7 @@ Merge train #641: #640, #638, merged together from main and tested by one CI run
 Sweep 2 #643, records only: PRs #634–#642 since bd7de00 merged on green CI. Closed B-201-T01 (#635, #640) and F-157-T02 (#638), both released in 14.9.1; records stay in place.
 
 Trains #639 and #641 have their own entries above; main CI green on every run since (last 50794707826). F-157-T02's status was still planned on main. B-201-T02, B-201-T03 and F-160 stay open.
+
+## 2026-12-21 — merge train #653
+
+Merge train #653: #651, #652, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
