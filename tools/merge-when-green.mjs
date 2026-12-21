@@ -382,6 +382,50 @@ const gateJobs = (() => {
   console.log(`.harness.json lander.gateJobs must be a list of job names (["validate"]), not ${JSON.stringify(names)}`);
   process.exit(1);
 })();
+// F-160-T01: .harness.json `landing.waitService`, a local endpoint that watches PR threads (NERV F-173-T03). Between
+// rounds the lander POSTs { repo, prs, timeoutSeconds } to it; the service answers (any 2xx) once one of those PRs gets
+// an event, or at the timeout, and the lander reads GitHub again. When it does not answer, the lander says so and polls
+// GitHub every --every seconds until it answers again. Unset, the lander polls as before.
+const waitService = (() => {
+  let url;
+  try {
+    url = JSON.parse(readFileSync('.harness.json', 'utf8')).landing?.waitService;
+  } catch {
+    return undefined;
+  }
+  if (url === undefined) return undefined;
+  let host;
+  try {
+    host = new URL(url).protocol === 'http:' && new URL(url).hostname;
+  } catch {
+    /* refused below */
+  }
+  if (typeof url === 'string' && ['127.0.0.1', 'localhost', '[::1]'].includes(host)) return url;
+  console.log(`.harness.json landing.waitService must be a local http URL (http://127.0.0.1:<port>/…), not ${JSON.stringify(url)}`);
+  process.exit(1);
+})();
+let serviceDown = false;
+/** Waits until the next round: on the service's events when it answers, else a poll interval (F-160-T01). */
+const nextRound = async (waiting) => {
+  if (waitService)
+    try {
+      const res = await fetch(waitService, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ repo: repoSlug, prs: waiting.map(Number), timeoutSeconds: every }),
+        signal: AbortSignal.timeout((every + 30) * 1000),
+      });
+      if (!res.ok) throw Error(`HTTP ${res.status}`);
+      if (serviceDown) console.log(`landing.waitService ${waitService} answers again: waiting on its PR events`);
+      serviceDown = false;
+      return;
+    } catch (e) {
+      if (!serviceDown)
+        console.log(`landing.waitService ${waitService} did not answer (${e.message}): polling GitHub every ${every} s`);
+      serviceDown = true;
+    }
+  await new Promise((r) => setTimeout(r, every * 1000));
+};
 /** Every job of a workflow run, page by page. */
 const runJobs = (run) => {
   const all = [];
@@ -1057,7 +1101,7 @@ if (trainSize) {
       }
       if (running.length && !(overdue && ready.length)) {
         prs = [...rest, ...ready.map((p) => p.n)].sort((a, b) => prs.indexOf(a) - prs.indexOf(b));
-        await sleep();
+        await nextRound(prs);
         continue;
       }
       if (!ready.length) {
@@ -1365,6 +1409,6 @@ for (;;) {
   prs = left;
   roundIncident = undefined;
   if (!prs.length) break;
-  await new Promise((r) => setTimeout(r, every * 1000));
+  await nextRound(prs);
 }
 console.log('all done');
