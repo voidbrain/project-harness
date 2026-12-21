@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T14:42:06.569Z",
+  "reviewed": "2026-12-21T15:01:38.930Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "721ac87fc8fad406ae91bdbfb1c4ea75cc9ce8bc65d47af9148d4b11f5d68257",
-    "APPLY.md": "e728196631735f0ff5b135a3702f78508a5583e687934aae250ca5a07abacbc5",
+    "APPLY.md": "92bd04729291070b09fe5d507232afae9e6372ab6f608d867ed9450d25b5bf03",
     "core/AGENTS.md": "3db236bf72d7a5514ac9aaa3361ac221a780ee751530f580387813fba9ded777",
     "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
@@ -49,7 +49,7 @@
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
-    "docs/apply/reconcile.md": "2458c3ff866278d6725d84c9bea6c35bf2be4496a617eb7be270ddb28f037c9f",
+    "docs/apply/reconcile.md": "263bb0a3ae08f3cb33299dec56cb1f1b92b1682b1409924876e6954248c189fa",
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
@@ -130,6 +130,11 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "evidence": "Release 14.10.0: APPLY.md and docs/apply/reconcile.md link the new docs/apply/upgrades/14-10.md beside the 14.9 one; a link only, no rule added or changed."
+    },
     {
       "kind": "tool",
       "disposition": "implemented",
