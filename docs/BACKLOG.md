@@ -5,7 +5,7 @@ Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 22.25 h across 15 open steps of 6 features and 2 other records. Generated from the task files.
+**Remaining effort:** 28.25 h across 16 open steps of 5 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -597,7 +597,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) (Planned).
+💻 **→** Next: F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) (Ready).
 
 | | |
 |---|---|
@@ -609,7 +609,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Planned | templates-and-rules | PR #611 recorded |
+| 🟡 Medium | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | — | 0 h | 4 h | Ready | templates-and-rules | PR #611 recorded; PR #652 ready, owner ok all |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
 
 <details>
@@ -619,7 +619,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded. — |
+| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #652 ready, owner ok all. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -636,9 +636,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 5.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 11.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged (Planned).
+💻 **→** Next: F-154-T02 — A closed date on the record JSON: close, ledger, check-backlog, taskCatalog and new treat the record as closed in place (Planned).
 
 | | |
 |---|---|
@@ -650,10 +650,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-154-t02"></a>F-154-T02 — Close tools leave the record in place; the guard keeps the frozen archive unchanged | — | 0 h | 3 h | Planned | — | [F-154-T03](#f-154-t03) | templates-and-rules | PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #647 back to planned: scope and split for the owner |
-| 🟡 Medium | <a id="f-154-t03"></a>F-154-T03 — Generated closed view for projects without a live index | — | 0 h | 2 h | Planned | [F-154-T02](#f-154-t02) | [F-154-T04](#f-154-t04) | templates-and-rules | PR #609 recorded |
-| 🟢 Small | <a id="f-154-t04"></a>F-154-T04 — Release the closing-in-place change | — | 0 h | 0.5 h | Planned | [F-154-T03](#f-154-t03) | — | templates-and-rules | PR #609 recorded |
-| 🔴 Large | **Total** | — | 0 h (0 of 4 steps recorded) | 5.5 h | 1 of 4 completed | | | | |
+| 🟡 Medium | <a id="f-154-t02"></a>F-154-T02 — A closed date on the record JSON: close, ledger, check-backlog, taskCatalog and new treat the record as closed in place | — | 0 h | 3 h | Planned | — | [F-154-T03](#f-154-t03), [F-154-T05](#f-154-t05) | templates-and-rules | PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #647 back to planned: scope and split for the owner; PR #651 split (a), owner ok all |
+| 🟡 Medium | <a id="f-154-t05"></a>F-154-T05 — Every reader of closed records reads them in place; backlog-index keeps archived=1 | — | 0 h | 3 h | Planned | [F-154-T02](#f-154-t02) | [F-154-T03](#f-154-t03), [F-154-T06](#f-154-t06) | templates-and-rules | PR #651 recorded |
+| 🟡 Medium | <a id="f-154-t03"></a>F-154-T03 — Generated closed view for projects without a live index | — | 0 h | 2 h | Planned | [F-154-T02](#f-154-t02), [F-154-T05](#f-154-t05) | [F-154-T04](#f-154-t04) | templates-and-rules | PR #609 recorded; PR #651 waits on T05 too |
+| 🟡 Medium | <a id="f-154-t06"></a>F-154-T06 — The year archive is frozen: nothing writes it, the guard refuses any change | — | 0 h | 3 h | Planned | [F-154-T05](#f-154-t05) | [F-154-T04](#f-154-t04) | templates-and-rules | PR #651 recorded |
+| 🟢 Small | <a id="f-154-t04"></a>F-154-T04 — Release the closing-in-place change | — | 0 h | 0.5 h | Planned | [F-154-T03](#f-154-t03), [F-154-T06](#f-154-t06) | — | templates-and-rules | PR #609 recorded; PR #651 waits on T06 |
+| 🟣 Very large | **Total** | — | 0 h (0 of 6 steps recorded) | 11.5 h | 1 of 6 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -670,7 +672,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job; PR #636 closed · F-154-T02: PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #647 back to planned: scope and split for the owner · F-154-T03: PR #609 recorded · F-154-T04: PR #609 recorded. — |
+| PR / evidence | Steps: F-154-T01: PR #609 recorded; PR #619 queue coding job; PR #636 closed · F-154-T02: PR #609 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #647 back to planned: scope and split for the owner; PR #651 split (a), owner ok all · F-154-T03: PR #609 recorded; PR #651 waits on T05 too · F-154-T04: PR #609 recorded; PR #651 waits on T06 · F-154-T05: PR #651 recorded · F-154-T06: PR #651 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -689,7 +691,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟣 Very large | 9.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen (Planned).
+💻 **→** Next: F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen (Ready).
 
 | | |
 |---|---|
@@ -701,7 +703,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-155-t01"></a>F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen | — | 0 h | 2 h | Planned | — | [F-155-T02](#f-155-t02) | templates-and-rules | PR #610 recorded |
+| 🟡 Medium | <a id="f-155-t01"></a>F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen | — | 0 h | 2 h | Ready | — | [F-155-T02](#f-155-t02) | templates-and-rules | PR #610 recorded; PR #652 ready, owner ok all |
 | 🟡 Medium | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 3 h | Planned | [F-155-T01](#f-155-t01) | [F-155-T03](#f-155-t03) | templates-and-rules | PR #610 recorded |
 | 🟡 Medium | <a id="f-155-t03"></a>F-155-T03 — PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log | — | 0 h | 4 h | Planned | [F-155-T02](#f-155-t02) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #610 recorded |
 | 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T03](#f-155-t03) | — | templates-and-rules | PR #610 recorded |
@@ -714,7 +716,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-155-T01: PR #610 recorded · F-155-T02: PR #610 recorded · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
+| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #652 ready, owner ok all · F-155-T02: PR #610 recorded · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -779,9 +781,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -791,18 +793,18 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16; PR #636 closing sweep 2026-12-21 |
-| 🟢 Small | **Total** | — | 0 h (0 of 6 steps recorded) | 0 h | 5 of 6 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
+|---|---|---|---|---|---|:---:|---|
+| — | **Total** | — | 0 h (0 of 6 steps recorded) | 0 h | 6 of 6 completed | | |
 
-<details><summary>Done steps (5)</summary>
+<details><summary>Done steps (6)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-142-t01"></a>F-142-T01 — Evaluate what a new project still wires by hand after apply-harness, who owns each piece, and propose the steps | — | 0 h | Completed | PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep |
 | — | <a id="f-142-t02"></a>F-142-T02 — Owner: choose which of the five wiring steps to open, and where | — | 0 h | Completed | PR #507 recorded; PR #512 closed |
 | — | <a id="f-142-t03"></a>F-142-T03 — apply-harness ends with a filled-in join-the-ecosystem checklist | — | 0 h | Completed | PR #512 recorded; PR #516 recorded |
+| — | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | Completed | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16; PR #636 closing sweep 2026-12-21; PR #651 closed as rescoped, owner ok all |
 | — | <a id="f-142-t05"></a>F-142-T05 — The join checklist prints coordinator:F-046's solution.mjs add command once it ships | — | 0 h | Completed | PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep |
 | — | <a id="f-142-t06"></a>F-142-T06 — bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it | — | 0 h | Completed | PR #530 recorded; PR #629; PR #632 derived closing 2026-12-21 |
 
@@ -815,7 +817,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16; PR #636 closing sweep 2026-12-21 · F-142-T05: PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep · F-142-T06: PR #530 recorded; PR #629; PR #632 derived closing 2026-12-21. — |
+| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16; PR #636 closing sweep 2026-12-21; PR #651 closed as rescoped, owner ok all · F-142-T05: PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep · F-142-T06: PR #530 recorded; PR #629; PR #632 derived closing 2026-12-21. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
