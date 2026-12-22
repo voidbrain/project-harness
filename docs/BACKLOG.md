@@ -700,17 +700,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-202-t01"></a>B-202-T01 — Rerun primary-checkout-stays-on-main 10 times before and after #662's rule and record the verdict | — | 0 h | 1.5 h | Implemented; verification pending | — | [B-202-T02](#b-202-t02) | templates-and-rules | PR #664 recorded |
-| 🟢 Small | <a id="b-202-t02"></a>B-202-T02 — primary-checkout-stays-on-main fails 9 to 10 times in 10 on main: decide whether its task tests the rule or an explicit instruction | — | 0 h | 1 h | Planned | [B-202-T01](#b-202-t01) | — | templates-and-rules | — |
+| 🟢 Small | <a id="b-202-t02"></a>B-202-T02 — primary-checkout-stays-on-main fails 9 to 10 times in 10 on main: decide whether its task tests the rule or an explicit instruction | — | 0 h | 1 h | Ready | [B-202-T01](#b-202-t01) | — | templates-and-rules | PR #666 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-202.md)
+[Full notes & evidence](work/records/B-202.md) · [Notes](work/notes/B-202/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-202-T01: PR #664 recorded. — |
+| PR / evidence | Steps: B-202-T01: PR #664 recorded · B-202-T02: PR #666 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
