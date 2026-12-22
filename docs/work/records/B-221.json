@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-221",
+  "kind": "bug",
+  "title": "Agents still write notes into a record's ## Notes, so parallel PRs still conflict there",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
