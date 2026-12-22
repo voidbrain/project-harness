@@ -208,7 +208,15 @@
     "times": 3
   },
   "verification": {
-    "enabled": false
+    "enabled": true,
+    "level": "records",
+    "records": [
+      "docs/work/**",
+      "docs/archive/**",
+      "docs/audits/**",
+      "docs/BACKLOG.md"
+    ],
+    "notRecords": []
   },
   "workItems": {
     "enabled": false,

@@ -407,3 +407,23 @@ test('CI: jobs keep running, only the heavy steps wait on the plan, and record c
     assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /^ {4}if: .*records_only/m, file);
   }
 });
+
+test('a tool test that reads a live record fails, also through a program it starts (F-164-T01)', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const guard = new URL('./no-live-records.mjs', import.meta.url).href;
+  const run = (code, env = {}) =>
+    spawnSync(process.execPath, ['--import', guard, '--input-type=module', '-e', code], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, NODE_OPTIONS: '', ...env },
+    });
+  const read = "import { readdirSync } from 'node:fs'; readdirSync('docs/work/records');";
+  assert.match(run(read).stderr, /reads the live record docs\/work\/records: use tools\/fixture-records\.mjs/);
+  const child = run(
+    `import { spawnSync } from 'node:child_process';
+     const r = spawnSync(process.execPath, ['--input-type=module', '-e', ${JSON.stringify(read)}], { encoding: 'utf8' });
+     console.log(r.status, r.stderr);`,
+  );
+  assert.match(child.stdout, /^1 [\s\S]*reads the live record docs\/work\/records/);
+  assert.equal(run("import { readFileSync } from 'node:fs'; readFileSync('README.md');").status, 0);
+});

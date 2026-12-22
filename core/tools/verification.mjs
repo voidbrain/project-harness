@@ -18,8 +18,52 @@ export function matches(file, pattern) {
     .join('.*');
   return new RegExp('^' + expression + '$').test(file);
 }
+// F-164-T01: the "records" level, for every project: a PR that changes only records skips the heavy CI steps and any
+// other change runs everything. No groups, freshness limit or marker job. `records` and `notRecords` are the project's;
+// rule files are never records, whatever a project lists.
+const RECORDS = ['docs/work/**', 'docs/archive/**', 'docs/audits/**', 'docs/BACKLOG.md'];
+const RULES = [
+  'docs/agents/**',
+  'docs/backlog/**',
+  'docs/style-guide/**',
+  'docs/BACKLOG-RULES.md',
+  'docs/STYLE-GUIDE.md',
+];
+export function recordsPolicy(value) {
+  if (value?.enabled !== true || value.level !== 'records') return null;
+  const { records = RECORDS, notRecords = [] } = value;
+  for (const globs of [records, notRecords]) {
+    if (!Array.isArray(globs)) throw Error('verification.records and notRecords are lists of globs');
+    for (const glob of globs) matches('', glob);
+  }
+  if (!records.length || records.some((glob) => !glob.startsWith('docs/')))
+    throw Error('verification.records lists paths under docs/');
+  return { records, notRecords: [...notRecords, ...RULES] };
+}
+/** Records only when every changed file is a record; `always` names why this run is full whatever it changes. */
+export function planRecords(p, { files, always = null }) {
+  const other = files.filter(
+    (file) => !p.records.some((glob) => matches(file, glob)) || p.notRecords.some((glob) => matches(file, glob)),
+  );
+  const reason =
+    always ??
+    (!files.length
+      ? 'No changed file was found'
+      : other.length
+        ? `Not a record: ${other[0]}${other.length > 1 ? ` and ${other.length - 1} more` : ''}`
+        : null);
+  return {
+    schemaVersion: 1,
+    level: 'records',
+    full: reason !== null,
+    reasons: [reason ?? 'Only records changed; the heavy steps are skipped'],
+    groups: [],
+    files,
+  };
+}
 export function policy(value) {
   if (!value || value.enabled !== true) return null;
+  if (!['groups', undefined].includes(value.level)) throw Error('verification.level is records or groups');
   const p = { days: 7, prs: 10, historyLimit: 30, ...value };
   if (
     !Number.isInteger(p.days) ||
@@ -184,7 +228,8 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
   }
   if (!/^[a-zA-Z0-9_./-]+$/.test(options.base) || options.base.startsWith('-')) throw Error('Invalid base ref');
   const config = JSON.parse(readFileSync(resolve(cwd, '.harness.json'), 'utf8')),
-    p = policy(config.verification);
+    records = recordsPolicy(config.verification),
+    p = records ? null : policy(config.verification);
   const git = (...argv) =>
     execFileSync('git', argv, {
       cwd,
@@ -192,12 +237,40 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
       stdio: ['ignore', 'pipe', 'pipe'],
       maxBuffer: 256 * 1024 * 1024,
     }).trim(); // B-188
-  const base = git('rev-parse', '--verify', options.base),
-    mergeBase = git('merge-base', base, 'HEAD');
-  const paths = [
-    ...git('diff', '--name-only', '--no-renames', mergeBase, '--').split('\n'),
-    ...git('ls-files', '--others', '--exclude-standard').split('\n'),
-  ].filter(Boolean);
+  let base, paths;
+  try {
+    base = git('rev-parse', '--verify', options.base);
+    const mergeBase = git('merge-base', base, 'HEAD');
+    paths = [
+      ...git('diff', '-z', '--name-only', '--no-renames', mergeBase, '--').split('\0'),
+      ...git('ls-files', '-z', '--others', '--exclude-standard').split('\0'),
+    ].filter(Boolean);
+  } catch (error) {
+    if (!records) throw error;
+  }
+  if (records) {
+    const ci = env.GITHUB_ACTIONS === 'true';
+    const always = options.full
+      ? 'Full checks explicitly requested'
+      : ci && env.GITHUB_EVENT_NAME !== 'pull_request'
+        ? `Not a pull request: ${env.GITHUB_EVENT_NAME ?? 'unknown event'}`
+        : ci && (!env.GITHUB_HEAD_REF || env.GITHUB_HEAD_REF.startsWith('train/'))
+          ? `A merge train or an unknown branch: ${env.GITHUB_HEAD_REF || 'none'}`
+          : paths
+            ? null
+            : `The change against ${options.base} could not be read`;
+    const result = planRecords(records, { files: [...new Set(paths ?? [])].sort(), always });
+    if (options.githubOutput) {
+      if (!env.GITHUB_OUTPUT) throw Error('GITHUB_OUTPUT is required');
+      if (env.GITHUB_STEP_SUMMARY)
+        appendFileSync(
+          env.GITHUB_STEP_SUMMARY,
+          `### Verification\n\n${result.full ? `Everything runs. ${result.reasons[0]}.` : `Records only (${result.files.length} changed file(s)): the heavy steps are skipped.`}\n`,
+        );
+      appendFileSync(env.GITHUB_OUTPUT, `full=${result.full}\nrecords_only=${!result.full}\n`);
+    }
+    return result;
+  }
   let evidence = {};
   if (p) {
     try {
@@ -246,6 +319,8 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
 }
 // One line for a session; --verbose prints the whole JSON plan.
 export function summary(result) {
+  if (result.level === 'records')
+    return `Verification: ${result.full ? 'full' : 'records only'}, ${result.files.length} changed file(s). ${result.reasons[0]}. (--verbose for the plan)`;
   const groups = result.groups.length ? `groups ${result.groups.join(', ')}` : 'no affected groups';
   const base = result.baseline
     ? `; full-run evidence: run ${result.baseline.run} at ${result.baseline.commit.slice(0, 7)}`

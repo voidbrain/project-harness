@@ -28,6 +28,12 @@ jobs:
         with:
           node-version: 22
 
+      # F-164-T01: before any step that writes a file. A plan that fails leaves its output empty, and every step runs.
+      - name: Records only, or everything?
+        id: plan
+        continue-on-error: true
+        run: node tools/verification.mjs --github-output
+
       - run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Dependency audit
@@ -78,7 +84,11 @@ jobs:
       - name: Standalone skills are self-contained
         run: npm run check:skills
 
+      - name: Tests that read this repository's own records (always)
+        run: npm run test:records
+
       - name: Copied tools against fixtures
+        if: steps.plan.outputs.records_only != 'true'
         run: npm run test:tools
 
       - name: Optional integration recommendation metadata

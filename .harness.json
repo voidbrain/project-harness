@@ -392,7 +392,17 @@
     ]
   },
   "verification": {
-    "enabled": false
+    "enabled": true,
+    "level": "records",
+    "records": [
+      "docs/work/**",
+      "docs/archive/**",
+      "docs/audits/**",
+      "docs/BACKLOG.md"
+    ],
+    "notRecords": [
+      "docs/work/layout.json"
+    ]
   },
   "workItems": {
     "enabled": true,

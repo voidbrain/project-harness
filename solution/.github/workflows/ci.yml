@@ -24,6 +24,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      # F-164-T01: before any step that writes a file. A plan that fails leaves its output empty, and every step runs.
+      # A test step the coordinator adds takes this output as its condition (docs/agents/verification.md).
+      - name: Records only, or everything?
+        id: plan
+        continue-on-error: true
+        run: node tools/verification.mjs --github-output
+
       - name: Dependencies, when the coordinator keeps a lock file
         if: hashFiles('package-lock.json') != ''
         run: npm ci

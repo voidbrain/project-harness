@@ -686,6 +686,24 @@ if (existsSync(new URL('../docs/ui-baseline.json', import.meta.url))) {
   }
 }
 
+// F-164-T01: the verification planner is on in every project, or the project says why not; on, a workflow runs it.
+{
+  const { enabled, reason } = stamp.verification ?? {};
+  const flows = new URL('../.github/workflows/', import.meta.url);
+  const planned = () =>
+    existsSync(flows) &&
+    readdirSync(flows).some((f) => /^[^#\n]*verification\.mjs/m.test(readFileSync(new URL(f, flows), 'utf8')));
+  if (enabled !== true) {
+    if (!String(reason ?? '').trim())
+      warn(
+        'The verification planner is off without a recorded reason, so a PR that changes only records runs every test: set verification to { "enabled": true, "level": "records" } in .harness.json, or add verification.reason (docs/agents/verification.md).',
+      );
+  } else if (!planned())
+    warn(
+      'The verification planner is on, but no workflow runs it, so every PR still runs every test: add its step to CI (docs/agents/verification.md, "The records level").',
+    );
+}
+
 // 4e. F-146-T01: workflows that run on the default branch after a merge or on a schedule (mainWorkflows in
 // .harness.json, file names). Listed when the last finished run there is red, or when none ran in the last day.
 const mainWorkflows = stamp.mainWorkflows;
