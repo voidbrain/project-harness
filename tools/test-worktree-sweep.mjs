@@ -777,3 +777,58 @@ test('B-210-T01: maintenance outcomes the committed receipt holds do not keep a 
   const r = sweep(root, '--apply', '--idle', '0');
   assert.ok(!existsSync(dir), r.out);
 });
+
+test('B-210-T01: a worktree that only checked out a landed branch is kept, and the sweep says why', (t) => {
+  for (const args of [
+    ['second', 'again'],
+    ['-B', 'again', 'second', 'origin/main'],
+  ]) {
+    const { base, root, dir } = landedLane(t, 'again');
+    git(root, 'worktree', 'remove', dir);
+    const second = join(base, 'second');
+    git(root, 'worktree', 'add', '-q', ...args.map((arg) => (arg === 'second' ? second : arg)));
+    let r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(existsSync(join(second, 'src/a.txt')), r.out);
+    assert.match(r.out, /\[again\].*merged, but no commit of its branch was made in this worktree.*: kept/);
+    write(second, { 'src/more.txt': 'more\n' });
+    git(second, 'add', '-A');
+    git(second, 'commit', '-q', '-m', 'more');
+    git(second, 'push', '-q', 'origin', 'again:main');
+    git(root, 'fetch', '-q', 'origin');
+    r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(!existsSync(second), `its own commit landed\n${r.out}`);
+  }
+});
+
+test('B-210-T01: coverage and .cache are rebuilt only at the top and in package folders', (t) => {
+  const { root, dir } = landedLane(t, 'coverage');
+  write(join(root, '.git'), { 'info/exclude': 'coverage/\n.cache/\n' });
+  write(dir, { 'docs/coverage/notes.md': 'mine\n', 'docs/.cache/notes.md': 'mine\n' });
+  let r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(existsSync(join(dir, 'docs/coverage/notes.md')), r.out);
+  assert.match(r.out, /holds ignored files: docs\/\.cache\/, docs\/coverage\/.*kept/);
+  rmSync(join(dir, 'docs'), { recursive: true });
+  write(dir, { 'packages/one/package.json': '{}\n' });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'package');
+  git(dir, 'push', '-q', 'origin', 'coverage:main');
+  git(root, 'fetch', '-q', 'origin');
+  for (const at of ['', 'packages/one/']) write(dir, { [`${at}coverage/a.json`]: '{}\n', [`${at}.cache/a`]: 'x\n' });
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(dir), r.out);
+});
+
+test('B-210-T01: an edit hidden from git status with update-index keeps a landed worktree and is named', (t) => {
+  for (const flag of ['--assume-unchanged', '--skip-worktree']) {
+    const { root, dir } = landedLane(t, 'hidden');
+    git(dir, 'update-index', flag, 'src/a.txt');
+    write(dir, { 'src/a.txt': 'edited\n' });
+    let r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(existsSync(join(dir, 'src/a.txt')), `${flag}\n${r.out}`);
+    assert.match(r.out, /\[hidden\].*merged, but git is told to ignore changes in: src\/a\.txt: kept/);
+    if (flag === '--assume-unchanged') continue;
+    rmSync(join(dir, 'src/a.txt')); // as in a sparse checkout: marked, and not there
+    r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(!existsSync(dir), r.out);
+  }
+});
