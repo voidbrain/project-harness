@@ -995,9 +995,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-207-T01 — Say first that the checkout is behind origin's default branch (failing test first) (Planned).
+💻 **→** Next: B-207-T01 — Say first that the checkout is behind origin's default branch (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1009,7 +1009,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-207-t01"></a>B-207-T01 — Say first that the checkout is behind origin's default branch (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟡 Medium | <a id="b-207-t01"></a>B-207-T01 — Say first that the checkout is behind origin's default branch (failing test first) | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #680 recorded; PR #681 carries #680 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -1019,7 +1019,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-207-T01: PR #677 recorded. — |
+| PR / evidence | Steps: B-207-T01: PR #677 recorded; PR #680 recorded; PR #681 carries #680. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -1271,9 +1271,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-211-T01 — Compare paths the same in every locale (failing test first) (Planned).
+💻 **→** Next: B-211-T01 — Compare paths the same in every locale (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1285,17 +1285,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-211-t01"></a>B-211-T01 — Compare paths the same in every locale (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | <a id="b-211-t01"></a>B-211-T01 — Compare paths the same in every locale (failing test first) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #681 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-211.md)
+[Full notes & evidence](work/records/B-211.md) · [Notes](work/notes/B-211/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-211-T01: PR #677 recorded. — |
+| PR / evidence | Steps: B-211-T01: PR #677 recorded; PR #681 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -1353,9 +1353,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-214-T01 — Read the derived status of a JSON record (failing test first) (Planned).
+💻 **→** Next: B-214-T01 — Read the derived status of a JSON record (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1367,7 +1367,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-214-t01"></a>B-214-T01 — Read the derived status of a JSON record (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | <a id="b-214-t01"></a>B-214-T01 — Read the derived status of a JSON record (failing test first) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #681 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -1377,7 +1377,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-214-T01: PR #677 recorded. — |
+| PR / evidence | Steps: B-214-T01: PR #677 recorded; PR #681 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -1621,9 +1621,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-210-T01 — Tell a merged and deleted branch from one that was never pushed (failing test first) (Planned).
+💻 **→** Next: B-210-T01 — Tell a merged and deleted branch from one that was never pushed (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1635,17 +1635,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-210-t01"></a>B-210-T01 — Tell a merged and deleted branch from one that was never pushed (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟡 Medium | <a id="b-210-t01"></a>B-210-T01 — Tell a merged and deleted branch from one that was never pushed (failing test first) | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #681 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-210.md)
+[Full notes & evidence](work/records/B-210.md) · [Notes](work/notes/B-210/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-210-T01: PR #677 recorded. — |
+| PR / evidence | Steps: B-210-T01: PR #677 recorded; PR #681 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

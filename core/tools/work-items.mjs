@@ -2149,6 +2149,11 @@ export function checkWorkItems(root = process.cwd()) {
     }
     for (const [parent, steps] of byParent) {
       if (!steps.every((t) => t.status === 'closed')) continue;
+      // B-214: a JSON record has no status cell; it is active until work:close archives it
+      if (existsSync(join(root, config.records, `${parent}.json`))) {
+        allStepsClosed.push(parent);
+        continue;
+      }
       const recFile = join(root, config.records, `${parent}.md`);
       if (!existsSync(recFile)) continue;
       const recLines = readFileSync(recFile, 'utf8').split(/\r?\n/);
