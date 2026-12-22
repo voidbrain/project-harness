@@ -1301,6 +1301,47 @@ test('B-196: check:work exempts the records a stacked PR inherits from the PRs i
   assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #9`));
 });
 
+// B-217: a PR whose commits contain another PR's head carries that PR's records: no clash, whatever its base.
+test("B-217: check:work exempts a PR whose head is in this branch's history, not an unrelated one", (t) => {
+  const root = copy(t);
+  const git = fixtureGit(root);
+  const outsideCi = (prs) => ({ ...ghBin(root, prs), GITHUB_EVENT_PATH: '' });
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('checkout', '-q', '-b', 'a');
+  const r = addRecord(root, ghBin(root, []), 'on the first branch');
+  assert.equal(r.status, 0, r.stderr);
+  const id = madeId(r);
+  git('add', '-A');
+  git('commit', '-qm', 'a adds a record');
+  const headA = git('rev-parse', 'HEAD').trim();
+  git('checkout', '-q', '-b', 'b');
+  git('commit', '-q', '--allow-empty', '-m', 'b goes on');
+  git('checkout', '-q', '-b', 'side', 'refs/remotes/origin/main');
+  git('commit', '-q', '--allow-empty', '-m', 'an unrelated commit');
+  const headSide = git('rev-parse', 'HEAD').trim();
+  git('checkout', '-q', 'b');
+  const files = [{ path: `docs/work/records/${id}.md` }, { path: `docs/work/tasks/${id}-T01.json` }];
+  const mine = { number: 6, headRefName: 'b', baseRefName: 'main', files: [] };
+  const prA = { number: 5, headRefName: 'a', baseRefName: 'main', files };
+  // A's head is in B's commits: no clash, though B is not based on A's branch
+  let check = withEnv(root, outsideCi([mine, { ...prA, headRefOid: headA }]), 'tools/work-items.mjs', 'check');
+  assert.equal(check.status, 0, check.stderr);
+  // a head that is not in B's commits: two PRs that add the same ID on their own still clash
+  check = withEnv(root, outsideCi([mine, { ...prA, headRefOid: headSide }]), 'tools/work-items.mjs', 'check');
+  assert.notEqual(check.status, 0, check.stdout);
+  assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #5`));
+  // a head git does not have here keeps the clash and says how to stack the later PR instead of renumbering
+  check = withEnv(
+    root,
+    outsideCi([mine, { ...prA, headRefOid: '1'.repeat(40) }]),
+    'tools/work-items.mjs',
+    'check',
+  );
+  assert.notEqual(check.status, 0, check.stdout);
+  assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #5`));
+  assert.match(check.stderr, /set the later PR's base to this PR's branch/);
+});
+
 // B-197: a fork PR whose head branch has the checked-out branch's name is another PR, not this branch's own.
 test('B-197: check:work compares a cross-repository PR on a same-name branch, not the in-repo PR of the branch', (t) => {
   const root = copy(t);
