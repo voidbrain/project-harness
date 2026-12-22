@@ -399,12 +399,206 @@ test('B-179 review: the gh rules read the command, not text in quotes or heredoc
     assert.equal(call('Bash', { command }).code, 0, command);
   // on main, a redirection never hides the implicit target
   assert.equal(call('Bash', { command: 'git push 2>&1 | tail -2' }).code, 2);
+  // nor does a substitution inside double quotes (B-218)
+  for (const command of ['echo "$(echo "x"; gh pr merge 1)"', 'echo "$(gh pr merge 1)"'])
+    assert.equal(call('Bash', { command }).code, 2, command);
   // a heredoc never hides the command after it
   assert.equal(call('Bash', { command: "cat <<'EOF'\ntext\nEOF\ngh pr merge 1" }).code, 2);
   // a project whose new.mjs cannot be read refuses an unbriefed agent instead of letting it through
   const r = call('Agent', { description: 'fix', prompt: 'Fix it.', subagent_type: 'general-purpose' });
   assert.equal(r.code, 2);
   assert.match(r.out, /tools\/new\.mjs could not be read/);
+});
+
+// B-218: a reviewer's `npm ci` ran in the primary checkout, because a failed clone or cd left the shell there.
+const shared = (t) => {
+  const dir = project(t);
+  const lane = join(dirname(dir), 'lane');
+  git(dir, 'worktree', 'add', '-q', '-b', 'lane', lane);
+  mkdirSync(join(dir, 'web'));
+  const call = (command, cwd = dir, extra = {}) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd }), extra);
+  return { dir, lane, call };
+};
+
+test('B-218: the adapter refuses an install or a build in a primary checkout that has other worktrees', (t) => {
+  const { dir, lane, call } = shared(t);
+  for (const command of [
+    'npm ci',
+    'npm ci --prefer-offline --ignore-scripts 2>&1 | tail -3',
+    'npm install',
+    'npm i left-pad',
+    'npm run build',
+    'npm run deps:install',
+    'nice -n 15 npm ci',
+    'CI=true timeout 600 npm ci',
+    'git status && npm ci',
+    'bash -c "npm ci"',
+    "bash -lc 'npm ci'",
+    'cd web && npm ci',
+    'npm --prefix web ci',
+    'npm -w app run build',
+    '(cd /tmp && ls); npm ci',
+    'bash -c "cd /tmp && ls"; npm ci',
+    `cd "${lane}" && npm ci && cd "${dir}" && npm run build`,
+  ]) {
+    const r = call(command);
+    assert.equal(r.code, 2, command);
+    assert.match(r.out, /primary checkout/, command);
+  }
+  const r = call('npm ci');
+  assert.ok(r.out.includes(dir), r.out);
+  assert.match(r.out, /in your own worktree/);
+  assert.match(r.out, /HARNESS_GUARD_ALLOW=primary-install/);
+  // from elsewhere, by its path
+  assert.equal(call(`cd "${dir}" && npm ci`, lane).code, 2);
+  assert.equal(call(`npm --prefix "${dir}" ci`, lane).code, 2);
+  // the owner's approval, as for the other rules
+  assert.equal(call('npm ci', dir, { HARNESS_GUARD_ALLOW: 'primary-install' }).code, 0);
+  assert.equal(call('HARNESS_GUARD_ALLOW=primary-install npm ci').code, 0);
+  assert.equal(call('HARNESS_GUARD_ALLOW=force-push npm ci').code, 2);
+});
+
+test('B-218: the adapter refuses an install that lands in the primary checkout when a clone or cd fails', (t) => {
+  const { lane, call } = shared(t);
+  for (const command of [
+    'git clone -q url /tmp/none-1; cd /tmp/none-1; npm ci',
+    'git clone -q url /tmp/none-1 && cd /tmp/none-1; npm ci',
+    'cd /tmp/none-1\nnpm ci',
+    'cd "$SCRATCH"; npm ci',
+    `git fetch && cd "${lane}"; npm ci`,
+    'set -e; git clone -q url /tmp/none-1 && cd /tmp/none-1; npm ci', // set -e ignores a failure inside a && chain
+    'cd /tmp/none-1 || echo failed; npm ci',
+  ]) {
+    const r = call(command);
+    assert.equal(r.code, 2, command);
+    assert.match(r.out, /&&/, command);
+  }
+  for (const command of [
+    'git clone -q url /tmp/none-1 && cd /tmp/none-1 && npm ci',
+    'set -e; git clone -q url /tmp/none-1; cd /tmp/none-1; npm ci',
+    'set -euo pipefail\ncd /tmp/none-1\nnpm ci',
+    'cd /tmp/none-1 || exit 1; npm ci',
+    'cd /tmp/none-1 || { echo "no copy"; exit 1; }; npm ci',
+    'cd "$SCRATCH" && npm ci',
+    `cd "${lane}"; npm ci`,
+    `(cd "${lane}" && npm ci)`,
+  ])
+    assert.equal(call(command).code, 0, command);
+});
+
+test('B-218: a worktree, a project without worktrees, another folder and other npm commands stay allowed', (t) => {
+  const { dir, lane, call } = shared(t);
+  for (const command of ['npm ci', 'npm install', 'npm run build']) assert.equal(call(command, lane).code, 0, command);
+  assert.equal(call(`npm --prefix "${lane}" ci`).code, 0);
+  assert.equal(call('npm ci', dirname(dir)).code, 0); // no repository
+  for (const command of [
+    'npm test',
+    'npm run lint',
+    'npm run build:docs',
+    'npm install -g left-pad',
+    'npm view left-pad',
+    'echo npm ci',
+    'grep -c "npm ci" AGENTS.md',
+    'git commit -m "docs; npm ci is refused"',
+    "cat <<'EOF'\nnpm ci\nEOF",
+  ])
+    assert.equal(call(command).code, 0, command);
+  // a worktree whose folder is gone is not one in use
+  rmSync(lane, { recursive: true });
+  assert.equal(call('npm ci').code, 0);
+  assert.equal(shared(t).call('npm ci').code, 2);
+  const alone = project(t);
+  const r = guard(
+    alone,
+    ['claude'],
+    JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'npm ci' }, cwd: alone }),
+  );
+  assert.equal(r.code, 0, r.out);
+});
+
+test('B-218 review: other package managers, verbs and spellings of an install are seen; what installs nothing is not', (t) => {
+  const { lane, call } = shared(t);
+  for (const command of [
+    'pnpm install',
+    'pnpm --filter app add left-pad',
+    'pnpm -w add left-pad',
+    'pnpm build',
+    'yarn',
+    'yarn --immutable',
+    'yarn add left-pad',
+    'yarn build',
+    'bun install',
+    'bun run build',
+    'ng build',
+    'npx ng build',
+    'npx --yes ng build --configuration production',
+    'npm cit',
+    'npm it',
+    'npm update',
+    'npm uninstall left-pad',
+    'npm prune',
+    'npm rebuild',
+    'npm ci>/dev/null',
+    'npm ci>/dev/null 2>&1',
+    'env -i npm ci',
+    'env -u CI npm ci',
+    'echo "$(npm ci)"',
+    'echo "log: `npm ci`"',
+    'if cd /tmp/none-1; then ls; fi; npm ci',
+  ])
+    assert.equal(call(command).code, 2, command);
+  for (const command of [
+    'npm ci --help',
+    'npm install --dry-run',
+    'npm install --package-lock-only',
+    'yarn --version',
+    'pnpm test',
+    'bun test',
+    'ng version',
+    'npx ng test',
+    'npm outdated',
+    `if cd "${lane}"; then npm ci; fi`,
+    'if cd /tmp/none-1; then npm ci; fi',
+    'if cd /tmp/none-1\nthen npm ci\nfi',
+    `pnpm -C "${lane}" install`,
+    `yarn --cwd "${lane}" install`,
+    `echo "$(cd "${lane}" && npm ci)"`,
+    'git commit -m "$(date): npm ci is refused"',
+    'git commit -m "runs \\`npm ci\\` in a worktree"',
+    // the usual way to pass a long text: its lines are text, quotes in it included
+    'gh pr create --title x --body "$(cat <<\'EOF\'\nSays "hello" (twice)\n\nnpm ci\nEOF\n)"',
+    "git commit -m \"$(cat <<'EOF'\nfix: x\n\nIt's `npm ci`; npm run build\nEOF\n)\"",
+  ])
+    assert.equal(call(command).code, 0, command);
+});
+
+test('B-218 review: a bracket or quote inside a quoted $(…) never hides the command after it', (t) => {
+  const { call } = shared(t);
+  const before = [
+    `echo "$(grep -c 'foo(' a.ts)"`,
+    'x="$(echo \\( )"',
+    'echo "$(grep -c "(" a)"',
+    'echo "$(ls # one (of them)\n)"',
+    `echo "$(echo "$(grep '(' a)")"`,
+    "echo \"$(cat <<'EOF'\n(it's\nEOF\n)\"",
+    'echo "$(cat <<<foo)"',
+    'echo "$(echo ( "',
+    'echo "a ` b"',
+  ];
+  for (const first of before)
+    for (const [then, code] of [
+      ['gh pr merge 5', 2],
+      ['npm ci', 2],
+      ['git push origin main', 2],
+      ['git status', 0],
+    ])
+      assert.equal(call(`${first} && ${then}`).code, code, `${first} && ${then}`);
+  assert.equal(call('corepack pnpm install').code, 2);
+  // one that never closes: the whole line is read as before this rule, whatever came earlier in it
+  const open = `x="$(git commit -m "it's (done)")" && x="$(echo "$(ls # it's)")" | echo "a \`echo ")"\` b"`;
+  assert.equal(call(`${open} && gh pr merge 5`).code, 2);
+  assert.equal(call('echo "$(echo ${x:-(})" && gh pr merge 5').code, 2);
 });
 
 test('check-harness: reports an adopted guard that is not installed, and an installed one', (t) => {

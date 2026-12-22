@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-198",
-  "kind": "bug",
-  "title": "check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token",
-  "priority": "P1",
-  "opened": "2026-12-17",
-  "reviewed": "2026-12-17"
-}
