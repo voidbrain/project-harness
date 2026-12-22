@@ -1650,6 +1650,8 @@ test('check-backlog: step history is validated and only grows', (t) => {
     [{ ...landed, pr: '7' }, /F-001-T01: history\[0\] pr is a PR number/],
     [{ ...landed, train: 0 }, /F-001-T01: history\[0\] train is a PR number/],
     [{ ...landed, commit: 'main' }, /F-001-T01: history\[0\] commit is a commit id/],
+    [{ ...landed, commit: 1234567 }, /F-001-T01: history\[0\] commit is a commit id/],
+    [{ ...landed, commit: ['abcdef1'] }, /F-001-T01: history\[0\] commit is a commit id/],
     [{ ...landed, link: 'docs/run.md' }, /F-001-T01: history\[0\] has unknown field link/],
   ])
     assert.match(check([entry]).out, message);
