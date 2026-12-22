@@ -682,6 +682,33 @@ test('merge-when-green: a second lander on the same repository lands nothing and
   }
 });
 
+test('merge-when-green --wait: waits for the repository lock, then lands; without it exit 10; two waiters never both take it (F-162-T01)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  const older = join(dirname(f.lock), 'octocat-hello-world.lock');
+  mkdirSync(dirname(f.lock), { recursive: true });
+  // the exit-10 message names --wait, and without it nothing changes
+  const standIn = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'merge-when-green-stand-in']);
+  t.after(() => standIn.kill('SIGKILL'));
+  // a lander of an older release holds only the older name
+  writeFileSync(older, JSON.stringify({ pid: standIn.pid, prs: ['5'] }));
+  const refused = f.run(['--one', '7']);
+  assert.equal(refused.code, 10, refused.out);
+  assert.match(refused.out, /--wait/);
+  assert.deepEqual(f.log(), []);
+  // two waiting landers: neither lands while the lock is held, neither exits 10, both land once it is free
+  const a = f.start(['--wait', '--one', '7', '--every', '1']);
+  const b = f.start(['--wait', '--one', '8', '--every', '1']);
+  await until(() => /waiting/.test(a.out()) && /waiting/.test(b.out()));
+  assert.deepEqual(f.log(), []);
+  standIn.kill('SIGKILL');
+  const [ra, rb] = await Promise.all([a.ended, b.ended]);
+  assert.equal(ra.code, 0, a.out());
+  assert.equal(rb.code, 0, b.out());
+  assert.deepEqual(f.log().sort(), ['merge 7', 'merge 8']);
+  assert.equal(existsSync(f.lock) || existsSync(older), false, 'every lock is released');
+});
+
 test('merge-when-green --expect: merges only the expected head or its own update of it (F-141-T01)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
   const other = 'e'.repeat(40);
