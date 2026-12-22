@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b3d0d67`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 30 h across 19 open steps of 5 features and 6 other records. Generated from the task files.
+**Remaining effort:** 42.5 h across 29 open steps of 5 features and 16 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -287,6 +287,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-208"></a>[🐞 B-208](#top)
+
+**merge-when-green ignores an option it does not know and lands PRs anyway**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-208-T01 — Refuse unknown options before anything runs (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/merge-when-green.mjs reads the options it knows and drops every other word. A misspelt --no-join lets other PRs join and land; --dry-run lands for real. worktree-sweep, task-claims, check-audits and verification refuse an unknown option. |
+| **Reproduce** | In the fixture of tools/test-merge-train.mjs with two green PRs 7 and 8: merge-when-green 7 --nojoin, and merge-when-green 7 --dry-run, each exit 0 and land #7 and #8 as one train ('#8: another ready PR of this repository; it joins the train'). |
+| **Check** | An unknown option, a word that is not a PR number, and an --every without a number are refused with the usage line (exit 64) before the lock is taken and before any gh call; every documented option still works; tests for each. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-208-t01"></a>B-208-T01 — Refuse unknown options before anything runs (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-208.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-208-T01: PR #677 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -948,6 +989,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-207"></a>[🐞 B-207](#top)
+
+**check:freshness never says that the checkout itself is behind origin/main, so finished work reads as due**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-207-T01 — Say first that the checkout is behind origin's default branch (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/check-freshness.mjs takes the merged PRs from origin/main but reads the backlog header, the steps and the audit manifests from the working tree. In a checkout behind origin/main it reports audits as overdue and the backlog as far behind although origin/main has both done, and no line names the checkout as the cause. On 2026-12-22 three agents were sent to repeat finished audits (reported by the coordinator session; checkouts 10 to 90 commits behind). Only this repository gets a hint, from check-harness, about the template clone. |
+| **Reproduce** | Clone the repository, git reset --hard 1b64e263 (origin/main at 73318575, 74 merges later), run node tools/check-freshness.mjs: exit 1, 'Audit areas due ... Last complete full report: docs/audits/2026-12-08-full-harness.md' and 'The backlog is behind main by 133 merged PR(s)'; origin/main holds the 2026-12-15 report and a header 8 PRs behind. The same clone at origin/main reports no audit due. |
+| **Check** | With HEAD behind the default branch on origin, the first finding says so with the number of commits and the command that brings it up to date, and says that the backlog and audit findings below describe this checkout, or they are read from origin; a branch with its own commits and an up-to-date checkout keep today's output; a test across both. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-207-t01"></a>B-207-T01 — Say first that the checkout is behind origin's default branch (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-207.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-207-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="f-155"></a>[✨ F-155](#top)
 
 **Evidence, PR history and check results live on the step's JSON; the evidence and reconciliation logs are frozen**
@@ -1183,6 +1265,211 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-211"></a>[🐞 B-211](#top)
+
+**worktree-sweep misses a process in a worktree whose path has a non-ASCII letter when the locale is C**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-211-T01 — Compare paths the same in every locale (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/worktree-sweep.mjs compares lsof's names with the worktree path. In the C locale, which a scheduled job (launchd, cron) has by default, lsof prints such letters as \\x escapes, so the folder never matches and the safeguard reads the worktree as unused. |
+| **Reproduce** | A merged worktree at .../été with a process whose working folder is inside: with LANG=en_US.UTF-8 the sweep says 'process N uses it: kept'; LC_ALL=C node tools/worktree-sweep.mjs --idle 0 --apply says 'merged: removed' and the process still runs (macOS, also with the tool as of #633). |
+| **Check** | The sweep finds the process in either locale, or keeps a worktree whose path it cannot compare; a test with a non-ASCII path and LC_ALL=C. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-211-t01"></a>B-211-T01 — Compare paths the same in every locale (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-211.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-211-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-213"></a>[🐞 B-213](#top)
+
+**The test planner's ** does not match zero folders, so a risk glob such as **/*.sql misses a file at the top**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-213-T01 — &#42;&#42;/ matches the top folder too (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). matches() in core/tools/verification.mjs turns ** into .* and keeps the slash after it, so '**/*.sql' needs a folder and 'src/**/*.ts' misses src/a.ts. A file missed by a group falls back to the full suite, but one missed by a risk pattern and named by a group gets a scoped run instead of the full one. No project's settings use the form today (read on 2026-12-22), and verification.md says only that ** works across directories. |
+| **Reproduce** | plan() with risk ['**/*.sql', 'src/**/auth*.ts'], one group ['src/**', '*.sql'] and a current baseline: db/schema.sql and src/x/auth.ts ask for the full suite; schema.sql and src/auth.ts are scoped. |
+| **Check** | **/ matches zero or more folders in risk, sources, documentation and group patterns; every pattern in the shipped examples and tests keeps its result; tests for the top-level cases. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-213-t01"></a>B-213-T01 — &#42;&#42;/ matches the top folder too (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-213.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-213-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-214"></a>[🐞 B-214](#top)
+
+**check:work never reports a record kept as JSON whose steps are all closed**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-214-T01 — Read the derived status of a JSON record (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). The allStepsClosed warning (F-069) in core/tools/work-items.mjs reads the status from the record's Markdown table. A record kept as JSON and prose (F-125) has none, so the warning cannot fire where every record is JSON. The records then stay open unseen, and check-harness counts them when it tells projects to wait for an empty template backlog. |
+| **Reproduce** | On 73318575, npm run check:work prints { enabled, records: 25, tasks: 444 } and no warning; 12 of the 25 records have every step closed: B-196 to B-199, F-142, F-151 to F-153, F-157 to F-160. |
+| **Check** | check:work names each JSON record whose steps are all closed, as it does a Markdown one; a record with an open step or none is not named; a test for each form. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-214-t01"></a>B-214-T01 — Read the derived status of a JSON record (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-214.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-214-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-215"></a>[🐞 B-215](#top)
+
+**check:conventions' entity registry misses a shared type imported through an export * barrel**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). F-157-T01 asks that a type re-exported through a barrel is followed to its declaration or named in a message, never skipped silently. declared() in angular/tools/check-conventions.mjs follows 'export { X } from' only (F-157-T02); a name that comes through 'export * from' finds no declaration and is dropped. |
+| **Reproduce** | A fixture with src/core/steps.ts (export interface Step), src/core/index.ts and two pages importing Step from ../core/index, and a registry that lists nothing: with 'export type { Step } from' the check names Step (exit 1); with 'export * from' it says 4 files follow the conventions (exit 0). |
+| **Check** | A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-215.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-215-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-216"></a>[🐞 B-216](#top)
+
+**Open code-scanning alert 22: js/bad-code-sanitization in tools/test-merge-train.mjs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-216-T01 — The --wait test passes its paths as data (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). The test added with F-162-T02 (#671) writes file paths into generated code with JSON.stringify; CodeQL reports it on main since 2026-12-22 (medium). Test code with invented paths: not a hole in a copied tool, the same class as B-142. |
+| **Reproduce** | gh api 'repos/voidbrain/project-harness/code-scanning/alerts?state=open': one alert, number 22, tools/test-merge-train.mjs line 770. |
+| **Check** | The test passes its paths as data (arguments or environment), not as code, and the alert closes on main; no alert is dismissed. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-216-t01"></a>B-216-T01 — The --wait test passes its paths as data | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-216.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-216-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="f-142"></a>[✨ F-142](#top)
 
 **A new project starts as a working whole: Bricks shell, CI, a Gauntlet pack, its Coordinator entry and queue wired with the Harness**
@@ -1280,6 +1567,129 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-209"></a>[🐞 B-209](#top)
+
+**The lander removes a merged PR's worktree while a process still runs in it**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-209-T01 — The lander keeps a worktree in use (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). tidy() in core/tools/merge-when-green.mjs (B-163) checks only for uncommitted changes before git worktree remove. The sweep (F-147-T02) refuses a worktree a process uses; the lander, which removes most of them, does not look. The running session loses its folder, and files git ignores go without a word. |
+| **Reproduce** | In the fixture of tools/test-merge-train.mjs: a worktree on pr-7 with a process whose working folder is inside it and an ignored local file; merge-when-green 7 --no-join: exit 0, '#7: removed its worktree', the folder is gone and the process still runs. |
+| **Check** | The lander keeps and names a worktree that a process uses, by the sweep's own test (one implementation), and still removes a free one; when processes cannot be read it keeps it; a test across the lander and the sweep. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-209-t01"></a>B-209-T01 — The lander keeps a worktree in use (failing test first) | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-209.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-209-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-210"></a>[🐞 B-210](#top)
+
+**worktree-sweep never removes a merged worktree once its branch is deleted from origin, which the lander does at every merge**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-210-T01 — Tell a merged and deleted branch from one that was never pushed (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). merged() in core/tools/worktree-sweep.mjs needs refs/remotes/origin/<branch>. The lander merges with --delete-branch and check:freshness fetches with --prune, so that ref is gone soon after each merge and the sweep keeps the worktree ('no installs: kept'); its installs are freed, the worktree stays. F-147-T02 asks for worktrees whose branch is merged to be removed. #633 (B-200-T01, merged after the audit's baseline) keeps the same condition for branch worktrees. |
+| **Reproduce** | Fixture: two worktrees with one commit each, both merged into origin/main; delete one branch on origin and git fetch --prune: worktree-sweep --idle 0 says 'merged: would remove' for the one still on origin and 'would free' for the other. In this repository on 2026-12-22 a dry run kept 5 worktrees whose branch is an ancestor of origin/main and gone from origin. |
+| **Check** | A clean, idle, unused worktree whose branch has a commit the lane made and whose head is on the default branch is removed although origin no longer has the branch; the cases the reviews of #551 and #633 protect (fast-forwarded only, never pushed, detached) stay kept; tests for each. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-210-t01"></a>B-210-T01 — Tell a merged and deleted branch from one that was never pushed (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-210.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-210-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-212"></a>[🐞 B-212](#top)
+
+**The guard's Claude Code adapter does not see a gh merge or a push inside bash -lc or behind timeout, nice or xargs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-212-T01 — Read the common wrappers and -lc (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). words() in core/tools/guard.mjs reads a quoted command only after -c or eval, and WRAPPERS has no timeout, nice, caffeinate or xargs; gh is matched by its bare name only. A push is still stopped by the pre-push hook when that is installed; a gh merge or a branch update has no second guard (B-179). The adapter says it is not a shell parser; bash -lc is a common form for agents. |
+| **Reproduce** | checkToolCall with a Bash command: 'gh pr merge 5' and 'bash -c "gh pr merge 5"' are refused; 'bash -lc "gh pr merge 5"', 'timeout 60 gh pr merge 5', 'nice gh pr merge 5', 'echo 5 \| xargs gh pr merge' and '/opt/homebrew/bin/gh pr merge 5' are allowed, and so is "bash -lc 'git push origin main'". |
+| **Check** | Each form above is refused under its rule, HARNESS_GUARD_ALLOW still lets an approved one through, and a commit message or heredoc that only names the command is still allowed; tests for each. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-212-t01"></a>B-212-T01 — Read the common wrappers and -lc (failing test first) | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-212.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-212-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
 
