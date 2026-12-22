@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-214",
-  "kind": "bug",
-  "title": "check:work never reports a record kept as JSON whose steps are all closed",
-  "priority": "P3",
-  "opened": "2026-12-22",
-  "reviewed": "2026-12-22"
-}

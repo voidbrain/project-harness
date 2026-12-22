@@ -4,9 +4,10 @@
   "parent": "B-213",
   "title": "**/ matches the top folder too (failing test first)",
   "goal": "**/ matches the top folder too (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "**/ matches zero or more folders in risk, sources, documentation and group patterns; every pattern in the shipped examples and tests keeps its result; tests for the top-level cases."
+    "**/ matches zero or more folders in risk, sources, documentation and group patterns; every pattern in the shipped examples and tests keeps its result; tests for the top-level cases.",
+    "2026-12-22, implemented, on top of #676, tests first (tools/test-verification.mjs): **/ matches any number of folders, none included, in risk, sources, documentation, groups, records and notRecords, and in the impact map's own copy of the matcher (rows, couplings, architecture boundaries), which had the same defect. check:overlap and claims use no such pattern"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,6 +34,10 @@
   "prs": [
     {
       "pr": 677,
+      "note": "recorded"
+    },
+    {
+      "pr": 684,
       "note": "recorded"
     }
   ],

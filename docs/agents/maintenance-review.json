@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T13:54:30.952Z",
+  "reviewed": "2026-12-22T14:19:14.116Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
-    "APPLY.md": "cc6f319083055ffb5af6ed5ac5b08e0092be0d44faf4e41f42f64f4e44ab3cdd",
+    "APPLY.md": "0e8a7a744b630e18419b9bf586dfeeb2077aa37c47c02968877e4da84638550a",
     "core/AGENTS.md": "fba28bc2e48de3760043374657bcbfc6707af7091473564504ad982a8eacc4c0",
     "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "c6b7748bac2022ee9f860e6282f5039fe14ff5e1a82e97383221a703d3ff712b",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "08e77cc70b1428c17440a74c3ee10646c07269897898a27748f713be0111c9ee",
+    "docs/agents/parallel-work-landing.md": "8d19979ec6e57cc9b16bc2eea8a16be3c57ae7e5748fc6a510c45a3097c511fa",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "c1074cf225c877cc5414d5797fd6e4747d4ff66cfcd80f85d2eeceb5e04eb3b4",
     "docs/agents/parallel-work-tasks.md": "42eb5d4f75ebb42532e1af2c51d4536fbcf1c082494a6d0fdd5c7fac68e24534",
@@ -49,12 +49,12 @@
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "56c5eab34965531b36b4cb4ca76a8a56b9252589660b212cd80aeb43f8dd1500",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
-    "docs/apply/reconcile.md": "779ce693e9830212d221b33330c3b0bae041aa2df291098f302ee3165cf21c49",
+    "docs/apply/reconcile.md": "b50f74fe1eaa096d1faff962c96a8b577a1a466a2316763192f676b4f520ff77",
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
-    "docs/apply/write-ci.md": "a441867729e9381f370080ace01ec37e8ff2cf170743e148acbb28f8219b4ad0",
-    "docs/apply/write-disk.md": "bd4841d25df79f885a24ff5983e216b4d52b9f40d88b5f816feb9f0361dcc7f0",
+    "docs/apply/write-ci.md": "72f89c71fdcd1b22ad3687e05e1c80864364ddc8f7aa971c9e898c5f473932fe",
+    "docs/apply/write-disk.md": "cc6d53da2f0b21cc76e07ad6d5848b78c47cbe8c87d6e586fbf266cf760c2ec9",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
     "docs/apply/write-tools.md": "57564c815e26573e77b10166a05baa10a53686f5f5042d529a7238d60d9bf361",
@@ -130,6 +130,18 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/14-12.md",
+      "evidence": "Release 14.12.0: version, changelog and upgrade note; parallel-work-landing.md says which run a leftover train branch stops. No requirement added or removed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/verification.mjs",
+      "evidence": "B-213-T01: **/ matches zero or more folders in the planner and the impact map, so top-level files are read as documentation or a group where a list says so; verification-groups.md says it; tests first in tools/test-verification.mjs. B-215-T02: check:conventions names a shared default export again. write-disk.md describes the sweep as #681 left it. No requirement added or removed"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",

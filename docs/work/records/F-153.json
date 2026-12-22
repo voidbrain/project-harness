@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-153",
-  "kind": "feature",
-  "title": "Give the audit trigger room under its rule-load budget",
-  "priority": "P2",
-  "opened": "2026-12-16",
-  "reviewed": "2026-12-16"
-}
