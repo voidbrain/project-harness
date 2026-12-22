@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-205",
+  "kind": "bug",
+  "title": "check:conventions counts a role named in a selector string or a comment as a hand-built role",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
