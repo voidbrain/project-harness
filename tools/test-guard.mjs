@@ -431,6 +431,7 @@ test('B-218: the adapter refuses an install or a build in a primary checkout tha
     'CI=true timeout 600 npm ci',
     'git status && npm ci',
     'bash -c "npm ci"',
+    "bash -lc 'npm ci'",
     'cd web && npm ci',
     'npm --prefix web ci',
     'npm -w app run build',
@@ -495,6 +496,7 @@ test('B-218: a worktree, a project without worktrees, another folder and other n
     'npm install -g left-pad',
     'npm view left-pad',
     'echo npm ci',
+    'grep -c "npm ci" AGENTS.md',
     'git commit -m "docs; npm ci is refused"',
     "cat <<'EOF'\nnpm ci\nEOF",
   ])

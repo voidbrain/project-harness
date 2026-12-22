@@ -16,12 +16,16 @@
 //       B-179: it also refuses an Agent call whose prompt lacks the standard brief (npm run new -- brief; read-only
 //       agent types are exempt), a PR branch update from its base (gh pr update-branch, gh api PUT …/update-branch)
 //       and a merge outside the lander (gh pr merge, gh api PUT …/merge).
+//       B-218: it also refuses npm ci, npm install and npm run build in a primary checkout that has other worktrees,
+//       also where the command gets there only when a cd or the clone before it fails. It sees agents' commands only:
+//       a person's own shell runs no adapter.
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
-// HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge),
-// e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
+// HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge,
+// primary-install), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
 // Settings: .harness.json "defaultBranch" when the remote's default cannot be read.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,6 +42,8 @@ const RULES = {
     'an agent never updates a waiting PR from main: the lander does, one train at a time (parallel work, "Agents stop at ready", "One lander")',
   'manual-merge':
     'only the lander merges: `node tools/merge-when-green.mjs <PR>…` (AGENTS, "What the agent does on its own, and what it asks first"; parallel work, "One lander")',
+  'primary-install':
+    'the primary checkout is shared, so an agent installs and builds in a worktree of its own (AGENTS, "What the agent does on its own, and what it asks first"; parallel work, "Each worktree installs its own dependencies")',
 };
 const ZERO = /^0+$/;
 const MARK = 'harness guard: node tools/guard.mjs pre-push';
@@ -194,13 +200,14 @@ export function checkPush(root, lines, env = process.env, remote = 'origin') {
 // is split again. Enough to see a git push and its arguments, not a shell parser: the pre-push hook is the full check.
 // The simple commands of a command line: split on ; | & && || ( ) $( ` and newlines outside quotes; a heredoc's body
 // is text, not commands (B-179 review: a commit message or PR body naming `gh pr merge` is not a merge).
-function commands(line) {
+// parts() keeps the empty ones and what ended each (`end`), so a reader can follow && chains and subshells.
+function parts(line) {
   const out = [];
   let cur = '',
     quote = null,
     heredocs = [];
-  const cut = () => {
-    out.push(cur);
+  const cut = (end) => {
+    out.push({ text: cur.trim(), end });
     cur = '';
   };
   for (let i = 0; i < line.length; i++) {
@@ -220,7 +227,7 @@ function commands(line) {
         i += m[0].length - 1;
       } else cur += c;
     } else if (c === '\n' && heredocs.length) {
-      cut();
+      cut(c);
       // skip each body up to its closing line
       let at = i + 1;
       for (const end of heredocs) {
@@ -231,18 +238,20 @@ function commands(line) {
       heredocs = [];
       i = at - 1;
     } else if (line.startsWith('&&', i) || line.startsWith('||', i) || line.startsWith('$(', i)) {
-      cut();
+      cut(line.slice(i, i + 2));
       i++;
     } else if (c === '&' && (line[i - 1] === '>' || line[i + 1] === '>')) cur += c;
-    else if (';|&\n()`'.includes(c)) cut();
+    else if (';|&\n()`'.includes(c)) cut(c);
     else cur += c;
   }
-  cut();
-  return out.map((x) => x.trim()).filter(Boolean);
+  cut('');
+  return out;
 }
+const wordsOf = (part) => part.match(/"[^"]*"|'[^']*'|\S+/g)?.map((x) => x.replace(/^["']|["']$/g, '')) ?? [];
 const words = (command, depth = 0) =>
-  commands(command).flatMap((part) => {
-    const w = part.match(/"[^"]*"|'[^']*'|\S+/g)?.map((x) => x.replace(/^["']|["']$/g, '')) ?? [];
+  parts(command).flatMap(({ text }) => {
+    if (!text) return [];
+    const w = wordsOf(text);
     const inner = w.filter((x, i) => /\s/.test(x) && (w[i - 1] === '-c' || w[i - 1] === 'eval'));
     return [w, ...(depth < 2 ? inner.flatMap((x) => words(x, depth + 1)) : [])];
   });
@@ -304,6 +313,93 @@ function ghRule(w) {
   return path ? (path === 'update-branch' ? 'pr-update' : 'manual-merge') : null;
 }
 
+// B-218: the npm command that starts w, when it installs or builds in a folder: { prefix } names another folder
+const INSTALLS = /^(ci|clean-install|ic|install|i|add)$/;
+function npmInstall(w) {
+  let at = commandAt(w);
+  while (/^(nice|timeout|caffeinate)$/.test(w[at])) for (at++; /^(-|\d)/.test(w[at] ?? '');) at++;
+  if (!/(^|\/)npm$/.test(w[at] ?? '')) return null;
+  const positional = [];
+  let prefix = '';
+  for (at++; at < w.length && w[at] !== '--'; at++) {
+    if (/^(-g|--global)$/.test(w[at])) return null;
+    if (/^(--prefix|-C)$/.test(w[at])) prefix = w[++at] ?? '';
+    else if (w[at].startsWith('--prefix=')) prefix = w[at].slice('--prefix='.length);
+    else if (/^(-w|--workspace)$/.test(w[at])) at++;
+    else if (!w[at].startsWith('-')) positional.push(w[at]);
+  }
+  const [verb, script] = positional;
+  return INSTALLS.test(verb) || (/^run(-script)?$/.test(verb) && /^(build|deps:install)$/.test(script))
+    ? { prefix }
+    : null;
+}
+/** The folder a word names from `from`; null when only the shell knows it (a variable, cd -). */
+function folder(from, word) {
+  const path = (word ?? '~').replace(/^(~|\$HOME|\$\{HOME\})(?=\/|$)/, homedir());
+  if (/[$`*]|^-$/.test(path)) return null;
+  return isAbsolute(path) ? path : from && resolve(from, path);
+}
+/** The npm installs and builds of a command line, each with the folders it may run in: `sure`, and `left` where it
+ * runs when a cd, or a command its && chain needs, fails. */
+function installs(line, cwd, depth = 0) {
+  const all = parts(line),
+    found = [],
+    outer = [];
+  let here = [cwd],
+    left = [],
+    lost = [], // left behind by a cd of the && chain that is still going: reached once the chain has ended
+    stops = false,
+    before = '';
+  for (const [i, { text, end }] of all.entries()) {
+    const w = text ? wordsOf(text) : [],
+      at = commandAt(w);
+    if (w[at] === 'set' && w.slice(at + 1).some((x) => /^-\w*e|^errexit$/.test(x))) stops = true;
+    if (w[at] === 'cd' || w[at] === 'pushd') {
+      const word = w.slice(at + 1).find((x) => !/^-\w|^--$|^\d*[<>]/.test(x));
+      const to = here.map((from) => folder(from, word));
+      // it stays behind when an earlier link fails (set -e does not stop for that), or when this folder is not there
+      if (/^(&&|\|\|)$/.test(before) || (!stops && to.some((d) => !d || !existsSync(d)))) lost.push(...here);
+      here = to;
+    }
+    const npm = npmInstall(w);
+    if (npm) {
+      const into = (dirs) => (npm.prefix ? dirs.map((d) => folder(d, npm.prefix)) : dirs);
+      found.push({ w, sure: into(here), left: into(left) });
+    }
+    const shell = w.some((x) => /(^|\/)(ba|z|da|k)?sh$/.test(x));
+    if (depth < 2)
+      for (const [n, x] of w.entries())
+        if (/\s/.test(x) && (w[n - 1] === 'eval' || (shell && /^-\w*c$/.test(w[n - 1]))))
+          for (const dir of here) if (dir) found.push(...installs(x, dir, depth + 1));
+    if (end === '||') {
+      // `|| exit` and `|| { …; exit 1; }`: nothing after it runs where the failure left the shell
+      const next = all.slice(i + 1).map((p) => p.text);
+      const group = next[0]?.startsWith('{') ? next.slice(0, next.indexOf('}')) : next.slice(0, 1);
+      if (group.some((x) => /^(\{\s*)?(exit|return)\b/.test(x))) lost = [];
+    }
+    if (end === '(' || end === '$(') outer.push({ here, left, lost });
+    else if (end === ')' && outer.length) ({ here, left, lost } = outer.pop());
+    else if (end !== '&&' && text) {
+      left = [...left, ...lost];
+      lost = [];
+    }
+    if (text) before = end;
+  }
+  return found;
+}
+/** Whether dir is in the primary checkout of a repository that has other worktrees: that checkout's folder, or ''. */
+function sharedCheckout(dir) {
+  if (!dir || !existsSync(dir)) return '';
+  const git = gitIn(dir);
+  const [primary, ...others] = (git('worktree', 'list', '--porcelain') ?? '')
+    .trim()
+    .split('\n\n')
+    .filter((x) => !/^prunable/m.test(x))
+    .map((x) => x.split('\n')[0].slice('worktree '.length));
+  const top = git('rev-parse', '--show-toplevel')?.trim();
+  return top && others.length && real(top) === real(primary) ? top : '';
+}
+
 /** The refusals for one Claude Code tool call (PreToolUse input: { tool_name, tool_input, cwd }); checkBrief is
  * new.mjs's, needed for an Agent call. */
 export function checkToolCall(root, call, env = process.env, checkBrief = null) {
@@ -322,14 +418,35 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
   if (call.tool_name === 'Bash' && typeof input.command === 'string') {
     const branch = defaultBranch(root),
       cwd = call.cwd ?? root;
-    for (const w of words(input.command)) {
-      // an approval written before the command, as git and its pre-push hook would see it
-      const approved = w
+    // an approval written before the command, as git and its pre-push hook would see it
+    const approves = (w) => (rule) =>
+      allowed(rule, env) ||
+      w
         .slice(0, commandAt(w))
-        .filter((x) => x.startsWith('HARNESS_GUARD_ALLOW='))
-        .map((x) => x.slice('HARNESS_GUARD_ALLOW='.length))
-        .join(',');
-      const ok = (rule) => allowed(rule, env) || allowed(rule, { HARNESS_GUARD_ALLOW: approved });
+        .some(
+          (x) =>
+            x.startsWith('HARNESS_GUARD_ALLOW=') &&
+            allowed(rule, { HARNESS_GUARD_ALLOW: x.slice('HARNESS_GUARD_ALLOW='.length) }),
+        );
+    for (const { w, sure, left } of installs(input.command, cwd)) {
+      if (approves(w)('primary-install')) continue;
+      const first = (dirs) => dirs.map(sharedCheckout).find(Boolean);
+      const at = first(sure),
+        after = at ? '' : first(left);
+      if (at || after)
+        found.push(
+          refusal(
+            'primary-install',
+            `\`${w.join(' ')}\` would run in ${at || after}, the primary checkout, and replace packages or build output that other sessions may be using${
+              after
+                ? ', if a cd or the command before it fails. Join the steps with && (git clone … && cd … && npm ci), so that a failure stops them'
+                : '. Run it in your own worktree: cd <your worktree> && npm ci'
+            }`,
+          ),
+        );
+    }
+    for (const w of words(input.command)) {
+      const ok = approves(w);
       const gh = ghRule(w);
       if (gh && !ok(gh)) found.push(refusal(gh, `\`${w.join(' ')}\``));
       const at = w.findIndex((x, i) => x === 'push' && w.slice(0, i).includes('git'));

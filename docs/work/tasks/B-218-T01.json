@@ -4,13 +4,15 @@
   "parent": "B-218",
   "title": "The guard refuses an install or a build in a shared primary checkout (failing tests first)",
   "goal": "The guard refuses an install or a build in a shared primary checkout (failing tests first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The adapter refuses npm ci, npm install and npm run build that would run in a primary checkout with other worktrees, also when only a failed clone or cd leads there, and says in plain words where to run it; HARNESS_GUARD_ALLOW works as for the other rules; a worktree and a project without other worktrees stay allowed; the reviewer agents are told to make a scratch copy that stops at the first failure. Tests failing first, both directions. Ships in the release after 14.12.0."
+    "The adapter refuses npm ci, npm install and npm run build that would run in a primary checkout with other worktrees, also when only a failed clone or cd leads there, and says in plain words where to run it; HARNESS_GUARD_ALLOW works as for the other rules; a worktree and a project without other worktrees stay allowed; the reviewer agents are told to make a scratch copy that stops at the first failure. Tests failing first, both directions. Ships in the release after 14.12.0.",
+    "2026-12-22, implemented, tests first in tools/test-guard.mjs: rule primary-install in the guard's Claude Code adapter. It follows cd, && and || chains, set -e, subshells and npm --prefix, so it also sees an install that only a failed clone or cd would bring into the primary checkout. npm run deps:install counts as npm ci. A worktree, a project with no other worktree and npm install -g stay allowed. Both reviewer agents now say to chain a scratch copy so that it stops at the first failure; the earlier text said nothing about it. A session that must install in a primary checkout, such as one that updates a service running there, needs the owner's yes and HARNESS_GUARD_ALLOW=primary-install. For the release after 14.12.0. The other rules' wrappers stay with B-212"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "contract:agents-md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -24,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
