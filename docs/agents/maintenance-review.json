@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T18:56:12.808Z",
+  "reviewed": "2026-12-22T23:04:27.456Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -34,7 +34,7 @@
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "c1074cf225c877cc5414d5797fd6e4747d4ff66cfcd80f85d2eeceb5e04eb3b4",
     "docs/agents/parallel-work-tasks.md": "f440a64747c2ecec3f39540ee43b38e6945ccc70f205d1f05c7cf4dadb5853c4",
-    "docs/agents/parallel-work.md": "5a13f7560a93a57251a98b8930b8707739fb3052ef30eb0b3e9e1be9dc3a243d",
+    "docs/agents/parallel-work.md": "a12bdc9fa160905a42a8b13ca903410fae6f9e81be97f4e338a27db5adf7c892",
     "docs/agents/procedures.md": "a2830d58cede1c684a44ee05f30d6a2d3e49e0a2198d26529761cb48ab93df33",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -721,6 +721,12 @@
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
       "evidence": "F-155-T03 (#699): a merge train records its landing in the history of the steps that name its members, and check-pr-record, check-freshness and reconcile-draft read it; the reconciliation log still counts until F-155-T07, so no train is refused; from its review, a project on a Harness before 14.13.0 and a member that no step names still go in the log; tests first; the rule pages say the same and no requirement is removed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/worktree-sweep.mjs",
+      "evidence": "B-224-T01: the sweep keeps a landed worktree when only its own HEAD log names a commit made there, and merge-when-green.mjs asks the same function before it removes a landed PR's worktree; found by the review of #702; tests first; parallel-work.md says so and no requirement is removed"
     }
   ]
 }
