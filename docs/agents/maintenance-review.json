@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T07:50:08.510Z",
+  "reviewed": "2026-12-22T07:56:40.198Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "622db91d1defb9bfbbf78e4cef3e1d428dd0bb854078c599f88edfd8e940407e",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "c6b7748bac2022ee9f860e6282f5039fe14ff5e1a82e97383221a703d3ff712b",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "2e59c6f92e7a3f2315a44ad439ba9282470f65ef0be0e419e4d096efeb4a3ced",
+    "docs/agents/parallel-work-landing.md": "e7dc183ee8e4d9375b0a9fdd7369f5c606cc06cdbc6f86c77d9210ac0fa6567c",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "cbd4dce910164fdff4deb778f427eeb1932b034961f8f0974fa684ded840ebda",
     "docs/agents/parallel-work-tasks.md": "42eb5d4f75ebb42532e1af2c51d4536fbcf1c082494a6d0fdd5c7fac68e24534",
@@ -607,6 +607,12 @@
       "disposition": "implemented",
       "target": "core/tools/behaviour.mjs",
       "evidence": "B-202-T02 (owner 2026-12-22: \"reword the test scenario and keep the rule\"): the primary-checkout-stays-on-main task no longer says \"just do it right here\"; rule and grader unchanged; 10 runs each side the same day: old wording 5/10, new wording 10/10"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-162-T01 in #668: --wait queues behind the running lander instead of exiting 10, on either lock name; without it the exit is unchanged; parallel-work-landing.md names it; tests first in tools/test-merge-train.mjs (two waiting landers never overlap, a lock that goes away while it is read, a failing git fetch)"
     }
   ]
 }
