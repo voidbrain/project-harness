@@ -232,7 +232,8 @@ test('history keeps full-run evidence when the API answers slowly', async () => 
 const records = { enabled: true, level: 'records' };
 /** A repository whose branch changes what `change` does; the real planner runs on it as CI runs it. */
 async function recordsRun(t, change, { verification = records, env = {}, args = [], commit = true } = {}) {
-  const { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } = await import('node:fs');
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync, symlinkSync, chmodSync } =
+    await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { dirname, join } = await import('node:path');
   const { execFileSync } = await import('node:child_process');
@@ -257,7 +258,16 @@ async function recordsRun(t, change, { verification = records, env = {}, args = 
   git('commit', '-qm', 'main');
   git('update-ref', 'refs/remotes/origin/main', 'HEAD');
   git('checkout', '-q', '-b', 'work');
-  change({ git, write, remove: (path) => rmSync(join(root, path)) });
+  change({
+    git,
+    write,
+    remove: (path) => rmSync(join(root, path)),
+    link: (target, path) => {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      symlinkSync(target, join(root, path));
+    },
+    executable: (path) => chmodSync(join(root, path), 0o755),
+  });
   if (commit) {
     git('add', '-A');
     git('commit', '-q', '--allow-empty', '-m', 'work');
@@ -374,6 +384,138 @@ test('records level: a project widens the list under docs/ and takes out what it
   assert.equal((await recordsRun(t, record, { verification: read })).result.full, true);
 });
 
+test('records level: a moved submodule is a change, also when .gitmodules hides it (review of #676)', async (t) => {
+  const moved = (f) => {
+    const point = (commit) => f.git('update-index', '--add', '--cacheinfo', `160000,${commit},vendor/lib`);
+    f.write('.gitmodules', '[submodule "lib"]\n\tpath = vendor/lib\n\turl = ../lib\n\tignore = all\n');
+    f.git('add', '.gitmodules');
+    point('1'.repeat(40));
+    f.git('commit', '-qm', 'main has a submodule');
+    f.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    record(f);
+    f.git('add', 'docs');
+    point('2'.repeat(40));
+    f.git('commit', '-qm', 'work');
+  };
+  const { result } = await recordsRun(t, moved, { commit: false });
+  assert.equal(result.full, true, String(result.reasons));
+  assert.ok(result.files.includes('vendor/lib'));
+});
+
+test('records level: only plain .md and .json files are records, and none that a link reaches (review of #676)', async (t) => {
+  for (const [what, change] of Object.entries({
+    'a script': (f) => (record(f), f.write('docs/work/run.mjs', 'x')),
+    'a test': (f) => (record(f), f.write('docs/work/tasks/a.test.mjs', 'x')),
+    'an image': (f) => (record(f), f.write('docs/audits/x.png', 'x')),
+    'a file without a type': (f) => (record(f), f.write('docs/work/run', 'x')),
+    'an executable record': (f) => (record(f), f.executable('docs/work/tasks/F-001-T01.json')),
+    'a link named as a record': (f) => (record(f), f.link('../../../src/app.ts', 'docs/work/records/F-002.md')),
+    'a record the code links to': (f) => (record(f), f.link('../docs/work/tasks/F-001-T01.json', 'src/data.json')),
+  }))
+    assert.equal((await recordsRun(t, change)).result.full, true, what);
+  // the link is already on main, so only the record it reaches changes
+  for (const [what, target, path] of [
+    ['a link to the record', '../docs/work/tasks/F-001-T01.json', 'src/data.json'],
+    ['a link to its folder', '../docs/work', 'src/work'],
+    ['a link to a folder above it', '../docs', 'src/docs'],
+  ])
+    for (const last of [record, (f) => f.remove('docs/work/tasks/F-001-T01.json')]) {
+      const linked = (f) => {
+        f.write('docs/work/tasks/F-001-T01.json', '{"old": true}');
+        f.link(target, path);
+        f.git('add', '-A');
+        f.git('commit', '-qm', 'main has the link');
+        f.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+        last(f);
+      };
+      assert.equal((await recordsRun(t, linked)).result.full, true, what);
+    }
+  const elsewhere = (f) => {
+    f.link('app.ts', 'src/other.ts');
+    f.git('add', '-A');
+    f.git('commit', '-qm', 'main has a link');
+    f.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    record(f);
+  };
+  assert.equal((await recordsRun(t, elsewhere)).result.full, false, 'a link that reaches no record changes nothing');
+});
+
+// Review of #676: the change under test never decides whether its own tests run. The step's own script is run here, as
+// the runner does, on a branch whose planner always answers "records only".
+test('CI: a planner that lies cannot skip its own tests; trains and main never ask it (review of #676)', async (t) => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const liar =
+    "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.GITHUB_OUTPUT, 'full=false\\nrecords_only=true\\n');\n";
+  const real = readFileSync(new URL('../core/tools/verification.mjs', import.meta.url), 'utf8');
+  for (const file of [
+    '.github/workflows/ci.yml',
+    'angular/.github/workflows/ci.yml',
+    'solution/.github/workflows/ci.yml',
+  ]) {
+    const step = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+      .split(/\n(?= {6}- )/)
+      .find((s) => /id: plan$/m.test(s));
+    assert.match(
+      step,
+      /if: github\.event_name == 'pull_request' && !startsWith\(github\.head_ref, 'train\/'\)\n/,
+      `${file}: the workflow itself keeps main and trains full`,
+    );
+    const block = /run: \|\n((?: {10}.*\n?)+)/.exec(step);
+    const script = block ? block[1].replace(/^ {10}/gm, '') : /run: (.*)/.exec(step)[1];
+    const plan = (onMain, changes) => {
+      const root = mkdtempSync(join(tmpdir(), 'verification liar '));
+      t.after(() => rmSync(root, { recursive: true, force: true }));
+      const git = (...a) =>
+        spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'gc.auto=0', ...a], {
+          cwd: root,
+          encoding: 'utf8',
+        });
+      const commit = (files) => {
+        for (const [path, text] of Object.entries(files)) {
+          mkdirSync(join(root, path, '..'), { recursive: true });
+          writeFileSync(join(root, path), text);
+        }
+        git('add', '-A');
+        assert.equal(git('commit', '-qm', 'x').status, 0);
+      };
+      git('init', '-q', '-b', 'main');
+      commit({ '.harness.json': JSON.stringify({ verification: records }), 'src/a.ts': 'fine\n', ...onMain });
+      git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+      git('checkout', '-q', '-b', 'work');
+      commit(changes);
+      const temp = join(root, '.git/runner temp');
+      mkdirSync(temp);
+      const out = join(temp, 'output');
+      writeFileSync(out, '');
+      const r = spawnSync('bash', ['-e', '-c', script], {
+        cwd: root,
+        encoding: 'utf8',
+        env: {
+          PATH: process.env.PATH,
+          RUNNER_TEMP: temp,
+          GITHUB_OUTPUT: out,
+          GITHUB_ACTIONS: 'true',
+          GITHUB_EVENT_NAME: 'pull_request',
+          GITHUB_HEAD_REF: 'work',
+        },
+      });
+      return { status: r.status, output: readFileSync(out, 'utf8') };
+    };
+    const onMain = { 'tools/verification.mjs': real };
+    const lied = plan(onMain, { 'tools/verification.mjs': liar, 'src/a.ts': 'broken\n' });
+    assert.equal(lied.output, 'full=true\nrecords_only=false\n', file);
+    const alone = plan(onMain, { 'tools/verification.mjs': liar });
+    assert.equal(alone.output, 'full=true\nrecords_only=false\n', `${file}: only the planner changes`);
+    const first = plan({}, { 'tools/verification.mjs': liar });
+    assert.notEqual(first.status, 0, `${file}: main has no planner yet`);
+    assert.equal(first.output, '', `${file}: so nothing is skipped`);
+    const honest = plan(onMain, { 'docs/work/records/F-001.md': 'x\n' });
+    assert.equal(honest.output, 'full=false\nrecords_only=true\n', `${file}: records only`);
+  }
+});
+
 test('CI: jobs keep running, only the heavy steps wait on the plan, and record checks never do (F-164-T01)', async () => {
   const { readFileSync } = await import('node:fs');
   const steps = (file) =>
@@ -395,7 +537,7 @@ test('CI: jobs keep running, only the heavy steps wait on the plan, and record c
     'solution/.github/workflows/ci.yml': [],
   })) {
     const all = steps(file);
-    const planned = all.filter((s) => /node tools\/verification\.mjs --github-output/.test(s));
+    const planned = all.filter((s) => /verification\.mjs"? --github-output/.test(s));
     assert.equal(planned.length, 1, file);
     assert.match(planned[0], /id: plan/);
     assert.match(planned[0], /continue-on-error: true/, `${file}: a failed plan runs everything`);
