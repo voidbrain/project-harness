@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 8 | 10 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 8 | 11 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
@@ -9721,6 +9721,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test for each form in tools/test-work-items.mjs. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-214-T01. 2026-12-22: 2026-12-22, from the open PR #681: the new check named 17 records on main 97d84d73. The closing sweep of the same day closed 14 and kept F-149, F-151 and F-157 open for the reason in each. A record with no step is refused by check:work under feature plans, so it can never be named.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-216
+
+**Open code-scanning alert 22: js/bad-code-sanitization in tools/test-merge-train.mjs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #690, merged as 8e522b55, its check and CodeQL green; code-scanning alert 22 (js/bad-code-sanitization) closed by itself at 2026-12-22T16:28:40Z when main was scanned, not dismissed.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). The test added with F-162-T02 (#671) writes file paths into generated code with JSON.stringify; CodeQL reports it on main since 2026-12-22 (medium). Test code with invented paths: not a hole in a copied tool, the same class as B-142. |
+| **Reproduce** | gh api 'repos/voidbrain/project-harness/code-scanning/alerts?state=open': one alert, number 22, tools/test-merge-train.mjs line 770. |
+| **Check** | The test passes its paths as data (arguments or environment), not as code, and the alert closes on main; no alert is dismissed. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #690, merged as 8e522b55, its check and CodeQL green; code-scanning alert 22 (js/bad-code-sanitization) closed by itself at 2026-12-22T16:28:40Z when main was scanned, not dismissed. 2026-12-22: opened; first step B-216-T01. 2026-12-22: B-216-T01 implemented in #690: the two --wait tests that built code from paths and lock contents (`tools/test-merge-train.mjs`, F-162-T02) pass them through `TEST_*` environment variables. The record stays open until alert 22 has closed on main. 2026-12-22: 2026-12-22: still open; none of #676, #678, #681 and #682 changes this test. #678 and #682 add tests above it, so line 770 moves; find it by the variable rounds in the --wait test.
 
 **Estimates:** No remaining effort.
 
