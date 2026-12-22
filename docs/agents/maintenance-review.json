@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T11:10:19.305Z",
+  "reviewed": "2026-12-22T11:24:37.783Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "1739a9786081270ff76c4318b002e4559346c562ce7007076e0858180f45bd89",
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/worktree-sweep.mjs",
+      "evidence": "B-210-T01, B-211-T01, B-214-T01: the sweep removes a landed lane whose branch origin no longer has, finds a process in every locale and keeps a path it cannot compare; check:work names JSON records whose steps are all closed; tests first in tools/test-worktree-sweep.mjs and tools/test-work-items.mjs. parallel-work.md describes the merged rule; the cases the reviews of #551 and #633 protect stay"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",
@@ -642,7 +648,7 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
-      "evidence": "B-206-T01, B-208-T01, B-209-T01: parallel-work-landing.md (core and docs copies, the changed input) says when a PR alone gets a train of its own, exits 11 and 64, that a fork's PR is never put on a train branch and that a worktree in use is kept; every earlier requirement on the page is kept (diff read line by line), each new line is stricter; tests first in tools/test-merge-train.mjs. parallel-work.md changes only through the merged sweep branch (B-210, B-211), which records its own review when it lands"
+      "evidence": "B-206-T01, B-208-T01, B-209-T01: parallel-work-landing.md (core and docs copies, the changed input) says when a PR alone gets a train of its own, exits 11 and 64, that a fork's PR is never put on a train branch and that a worktree in use is kept; every earlier requirement on the page is kept (diff read line by line), each new line is stricter; tests first in tools/test-merge-train.mjs"
     }
   ]
 }
