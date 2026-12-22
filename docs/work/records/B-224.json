@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-224",
+  "kind": "bug",
+  "title": "The sweep removes a landed worktree that made a commit with HEAD detached, and with it the only name of that commit",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
