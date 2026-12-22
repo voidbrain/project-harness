@@ -4,7 +4,7 @@
   "parent": "F-155",
   "title": "Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log",
   "goal": "Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log",
-  "status": "implemented",
+  "status": "ready",
   "acceptance": [
     "Tests that fail first, committed before the change (tools/test-work-items.mjs, test-tools.mjs): the step schema accepts an evidence list (date, text, link) and a results list (date, by, kind owner or live, result, evidence link) and check:backlog refuses a malformed entry; the live index and work views show them; check-backlog's record-budget message points to the step's evidence field, not docs/archive/evidence-<year>.md; no tool writes to docs/archive/evidence-*.md",
     "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
