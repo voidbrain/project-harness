@@ -149,6 +149,9 @@ test('B-219: check-backlog fails on an archive entry a merge split, and names on
   const check = (...entries) => {
     writeFileSync(path, archiveRecap('# Archive\n\n## Closed 2026-11-03\n\n' + entries.join('')));
     assert.equal(run(dir, ['--check']), 1, 'the recap check sees nothing wrong');
+    return backlog();
+  };
+  const backlog = () => {
     const r = spawnSync(process.execPath, ['tools/check-backlog.mjs'], { cwd: dir, env, encoding: 'utf8' });
     return { code: r.status, out: r.stdout + r.stderr };
   };
@@ -182,6 +185,18 @@ test('B-219: check-backlog fails on an archive entry a merge split, and names on
     check(old, head('B-001') + details(next('B-001'), dates('2026-11-01') + dates('2026-11-02'))).code,
     0,
   );
+
+  // review: lines of a code block are text, not the entry's own
+  const quoted = '\n```md\n</details>\n| Opened | 2026-11-01 |\n**Next action / closure evidence:** x\n```\n';
+  r = check(old, head('B-001') + details(next('B-001') + quoted, dates('2026-11-01')));
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /B-219/);
+  assert.notEqual(check(old, head('B-001') + quoted + '\n---\n\n').code, 0, 'a code block is not a details block');
+  // a quoted heading too, here (archive-recap's own check still reads it as an entry)
+  const heading = head('B-001') + details(next('B-001') + '\n~~~\n### B-009\n~~~\n', dates('2026-11-01'));
+  writeFileSync(path, archiveRecap('# Archive\n\n## Closed 2026-11-03\n\n' + old + heading));
+  r = backlog();
+  assert.equal(r.code, 0, r.out);
 
   // already on the default branch: named, not failed; a new one beside it still fails, and a repair is accepted
   check(old, split('B-001', 'B-002'));
