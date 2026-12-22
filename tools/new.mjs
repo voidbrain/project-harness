@@ -467,7 +467,7 @@ export function accept(root, id, args, date = localDate(Date.now())) {
       throw Error(`${what}: ${e.message}`);
     }
   };
-  check('Nothing is changed, a step is already invalid');
+  check('Nothing is changed, the task catalog is already invalid');
   const before = readFileSync(file, 'utf8');
   const task = JSON.parse(before);
   if (JSON.stringify(task, null, 2) + '\n' !== before)

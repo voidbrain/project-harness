@@ -1659,8 +1659,8 @@ function readCatalog(root, config, edits, at) {
     tasks = [];
   if (!existsSync(dir)) return { version: 1, tasks, profiles: profiles.profiles };
   for (const file of readdirSync(dir).sort()) {
-    if (!/^[BF]-\d{3}-T\d{2}\.json$/.test(file)) throw Error('Invalid task filename');
     at.file = file;
+    if (!/^[BF]-\d{3}-T\d{2}\.json$/.test(file)) throw Error('Invalid task filename');
     const t = edits[file] ?? readJSON(local(root, config.tasks + '/' + file));
     const allowed = [
       'version',
