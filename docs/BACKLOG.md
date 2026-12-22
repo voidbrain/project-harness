@@ -744,7 +744,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-205-t01"></a>B-205-T01 — The hand-built role rule reads markup, not text (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #673 recorded; PR #688 the change |
+| 🟢 Small | <a id="b-205-t01"></a>B-205-T01 — The hand-built role rule reads markup, not text (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #673 recorded; PR #688 the change; PR #696 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
@@ -754,7 +754,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-205-T01: PR #673 recorded; PR #688 the change. — |
+| PR / evidence | Steps: B-205-T01: PR #673 recorded; PR #688 the change; PR #696 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
