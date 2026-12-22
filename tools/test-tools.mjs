@@ -3638,6 +3638,37 @@ test('F-157-T02: check-conventions skips function-only modules, follows barrels,
   assert.match(r.out, /src\/core\/rows\.ts:1: Row is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
 });
 
+// B-215-T02 (late review of #638): two things F-157-T02 stopped seeing: a type, interface or class that is a module's
+// default export, and whatever follows a string that holds a comment opener.
+test('B-215-T02: check-conventions names a shared default class or interface, and reads past a /* in a string', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  const page =
+    'const files = "src/*";\nconst site = "https://example.com"; import Store from "../core/store";\n/* a comment */\nimport Shape from "../core/shape";\nimport Named from "../core/named";\nimport main from "../core/util";\nimport { Late } from "../core/late";\nimport { gone } from "../core/gone";\n';
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/store.ts': 'export default class Store {}\n',
+    'src/core/shape.ts': 'export default interface Shape { id: string }\n',
+    'src/core/named.ts': 'abstract class Named {}\nexport default Named;\n',
+    'src/core/util.ts': 'class Hidden {}\nfunction main() {}\nexport default main;\n',
+    'src/core/late.ts': "const GLOB = 'src/*';\nexport interface Late { id: string }\n/** done */\n",
+    'src/core/gone.ts': '/*\nexport interface gone { id: string }\n*/\n',
+    'src/app/a.ts': page,
+    'src/app/b.ts': page,
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const file of ['store', 'shape', 'named'])
+    assert.match(r.out, new RegExp(`src/core/${file}\\.ts:1: this module is imported by 2 pages`));
+  assert.match(r.out, /src\/core\/late\.ts:2: Late is imported by 2 pages/);
+  assert.doesNotMatch(r.out, /util\.ts|gone\.ts/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(

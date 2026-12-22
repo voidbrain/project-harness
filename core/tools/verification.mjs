@@ -15,7 +15,8 @@ export function matches(file, pattern) {
         .map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
         .join('[^/]*'),
     )
-    .join('.*');
+    .join('.*')
+    .replace(/(?<=^|\/)\.\*\//g, '(?:.*/)?'); // B-213: **/ is any number of folders, none included
   return new RegExp('^' + expression + '$').test(file);
 }
 // F-164-T01: the "records" level, for every project: a PR that changes only records skips the heavy CI steps and any

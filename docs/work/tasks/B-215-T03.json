@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-215-T03",
+  "parent": "B-215",
+  "title": "Follow the other barrel forms to the declaration (failing test first)",
+  "goal": "Follow the other barrel forms to the declaration (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "A shared type is named at its declaration, or the barrel is named when it cannot be followed, for: export type { X } without from (declared above or imported first), a barrel that imports a name and exports it again, and export { default as X } from (late review of #638)"
+  ],
+  "dependsOn": [
+    "B-215-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ],
+  "relates": [
+    {
+      "step": "B-215-T01",
+      "kind": "distinct",
+      "why": "T01 follows export * only; this step takes the other barrel forms and builds on it."
+    }
+  ]
+}
