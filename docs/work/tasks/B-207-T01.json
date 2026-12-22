@@ -4,9 +4,10 @@
   "parent": "B-207",
   "title": "Say first that the checkout is behind origin's default branch (failing test first)",
   "goal": "Say first that the checkout is behind origin's default branch (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "With HEAD behind the default branch on origin, the first finding says so with the number of commits and the command that brings it up to date, and says that the backlog and audit findings below describe this checkout, or they are read from origin; a branch with its own commits and an up-to-date checkout keep today's output; a test across both."
+    "With HEAD behind the default branch on origin, the first finding says so with the number of commits and the command that brings it up to date, and says that the backlog and audit findings below describe this checkout, or they are read from origin; a branch with its own commits and an up-to-date checkout keep today's output; a test across both.",
+    "2026-12-22, implemented: a checkout behind origin with no commits of its own names the distance first and reads backlog, dates, estimates, audits and reviews from origin; tests first in tools/test-audits.mjs"
   ],
   "dependsOn": [],
   "resources": [

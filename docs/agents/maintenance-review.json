@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T09:31:57.102Z",
+  "reviewed": "2026-12-22T11:13:09.100Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "1739a9786081270ff76c4318b002e4559346c562ce7007076e0858180f45bd89",
@@ -13,7 +13,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "cf1b07fd7ac69ed740fdde9fff5c8e241faf1f83beae38caae10d180102229bc",
     "core/tools/check-audits.mjs": "58c5c9ae5ecb9a52f1163da3c0a4cf35f65ce94b0c572ff66ebd28a4cf36f397",
-    "core/tools/check-freshness.mjs": "6d3216ea4a712e0de133c482a85bae9f7a46c8c6ba5f0b5a68fdff582b2d6969",
+    "core/tools/check-freshness.mjs": "bf13442dd225d87f8b8776f92defa02b8825f5352d3cfc8a3606795b4c7fe7d0",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f8ffb63261875acb0b8c5b9e0795bdcb337d72e6ddd00e158",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "469144d2a9b86aeda7eb0c443d275252999be99603b289d67999825f61fabc8e",
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-freshness.mjs",
+      "evidence": "B-207-T01: check:freshness on a checkout behind origin names the distance first and reads what is due from origin; an enforced audit overdue on origin still fails; tests first in tools/test-audits.mjs. session-start.md gains one line saying so; no requirement added or removed"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",
