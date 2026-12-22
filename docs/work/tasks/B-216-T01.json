@@ -4,7 +4,7 @@
   "parent": "B-216",
   "title": "The --wait test passes its paths as data",
   "goal": "The --wait test passes its paths as data",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The test passes its paths as data (arguments or environment), not as code, and the alert closes on main; no alert is dismissed.",
     "2026-12-22, implemented on branch coding/b-216-t01-de7cd397, PR #690: two --wait tests in tools/test-merge-train.mjs pass their paths and lock contents to the generated code through TEST_* environment variables; no assertion changed. The review ran the six --wait tests and CI's check and CodeQL pass on c0650f6f. Left to see after the merge: code-scanning alert 22 closes by itself when main is scanned; it is never dismissed"
@@ -26,7 +26,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },
@@ -39,6 +39,10 @@
     {
       "pr": 690,
       "note": "the change"
+    },
+    {
+      "pr": 693,
+      "note": "closing"
     }
   ],
   "areas": [

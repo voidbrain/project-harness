@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 36.75 h agent + 0.5 h owner across 37 open steps of 10 features and 15 other records. Generated from the task files.
+**Remaining effort:** 36.75 h agent + 0.5 h owner across 36 open steps of 10 features and 14 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -878,47 +878,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-213-T01: PR #677 recorded; PR #684 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-216"></a>[🐞 B-216](#top)
-
-**Open code-scanning alert 22: js/bad-code-sanitization in tools/test-merge-train.mjs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-216-T01 — The --wait test passes its paths as data (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). The test added with F-162-T02 (#671) writes file paths into generated code with JSON.stringify; CodeQL reports it on main since 2026-12-22 (medium). Test code with invented paths: not a hole in a copied tool, the same class as B-142. |
-| **Reproduce** | gh api 'repos/voidbrain/project-harness/code-scanning/alerts?state=open': one alert, number 22, tools/test-merge-train.mjs line 770. |
-| **Check** | The test passes its paths as data (arguments or environment), not as code, and the alert closes on main; no alert is dismissed. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-216-t01"></a>B-216-T01 — The --wait test passes its paths as data | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #690 the change |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-216.md) · [Notes](work/notes/B-216/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-216-T01: PR #677 recorded; PR #690 the change. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
