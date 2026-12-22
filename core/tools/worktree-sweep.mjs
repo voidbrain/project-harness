@@ -247,21 +247,21 @@ function jobUnmerged(root, w, main, tip, id) {
 
 // A commit made by picking another: `git cherry-pick` (its fast-forward makes none), and each step of a rebase, also of
 // `git pull --rebase`.
-const CHERRY_PICKED = /^cherry-pick: (?!fast-forward$)/;
+const CHERRY_PICKED = /^(?:cherry-pick: (?!fast-forward$)|commit \(cherry-pick\): )/;
 const PICKED = /^(?:rebase|pull)\b.* \((?:pick|reword|edit|squash|fixup|continue)\): /;
 // The branch starts again for another task: `git branch -m`, or created anew over an old one (`-B`, `branch -f`).
 const RESTARTED = /^branch: (?:renamed|reset) /i;
 
 // Why a lane's worktree is not merged; null when it is. Merged: the lane authored a commit (its reflog has a commit,
 // commit (amend) or commit (merge) entry; a fast-forward, reset or pull alone never counts, re-check of #551), and its
-// head is on the default branch. B-210: the lander deletes a merged branch on origin; without it there, such a commit
-// must still be in the branch, so it landed too (a lane that dropped its commit and followed the default branch has
-// landed nothing). A cherry-pick or a rebase that picked commits counts too while the branch still has it. Only what
-// the branch did since it was last renamed or created anew counts, and only a commit made in this worktree (its own
-// HEAD log has it): one that just checked a landed branch out may be for the next task (reviews of #681).
+// head is on the default branch. B-210: such a commit must still be in the branch, whether origin has the branch or
+// the lander deleted it: a lane that dropped its commit and followed the default branch has landed nothing, and the
+// commit can be on origin's branch only. A cherry-pick or a rebase that picked commits counts too. Only what the
+// branch did since it was last renamed or created anew counts, and only a commit made in this worktree (its own HEAD
+// log has it): one that just checked a landed branch out may be for the next task (reviews of #681).
 function unmerged(root, w, main, tip) {
-  if (w.detached || !w.branch) return "detached, not a coding job's";
   if (!tip) return `no origin/${main} to compare with`;
+  if (w.detached || !w.branch) return "detached, not a coding job's";
   if (w.branch === main) return `on ${main}`;
   if (!ancestor(root, w.head, tip)) return `its commits are not on ${main}`;
   const log = (dir, name) =>
@@ -280,17 +280,15 @@ function unmerged(root, w, main, tip) {
       ? [commit]
       : [],
   );
-  const inBranch = ([commit]) => ancestor(root, commit, w.head);
-  const authored = since.filter(([, message]) => AUTHORED.test(message));
-  const onOrigin = git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`);
-  const made = [
-    ...(onOrigin ? authored : authored.filter(inBranch)),
-    ...since.filter(([, message]) => CHERRY_PICKED.test(message)).filter(inBranch),
-    ...since
-      .filter(([commit, message]) => message.includes(' (finish): ') && rebased.includes(commit))
-      .filter(inBranch),
-  ];
-  if (!made.length) return 'no commit of its own in its logs, its task may not have started';
+  const made = since
+    .filter(
+      ([commit, message]) =>
+        AUTHORED.test(message) ||
+        CHERRY_PICKED.test(message) ||
+        (message.includes(' (finish): ') && rebased.includes(commit)),
+    )
+    .filter(([commit]) => ancestor(root, commit, w.head));
+  if (!made.length) return 'no commit of its own in its logs and on its branch, its task may not have started';
   const here = new Set(
     own.map(([commit, message]) => (AUTHORED.test(message) || CHERRY_PICKED.test(message) ? commit : '')),
   );
