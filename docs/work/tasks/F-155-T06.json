@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Tests that fail first (tools/test-work-items.mjs, test-tools.mjs, test-backlog-index.mjs): a step's history takes entries { date, text, pr?, train?, commit? }; the task catalog and check:backlog refuse a malformed one, with the limits evidence has; check:backlog refuses a branch that changes or removes one already on the default branch; the backlog index carries steps.history; the rules say so; core and tools copies match. No tool writes the field yet and the lander is unchanged",
-    "2026-12-22, implemented in #694, tests first; the live index gets the column at the 🚦 Coordinator's next Harness update"
+    "2026-12-22, implemented in #694, tests first; the live index gets the column at the 🚦 Coordinator's next Harness update",
+    "2026-12-22, after the review of #694: a commit id that is a number or a list is refused too (#697), tests first"
   ],
   "dependsOn": [
     "F-155-T02"
@@ -37,6 +38,10 @@
     {
       "pr": 694,
       "note": "the change"
+    },
+    {
+      "pr": 697,
+      "note": "commit is a string"
     }
   ],
   "areas": [

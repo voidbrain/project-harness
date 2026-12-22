@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T16:56:46.969Z",
+  "reviewed": "2026-12-22T17:17:40.913Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -75,7 +75,7 @@
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
     "tools/task-claims.mjs": "4bd49d69ec65ddc31cd24190045935868f797024476253da8c984a469c44a436",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "b741e3a951421702a3dffa37074dd0e4dc336c275152b1a98aba3c7f150e82bb"
+    "tools/work-items.mjs": "34c7e301148fd1cf11f4edef81fb124683ac742fdcc118dc694c2bd8cdb7bee5"
   },
   "measurements": {
     "samples": 3,
@@ -703,6 +703,12 @@
       "disposition": "implemented",
       "target": "core/tools/check-backlog.mjs",
       "evidence": "F-155-T05 and F-155-T06 (#694): check:backlog reads a UI step's side-by-side in its evidence field, and a step can hold its landing history (history), checked and only growing like evidence; the task catalog and the backlog index carry it; tests first; feature-plans.md, records.md, records-json.md and parallel-work-tasks.md name the fields; no safeguard removed, nothing writes history yet"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-backlog.mjs",
+      "evidence": "F-155-T06 (#697): a history entry's commit must be a string in check:backlog and the task catalog, from the review of #694; tests first; no rule changed"
     }
   ]
 }
