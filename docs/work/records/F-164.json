@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-164",
+  "kind": "feature",
+  "title": "Records-only PRs skip the heavy CI steps in every project",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

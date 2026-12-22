@@ -28,6 +28,16 @@ jobs:
         with:
           node-version: 22
 
+      # F-164-T01: before any step that writes a file. An empty output (main, a train, a plan that fails) runs every step.
+      # main's copy decides, so a change to the planner cannot skip its own tests.
+      - name: Records only, or everything?
+        id: plan
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
+        continue-on-error: true
+        run: |
+          git show origin/main:tools/verification.mjs > "$RUNNER_TEMP/verification.mjs"
+          node "$RUNNER_TEMP/verification.mjs" --github-output
+
       - run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Dependency audit
@@ -78,7 +88,11 @@ jobs:
       - name: Standalone skills are self-contained
         run: npm run check:skills
 
+      - name: Tests that read this repository's own records (always)
+        run: npm run test:records
+
       - name: Copied tools against fixtures
+        if: steps.plan.outputs.records_only != 'true'
         run: npm run test:tools
 
       - name: Optional integration recommendation metadata

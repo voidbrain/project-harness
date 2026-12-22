@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b3d0d67`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 42.5 h across 29 open steps of 5 features and 16 other records. Generated from the task files.
+**Remaining effort:** 46.5 h across 30 open steps of 6 features and 16 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1687,6 +1687,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-212-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-164"></a>[✨ F-164](#top)
+
+**Records-only PRs skip the heavy CI steps in every project**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-164-T01 — Verification level "records": on by default, heavy steps skipped only for a records-only PR (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The verification planner is off in every project but NERV, so a PR that changes only records runs every test and browser step. The planner as it is needs groups, a full-suite marker job and a full run every ten merges, too much for a project with one short CI job. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
+| **Reproduce** | Open a PR that changes only docs/work/** in a project with verification.enabled false: its CI runs the whole suite. check:freshness does not say the planner is off. |
+| **Check** | A project on the records level skips only its heavy steps on a records-only PR, says why in the summary and runs everything on any other change, on trains, on main and when the plan fails; new and reconciled projects get it by default; check:freshness names a project where it is off without a recorded reason. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-164-t01"></a>F-164-T01 — Verification level "records": on by default, heavy steps skipped only for a records-only PR | — | 0 h | 4 h | Implemented; verification pending | agent-speed | PR #676 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-164.md) · [Notes](work/notes/F-164/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-164-T01: PR #676 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

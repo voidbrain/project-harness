@@ -192,7 +192,9 @@ test('B-146: an enforced due audit prints an error naming the due areas and what
     mkdirSync(join(root, 'tools'));
     for (const file of ['check-freshness.mjs', 'impact-map.mjs', 'check-audits.mjs'])
       copyFileSync(new URL('./' + file, import.meta.url), join(root, 'tools', file));
-    put(root, '.harness.json', JSON.stringify({ version: '2.2.2', audit: { enforce: true } }));
+    // F-164-T01 (deliberate change): the planner is off with its reason, so the three warnings stay the same
+    const verification = { enabled: false, reason: 'Fixture: no CI.' };
+    put(root, '.harness.json', JSON.stringify({ version: '2.2.2', audit: { enforce: true }, verification }));
     const run = (...args) =>
       spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs'), ...args], { cwd: root, encoding: 'utf8' });
     let r = run('--github');
