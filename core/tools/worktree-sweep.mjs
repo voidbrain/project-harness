@@ -220,6 +220,27 @@ function jobStates(path, now) {
 // A reflog message of a commit made there.
 const AUTHORED = /^commit(?: \((?:amend|merge)\))?:/;
 
+// B-224: the first commit (a short hash) this worktree made with HEAD detached that no branch, remote branch or tag
+// holds, so only its HEAD log names it and `git worktree remove` would let git delete it later; null when none. Detached
+// is read from the log: `checkout: moving from X to <hash>` starts it, a move to a branch name ends it. A commit amended
+// or rebased on a branch is unreachable too, but was never made detached.
+function detachedWork(root, w) {
+  const entries = (git(w.path, 'reflog', 'show', '--format=%H %gs', 'HEAD') ?? '').split('\n').reverse();
+  let detached = false;
+  for (const entry of entries) {
+    const [commit, message] = [entry.split(' ')[0], entry.slice(entry.indexOf(' ') + 1)];
+    const moved = /^checkout: moving from .+ to (.+)$/.exec(message);
+    if (moved) detached = /^[0-9a-f]{7,40}$/.test(moved[1]);
+    else if (
+      detached &&
+      AUTHORED.test(message) &&
+      git(root, 'for-each-ref', '--count=1', '--contains', commit, 'refs/heads', 'refs/remotes', 'refs/tags') === ''
+    )
+      return commit.slice(0, 8);
+  }
+  return null;
+}
+
 // B-200-T01: a coding job's worktree, `<repo>.worktrees/job-<id>` as a job runner makes it: its id; null for any other
 // worktree.
 function jobId(root, w) {
@@ -418,7 +439,12 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     };
     // Why it is not removed, said with whatever is done instead.
     const job = tip && id && w.detached;
-    const why = active() || (job ? jobUnmerged(root, w, main, tip, id) : unmerged(root, w, main, tip)) || holds(w);
+    const lost = detachedWork(root, w);
+    const why =
+      active() ||
+      (job ? jobUnmerged(root, w, main, tip, id) : unmerged(root, w, main, tip)) ||
+      (lost && `commit ${lost} was made detached and no branch, remote branch or tag holds it`) ||
+      holds(w);
     if (!why) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');

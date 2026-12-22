@@ -4,9 +4,10 @@
   "parent": "B-224",
   "title": "Keep a worktree whose HEAD log alone names a commit made detached (failing test first)",
   "goal": "Keep a worktree whose HEAD log alone names a commit made detached (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A worktree whose HEAD log has a commit made with HEAD detached that no branch, remote branch or tag holds is kept with the reason; an amended or rebased commit, unreachable in every normal lane, does not keep one; a landed job worktree still goes."
+    "A worktree whose HEAD log has a commit made with HEAD detached that no branch, remote branch or tag holds is kept with the reason; an amended or rebased commit, unreachable in every normal lane, does not keep one; a landed job worktree still goes.",
+    "2026-12-23, implemented on the job branch: detachedWork in worktree-sweep.mjs reads the HEAD log (a checkout to a hash starts detached, a checkout to a branch ends it); two tests, committed first. The new tests could not run in the job sandbox (git init there is refused), so CI runs them first."
   ],
   "dependsOn": [],
   "resources": [
