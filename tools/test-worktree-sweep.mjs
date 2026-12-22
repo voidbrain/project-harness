@@ -711,6 +711,25 @@ test('B-224-T01: a commit only the worktree itself names keeps it; one a tag hol
   assert.ok(!existsSync(dir), r.out);
 });
 
+test('B-224-T01: however HEAD was detached, and for a cherry-pick too, the commit keeps the worktree', (t) => {
+  for (const [to, make] of [
+    ['origin/main', ['commit', '-q', '--allow-empty', '-m', 'aside']],
+    ['v1', ['commit', '-q', '--allow-empty', '-m', 'aside']],
+    ['HEAD^{commit}', ['commit', '-q', '--allow-empty', '-m', 'aside']],
+    ['HEAD~1', ['cherry-pick', '-x', 'ways']],
+  ]) {
+    const { root, dir } = landedLane(t, 'ways');
+    git(root, 'tag', 'v1', 'origin/main');
+    git(dir, 'checkout', '-q', '--detach', to);
+    git(dir, ...make);
+    git(dir, 'switch', '-q', 'ways');
+    const r = sweep(root, '--apply', '--idle', '0');
+    assert.equal(r.code, 0, r.out);
+    assert.ok(existsSync(join(dir, 'src/a.txt')), `${to}\n${r.out}`);
+    assert.match(r.out, /only its own log names the commit/, to);
+  }
+});
+
 // refs/bisect and refs/worktree belong to one worktree: git deletes them with it (review of #704).
 test('B-224-T01: a commit held only by a ref of the worktree itself keeps it', (t) => {
   for (const hold of [
