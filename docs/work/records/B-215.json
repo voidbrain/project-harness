@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-215",
+  "kind": "bug",
+  "title": "check:conventions' entity registry misses a shared type imported through an export * barrel",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
