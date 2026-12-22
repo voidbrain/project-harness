@@ -730,6 +730,57 @@ test('merge-when-green --wait: a lock that goes away while it is read is waited 
   assert.deepEqual(f.log(), ['merge 7']);
 });
 
+test('merge-when-green --wait: a lock another waiter links while it is read is waited for; one that stays unreadable is refused (F-162-T02)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  mkdirSync(dirname(f.lock), { recursive: true });
+  const other = JSON.stringify({ pid: 2 ** 22 + 7, prs: ['5'] });
+  writeFileSync(f.lock, other);
+  // the lock goes away before the read, and another waiter's lock is there right after it
+  const swaps = `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
+    const { linkSync: link, readFileSync: read } = fs; let gone, done = false;
+    fs.linkSync = (from, to) => { try { link(from, to); } catch (e) { if (!done) { done = true; gone = to; fs.rmSync(to); } throw e; } };
+    fs.readFileSync = (file, ...a) => { try { return read(file, ...a); } catch (e) { if (file === gone) { gone = undefined; fs.writeFileSync(file, ${JSON.stringify(other)}); } throw e; } };
+    syncBuiltinESMExports();`;
+  const NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(swaps)}`;
+  const r = f.run(['--wait', '--one', '7'], f.dir, 60_000, { NODE_OPTIONS });
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(f.log(), ['merge 7']);
+  f.state({ 7: f.pr(7) });
+  writeFileSync(f.lock, '');
+  const unreadable = f.run(['--wait', '--one', '7'], f.dir, 60_000);
+  assert.equal(unreadable.code, 10, unreadable.out);
+  assert.match(unreadable.out, /cannot be read/);
+  assert.deepEqual(f.log(), []);
+});
+
+test('merge-when-green --wait: refused when the repository is unknown; without it nothing changes (F-162-T02)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  const r = f.run(['--wait', '--one', '7'], f.dir, 60_000, { GH_REPO: '' });
+  assert.equal(r.code, 64, r.out);
+  assert.match(r.out, /--wait needs to know the repository.*GH_REPO/);
+  assert.deepEqual(f.log(), []);
+  const plain = f.run(['--one', '7'], f.dir, 60_000, { GH_REPO: '' });
+  assert.equal(plain.code, 0, plain.out);
+  assert.deepEqual(f.log(), ['merge 7']);
+});
+
+test('merge-when-green --wait: repeats its line every ten rounds with the holder and the time waited (F-162-T02)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  mkdirSync(dirname(f.lock), { recursive: true });
+  const standIn = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'merge-when-green-stand-in']);
+  t.after(() => standIn.kill('SIGKILL'));
+  writeFileSync(f.lock, JSON.stringify({ pid: standIn.pid, prs: ['5'] }));
+  const lander = f.start(['--wait', '--one', '7', '--every', '0.1']);
+  const line = new RegExp(`still waiting after \\d+ s.*PID ${standIn.pid}\\) is landing #5`, 'g');
+  await until(() => lander.out().match(line)?.length >= 2);
+  assert.equal(lander.out().match(/^waiting for the landing queue/gm).length, 1);
+  standIn.kill('SIGKILL');
+  assert.equal((await lander.ended).code, 0, lander.out());
+});
+
 test('merge-when-green: a git fetch that fails is retried, then the train lands (F-162-T01)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
   f.state({ 7: f.pr(7), 8: f.pr(8) });
