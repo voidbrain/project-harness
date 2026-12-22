@@ -17,6 +17,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -3671,6 +3672,8 @@ test('B-215-T02: check-conventions names a shared default class or interface, an
 
 // B-204-T01: the avoid-any rule reads code, not prose: the word in a string, a template literal's text or a comment is
 // not a type; a real any (annotation, as any, <any>, inside a template literal's expression) is.
+// The cases need the real parser, so the fixture's typescript is this repository's own.
+const REAL_TYPESCRIPT = `module.exports=require(${JSON.stringify(createRequire(import.meta.url).resolve('typescript'))});`;
 test('B-204-T01: check-conventions reports a real any type, not the word in a string, template text or comment', (t) => {
   const dir = tmp(t);
   cpSync(
@@ -3679,7 +3682,7 @@ test('B-204-T01: check-conventions reports a real any type, not the word in a st
   );
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'src/app/prose.ts': [
       "const a = 'gone: any commits';",
       'const b = "it is a as any thing";',
@@ -3708,6 +3711,48 @@ test('B-204-T01: check-conventions reports a real any type, not the word in a st
   for (const line of [1, 2, 3, 4, 5])
     assert.match(r.out, new RegExp(`src/app/real\\.ts:${line}: avoid any; use unknown`), r.out);
   assert.doesNotMatch(r.out, /prose\.ts/);
+});
+
+// Review of #685: a reader that finds strings and comments itself loses its place after an emoji (two string positions)
+// or a regular expression that holds a quote; and any is a type wherever it stands, not only after a colon.
+test('B-204-T01: an emoji, a regular expression or the place of the type does not mislead the avoid-any rule', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    'src/app/prose.ts': [
+      `const a = '${'\u{1F600}'.repeat(6)}'; const b = "x: any";`,
+      'const c = (s: string) => /[`"]/.test(s); const d = "x: any";',
+      "function f(s: string) { return /'/.test(s) ? 'x: any' : 'y as any'; }",
+      'const e = { any: 1 }; const g = e.any;',
+      '',
+    ].join('\n'),
+    'src/app/prose.html': '<p>Pick one: any will do</p>\n',
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  const real = [
+    `/* ${'\u{1F600}'.repeat(12)} */ let a = 1;`,
+    `const s = '${'\u{1F600}'.repeat(12)}'; let b: any;const c = "aaaaaaaaaaaaaaaaaaaaaaa";`,
+    'const d = (s: string) => /`/.test(s); let e: any;',
+    'function f(s: string) { return /[\'"]/.test(s) as any; }',
+    "const glob = 'src/*'; let g: any; const h = '*/';",
+    'type Row = Record<string, any>;',
+    '',
+  ];
+  write(dir, { 'src/app/real.ts': real.join('\n') });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  const lines = [...r.out.matchAll(/^(\S+): avoid any; use unknown$/gm)].map((m) => m[1]);
+  assert.deepEqual(
+    lines,
+    [2, 3, 4, 5, 6].map((n) => `src/app/real.ts:${n}`),
+    r.out,
+  );
 });
 
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
