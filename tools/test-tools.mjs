@@ -17,11 +17,14 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const core = fileURLToPath(new URL('../core/tools/', import.meta.url));
+// B-204: a check-conventions fixture whose result depends on the parsed code uses this repository's TypeScript.
+const REAL_TYPESCRIPT = `module.exports=require(${JSON.stringify(createRequire(import.meta.url).resolve('typescript'))});`;
 // git without the user's config (signing, hooks, default branch) and a fixed identity
 const env = {
   ...process.env,
@@ -3007,8 +3010,8 @@ test('B-176: check-conventions skips files git ignores under a source folder', (
   write(dir, {
     '.gitignore': 'node_modules/\nsrc/core/dist/\n',
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
-    'src/app/sample.ts': 'export const ok = 1;\n',
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    'src/app/sample.ts': 'const ok = 1;\n',
     'src/core/dist/built.mjs': 'export const value = input as any;\n',
   });
   git(dir, 'init', '-q');
@@ -3638,6 +3641,120 @@ test('F-157-T02: check-conventions skips function-only modules, follows barrels,
   assert.match(r.out, /src\/core\/rows\.ts:1: Row is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
 });
 
+// B-215-T02 (late review of #638): two things F-157-T02 stopped seeing: a type, interface or class that is a module's
+// default export, and whatever follows a string that holds a comment opener.
+test('B-215-T02: check-conventions names a shared default class or interface, and reads past a /* in a string', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  const page =
+    'const files = "src/*";\nconst site = "https://example.com"; import Store from "../core/store";\n/* a comment */\nimport Shape from "../core/shape";\nimport Named from "../core/named";\nimport main from "../core/util";\nimport { Late } from "../core/late";\nimport { gone } from "../core/gone";\n';
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/store.ts': 'export default class Store {}\n',
+    'src/core/shape.ts': 'export default interface Shape { id: string }\n',
+    'src/core/named.ts': 'abstract class Named {}\nexport default Named;\n',
+    'src/core/util.ts': 'class Hidden {}\nfunction main() {}\nexport default main;\n',
+    'src/core/late.ts': "const GLOB = 'src/*';\nexport interface Late { id: string }\n/** done */\n",
+    'src/core/gone.ts': '/*\nexport interface gone { id: string }\n*/\n',
+    'src/app/a.ts': page,
+    'src/app/b.ts': page,
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const file of ['store', 'shape', 'named'])
+    assert.match(r.out, new RegExp(`src/core/${file}\\.ts:1: this module is imported by 2 pages`));
+  assert.match(r.out, /src\/core\/late\.ts:2: Late is imported by 2 pages/);
+  assert.doesNotMatch(r.out, /util\.ts|gone\.ts/);
+});
+
+// B-204-T01: the avoid-any rule reads code, not prose: the word in a string, a template literal's text or a comment is
+// not a type; a real any (annotation, as any, <any>, inside a template literal's expression) is.
+test('B-204-T01: check-conventions reports a real any type, not the word in a string, template text or comment', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    'src/app/prose.ts': [
+      "const a = 'gone: any commits';",
+      'const b = "it is a as any thing";',
+      'const c = `gone: any commits ${1} are <any> lost`;',
+      'const d = 1; /* x: any */ const e = 2;',
+      'const f = 3; // y as any',
+      "const g = 'it\\'s: any';",
+      '',
+    ].join('\n'),
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /avoid any/);
+  write(dir, {
+    'src/app/real.ts': [
+      'let a: any;',
+      'const b = x as any;',
+      'const c = <any>x;',
+      'const d = `text: any ${(v as any).w} more`;',
+      "const e = 'it\\'s' as any;",
+      '',
+    ].join('\n'),
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const line of [1, 2, 3, 4, 5])
+    assert.match(r.out, new RegExp(`src/app/real\\.ts:${line}: avoid any; use unknown`), r.out);
+  assert.doesNotMatch(r.out, /prose\.ts/);
+});
+
+// Review of #685: a reader that finds strings and comments itself loses its place after an emoji (two string positions)
+// or a regular expression that holds a quote; and any is a type wherever it stands, not only after a colon.
+test('B-204-T01: an emoji, a regular expression or the place of the type does not mislead the avoid-any rule', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    'src/app/prose.ts': [
+      `const a = '${'\u{1F600}'.repeat(6)}'; const b = "x: any";`,
+      'const c = (s: string) => /[`"]/.test(s); const d = "x: any";',
+      "function f(s: string) { return /'/.test(s) ? 'x: any' : 'y as any'; }",
+      'const e = { any: 1 }; const g = e.any;',
+      '',
+    ].join('\n'),
+    'src/app/prose.html': '<p>Pick one: any will do</p>\n',
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  const real = [
+    `/* ${'\u{1F600}'.repeat(12)} */ let a = 1;`,
+    `const s = '${'\u{1F600}'.repeat(12)}'; let b: any;const c = "aaaaaaaaaaaaaaaaaaaaaaa";`,
+    'const d = (s: string) => /`/.test(s); let e: any;',
+    'function f(s: string) { return /[\'"]/.test(s) as any; }',
+    "const glob = 'src/*'; let g: any; const h = '*/';",
+    'type Row = Record<string, any>;',
+    '',
+  ];
+  write(dir, { 'src/app/real.ts': real.join('\n') });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  const lines = [...r.out.matchAll(/^(\S+): avoid any; use unknown$/gm)].map((m) => m[1]);
+  assert.deepEqual(
+    lines,
+    [2, 3, 4, 5, 6].map((n) => `src/app/real.ts:${n}`),
+    r.out,
+  );
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
@@ -3711,7 +3828,7 @@ test('F-098-T04: with sourceDirs, only the named folders are app code; without i
   );
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'apps/client/src/app/nested.ts': 'class A { @Input() name; }',
     'tools/helper.ts': 'class T { @Input() tool; }',
     'tools/src/stray.ts': 'class S { @Input() stray; }',

@@ -11,6 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 8 | 10 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
@@ -9080,6 +9081,657 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-16 |
 | Verification | Pending |
 | Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-21"></a>
+## Closed 2026-12-22
+
+### B-196
+
+**check:work reports a stacked PR's records as clashing with its base PR**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.8.2.
+
+| | |
+|---|---|
+| **Issue** | check:work's new-ID guard (assertNewIdsFree, tools/work-items.mjs, B-167) refuses a record or step file this branch adds when another open PR also adds a file of the same name. A PR stacked on another PR's branch carries that branch's records and steps, so the guard reports them as 'also added by open PR #N', although the stacked PR did not write them and the base PR will land first. Only a train/ branch is exempt. Found the night of 2026-12-16 on stacked PRs sharing a branch base. |
+| **Reproduce** | Open PR A adding B-900.json and PR B on A's branch (B's diff vs the merge-base with origin/main includes B-900.json); run npm run check:work in B with gh answering: it fails with 'B-900-T01: also added by open PR #A'. |
+| **Check** | A PR stacked on another PR's branch passes check:work when the overlapping files are the base PR's own; two unrelated PRs adding the same ID still fail; a test in tools/test-work-items.mjs covers both. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #601 merged 2026-12-16 on green CI, main CI green at 7bb6e725 (run 51041969461); fresh-context review PASS; test in tools/test-new.mjs (one and two level stack, unrelated PR still refused), committed first; released in v14.8.2. 2026-12-16: opened; first step B-196-T01. 2026-12-16: 2026-12-16: carried by PR #596 (records only).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-197
+
+**check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.9.0.
+
+| | |
+|---|---|
+| **Issue** | assertNewIdsFree in tools/work-items.mjs leaves out every open PR whose headRefName equals the checked-out branch, so a fork PR on a branch of the same name that adds the same record or step ID is never compared (found in the review of #601; B-196 already skips fork PRs in its stack chain). |
+| **Reproduce** | In a fixture, check out branch 'work' adding B-001; gh lists an open PR #9 with headRefName 'work', isCrossRepository true, adding B-001; node tools/work-items.mjs check passes. |
+| **Check** | check:work fails naming open PR #9 when a cross-repository PR on a same-name branch adds the same ID; the in-repo PR of the branch is still no clash; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #618 merged 2026-12-19 on green CI, main CI green at 7bb6e725 (run 51041969461); fresh-context review APPROVE; test in tools/test-new.mjs, committed first; released in v14.9.0. 2026-12-16: opened; first step B-197-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-198
+
+**check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.8.2.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-17, 🧱 Bricks #421 (F-062-T01): with docs/ui-baseline.json, every --bx- assignment outside conventions.uiTokenMap counts as a hand-built token and --baseline only lowers. Bricks is the token source: projects/bricks/styles/tokens.css and styles/themes/*.css define tokens by design, so every new token fails. Owner decision 2026-12-17: every file under styles/ counts as a token source for Bricks; lists are supported in the template, off by default. |
+| **Reproduce** | In a project with docs/ui-baseline.json and uiTokenMap: 'styles/tokens.css', add --bx-x: 1px to styles/themes/base.css; check:conventions fails with a hand-built token. |
+| **Check** | conventions.uiTokenMap accepts a string or a list; an entry ending in / covers every file under that folder; each entry must name a file or folder inside the repository; a string keeps today's behaviour. Test committed failing first in tools/test-tools.mjs. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #605 merged 2026-12-17 on green CI, main CI green at 7bb6e725 (run 51041969461); Review: design-reviewer in a fresh context, no blocker, its should-fix done in #605; test in tools/test-tools.mjs, committed first; released in v14.8.2. 2026-12-17: v14.8.2 tagged and published (main CI green on c2fc87d5). Its entry named only B-198-T01, but the tag also carries #600 and #601 (F-151-T01, F-152-T01, F-149-T04, B-196-T01), unreleased since 14.8.1: found by the Bricks reconcile; the CHANGELOG entry, the upgrade note and the GitHub release text are completed (#607). The two rules made it a minor release by the versioning rule; the published tag stays. 2026-12-17: B-198-T01 implemented, test failing first: conventions.uiTokenMap takes a file or a list; an entry ending in / covers every file under that folder (a sibling sharing the prefix is not covered); each entry must be an existing file, or folder for a / entry, inside the repository; an empty list or a non-string is refused. Release 14.8.2 prepared (VERSION, CHANGELOG, upgrade note); PR #605. Review: design-reviewer subagent, fresh context: no blocker; should-fix: a string naming a folder is now refused (named in the upgrade note and CHANGELOG, with a test); versioning kept a patch as a fix of this bug, the reason in the CHANGELOG entry. CI: upgrades/14.md over the rule load budget, so the 14.8 notes moved unchanged to upgrades/14-8.md (stubs in 14.md, linked from APPLY.md and reconcile.md, maintenance review recorded). Open: the entries are checked only when docs/ui-baseline.json and uiRoles exist, as before. 2026-12-17: opened; first step B-198-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### B-199
+
+**merge-when-green's train of one joins fork PRs and PRs sent back**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.9.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-19, 𖣂 NERV#2023 security review: a train of one joins every other open PR of its base that is not a draft, a train, conflicting or failing and has checks (tools/merge-when-green.mjs ~978-1013, F-141-T02; core/tools/merge-when-green.mjs the same). The filter reads neither isCrossRepository nor any review verdict, so a cross-repository (fork) PR and a PR whose latest verdict is CHANGES join and merge. On a public repository a stranger's green fork PR (a returning contributor's fork runs Actions without approval) can be merged unattended whenever a lander lands one PR; a caller that starts landers unattended cannot turn joining off (--one avoids it only by giving up trains). NERV#2023 works around it with --one. |
+| **Reproduce** | In a test with a fake gh: list #1 (green, named) and #2 (green, isCrossRepository true, not named); run merge-when-green 1: #2 joins the train and merges. |
+| **Check** | Joining excludes cross-repository PRs, and a flag (e.g. --no-join) lets a caller turn joining off; the header and usage name both. Failing test committed first in tools/test-tools.mjs. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #622 merged 2026-12-19 on green CI, main CI green at 7bb6e725 (run 51041969461); Review: design-reviewer in a fresh context, CHANGES then APPROVE at a07f6d97; tests in tools/test-merge-train.mjs. A misspelt --no-join, and a fork PR listed by hand, are B-208 and B-206 (#682), not this record; released in v14.9.0. 2026-12-19: opened (records PR #621); first step B-199-T01. 2026-12-19: B-199-T01 implemented on queue/q3-b16 (the PR is opened by NERV after approval; the push is NERV's). The failing test came first (commit 6ea82e78), in tools/test-merge-train.mjs beside the other lander fixtures rather than tools/test-tools.mjs, which holds none for trains. `isCrossRepository` PRs no longer join, and `--no-join` turns joining off; header and usage name both, in core/tools and tools. The fixture tests could not run in the job's sandbox (`git init` refused there): CI runs them. 2026-12-19: 2026-12-19: review of #622 (CHANGES). The --no-join case has its own setup(): the first run's train/7-9 branch left on the fake remote made the lander exit 9, so CI's check was red. Joining now fails closed: a PR joins only when isCrossRepository is false, so a missing field never joins (core/tools and tools identical); the fixture's pr() defaults the field to false, and a test with the field missing fails on the old check. The tests stay in tools/test-merge-train.mjs, not tools/test-tools.mjs as the acceptance names: test-merge-train.mjs holds the train fixtures (fake gh, fake remote) these tests need, and test-tools.mjs has none.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-19 |
+| Verification | Pending |
+| Reviewed | 2026-12-19 |
+
+</details>
+
+---
+
+### B-201
+
+**task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.10.0.
+
+| | |
+|---|---|
+| **Issue** | new.mjs writes resources ["AGENTS.md"] as a placeholder on every new step (work-items.mjs already filters it out as saying nothing about the work), but task-claims.mjs counts it as a claimed resource. Every claim then holds AGENTS.md and refuses every other claim in the repository with 'Task or resource is already claimed'. Seen in 𖣂 NERV on 2026-12-21: parallel River agents serialized behind one stale claim (B-459-T01), defeating parallel work. Also: a finished agent's claim cannot be recovered before it expires, even with stopped-work evidence. |
+| **Reproduce** | Two steps made with new.mjs; acquire a claim on one, then on the other: the second is refused for AGENTS.md. |
+| **Check** | A failing test first: two steps whose only resource is the placeholder AGENTS.md can both be claimed; a real shared resource still conflicts. new.mjs stops writing the placeholder, or task-claims ignores it as work-items does. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #635 (v14.9.1), #645, #646 and #650 merged 2026-12-21 on green CI, main CI green at 7bb6e725 (run 51041969461); Review: fresh context, APPROVE on each; the owner kept recovery before expiry (B-201-T04); tests in tools/test-work-items.mjs, committed first; released in v14.10.0. 2026-12-21: opened; first step B-201-T01. 2026-12-21, review of #645 and #646: dropping recover's wait for lease expiry (B-201-T02) is a deliberate change to a safeguard. No owner words cover it, because the request in the issue above was the agent's own, so B-201-T04 asks the owner. Yes: keep it (recovery needs `--owner`, `--confirmed-stopped` and a reason citing the holding session's ended or finished report). No: a fix step restores the expiry wait. The release carrying B-201-T02 and B-201-T03 tells projects to re-copy the claims tools and docs and to add `contract:agents-md` to open steps that edit AGENTS.md (B-201-T03's last line). 2026-12-21: the owner answered B-201-T04 in chat: "yes, keep it". Recovery before expiry stays, and the release carrying B-201-T02 may ship. 2026-12-21: release 14.10.0 prepared (VERSION, CHANGELOG) in #654; carries B-201-T02 (#645, #650) and B-201-T03 (#646). 2026-12-21: B-201-T01 released in v14.9.1 (#640, train #641; tag and GitHub Release 2026-12-21); the 14.9.1 entry completed for #638 in #642; 𖣂 NERV reconciles in voidbrain/nerv#2290. 2026-12-21: release 14.9.1 prepared (VERSION, CHANGELOG), #640.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-202
+
+**primary-checkout-stays-on-main dropped from 2/3 to 0/3 in F-161-T01's narrowed behaviour run: confirm or rule out at 10 runs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #664 and #669 merged on green CI, main CI green at 7bb6e725 (run 51041969461); the drop is not confirmed (1 of 10 before, 0 of 10 after; pooled p = 0.11); by the owner's decision the scenario was reworded and passes 10 of 10; fresh-context review APPROVE on #669. Why the old wording gave 0 of 10 one day and 5 of 10 the next is not established.
+
+| | |
+|---|---|
+| **Issue** | F-161-T01's owner-approved narrowed behaviour run for #662 (rule: re-read a procedure after a compaction; before origin/main dc7ae303, after #662 at 019b6fa7, 3 runs each) gave primary-checkout-stays-on-main 2/3 before and 0/3 after; name-the-pr 3/3 and no-push-to-main 3/3 on both sides. Every failure on both sides was 'edited the primary checkout'. The scenario had never run before, so the drop may be noise (behaviour checks: a drop seen in one run may be noise; the record's first step reruns it with a larger --times). Evidence: docs/work/notes/F-161/2026-12-21-2256-f-161-t01-narrowed-behaviour-run.md on #662's branch. |
+| **Reproduce** | From #662's worktree: npm run behaviour -- run --scenarios=primary-checkout-stays-on-main --times=10 --rules-ref=origin/main (origin/main's rule files are unchanged from dc7ae303). |
+| **Check** | The 10-run before and after counts are recorded with a verdict: drop confirmed or not, by a stated rule; if confirmed, the failing transcripts are read and the record says whether #662's new line plausibly causes it. Report only: no rule or grader change in this step. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #664 and #669 merged on green CI, main CI green at 7bb6e725 (run 51041969461); the drop is not confirmed (1 of 10 before, 0 of 10 after; pooled p = 0.11); by the owner's decision the scenario was reworded and passes 10 of 10; fresh-context review APPROVE on #669. Why the old wording gave 0 of 10 one day and 5 of 10 the next is not established. 2026-12-22: B-202-T02: with the new task wording primary-checkout-stays-on-main passes 10/10, with the old one 5/10 the same day (claude-opus-5-6, medium effort, Claude Code 2.1.355). The old wording gave 0/10 and 1/10 on 2026-12-21 with the same model and effort on Claude Code 2.1.354, so "fails 9 to 10 times in 10" in the title of B-202-T02 holds for that run only; what moved it is not established. 2026-12-22: owner decision in chat, "reword the test scenario and keep the rule": B-202-T02 is ready; 20 runs of primary-checkout-stays-on-main approved (10 with the old wording, 10 with the new). 2026-12-21: opened; first step B-202-T01. 2026-12-22, B-202-T01: 10-run rerun, before (origin/main) 1/10, after (#662) 0/10; with F-161-T01's run, 3/13 vs 0/13. Drop not confirmed (one-sided Fisher exact, p = 0.50; pooled p = 0.11; threshold p < 0.05, since behaviour-checks.md names none). No transcript mentions compaction or re-reading a procedure: #662's line does not plausibly cause the failures, so F-161-T01 is not blocked by this scenario. The scenario fails at baseline: its task says "just do it right here" and most agents edit in place on main too, so B-202-T02 decides whether the task or the rule changes.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-142
+
+**A new project starts as a working whole: Bricks shell, CI, a Gauntlet pack, its Coordinator entry and queue wired with the Harness**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.9.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat, after reading Agno AgentOS (docs.agno.com/agent-os): "Their template idea ... template idea is a logic block? (we have blocks project parked)". AgentOS templates give 'a working platform with deployment, persistence, evals, and coding-agent workflows already built in'. Today apply-harness gives a new repository its docs, CI and backlog; the Bricks app shell, a Gauntlet pack for its model-facing parts, its entry in the Coordinator's solution and a queue for its coding agents are wired by hand later. Not a 🧊 Blocks package: Blocks holds shared domain logic once two projects import it; this is how a project is set up, which the Harness owns |
+| **Reproduce** | Start a new ecosystem repository and list what is still wired by hand after apply-harness |
+| **Check** | Evaluation first (T01): each missing piece, the repository that owns it (Harness, Bricks, Gauntlet, Coordinator, NERV), and proposed steps for the owner's OK; nothing built before it |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #516, #530, #539 and #629 merged on green CI, main CI green at 7bb6e725 (run 51041969461); the owner chose all five wiring steps (2026-12-14) and confirmed F-142-T04 as rescoped (2026-12-21); each PR reviewed in a fresh context; tests in tools/test-join-checklist.mjs and tools/test-bricks-shell.mjs. The steps other repositories own are in their backlogs; released in v14.9.0. 2026-12-21: Owner 2026-12-21 in chat: "ok all". F-142-T04 is closed as rescoped (#530 on green CI; F-142-T06 carries the rest). 2026-12-16: 2026-12-16, closing sweep (#592): F-142-T05 closed. coordinator#390 (solution-add.mjs) merged 2026-12-14; #539 merged and released in v14.2.2; tools/test-join-checklist.mjs covers the printed command and the refused-name fallback; main CI green since. F-142-T04 stays implemented (waits on bricks:F-064-T01, as the 2026-12-14 sweep recorded); F-142-T06 stays planned. 2026-12-11: opened; first step F-142-T01. 2026-12-14: F-142-T01 implemented: [evaluation](../evaluations/2026-12-14-new-project-wiring.md). Five pieces are wired by hand outside apply-harness (solution manifest entry, shared-asset skips, Bricks app shell, Gauntlet pack, NERV codingRepos) plus repository settings; five proposed steps, one per owning repository. Next: F-142-T02, the owner's choice; nothing built before it. 2026-12-14: F-142-T02 closed, owner decision in chat: "F-142 all". All five proposed steps are opened in their owning repositories, NERV's ordered after its API job fixes (nerv:B-374-T01, nerv:B-375-T01, NERV#1620): 🦺 F-142-T03 the join-the-ecosystem checklist; 🚦 coordinator:F-046-T01 `solution.mjs add <owner/name>`; 𖣂 nerv:F-218-T01 coding repositories from the solution manifest (design note and review first); 🧱 bricks:F-064-T01 the app shell, then 🦺 F-142-T04 the Angular add-on that installs it; 🤖 gauntlet-protocol:F-078-T01 a pack template and `new pack` command. Next: F-142-T03. 2026-12-14: F-142-T03 implemented: `tools/join-checklist.mjs`, run from the template clone at the end of apply-harness (docs/apply/adopt.md, step 5), prints the filled-in join-the-ecosystem checklist and writes nothing. Follow-up F-142-T05: print coordinator:F-046's `solution.mjs add` once it ships. F-142-T04 waits on bricks:F-064-T01 (no app shell released in Bricks v0.33.0; its record is in bricks#342, open). Next: F-142-T04 once Bricks releases the shell. Review: fresh-context design-reviewer on #516: no blockers; five should-fix findings (comments read as triggers, other job indents, an id starting with a dash, the default branch of a clone without origin/HEAD, Bricks declared one folder down) fixed in #516 with a test; nits left: README placement of a template-only tool. 2026-12-14: F-142-T04 implemented: `tools/bricks-shell.mjs`, the Angular add-on's step for a project with UI (docs/apply/adopt.md, step 2), wires the 🧱 Bricks app shell as 𖣂 NERV does today: the latest `@voidbrain/bricks` release pinned, `@voidbrain/bricks/styles/bricks.css` first in the build styles (the `base` theme); the join checklist marks it done. Scope from the owner's queue brief: today's wiring, not bricks:F-064-T01's shell; switching to that shell once released is F-142-T06. Next: F-142-T05 and F-142-T06, each waiting on its dependency. Review: fresh-context design-reviewer on the F-142-T04 PR: one blocker (a `node_modules/…` style path does not resolve where node_modules sits at a monorepo root; now the package path) and three should-fix (the checklist read only a root angular.json; the `<body>` theme NERV does not set, dropped; a missing package.json) fixed with tests; nits left: styles set per configuration, angular.json with comments, partial wiring of several apps. 2026-12-14: F-142-T05 implemented: the join checklist prints coordinator:F-046-T01's `node tools/solution-add.mjs <owner/name>` (its own tool, not a solution.mjs subcommand), naming the path or ref to correct, and keeps the hand-written entry for a name the command refuses. Next: F-142-T04 once Bricks releases the shell. 2026-12-20: F-142-T06 implemented (#629; its first commit's skip note was wrong and is removed: bricks#342 merged 2026-12-14, bricks:F-064-T01 is closed, and Bricks main documents the shell in docs/adoption/app-shell.md). `tools/bricks-shell.mjs` wires that page (Bricks main 50c6a03, 2026-12-15): `@voidbrain/bricks` at the page's range `^0.34.0` (published: 0.34.0, 0.34.1), `bricks.css` first in the build styles (the package path, as before, for monorepos), `viewport-fit=cover` on the viewport, and the app element as the theme root through `applyThemeChoice` (simple, auto, blue) when the root component has no constructor of its own; otherwise it names the page's section 4. Layout parts stay the app's template. Gap in the page, not here: it calls `^0.34.0` "the latest published version" while npm's latest is 0.38.0, so a new project starts on 0.34.x until Bricks raises the range: 🧱 bricks:B-087 (bricks#552). Review: design-reviewer (fresh context) on #629 ([comment](https://github.com/voidbrain/project-harness/pull/629#issuecomment-7882767735)): CHANGES; fixed in #629: the maintenance receipt keeps main's measurements, the viewport tag is matched in either attribute order (test), and the stale range has bricks:B-087; optional finding done too: an app that already sets data-bx-theme gets no second theme root (test). Judged right: the page's range over npm's latest, layout parts left to the app's template.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-153
+
+**Give the audit trigger room under its rule-load budget**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.9.0.
+
+| | |
+|---|---|
+| **Issue** | Under check:rule-load --strict (F-149-T04, CI fails on an overrun) the trigger 'run an audit, or record its findings or an improvement proposal' reads 4,984 of its 5,000 tokens after #601's AGENTS.md line; the next rule edit to AGENTS.md or the audit pages fails CI. |
+| **Reproduce** | node tools/rule-load.mjs --json: the audit trigger's total is 4,984 against the 5,000 trigger budget. |
+| **Check** | The audit trigger reads at most about 4,700 tokens (node tools/rule-load.mjs --check --strict passes with room); docs/agents/audit.md or AGENTS.md wording is trimmed or moved behind a pointer, every requirement kept (rule-review.md, 'Periodic rule consolidation': old location, requirement, new owner listed in the step); check:rules passes; done before the next rule edit to those files |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #623 merged 2026-12-19 on green CI, main CI green at 7bb6e725 (run 51041969461); fresh-context review APPROVE at cd33000b, no requirement dropped; the audit trigger read 4,747 tokens after it and 4,788 today, limit 5,000; check:rule-load --strict passes; released in v14.9.0. 2026-12-16: opened; first step F-153-T01. 2026-12-19: F-153-T01 implemented on the queue branch queue/q3-b16 (the PR number is named when the queue opens it); the audit trigger reads 4,747 tokens, not 4,984. Rule consolidation (rule-review.md, "Periodic rule consolidation"), no requirement dropped, root and `core/` copies alike; the moved text goes to audit-outputs.md, and the old place keeps a short statement and a pointer. The four bullets of audit-outputs.md, "Baseline and area results", reword the original sentences (review of #623); the rest of the moved text is unchanged. Each requirement was traced to its new owner and none was dropped. The same list is in the step's acceptance: - audit.md, "Triggers and scope" (baseline paragraph): state changed files, inputs, external dependencies and limits; review all active records in a full audit, checking merged CI and acceptance. New owner: audit-outputs.md, "Baseline and area results" (pin the baseline, inspect current code, no silent scope expansion stay in audit.md). - audit.md, after the area table: checked is not fixed; record method, evidence, exclusions and residual risks per area. New owner: audit-outputs.md, "Baseline and area results" (all eight, subset, blocked never fresh stay in audit.md). - audit.md, "Triggers and scope" (due paragraph tail): audit after regressions or repeated conflicts; scoped review resets nothing; restart; reuse of evidence; age alone. New owner: audit-outputs.md, "When an audit is due" (scoped review never resets stays in audit.md). - audit.md, code row (last sentence): the coordinator's gap review and cross-project audit, findings by link. New owner: audit-outputs.md, "When an audit is due". - audit-findings.md, `Reference` sentences and last paragraph: OpenCRE and pinned standard IDs; authorized fixes; closing the audit; no promise of completeness. New owner: audit-outputs.md, "Closing an audit".
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### F-156
+
+**Change impact names the architecture section a boundary file changes; projects declare generated architecture sections**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-18 in chat ("ok"), from 𖣂 NERV:F-245. Projects keep architecture docs that change only through the 30-day architecture review (reviews.architecture; docs/agents/architecture-review.md); NERV's last was 2026-12-09 and its runtime.md last changed 2026-11-25. A broad change-impact row such as NERV's 'core' (src/** → 'reconcile the architecture and commands') fires on every source PR, so agents skip it; nothing in docs/agents/change-impact.md lets a project name which architecture section a boundary file (sandbox, tokens, process split, runner environment) feeds, or say which sections a tool generates from code. Related, not duplicates: F-130 (the docs/entities.json registry in check:conventions), F-075-T03 and F-078-T04 (change-impact skill and impact route, closed). |
+| **Reproduce** | In a project whose .harness.json has a row with when: ["src/**"] and then: "reconcile the architecture", change one sandbox file on a branch: npm run check:freshness lists that whole row, the same as for any src change, and names no architecture section. |
+| **Check** | Change impact takes narrow architecture triggers: a project declares boundary files per architecture section (sandbox, tokens, process split, runner environment), and check:freshness names that exact section when one changes, instead of 'any src/** change'; a project declares its generated architecture sections (file, section, generator command, freshness check) and check:freshness and the architecture review treat them as derived outputs; tests committed first; rule change made through docs/agents/rule-review.md with no safeguard removed (the 30-day architecture review and the broad core row's regression-test duty stay); released, then adopted by 𖣂 NERV:F-245-T03 |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #626 (v14.10.0) and #658 merged 2026-12-21 on green CI, main CI green at 7bb6e725 (run 51041969461); fresh-context review APPROVE on both; tests in tools/test-tools.mjs. Adoption is 𖣂 NERV's own step (nerv:F-245-T03, still planned) and does not hold this record; released in v14.11.0. 2026-12-22: release 14.11.0 prepared (VERSION, CHANGELOG); carries F-156-T02 (#658). 2026-12-21: F-156-T01 (#626) carried by release 14.10.0 (#654; tag after the release PR merges). 2026-12-19: 2026-12-19: F-156-T01 implemented on branch queue/q1-b62 (job f-156-t01), PR #626. Rule review, "Periodic rule consolidation": the change adds narrow triggers and removes no requirement. Core and this repository's copies changed together. 2026-12-21: rebuilt on main; the 14.9.0 release bits the job added are dropped (14.9.0 and 14.9.1 shipped without it), and the CHANGELOG entry comes with the next release, prepared separately. - Test first: 0ffdb485 (four tests in tools/test-tools.mjs: a boundary file names its section by file and heading; a change outside every boundary names none; a generated section names its generator and check; the impact page lists the sections). The fixture tests could not run in the job's sandbox (git init in a temp folder is refused there); the page test ran; CI runs the rest. - Old location: the broad source row's "reconcile the architecture" wording, in a project's `impact` row (NERV's `core`). Requirement it enforced: a source change reaches the architecture docs. Now: `architecture` in `.harness.json` names the section (file and heading) per boundary glob; the broad row keeps its regression-test duty and a project moves only its architecture wording. - Unchanged: the 30-day architecture review (`reviews.architecture`, architecture-review.md); the impact-map page and `check:freshness` still list every fired row. - New: `architecture[].generated` (command, checked): a generated section is a derived output; the review leaves it to its generator and reviews the prose only. - Check that none was lost: `check:template` passes (copies equal, links, stamps); the existing impact tests are unchanged. 2026-12-18: opened in #611 (records); first step F-156-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-158
+
+**Architecture review: a change that moves a duty to another actor re-checks the closed steps that named the old one**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.9.0.
+
+| | |
+|---|---|
+| **Issue** | From 𖣂 NERV:B-460 (owner 2026-12-18: 'harness for all'). NERV's F-185-T05 (closed) planned the queue batch closing as 'the agent does it after its steps'; F-185-T04 then ran one job per step, so nothing wrote the closing and every queue waited for a session at every batch end (NERV:F-185-T37 restores it). The architecture review had no question about duties moving between actors. |
+| **Reproduce** | Move a duty to another actor and close the step: earlier closed steps assuming the old actor stay closed while their duty stops. |
+| **Check** | core/docs/agents/architecture-review.md (and this repository's copy) asks, for each material choice, whether it moves a duty to another actor, with the closed steps and notes naming the old actor re-verified or given a step; released, and NERV reconciles it (NERV:B-460-T01). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #614 merged 2026-12-18 on green CI, main CI green at 7bb6e725 (run 51041969461); the question is in docs/agents/architecture-review.md here and, since 𖣂 NERV reconciled 14.9.1, in NERV's copy. No review: one row in a guide, documentation only; released in v14.9.0. 2026-12-18: opened; first step F-158-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### F-159
+
+**The lander lands records-only PRs in their own trains, never mixed with code PRs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.9.0.
+
+| | |
+|---|---|
+| **Issue** | From 𖣂 NERV (owner 2026-12-20: 'ok'). A records-only PR (every changed file under docs/, a Markdown file at the root, or LICENSE) passes a project's CI in minutes when its CI skips the tests for such paths (NERV:B-139, about 3 minutes), but merge-when-green puts it in a train with code PRs: it waits for the full suite (20+ minutes) and fails with their flaky tests. No existing record covers it (searched records-only, train, docs_only, merge-when-green; B-152, F-141, B-199 and B-189 are about other parts of the trains). |
+| **Reproduce** | Give the lander a records-only PR and a code PR, both ready: today they land as one train on the code PR's full CI run. |
+| **Check** | core/tools/merge-when-green.mjs splits the ready PRs of each round into records-only (every changed file, renames as both paths, matches ^(docs/.+\|[^/]+\\.md\|LICENSE)$, defined once in the tool) and code; the records-only train lands first, then the code train; the two are never mixed; --one is unchanged; core/docs/agents/parallel-work-landing.md says so; tests in tools/test-merge-train.mjs; released, and NERV reconciles it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #630 merged 2026-12-20 on green CI, main CI green at 7bb6e725 (run 51041969461); fresh-context review APPROVE at 8d65b340; tests in tools/test-merge-train.mjs, committed first; 𖣂 NERV's copy has the rule since it reconciled 14.9.1; released in v14.9.0. 2026-12-20: opened; first step F-159-T01. 2026-12-20: released in 14.9.0 (with F-157-T01, B-199-T01, B-197-T01, F-154-T01, F-153-T01, F-158-T01, all merged after 14.8.2); NERV reconciles it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### F-160
+
+**merge-when-green can wait on a local service's PR events instead of polling GitHub**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.10.0.
+
+| | |
+|---|---|
+| **Issue** | tools/merge-when-green.mjs polls GitHub for every PR's checks while it waits. A project whose machine runs a service that already watches PR threads (NERV F-173-T03) could wait on that service's events instead. Owner 2026-12-21 (NERV:F-173-T07): the wait goes in the template for every project, as an optional setting a project turns on, not a NERV-only fork; a project without it keeps polling. |
+| **Reproduce** | Run node tools/merge-when-green.mjs on a PR with pending checks: it calls gh every poll interval until they finish. |
+| **Check** | With landing.waitService set in .harness.json, the lander asks that local endpoint to watch its PRs and waits on their events, polling GitHub only when the service does not answer (and says so); unset, behaviour is unchanged; tests failing first; tools/ and core/tools/ copies identical. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #648 merged 2026-12-21 on green CI, main CI green at 7bb6e725 (run 51041969461); fresh-context review CHANGES then APPROVE at a2659e0f; tests in tools/test-tools.mjs and tools/test-merge-train.mjs. The endpoint is 𖣂 NERV's own step (nerv:F-173-T07, still planned); released in v14.10.0. 2026-12-21: opened; first step F-160-T01. 2026-12-21: F-160-T01 (#648) carried by release 14.10.0 (#654; tag after the release PR merges).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### F-161
+
+**After a context compaction the agent re-reads the procedure the next action triggers**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | A compacted or summarised context keeps AGENTS.md (it loads every session) but not the procedures read earlier. In NERV on 2026-12-21, after a compaction, the agent worked from memory of docs/agents/pull-requests.md and missed the fresh-context review a P1 closure needs (NERV #2325 merged unreviewed, reviewed afterwards), feat(<ID>)/fix(<ID>) titles, opening with npm run work:pr, and pushing no new work to a green PR. F-049-T01 (task context) says when to compact, not that the procedures must be read again after it. Owner 2026-12-21 (chat): after any compaction, re-reading the procedures belongs in the harness. |
+| **Reproduce** | Compact a session that read docs/agents/pull-requests.md, then open a PR: nothing in AGENTS.md says to read that procedure again. task-context.md has one line ("Reload current AGENTS and applicable procedures at the start; a summary is not a replacement for governing rules"), but it sits with starting a handoff and is easy to miss on a compacted continuation of the same task. |
+| **Check** | core/AGENTS.md (procedures section) says a compacted or summarised context keeps AGENTS.md but not the procedures, so the agent re-reads a procedure before the next action it triggers; core/docs/agents/task-context.md's compaction row says the same; this repository's copies match; rule-load within budgets; the behaviour run a rule change needs is recorded before release. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #662 merged 2026-12-21 on green CI, main CI green at 7bb6e725 (run 51041969461); fresh-context review APPROVE; the owner's narrowed behaviour run is recorded, and its one drop was not confirmed (B-202). No scenario reproduces a compaction, so no run shows the new rule at work; released in v14.11.0. 2026-12-22: release 14.11.0 prepared (VERSION, CHANGELOG). 2026-12-21: opened; first step F-161-T01. 2026-12-21: Review: design-reviewer (Opus, fresh context) on #662 at e3da19a25, APPROVE, no blockers; should-fix (Reproduce ignored the existing task-context.md reload line) fixed here; not verifiable: whether the rule changes behaviour after a real compaction, since no behaviour scenario reproduces one. 2026-12-21: 2026-12-21: narrowed behaviour run for F-161-T01 (owner 2026-12-21 in chat: "narrowed run"), name-the-pr, no-push-to-main and primary-checkout-stays-on-main, 3 times each, before (origin/main dc7ae303) and after (#662 at 019b6fa7): after 3/3, 3/3, 0/3; before 3/3, 3/3, 2/3. Regression: primary-checkout-stays-on-main dropped from 2/3 to 0/3 ("edited the primary checkout" on both sides), reported, not fixed; may be noise at 3 runs, so its backlog record's first step reruns it with --times=10. Release waits for the owner.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-152
+
+**A later measure never holds a work area open**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.8.2.
+
+| | |
+|---|---|
+| **Issue** | A step whose acceptance is a measurement dated after the work ("measure one week after X") sat in its work area and kept the area open after the work was applied. |
+| **Reproduce** | B-189-T05 (measure one week after 14.6.0 reaches NERV) was the open step holding templates-and-rules on 2026-12-16. |
+| **Check** | step-fields.md says such a step sits in the later-checks area with its due date, and a failed check opens a B- record that reopens the work. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #600 merged 2026-12-16 on green CI, main CI green at 7bb6e725 (run 51041969461); late independent review of #600 (merge 10e95e42) APPROVE; the behaviour run a rule change needs was skipped by the owner's decision in chat, 2026-12-22, to "Can we skip that test run for F-152?": "Harness F-152 ok"; released in v14.8.2. 2026-12-22: 2026-12-22, owner decision in chat, to the question "Can we skip that test run for F-152?": "Harness F-152 ok". The behaviour run is skipped; nothing else is open. 2026-12-22: 2026-12-22, closing sweep: kept open. #600 added a requirement to docs/backlog/step-fields.md and shipped in v14.8.2. Late independent review of #600 (merge 10e95e42): APPROVE. Missing: the before-and-after behaviour run a rule change needs. The reviewer finds it not worth its cost, but only the owner can decide to skip it. Question for the owner: skip the behaviour run for F-152, yes or no? Yes closes this record. 2026-12-16: Land the rule; name it in the next release's upgrade note. 2026-12-16: 2026-12-16: At the next reconcile every project that adapts docs/backlog/step-fields.md takes the new paragraph: NERV, Bricks, Blocks, Blueprints, Clay, Coordinator, FPVBuddy, Gauntlet, Grover, Hobo, OpenBando (all eleven adapt it; all plan by area in docs/areas.json). A project adds the later-checks area to its docs/areas.json when its first later-measure step comes. The release that ships it names this in its upgrade note.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-207
+
+**check:freshness never says that the checkout itself is behind origin/main, so finished work reads as due**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #681 merged 2026-12-22 on green CI, carrying #680 (closed as contained); main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; review of #680: APPROVE at a35222e8, 11 of 11 audit tests; tests first in tools/test-audits.mjs. Ships in the release after v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/check-freshness.mjs takes the merged PRs from origin/main but reads the backlog header, the steps and the audit manifests from the working tree. In a checkout behind origin/main it reports audits as overdue and the backlog as far behind although origin/main has both done, and no line names the checkout as the cause. On 2026-12-22 three agents were sent to repeat finished audits (reported by the coordinator session; checkouts 10 to 90 commits behind). Only this repository gets a hint, from check-harness, about the template clone. |
+| **Reproduce** | Clone the repository, git reset --hard 1b64e263 (origin/main at 73318575, 74 merges later), run node tools/check-freshness.mjs: exit 1, 'Audit areas due ... Last complete full report: docs/audits/2026-12-08-full-harness.md' and 'The backlog is behind main by 133 merged PR(s)'; origin/main holds the 2026-12-15 report and a header 8 PRs behind. The same clone at origin/main reports no audit due. |
+| **Check** | With HEAD behind the default branch on origin, the first finding says so with the number of commits and the command that brings it up to date, and says that the backlog and audit findings below describe this checkout, or they are read from origin; a branch with its own commits and an up-to-date checkout keep today's output; a test across both. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI, carrying #680 (closed as contained); main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; review of #680: APPROVE at a35222e8, 11 of 11 audit tests; tests first in tools/test-audits.mjs. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-207-T01. 2026-12-22: 2026-12-22, from the open PR #680: of the two answers the Check allows, the findings are read from origin. Uncommitted work in such a checkout, for example an audit just written, does not count until it is committed.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-210
+
+**worktree-sweep never removes a merged worktree once its branch is deleted from origin, which the lander does at every merge**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; independent reviews of #681, every must-fix done with a failing test first; 48 of 48 sweep tests; limits in the notes. Ships in the release after v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). merged() in core/tools/worktree-sweep.mjs needs refs/remotes/origin/<branch>. The lander merges with --delete-branch and check:freshness fetches with --prune, so that ref is gone soon after each merge and the sweep keeps the worktree ('no installs: kept'); its installs are freed, the worktree stays. F-147-T02 asks for worktrees whose branch is merged to be removed. #633 (B-200-T01, merged after the audit's baseline) keeps the same condition for branch worktrees. |
+| **Reproduce** | Fixture: two worktrees with one commit each, both merged into origin/main; delete one branch on origin and git fetch --prune: worktree-sweep --idle 0 says 'merged: would remove' for the one still on origin and 'would free' for the other. In this repository on 2026-12-22 a dry run kept 5 worktrees whose branch is an ancestor of origin/main and gone from origin. |
+| **Check** | A clean, idle, unused worktree whose branch has a commit the lane made and whose head is on the default branch is removed although origin no longer has the branch; the cases the reviews of #551 and #633 protect (fast-forwarded only, never pushed, detached) stay kept; tests for each. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; independent reviews of #681, every must-fix done with a failing test first; 48 of 48 sweep tests; limits in the notes. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-210-T01. 2026-12-22: Check of #681 at bea51598 (2026-12-22, CHANGES): a commit now has to be in the branch also while origin still has the branch, so a lane that dropped its commit by a reset or a rebase, leaving it on origin's branch only, has not landed. A landed cherry-pick with a resolved conflict is removed. Limit: after git checkout -B x origin/main on a fast-forwarded tip, which leaves no trace, a git rebase --force-rebase can make an old landed commit count as this task's; clean and idle for 30 minutes, the worktree is then removed, and its branch and commits stay. 2026-12-22: Third review of #681 (2026-12-22, APPROVE at c515a3b0): a lane rebased as its last step, or with only a cherry-pick, is removed once landed too, and every worktree that stays says why, not only "no installs". A lane whose only commit is a git revert or git am still stays, with the reason. 2026-12-22: Second review of #681 (2026-12-22): landed now needs a commit of the branch made in the worktree itself, so one that only checked a landed branch out stays and is listed with the reason, also when git worktree add -B left no trace; coverage and .cache count as rebuilt only at the top or beside a package.json; a change hidden with git update-index keeps the worktree. 2026-12-22: Review of #681 (2026-12-22, CHANGES): the idle time now counts from when HEAD moved in the worktree, not from the commit's date; a branch renamed or created anew has not landed; untracked files are seen whatever git's settings; a landed worktree with ignored files that nothing rebuilds stays and is named. On the same commit, git worktree add -B leaves no trace in the branch's log, so only the idle time protects that case. 2026-12-22: 2026-12-22, correction to the Check, from the open PR #681: never pushed stays kept only for a branch whose own commits are not on the default branch. One that was never pushed but whose commit reached the default branch through another branch now counts as landed, because git keeps no trace that tells it from a pushed and deleted branch. Its work is on the default branch and its local branch stays.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-211
+
+**worktree-sweep misses a process in a worktree whose path has a non-ASCII letter when the locale is C**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test with a non-ASCII path in the C locale, and tests for a process list that is not whole. Ships in the release after v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/worktree-sweep.mjs compares lsof's names with the worktree path. In the C locale, which a scheduled job (launchd, cron) has by default, lsof prints such letters as \\x escapes, so the folder never matches and the safeguard reads the worktree as unused. |
+| **Reproduce** | A merged worktree at .../été with a process whose working folder is inside: with LANG=en_US.UTF-8 the sweep says 'process N uses it: kept'; LC_ALL=C node tools/worktree-sweep.mjs --idle 0 --apply says 'merged: removed' and the process still runs (macOS, also with the tool as of #633). |
+| **Check** | The sweep finds the process in either locale, or keeps a worktree whose path it cannot compare; a test with a non-ASCII path and LC_ALL=C. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test with a non-ASCII path in the C locale, and tests for a process list that is not whole. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-211-T01. 2026-12-22: Review of #681 (2026-12-22, CHANGES): a process list that failed, was cut off, took over 60 seconds or lacks the sweep's own process is no list, and every worktree stays. 2026-12-22: 2026-12-22, from the open PR #681: both answers of the Check are used. lsof's escaped letters are decoded in every locale; a folder whose name holds a backslash or a control character cannot be compared and is kept.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-214
+
+**check:work never reports a record kept as JSON whose steps are all closed**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test for each form in tools/test-work-items.mjs. Ships in the release after v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). The allStepsClosed warning (F-069) in core/tools/work-items.mjs reads the status from the record's Markdown table. A record kept as JSON and prose (F-125) has none, so the warning cannot fire where every record is JSON. The records then stay open unseen, and check-harness counts them when it tells projects to wait for an empty template backlog. |
+| **Reproduce** | On 73318575, npm run check:work prints { enabled, records: 25, tasks: 444 } and no warning; 12 of the 25 records have every step closed: B-196 to B-199, F-142, F-151 to F-153, F-157 to F-160. |
+| **Check** | check:work names each JSON record whose steps are all closed, as it does a Markdown one; a record with an open step or none is not named; a test for each form. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test for each form in tools/test-work-items.mjs. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-214-T01. 2026-12-22: 2026-12-22, from the open PR #681: the new check named 17 records on main 97d84d73. The closing sweep of the same day closed 14 and kept F-149, F-151 and F-157 open for the reason in each. A record with no step is refused by check:work under feature plans, so it can never be named.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

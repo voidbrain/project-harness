@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-196",
-  "kind": "bug",
-  "title": "check:work reports a stacked PR's records as clashing with its base PR",
-  "priority": "P2",
-  "opened": "2026-12-16",
-  "reviewed": "2026-12-16"
-}

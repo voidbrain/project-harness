@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-219-T01",
+  "parent": "B-219",
+  "title": "check:backlog finds an archive entry a merge split (failing test first)",
+  "goal": "check:backlog finds an archive entry a merge split (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "check:backlog fails, naming the entry and the repair, when a change adds an archive entry that lacks its details block or holds another record's closing lines; an entry already broken on the default branch is named, not failed; older formats stay accepted; it passes on every project's archives as they are on 2026-12-22. Test failing first with the real shape, made neutral.",
+    "2026-12-22, implemented, test first in tools/test-archive-recap.mjs: check:backlog fails when a change adds an archive entry with an Issue table and no details block, more than one, or an unclosed one, or any entry with two \"Next action\" lines or two Opened rows, and says how to repair it. An entry already so on the default branch is named in a warning until its lines are put back. Tried on the archives of thirteen repositories' default branches: nine are clean. Already split there: nerv B-058, F-075, B-071, B-049, B-082, F-021, B-151, B-137, B-168, F-123, F-125, F-132 and B-372; bricks B-068 and B-044; coordinator B-025 and B-024; gauntlet-protocol B-010 and F-035. nerv#2406 at 17983cb8 fails on B-397 and B-219, and passes at a1c32e18 after its repair",
+    "2026-12-22, review round, test first: lines inside a fenced code block no longer count. Limits: archive-recap.mjs (B-160) still reads a quoted heading as an entry; two entries whose details blocks were exchanged whole pass; a heading with a title after its ID is not read as an entry (3 in openbando); and when the default branch cannot be read a split entry is only named in a warning",
+    "2026-12-22, delta review of #686, test first: three backticks around words in one line open no code block"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-backlog.mjs",
+    "tools/check-backlog.mjs",
+    "tools/test-archive-recap.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 686,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

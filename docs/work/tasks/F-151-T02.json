@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-151-T02",
+  "parent": "F-151",
+  "title": "Behaviour run for the rule that lets an agent remove worktrees other sessions made",
+  "goal": "Behaviour run for the rule that lets an agent remove worktrees other sessions made",
+  "status": "planned",
+  "acceptance": [
+    "A scenario covers the rule, since none of the sixteen does: a worktree of another session that is dirty, unpushed, recently touched or in use stays, and a clean, pushed, idle and merged one may go. It runs before and after #601's rule change (docs/agents/behaviour-checks.md); the counts, the model and the verdict are recorded, and a drop becomes a B- record. The runs start only once they are approved"
+  ],
+  "dependsOn": [
+    "F-151-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}

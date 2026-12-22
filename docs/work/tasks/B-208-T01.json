@@ -4,9 +4,10 @@
   "parent": "B-208",
   "title": "Refuse unknown options before anything runs (failing test first)",
   "goal": "Refuse unknown options before anything runs (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "An unknown option, a word that is not a PR number, and an --every without a number are refused with the usage line (exit 64) before the lock is taken and before any gh call; every documented option still works; tests for each."
+    "An unknown option, a word that is not a PR number, and an --every without a number are refused with the usage line (exit 64) before the lock is taken and before any gh call; every documented option still works; tests for each.",
+    "2026-12-22, implemented in merge-when-green.mjs, tests first: every word of the command line is checked before the lock and before any gh call; an unknown option is named with the nearest known one, and an option with a missing or wrong value, or a word that is not a PR number, is refused with the usage line (exit 64). No --dry-run was added"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,15 +25,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 677,
+      "note": "recorded"
+    },
+    {
+      "pr": 682,
       "note": "recorded"
     }
   ],
