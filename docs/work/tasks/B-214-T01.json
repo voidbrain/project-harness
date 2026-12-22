@@ -4,9 +4,10 @@
   "parent": "B-214",
   "title": "Read the derived status of a JSON record (failing test first)",
   "goal": "Read the derived status of a JSON record (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "check:work names each JSON record whose steps are all closed, as it does a Markdown one; a record with an open step or none is not named; a test for each form."
+    "check:work names each JSON record whose steps are all closed, as it does a Markdown one; a record with an open step or none is not named; a test for each form.",
+    "2026-12-22, implemented: check:work names a JSON record whose steps are all closed; a record without steps is refused before it could be named; test first in tools/test-work-items.mjs"
   ],
   "dependsOn": [],
   "resources": [
