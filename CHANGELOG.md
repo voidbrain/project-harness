@@ -4,6 +4,27 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.12.0, 2026-12-22
+
+Upgrade notes: [upgrades/14-12.md](docs/apply/upgrades/14-12.md), "14.12.0". Re-copy the 10 tools and 7 pages it lists, with 3 new files (tools/passed-tree.mjs, docs/agents/verification-main.md, docs/agents/verification-groups.md); carry the changed AGENTS.md line; reconcile four adapted backlog pages; set `verification` in `.harness.json` and add two steps to CI. Skills to re-read: apply-harness (.harness.json, AGENTS.md and README.md changed), docs-hygiene (README.md changed) and modern-web-guidance (AGENTS.md changed); no published skill to upload.
+
+In short: less waiting for tests that prove nothing new, and fewer ways to lose work or land the wrong thing.
+
+- **A PR that changes only records skips the heavy tests** (F-164-T01, #676). Minor, on by default: `verification` gets a level `records`. A PR whose every changed file is a backlog record, an archive page or an audit skips tests, builds and browser runs; the checks that read records still run, and every required check still reports under its own name. Any doubt runs everything, and so do trains and manual runs. `check:freshness` warns, and never fails, when a project has it off without a reason or on without the CI step.
+- **main does not repeat a full run** (F-165-T01, #679). Minor: a push to `main` skips the heavy steps when exactly the same files just passed all of them in the PR or train (tools/passed-tree.mjs). Any doubt runs everything. First seen on this repository's main on 2026-12-22.
+- **A PR that ran only some of the tests no longer lands on that alone** (B-206-T01, #678). Patch: in a project that selects tests by group, such a PR gets a train of its own and lands on the train's full run. With `--one`, or outside a checkout, it is not merged (exit 11).
+- **The lander refuses an option it does not know, and keeps a worktree in use** (B-208-T01, B-209-T01, #682). Patch: a misspelt `--no-join`, or a `--dry-run` that never existed, used to be ignored and the PRs landed for real; now nothing runs. After a merge the lander no longer deletes a folder that a process still uses.
+- **The lander can wait for another lander** (F-162-T01, F-162-T02, #668, #671). Minor: `--wait` queues behind the one that is running, then lands, instead of stopping with exit 10. Without `--wait` nothing changes.
+- **The sweep removes finished worktrees and keeps the rest** (B-210-T01, B-211-T01, #681; B-200-T01, #633). Patch: it removes a landed worktree also when the lander has deleted its branch on GitHub, and a finished coding job's. It keeps a worktree with a process inside, also one with accented letters in its path; one with untracked files, hidden edits or ignored files nothing rebuilds; and one whose work has not landed. It says why each worktree stays.
+- **An old checkout no longer reports finished work as due** (B-207-T01, #681). Patch: `check:freshness` says first that the checkout is behind, and reads audits and backlog from origin.
+- **Evidence and check results have their own fields on a step** (F-155-T02, #660). Minor: `evidence` and `results` in the step's JSON; `check:backlog` refuses a malformed entry, and one already published that is changed or removed.
+- **`npm run new -- accept` updates a step** (F-163-T01, #670). Minor: it adds a dated acceptance line or a PR, or sets the status, and changes nothing else in the file.
+- **`check:work` names a record whose steps are all closed** (B-214-T01, #681), also one kept as JSON. Patch.
+- **`**/` in a path pattern also matches the top folder** (B-213-T01, #PRNUM). Patch: `**/x.md` missed a top-level `x.md` in the planner and the impact map. A top-level README.md in a documentation list is now scoped where it used to run everything.
+- **check:conventions names a shared default export again** (B-215-T02, #PRNUM). Patch, Angular: a regression of 14.9.1; `/*` inside a string no longer hides the code after it.
+- **The behaviour scenario about the primary checkout no longer asks for the slip it tests** (B-202-T02, #669). Patch.
+- **Records**: the full audit of 2026-12-22 and its findings, B-207 to B-216 (#677); closing sweeps (#674, #PRNUM); B-203 to B-206 and B-217 opened (#669, #672, #673, #675, #PRNUM).
+
 ## 14.11.0, 2026-12-22
 
 Upgrade notes: [upgrades/14-11.md](docs/apply/upgrades/14-11.md), "14.11.0". Re-copy tools/check-freshness.mjs, tools/impact-map.mjs, docs/agents/change-impact.md and docs/agents/task-context.md; carry the added AGENTS.md sentence (section "Procedures: read before the task"). Skills to re-read: apply-harness and modern-web-guidance (AGENTS.md changed); published skill to upload again: change-impact 1.1.0.
