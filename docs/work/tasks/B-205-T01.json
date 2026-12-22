@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-205-T01",
+  "parent": "B-205",
+  "title": "The hand-built role rule reads markup, not text (failing test first)",
+  "goal": "The hand-built role rule reads markup, not text (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "A role in a selector string passed to a query, or in a comment, is not counted; a role in a template, a host object or [attr.role] still is, also when the template is a string; a project whose baseline falls is told to write it again; tests for each case."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 673,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
