@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 37.75 h agent + 0.25 h owner across 35 open steps of 9 features and 15 other records. Generated from the task files.
+**Remaining effort:** 37.75 h agent + 0.5 h owner across 37 open steps of 10 features and 15 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -547,6 +547,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-166"></a>[✨ F-166](#top)
+
+**Switch on the guard's Claude Code adapter: the owner's decision**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
+
+🧑 **→** Next: [🤔](work/records/F-166.md#notes) F-166-T01 — Owner decides: switch on the guard's Claude Code adapter, starting with NERV only (Planned).
+
+| | |
+|---|---|
+| **Issue** | The guard (tools/guard.mjs) has two halves. The git pre-push hook is installed in 11 of the 13 project clones on the owner's Mac (2026-12-22; not in OpenBando and Clay). The Claude Code adapter, which sees a command before an agent runs it, is switched on nowhere: no project folder there has a Claude settings file and the user's own settings do not name it. So its rules (a merge outside the lander, a PR updated from main, an agent without the standard brief, an install in a shared primary checkout, an archive edit) stop nobody, although B-179, B-212 and B-218 were built for slips that really happened. Switching it on changes the owner's Claude settings, so it is the owner's decision. |
+| **Reproduce** | find ~/Projects/NERV -maxdepth 3 -path '*/.claude/settings*.json' prints nothing, and grep -c guard.mjs ~/.claude/settings.json prints 0. |
+| **Check** | The owner's answer is recorded with its date and words. After a yes, the test in the Notes refuses the merge in a new Claude Code session, and the undo has been tried once. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-166-t01"></a>F-166-T01 — Owner decides: switch on the guard's Claude Code adapter, starting with NERV only | — | 0 h | 0 h agent + 0.25 h owner | Planned | templates-and-rules | [🤔](work/records/F-166.md#notes) | PR #692 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h owner | 0 of 1 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-166.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-166-T01: PR #692 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="b-215"></a>[🐞 B-215](#top)
 
 **check:conventions' entity registry misses a shared type imported through an export * barrel**
@@ -785,7 +826,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-212-t01"></a>B-212-T01 — Read the common wrappers and -lc (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #689 opened by NERV |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-212-t02"></a>B-212-T02 — -c belongs to a shell, a wrapper's option may take a value, an approval reaches the handed command (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #692 the change |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -794,7 +836,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-212-T01: PR #677 recorded; PR #689 opened by NERV. — |
+| PR / evidence | Steps: B-212-T01: PR #677 recorded; PR #689 opened by NERV · B-212-T02: PR #692 the change. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
