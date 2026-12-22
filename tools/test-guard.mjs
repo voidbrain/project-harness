@@ -478,6 +478,10 @@ test('B-212-T02: -c belongs to a shell, wrapper options take values, an approval
     'bash --norc -e -c "gh pr merge 5"',
     'su me -c "gh pr merge 5"',
     'npx -c "gh pr merge 5"',
+    'script -qc "gh pr merge 5" /dev/null',
+    'flock /tmp/l -c "gh pr merge 5"',
+    'env --unset FOO gh pr merge 5',
+    'sudo --user me gh pr merge 5',
     // an approval for another rule, or for another command
     'HARNESS_GUARD_ALLOW=archive bash -lc "gh pr merge 5"',
     'HARNESS_GUARD_ALLOW=manual-merge bash -lc "true"; gh pr merge 5',

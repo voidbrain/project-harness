@@ -295,8 +295,8 @@ function parts(line, plain = false) {
   return out;
 }
 const wordsOf = (part) => part.match(/"[^"]*"|'[^']*'|\S+/g)?.map((x) => x.replace(/^["']|["']$/g, '')) ?? [];
-// the commands w hands over as one text: after -c (also -lc) of a shell, or after eval
-const SHELL = /(^|\/)((ba|z|da|k|c|tc|fi)?sh|su|npx)$|^\$\{?SHELL\}?$/;
+// the commands w hands over as one text: after -c (also -lc) of a shell or a program that starts one, or after eval
+const SHELL = /(^|\/)((ba|z|da|k|c|tc|fi)?sh|su|npx|script|flock)$|^\$\{?SHELL\}?$/;
 const handedOver = (w) =>
   w.filter(
     (x, i) =>
@@ -368,7 +368,12 @@ function ghRule(w) {
 const WRAPPERS = new Set(['env', 'sudo', 'command', 'exec', 'nohup', 'time', 'npx', 'do', 'then', 'else', '!', '{']);
 const RUNS_NEXT = /^(nice|timeout|caffeinate|xargs|corepack|if|elif|while|until)$/;
 // their options that take a value which is no number (B-212-T02)
-const VALUED = { env: /^-u$/, sudo: /^-[ug]$/, timeout: /^(-s|--signal)$/, xargs: /^-[IJEda]$/ };
+const VALUED = {
+  env: /^(-u|--unset)$/,
+  sudo: /^(-[ug]|--user|--group)$/,
+  timeout: /^(-s|--signal)$/,
+  xargs: /^-[IJEda]$/,
+};
 const startOf = (w) => {
   let i = 0;
   while (/^\w+=/.test(w[i]) || WRAPPERS.has(w[i]) || RUNS_NEXT.test(w[i])) {
