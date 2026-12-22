@@ -692,6 +692,37 @@ test('B-223-T01: an agent that works on in its landed worktree, with no process 
   }
 });
 
+// B-224-T01: a commit made with HEAD detached, then the branch back, is named only by this worktree's HEAD log.
+test('B-224-T01: a landed worktree whose HEAD log names a detached commit no ref holds is kept', (t) => {
+  const { root, dir } = landedLane(t, 'side');
+  git(dir, 'switch', '-q', '--detach');
+  write(dir, { 'src/side-work.txt': 'only here\n' });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'detached work');
+  git(dir, 'switch', '-q', 'side');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, 'src/side.txt')), r.out);
+  assert.match(r.out, /made detached.*: kept/);
+  // A branch that holds the commit makes it safe again.
+  git(dir, 'branch', 'saved', 'HEAD@{1}');
+  assert.match(sweep(root, '--idle', '0').out, /\[side\].*merged: would remove/);
+});
+
+test('B-224-T01: an amended commit, unreachable but made on a branch, does not keep a landed worktree', (t) => {
+  const { root, lane } = repo(t);
+  const dir = lane('amended', { commit: false, push: false });
+  write(dir, { 'src/amended.txt': 'one\n' });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'first try');
+  git(dir, 'commit', '-q', '--amend', '-m', 'second try');
+  git(dir, 'push', '-q', 'origin', 'amended:main');
+  git(root, 'fetch', '-q', 'origin');
+  rmSync(join(dir, 'node_modules'), { recursive: true });
+  rmSync(join(dir, 'dist'), { recursive: true });
+  assert.match(sweep(root, '--idle', '0').out, /\[amended\].*merged: would remove/);
+});
+
 test('B-210-T01: a landed branch re-created or renamed for the next task has not landed', (t) => {
   const { root, dir } = landedLane(t, 'first');
   git(dir, 'branch', '-m', 'next-task');
