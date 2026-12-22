@@ -521,3 +521,9 @@ Released in 14.10.0 (#654): B-201-T02 (#645, #650), B-201-T03 (#646, #650), F-15
 Closing sweep #674, records only. PRs #660, #667–#673 and #633 since b462c08 merged on green CI. Closed B-201-T02, B-201-T03, B-202-T02, F-149-T02, F-149-T03, F-156-T02 and F-161-T01; records stay in place.
 
 Kept implemented, merged after v14.11.0 and waiting for the release that carries them: F-155-T02 (#660), F-162-T01 (#668), F-162-T02 (#671), F-163-T01 (#670) and B-200-T01 (#633). #667 released 14.11.0; #669 is B-202-T02. #672 and #673 only opened B-204 and B-205, both open.
+
+## 2026-12-22 — main `7bb6e72`
+
+Closing sweep, records only. PRs #674, #675 and #677 since b3d0d67 merged on green CI. Closed 14 records whose steps were all closed: B-196 to B-199, B-201, B-202, F-142, F-152, F-153, F-156 and F-158 to F-161.
+
+They move into docs/archive/backlog-2026.md, because work:close still does that until F-154-T02. Kept open, with what is missing in a note on each: F-149 (second weekly audit, F-149-T05), F-151 (behaviour run, F-151-T02) and F-157 (B-215). F-152 closes on the owner's decision in chat that day to skip its behaviour run: "Harness F-152 ok". The late reviews of #600 and #638 are named in their notes. Notes on B-206 to B-211, B-213, B-214 and B-216 say what the open PRs #676, #678 and #680 to #682 change.
