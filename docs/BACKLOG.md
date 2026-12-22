@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 22.75 h across 22 open steps of 7 features and 5 other records. Generated from the task files.
+**Remaining effort:** 23.75 h across 23 open steps of 7 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1043,6 +1043,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-204-T01: PR #672 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-205"></a>[🐞 B-205](#top)
+
+**check:conventions counts a role named in a selector string or a comment as a hand-built role**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-205-T01 — The hand-built role rule reads markup, not text (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | The hand-built role rule in angular/tools/check-conventions.mjs (F-139-T02, F-139-T04) is a text pattern over the whole file. In voidbrain/bricks, 6 of the 12 roles in docs/ui-baseline.json are such text (review of bricks#421, 2026-12-22): tool-palette.ts:51 names listbox, menu and toolbar in a selector list, :275 names dialog in a closest() call, icon-button.ts:17 and :24 name switch in doc comments. Same cause as B-204 (the avoid-any rule), another rule. |
+| **Reproduce** | With conventions.uiRoles set, write const s = '[role="menu"]'; or a comment with role="switch" in a component: check:conventions counts a hand-built role. |
+| **Check** | A role in a selector string passed to a query, or in a comment, is not counted; a role in a template, a host object or [attr.role] still is, also when the template is a string; a project whose baseline falls is told to write it again; tests for each case. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-205-t01"></a>B-205-T01 — The hand-built role rule reads markup, not text (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #673 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-205.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-205-T01: PR #673 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
