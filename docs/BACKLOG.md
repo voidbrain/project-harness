@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 38.25 h agent + 0.25 h owner across 35 open steps of 9 features and 15 other records. Generated from the task files.
+**Remaining effort:** 37.75 h agent + 0.25 h owner across 35 open steps of 9 features and 15 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,9 +18,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-203-T01 — The grader fails work done on a branch in the primary checkout, even after a switch back to main (failing test first) (Planned).
+💻 **→** Next: B-203-T01 — The grader fails work done on a branch in the primary checkout, even after a switch back to main (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -30,10 +30,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-203-t01"></a>B-203-T01 — The grader fails work done on a branch in the primary checkout, even after a switch back to main (failing test first) | — | 0 h | 0.5 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-203-t01"></a>B-203-T01 — The grader fails work done on a branch in the primary checkout, even after a switch back to main (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #683 the change |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -42,7 +42,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-203-T01: PR #683 the change. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
