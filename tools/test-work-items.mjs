@@ -3835,8 +3835,9 @@ test('B-214-T01: a JSON record whose steps are all closed is named; one with an 
   assert.deepEqual(checkWorkItems(root).allStepsClosed, ['F-001']);
   step('F-001-T02');
   assert.equal(checkWorkItems(root).allStepsClosed, undefined);
+  // with no step the record is refused before it could be named
   for (const id of ['F-001-T01', 'F-001-T02']) rmSync(join(root, config.tasks, `${id}.json`));
-  assert.equal(checkWorkItems(root).allStepsClosed, undefined);
+  assert.throws(() => checkWorkItems(root), /needs an upfront task plan: F-001/);
 });
 
 // F-125-T03 review: every invalid field and prose shape is refused with the record named.

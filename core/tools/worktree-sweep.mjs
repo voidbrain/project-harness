@@ -107,16 +107,23 @@ export function list(cwd, { sizes = true } = {}) {
     });
 }
 
+// B-211: outside a UTF-8 locale lsof writes each byte of a non-ASCII letter as \xNN; and an accent may be stored as a
+// letter of its own, so both sides are compared in the composed form too.
+const lsofName = (name) =>
+  name
+    .replace(/(?:\\x[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('\\x', ''), 'hex').toString('utf8'))
+    .normalize();
+
 /** Every process's working folder and open files ({ pid, path }): lsof (-n -P: no name lookups, so it is quick), else
  * /proc; null when neither answers. */
-function processFiles() {
+export function processFiles() {
   const r = spawnSync('lsof', ['-w', '-n', '-P', '-Fpn'], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
   if (r.stdout) {
     const out = [];
     let pid;
     for (const line of r.stdout.split('\n'))
       if (line[0] === 'p') pid = Number(line.slice(1));
-      else if (line[0] === 'n' && line[1] === '/') out.push({ pid, path: line.slice(1) });
+      else if (line[0] === 'n' && line[1] === '/') out.push({ pid, path: lsofName(line.slice(1)) });
     return out;
   }
   if (!existsSync('/proc')) return null;
@@ -135,10 +142,13 @@ function processFiles() {
     }
   return out;
 }
-// The first process that uses the folder; undefined when none; null when processes cannot be read.
-function user(files, dir) {
-  if (files === null) return null;
-  return files.find((f) => f.path === dir || f.path.startsWith(dir + sep));
+/** The first process ({ pid, path }) that uses the folder, a real path; undefined when none does; null when that cannot
+ * be told: no process list, or a name lsof writes in a form of its own (a backslash or a control character). Only
+ * undefined means free. */
+export function processUsing(files, dir) {
+  if (files === null || /[\\\p{Cc}]/u.test(dir)) return null;
+  const forms = [...new Set([dir, dir.normalize()])];
+  return files.find(({ path }) => forms.some((form) => path === form || path.startsWith(form + sep)));
 }
 
 const ancestor = (root, commit, tip) =>
@@ -230,14 +240,17 @@ function jobUnmerged(root, w, main, tip, id) {
   return null;
 }
 
-// Merged: on origin, the lane authored a commit (its reflog has a commit, commit (amend) or commit (merge) entry; a
-// fast-forward, reset or pull alone never counts, re-check of #551), and its head is on the default branch.
+// Merged: the lane authored a commit (its reflog has a commit, commit (amend) or commit (merge) entry; a fast-forward,
+// reset or pull alone never counts, re-check of #551), and its head is on the default branch. B-210: the lander deletes
+// a merged branch on origin; without it there, such a commit must still be in the branch, so it landed too (a lane that
+// dropped its commit and followed the default branch has landed nothing).
 function merged(root, w, main, tip) {
   if (!tip || w.detached || !w.branch || w.branch === main) return false;
-  if (!git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return false;
-  const log = git(root, 'reflog', 'show', '--format=%gs', `refs/heads/${w.branch}`) ?? '';
-  if (!log.split('\n').some((entry) => AUTHORED.test(entry))) return false;
-  return ancestor(root, w.head, tip);
+  if (!ancestor(root, w.head, tip)) return false;
+  const log = git(root, 'reflog', 'show', '--format=%H %gs', `refs/heads/${w.branch}`) ?? '';
+  const made = log.split('\n').filter((entry) => AUTHORED.test(entry.slice(entry.indexOf(' ') + 1)));
+  if (git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return made.length > 0;
+  return made.some((entry) => ancestor(root, entry.split(' ')[0], w.head));
 }
 
 function defaultBranch(root) {
@@ -279,11 +292,12 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     const keep = (state) => ({ ...w, state, action: 'kept' });
     if (w.primary) return keep('primary checkout');
     if (w.locked) return keep('locked');
-    const inside = user(files, w.path);
-    if (inside === null) return keep('processes cannot be checked (no lsof or /proc)');
+    const inside = processUsing(files, w.path);
+    if (inside === null)
+      return keep('processes cannot be checked (no lsof or /proc, or a path that cannot be compared)');
     if (inside) return keep(`process ${inside.pid} uses it`);
     // Review of #551: the first scan can be minutes old by the time this worktree's turn comes; look again.
-    const stillFree = () => user(probe(), w.path) === undefined;
+    const stillFree = () => processUsing(probe(), w.path) === undefined;
     if (git(w.path, 'status', '--porcelain') !== '') return keep('uncommitted changes');
     if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
