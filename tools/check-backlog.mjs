@@ -315,7 +315,7 @@ for (const f of localArchives) {
 // first loses its details block and the second holds the closing lines of both. An entry with an Issue table has one
 // details block (older formats may have none); no entry has two "Next action" lines or two Opened rows.
 function splitEntries(text) {
-  const own = text.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n(?:[\s\S]*?\n)?? {0,3}\1[`~]*[ \t]*$/gm, ''); // a code block is text
+  const own = text.replace(/^ {0,3}(`{3,}(?!.*`)|~{3,})[^\n]*\n(?:[\s\S]*?\n)?? {0,3}\1[`~]*[ \t]*$/gm, ''); // a code block is text
   return own.split(/^(?=#{2,3} )/m).flatMap((entry) => {
     const id = /^### ([BF]-\d+)\s*$/m.exec(entry.split('\n')[0])?.[1];
     if (!id) return [];

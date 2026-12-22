@@ -204,18 +204,33 @@ export function checkPush(root, lines, env = process.env, remote = 'origin') {
 // parts() keeps the empty ones, what ended each (`end`), so a reader can follow && chains and subshells, and the
 // commands substituted inside its double quotes (`subs`).
 const HEREDOC = /^<<-?\s*(['"]?)([\w.-]+)\1/;
-/** Where the text of a `$(…)` that starts at `from` ends; the body of a heredoc in it is text. */
+/** Where a `$(…)` whose text starts at `from` ends, past its quotes, escapes, comments and heredoc bodies; -1 when no
+ * end is found. */
 function closing(line, from) {
-  for (let i = from, depth = 1; i < line.length; i++) {
-    const end = line.startsWith('<<', i) && line.slice(i).match(HEREDOC)?.[2];
-    const body = end ? line.slice(i).match(new RegExp(`\\n[ \\t]*${end.replace(/\./g, '\\.')}[ \\t]*(?=\\n|$)`)) : null;
+  let quoted = false;
+  for (let i = from; i < line.length; i++) {
+    const c = line[i];
+    const end = !quoted && c === '<' && line[i - 1] !== '<' && line.slice(i).match(HEREDOC)?.[2];
+    const body = end && line.slice(i).match(new RegExp(`\\n[ \\t]*${end.replace(/\./g, '\\.')}[ \\t]*(?=\\n|$)`));
     if (body) i += body.index + body[0].length - 1;
-    else if (line[i] === '(') depth++;
-    else if (line[i] === ')' && !--depth) return i;
+    else if (c === '\\') i++;
+    else if (c === '"') quoted = !quoted;
+    else if (c === '$' && line[i + 1] === '{') i = Math.max(i, line.indexOf('}', i));
+    else if (c === '(' && (!quoted || line[i - 1] === '$')) {
+      i = closing(line, i + 1);
+      if (i < 0) return -1;
+    } else if (quoted) continue;
+    else if (c === ')') return i;
+    else if (c === "'" || (c === '#' && /[\s;(]/.test(line[i - 1]))) {
+      i = line.indexOf(c === '#' ? '\n' : c, i + 1);
+      if (i < 0) return -1;
+    }
   }
-  return line.length;
+  return -1;
 }
-function parts(line) {
+// With `plain` a quoted string is only text: how a line is read when a substitution in it never ends, so that nothing
+// after it is hidden.
+function parts(line, plain = false) {
   const out = [];
   let cur = '',
     quote = null,
@@ -230,10 +245,10 @@ function parts(line) {
     const c = line[i];
     if (quote) {
       if (c === '\\' && quote === '"') cur += c + (line[++i] ?? '');
-      else if (quote === '"' && (c === '`' || line.startsWith('$(', i))) {
-        const from = i + (c === '`' ? 1 : 2),
-          to = c === '`' ? (line.indexOf('`', from) + 1 || line.length + 1) - 1 : closing(line, from);
-        subs.push(line.slice(from, to));
+      else if (!plain && quote === '"' && (c === '`' || line.startsWith('$(', i))) {
+        const to = c === '`' ? line.indexOf('`', i + 1) : closing(line, i + 2);
+        if (to < 0) return parts(line, true);
+        subs.push(line.slice(i + (c === '`' ? 1 : 2), to));
         cur += line.slice(i, to + 1);
         i = to;
       } else {
@@ -336,7 +351,7 @@ function ghRule(w) {
 }
 
 // B-218: where a command starts, past the words that run the next one and their options
-const RUNS_NEXT = /^(nice|timeout|caffeinate|if|elif|while|until)$/;
+const RUNS_NEXT = /^(nice|timeout|caffeinate|corepack|if|elif|while|until)$/;
 const startOf = (w) => {
   let i = 0;
   while (/^\w+=/.test(w[i]) || WRAPPERS.has(w[i]) || RUNS_NEXT.test(w[i]))
