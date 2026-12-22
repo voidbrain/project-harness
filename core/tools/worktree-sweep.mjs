@@ -286,6 +286,19 @@ function lastTouched(w) {
 // What a build, a test run, the harness or the system writes again: never a reason to keep a landed worktree.
 const REBUILT =
   /(?:^|\/)(?:node_modules\/?|dist\/|\.angular\/|\.cache\/|coverage\/|\.DS_Store)$|^(?:docs\/BACKLOG\.md|\.test-report\.txt|\.test-timings\.txt)$/;
+const OUTCOMES = '.harness/review-outcomes.json';
+/** Whether the worktree's committed maintenance receipt holds every outcome of its OUTCOMES file, the input `maintenance
+ * review` leaves behind; a draft not yet recorded exists nowhere else. */
+function outcomesRecorded(dir) {
+  try {
+    const read = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8'));
+    const recorded = new Set(read('docs/agents/maintenance-review.json').outcomes.map((row) => JSON.stringify(row)));
+    const rows = read(OUTCOMES);
+    return rows.length > 0 && rows.every((row) => recorded.has(JSON.stringify(row)));
+  } catch {
+    return false; // no receipt, or a file that cannot be read
+  }
+}
 /** The files and folders git ignores in a clean worktree that nothing rebuilds (local settings, notes): `git worktree
  * remove` deletes them without a word. Null when git does not answer. */
 function ignoredFiles(dir) {
@@ -295,7 +308,12 @@ function ignoredFiles(dir) {
     .split('\0')
     .filter(Boolean)
     .map((entry) => entry.slice(3));
-  return paths.filter((p) => !REBUILT.test(p) && !(p.endsWith('/') && !readdirSync(join(dir, p)).length));
+  return paths.filter(
+    (p) =>
+      !REBUILT.test(p) &&
+      !(p === OUTCOMES && outcomesRecorded(dir)) &&
+      !(p.endsWith('/') && !readdirSync(join(dir, p)).length),
+  );
 }
 
 /** Judge each worktree and, with apply, act: { path, branch, installs, kb, state, action }. db: the job runner's
