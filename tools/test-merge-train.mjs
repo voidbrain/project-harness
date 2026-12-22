@@ -174,6 +174,7 @@ const setup = (t, branches, { views = false, files = {} } = {}) => {
     remote = join(root, 'remote.git');
   mkdirSync(dir);
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  cpSync(join(core, 'worktree-sweep.mjs'), join(dir, 'tools/worktree-sweep.mjs')); // its in-use test (B-209)
   write(dir, { 'README.md': 'neutral fixture\n', 'docs/BACKLOG.md': 'built from: \n', ...files });
   if (views)
     write(dir, {
@@ -1352,6 +1353,102 @@ test('merge-when-green: where no train can be built, a PR whose run was only a s
     assert.equal(r.code, 11, r.out);
     assert.match(r.out, /#7: .*full run/);
     assert.deepEqual(f.log(), []);
+  }
+});
+
+// B-208: the lander dropped every word it did not know, so a misspelt --no-join let other PRs join and land, and
+// --dry-run landed for real.
+test('merge-when-green: an unknown option, a wrong value or a stray word is refused before anything is read (B-208)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  const refused = (args, said) => {
+    const r = spawnSync(process.execPath, [join(f.dir, 'tools/merge-when-green.mjs'), ...args], {
+      cwd: f.dir,
+      env: {
+        ...env,
+        GH_REPO: 'octocat/hello-world',
+        PATH: `${join(f.root, 'bin')}:${process.env.PATH}`,
+        XDG_CACHE_HOME: join(f.root, 'cache'),
+      },
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    assert.equal(r.status, 64, `${args.join(' ')}: ${r.stdout}${r.stderr}`);
+    assert.match(r.stderr, said, args.join(' '));
+    assert.match(r.stderr, /^usage: /m);
+    assert.deepEqual(f.viewed(), [], args.join(' '));
+    assert.deepEqual(f.log(), [], args.join(' '));
+    assert.equal(existsSync(join(f.root, 'cache')), false, 'no lock is taken');
+  };
+  refused(['7', '--nojoin'], /unknown option --nojoin; the nearest is --no-join/);
+  refused(['7', '--no-joins'], /unknown option --no-joins; the nearest is --no-join/);
+  refused(['7', '--evry', '60'], /unknown option --evry; the nearest is --every/);
+  refused(['7', '--dry-run'], /unknown option --dry-run/);
+  refused(['7', '-w'], /unknown option -w/);
+  refused(['7', '--train=5'], /unknown option --train=5; the nearest is --train/);
+  refused(['7', '--every'], /--every needs .*nothing follows it/);
+  refused(['7', '--every', 'soon'], /--every needs .*not soon/);
+  refused(['7', '--every', '-5'], /--every needs .*not -5/);
+  refused(['--train', '7'], /./); // 7 is the size: no PR is named
+  refused(['7', '--train', 'all'], /--train needs .*not all/);
+  refused(['7', '--train', '--no-join'], /--train needs .*not --no-join/);
+  refused(['7', '--expect', '7=abc'], /--expect needs .*not 7=abc/);
+  refused(['7', '#8'], /#8 is not a PR number/);
+  refused(['7', 'constructor'], /constructor is not a PR number/);
+});
+
+// B-209: the lander removed the worktree of a merged PR while a session or a server still ran in it. The test for
+// "in use" is the sweep's own (tools/worktree-sweep.mjs, processUsing), so the two tools never disagree.
+test('merge-when-green: the worktree of a merged PR stays while a process uses it, as the sweep says too (B-209)', async (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n', 'src/s.txt': 's\n' }, 8: { 'b.txt': 'eight\n' } });
+  const tree = (n) => {
+    const path = join(f.root, `tree \u00e9 ${n}`);
+    git(f.dir, 'worktree', 'add', '-q', path, `pr-${n}`);
+    return path;
+  };
+  const [seven, eight] = [tree(7), tree(8)];
+  const busy = spawn(process.execPath, ['-e', 'console.log(1); setInterval(() => {}, 1000)'], {
+    cwd: join(seven, 'src'),
+  });
+  t.after(() => busy.kill('SIGKILL'));
+  await new Promise((r) => busy.stdout.once('data', r));
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  const r = f.run(['7', '8']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, new RegExp(`#7: its worktree .* is in use by process ${busy.pid}: kept`));
+  assert.ok(existsSync(join(seven, 'src/s.txt')));
+  assert.notEqual(git(f.dir, 'branch', '--list', 'pr-7'), '');
+  assert.equal(existsSync(eight), false, r.out); // a free one still goes
+  const swept = spawnSync(process.execPath, [join(f.dir, 'tools/worktree-sweep.mjs'), '--idle', '0'], {
+    cwd: f.dir,
+    env,
+    encoding: 'utf8',
+  });
+  assert.match(swept.stdout, new RegExp(`tree .*7 .*process ${busy.pid} uses it: kept`));
+});
+
+test('merge-when-green: a worktree stays when it cannot be told whether a process uses it (B-209)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  const seven = join(f.root, 'tree 7');
+  git(f.dir, 'worktree', 'add', '-q', seven, 'pr-7');
+  const sweep = join(f.dir, 'tools/worktree-sweep.mjs');
+  for (const [name, module] of [
+    ['no process list', 'export const processFiles = () => null;\nexport const processUsing = () => null;\n'],
+    [
+      'an error',
+      "export const processFiles = () => { throw Error('no'); };\nexport const processUsing = () => undefined;\n",
+    ],
+    ['an older sweep', 'export const sweep = () => [];\n'],
+    ['no sweep', null],
+  ]) {
+    if (module === null) rmSync(sweep);
+    else writeFileSync(sweep, module);
+    f.main('update-ref', 'refs/heads/main', f.main('rev-list', '--max-parents=0', 'main'));
+    f.state({ 7: f.pr(7) });
+    const r = f.run(['7']);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /#7: cannot tell whether a process uses its worktree .*: kept/, name);
+    assert.ok(existsSync(seven), name);
   }
 });
 
