@@ -61,7 +61,19 @@ export function mayBePartial(workflow, verification) {
   const other = [...outside, ...heavy.flatMap((step) => step.lines)].find((line) =>
     /\boutputs(\.(?!(records_only|tree_passed)\b)|\[)/.test(line),
   );
-  return other ? `a job or a heavy step reads another output (${other.trim()})` : null;
+  if (other) return `a job or a heavy step reads another output (${other.trim()})`;
+  // a pull request and a push differ in these; a job's own `if` only decides whether it runs, which the run itself shows
+  let env = null;
+  const inEnv = outside.filter((line) => {
+    const indent = line.match(/^\s*/)[0].length;
+    if (env !== null && indent <= env) env = null;
+    if (env === null && /^\s*env:/.test(line)) env = indent;
+    return env !== null;
+  });
+  const event = [...inEnv, ...heavy.flatMap((step) => step.lines)].find((line) =>
+    /\bgithub(\.|\[\s*['"]|_)(event|base_ref|head_ref|ref)/i.test(line),
+  );
+  return event ? `a heavy step may run less for some events (${event.trim()})` : null;
 }
 
 /** The merged head when the checked-out merge has exactly its tree and landed on a main it already held, else null.
