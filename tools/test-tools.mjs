@@ -1585,6 +1585,33 @@ test('check-backlog: step evidence and results are validated and only grow', (t)
   assert.match(removed.out, /F-001-T01: results entry 2026-12-02 "passed" is changed or removed/);
 });
 
+// F-155-T06: a step's PR and landing history is the third such field: { date, text, pr?, train?, commit? }.
+test('check-backlog: step history is validated and only grows', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const landed = { date: '2026-12-02', text: 'Landed', pr: 7, train: 9, commit: '8e522b55' };
+  const step = (history) => JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'planned', history });
+  const check = (history) => {
+    write(dir, { 'docs/work/tasks/F-001-T01.json': step(history) });
+    return run(dir, 'check-backlog.mjs');
+  };
+  write(dir, { 'docs/BACKLOG.md': '# Backlog\n', 'docs/work/tasks/F-001-T01.json': step([landed]) });
+  commitAll(dir, 'step');
+  publish(t, dir);
+  assert.equal(check([landed]).code, 0, check([landed]).out);
+  assert.equal(check([landed, { date: '2026-12-03', text: 'Failed check read: runner lost' }]).code, 0);
+  for (const [entry, message] of [
+    [{ ...landed, text: '' }, /F-001-T01: history\[0\] needs text/],
+    [{ ...landed, pr: '7' }, /F-001-T01: history\[0\] pr is a PR number/],
+    [{ ...landed, train: 0 }, /F-001-T01: history\[0\] train is a PR number/],
+    [{ ...landed, commit: 'main' }, /F-001-T01: history\[0\] commit is a commit id/],
+    [{ ...landed, link: 'docs/run.md' }, /F-001-T01: history\[0\] has unknown field link/],
+  ])
+    assert.match(check([entry]).out, message);
+  assert.match(check([]).out, /F-001-T01: history entry 2026-12-02 "Landed" is changed or removed/);
+});
+
 // Review of #660: a published step file that is deleted or renamed takes its entries with it unless another step file
 // gains them; the check compares every step file of the default branch, not only those still here.
 test('check-backlog: evidence of a deleted or renamed step file must be in another step file', (t) => {
