@@ -3,6 +3,9 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const AUDIT_AREAS = ['code', 'logic', 'tests', 'documentation', 'harness', 'security', 'delivery', 'backlog'];
+// F-167-T01: from this review date a checked documentation area carries its README result in `readme`, or its limits name
+// the README; without either it counts as blocked. Earlier reports stay as they were published.
+const README_RESULT_FROM = '2026-12-24';
 export function auditStatus(root, now = Date.now()) {
   root = realpathSync(root);
   const stamp = JSON.parse(readFileSync(resolve(root, '.harness.json'), 'utf8'));
@@ -80,6 +83,18 @@ export function auditStatus(root, now = Date.now()) {
       const ids = row.findings.map((f) => f.id);
       if (new Set(ids).size !== ids.length) throw Error(`Repeated finding id: ${name}`);
     }
+    const docs = row.areas.documentation;
+    if (
+      docs?.result === 'checked' &&
+      date >= README_RESULT_FROM &&
+      !(typeof docs.readme === 'string' && docs.readme.trim()) &&
+      !/readme/i.test(docs.limits)
+    )
+      row.areas.documentation = {
+        ...docs,
+        result: 'blocked',
+        blocker: 'no README result (areas.documentation.readme; docs/agents/audit-outputs.md, "README result")',
+      };
     reports.push({ ...row, time, file: name });
   }
   reports.sort((a, b) => a.time - b.time || a.file.localeCompare(b.file));
@@ -129,7 +144,9 @@ if (isMain()) {
         `Audit scope: ${result.reports} manifest(s); last complete full report: ${result.lastFull?.report ?? 'unknown (legacy prose is not classified)'}`,
       );
       for (const [area, value] of Object.entries(result.areas))
-        console.log(`${area}: ${value.status}${value.report ? ' — ' + value.report : ''}`);
+        console.log(
+          `${area}: ${value.status}${value.report ? ' — ' + value.report : ''}${value.blocker ? ` (${value.blocker})` : ''}`,
+        );
       if (result.due.length)
         console.log(
           `${args.includes('--github') ? '::warning title=Audit scope::' : '! '}Audit review due: ${result.due.join(', ')}. A scoped report refreshes only its declared areas.`,

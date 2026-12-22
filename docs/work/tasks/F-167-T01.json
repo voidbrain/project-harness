@@ -4,12 +4,13 @@
   "parent": "F-167",
   "title": "The audit's documentation row is checked only with a README result",
   "goal": "The audit's documentation row is checked only with a README result",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-23, about 00:05, in chat (relayed by the coordinator session): \"ok\" to adding the stricter audit and the README warning to the Harness rules for all projects",
     "The audit procedure says the documentation row is \"checked\" only with a short README result in the report: each sentence of the README on status, version, count, \"planned\" or \"used by\" compared with the code, npm and the records, and the finished features the README leaves out",
     "Without that result the row is \"blocked\", or the README is named under its limits",
-    "The template's pages and this repository's copies say the same; it is a rule change, so the PR says so and docs/agents/behaviour-checks.md (\"When a run is required\") is followed"
+    "The template's pages and this repository's copies say the same; it is a rule change, so the PR says so and docs/agents/behaviour-checks.md (\"When a run is required\") is followed",
+    "2026-12-23, implemented: the rule in audit.md, what the result holds in audit-outputs.md, and a readme field that npm run new -- audit writes. check:audits counts a checked documentation area reviewed from 2026-12-24 with neither that field nor the README under its limits as blocked; earlier reports stay valid. No behaviour run: AGENTS.md, CLAUDE.md, BACKLOG-RULES and docs/backlog/ are unchanged."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,7 +34,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "docs",
   "marks": {
