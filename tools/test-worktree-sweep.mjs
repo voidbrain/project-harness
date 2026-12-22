@@ -711,6 +711,25 @@ test('B-224-T01: a commit only the worktree itself names keeps it; one a tag hol
   assert.ok(!existsSync(dir), r.out);
 });
 
+// refs/bisect and refs/worktree belong to one worktree: git deletes them with it (review of #704).
+test('B-224-T01: a commit held only by a ref of the worktree itself keeps it', (t) => {
+  for (const hold of [
+    ['update-ref', 'refs/worktree/keep', 'HEAD'],
+    ['bisect', 'bad'],
+  ]) {
+    const { root, dir } = landedLane(t, 'own-ref');
+    git(dir, 'switch', '-q', '--detach');
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'aside');
+    if (hold[0] === 'bisect') git(dir, 'bisect', 'start');
+    git(dir, ...hold);
+    git(dir, 'switch', '-q', 'own-ref');
+    const r = sweep(root, '--apply', '--idle', '0');
+    assert.equal(r.code, 0, r.out);
+    assert.ok(existsSync(join(dir, 'src/a.txt')), `${hold[0]}\n${r.out}`);
+    assert.match(r.out, /only its own log names the commit/, hold[0]);
+  }
+});
+
 test('B-224-T01: a commit replaced or dropped on a branch does not keep a landed worktree', (t) => {
   const { root, lane } = repo(t);
   const dir = lane('tidied', { push: false });
