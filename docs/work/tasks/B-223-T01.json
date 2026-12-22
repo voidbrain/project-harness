@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-223-T01",
+  "parent": "B-223",
+  "title": "Test that an agent's landed worktree with new work in it is kept",
+  "goal": "Test that an agent's landed worktree with new work in it is kept",
+  "status": "implemented",
+  "acceptance": [
+    "A test keeps each of the four: a tracked edit, a commit not pushed, a pushed commit not on main, a new branch; with no process there and an idle time of 0.",
+    "2026-12-22, implemented, a test only: the sweep already kept all four. Not covered: a landed, clean worktree with no process and no HEAD move or install for 30 minutes is removed although its agent may still be there. Committed and uncommitted work is safe then, except a commit made with HEAD detached, which only that worktree's log names (B-224, found by the review of #702). A kept worktree that is clean, pushed and idle still loses its installs and build output, so the agent installs again. git worktree lock prevents both"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/test-worktree-sweep.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 702,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

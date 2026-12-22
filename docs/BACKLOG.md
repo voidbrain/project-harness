@@ -5,12 +5,53 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 24.25 h agent + 0.5 h owner across 19 open steps of 6 features and 4 other records. Generated from the task files.
+**Remaining effort:** 25.25 h agent + 0.5 h owner across 21 open steps of 6 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
+
+### <a id="b-224"></a>[🐞 B-224](#top)
+
+**The sweep removes a landed worktree that made a commit with HEAD detached, and with it the only name of that commit**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-224-T01 — Keep a worktree whose HEAD log alone names a commit made detached (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | On a landed branch an agent runs git switch --detach, commits and switches back. The worktree is clean, its branch is on main, so the sweep removes it once idle; only that worktree's HEAD log named the commit, so git then lists it as unreachable and deletes it later. Rare. Found and reproduced by the review of #702 at 0ece5724. |
+| **Reproduce** | In a landed worktree: git switch --detach, commit, git switch back, then worktree-sweep --apply --idle 0: it prints merged: removed, and git fsck lists the commit as unreachable. |
+| **Check** | A worktree whose HEAD log has a commit made with HEAD detached that no branch, remote branch or tag holds is kept with the reason; an amended or rebased commit, unreachable in every normal lane, does not keep one; a landed job worktree still goes. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-224-t01"></a>B-224-T01 — Keep a worktree whose HEAD log alone names a commit made detached (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-224.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -434,6 +475,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-220-T01: PR #698 the change. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-223"></a>[🐞 B-223](#top)
+
+**No test shows that the sweep keeps the landed worktree of an agent outside the job runner that works on in it**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-223-T01 — Test that an agent's landed worktree with new work in it is kept (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | NERV runs the worktree sweep by itself with --apply. An agent it did not start is in no job database, and between two of its commands no process has its folder, so only what it left there protects it. Tests cover this for a branch that has not landed, for an untracked file and for a renamed branch, not for a tracked edit, a new commit or a new branch in a worktree whose branch has landed. Asked by the coordinating session for nerv#2452. |
+| **Reproduce** | Search tools/test-worktree-sweep.mjs for a landed worktree with a tracked edit or a new commit: there is none. |
+| **Check** | A test keeps each of the four: a tracked edit, a commit not pushed, a pushed commit not on main, a new branch; with no process there and an idle time of 0. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-223-t01"></a>B-223-T01 — Test that an agent's landed worktree with new work in it is kept | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #702 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-223.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-223-T01: PR #702 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

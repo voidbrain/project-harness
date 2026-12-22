@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-224-T01",
+  "parent": "B-224",
+  "title": "Keep a worktree whose HEAD log alone names a commit made detached (failing test first)",
+  "goal": "Keep a worktree whose HEAD log alone names a commit made detached (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "A worktree whose HEAD log has a commit made with HEAD detached that no branch, remote branch or tag holds is kept with the reason; an amended or rebased commit, unreachable in every normal lane, does not keep one; a landed job worktree still goes."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/worktree-sweep.mjs",
+    "tools/test-worktree-sweep.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
