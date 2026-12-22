@@ -311,6 +311,40 @@ for (const f of localArchives) {
     );
   }
 }
+// B-219: two entries added at the same place merge without a conflict and the lines they share are kept once, so the
+// first loses its details block and the second holds the closing lines of both. An entry with an Issue table has one
+// details block (older formats may have none); no entry has two "Next action" lines or two Opened rows.
+function splitEntries(text) {
+  return text.split(/^(?=#{2,3} )/m).flatMap((entry) => {
+    const id = /^### ([BF]-\d+)\s*$/m.exec(entry.split('\n')[0])?.[1];
+    if (!id) return [];
+    const count = (line) => entry.match(line)?.length ?? 0;
+    const opens = count(/^<details>/gm),
+      closes = count(/^<\/details>/gm),
+      next = count(/^\*\*Next action \/ closure evidence:\*\*/gm),
+      opened = count(/^\| Opened \|/gm);
+    const signs = [
+      (opens !== closes || opens > 1 || (!opens && count(/^\| \*\*Issue\*\* \|/gm))) &&
+        `${opens} details blocks${opens === closes ? '' : `, ${closes} closed`}`,
+      next > 1 && `${next} "Next action" lines`,
+      opened > 1 && `${opened} Opened rows`,
+    ].filter(Boolean);
+    return signs.length ? [`${id}: ${signs.join(', ')}`] : [];
+  });
+}
+// what the default branch already holds is named, not failed; so is everything when that branch cannot be read
+const readable = Boolean(git('rev-parse', '--verify', '--quiet', `${base}^{commit}`));
+const splitBefore = new Set(published.flatMap((file) => splitEntries(git('show', `${base}:${file}`) ?? '')));
+for (const f of localArchives) {
+  const found = splitEntries(readFileSync(new URL(f, archiveDir), 'utf8'));
+  const repair = `A merge of entries added at the same place moved lines from one into the next: rebuild that region from each side's own additions (git show <parent>:docs/archive/${f} for both parents of the merge), keeping every line (B-219)`;
+  const added = readable ? found.filter((x) => !splitBefore.has(x)) : [];
+  assert(!added.length, `docs/archive/${f}: ${added.join('; ')}. ${repair}`);
+  if (found.length)
+    warnings.push(
+      `docs/archive/${f}, ${readable ? `already on ${branch}` : 'not compared'}: ${found.join('; ')}. ${repair}`,
+    );
+}
 // "this PR" in a line already on the default branch is a placeholder its PR left behind: once merged, a record names
 // the PR (#N) instead, or nobody knows which change it meant and the record waits for a closure no one reconciles.
 const mainBacklog = new Set(mainText.split('\n'));
