@@ -2016,10 +2016,11 @@ function assertNewIdsFree(root, config) {
   const head = event?.head?.sha ?? 'HEAD';
   const unknown = [];
   const shares = (pr) => {
-    const from = pr.headRefOid ? git('merge-base', head, pr.headRefOid) : null;
+    // --all: once both have merged the default branch there are two merge bases, and one of them lacks the file
+    const from = pr.headRefOid ? git('merge-base', '--all', head, pr.headRefOid) : null;
     if (from?.status !== 0) unknown.push(pr.number);
-    return (name) =>
-      from?.status === 0 && git('cat-file', '-e', `${from.stdout.trim()}:${mine.get(name)}`).status === 0;
+    const bases = from?.status === 0 ? from.stdout.trim().split('\n') : [];
+    return (name) => bases.some((base) => git('cat-file', '-e', `${base}:${mine.get(name)}`).status === 0);
   };
   const clashes = prs
     .filter(
