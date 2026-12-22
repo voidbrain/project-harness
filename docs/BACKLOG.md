@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 21.5 h across 20 open steps of 7 features and 4 other records. Generated from the task files.
+**Remaining effort:** 22.5 h across 21 open steps of 7 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1006,6 +1006,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-16 |
 | Verification | Pending |
 | Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="b-204"></a>[🐞 B-204](#top)
+
+**check:conventions reads the word any inside a string or comment as the TypeScript type**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-204-T01 — The avoid-any rule reads types, not text (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | The avoid-any rule in angular/tools/check-conventions.mjs is a text pattern (/:\\s*any\\b\|\\bas any\\b\|<any>/g) over the whole file, so prose in a string or a comment fails CI. Seen 2026-12-22 on the code of voidbrain/nerv#2365, in a local run: a message reading "is gone: any commits it made are lost" was reported as 'avoid any; use unknown'. |
+| **Reproduce** | In a source file the check reads, write const s = 'gone: any commits'; and run check:conventions: it reports 'avoid any; use unknown' and exits 1. |
+| **Check** | The word any in a string, a template literal's text or a comment is not reported; a real any type (annotation, as any, <any>, inside a template literal's expression too) still is. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-204-t01"></a>B-204-T01 — The avoid-any rule reads types, not text (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #672 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-204.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-204-T01: PR #672 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
