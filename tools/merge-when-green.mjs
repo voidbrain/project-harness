@@ -277,30 +277,28 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
   };
   // F-162-T01: one try at both names; null when this lander holds them, else why not. A lock this try took is let go
   // before the caller waits, so two waiters holding one name each never wait on each other.
-  const unread = new Set(); // the names this lander could not read in its last round
+  let unread = new Set(); // the names this lander could not read in its last round
   const acquire = () => {
+    const before = unread;
+    unread = new Set();
     const busy = (why) => {
       for (const file of locks) if (read(file)?.pid === process.pid) rmSync(file, { force: true });
       return why;
     };
     for (const file of locks) {
-      if (take(file)) {
-        unread.delete(file);
-        continue;
-      }
+      if (take(file)) continue;
       const held = read(file);
       // F-162-T02: the running lander can end, and another waiter take the lock, between the two lines above: a waiting
       // lander refuses only a lock it cannot read in two rounds in a row
-      if (wait && !held && !unread.has(file)) {
+      if (wait && !held && !before.has(file)) {
         unread.add(file);
         return busy('another lander let go of the landing queue just now');
       }
-      if (held) unread.delete(file);
       if (!Number.isInteger(held?.pid))
         refuse(`the landing queue's lock ${file} cannot be read (a lander may be writing it; remove it if none runs)`);
       if (alive(held.pid))
         return busy(
-          `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${file}); give it these PRs once it ends, start one lander with all of them, or run this one with --wait to queue behind it`,
+          `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${file}); give it these PRs once it ends, ${wait ? 'or start one lander with all of them' : 'start one lander with all of them, or run this one with --wait to queue behind it'}`,
         );
       // a stale lock is moved away under a unique name: only the lander whose move succeeded takes over
       const away = `${file}.stale-${process.pid}-${Date.now()}`;
