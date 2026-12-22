@@ -30,6 +30,8 @@ jobs:
         run: npm run e2e
 `;
 
+const RECORDS = JSON.stringify({ verification: { enabled: true, level: 'records' } });
+
 function repository(t) {
   const root = mkdtempSync(join(tmpdir(), 'passed tree '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -48,6 +50,7 @@ function repository(t) {
   const merge = () => git('merge', '-q', '--no-ff', '-m', 'merge', 'work');
   git('init', '-q', '-b', 'main');
   commit(PATH_CI, CI);
+  commit('.harness.json', RECORDS);
   git('switch', '-qc', 'work');
   commit('src/a.ts', 'a\n');
   const head = git('rev-parse', 'HEAD');
@@ -87,6 +90,9 @@ test('the heavy steps are read from the workflow; one that cannot be read is an 
     ),
     'a condition over several lines': step(
       "      - name: Test\n        if: >-\n          steps.tree.outputs.tree_passed != 'true'\n        run: x\n",
+    ),
+    'an input of a reusable workflow': step(
+      '  e2e:\n    uses: ./.github/workflows/e2e.yml\n    with:\n      tree_passed: ${{ needs.check.outputs.tree_passed }}\n',
     ),
     'a condition on a job': step(
       "  e2e:\n    if: needs.check.outputs.tree_passed != 'true'\n    steps:\n      - run: x\n",
@@ -208,6 +214,76 @@ test('every other run, and every doubt, runs everything (F-165-T01)', (t) => {
     assert.equal(status, 0, what);
     assert.doesNotMatch(page, /skipped/i, what);
   }
+});
+
+// A green step does not say how much it ran: where a run may be partial, only the full-suite job proves it was not.
+const onWork = (path, text) => (r) => {
+  r.git('switch', '-q', 'work');
+  r.commit(path, text);
+  r.head = r.git('rev-parse', 'HEAD');
+  r.git('switch', '-q', 'main');
+  r.merge();
+};
+const edited = (from, to) => onWork(PATH_CI, CI.replace(from, to));
+const settings = (verification) => onWork('.harness.json', JSON.stringify({ verification }));
+const GROUPS = { enabled: true, level: 'groups' };
+
+test('a run that may be partial proves nothing without the full-suite job (F-165-T01)', (t) => {
+  const e2e = '  e2e:\n    needs: check\n';
+  for (const [what, change] of Object.entries({
+    'a matrix, of which the run had 1 of 4 legs': edited(
+      e2e,
+      `${e2e}    strategy:\n      matrix:\n        part: [1, 2, 3, 4]\n`,
+    ),
+    'a heavy step that runs only the selected groups': edited(
+      'run: npm run e2e',
+      'run: npm run e2e -- ${{ needs.check.outputs.groups }}',
+    ),
+    'a job that hands its steps the selected groups': edited(
+      e2e,
+      `${e2e}    env:\n      GROUPS: \${{ needs.check.outputs.groups }}\n`,
+    ),
+    'a reusable workflow': edited('jobs:\n', 'jobs:\n  more:\n    uses: ./.github/workflows/more.yml\n'),
+    'the groups level': settings(GROUPS),
+    'no level': settings({ enabled: true }),
+    'the planner is off': settings({ enabled: false }),
+    'a full-suite job that did not run': settings({ ...GROUPS, fullJob: 'full-suite' }),
+  })) {
+    const { output, page } = ciRun(t, { change });
+    assert.equal(output, 'tree_passed=false\n', what);
+    assert.match(page, /full/i, what);
+  }
+});
+
+test('the full-suite job of the settings proves such a run (F-165-T01)', (t) => {
+  const change = settings({ ...GROUPS, fullJob: 'full-suite' });
+  const jobs = edit(JOBS, (j) => (j.jobs.push(ok('full-suite', 'Everything passed')), (j.total_count = 3)));
+  assert.equal(ciRun(t, { change, jobs }).output, 'tree_passed=true\n');
+  jobs.jobs[2].conclusion = 'skipped';
+  assert.equal(ciRun(t, { change, jobs }).output, 'tree_passed=false\n');
+});
+
+test('on a push the plan does not say that everything runs: the tree step may skip (F-165-T01)', (t) => {
+  const { root } = repository(t);
+  const page = join(root, '.git/plan-summary');
+  const plan = spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL('../core/tools/verification.mjs', import.meta.url)), '--github-output', '--base=main'],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        PATH: process.env.PATH,
+        GITHUB_ACTIONS: 'true',
+        GITHUB_EVENT_NAME: 'push',
+        GITHUB_OUTPUT: join(root, '.git/plan-output'),
+        GITHUB_STEP_SUMMARY: page,
+      },
+    },
+  );
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.match(readFileSync(page, 'utf8'), /Not a pull request: push/);
+  assert.doesNotMatch(readFileSync(page, 'utf8'), /everything runs/i);
 });
 
 test('CI: every heavy step of the shipped workflows also waits on tree_passed, and the tool can read them (F-165-T01)', () => {
