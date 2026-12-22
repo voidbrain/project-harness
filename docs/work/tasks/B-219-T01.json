@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-219-T01",
+  "parent": "B-219",
+  "title": "check:backlog finds an archive entry a merge split (failing test first)",
+  "goal": "check:backlog finds an archive entry a merge split (failing test first)",
+  "status": "ready",
+  "acceptance": [
+    "check:backlog fails, naming the entry and the repair, when a change adds an archive entry that lacks its details block or holds another record's closing lines; an entry already broken on the default branch is named, not failed; older formats stay accepted; it passes on every project's archives as they are on 2026-12-22. Test failing first with the real shape, made neutral."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-backlog.mjs",
+    "tools/check-backlog.mjs",
+    "tools/test-archive-recap.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
