@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
@@ -635,4 +635,120 @@ test('B-211-T01: a folder whose name cannot be compared gives null, never "unuse
   assert.equal(processUsing(files, '/w/a\\b'), null);
   assert.equal(processUsing(files, '/w/a\tb'), null);
   assert.equal(processUsing([{ pid: 8, path: '/w/\u00e9/src' }], '/w/e\u0301').pid, 8);
+});
+
+// Review of #681. The commits in these fixtures are old, so only the date HEAD moved can say "just now".
+const LONG_AGO = { ...env, GIT_AUTHOR_DATE: '2026-01-01T10:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T10:00:00Z' };
+function landedLane(t, name) {
+  const r = repo(t);
+  const dir = r.lane(name, { commit: false, push: false });
+  write(dir, { [`src/${name}.txt`]: name + '\n' });
+  const old = (cwd, ...args) => execFileSync('git', args, { cwd, env: LONG_AGO, encoding: 'utf8' }).trim();
+  old(dir, 'add', '-A');
+  old(dir, 'commit', '-q', '-m', name);
+  old(dir, 'push', '-q', 'origin', `${name}:main`);
+  old(r.root, 'fetch', '-q', 'origin');
+  rmSync(join(dir, 'node_modules'), { recursive: true });
+  rmSync(join(dir, 'dist'), { recursive: true });
+  return { ...r, dir };
+}
+
+test('B-210-T01: a landed branch checked out again a moment ago is active, whatever the date of its commit', (t) => {
+  const { base, root, dir } = landedLane(t, 'again');
+  assert.match(sweep(root).out, /\[again\].*merged: would remove/, 'HEAD moved long ago');
+  git(root, 'worktree', 'remove', dir);
+  git(root, 'worktree', 'add', '-q', join(base, 'second'), 'again');
+  assert.match(sweep(root).out, /\[again\].*active 0 min ago: kept/);
+});
+
+test('B-210-T01: a landed branch re-created or renamed for the next task has not landed', (t) => {
+  const { base, root, dir } = landedLane(t, 'first');
+  git(dir, 'branch', '-m', 'next-task');
+  const other = landedLane(t, 'reused');
+  git(other.root, 'worktree', 'remove', other.dir);
+  const again = join(other.base, 'reused again');
+  git(other.root, 'worktree', 'add', '-q', '-B', 'reused', again, 'origin/main');
+  for (const [at, kept] of [
+    [root, dir],
+    [other.root, again],
+  ]) {
+    const r = sweep(at, '--apply', '--idle', '0');
+    assert.equal(r.code, 0, r.out);
+    assert.ok(existsSync(join(kept, 'src/a.txt')), r.out);
+  }
+  assert.ok(existsSync(base));
+});
+
+test('B-211-T01: a process list that is cut off, fails, is rubbish or lacks the sweep itself keeps every worktree', (t) => {
+  const { base, root, dir } = landedLane(t, 'free');
+  const bin = join(base, 'bin');
+  for (const [name, script] of [
+    ['killed', 'echo p1; echo n/tmp; echo p$PPID; echo n/tmp; kill -9 $$'],
+    ['exit 1', 'echo p1; echo n/tmp; echo p$PPID; echo n/tmp; exit 1'],
+    ['rubbish', 'echo "lsof: what?"'],
+    ['without the sweep', 'echo p1; echo n/tmp'],
+    ['silent', 'exit 0'],
+  ]) {
+    write(bin, { lsof: `#!/bin/sh\n${script}\n` });
+    chmodSync(join(bin, 'lsof'), 0o755);
+    const r = spawnSync(process.execPath, [tool, '--apply', '--idle', '0'], {
+      cwd: root,
+      env: { ...env, PATH: `${bin}:${env.PATH}` },
+      encoding: 'utf8',
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(existsSync(dir), `${name}: ${r.stdout}`);
+    assert.match(r.stdout, /\[free\].*processes cannot be checked/, name);
+  }
+});
+
+test('B-211-T01: a process list that takes too long is no list', (t) => {
+  const { base } = repo(t);
+  const bin = join(base, 'bin');
+  write(bin, { lsof: '#!/bin/sh\necho p$PPID\necho n/tmp\nexec sleep 20\n' });
+  chmodSync(join(bin, 'lsof'), 0o755);
+  const code = `import(process.argv[1]).then((m) => console.log(m.processFiles({ timeout: 300 })))`;
+  const r = spawnSync(process.execPath, ['-e', code, tool], {
+    env: { ...env, PATH: `${bin}:${env.PATH}` },
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+  assert.equal(r.stdout.trim(), 'null', r.stderr);
+});
+
+test('B-210-T01: untracked work is seen when git is set not to show it', (t) => {
+  const { root, dir } = landedLane(t, 'hidden');
+  git(root, 'config', 'status.showUntrackedFiles', 'no');
+  write(dir, { 'src/new.txt': 'work\n' });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, 'src/new.txt')), r.out);
+  assert.match(r.out, /\[hidden\].*uncommitted changes: kept/);
+});
+
+test('B-210-T01: a landed worktree with ignored files of its own is kept and names them; rebuilt ones do not count', (t) => {
+  const { root, dir } = landedLane(t, 'local');
+  write(join(root, '.git'), {
+    'info/exclude': '.local/\n.env\ndocs/BACKLOG.md\n.test-report.txt\ncoverage/\n.DS_Store\n',
+  });
+  write(dir, { '.local/é.txt': 'mine\n', '.env': 'x\n' });
+  install(dir);
+  let r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, '.local/é.txt')) && existsSync(join(dir, '.env')), r.out);
+  assert.match(r.out, /\[local\].*merged, but it holds ignored files: \.env, \.local\/.*freed/);
+  assert.ok(!existsSync(join(dir, 'node_modules')), 'its installs are still freed');
+  rmSync(join(dir, '.local'), { recursive: true });
+  rmSync(join(dir, '.env'));
+  install(dir);
+  install(join(dir, 'packages/one'));
+  write(dir, {
+    'docs/BACKLOG.md': 'built\n',
+    '.test-report.txt': 'x\n',
+    'coverage/a.json': '{}\n',
+    '.angular/cache/x': 'x\n',
+    '.DS_Store': 'x\n',
+  });
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(dir), r.out);
 });
