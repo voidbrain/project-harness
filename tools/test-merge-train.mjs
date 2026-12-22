@@ -754,6 +754,28 @@ test('merge-when-green --wait: a lock another waiter links while it is read is w
   assert.deepEqual(f.log(), []);
 });
 
+test('merge-when-green --wait: a lock unreadable in two rounds that are not in a row is waited for (F-162-T02)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  const older = join(dirname(f.lock), 'octocat-hello-world.lock');
+  mkdirSync(dirname(f.lock), { recursive: true });
+  const standIn = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'merge-when-green-stand-in']);
+  t.after(() => standIn.kill('SIGKILL'));
+  // round 1: the newer name cannot be read; round 2: another lander holds the older one, so the newer is not looked at;
+  // round 3: the newer one cannot be read again; round 4: both are free
+  writeFileSync(f.lock, '');
+  const held = JSON.stringify({ pid: standIn.pid, prs: ['5'] });
+  const rounds = `import fs from 'node:fs'; const wait = globalThis.setTimeout; let round = 0;
+    const between = [() => fs.writeFileSync(${JSON.stringify(older)}, ${JSON.stringify(held)}),
+      () => fs.rmSync(${JSON.stringify(older)}), () => fs.rmSync(${JSON.stringify(f.lock)})];
+    if (!process.env.MERGE_WHEN_GREEN_PARENT) globalThis.setTimeout = (...a) => { between[round++]?.(); return wait(...a); };`;
+  const NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(rounds)}`;
+  const r = f.run(['--wait', '--one', '7'], f.dir, 60_000, { NODE_OPTIONS });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /is landing #5/);
+  assert.deepEqual(f.log(), ['merge 7']);
+});
+
 test('merge-when-green --wait: refused when the repository is unknown; without it nothing changes (F-162-T02)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
   f.state({ 7: f.pr(7) });
@@ -777,6 +799,7 @@ test('merge-when-green --wait: repeats its line every ten rounds with the holder
   const line = new RegExp(`still waiting after \\d+ s.*PID ${standIn.pid}\\) is landing #5`, 'g');
   await until(() => lander.out().match(line)?.length >= 2);
   assert.equal(lander.out().match(/^waiting for the landing queue/gm).length, 1);
+  assert.doesNotMatch(lander.out(), /run this one with --wait/, 'a waiter is not told to wait');
   standIn.kill('SIGKILL');
   assert.equal((await lander.ended).code, 0, lander.out());
 });
