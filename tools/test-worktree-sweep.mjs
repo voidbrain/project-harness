@@ -832,3 +832,53 @@ test('B-210-T01: an edit hidden from git status with update-index keeps a landed
     assert.ok(!existsSync(dir), r.out);
   }
 });
+
+test('B-210-T01: a lane rebased as its last step, or with only a cherry-pick, is removed once landed', (t) => {
+  const { base, root, lane } = repo(t);
+  const land = (branch) => {
+    git(root, 'push', '-q', 'origin', `${branch}:main`);
+    git(root, 'fetch', '-q', '--prune', 'origin');
+  };
+  const rebased = lane('rebased', { push: false });
+  const picked = lane('picked', { commit: false, push: false });
+  const idle = lane('no-work', { commit: false, push: false });
+  const skipped = lane('forwarded', { commit: false, push: false });
+  pushMain(base, 'moved');
+  git(root, 'fetch', '-q', 'origin');
+  git(rebased, 'rebase', '-q', 'origin/main');
+  land('rebased');
+  write(root, { 'src/hotfix.txt': 'hotfix\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'hotfix');
+  git(picked, 'reset', '-q', '--hard', 'origin/main');
+  git(picked, 'cherry-pick', 'main');
+  land('picked');
+  git(idle, 'rebase', '-q', 'origin/main'); // follows main, no work of its own
+  git(skipped, 'cherry-pick', '--ff', 'origin/main~2');
+  // The next task starts in a worktree whose last rebase landed: its picks belong to the old branch.
+  const reused = lane('old-task', { push: false });
+  pushMain(base, 'again');
+  git(root, 'fetch', '-q', 'origin');
+  git(reused, 'rebase', '-q', 'origin/main');
+  land('old-task');
+  git(reused, 'checkout', '-q', '-b', 'new-task', 'origin/main');
+  git(reused, 'rebase', '-q', '--force-rebase', 'origin/main');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const gone of [rebased, picked]) assert.ok(!existsSync(gone), `${gone}\n${r.out}`);
+  for (const kept of [idle, skipped, reused]) assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
+});
+
+test('B-210-T01: the sweep says why a worktree without installs stays', (t) => {
+  const { root, lane } = repo(t);
+  const bare = (dir) => ['node_modules', 'dist'].forEach((p) => rmSync(join(dir, p), { recursive: true }));
+  bare(lane('open'));
+  bare(lane('empty', { commit: false }));
+  const loose = lane('loose', { commit: false });
+  git(loose, 'checkout', '-q', '--detach');
+  bare(loose);
+  const { out } = sweep(root, '--idle', '0');
+  assert.match(out, /\[open\].*its commits are not on main: kept/);
+  assert.match(out, /\[empty\].*no commit of its own in its logs.*: kept/);
+  assert.match(out, /loose {2}\[detached\].*detached, not a coding job's: kept/);
+});
