@@ -578,3 +578,61 @@ test('B-200-T01: a job database that fails while the sweep runs keeps the job wo
   assert.ok(existsSync(wt));
   assert.equal(rows.find((w) => w.path === done).action, 'freed');
 });
+
+// B-210: the lander deletes a merged branch on origin and a fetch --prune drops its ref, so a landed lane is told from
+// one that never landed by its own commit: still in the branch, and on the default branch.
+test('B-210-T01: a landed worktree whose branch origin no longer has is removed; one that did not land stays', (t) => {
+  const { base, root, lane } = repo(t);
+  const landed = lane('landed');
+  git(root, 'merge', '-q', '--no-ff', '-m', 'Merge landed', 'landed');
+  git(root, 'push', '-q', 'origin', 'main');
+  // its commit was dropped, the lane then followed main: nothing of it landed, it may be at work
+  const dropped = lane('dropped', { push: false });
+  git(dropped, 'reset', '-q', '--hard', 'origin/main');
+  const follower = lane('follower', { commit: false });
+  git(follower, 'merge', '-q', '--ff-only', 'origin/main');
+  const never = lane('never', { push: false });
+  const open = lane('open');
+  const detached = join(base, 'detached');
+  git(root, 'worktree', 'add', '-q', '--detach', detached, 'landed');
+  git(root, 'push', '-q', 'origin', '--delete', 'landed', 'follower');
+  git(root, 'fetch', '-q', '--prune', 'origin');
+  assert.match(sweep(root, '--idle', '0').out, /\[landed\].*merged: would remove/);
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(landed), r.out);
+  for (const kept of [dropped, follower, never, open, detached]) assert.ok(existsSync(join(kept, 'src/a.txt')), r.out);
+  assert.equal(git(root, 'rev-parse', '--verify', 'landed').length, 40, 'its local branch stays');
+});
+
+// B-211: in the C locale, a scheduled job's, lsof writes the bytes of a non-ASCII letter as \x escapes.
+test('B-211-T01: a process in a worktree with a non-ASCII path is found in the C locale too', async (t) => {
+  const { root, lane } = repo(t);
+  const dir = lane('été');
+  git(root, 'merge', '-q', '--no-ff', '-m', 'Merge it', 'été');
+  git(root, 'push', '-q', 'origin', 'main');
+  const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { cwd: dir, stdio: 'ignore' });
+  t.after(() => child.kill());
+  await new Promise((resolve) => child.once('spawn', resolve));
+  for (const LC_ALL of ['C', 'en_US.UTF-8']) {
+    const r = spawnSync(process.execPath, [tool, '--apply', '--idle', '0'], {
+      cwd: root,
+      env: { ...env, LC_ALL },
+      encoding: 'utf8',
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(existsSync(join(dir, 'node_modules')), r.stdout);
+    assert.match(r.stdout, new RegExp(`process ${child.pid}`));
+  }
+});
+
+test('B-211-T01: a folder whose name cannot be compared gives null, never "unused"', async () => {
+  const { processUsing } = await import('../core/tools/worktree-sweep.mjs');
+  const files = [{ pid: 7, path: '/w/lane/src' }];
+  assert.equal(processUsing(files, '/w/lane').pid, 7);
+  assert.equal(processUsing(files, '/w/lan'), undefined);
+  assert.equal(processUsing(null, '/w/lane'), null);
+  assert.equal(processUsing(files, '/w/a\\b'), null);
+  assert.equal(processUsing(files, '/w/a\tb'), null);
+  assert.equal(processUsing([{ pid: 8, path: '/w/\u00e9/src' }], '/w/e\u0301').pid, 8);
+});

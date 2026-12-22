@@ -3827,6 +3827,19 @@ test('F-125-T03: an authored derived value, an unknown field and a table in the 
   rmSync(join(alone.root, config.records, 'F-001.md'));
   assert.throws(() => renderLedger(alone.root, alone.planned), /F-001\.json needs its prose file F-001\.md/);
 });
+test('B-214-T01: a JSON record whose steps are all closed is named; one with an open step or no step is not', (t) => {
+  const { root, step, effort } = jsonRecord(t);
+  assert.equal(checkWorkItems(root).allStepsClosed, undefined);
+  const closed = { status: 'closed', effort: { ...effort, agentHours: 0 } };
+  step('F-001-T01', closed);
+  assert.deepEqual(checkWorkItems(root).allStepsClosed, ['F-001']);
+  step('F-001-T02');
+  assert.equal(checkWorkItems(root).allStepsClosed, undefined);
+  // with no step the record is refused before it could be named
+  for (const id of ['F-001-T01', 'F-001-T02']) rmSync(join(root, config.tasks, `${id}.json`));
+  assert.throws(() => checkWorkItems(root), /needs an upfront task plan: F-001/);
+});
+
 // F-125-T03 review: every invalid field and prose shape is refused with the record named.
 test('F-125-T03: invalid hold, verification, lists, title, dates and prose shapes are refused', (t) => {
   for (const data of [
