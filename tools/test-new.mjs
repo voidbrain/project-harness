@@ -1376,6 +1376,17 @@ test('B-217: check:work passes the older PR whose record a newer PR took along, 
   git('checkout', '-q', 'a');
   git('commit', '-q', '--allow-empty', '-m', 'a review fix');
   assert.equal(check().status, 0, check().stderr);
+  // both then merge the same newer main: git has two merge bases, and only one of them holds the record
+  git('checkout', '-q', '-b', 'newer-main', 'refs/remotes/origin/main');
+  git('commit', '-q', '--allow-empty', '-m', 'main moves on');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  for (const branch of ['b', 'a']) {
+    git('checkout', '-q', branch);
+    git('merge', '-q', '--no-ff', '-m', `merge main into ${branch}`, 'newer-main');
+  }
+  const mergedB = git('rev-parse', 'b').trim();
+  assert.equal(git('merge-base', '--all', 'a', 'b').trim().split('\n').length, 2);
+  assert.equal(check('', mergedB).status, 0, check('', mergedB).stderr);
   // a third PR that added the ID on its own still clashes
   git('checkout', '-q', '-b', 'own', 'refs/remotes/origin/main');
   git('checkout', 'a', '--', 'docs/work');
