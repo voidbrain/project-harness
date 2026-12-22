@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T08:28:54.861Z",
+  "reviewed": "2026-12-22T08:46:32.152Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "622db91d1defb9bfbbf78e4cef3e1d428dd0bb854078c599f88edfd8e940407e",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "c6b7748bac2022ee9f860e6282f5039fe14ff5e1a82e97383221a703d3ff712b",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "e7dc183ee8e4d9375b0a9fdd7369f5c606cc06cdbc6f86c77d9210ac0fa6567c",
+    "docs/agents/parallel-work-landing.md": "0f4fe5693ceaf68732c730862e87cc234c879b8d9e0ab3f2b4307253b4f5dbe2",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "cbd4dce910164fdff4deb778f427eeb1932b034961f8f0974fa684ded840ebda",
     "docs/agents/parallel-work-tasks.md": "42eb5d4f75ebb42532e1af2c51d4536fbcf1c082494a6d0fdd5c7fac68e24534",
@@ -619,6 +619,12 @@
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
       "evidence": "F-163-T01 in #670: new.mjs accept adds a dated acceptance line, a prs entry and a status to a step; the task catalog checks the step as it would be before it is written (taskCatalog takes edits) and every catalog error names its file; tests first in tools/test-new.mjs, review of #670 addressed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-162-T02 in #671 (follow-up of the review of #668): --wait refuses only a lock unreadable in two rounds in a row, needs a known repository (exit 64, named in parallel-work-landing.md) and repeats its line every ten rounds; tests first in tools/test-merge-train.mjs"
     }
   ]
 }
