@@ -1528,6 +1528,112 @@ test('check-backlog: proposals blocks and the task proposals field are validated
   );
 });
 
+// F-155-T02: a step carries evidence (date, text, link) and owner or live check results (date, by, kind, result,
+// link) as JSON; check:backlog refuses a malformed entry and a branch that changes or removes one already published.
+test('check-backlog: step evidence and results are validated and only grow', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const evidence = [{ date: '2026-12-01', text: 'Ran the suite', link: 'docs/acceptance/F-001.md' }];
+  const results = [
+    { date: '2026-12-02', by: 'owner', kind: 'owner', result: 'passed', link: 'https://example.com/r/1' },
+  ];
+  const step = (more = {}) => JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'planned', ...more });
+  write(dir, {
+    'docs/BACKLOG.md': '# Backlog\n',
+    'docs/work/tasks/F-001-T01.json': step({ evidence, results }),
+  });
+  commitAll(dir, 'step');
+  publish(t, dir);
+  const ok = run(dir, 'check-backlog.mjs');
+  assert.equal(ok.code, 0, ok.out);
+  const bad = [
+    [{ evidence: 'text' }, /F-001-T01: evidence is a list/],
+    [{ evidence: [{ date: '2026-02-31', text: 'x' }] }, /F-001-T01: evidence\[0\] needs date/],
+    [{ evidence: [{ date: '2026-12-01', text: ' ' }] }, /F-001-T01: evidence\[0\] needs text/],
+    [{ evidence: [{ date: '2026-12-01', text: 'x', extra: 1 }] }, /F-001-T01: evidence\[0\] has unknown field extra/],
+    [
+      { evidence: [{ date: '2026-12-01', text: 'x', link: 'a b' }] },
+      /F-001-T01: evidence\[0\] link is one path or URL/,
+    ],
+    [{ results: [{ ...results[0], kind: 'agent' }] }, /F-001-T01: results\[0\] kind is owner or live/],
+    [{ results: [{ ...results[0], by: '' }] }, /F-001-T01: results\[0\] needs by/],
+    [{ results: [{ ...results[0], result: undefined }] }, /F-001-T01: results\[0\] needs result/],
+  ];
+  for (const [more, message] of bad) {
+    write(dir, { 'docs/work/tasks/F-001-T01.json': step(more) });
+    const r = run(dir, 'check-backlog.mjs');
+    assert.notEqual(r.code, 0, JSON.stringify(more));
+    assert.match(r.out, message);
+  }
+  // only grows: an entry published on the default branch is neither changed nor removed; adding passes
+  const added = { date: '2026-12-03', text: 'More proof' };
+  write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence: [...evidence, added], results }) });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence: [{ ...evidence[0], text: 'Edited' }], results }) });
+  assert.match(
+    run(dir, 'check-backlog.mjs').out,
+    /F-001-T01: evidence entry 2026-12-01 "Ran the suite" is changed or removed/,
+  );
+  write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence }) });
+  const removed = run(dir, 'check-backlog.mjs');
+  assert.notEqual(removed.code, 0);
+  assert.match(removed.out, /F-001-T01: results entry 2026-12-02 "passed" is changed or removed/);
+});
+
+// Review of #660: a published step file that is deleted or renamed takes its entries with it unless another step file
+// gains them; the check compares every step file of the default branch, not only those still here.
+test('check-backlog: evidence of a deleted or renamed step file must be in another step file', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const evidence = [{ date: '2026-12-01', text: 'Ran the suite' }];
+  const results = [{ date: '2026-12-02', by: 'owner', kind: 'owner', result: 'passed' }];
+  const file = (id) => `docs/work/tasks/${id}.json`;
+  const step = (id, more = {}) => JSON.stringify({ id, parent: 'F-001', status: 'planned', ...more });
+  write(dir, {
+    'docs/BACKLOG.md': '# Backlog\n',
+    [file('F-001-T01')]: step('F-001-T01', { evidence, results }),
+    [file('F-001-T02')]: step('F-001-T02', { evidence }), // the same words already published on another step
+  });
+  commitAll(dir, 'steps');
+  publish(t, dir);
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  rmSync(join(dir, file('F-001-T01')));
+  const lost = /F-001-T01: evidence entry 2026-12-01 "Ran the suite" is changed or removed/;
+  const deleted = run(dir, 'check-backlog.mjs');
+  assert.notEqual(deleted.code, 0);
+  assert.match(deleted.out, lost, 'an equal entry another step already had is not this one');
+  assert.match(deleted.out, /F-001-T01: results entry 2026-12-02 "passed" is changed or removed/);
+  write(dir, { [file('F-001-T03')]: step('F-001-T03') });
+  assert.match(run(dir, 'check-backlog.mjs').out, lost, 'renamed without its entries');
+  write(dir, { [file('F-001-T03')]: step('F-001-T03', { evidence, results }) });
+  const moved = run(dir, 'check-backlog.mjs');
+  assert.equal(moved.code, 0, moved.out);
+  commitAll(dir, 'renamed');
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, 'committed too');
+});
+
+// Review of #660: check:backlog and the task catalog refuse the same entries, limits included.
+test('check-backlog: step evidence has the limits the task catalog has', (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const entry = { date: '2026-12-01', text: 'x' };
+  for (const [evidence, message] of [
+    [Array(201).fill(entry), /F-001-T01: evidence has more than 200 entries/],
+    [[{ ...entry, text: 'x'.repeat(2001) }], /F-001-T01: evidence\[0\] text is over 2000 characters/],
+    [[{ ...entry, link: 'x'.repeat(501) }], /F-001-T01: evidence\[0\] link is over 500 characters/],
+  ]) {
+    write(dir, {
+      'docs/BACKLOG.md': '# Backlog\n',
+      'docs/work/tasks/F-001-T01.json': JSON.stringify({ id: 'F-001-T01', status: 'planned', evidence }),
+    });
+    const r = run(dir, 'check-backlog.mjs');
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, message);
+  }
+});
+
 // F-145-T02: a UI step (capability ui) of a feature with a mock, once implemented, verified or closed, names a
 // side-by-side screenshot beside the mock in one evidence entry; a record without a mock is unchanged. Review of #478:
 // only a step whose dated status (Implemented, Verified or Closed with a day) is on or after mock.approved; an
@@ -3999,10 +4105,11 @@ test('check-backlog: a record over its size budget is a warning, measured on its
   assert.match(
     r.out,
     new RegExp(
-      `^! ${ids[0]}: about 2,1\\d\\d tokens, over the 1,500-token record budget \\(rules\\.budgets\\.record\\): move evidence older than the last reconciliation to docs/archive/evidence-<year>\\.md`,
+      `^! ${ids[0]}: about 2,1\\d\\d tokens, over the 1,500-token record budget \\(rules\\.budgets\\.record\\): move evidence older than the last reconciliation to the step's evidence field`,
       'm',
     ),
-  );
+  ); // F-155-T02 (deliberate change): evidence lives on the step, no tool points at docs/archive/evidence-<year>.md
+  assert.doesNotMatch(r.out, /archive\/evidence-/);
   assert.equal(warned().length, 1, 'only the oversized source'); // B-189 review: a record's note fragments count toward its size
   write(dir, { [`docs/work/notes/${ids[1]}/2026-12-15-1200-long.md`]: `${'Dated evidence line. '.repeat(400)}\n` });
   assert.equal(warned().length, 2, 'the record with long note fragments too'); // B-189 re-check: the sources and their notes sit where workItems.records says

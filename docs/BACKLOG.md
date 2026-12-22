@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 29 h across 19 open steps of 7 features and 3 other records. Generated from the task files.
+**Remaining effort:** 26.75 h across 20 open steps of 7 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -816,9 +816,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 5.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log (Ready).
+💻 **→** Next: F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -830,10 +830,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 3 h | Ready | — | [F-155-T03](#f-155-t03) | templates-and-rules | PR #610 recorded; PR #656 ready |
+| 🟢 Small | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 0.25 h | Implemented; verification pending | — | [F-155-T03](#f-155-t03), [F-155-T05](#f-155-t05) | templates-and-rules | PR #610 recorded; PR #656 ready; PR #660 opened by NERV |
 | 🟡 Medium | <a id="f-155-t03"></a>F-155-T03 — PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log | — | 0 h | 4 h | Planned | [F-155-T02](#f-155-t02) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #610 recorded |
 | 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T03](#f-155-t03) | — | templates-and-rules | PR #610 recorded |
-| 🔴 Large | **Total** | 2 h (1 of 4 steps) | 0 h (0 of 4 steps recorded) | 7.5 h | 1 of 4 completed | | | | |
+| 🟢 Small | <a id="f-155-t05"></a>F-155-T05 — The mock side-by-side check reads a step's evidence field too | — | 0 h | 0.5 h | Planned | [F-155-T02](#f-155-t02) | — | templates-and-rules | — |
+| 🔴 Large | **Total** | 2 h (1 of 5 steps) | 0 h (0 of 5 steps recorded) | 5.25 h | 1 of 5 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -850,7 +851,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
+| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
