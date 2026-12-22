@@ -518,3 +518,63 @@ test('B-200-T01: an active job keeps its worktree when that worktree is on its b
   assert.equal(r.code, 0, r.out);
   assert.ok(existsSync(join(wt, 'src/a.txt')), r.out);
 });
+
+// Review of #633 at c290b8ac: runs after a package install (-p), a usage limit on a later run, commits another lane
+// made, final run states, and a database that fails while the sweep runs.
+test('B-200-T01: a job at a commit it did not make, landed by another lane or by a fast-forward, is kept', (t) => {
+  const { base, root, lane, job } = jobs(t);
+  const borrowed = job('borrowed', { commit: false });
+  const oldMain = job('oldmain', { commit: false });
+  pushMain(base, 'first');
+  git(root, 'fetch', '-q', 'origin');
+  moveJob(root, oldMain, 'oldmain', 'origin/main');
+  const other = lane('other-lane'); // from main, merges main into itself below and lands by fast-forward
+  moveJob(root, borrowed, 'borrowed', 'other-lane');
+  pushMain(base, 'second');
+  git(root, 'fetch', '-q', 'origin');
+  moveJob(root, oldMain, 'oldmain', 'origin/main');
+  git(other, 'merge', '-q', '--no-ff', '-m', 'Merge main', 'origin/main');
+  git(other, 'push', '-q', 'origin', 'HEAD:main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const kept of [borrowed, oldMain]) assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
+});
+
+test('B-200-T01: every later run of a job counts, and a run that failed lately may still resume', (t) => {
+  const { base, root, job } = jobs(t);
+  const ids = ['installed', 'limited', 'timed', 'reconciled', 'longago'];
+  const at = Object.fromEntries(ids.map((id) => [id, job(id)]));
+  const days = (n) => new Date(Date.now() - n * 24 * 3600_000).toISOString();
+  const db = join(base, 'jobs.sqlite');
+  jobDatabase(
+    db,
+    `INSERT INTO eva_jobs VALUES ('coding-installed', 'completed', '${days(2)}'),
+      ('coding-installed-pab12', 'running', '${days(1)}'), ('coding-limited', 'completed', '${days(9)}'),
+      ('coding-limited-cab12', 'failed', '${days(7)}'), ('coding-timed', 'timed_out', '${days(1)}'),
+      ('coding-reconciled', 'reconciled', '${days(1)}'), ('coding-longago', 'failed', '${days(9)}');`,
+  ).close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const id of ['installed', 'limited', 'timed']) assert.ok(existsSync(at[id]), `${id}\n${r.out}`);
+  for (const id of ['reconciled', 'longago']) assert.ok(!existsSync(at[id]), `${id}\n${r.out}`);
+});
+
+test('B-200-T01: a job database that fails while the sweep runs keeps the job worktrees and the sweep goes on', async (t) => {
+  const { base, root, lane, job } = jobs(t);
+  const wt = job('failing');
+  const done = lane('done');
+  const db = join(base, 'jobs.sqlite');
+  const d = jobDatabase(db);
+  const probe = () => {
+    d.exec('DROP TABLE IF EXISTS queue_jobs');
+    return [];
+  };
+  const { sweep: run } = await import(tool);
+  const rows = run(root, { apply: true, idle: 0, db, probe });
+  d.close();
+  assert.match(rows.find((w) => w.path === wt).state, /job database .* cannot be read/);
+  assert.ok(existsSync(wt));
+  assert.equal(rows.find((w) => w.path === done).action, 'freed');
+});
