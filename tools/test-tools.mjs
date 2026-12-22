@@ -3113,16 +3113,14 @@ test('F-139-T02: check-conventions reports a hand-built role the shared UI libra
   };
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'node_modules/@lib/ui/ui-roles.json': roles,
     'src/app/plan.html': '<div class="tabs" role="tablist">\n  <button role="tab">One</button>\n</div>\n',
-    'src/app/plan.ts': "@Component({ selector: 'app-plan', templateUrl: './plan.html' })\nexport class Plan {}\n",
-    'src/app/ask.ts':
-      "@Component({ selector: 'app-ask', template: `<dialog open>Sure?</dialog>` })\nexport class Ask {}\n",
+    'src/app/plan.ts': "@Component({ selector: 'app-plan', templateUrl: './plan.html' })\nclass Plan {}\n",
+    'src/app/ask.ts': "@Component({ selector: 'app-ask', template: `<dialog open>Sure?</dialog>` })\nclass Ask {}\n",
     'src/app/uses.html': '<bx-tabs [tabs]="tabs" />\n<bx-dialog />\n',
     // the library's own part may build its role
-    'src/lib/tabs.ts':
-      "@Component({ selector: 'bx-tabs', template: `<div role='tablist'></div>` })\nexport class Tabs {}\n",
+    'src/lib/tabs.ts': "@Component({ selector: 'bx-tabs', template: `<div role='tablist'></div>` })\nclass Tabs {}\n",
   });
   // Without the setting nothing new is checked.
   let r = run(dir, 'check-conventions.mjs');
@@ -3172,11 +3170,10 @@ test('F-139-T02: check-conventions reports a hand-built role the shared UI libra
   // without a map are refused.
   write(dir, {
     'node_modules/@lib/ui/ui-roles.json': roles,
-    'src/app/host.ts':
-      "@Component({ selector: 'app-host', host: { role: 'tablist' }, template: '' })\nexport class Host {}\n",
+    'src/app/host.ts': "@Component({ selector: 'app-host', host: { role: 'tablist' }, template: '' })\nclass Host {}\n",
     'src/app/bound.html': '<div [attr.role]="\'tablist\'"></div>\n',
     'src/app/plan.html': '<div data-role="tablist"></div>\n<!-- <dialog open></dialog> -->\n',
-    'src/app/ask.ts': "@Component({ selector: 'app-ask', template: '' })\nexport class Ask {}\n",
+    'src/app/ask.ts': "@Component({ selector: 'app-ask', template: '' })\nclass Ask {}\n",
   });
   r = run(dir, 'check-conventions.mjs');
   assert.match(r.out, /src\/app\/host\.ts:1: hand-built tablist/);
@@ -3186,7 +3183,7 @@ test('F-139-T02: check-conventions reports a hand-built role the shared UI libra
     '.harness.json': {
       conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json', uiExceptions: [exception] },
     },
-    'src/app/host.ts': "@Component({ selector: 'app-host', template: '' })\nexport class Host {}\n",
+    'src/app/host.ts': "@Component({ selector: 'app-host', template: '' })\nclass Host {}\n",
     'src/app/bound.html': '<bx-tabs />\n',
   });
   assert.match(
@@ -3226,7 +3223,7 @@ test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json,
   const baseline = (files, total) => ({ version: 1, total, files });
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'node_modules/@lib/ui/ui-roles.json': {
       version: 1,
       roles: [
@@ -3238,7 +3235,7 @@ test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json,
       conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json', uiTokenMap: 'src/styles/tokens.css' },
     },
     'src/app/plan.html': '<div role="tablist">\n  <button>One</button>\n  <button>Two</button>\n</div>\n',
-    'src/app/plan.ts': "@Component({ selector: 'app-plan', templateUrl: './plan.html' })\nexport class Plan {}\n",
+    'src/app/plan.ts': "@Component({ selector: 'app-plan', templateUrl: './plan.html' })\nclass Plan {}\n",
     'src/app/plan.css': ':host {\n  --bx-accent: red;\n}\n',
     'src/styles/tokens.css': ':root {\n  --bx-accent: orange;\n}\n',
     'docs/ui-baseline.json': baseline(
@@ -3284,7 +3281,7 @@ test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json,
   write(dir, {
     'src/app/plan.html': '<bx-tabs />\n',
     'src/app/ask.html': '<button>One</button>\n',
-    'src/app/ask.ts': "@Component({ selector: 'app-ask', templateUrl: './ask.html' })\nexport class Ask {}\n",
+    'src/app/ask.ts': "@Component({ selector: 'app-ask', templateUrl: './ask.html' })\nclass Ask {}\n",
   });
   assert.match(run(dir, 'check-conventions.mjs').out, /src\/app\/ask\.html: 1 hand-built button, baseline 0/);
   assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
@@ -3313,7 +3310,7 @@ test('B-198-T01: check-conventions takes a list of token sources, folders includ
   });
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'node_modules/@lib/ui/ui-roles.json': {
       version: 1,
       roles: [{ role: 'button', part: 'bx-button', match: ['button'] }],
@@ -3361,7 +3358,7 @@ test('B-198-T01: check-conventions refuses a uiTokenMap folder without / and oth
   );
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'node_modules/@lib/ui/ui-roles.json': {
       version: 1,
       roles: [{ role: 'button', part: 'bx-button', match: ['button'] }],
@@ -3751,6 +3748,124 @@ test('B-204-T01: an emoji, a regular expression or the place of the type does no
   assert.deepEqual(
     lines,
     [2, 3, 4, 5, 6].map((n) => `src/app/real.ts:${n}`),
+    r.out,
+  );
+});
+
+// B-205-T01: the hand-built role rule reads markup: a role in a selector string passed to a query or in a comment is
+// not hand-built UI; one in a template (also a string template), a host object or [attr.role] is.
+test('B-205-T01: check-conventions counts a role in markup, not one in a query string or a comment', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    '.harness.json': { conventions: { uiRoles: 'ui-roles.json' } },
+    'ui-roles.json': {
+      roles: [
+        { role: 'menu', part: 'bx-menu', match: ['[role=menu]'] },
+        { role: 'switch', part: 'bx-switch', match: ['[role=switch]'] },
+        { role: 'listbox', part: 'bx-listbox', match: ['[role=listbox]'] },
+        { role: 'dialog', part: 'bx-dialog', match: ['dialog'] },
+      ],
+    },
+    'src/app/prose.ts': [
+      '// a menu: role="menu"',
+      '/** a switch: role="switch" or <dialog> */',
+      `const a = document.querySelector('[role="menu"]');`,
+      `const b = el.closest('[role=dialog]');`,
+      `const c = ['[role="listbox"]', 'li[role=switch]:not([role=menu])'];`,
+      '',
+    ].join('\n'),
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, {
+    'src/app/real.ts': [
+      "import { Component } from '@angular/core';",
+      '@Component({',
+      "  selector: 'app-x',",
+      '  template: `<div role="menu"></div>`,',
+      `  host: { role: 'switch', '[attr.role]': "'listbox'" },`,
+      '})',
+      'export class X {}',
+      '',
+    ].join('\n'),
+    'src/app/real.html': `<div [attr.role]="'menu'"></div>\n`,
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.doesNotMatch(r.out, /prose\.ts/);
+  assert.deepEqual(
+    [...r.out.matchAll(/^(\S+): hand-built (\w+):/gm)].map((m) => `${m[1]} ${m[2]}`).sort(),
+    ['src/app/real.html:1 menu', 'src/app/real.ts:4 menu', 'src/app/real.ts:5 listbox', 'src/app/real.ts:5 switch'],
+    r.out,
+  );
+  // a baseline written for the old counts falls: the project is told to write it again
+  write(dir, {
+    'docs/ui-baseline.json': {
+      version: 1,
+      total: 5,
+      files: {
+        'src/app/prose.ts': { menu: 1 },
+        'src/app/real.html': { menu: 1 },
+        'src/app/real.ts': { listbox: 1, menu: 1, switch: 1 },
+      },
+    },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /hand-built UI went down to 4 \(baseline 5\).*--baseline/);
+});
+
+// Review of #688: what hides a role is a comment, a regular expression or a selector's brackets, never the kind of string.
+test('B-205-T01: a role in a comment after code or in a template is none; one in any other string or property is', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    '.harness.json': { conventions: { uiRoles: 'ui-roles.json' } },
+    'ui-roles.json': {
+      roles: [
+        { role: 'menu', part: 'bx-menu', match: ['[role=menu]'] },
+        { role: 'dialog', part: 'bx-dialog', match: ['dialog'] },
+      ],
+    },
+    'src/app/prose.ts': [
+      'const a = 1; // was role="menu"',
+      'const b = [1, /* <dialog> */ 2]; /* role="menu" */',
+      'const c = /role="menu"|<dialog>/;',
+      '@Component({ selector: \'app-y\', template: `<p>hi</p><!-- <div role="menu"> -->` })',
+      'class Y {}',
+      'const d = `${a /* role="menu" */} text`;',
+      '// the end: <dialog>',
+    ].join('\n'),
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  const real = [
+    'const MARKUP = `<div role="menu"></div>`; // held in a constant',
+    'const text = "<dialog open></dialog>";',
+    "class Z { @HostBinding('attr.role') role = 'menu'; }",
+    "el.role = 'menu';",
+    `box.innerHTML = '<ul role="menu"></ul>';`,
+    'const bound = `<div [attr.role]="\'menu\'"></div>`;',
+    "const list = '[role=menu]'; el.innerHTML = '<ul role=menu></ul>';",
+    '',
+  ];
+  write(dir, { 'src/app/real.ts': real.join('\n') });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.deepEqual(
+    [...r.out.matchAll(/^(\S+): hand-built (\w+):/gm)].map((m) => `${m[1]} ${m[2]}`).sort(),
+    ['1 menu', '2 dialog', '3 menu', '4 menu', '5 menu', '6 menu', '7 menu'].map((l) => `src/app/real.ts:${l}`),
     r.out,
   );
 });
