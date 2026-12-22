@@ -4,9 +4,10 @@
   "parent": "B-212",
   "title": "Read the common wrappers and -lc (failing test first)",
   "goal": "Read the common wrappers and -lc (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Each form above is refused under its rule, HARNESS_GUARD_ALLOW still lets an approved one through, and a commit message or heredoc that only names the command is still allowed; tests for each."
+    "Each form above is refused under its rule, HARNESS_GUARD_ALLOW still lets an approved one through, and a commit message or heredoc that only names the command is still allowed; tests for each.",
+    "2026-12-22, implemented on the job branch (no push yet, PR not opened): words() reads the quoted command after any shell -c flag group (-lc, -ic), the gh rule starts after timeout, nice, caffeinate and xargs with their options, matches gh and git by a path too, and the copied tools/guard.mjs matches core. Test first in tools/test-guard.mjs (B-212-T01). The job sandbox could not git init the test projects, so the new test was not seen red or green here; the same forms were run through checkToolCall in a scratch script and gave the expected refusals, approvals and allowances. CI runs the test."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,16 +25,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 677,
       "note": "recorded"
+    },
+    {
+      "pr": 689,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
