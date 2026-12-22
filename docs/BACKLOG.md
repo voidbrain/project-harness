@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 34.25 h agent + 0.5 h owner across 39 open steps of 10 features and 15 other records. Generated from the task files.
+**Remaining effort:** 36.25 h agent + 0.5 h owner across 40 open steps of 10 features and 16 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -388,6 +388,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-21 |
 | Verification | Pending |
 | Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### <a id="b-221"></a>[🐞 B-221](#top)
+
+**On a push to main the groups planner finds no changed files and selects nothing**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-221-T01 — On a push, compare with the push's previous commit (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | tools/verification.mjs at the groups level compares HEAD with origin/main. On a push to main both are the same commit, so no file has changed, and while the full-run evidence is recent no group is selected. A PR landed on its own partial run then gets no tests on main. Found in the review of nerv#2452: the last seven finished main runs of 2026-12-22 skipped every test job. The records level is not affected: a push runs everything there. |
+| **Reproduce** | With recent full-run evidence, run the planner with --github-output on a push whose merge changed a source file: groups is empty. |
+| **Check** | On a push the planner compares with the push's previous commit and selects the groups the merged change touches; a records-only merge starts no suite; a previous commit that cannot be read runs everything. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-221-t01"></a>B-221-T01 — On a push, compare with the push's previous commit (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | PR #700 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-221.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-221-T01: PR #700 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
