@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T22:26:28.077Z",
+  "reviewed": "2026-12-22T06:33:15.350Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "622db91d1defb9bfbbf78e4cef3e1d428dd0bb854078c599f88edfd8e940407e",
@@ -58,7 +58,7 @@
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
     "docs/apply/write-tools.md": "57564c815e26573e77b10166a05baa10a53686f5f5042d529a7238d60d9bf361",
-    "docs/backlog/closure.md": "c940788f0a64fadd693fc096eefb5af283c46816383774acee71553ab8796437",
+    "docs/backlog/closure.md": "1192daba27769f67d59c126cdd511c0d590747fceaf0dfa7ba31de019a5eae88",
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
     "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
@@ -68,14 +68,14 @@
     "docs/backlog/ordering.md": "e301f0fcfc895ec535ae33e9f27cb6313debc39acaa35e465deab3db62320d39",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records-json.md": "9db5d91ba58bbcac78fd43990f5c67a3ef12c80236c7a961f22b8b214495a826",
-    "docs/backlog/records.md": "8a33d391f87c262ac37b92c0f66be0e00ee361e50e85f1587b85758197af2eb3",
+    "docs/backlog/records-json.md": "da82a8c1731aba13a88890761b3ed69d99d1cd7a26acd61df77df0ca08c237d4",
+    "docs/backlog/records.md": "572f6a048b37adaa6d5fcd44f3f1d3859527a7d3154f6a378f8b30eefaf124d7",
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "de5ef40446e83ae012fa164fc6df57c328cbe534ed88a205956852e80871cc3b",
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
     "tools/task-claims.mjs": "4bd49d69ec65ddc31cd24190045935868f797024476253da8c984a469c44a436",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "9559daa4cb37bbe6f267b173d4e95c416071ebb21980d5dea92b7795ef94b18a"
+    "tools/work-items.mjs": "825153906168767a783c13abf01148b9f951bf015cec94e9341cea51712dd1aa"
   },
   "measurements": {
     "samples": 3,
@@ -583,6 +583,18 @@
       "disposition": "implemented",
       "target": "core/docs/agents/audit-outputs.md",
       "evidence": "F-153-T01 in #623: rule consolidation by trigger (rule-review.md, \"Periodic rule consolidation\"): audit.md baseline, area-result, due-audit and coordinator text and audit-findings.md Reference and closing text moved to audit-outputs.md (root and core/ identical), each old place keeps a short statement and a pointer; the \"Baseline and area results\" bullets reword the original sentences, the other moved text is unchanged; every requirement traced to its new owner, none dropped (review of #623); the audit trigger reads 4,747 tokens, rule-load --check --strict, check:rules and check:template pass"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "F-155-T02 in #660: a step carries evidence and results (dated JSON entries, append only); check:backlog refuses a malformed, changed or removed entry, the ledger shows the newest of each, escaped so it never reads as the record's own Review: or Test: citation, and the backlog index carries both; failing tests first (ea62a914 and the 2026-12-22 commit) in tools/test-work-items.mjs, test-tools.mjs, test-backlog-index.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/backlog/records.md",
+      "evidence": "F-155-T02 in #660: the evidence half of the rule approved with F-155-T01 (#624) is in force, so records.md, records-json.md, closure.md and the archive README drop its \"until F-155-T02\" wording and give the fields' shape; no requirement added or removed; the PR-history half waits for F-155-T03"
     }
   ]
 }

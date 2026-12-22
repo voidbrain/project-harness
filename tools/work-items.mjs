@@ -580,6 +580,9 @@ const prText = (t, repository) =>
         (p.note ? ` ${cell(p.note)}` : ''),
     )
     .join('; ');
+// F-155-T02: evidence is kept verbatim and may cite a review or a test; its label is shown with an escaped colon, so
+// check-backlog never takes it for the record's own citation.
+const proofText = (value) => cell(value).replace(/(No review|Review|No test|Test):/g, '$1&#58;');
 const NEXT_FROM_TASKS = /^(💻 \*\*→ Human action required: No\*\*<br \/>)Next: from tasks\.$/m;
 function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, externals = {}) {
   const steps = tasks.filter((t) => t.parent === id);
@@ -610,8 +613,8 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
           prText(t, repository),
           t.review && `step review: ${cell(t.review)}`,
           e &&
-            `evidence: ${t.evidence.length} ${t.evidence.length === 1 ? 'entry' : 'entries'}, newest ${e.date} ${cell(e.text)}`,
-          r && `result: ${r.date} ${r.by} ${r.kind} ${cell(r.result)}`,
+            `evidence: ${t.evidence.length} ${t.evidence.length === 1 ? 'entry' : 'entries'}, newest ${e.date} ${proofText(e.text)}`,
+          r && `result: ${r.date} ${proofText(r.by)} ${r.kind} ${proofText(r.result)}`,
         ]
           .filter(Boolean)
           .join('; ')}`;
