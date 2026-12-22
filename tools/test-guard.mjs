@@ -452,6 +452,50 @@ test('B-212-T01: the rules read gh and git push behind common wrappers, a path a
     assert.equal(call(command).code, 0, command);
 });
 
+// B-212-T02 (review of #689): -c hands a command over only after a shell's name, a wrapper's option may take a value,
+// and an approval counts wherever the shell would pass it on. The commands are text for the guard; none is run.
+test('B-212-T02: -c belongs to a shell, wrapper options take values, an approval reaches the command it precedes', (t) => {
+  const dir = project(t);
+  const call = (command) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: dir }));
+  for (const command of [
+    'grep -rc "gh pr merge 5" docs',
+    'grep -c "git push origin main" notes.txt',
+    'rg -c "gh pr merge" docs | bash -c "wc -l"',
+  ])
+    assert.equal(call(command).code, 0, command);
+  for (const command of [
+    'gh pr list | xargs -I {} gh pr merge {}',
+    'gh pr list | xargs -n 1 -P 2 -I % gh pr merge %',
+    'timeout -s KILL 60 gh pr merge 5',
+    'timeout --signal KILL -k 5 60 gh pr merge 5',
+    'caffeinate -u gh pr merge 5',
+    'env -u FOO gh pr merge 5',
+    'sudo -u me gh pr merge 5',
+    // still a shell, by whatever name
+    '/bin/bash -lc "gh pr merge 5"',
+    '$SHELL -lc "gh pr merge 5"',
+    'bash --norc -e -c "gh pr merge 5"',
+    'su me -c "gh pr merge 5"',
+    'npx -c "gh pr merge 5"',
+    // an approval for another rule, or for another command
+    'HARNESS_GUARD_ALLOW=archive bash -lc "gh pr merge 5"',
+    'HARNESS_GUARD_ALLOW=manual-merge bash -lc "true"; gh pr merge 5',
+    'HARNESS_GUARD_ALLOW=manual-merge echo "$(gh pr merge 5)"',
+    'echo HARNESS_GUARD_ALLOW=manual-merge; bash -lc "gh pr merge 5"',
+  ])
+    assert.match(call(command).out, /HARNESS_GUARD_ALLOW=manual-merge\./, command);
+  for (const command of [
+    'HARNESS_GUARD_ALLOW=manual-merge bash -lc "gh pr merge 5"',
+    'HARNESS_GUARD_ALLOW=manual-merge bash -c "cd x && bash -c \'gh pr merge 5\'"',
+    'nice -n 5 env HARNESS_GUARD_ALLOW=manual-merge gh pr merge 5',
+    'env -i HARNESS_GUARD_ALLOW=manual-merge gh pr merge 5',
+    'env -u FOO HARNESS_GUARD_ALLOW=default-branch git push origin main',
+    "HARNESS_GUARD_ALLOW=default-branch bash -lc 'git push origin main'",
+  ])
+    assert.equal(call(command).code, 0, command);
+});
+
 // B-218: a reviewer's `npm ci` ran in the primary checkout, because a failed clone or cd left the shell there.
 const shared = (t) => {
   const dir = project(t);
@@ -462,6 +506,14 @@ const shared = (t) => {
     guard(dir, ['claude'], JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd }), extra);
   return { dir, lane, call };
 };
+
+test('B-212-T02: an install reads -c and an approval the same way', (t) => {
+  const { call } = shared(t);
+  assert.equal(call('HARNESS_GUARD_ALLOW=primary-install bash -lc "npm ci"').code, 0);
+  assert.equal(call('nice -n 5 env HARNESS_GUARD_ALLOW=primary-install npm ci').code, 0);
+  assert.equal(call('grep -c "npm ci" notes/sh').code, 0);
+  assert.equal(call('timeout -s KILL 60 npm ci').code, 2);
+});
 
 test('B-218: the adapter refuses an install or a build in a primary checkout that has other worktrees', (t) => {
   const { dir, lane, call } = shared(t);
