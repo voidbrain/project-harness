@@ -558,6 +558,45 @@ if (ui.roles !== undefined) {
   }
   // HTML comments are blanked (line breaks kept), so commented-out markup is not reported.
   const uncommented = (code) => code.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
+  // B-205: the markup of a .ts file: its comments, and every string or regular expression that is not a template or the
+  // value of a role property (`role: 'menu'`, `'[attr.role]': …`), are blanked (line breaks kept); a role in a query's
+  // selector string or in prose is not hand-built UI. Only a file that has something to count is parsed.
+  const MARKUP_PROPERTY = /^(?:template|\[?(?:attr\.)?role\]?)$/;
+  const TEXT_KINDS = new Set([
+    ts.SyntaxKind.StringLiteral,
+    ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+    ts.SyntaxKind.TemplateHead,
+    ts.SyntaxKind.TemplateMiddle,
+    ts.SyntaxKind.TemplateTail,
+    ts.SyntaxKind.RegularExpressionLiteral,
+  ]);
+  const markupOf = (file, patterns) => {
+    const code = text[file];
+    if (!file.endsWith('.ts')) return uncommented(code);
+    if (!patterns.some((p) => new RegExp(p.source, p.flags).test(code))) return code;
+    const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
+    const out = code.split(''); // UTF-16 units, as the parser's positions are
+    const blank = (from, to) => {
+      for (let i = from; i < to; i++) if (out[i] !== '\n' && out[i] !== '\r') out[i] = ' ';
+    };
+    const visit = (node, kept) => {
+      const name = ts.isPropertyAssignment(node) ? node.name : undefined;
+      const keep =
+        kept ||
+        (name !== undefined &&
+          (ts.isIdentifier(name) || ts.isStringLiteral(name)) &&
+          MARKUP_PROPERTY.test(name.text));
+      const children = node.getChildren(source);
+      if (!children.length) {
+        for (const c of ts.getLeadingCommentRanges(code, node.getFullStart()) ?? [])
+          blank(c.pos, c.end);
+      }
+      if (!keep && TEXT_KINDS.has(node.kind)) blank(node.getStart(source), node.getEnd());
+      for (const child of children) visit(child, keep);
+    };
+    visit(source, false);
+    return out.join('');
+  };
   const used = new Set();
   // F-139-T04: counted, not reported, once docs/ui-baseline.json exists or --baseline writes it the first time
   const ledgerFile = join(root, 'docs/ui-baseline.json');
@@ -568,7 +607,7 @@ if (ui.roles !== undefined) {
     const builds = match.map((m) =>
       m.startsWith('[role=')
         ? new RegExp(
-            `(?<![\\w-])(?:attr\\.)?role\\]?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
+            `(?<![\\w-])(?:attr\\.)?role\\]?["']?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
             'gi',
           )
         : new RegExp(`<${m}(?=[\\s>/])`, 'gi'),
@@ -577,7 +616,7 @@ if (ui.roles !== undefined) {
     for (const file of app.filter((f) => /\.(ts|html)$/.test(f))) {
       const component = file.endsWith('.html') ? text[file.replace(/\.html$/, '.ts')] : text[file];
       if (selector.test(component ?? '')) continue;
-      const code = uncommented(text[file]);
+      const code = markupOf(file, builds);
       const at = [
         ...new Set(
           builds.flatMap((pattern) =>

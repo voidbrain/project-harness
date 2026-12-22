@@ -4,9 +4,10 @@
   "parent": "B-205",
   "title": "The hand-built role rule reads markup, not text (failing test first)",
   "goal": "The hand-built role rule reads markup, not text (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A role in a selector string passed to a query, or in a comment, is not counted; a role in a template, a host object or [attr.role] still is, also when the template is a string; a project whose baseline falls is told to write it again; tests for each case."
+    "A role in a selector string passed to a query, or in a comment, is not counted; a role in a template, a host object or [attr.role] still is, also when the template is a string; a project whose baseline falls is told to write it again; tests for each case.",
+    "2026-12-22, implemented on the job branch (PR number named when NERV opens it): in a .ts file the rule reads the TypeScript parser's tree: comments, and every string or regular expression that is not a template or the value of a role property (role: 'x', '[attr.role]': …), are blanked before the role patterns run; a .html template is read as before. A quoted key such as '[attr.role]': \"'x'\" now matches, which the pattern missed. A baseline that falls keeps its existing message to run --baseline. Test first, with the real parser (tools/test-tools.mjs); the existing role tests are unchanged."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
