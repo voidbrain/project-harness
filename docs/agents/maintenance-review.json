@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T14:19:14.116Z",
+  "reviewed": "2026-12-22T14:31:06.299Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -53,7 +53,7 @@
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
-    "docs/apply/write-ci.md": "72f89c71fdcd1b22ad3687e05e1c80864364ddc8f7aa971c9e898c5f473932fe",
+    "docs/apply/write-ci.md": "e8213bc2fe68f7785f5275c34773d4b7a511b255dff35f299c6b8983064b79da",
     "docs/apply/write-disk.md": "cc6d53da2f0b21cc76e07ad6d5848b78c47cbe8c87d6e586fbf266cf760c2ec9",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
