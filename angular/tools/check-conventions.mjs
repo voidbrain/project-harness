@@ -1,7 +1,7 @@
 // The stack conventions (docs/agents/angular.md) a script can check, and exports nothing uses. A rule nobody checks drifts.
-// Heuristic: the rules are text patterns and the unused-export count is a word count, not type analysis, so a match in an
-// alias or a same-named identifier can mislead it (the avoid-any rule skips strings, template text and comments). ESLint owns what it can check; a false result here is
-// fixed in this script (a release), never silenced in the code.
+// Heuristic: the rules are text patterns and the unused-export count is a word count, not type analysis, so a match in a
+// string, an alias or a same-named identifier can mislead it; only the avoid-any rule reads the parsed code. ESLint owns
+// what it can check; a false result here is fixed in this script (a release), never silenced in the code.
 import {
   existsSync,
   readFileSync,
@@ -143,82 +143,6 @@ const report = (file, index, message) => {
   problems.push(`${relative(root, file)}:${line}: ${message}`);
 };
 
-// B-204: the text with the prose blanked (same length and lines): the inside of strings, a template literal's text and
-// comments become spaces; a template literal's ${expression} stays code. A regex literal is blanked when a `/` follows
-// an operator or an opening bracket.
-const codeOnly = (src) => {
-  const out = [...src];
-  const blank = (from, to) => {
-    for (let k = from; k < to; k++) if (out[k] !== '\n') out[k] = ' ';
-  };
-  const braces = []; // one open-brace count per template expression being read
-  let i = 0;
-  let last = ''; // the last code character that is not a space
-  const templateText = () => {
-    const from = i;
-    while (i < src.length && src[i] !== '`' && !(src[i] === '$' && src[i + 1] === '{'))
-      i += src[i] === '\\' ? 2 : 1;
-    blank(from, Math.min(i, src.length));
-    if (src[i] === '$') {
-      i += 2;
-      braces.push(0);
-      last = '{';
-    } else i++; // the closing backtick
-  };
-  while (i < src.length) {
-    const c = src[i];
-    if (c === '`') {
-      i++;
-      templateText();
-    } else if (c === "'" || c === '"') {
-      const from = ++i;
-      while (i < src.length && src[i] !== c && src[i] !== '\n') i += src[i] === '\\' ? 2 : 1;
-      blank(from, Math.min(i, src.length));
-      i++;
-      last = c;
-    } else if (c === '/' && src[i + 1] === '/') {
-      const from = i;
-      while (i < src.length && src[i] !== '\n') i++;
-      blank(from, i);
-    } else if (c === '/' && src[i + 1] === '*') {
-      const from = i;
-      const end = src.indexOf('*/', i + 2);
-      i = end < 0 ? src.length : end + 2;
-      blank(from, i);
-    } else if (c === '/' && (last === '' || '(,=:[!&|?{};'.includes(last))) {
-      const from = ++i;
-      let inClass = false;
-      while (i < src.length && src[i] !== '\n' && (inClass || src[i] !== '/')) {
-        if (src[i] === '[') inClass = true;
-        else if (src[i] === ']') inClass = false;
-        i += src[i] === '\\' ? 2 : 1;
-      }
-      blank(from, Math.min(i, src.length));
-      i++;
-      last = '/';
-    } else {
-      if (braces.length && c === '{') braces[braces.length - 1]++;
-      if (braces.length && c === '}') {
-        if (braces[braces.length - 1] === 0) {
-          braces.pop();
-          i++;
-          templateText();
-          continue;
-        }
-        braces[braces.length - 1]--;
-      }
-      if (!/\s/.test(c)) last = c;
-      i++;
-    }
-  }
-  return out.join('');
-};
-const code = new Map();
-const codeOf = (file) => {
-  if (!code.has(file)) code.set(file, /\.(ts|mjs)$/.test(file) ? codeOnly(text[file]) : text[file]);
-  return code.get(file);
-};
-
 const RULES = [
   ...(angularMajor >= 20 ? [[/standalone:\s*true/g, 'standalone: true is the default']] : []),
   ...(angularMajor >= 22 ? [[/ChangeDetectionStrategy\.OnPush/g, 'OnPush is the default']] : []),
@@ -229,7 +153,6 @@ const RULES = [
     'use class / style bindings and import only what the template uses',
   ],
   [/\*ng(If|For|Switch)\b/g, 'use @if / @for / @switch'],
-  [/:\s*any\b|\bas any\b|<any>/g, 'avoid any; use unknown', true],
   // a static image needs NgOptimizedImage; bound sources (thumbnails, data URLs) are exempt
   [/<img\b[^>]*\ssrc="[^"]+"/g, 'static images use NgOptimizedImage (ngSrc)'],
   // `this.r?.f(this.sig())` skips sig() while r is missing: the effect never subscribes (AGENTS known pitfall)
@@ -238,10 +161,22 @@ const RULES = [
     'read signals before an optional-chained call in effect()',
   ],
 ];
+// B-204: where the TypeScript parser finds the type any; the word in a string, a comment or a template's markup is none.
+const anyTypes = (file) => {
+  if (file.endsWith('.html') || !/\bany\b/.test(text[file])) return [];
+  const source = ts.createSourceFile(file, text[file], ts.ScriptTarget.Latest, true);
+  const found = [];
+  const visit = (node) => {
+    if (node.kind === ts.SyntaxKind.AnyKeyword) found.push(node.getStart());
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+};
 for (const file of app) {
-  for (const [pattern, message, codeRule] of RULES)
-    for (const m of (codeRule ? codeOf(file) : text[file]).matchAll(pattern))
-      report(file, m.index, message);
+  for (const [pattern, message] of RULES)
+    for (const m of text[file].matchAll(pattern)) report(file, m.index, message);
+  for (const index of anyTypes(file)) report(file, index, 'avoid any; use unknown');
   for (const [dir, allowed] of PURE_DIRS)
     if (fromRoot(file).includes(`/${dir}`))
       for (const m of text[file].matchAll(/import\s+([^;]*?)\s+from '@angular\/([^']+)'/g))

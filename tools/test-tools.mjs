@@ -23,6 +23,8 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const core = fileURLToPath(new URL('../core/tools/', import.meta.url));
+// B-204: a check-conventions fixture whose result depends on the parsed code uses this repository's TypeScript.
+const REAL_TYPESCRIPT = `module.exports=require(${JSON.stringify(createRequire(import.meta.url).resolve('typescript'))});`;
 // git without the user's config (signing, hooks, default branch) and a fixed identity
 const env = {
   ...process.env,
@@ -3008,8 +3010,8 @@ test('B-176: check-conventions skips files git ignores under a source folder', (
   write(dir, {
     '.gitignore': 'node_modules/\nsrc/core/dist/\n',
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
-    'src/app/sample.ts': 'export const ok = 1;\n',
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    'src/app/sample.ts': 'const ok = 1;\n',
     'src/core/dist/built.mjs': 'export const value = input as any;\n',
   });
   git(dir, 'init', '-q');
@@ -3672,8 +3674,6 @@ test('B-215-T02: check-conventions names a shared default class or interface, an
 
 // B-204-T01: the avoid-any rule reads code, not prose: the word in a string, a template literal's text or a comment is
 // not a type; a real any (annotation, as any, <any>, inside a template literal's expression) is.
-// The cases need the real parser, so the fixture's typescript is this repository's own.
-const REAL_TYPESCRIPT = `module.exports=require(${JSON.stringify(createRequire(import.meta.url).resolve('typescript'))});`;
 test('B-204-T01: check-conventions reports a real any type, not the word in a string, template text or comment', (t) => {
   const dir = tmp(t);
   cpSync(
@@ -3828,7 +3828,7 @@ test('F-098-T04: with sourceDirs, only the named folders are app code; without i
   );
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
-    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'apps/client/src/app/nested.ts': 'class A { @Input() name; }',
     'tools/helper.ts': 'class T { @Input() tool; }',
     'tools/src/stray.ts': 'class S { @Input() stray; }',
