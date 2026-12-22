@@ -4,9 +4,10 @@
   "parent": "B-210",
   "title": "Tell a merged and deleted branch from one that was never pushed (failing test first)",
   "goal": "Tell a merged and deleted branch from one that was never pushed (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A clean, idle, unused worktree whose branch has a commit the lane made and whose head is on the default branch is removed although origin no longer has the branch; the cases the reviews of #551 and #633 protect (fast-forwarded only, never pushed, detached) stay kept; tests for each."
+    "A clean, idle, unused worktree whose branch has a commit the lane made and whose head is on the default branch is removed although origin no longer has the branch; the cases the reviews of #551 and #633 protect (fast-forwarded only, never pushed, detached) stay kept; tests for each.",
+    "2026-12-22, implemented: a landed worktree whose branch origin no longer has is removed when a commit the lane made is in the branch and on the default branch; tests first in tools/test-worktree-sweep.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,6 +34,10 @@
   "prs": [
     {
       "pr": 677,
+      "note": "recorded"
+    },
+    {
+      "pr": 681,
       "note": "recorded"
     }
   ],

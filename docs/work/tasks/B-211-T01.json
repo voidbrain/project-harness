@@ -4,9 +4,10 @@
   "parent": "B-211",
   "title": "Compare paths the same in every locale (failing test first)",
   "goal": "Compare paths the same in every locale (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The sweep finds the process in either locale, or keeps a worktree whose path it cannot compare; a test with a non-ASCII path and LC_ALL=C."
+    "The sweep finds the process in either locale, or keeps a worktree whose path it cannot compare; a test with a non-ASCII path and LC_ALL=C.",
+    "2026-12-22, implemented: lsof names are decoded, so a process is found in every locale; a name that cannot be compared keeps the worktree; processFiles and processUsing exported for B-209; tests first"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,6 +34,10 @@
   "prs": [
     {
       "pr": 677,
+      "note": "recorded"
+    },
+    {
+      "pr": 681,
       "note": "recorded"
     }
   ],
