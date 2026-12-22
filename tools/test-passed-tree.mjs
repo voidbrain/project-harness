@@ -295,9 +295,13 @@ test('CI: every heavy step of the shipped workflows also waits on tree_passed, a
     for (const s of heavy) assert.match(s, /^ {8}if: .*records_only != 'true' && .*tree_passed != 'true'$/m, file);
     assert.equal(heavySteps(text).length, heavy.length, file);
     if (!heavy.length) continue;
-    const own = steps.filter((s) => /node tools\/passed-tree\.mjs/.test(s));
+    const own = steps.filter((s) => /passed-tree\.mjs/.test(s));
     assert.equal(own.length, 1, file);
     assert.match(own[0], /^ {8}id: tree$/m);
+    // the merge under test must not decide with its own tool to skip that tool's tests: main before it decides
+    assert.match(own[0], /^ {8}if: github\.event_name == 'push'$/m, file);
+    assert.match(own[0], /git show HEAD\^1:tools\/passed-tree\.mjs > "\$RUNNER_TEMP\/passed-tree\.mjs"/, file);
+    assert.doesNotMatch(own[0], /node tools\//, file);
     assert.match(own[0], /^ {8}continue-on-error: true/m, `${file}: a step that fails leaves no output, and all runs`);
     assert.ok(text.indexOf(own[0]) < text.indexOf(heavy[0]), `${file}: before the heavy steps`);
     if (/needs\.check\.outputs\.tree_passed/.test(text))
