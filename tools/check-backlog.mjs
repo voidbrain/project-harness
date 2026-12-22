@@ -463,11 +463,13 @@ const checkProposals = (file, text) => {
   }
 };
 // F-155-T02: a step's evidence ({ date, text, link? }) and results ({ date, by, kind: owner | live, result, link? }) are
-// dated JSON entries, at most 200 of each, with the limits work-items.mjs (taskCatalog) has.
+// dated JSON entries, at most 200 of each, with the limits work-items.mjs (taskCatalog) has. F-155-T06: so is its PR and
+// landing history ({ date, text, pr?, train?, commit? }).
 const proofProblems = [];
 const PROOF = {
   evidence: { keys: ['date', 'text', 'link'], texts: ['text'] },
   results: { keys: ['date', 'by', 'kind', 'result', 'link'], texts: ['by', 'result'] },
+  history: { keys: ['date', 'text', 'pr', 'train', 'commit'], texts: ['text'] },
 };
 const checkProof = (id, task) => {
   for (const [field, { keys, texts }] of Object.entries(PROOF)) {
@@ -488,6 +490,13 @@ const checkProof = (id, task) => {
         if (!filled(e[k])) proofProblems.push(`${at} needs ${k}`);
         else if (e[k].length > 2000) proofProblems.push(`${at} ${k} is over 2000 characters`);
       if (field === 'results' && !['owner', 'live'].includes(e.kind)) proofProblems.push(`${at} kind is owner or live`);
+      if (field === 'history') {
+        for (const k of ['pr', 'train'])
+          if (e[k] !== undefined && !(Number.isSafeInteger(e[k]) && e[k] > 0))
+            proofProblems.push(`${at} ${k} is a PR number`);
+        if (e.commit !== undefined && !/^[0-9a-f]{7,40}$/.test(e.commit))
+          proofProblems.push(`${at} commit is a commit id`);
+      }
       if (e.link !== undefined && (!filled(e.link) || /\s/.test(e.link)))
         proofProblems.push(`${at} link is one path or URL`);
       else if (e.link?.length > 500) proofProblems.push(`${at} link is over 500 characters`);
@@ -584,7 +593,7 @@ assert(!proposalProblems.length, proposalProblems.join('\n'));
 checkProofGrows();
 assert(!proofProblems.length, proofProblems.join('\n'));
 // F-145-T02: a UI step (capability ui) of a feature whose record names a mock, once implemented, verified or closed,
-// names in one evidence entry (an acceptance entry, a prs note or its review) the words side-by-side, an existing image
+// names in one evidence entry (an acceptance or evidence entry, a prs note or its review) the words side-by-side, an existing image
 // under the mock's docs/design/<feature>/ folder and the mock's picture (BACKLOG-RULES, "Approved mocks").
 const mockProblems = [];
 const mocks = new Map();
@@ -612,9 +621,15 @@ if (mocks.size && existsSync(taskDir))
     const { pictures, approved } = mocks.get(task?.parent) ?? {};
     if (!pictures || !task.capabilities?.includes?.('ui')) continue;
     if (!['implemented', 'verified', 'closed'].includes(task.status)) continue;
-    const entries = [...(task.acceptance ?? []), ...(task.prs ?? []).map((p) => p?.note), task.review].filter(
-      (v) => typeof v === 'string',
-    );
+    const entries = [
+      ...(task.acceptance ?? []),
+      ...(task.prs ?? []).map((p) => p?.note),
+      task.review,
+      // F-155-T05: an evidence entry's text and link count as one entry; its date counts when the text names no day
+      ...(task.evidence ?? []).map((e) =>
+        [/\b\d{4}-\d{2}-\d{2}\b/.test(e.text) ? '' : e.date, e.text, e.link].filter(Boolean).join(' '),
+      ),
+    ].filter((v) => typeof v === 'string');
     // review of #478: the day the step reached its status (the latest day in an entry naming Implemented, Verified or
     // Closed); a step that got there before the mock was approved, or names no such day, needs no side-by-side
     const reached = entries
@@ -638,7 +653,7 @@ if (mocks.size && existsSync(taskDir))
     );
     if (!shown)
       mockProblems.push(
-        `${task.id}: a UI step of ${task.parent} with a mock, ${task.status}, names no side-by-side screenshot beside ${pictures.join(' or ')} in its evidence: add an acceptance entry with the words side-by-side, the screenshot's path under ${folder} and the mock's path (BACKLOG-RULES, "Approved mocks")`,
+        `${task.id}: a UI step of ${task.parent} with a mock, ${task.status}, names no side-by-side screenshot beside ${pictures.join(' or ')} in its evidence: add an evidence or acceptance entry with the words side-by-side, the screenshot's path under ${folder} and the mock's path (BACKLOG-RULES, "Approved mocks")`,
       );
   }
 assert(!mockProblems.length, mockProblems.join('\n'));

@@ -4,9 +4,10 @@
   "parent": "F-155",
   "title": "The mock side-by-side check reads a step's evidence field too",
   "goal": "check:backlog accepts the side-by-side screenshot of a UI step named in its evidence field, where evidence now belongs",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A test that fails first (tools/test-tools.mjs): a UI step of a feature with a mock whose evidence entry (text or link) names the words side-by-side, the screenshot and the mock's picture passes; without it the step still fails; the day the step reached its status is read there too; docs/backlog/feature-plans.md names the field; core and tools copies match"
+    "A test that fails first (tools/test-tools.mjs): a UI step of a feature with a mock whose evidence entry (text or link) names the words side-by-side, the screenshot and the mock's picture passes; without it the step still fails; the day the step reached its status is read there too; docs/backlog/feature-plans.md names the field; core and tools copies match",
+    "2026-12-22, implemented in #694, test first: an evidence entry's text and link count as one entry, and its date is the status day when its text names none"
   ],
   "dependsOn": [
     "F-155-T02"
@@ -26,13 +27,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 694,
+      "note": "the change"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]

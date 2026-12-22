@@ -8,10 +8,12 @@
   "acceptance": [
     "Tests that fail first, committed before the change (tools/test-merge-train.mjs, test-tools.mjs, test-work-items.mjs): merge-when-green records a landing (PR, train, merge commit, date) in the step's prs and history fields instead of appending to docs/archive/reconciliation-<year>.md; check-pr-record (the PR-naming check) accepts the step's prs and the no-record place T01 names and no longer the log; check-freshness, reconcile-draft and work-items (the ledger header of F-149-T03) read the newest entry from the JSON fields; a pin PR records itself the same way; no tool writes to docs/archive/reconciliation-*.md",
     "The guard (tools/guard.mjs) refuses any added, changed or removed line in docs/archive/evidence-*.md and docs/archive/reconciliation-*.md, as F-154-T02 does for backlog-*.md; merge=union for them is dropped; core/tools and tools copies match; npm run test:tools, check:template and lint pass",
-    "Only grows (review of #624): check:backlog refuses a branch that changes or removes a history entry already on the default branch, while adding entries passes; a test fails first"
+    "Only grows (review of #624): check:backlog refuses a branch that changes or removes a history entry already on the default branch, while adding entries passes; a test fails first",
+    "2026-12-22, split: the history field itself, its checks (the only-grows one included) and its place in the live index are F-155-T06. This step keeps the writers and readers (the lander, check-pr-record, check-freshness, reconcile-draft, the ledger header), the frozen logs in the guard and merge=union; how trains are chosen does not change"
   ],
   "dependsOn": [
-    "F-155-T02"
+    "F-155-T02",
+    "F-155-T06"
   ],
   "resources": [
     "AGENTS.md"
@@ -28,16 +30,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-18",
-    "agentHours": 4
+    "estimate": "3 h agent",
+    "basis": "Re-estimated 2026-12-22 at agent speed after F-155-T06 took the field itself (1 of the 4 h). Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 3
   },
   "category": "code",
   "prs": [
     {
       "pr": 610,
       "note": "recorded"
+    },
+    {
+      "pr": 694,
+      "note": "split"
     }
   ],
   "areas": [

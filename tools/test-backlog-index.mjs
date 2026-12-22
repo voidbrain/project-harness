@@ -102,6 +102,7 @@ const sourceOwned = {
     prs: [{ pr: 12 }],
     evidence: [{ date: '2026-12-01', text: 'Ran the suite', link: 'docs/run.md' }],
     results: [{ date: '2026-12-02', by: 'owner', kind: 'owner', result: 'passed' }],
+    history: [{ date: '2026-12-03', text: 'Landed', pr: 12 }],
   }),
   'docs/work/tasks/F-001-T02.json': task('F-001-T02', {
     title: 'Owner decides',
@@ -181,6 +182,7 @@ const expectedSourceOwned = (commit) => ({
         not_before: '2026-12-15',
         evidence: null,
         results: null,
+        history: null,
         file: 'docs/work/tasks/B-002-T01.json',
       },
       {
@@ -198,6 +200,7 @@ const expectedSourceOwned = (commit) => ({
         not_before: null,
         evidence: '[{"date":"2026-12-01","text":"Ran the suite","link":"docs/run.md"}]',
         results: '[{"date":"2026-12-02","by":"owner","kind":"owner","result":"passed"}]',
+        history: '[{"date":"2026-12-03","text":"Landed","pr":12}]',
         file: 'docs/work/tasks/F-001-T01.json',
       },
       {
@@ -215,6 +218,7 @@ const expectedSourceOwned = (commit) => ({
         not_before: null,
         evidence: null,
         results: null,
+        history: null,
         file: 'docs/work/tasks/F-001-T02.json',
       },
     ],
