@@ -1799,7 +1799,7 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
   // a fake gh: `pr view` prints pr.json, `pr merge` is logged
   write(dir, {
-    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\ncat "${join(dir, 'pr.json')}"\n`,
+    'bin/gh': `#!/bin/sh\ncase "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\ncat "${join(dir, 'pr.json')}"\n`,
   });
   execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
   const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
@@ -1849,7 +1849,7 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   assert.match(r.out, /#7: closed without merging; not looked at: #12, #13/);
   // GitHub times out twice, then answers: the watcher waits and merges; ten failures in a row give up with exit 1
   write(dir, {
-    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\nn=$(cat "${join(dir, 'n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${join(dir, 'n')}"\nif [ "$n" -lt "$(cat "${join(dir, 'fail')}")" ]; then echo "TLS handshake timeout" >&2; exit 1; fi\ncat "${join(dir, 'pr.json')}"\n`,
+    'bin/gh': `#!/bin/sh\ncase "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\nn=$(cat "${join(dir, 'n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${join(dir, 'n')}"\nif [ "$n" -lt "$(cat "${join(dir, 'fail')}")" ]; then echo "TLS handshake timeout" >&2; exit 1; fi\ncat "${join(dir, 'pr.json')}"\n`,
     fail: '2',
     log: '',
   });
@@ -1873,7 +1873,7 @@ test('merge-when-green: landing.waitService wakes the lander on PR events, falls
   // a check finishing would), or until the view count reaches the file "limit"
   const at = (f) => join(dir, f);
   write(dir, {
-    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${at('log')}"; exit 0; fi\nif [ "$2" != view ]; then exit 1; fi\nn=$(cat "${at('n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${at('n')}"\nif [ -e "${at('event')}" ] || [ "$n" -ge "$(cat "${at('limit')}")" ]; then cat "${at('done.json')}"; else cat "${at('running.json')}"; fi\n`,
+    'bin/gh': `#!/bin/sh\ncase "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${at('log')}"; exit 0; fi\nif [ "$2" != view ]; then exit 1; fi\nn=$(cat "${at('n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${at('n')}"\nif [ -e "${at('event')}" ] || [ "$n" -ge "$(cat "${at('limit')}")" ]; then cat "${at('done.json')}"; else cat "${at('running.json')}"; fi\n`,
     limit: '1000',
   });
   execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
@@ -1972,6 +1972,7 @@ case "$1 $2" in
   "pr view") n=$(cat "$d/n" 2>/dev/null || echo 1); f="$d/views/$n.json"; [ -f "$f" ] && echo $((n+1)) > "$d/n" || f="$d/views/last.json"; cat "$f"; exit 0;;
 esac
 case "$2" in
+  */contents/.harness.json*) echo 'gh: Not Found (HTTP 404)' >&2; exit 1;; # no planner (B-206)
   */actions/jobs/*) cat "$d/jobs/\${2##*/}.json"; exit 0;;
   */actions/runs/*/jobs*) r="\${2#*/runs/}"; p=1; case "$2" in *"&page="*) p="\${2##*&page=}"; p="\${p%%&*}";; esac; cat "$d/runs/\${r%%/*}-$p.json"; exit 0;;
   */actions/runs/*) [ -f "$d/workflow.json" ] && echo '{"path":".github/workflows/ci.yml","head_sha":"abc"}' || echo '{}'; exit 0;;
@@ -2363,7 +2364,7 @@ test('merge-when-green: runs gh outside any checkout with --repo so no local bra
   git(dir, 'remote', 'add', 'origin', 'https://github.com/octocat/hello-world.git');
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
   write(dir, {
-    'bin/gh': `#!/bin/sh\necho "$PWD|$*" >> "${join(dir, 'calls')}"\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then exit 0; fi\ncat "${join(dir, 'pr.json')}"\n`,
+    'bin/gh': `#!/bin/sh\ncase "$2" in repos/octocat/hello-world/contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac\necho "$PWD|$*" >> "${join(dir, 'calls')}"\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then exit 0; fi\ncat "${join(dir, 'pr.json')}"\n`,
     'pr.json': {
       state: 'OPEN',
       mergeable: 'MERGEABLE',
@@ -2715,6 +2716,9 @@ const log = (line) => fs.appendFileSync(d + '/log', line + '\\n');
 const check = (status, conclusion) => [{ name: 'check', status, conclusion }];
 if (a[0] === 'api' && a[1] === 'graphql') {
   console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+} else if (a[0] === 'api' && a[1].includes('/contents/.harness.json')) {
+  console.error('gh: Not Found (HTTP 404)'); // no planner (B-206)
+  process.exit(1);
 } else if (a[0] === 'api' && a.includes('PUT')) {
   log('update ' + a.slice(1).join(' '));
   const p = read('pr.json');
@@ -2800,6 +2804,9 @@ const log = (line) => fs.appendFileSync(d + '/log', line + '\\n');
 const check = (status, conclusion) => [{ name: 'check', status, conclusion }];
 if (a[0] === 'api' && a[1] === 'graphql') {
   console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+} else if (a[0] === 'api' && a[1].includes('/contents/.harness.json')) {
+  console.error('gh: Not Found (HTTP 404)'); // no planner (B-206)
+  process.exit(1);
 } else if (a[0] === 'api' && a.includes('PUT')) {
   const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).match(/pulls\\/(\\d+)/)[1];
   log('update ' + n);
@@ -2862,6 +2869,9 @@ const log = (line) => fs.appendFileSync(d + '/log', line + '\\n');
 const check = (status, conclusion) => [{ name: 'check', status, conclusion }];
 if (a[0] === 'api' && a[1] === 'graphql') {
   console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+} else if (a[0] === 'api' && a[1].includes('/contents/.harness.json')) {
+  console.error('gh: Not Found (HTTP 404)'); // no planner (B-206)
+  process.exit(1);
 } else if (a[0] === 'api' && a.includes('PUT')) {
   const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).match(/pulls\\/(\\d+)/)[1];
   log('update ' + n);
@@ -2908,6 +2918,9 @@ const fs = require('node:fs'), d = ${JSON.stringify(dir)}, a = process.argv.slic
 const log = (line) => fs.appendFileSync(d + '/log', line + '\\n');
 if (a[0] === 'api' && a[1] === 'graphql') {
   console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+} else if (a[0] === 'api' && a[1].includes('/contents/.harness.json')) {
+  console.error('gh: Not Found (HTTP 404)'); // no planner (B-206)
+  process.exit(1);
 } else if (a[0] === 'api' && a.includes('PUT')) {
   log('update');
   if (fs.readFileSync(d + '/update.txt', 'utf8').trim() === 'refuse') { console.error('gh: Resource not accessible by integration (HTTP 422)'); process.exit(1); }
@@ -2946,6 +2959,7 @@ test('merge-when-green binds the merge to the inspected head commit', (t) => {
   cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
   write(dir, {
     'bin/gh': `#!/bin/sh
+case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac
 if [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi
 if [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi
 if [ "$2" = merge ]; then printf '%s\\n' "$@" > "${join(dir, 'merge-args')}"; exit 0; fi
