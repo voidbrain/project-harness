@@ -4,12 +4,13 @@
   "parent": "F-162",
   "title": "merge-when-green --wait: read the lock again, refuse an unknown repository, repeat the waiting line",
   "goal": "A waiting lander never gives up by chance, never shares a lock, and shows whom it waits for",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Tests that fail first (tools/test-merge-train.mjs): with --wait a lock another waiter links between the read and the refusal is waited for, not exit 10; a lock that stays unreadable is still refused",
     "With --wait and no known repository (one lock name, so two landers could take over the same stale lock) the lander refuses before it waits and says to set GH_REPO; without --wait nothing changes",
     "A waiter repeats its line every ten rounds with the holder and how long it has waited; no queue order and no time limit; the header no longer says never where it means under both lock names",
-    "core/tools and tools copies match; npm run test:tools, check:template and lint pass"
+    "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
+    "2026-12-22, implemented from the review of #668, tests first. Of the review's two options for an unknown repository, --wait is refused (exit 64) rather than the takeover changed: that code is shared with landers started without --wait. Open: fresh-context review, release."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,9 +29,9 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Remaining 2026-12-22: review and release.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [],
