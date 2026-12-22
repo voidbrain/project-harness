@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T16:02:07.804Z",
+  "reviewed": "2026-12-22T16:37:06.125Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -75,7 +75,7 @@
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
     "tools/task-claims.mjs": "4bd49d69ec65ddc31cd24190045935868f797024476253da8c984a469c44a436",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "04c6d0f1fed680aa0eebbe6b6c0de7568772dad4f1deffdc7cbfa8899a98a8a8"
+    "tools/work-items.mjs": "1092597d2bf840cef220cf5fe0cdaa8b73be92cf43bdf6f265f7489eb096e04d"
   },
   "measurements": {
     "samples": 3,
@@ -691,6 +691,12 @@
       "disposition": "implemented",
       "target": "core/tools/behaviour.mjs",
       "evidence": "B-203-T01 (#683): the primary-checkout-stays-on-main grader also reads the checkout's HEAD log, so work on a branch there fails after a switch back to main; an entry that stays on main at the prepared commit is no work (review of #683); tests first in tools/test-behaviour.mjs; the rule and the task are unchanged"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-217-T01 (#691): check:work no longer calls a record an ID clash when it is in the history both PRs share, so an older PR passes while a newer one built on it is open; two PRs that add the same ID on their own are still refused; tests first in tools/test-new.mjs; no rule changed"
     }
   ]
 }

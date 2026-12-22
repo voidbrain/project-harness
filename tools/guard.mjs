@@ -295,12 +295,23 @@ function parts(line, plain = false) {
   return out;
 }
 const wordsOf = (part) => part.match(/"[^"]*"|'[^']*'|\S+/g)?.map((x) => x.replace(/^["']|["']$/g, '')) ?? [];
+// the commands w hands over as one text: after -c (also -lc) of a shell or a program that starts one, or after eval
+const SHELL = /(^|\/)((ba|z|da|k|c|tc|fi)?sh|su|npx|script|flock)$|^\$\{?SHELL\}?$/;
+const handedOver = (w) =>
+  w.filter(
+    (x, i) =>
+      /\s/.test(x) &&
+      (w[i - 1] === 'eval' || (/^-\w*c$/.test(w[i - 1]) && w.slice(0, i - 1).some((n) => SHELL.test(n)))),
+  );
+// an approval written before the command w; a shell passes it on to the command it is handed
+const approval = (w) => w.slice(0, startOf(w)).filter((x) => x.startsWith('HARNESS_GUARD_ALLOW='));
 const words = (command, depth = 0) =>
   parts(command).flatMap(({ text, subs }) => {
     if (!text) return [];
     const w = wordsOf(text);
-    const inner = w.filter((x, i) => /\s/.test(x) && (/^-\w*c$/.test(w[i - 1]) || w[i - 1] === 'eval'));
-    return [w, ...(depth < 2 ? [...inner, ...subs].flatMap((x) => words(x, depth + 1)) : [])];
+    if (depth >= 2) return [w];
+    const handed = handedOver(w).flatMap((x) => words(x, depth + 1).map((v) => [...approval(w), ...v]));
+    return [w, ...handed, ...subs.flatMap((x) => words(x, depth + 1))];
   });
 
 // a path relative to the repository, compared through real paths (a symlinked checkout, /var and /private/var on macOS)
@@ -328,13 +339,6 @@ const READ_ONLY_AGENTS = new Set([
 const isAgentCall = (call) => ['Agent', 'Task'].includes(call.tool_name);
 
 // a gh call that updates a PR from its base or merges it; the lander does both through the API, not through gh
-// where the command starts: after variable assignments and words that run the next one
-const WRAPPERS = new Set(['env', 'sudo', 'command', 'exec', 'nohup', 'time', 'npx', 'do', 'then', 'else', '!', '{']);
-const commandAt = (w) => {
-  let i = 0;
-  while (i < w.length && (/^\w+=/.test(w[i]) || WRAPPERS.has(w[i]))) i++;
-  return i;
-};
 function ghRule(w) {
   let at = startOf(w);
   if (!/(^|\/)gh$/.test(w[at] ?? '')) return null;
@@ -360,12 +364,22 @@ function ghRule(w) {
   return path ? (path === 'update-branch' ? 'pr-update' : 'manual-merge') : null;
 }
 
-// B-218: where a command starts, past the words that run the next one and their options
+// where a command starts: past variable assignments, and the words that run the next one with their options
+const WRAPPERS = new Set(['env', 'sudo', 'command', 'exec', 'nohup', 'time', 'npx', 'do', 'then', 'else', '!', '{']);
 const RUNS_NEXT = /^(nice|timeout|caffeinate|xargs|corepack|if|elif|while|until)$/;
+// their options that take a value which is no number (B-212-T02)
+const VALUED = {
+  env: /^(-u|--unset)$/,
+  sudo: /^(-[ug]|--user|--group)$/,
+  timeout: /^(-s|--signal)$/,
+  xargs: /^-[IJEda]$/,
+};
 const startOf = (w) => {
   let i = 0;
-  while (/^\w+=/.test(w[i]) || WRAPPERS.has(w[i]) || RUNS_NEXT.test(w[i]))
-    for (i++; /^(-|\d)/.test(w[i] ?? ''); i++) if (w[i] === '-u') i++;
+  while (/^\w+=/.test(w[i]) || WRAPPERS.has(w[i]) || RUNS_NEXT.test(w[i])) {
+    const valued = VALUED[w[i]];
+    for (i++; /^(-|\d)/.test(w[i] ?? ''); i++) if (valued?.test(w[i])) i++;
+  }
   return i;
 };
 const INSTALLS =
@@ -428,10 +442,12 @@ function installs(line, cwd, depth = 0) {
       const into = (dirs) => (install.prefix ? dirs.map((d) => folder(d, install.prefix)) : dirs);
       found.push({ w, sure: into(here), left: into(left) });
     }
-    const shell = w.some((x) => /(^|\/)(ba|z|da|k)?sh$/.test(x));
-    const inner = w.filter((x, n) => /\s/.test(x) && (w[n - 1] === 'eval' || (shell && /^-\w*c$/.test(w[n - 1]))));
     if (depth < 2)
-      for (const x of [...inner, ...subs]) for (const dir of here) if (dir) found.push(...installs(x, dir, depth + 1));
+      for (const dir of here.filter(Boolean)) {
+        for (const x of subs) found.push(...installs(x, dir, depth + 1));
+        for (const x of handedOver(w))
+          found.push(...installs(x, dir, depth + 1).map((f) => ({ ...f, w: [...approval(w), ...f.w] })));
+      }
     if (end === '||') {
       // `|| exit` and `|| { …; exit 1; }`: nothing after it runs where the failure left the shell
       const next = all.slice(i + 1).map((p) => p.text);
@@ -482,13 +498,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
     // an approval written before the command, as git and its pre-push hook would see it
     const approves = (w) => (rule) =>
       allowed(rule, env) ||
-      w
-        .slice(0, commandAt(w))
-        .some(
-          (x) =>
-            x.startsWith('HARNESS_GUARD_ALLOW=') &&
-            allowed(rule, { HARNESS_GUARD_ALLOW: x.slice('HARNESS_GUARD_ALLOW='.length) }),
-        );
+      approval(w).some((x) => allowed(rule, { HARNESS_GUARD_ALLOW: x.slice('HARNESS_GUARD_ALLOW='.length) }));
     for (const { w, sure, left } of installs(input.command, cwd)) {
       if (approves(w)('primary-install')) continue;
       const first = (dirs) => dirs.map(sharedCheckout).find(Boolean);
