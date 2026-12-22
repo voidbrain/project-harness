@@ -8,15 +8,18 @@
   "acceptance": [
     "Why: a project that takes the check on late gets all its old gaps at once. On 𖣂 NERV main (29fa648f) the script names 387 types, interfaces and classes in 192 files (284 with 14.9.0; 14.9.1 also follows re-exports), so NERV holds the old script as a fork. All 30 of a random sample are truly imported by two or more other files, none is private to one, so what counts as shared stays as the owner set it on 2026-12-19",
     "A failing test first: with a baseline that lists today's unlisted shared things by name and file, check:conventions passes; a shared thing in neither the registry, its allow list nor the baseline still fails; an entry that is since listed, or no longer shared, fails until the baseline is rewritten without it. After B-215-T01, which makes the check follow export * and so may name more: a baseline written before it would fail again",
-    "node tools/check-conventions.mjs --baseline writes it the first time, and afterwards only removes entries or moves one whose file was renamed, as docs/ui-baseline.json does (F-139-T04); without a baseline file the check works as today, so 🚁 FPVBuddy and 🏚️ OpenBando, which list everything, change nothing",
+    "node tools/check-conventions.mjs --baseline writes the file the first time; afterwards it refuses to add an entry and only removes them. One exception, a move: an entry (name and file) that is gone may be replaced by one new entry with the same name in another file, one for one, so a second declaration of the name while the old one is still there is new, not a move (NERV has 15 such double names). The failing test covers the refusal, the removal, the move and that second declaration. Without a baseline file the check works as today, so 🚁 FPVBuddy and 🏚️ OpenBando, which list everything, change nothing",
     "A name of the baseline that another source file declares too is named when the baseline is first written (NERV has 15, such as Reminder, Decision and StallsView, declared in src/ and again elsewhere), so real second versions are not hidden in the list",
-    "Documented in angular/docs/agents/angular.md and the upgrade note; released, then taken on by 𖣂 NERV:F-245-T01. It relaxes the first run the owner approved in F-157-T01 (list or allow every one): the owner's ok comes before the build"
+    "Documented in angular/docs/agents/angular.md and the upgrade note; released, then taken on by 𖣂 NERV:F-245-T01. It relaxes the first run the owner approved in F-157-T01 (list or allow every one): the owner's ok comes before the build (F-157-T04)"
   ],
   "dependsOn": [
-    "B-215-T01"
+    "B-215-T01",
+    "F-157-T04"
   ],
   "resources": [
-    "AGENTS.md"
+    "angular/tools/check-conventions.mjs",
+    "tools/test-tools.mjs",
+    "angular/docs/agents/angular.md"
   ],
   "capabilities": [
     "bounded-edit"
