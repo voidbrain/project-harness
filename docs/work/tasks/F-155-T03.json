@@ -4,14 +4,15 @@
   "parent": "F-155",
   "title": "A landing is recorded in the history of its steps: merge-when-green writes it; check-pr-record, check-freshness and reconcile-draft read it",
   "goal": "A landing is recorded in the history of its steps: merge-when-green writes it; check-pr-record, check-freshness and reconcile-draft read it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Tests that fail first, committed before the change (tools/test-merge-train.mjs, test-tools.mjs, test-work-items.mjs): merge-when-green records a landing (PR, train, merge commit, date) in the step's prs and history fields instead of appending to docs/archive/reconciliation-<year>.md; check-pr-record (the PR-naming check) accepts the step's prs and the no-record place T01 names and no longer the log; check-freshness, reconcile-draft and work-items (the ledger header of F-149-T03) read the newest entry from the JSON fields; a pin PR records itself the same way; no tool writes to docs/archive/reconciliation-*.md",
     "The guard (tools/guard.mjs) refuses any added, changed or removed line in docs/archive/evidence-*.md and docs/archive/reconciliation-*.md, as F-154-T02 does for backlog-*.md; merge=union for them is dropped; core/tools and tools copies match; npm run test:tools, check:template and lint pass",
     "Only grows (review of #624): check:backlog refuses a branch that changes or removes a history entry already on the default branch, while adding entries passes; a test fails first",
     "2026-12-22, split: the history field itself, its checks (the only-grows one included) and its place in the live index are F-155-T06. This step keeps the writers and readers (the lander, check-pr-record, check-freshness, reconcile-draft, the ledger header), the frozen logs in the guard and merge=union; how trains are chosen does not change",
     "2026-12-22, split again, so that no train is refused: this step writes the history and lets the readers accept it, while the log still counts; the ledger header, the guard, merge=union and the end of the log are F-155-T07. A PR merged on its own, without a train, gets no entry: nothing can be committed after its merge, and its step's prs already names it. A landing entry never counts as a failed check that was read. Built locally on branch feat/f-155-history-lander; it lands only after coordinator:F-064-T01, because the live index refuses a step with an unknown field",
-    "2026-12-22, built locally, tests first: the train tests (one checked alone, because the name filter used for the run made it fail), check-pr-record, check-freshness and reconcile-draft pass; no PR yet. Left: merge main, record the maintenance review, review, land"
+    "2026-12-22, built locally, tests first: the train tests (one checked alone, because the name filter used for the run made it fail), check-pr-record, check-freshness and reconcile-draft pass; no PR yet. Left: merge main, record the maintenance review, review, land",
+    "2026-12-22, implemented (#699): main merged; the Coordinator runs Harness 14.13.0 (its #490; the coordinator reports the service on 3bcfb3f since 19:01, the index rebuilt at 19:02), so a landing may write history. Left: the review of #699 and its landing; then a release in which every lander writes history, and after it F-155-T07 freezes the log"
   ],
   "dependsOn": [
     "F-155-T02",
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Re-estimated 2026-12-22 at agent speed after the freeze of the log moved to F-155-T07. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -47,6 +48,10 @@
     {
       "pr": 694,
       "note": "split"
+    },
+    {
+      "pr": 699,
+      "note": "the change"
     }
   ],
   "areas": [
