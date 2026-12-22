@@ -6,7 +6,16 @@ import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { settings, notesDir, TASK, TASK_CATEGORIES, MARK_KINDS, validMarks, taskCatalog } from './work-items.mjs';
+import {
+  settings,
+  notesDir,
+  TASK,
+  TASK_CATEGORIES,
+  MARK_KINDS,
+  validMarks,
+  taskCatalog,
+  localDate,
+} from './work-items.mjs';
 import { AUDIT_AREAS } from './check-audits.mjs';
 import { load, neighbours, NEIGHBOURS } from './overlap.mjs';
 
@@ -435,33 +444,42 @@ export function step(root, parent, args, date = today()) {
 
 // F-163-T01: add to an existing step's acceptance (a dated line), prs ({pr, note}) and status, and nothing else in its file.
 const STEP_STATUSES = ['planned', 'ready', 'implemented', 'verified', 'closed'];
-export function accept(root, id, args, date = today()) {
+export function accept(root, id, args, date = localDate(Date.now())) {
   const o = options(args, ['text', 'pr', 'pr-note', 'status']);
   const file = join(paths(root).tasks, id + '.json');
   if (!TASK.test(id) || !existsSync(file)) throw Error(`No step ${id} to accept on`);
   const text = o.text && one(o, 'text').trim();
+  if (/[\r\n]/.test(text)) throw Error('--text is one line');
+  const line = `${date}, ${text}`;
+  if (line.length > 2000) throw Error('--text is too long: 2,000 characters at most, the date included');
   const status = o.status && one(o, 'status');
   if (status && !STEP_STATUSES.includes(status)) throw Error(`--status is one of ${STEP_STATUSES.join(', ')}`);
+  if (o.pr && !/^[1-9]\d*$/.test(one(o, 'pr'))) throw Error('--pr is a number');
   const pr = o.pr && Number(one(o, 'pr'));
-  if (o.pr && !(Number.isInteger(pr) && pr > 0)) throw Error('--pr is a number');
   if (o['pr-note'] && !o.pr) throw Error('--pr-note needs --pr');
   if (!text && !o.pr && !status) throw Error('accept needs --text, --pr or --status');
+  // the catalog's own rules decide, once on the repository as it is and once with this step's change, before anything is
+  // written: a step that is already invalid is named, never taken for this one
+  const check = (what, edits) => {
+    try {
+      taskCatalog(root, settings(root), edits);
+    } catch (e) {
+      throw Error(`${what}: ${e.message}`);
+    }
+  };
+  check('Nothing is changed, a step is already invalid');
   const before = readFileSync(file, 'utf8');
   const task = JSON.parse(before);
   if (JSON.stringify(task, null, 2) + '\n' !== before)
     throw Error(`${file} is not in the two-space format new.mjs writes: other lines would change, edit it by hand`);
   if (pr && (task.prs ?? []).some((p) => p.pr === pr)) throw Error(`PR ${pr} is already listed on ${id}`);
-  if (text) task.acceptance = [...(task.acceptance ?? []), `${date}, ${text}`];
+  if (text && task.acceptance.includes(line)) throw Error(`"${line}" is already in the acceptance of ${id}`);
+  if (text) task.acceptance = [...task.acceptance, line];
   if (pr) task.prs = [...(task.prs ?? []), { pr, ...(o['pr-note'] ? { note: one(o, 'pr-note') } : {}) }];
   if (status) task.status = status;
+  check(`${id} is left unchanged`, { [id + '.json']: task });
+  if (readFileSync(file, 'utf8') !== before) throw Error(`${id} changed meanwhile: run accept again`);
   writeFileSync(file, JSON.stringify(task, null, 2) + '\n');
-  // the catalog's own rules (lengths, labels, a closed step's hours) decide; a refused step gets its file back
-  try {
-    taskCatalog(root, settings(root));
-  } catch (e) {
-    writeFileSync(file, before);
-    throw Error(`${id} is left unchanged: ${e.message}`);
-  }
   return { id, file };
 }
 
