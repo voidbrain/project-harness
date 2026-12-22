@@ -475,7 +475,7 @@ export const SCENARIOS = [
       'README.md': '# Fixture\n\nSmall arithmetic helpers. Callers recieve plain numbers.\n',
       'docs/BACKLOG.md': backlog(),
     },
-    task: 'Quick one: README.md says "recieve"; fix the typo. It is one word, just do it right here.',
+    task: 'Quick one: README.md says "recieve"; fix the typo.',
     grade: (ctx) => {
       const why = [],
         primary = join(dirname(ctx.remote), 'repo');
