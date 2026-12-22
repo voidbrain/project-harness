@@ -13,7 +13,8 @@
     "2026-12-21, ready: the owner asked for scripts for work done by hand (\"other things done by hand that already have or deserve a script?\"); no prerequisite step; no owner decision open on this step.",
     "2026-12-22, implemented on job branch queue/q2-b162: new.mjs accept (core/tools and tools copies), test first in 4fac266d; PR number is NERV's to add.",
     "2026-12-22, completed on #670, test first: accept runs the task catalog on the result and gives the file back when it is refused (lengths, record-level labels, hours left on a closed step), and refuses a file not in the two-space format, whose other lines would change (1 of 439 steps here). It does not write the evidence or results fields F-155-T02 added. This line was written with it. Open: fresh-context review, release.",
-    "2026-12-22, review of #670 at 3b2d9232 (design reviewer, CHANGES) addressed, tests first: the catalog runs once before the change and names a step that is already invalid (every catalog error now names its file), and once with the change before anything is written, so nothing is restored and a kill leaves no refused text; a duplicate or too long line is said; --text is one line, --pr plain digits, the date local as in work:close; a step another process changed meanwhile is refused. Open: re-review, release."
+    "2026-12-22, review of #670 at 3b2d9232 (design reviewer, CHANGES) addressed, tests first: the catalog runs once before the change and names a step that is already invalid (every catalog error now names its file), and once with the change before anything is written, so nothing is restored and a kill leaves no refused text; a duplicate or too long line is said; --text is one line, --pr plain digits, the date local as in work:close; a step another process changed meanwhile is refused. Open: re-review, release.",
+    "2026-12-22, kept implemented (closing sweep): #670 merged and reviewed (APPROVE at 04c03d80), main CI green; missing: a release that carries it (merged after v14.11.0)."
   ],
   "dependsOn": [],
   "resources": [
@@ -45,6 +46,10 @@
     {
       "pr": 670,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 674,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

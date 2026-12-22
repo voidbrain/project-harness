@@ -1,11 +1,11 @@
 # Project harness backlog
 
-Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643–#648, #650–#658, #662–#666 since 3c23d1e merged on green CI; the train #653 has its own entry above. #649, #659 and #661 were closed unmerged; #660 is open.
+Current work ledger, reviewed 22 December 2026 against main `b3d0d67`. Closing sweep #674, records only. PRs #660, #667–#673 and #633 since b462c08 merged on green CI. Closed B-201-T02, B-201-T03, B-202-T02, F-149-T02, F-149-T03, F-156-T02 and F-161-T01; records stay in place.
 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 31.75 h across 26 open steps of 8 features and 8 other records. Generated from the task files.
+**Remaining effort:** 30 h across 19 open steps of 5 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -114,9 +114,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -126,17 +126,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="b-201-t02"></a>B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | 🤖 | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented; PR #650 review follow-up |
-| 🟢 Small | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | 🤖 | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented; PR #650 review follow-up |
-| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0.5 h | 2 of 4 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
+|---|---|---|---|---|---|:---:|---|
+| — | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 4 of 4 completed | | |
 
-<details><summary>Done steps (2)</summary>
+<details><summary>Done steps (4)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="b-201-t01"></a>B-201-T01 — task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time | — | 0 h | Completed | PR #635 implemented; PR #643 closed |
+| — | <a id="b-201-t02"></a>B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence | — | 0 h | Completed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented; PR #650 review follow-up; PR #674 closing sweep 2026-12-22 |
+| — | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | Completed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented; PR #650 review follow-up; PR #674 closing sweep 2026-12-22 |
 | — | <a id="b-201-t04"></a>B-201-T04 — Owner confirms: a claim may be recovered before its lease expires | — | 0 h | Completed | PR #650 recorded; closed: owner yes, keep it |
 
 </details>
@@ -148,12 +148,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented; PR #650 review follow-up · B-201-T03: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented; PR #650 review follow-up · B-201-T04: PR #650 recorded; closed: owner yes, keep it. — |
+| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented; PR #650 review follow-up; PR #674 closing sweep 2026-12-22 · B-201-T03: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented; PR #650 review follow-up; PR #674 closing sweep 2026-12-22 · B-201-T04: PR #650 recorded; closed: owner yes, keep it. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
 | Verification | Pending |
-| Reviewed | 2026-12-21 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -213,9 +213,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-202-T02 — primary-checkout-stays-on-main fails 9 to 10 times in 10 on main: decide whether its task tests the rule or an explicit instruction (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -225,16 +225,16 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-202-t02"></a>B-202-T02 — primary-checkout-stays-on-main fails 9 to 10 times in 10 on main: decide whether its task tests the rule or an explicit instruction | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #666 recorded; PR #669 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="b-202-t01"></a>B-202-T01 — Rerun primary-checkout-stays-on-main 10 times before and after #662's rule and record the verdict | — | 0 h | Completed | PR #664 recorded |
+| — | <a id="b-202-t02"></a>B-202-T02 — primary-checkout-stays-on-main fails 9 to 10 times in 10 on main: decide whether its task tests the rule or an explicit instruction | — | 0 h | Completed | PR #666 recorded; PR #669 recorded; PR #674 closing sweep 2026-12-22 |
 
 </details>
 
@@ -245,12 +245,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-202-T01: PR #664 recorded · B-202-T02: PR #666 recorded; PR #669 recorded. — |
+| PR / evidence | Steps: B-202-T01: PR #664 recorded · B-202-T02: PR #666 recorded; PR #669 recorded; PR #674 closing sweep 2026-12-22. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
 | Verification | Pending |
-| Reviewed | 2026-12-21 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -447,9 +447,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -459,16 +459,16 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #655 recorded; PR #656 ready; PR #658 recorded; PR #667 recorded |
-| 🟢 Small | **Total** | 4 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 4 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | 4 h | 0 h | Completed | PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed |
+| — | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | Completed | PR #655 recorded; PR #656 ready; PR #658 recorded; PR #667 recorded; PR #674 closing sweep 2026-12-22 |
 
 </details>
 
@@ -479,12 +479,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-156-T02: PR #655 recorded; PR #656 ready; PR #658 recorded; PR #667 recorded. — |
+| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-156-T02: PR #655 recorded; PR #656 ready; PR #658 recorded; PR #667 recorded; PR #674 closing sweep 2026-12-22. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
 | Verification | Pending |
-| Reviewed | 2026-12-18 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -689,9 +689,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-161-T01 — One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -701,10 +701,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-161-t01"></a>F-161-T01 — One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #662 recorded; PR #667 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-161-t01"></a>F-161-T01 — One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers | — | 0 h | Completed | PR #662 recorded; PR #667 recorded; PR #674 closing sweep 2026-12-22 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -713,12 +720,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-161-T01: PR #662 recorded; PR #667 recorded. — |
+| PR / evidence | Steps: F-161-T01: PR #662 recorded; PR #667 recorded; PR #674 closing sweep 2026-12-22. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
 | Verification | Pending |
-| Reviewed | 2026-12-21 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -744,8 +751,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-162-t01"></a>F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #668 opened by NERV |
-| 🟢 Small | <a id="f-162-t02"></a>F-162-T02 — merge-when-green --wait: read the lock again, refuse an unknown repository, repeat the waiting line | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #671 recorded |
+| 🟢 Small | <a id="f-162-t01"></a>F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #668 opened by NERV; PR #674 closing sweep 2026-12-22 |
+| 🟢 Small | <a id="f-162-t02"></a>F-162-T02 — merge-when-green --wait: read the lock again, refuse an unknown repository, repeat the waiting line | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #671 recorded; PR #674 closing sweep 2026-12-22 |
 | 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | |
 
 <details>
@@ -755,12 +762,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-162-T01: PR #663 recorded; PR #668 opened by NERV · F-162-T02: PR #671 recorded. — |
+| PR / evidence | Steps: F-162-T01: PR #663 recorded; PR #668 opened by NERV; PR #674 closing sweep 2026-12-22 · F-162-T02: PR #671 recorded; PR #674 closing sweep 2026-12-22. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
 | Verification | Pending |
-| Reviewed | 2026-12-21 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -786,7 +793,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-163-t01"></a>F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #670 opened by NERV |
+| 🟢 Small | <a id="f-163-t01"></a>F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #670 opened by NERV; PR #674 closing sweep 2026-12-22 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -796,12 +803,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-163-T01: PR #663 recorded; PR #670 opened by NERV. — |
+| PR / evidence | Steps: F-163-T01: PR #663 recorded; PR #670 opened by NERV; PR #674 closing sweep 2026-12-22. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
 | Verification | Pending |
-| Reviewed | 2026-12-21 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -879,7 +886,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-200-t01"></a>B-200-T01 — Remove merged job worktrees in the sweep, keeping jobs that never committed or are active | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #633 template fix, from NERV#2255; no release in it |
+| 🟡 Medium | <a id="b-200-t01"></a>B-200-T01 — Remove merged job worktrees in the sweep, keeping jobs that never committed or are active | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #633 template fix, from NERV#2255; no release in it; PR #674 closing sweep 2026-12-22 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -889,7 +896,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-200-T01: PR #633 template fix, from NERV#2255; no release in it. — |
+| PR / evidence | Steps: B-200-T01: PR #633 template fix, from NERV#2255; no release in it; PR #674 closing sweep 2026-12-22. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
@@ -961,7 +968,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 0.25 h | Implemented; verification pending | — | [F-155-T03](#f-155-t03), [F-155-T05](#f-155-t05) | templates-and-rules | PR #610 recorded; PR #656 ready; PR #660 opened by NERV |
+| 🟢 Small | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 0.25 h | Implemented; verification pending | — | [F-155-T03](#f-155-t03), [F-155-T05](#f-155-t05) | templates-and-rules | PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 |
 | 🟡 Medium | <a id="f-155-t03"></a>F-155-T03 — PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log | — | 0 h | 4 h | Planned | [F-155-T02](#f-155-t02) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #610 recorded |
 | 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T03](#f-155-t03) | — | templates-and-rules | PR #610 recorded |
 | 🟢 Small | <a id="f-155-t05"></a>F-155-T05 — The mock side-by-side check reads a step's evidence field too | — | 0 h | 0.5 h | Planned | [F-155-T02](#f-155-t02) | — | templates-and-rules | — |
@@ -982,12 +989,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
+| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 · F-155-T03: PR #610 recorded · F-155-T04: PR #610 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
 | Verification | Pending |
-| Reviewed | 2026-12-18 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -1235,9 +1242,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-149-T02 — Cancel a PR's superseded CI run (template first) (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -1247,17 +1254,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21 |
-| 🟢 Small | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21 |
-| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0.5 h | 2 of 4 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
+|---|---|---|---|---|---|:---:|---|
+| — | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 4 of 4 completed | | |
 
-<details><summary>Done steps (2)</summary>
+<details><summary>Done steps (4)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-149-t01"></a>F-149-T01 — Owner decides the three audit proposals | — | 0 h | Completed | PR #579 recorded |
+| — | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | Completed | PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 |
+| — | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | Completed | PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 |
 | — | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | Completed | PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17 |
 
 </details>
@@ -1269,12 +1276,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21 · F-149-T03: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21 · F-149-T04: PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17. — |
+| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 · F-149-T03: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 · F-149-T04: PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
 | Verification | Pending |
-| Reviewed | 2026-12-15 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
