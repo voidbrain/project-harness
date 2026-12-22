@@ -245,30 +245,57 @@ function jobUnmerged(root, w, main, tip, id) {
   return null;
 }
 
+// A commit made by picking another: `git cherry-pick` (its fast-forward makes none), and each step of a rebase, also of
+// `git pull --rebase`.
+const CHERRY_PICKED = /^cherry-pick: (?!fast-forward$)/;
+const PICKED = /^(?:rebase|pull)\b.* \((?:pick|reword|edit|squash|fixup|continue)\): /;
 // The branch starts again for another task: `git branch -m`, or created anew over an old one (`-B`, `branch -f`).
 const RESTARTED = /^branch: (?:renamed|reset) /i;
 
-// Merged: the lane authored a commit (its reflog has a commit, commit (amend) or commit (merge) entry; a fast-forward,
-// reset or pull alone never counts, re-check of #551), and its head is on the default branch. B-210: the lander deletes
-// a merged branch on origin; without it there, such a commit must still be in the branch, so it landed too (a lane that
-// dropped its commit and followed the default branch has landed nothing). Only what the branch did since it was last
-// renamed or created anew counts (review of #681). 'here' when such a commit was made in this worktree (its own HEAD log
-// has it); 'elsewhere' when the worktree only checked a landed branch out, perhaps for the next task; else null.
-function merged(root, w, main, tip) {
-  if (!tip || w.detached || !w.branch || w.branch === main) return null;
-  if (!ancestor(root, w.head, tip)) return null;
+// Why a lane's worktree is not merged; null when it is. Merged: the lane authored a commit (its reflog has a commit,
+// commit (amend) or commit (merge) entry; a fast-forward, reset or pull alone never counts, re-check of #551), and its
+// head is on the default branch. B-210: the lander deletes a merged branch on origin; without it there, such a commit
+// must still be in the branch, so it landed too (a lane that dropped its commit and followed the default branch has
+// landed nothing). A cherry-pick or a rebase that picked commits counts too while the branch still has it. Only what
+// the branch did since it was last renamed or created anew counts, and only a commit made in this worktree (its own
+// HEAD log has it): one that just checked a landed branch out may be for the next task (reviews of #681).
+function unmerged(root, w, main, tip) {
+  if (w.detached || !w.branch) return "detached, not a coding job's";
+  if (!tip) return `no origin/${main} to compare with`;
+  if (w.branch === main) return `on ${main}`;
+  if (!ancestor(root, w.head, tip)) return `its commits are not on ${main}`;
   const log = (dir, name) =>
     (git(dir, 'reflog', 'show', '--format=%H %gs', name) ?? '')
       .split('\n')
       .map((entry) => [entry.split(' ')[0], entry.slice(entry.indexOf(' ') + 1)]);
-  const entries = log(root, `refs/heads/${w.branch}`);
+  const ref = `refs/heads/${w.branch}`;
+  const entries = log(root, ref);
   const restart = entries.findIndex(([, message]) => RESTARTED.test(message));
-  const since = entries.slice(0, restart < 0 ? undefined : restart).filter(([, message]) => AUTHORED.test(message));
+  const since = entries.slice(0, restart < 0 ? undefined : restart);
+  const own = log(w.path, 'HEAD');
+  // The branch's log shows a rebase only as finished, which a lane with no commits gets too; the HEAD log has the pick
+  // just before it.
+  const rebased = own.flatMap(([commit, message], k) =>
+    message.endsWith(`(finish): returning to ${ref}`) && own[k + 1]?.[0] === commit && PICKED.test(own[k + 1][1])
+      ? [commit]
+      : [],
+  );
+  const inBranch = ([commit]) => ancestor(root, commit, w.head);
+  const authored = since.filter(([, message]) => AUTHORED.test(message));
   const onOrigin = git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`);
-  const made = onOrigin ? since : since.filter(([commit]) => ancestor(root, commit, w.head));
-  if (!made.length) return null;
-  const here = new Set(log(w.path, 'HEAD').flatMap(([commit, message]) => (AUTHORED.test(message) ? [commit] : [])));
-  return made.some(([commit]) => here.has(commit)) ? 'here' : 'elsewhere';
+  const made = [
+    ...(onOrigin ? authored : authored.filter(inBranch)),
+    ...since.filter(([, message]) => CHERRY_PICKED.test(message)).filter(inBranch),
+    ...since
+      .filter(([commit, message]) => message.includes(' (finish): ') && rebased.includes(commit))
+      .filter(inBranch),
+  ];
+  if (!made.length) return 'no commit of its own in its logs, its task may not have started';
+  const here = new Set(
+    own.map(([commit, message]) => (AUTHORED.test(message) || CHERRY_PICKED.test(message) ? commit : '')),
+  );
+  if (made.some(([commit]) => here.has(commit) || rebased.includes(commit))) return null;
+  return 'merged, but no commit of its branch was made in this worktree (remove it by hand when its task is over)';
 }
 
 function defaultBranch(root) {
@@ -340,10 +367,8 @@ function hiddenFiles(dir) {
 }
 
 // Why a landed worktree still stays, `git worktree remove` deleting what it holds without a word; null when nothing.
-function holds(w, landed) {
+function holds(w) {
   const some = (files) => files.slice(0, 5).join(', ') + (files.length > 5 ? ` and ${files.length - 5} more` : '');
-  if (landed === 'elsewhere')
-    return 'merged, but no commit of its branch was made in this worktree (remove it by hand when its task is over)';
   const hidden = hiddenFiles(w.path);
   const ignored = ignoredFiles(w.path);
   if (!hidden || !ignored) return 'merged, but its hidden or ignored files cannot be read';
@@ -393,11 +418,10 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
         return `the job database ${db} cannot be read`; // not opened (jobs is null), or it failed since
       }
     };
-    // Why a coding job's worktree is not removed, said with whatever is done instead.
-    let why = active() || (tip && id && w.detached ? jobUnmerged(root, w, main, tip, id) : null);
-    const landed = why ? null : tip && id && w.detached ? 'here' : merged(root, w, main, tip);
-    if (landed) why = holds(w, landed);
-    if (landed && !why) {
+    // Why it is not removed, said with whatever is done instead.
+    const job = tip && id && w.detached;
+    const why = active() || (job ? jobUnmerged(root, w, main, tip, id) : unmerged(root, w, main, tip)) || holds(w);
+    if (!why) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
       const since = active();
@@ -407,8 +431,8 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
       });
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
-    if (!w.installs.length) return keep(why ?? 'no installs');
-    const idleState = `idle ${minutes} min${why ? `, ${why}` : ''}`;
+    if (!w.installs.length) return keep(why);
+    const idleState = `idle ${minutes} min, ${why}`;
     if (!apply) return { ...w, state: idleState, action: 'would free' };
     if (!stillFree()) return keep('a process started using it');
     for (const p of w.installs) rmSync(join(w.path, p), { recursive: true, force: true });
