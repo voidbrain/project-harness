@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "B-221",
+  "id": "B-222",
   "kind": "bug",
   "title": "Agents still write notes into a record's ## Notes, so parallel PRs still conflict there",
   "priority": "P2",

@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "id": "B-221-T01",
-  "parent": "B-221",
+  "id": "B-222-T01",
+  "parent": "B-222",
   "title": "The owner chooses: a check for the note rule, or no note rule",
   "goal": "The owner chooses: a check for the note rule, or no note rule",
   "status": "planned",
   "acceptance": [
-    "The owner chooses in chat or on the PR: A. check:backlog reports a dated line added under ## Notes of an existing record (proposed: the notes kept as own files have not conflicted once, they are only little used); B. the rule goes, and notes return to ## Notes. The choice is recorded here; with B, B-221-T02 is rewritten."
+    "The owner chooses in chat or on the PR: A. check:backlog reports a dated line added under ## Notes of an existing record (proposed: the notes kept as own files have not conflicted once, they are only little used); B. the rule goes, and notes return to ## Notes. The choice is recorded here; with B, B-222-T02 is rewritten."
   ],
   "dependsOn": [],
   "resources": [
