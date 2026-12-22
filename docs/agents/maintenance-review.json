@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T06:56:14.194Z",
+  "reviewed": "2026-12-22T07:39:44.815Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "622db91d1defb9bfbbf78e4cef3e1d428dd0bb854078c599f88edfd8e940407e",
@@ -11,7 +11,7 @@
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "core/docs/agents/task-context.md": "6cd40c6a863b051b749200914f6af60018bcbc216093cd896c7f0f64c13db5ca",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "e1a1d9e81359a0f95d78e629a7fd9e3f42781d6690b6ff128850c82db0a9dd05",
+    "core/tools/behaviour.mjs": "cf1b07fd7ac69ed740fdde9fff5c8e241faf1f83beae38caae10d180102229bc",
     "core/tools/check-audits.mjs": "58c5c9ae5ecb9a52f1163da3c0a4cf35f65ce94b0c572ff66ebd28a4cf36f397",
     "core/tools/check-freshness.mjs": "6d3216ea4a712e0de133c482a85bae9f7a46c8c6ba5f0b5a68fdff582b2d6969",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f8ffb63261875acb0b8c5b9e0795bdcb337d72e6ddd00e158",
