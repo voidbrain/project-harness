@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Each sentence matches the tools; README names no release number or audit date that goes stale; npm run check:template passes.",
-    "2026-12-23, implemented: checked against core/tools/merge-when-green.mjs, worktree-sweep.mjs, tools/bricks-shell.mjs and docs/audits/. The tool's older Bricks range is a bug of its own (B-225)."
+    "2026-12-23, implemented: checked against core/tools/merge-when-green.mjs, worktree-sweep.mjs, tools/bricks-shell.mjs and docs/audits/. The tool's older Bricks range is a bug of its own (B-225).",
+    "2026-12-23, review of 7321f7f4: the merge-when-green row tells a train (the failing or conflicting PR goes back, the others land) from --one (stops at the first problem), as the tool's header says."
   ],
   "dependsOn": [],
   "resources": [
