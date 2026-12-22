@@ -3578,6 +3578,8 @@ test('F-155-T06: a step carries its PR and landing history; a malformed entry is
     { ...landed, pr: '7' },
     { ...landed, train: 0 },
     { ...landed, commit: 'main' },
+    { ...landed, commit: 1234567 },
+    { ...landed, commit: ['abcdef1'] },
     { ...landed, link: 'docs/run.md' },
   ])
     assert.throws(() => read([entry]), /Invalid history/, JSON.stringify(entry));
