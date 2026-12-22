@@ -510,8 +510,8 @@ Trains #639 and #641 have their own entries above; main CI green on every run si
 
 Merge train #653: #651, #652, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
 
-## 2026-12-22 — main `71457fb`
+## 2026-12-22 — main `ec3a75f`
 
-PRs #643–#664 since 3c23d1e merged on green CI, the train #653 included (its own entry is above).
+PRs #643–#648, #650–#658, #662–#664 and #666 since 3c23d1e merged on green CI; the train #653 has its own entry above. #649 was closed unmerged; #659, #660, #661 and #665 are open.
 
-Released in 14.10.0 (#654): B-201-T02 (#645, #650), B-201-T03 (#646, #650), F-155-T01 (#624), F-156-T01 (#626), F-160-T01 (#648); F-155-T01 and F-156-T01 closed (#657). Carried by 14.11.0: F-156-T02 (#658) and F-161-T01 (#662). Records only: #643, #644, #647, #655, #656, #663, #664.
+Released in 14.10.0 (#654): B-201-T02 (#645, #650), B-201-T03 (#646, #650), F-155-T01 (#624), F-156-T01 (#626), F-160-T01 (#648); F-155-T01 and F-156-T01 closed (#657). Carried by 14.11.0: F-156-T02 (#658) and F-161-T01 (#662). Records only: #643, #644, #647, #651, #652, #655, #656, #663, #664, #666.
