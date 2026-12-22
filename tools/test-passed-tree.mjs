@@ -255,6 +255,35 @@ test('a run that may be partial proves nothing without the full-suite job (F-165
   }
 });
 
+test('a heavy step that can run less on a pull request may be partial (F-165-T01)', () => {
+  const records = { enabled: true, level: 'records' };
+  const e2e = '  e2e:\n    needs: check\n';
+  const run = (text) => CI.replace('run: npm test\n', `run: npm test ${text}\n`);
+  for (const text of [
+    run("${{ github.event_name == 'pull_request' && '-- --changed' || '' }}"),
+    run('-- --since=${{ github.event.pull_request.base.sha }}'),
+    run('-- --since=origin/${{ github.base_ref }}'),
+    run('-- --branch=${{ github.head_ref }}'),
+    run('-- --ref=${{ github.ref }}'),
+    run("-- ${{ github['event_name'] }}"),
+    run('-- --since=origin/$GITHUB_BASE_REF'),
+    CI.replace(e2e, `${e2e}    env:\n      ONLY: \${{ github.event_name == 'pull_request' }}\n`),
+    CI.replace(e2e, `${e2e}    env: { ONLY: '\${{ github.head_ref }}' }\n`),
+    CI.replace('jobs:\n', 'env:\n  ONLY: ${{ github.base_ref }}\njobs:\n'),
+  ]) {
+    assert.notEqual(text, CI);
+    assert.match(mayBePartial(text, records) ?? 'full', /event/, text);
+  }
+  // when a job runs, and which run a newer one cancels, does not change what a heavy step runs
+  for (const text of [
+    CI,
+    CI.replace(e2e, `${e2e}    if: github.event_name == 'pull_request' || github.event_name == 'push'\n`),
+    CI.replace('jobs:\n', 'concurrency:\n  group: ci-${{ github.ref }}\njobs:\n'),
+    CI.replace('run: npm run lint', 'run: npm run lint -- ${{ github.base_ref }}'),
+  ])
+    assert.equal(mayBePartial(text, records), null, text);
+});
+
 test('the full-suite job of the settings proves such a run (F-165-T01)', (t) => {
   const change = settings({ ...GROUPS, fullJob: 'full-suite' });
   const jobs = edit(JOBS, (j) => (j.jobs.push(ok('full-suite', 'Everything passed')), (j.total_count = 3)));
