@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T08:21:12.272Z",
+  "reviewed": "2026-12-22T08:28:54.861Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "622db91d1defb9bfbbf78e4cef3e1d428dd0bb854078c599f88edfd8e940407e",
@@ -75,7 +75,7 @@
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
     "tools/task-claims.mjs": "4bd49d69ec65ddc31cd24190045935868f797024476253da8c984a469c44a436",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "6d3cf38002b91e5f66debcb777d3f58f8d360d793046c905b5ea4920f6f49c1c"
+    "tools/work-items.mjs": "8522a9dc1ac84065c465f0b3eb9b1ba1676ca5a932d6627c5f85adb19291891c"
   },
   "measurements": {
     "samples": 3,
