@@ -4,13 +4,18 @@
   "parent": "F-165",
   "title": "The CI template and this repository skip a main run whose exact tree already passed in full (failing test first)",
   "goal": "The CI template and this repository skip a main run whose exact tree already passed in full (failing test first)",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
-    "A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required."
+    "A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required.",
+    "2026-12-22, ready: assigned by the coordinating session, which gave the rule bricks:B-084-T07 uses; built on the branch of #676 (F-164-T01), whose files change only where they read the plan."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/tools/passed-tree.mjs",
+    "tools/passed-tree.mjs",
+    "tools/test-passed-tree.mjs",
+    "docs/work/records/F-165.md",
+    "docs/work/tasks/F-165-T01.json"
   ],
   "capabilities": [
     "bounded-edit"
