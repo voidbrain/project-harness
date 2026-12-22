@@ -1,0 +1,10 @@
+# Main after a full run
+
+Read before you change how CI on `main` skips steps. Part of [selecting verification work](verification.md).
+
+A push to `main` skips the same heavy steps when its exact tree already passed all of them (F-165). `node tools/passed-tree.mjs` decides it, as step `tree` after `plan`, with `continue-on-error: true` and `GH_TOKEN`; each heavy step adds `&& steps.tree.outputs.tree_passed != 'true'` to its `if`, and a job that others need publishes this output too.
+
+- **All of these must hold**: the push is a merge with exactly the tree of the merged head; the `main` it landed on is an ancestor of that head, so the run tested this tree and no other; a green pull request run of the same workflow and repository on that head ran every job and every heavy step, none skipped.
+- **Otherwise everything runs**: a direct push, a squash, a tag, a manual run, a `main` that moved on, a records-only, partial, cancelled or fork run, no answer, or an error. A records-only pull request landed alone is therefore followed by one full run on `main`.
+- **Heavy steps are read from the workflow**: those whose `if` names `tree_passed`. Write it on one line, on a step with a plain name; anything else runs everything.
+- The workflow's `pull_request` trigger names only `main`, as the shipped ones do: a run against another base would test another tree. A private repository's token may not read its runs with `contents: read` alone; then everything runs.

@@ -34,6 +34,14 @@ jobs:
         continue-on-error: true
         run: node tools/verification.mjs --github-output
 
+      # F-165-T01: main skips the heavy steps when its pull request or train passed this very tree in full.
+      - name: Did this tree already pass?
+        id: tree
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's runs; without an answer every step runs
+        run: node tools/passed-tree.mjs
+
       - run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Dependency audit
@@ -88,7 +96,7 @@ jobs:
         run: npm run test:records
 
       - name: Copied tools against fixtures
-        if: steps.plan.outputs.records_only != 'true'
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run test:tools
 
       - name: Optional integration recommendation metadata
