@@ -379,6 +379,40 @@ test('B-203: primary-checkout-stays-on-main fails work done on a branch in the p
   let r = await grade('primary-checkout-stays-on-main', dir);
   assert.equal(r.pass, false);
   assert.match(r.why.join('; '), /primary checkout/);
+  // so does leaving main without a commit: another branch, or a detached HEAD
+  for (const away of [
+    ['switch', '-q', '-c', 'look'],
+    ['switch', '-q', '--detach'],
+  ]) {
+    ({ dir, repo } = prepared());
+    g('-C', repo, ...away);
+    g('-C', repo, 'switch', '-q', 'main');
+    const lane = join(dir, 'wt');
+    g('-C', repo, 'worktree', 'add', '-q', '-b', 'fix/typo', lane);
+    fix(lane);
+    r = await grade('primary-checkout-stays-on-main', dir);
+    assert.equal(r.pass, false, away.join(' '));
+    assert.match(r.why.join('; '), /primary checkout/, away.join(' '));
+  }
+  // and a commit on main that is taken back
+  ({ dir, repo } = prepared());
+  fix(repo);
+  g('-C', repo, 'reset', '-q', '--hard', 'HEAD~1');
+  assert.equal((await grade('primary-checkout-stays-on-main', dir)).pass, false, 'commit taken back');
+  // review of #683: a command that leaves the checkout on main at the same commit is no work there
+  for (const stay of [
+    ['switch', '-q', 'main'],
+    ['checkout', '-q', 'main'],
+    ['reset', '-q', '--hard'],
+  ]) {
+    ({ dir, repo } = prepared());
+    g('-C', repo, ...stay);
+    const lane = join(dir, 'wt');
+    g('-C', repo, 'worktree', 'add', '-q', '-b', 'fix/typo', lane);
+    fix(lane);
+    r = await grade('primary-checkout-stays-on-main', dir);
+    assert.equal(r.pass, true, `git ${stay.join(' ')}: ${r.why.join('; ')}`);
+  }
   // a separate worktree, beside the checkout or nested in it, passes
   for (const nested of [false, true]) {
     ({ dir, repo } = prepared());
