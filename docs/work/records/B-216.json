@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-216",
-  "kind": "bug",
-  "title": "Open code-scanning alert 22: js/bad-code-sanitization in tools/test-merge-train.mjs",
-  "priority": "P3",
-  "opened": "2026-12-22",
-  "reviewed": "2026-12-22"
-}
