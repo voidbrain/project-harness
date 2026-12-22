@@ -1979,7 +1979,7 @@ function assertNewIdsFree(root, config) {
       '--limit',
       '200',
       '--json',
-      'number,headRefName,baseRefName,isCrossRepository,files',
+      'number,headRefName,headRefOid,baseRefName,isCrossRepository,files',
     ],
     {
       cwd: root,
@@ -2010,13 +2010,24 @@ function assertNewIdsFree(root, config) {
     stackBase = pr.baseRefName
   )
     stackedOn.add(pr.number);
+  // B-217: a PR whose head is in this branch's commits is carried by it, whatever its base: no clash. A head git does
+  // not have here (not fetched) cannot be compared: it keeps the clash.
+  const unknownHeads = new Set();
+  const carried = (pr) => {
+    if (!pr.headRefOid) return false;
+    const r = git('merge-base', '--is-ancestor', pr.headRefOid, 'HEAD');
+    if (r.status === 0) return true;
+    if (git('cat-file', '-e', `${pr.headRefOid}^{commit}`).status !== 0) unknownHeads.add(pr.number);
+    return false;
+  };
   const clashes = prs
     .filter(
       (pr) =>
         pr.number !== event?.number &&
         (pr.isCrossRepository || pr.headRefName !== current) && // B-197: a fork's same-name branch
         !pr.headRefName?.startsWith('train/') &&
-        !stackedOn.has(pr.number),
+        !stackedOn.has(pr.number) &&
+        !carried(pr),
     )
     .map((pr) => ({
       pr: pr.number,
@@ -2037,7 +2048,10 @@ function assertNewIdsFree(root, config) {
   if (clashes.length)
     throw Error(
       clashes.map((c) => `${c.ids.join(', ')}: also added by open PR #${c.pr}`).join('; ') +
-        '; renumber to the next free ID (node tools/new.mjs takes it)',
+        '; renumber to the next free ID (node tools/new.mjs takes it)' +
+        (clashes.some((c) => unknownHeads.has(c.pr))
+          ? "; git does not have the head of a PR named here (git fetch): if the later PR holds only a part of these commits, set the later PR's base to this PR's branch instead of renumbering"
+          : ''),
     );
 }
 // F-140-T01 (review): a coordinator below 13, or one reading a stamp below 13, takes an unset views as "committed" and

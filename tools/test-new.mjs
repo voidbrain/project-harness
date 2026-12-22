@@ -1331,12 +1331,7 @@ test("B-217: check:work exempts a PR whose head is in this branch's history, not
   assert.notEqual(check.status, 0, check.stdout);
   assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #5`));
   // a head git does not have here keeps the clash and says how to stack the later PR instead of renumbering
-  check = withEnv(
-    root,
-    outsideCi([mine, { ...prA, headRefOid: '1'.repeat(40) }]),
-    'tools/work-items.mjs',
-    'check',
-  );
+  check = withEnv(root, outsideCi([mine, { ...prA, headRefOid: '1'.repeat(40) }]), 'tools/work-items.mjs', 'check');
   assert.notEqual(check.status, 0, check.stdout);
   assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #5`));
   assert.match(check.stderr, /set the later PR's base to this PR's branch/);
