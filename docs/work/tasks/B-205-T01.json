@@ -8,7 +8,8 @@
   "acceptance": [
     "A role in a selector string passed to a query, or in a comment, is not counted; a role in a template, a host object or [attr.role] still is, also when the template is a string; a project whose baseline falls is told to write it again; tests for each case.",
     "2026-12-22, implemented on branch coding/b-205-t01-1b200727, PR #688: in a .ts file the TypeScript parser gives the comments (all of them, also after code on a line) and the regular expressions, and these are blanked, as is a commented-out <!-- --> in any template; a role in a selector's brackets ([role=menu]) is no markup in any file. Every other string still counts: a template in a constant, innerHTML, el.role = 'menu', @HostBinding. New: a quoted key such as '[attr.role]': \"'menu'\" in a host object counts too. The queue job's first version blanked nearly every string, so it missed real roles, and four existing role tests failed with it (review of #688). Tests first (tools/test-tools.mjs); F-139-T02, F-139-T04 and B-198-T01 (two tests) now use the real parser, assertions unchanged",
-    "Effect, tried on a copy of voidbrain/bricks main 2026-12-22: 12 hand-built roles become 6, exactly the six false ones of the Issue; the six real ones stay. Only 🧱 Bricks sets conventions.uiRoles, so its update to the Harness release with this fix must run node tools/check-conventions.mjs --baseline and commit docs/ui-baseline.json (12 to 6), or check:conventions fails there: 🧱 Bricks:F-040-T01. The release's upgrade note says it too"
+    "Effect, tried on a copy of voidbrain/bricks main 2026-12-22: 12 hand-built roles become 6, exactly the six false ones of the Issue; the six real ones stay. Only 🧱 Bricks sets conventions.uiRoles, so its update to the Harness release with this fix must run node tools/check-conventions.mjs --baseline and commit docs/ui-baseline.json (12 to 6), or check:conventions fails there: 🧱 Bricks:F-040-T01. The release's upgrade note says it too",
+    "2026-12-22, the upgrade note is written ahead of the release (#695): docs/apply/upgrades/14-13.md, not released yet"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,6 +41,10 @@
     {
       "pr": 688,
       "note": "the change"
+    },
+    {
+      "pr": 695,
+      "note": "upgrade note"
     }
   ],
   "areas": [
