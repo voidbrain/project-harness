@@ -3,18 +3,18 @@
 // filled a 926 GB disk on 2026-12-15. `node tools/worktree-sweep.mjs [--apply] [--idle N]` lists the repository's
 // worktrees with the size of their installs and build output (node_modules, dist, .angular/cache at the top level and
 // one folder down, only when git ignores them). With --apply it frees them in a worktree that is clean, whose commit
-// is on the remote, that nothing touched for N minutes (default 30; the last HEAD move or install) and that no
-// process uses (its working folder or a file it holds open is inside); a worktree whose branch is merged is removed
-// instead: its reflog shows a commit the lane made (a fast-forward, reset or pull alone never counts) since the branch
-// was last created or renamed, and its head is on the default branch; it stays, named, when it holds ignored files that
-// no command rebuilds. A detached worktree is never removed, except (B-200-T01) a coding
-// job's as a job runner makes it (`<repo>.worktrees/job-<id>`, detached, its branch coding/<id>) whose branch has
-// a commit the job made there, all its commits on the default branch, and which the job runner's
-// database (worktreeSweep.jobsDatabase in .harness.json, a SQLite file opened read only; optional) does not show
-// running, interrupted or able to resume; a job with no commits of its own may still resume, so it stays. A dry run (the
-// default) only says what it would do. It never touches the primary checkout, a locked worktree, a dirty or unpushed
-// one, or one a process uses (lsof, else /proc; when neither gives a whole list, none is touched), and checks the processes again
-// just before it acts.
+// is on the remote, that nothing touched for N minutes (default 30; the last HEAD move or install) and that no process
+// uses (its working folder or a file it holds open is inside); a worktree whose branch is merged is removed instead:
+// its reflog shows a commit the lane made (a fast-forward, reset or pull alone never counts) since the branch was last
+// created or renamed, made in this worktree, and its head is on the default branch; it stays, with the reason, when it
+// holds ignored files that no command rebuilds or a change hidden with git update-index. A detached worktree is never
+// removed, except (B-200-T01) a coding job's as a job runner makes it (`<repo>.worktrees/job-<id>`, detached, its
+// branch coding/<id>) whose branch has a commit the job made there, all its commits on the default branch, and which
+// the job runner's database (worktreeSweep.jobsDatabase in .harness.json, a SQLite file opened read only; optional)
+// does not show running, interrupted or able to resume; a job with no commits of its own may still resume, so it
+// stays. A dry run (the default) only says what it would do. It never touches the primary checkout, a locked worktree,
+// a dirty or unpushed one, or one a process uses (lsof, else /proc; when neither gives a whole list, none is touched),
+// and checks the processes again just before it acts.
 // F-147-T03: `--check-disk` (and diskCheck, which deps:install runs first) refuses heavy work below disk.minFreeGB of
 // free space (.harness.json, default 10; 0 turns it off): exit 1 below it, 2 on an invalid setting.
 import {
@@ -252,16 +252,23 @@ const RESTARTED = /^branch: (?:renamed|reset) /i;
 // reset or pull alone never counts, re-check of #551), and its head is on the default branch. B-210: the lander deletes
 // a merged branch on origin; without it there, such a commit must still be in the branch, so it landed too (a lane that
 // dropped its commit and followed the default branch has landed nothing). Only what the branch did since it was last
-// renamed or created anew counts (review of #681).
+// renamed or created anew counts (review of #681). 'here' when such a commit was made in this worktree (its own HEAD log
+// has it); 'elsewhere' when the worktree only checked a landed branch out, perhaps for the next task; else null.
 function merged(root, w, main, tip) {
-  if (!tip || w.detached || !w.branch || w.branch === main) return false;
-  if (!ancestor(root, w.head, tip)) return false;
-  const log = git(root, 'reflog', 'show', '--format=%H %gs', `refs/heads/${w.branch}`) ?? '';
-  const entries = log.split('\n').map((entry) => [entry.split(' ')[0], entry.slice(entry.indexOf(' ') + 1)]);
+  if (!tip || w.detached || !w.branch || w.branch === main) return null;
+  if (!ancestor(root, w.head, tip)) return null;
+  const log = (dir, name) =>
+    (git(dir, 'reflog', 'show', '--format=%H %gs', name) ?? '')
+      .split('\n')
+      .map((entry) => [entry.split(' ')[0], entry.slice(entry.indexOf(' ') + 1)]);
+  const entries = log(root, `refs/heads/${w.branch}`);
   const restart = entries.findIndex(([, message]) => RESTARTED.test(message));
-  const made = entries.slice(0, restart < 0 ? undefined : restart).filter(([, message]) => AUTHORED.test(message));
-  if (git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return made.length > 0;
-  return made.some(([commit]) => ancestor(root, commit, w.head));
+  const since = entries.slice(0, restart < 0 ? undefined : restart).filter(([, message]) => AUTHORED.test(message));
+  const onOrigin = git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`);
+  const made = onOrigin ? since : since.filter(([commit]) => ancestor(root, commit, w.head));
+  if (!made.length) return null;
+  const here = new Set(log(w.path, 'HEAD').flatMap(([commit, message]) => (AUTHORED.test(message) ? [commit] : [])));
+  return made.some(([commit]) => here.has(commit)) ? 'here' : 'elsewhere';
 }
 
 function defaultBranch(root) {
@@ -285,7 +292,14 @@ function lastTouched(w) {
 
 // What a build, a test run, the harness or the system writes again: never a reason to keep a landed worktree.
 const REBUILT =
-  /(?:^|\/)(?:node_modules\/?|dist\/|\.angular\/|\.cache\/|coverage\/|\.DS_Store)$|^(?:docs\/BACKLOG\.md|\.test-report\.txt|\.test-timings\.txt)$/;
+  /(?:^|\/)(?:node_modules\/?|dist\/|\.angular\/|\.DS_Store)$|^(?:docs\/BACKLOG\.md|\.test-report\.txt|\.test-timings\.txt)$/;
+// Also rebuilt, but only at the top or beside a package.json: elsewhere (docs/coverage/) it can be someone's notes.
+const PACKAGE_OUTPUT = /^(.*\/)?(?:coverage|\.cache)\/$/;
+function rebuilt(dir, path) {
+  if (REBUILT.test(path)) return true;
+  const at = PACKAGE_OUTPUT.exec(path);
+  return at !== null && (!at[1] || existsSync(join(dir, at[1], 'package.json')));
+}
 const OUTCOMES = '.harness/review-outcomes.json';
 /** Whether the worktree's committed maintenance receipt holds every outcome of its OUTCOMES file, the input `maintenance
  * review` leaves behind; a draft not yet recorded exists nowhere else. */
@@ -310,10 +324,31 @@ function ignoredFiles(dir) {
     .map((entry) => entry.slice(3));
   return paths.filter(
     (p) =>
-      !REBUILT.test(p) &&
+      !rebuilt(dir, p) &&
       !(p === OUTCOMES && outcomesRecorded(dir)) &&
       !(p.endsWith('/') && !readdirSync(join(dir, p)).length),
   );
+}
+
+/** The tracked files whose changes git status hides (`git update-index --assume-unchanged` or `--skip-worktree`; not the
+ * files a sparse checkout leaves out). Null when git does not answer. */
+function hiddenFiles(dir) {
+  const out = git(dir, 'ls-files', '-v', '-z');
+  if (out === null) return null;
+  const marked = out.split('\0').filter((entry) => /^[a-zS] /.test(entry));
+  return marked.map((entry) => entry.slice(2)).filter((p) => existsSync(join(dir, p)));
+}
+
+// Why a landed worktree still stays, `git worktree remove` deleting what it holds without a word; null when nothing.
+function holds(w, landed) {
+  const some = (files) => files.slice(0, 5).join(', ') + (files.length > 5 ? ` and ${files.length - 5} more` : '');
+  if (landed === 'elsewhere')
+    return 'merged, but no commit of its branch was made in this worktree (remove it by hand when its task is over)';
+  const hidden = hiddenFiles(w.path);
+  const ignored = ignoredFiles(w.path);
+  if (!hidden || !ignored) return 'merged, but its hidden or ignored files cannot be read';
+  if (hidden.length) return `merged, but git is told to ignore changes in: ${some(hidden)}`;
+  return ignored.length ? `merged, but it holds ignored files: ${some(ignored)}` : null;
 }
 
 /** Judge each worktree and, with apply, act: { path, branch, installs, kb, state, action }. db: the job runner's
@@ -360,13 +395,8 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     };
     // Why a coding job's worktree is not removed, said with whatever is done instead.
     let why = active() || (tip && id && w.detached ? jobUnmerged(root, w, main, tip, id) : null);
-    const landed = !why && ((tip && id && w.detached) || merged(root, w, main, tip));
-    if (landed) {
-      const own = ignoredFiles(w.path);
-      if (own === null) why = 'merged, but its ignored files cannot be read';
-      else if (own.length)
-        why = `merged, but it holds ignored files: ${own.slice(0, 5).join(', ')}${own.length > 5 ? ` and ${own.length - 5} more` : ''}`;
-    }
+    const landed = why ? null : tip && id && w.detached ? 'here' : merged(root, w, main, tip);
+    if (landed) why = holds(w, landed);
     if (landed && !why) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
