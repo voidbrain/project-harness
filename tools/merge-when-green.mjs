@@ -114,6 +114,14 @@
 // (patient), so no one fetches by hand first. F-162-T02: with an unknown repository, which has one lock name only,
 // --wait is refused (exit 64). There is no order among waiters and no time limit: every ten rounds a waiter names the
 // holder and how long it has waited, so a holder that hangs is seen.
+//
+// B-206: where the verification planner selects tests by group (.harness.json `verification.enabled`, at any level but
+// "records"), a green PR may have run only a selection, and the full suite is the train's. A PR landing alone then
+// merges directly only when the job named in `verification.fullJob` succeeded on its head, or when it is records-only
+// (RECORDS_ONLY). Any other lands through a train of its own (train/<number>), whose run is full; so does one behind its
+// base, whose run after an update could be a selection. Settings are read from the base branch, so a PR cannot change
+// its own rule; settings or files that cannot be read count as a selection. Where no train can be built (--one, outside
+// a checkout) the PR is not merged: exit 11. With a merge queue, the queue's run decides.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -750,6 +758,46 @@ const byKind = async (ready) => {
   const records = ready.filter(recordsOnly);
   return [records, ready.filter((m) => !records.includes(m))].filter((t) => t.length);
 };
+/** B-206: the exit of a watch whose PR needs a full run before it may merge. */
+const NEEDS_FULL_RUN = 11;
+/** B-206: whether the base branch's planner lets a PR run a selection of the tests, and its full job; throws on doubt. */
+const selection = (base) => {
+  let answer;
+  try {
+    answer = gh('api', `repos/${repoOwner}/${repoName}/contents/.harness.json?ref=${encodeURIComponent(base)}`);
+  } catch (e) {
+    if (/HTTP 404\b/.test(String(e.stderr))) return null; // no such file: no planner
+    throw e;
+  }
+  const { verification: v } = JSON.parse(Buffer.from(JSON.parse(answer).content, 'base64').toString('utf8'));
+  return v?.enabled === true && v.level !== 'records' ? { fullJob: v.fullJob } : null;
+};
+/** B-206: whether GitHub lists only records-only paths for the PR, both names of a rename; throws on doubt. */
+const changesOnlyRecords = (pr) => {
+  const files = [];
+  for (let page = 1; files.length === (page - 1) * 100; page++)
+    files.push(...JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/pulls/${pr}/files?per_page=100&page=${page}`)));
+  // GitHub lists 3000 files at most: a PR that long is code
+  return (
+    files.length > 0 &&
+    files.length < 3000 &&
+    files.every((f) => [f.filename, f.previous_filename ?? f.filename].every((path) => RECORDS_ONLY.test(path)))
+  );
+};
+/** B-206: why a green PR may not merge on its own run, or '' when it may. */
+const needsFullRun = (pr, { baseRefName, statusCheckRollup }, behind) => {
+  try {
+    const planner = selection(baseRefName);
+    if (!planner || changesOnlyRecords(pr)) return '';
+    const full = statusCheckRollup.filter((c) => c.name && c.name === planner.fullJob);
+    if (!full.length || full.some((c) => c.conclusion !== 'SUCCESS'))
+      return 'its run was only a selection of the tests';
+    // an updated branch runs again, perhaps only a selection: the lander's own watch leaves it to a train at once
+    return behind && parent && inCheckout ? 'its run after an update could be only a selection of the tests' : '';
+  } catch (e) {
+    return `whether its run was full cannot be read (${String(e.stderr || e.message).trim()})`;
+  }
+};
 const sleep = () => new Promise((r) => setTimeout(r, every * 1000));
 /** B-180: just after a push GitHub can still report the previous head's conflict for a short while, so a CONFLICTING
  *  answer is read again, twice at most and up to 20 s apart, before it counts. `view` reads the PR again. */
@@ -830,9 +878,9 @@ const committedViews = () => {
 /**
  * Merges the members into a worktree from the base branch, names the train in the reconciliation log, pushes it once
  * and opens the train PR; fills `t` as it goes (members merged and left out, branch, train number), so a failure can
- * drop what exists.
+ * drop what exists. `alone`: one member is enough (B-206).
  */
-const buildTrain = async (members, t) => {
+const buildTrain = async (members, t, alone) => {
   const base = members[0].baseRefName,
     views = committedViews(),
     dir = mkdtempSync(join(tmpdir(), 'merge-train-'));
@@ -863,7 +911,7 @@ const buildTrain = async (members, t) => {
         console.log(`#${m.n}: conflicts with the train (${conflicted.join(', ')}); left out, back to its owner`);
       }
     }
-    if (t.members.length < 2) return;
+    if (t.members.length < (alone ? 1 : 2)) return;
     if (views) {
       run(dir, process.execPath, 'tools/work-items.mjs', 'build');
       if (git('status', '--porcelain')) {
@@ -934,19 +982,23 @@ const buildTrain = async (members, t) => {
 };
 // review of #471: the PRs a train sent back to their owners, with the exit each gives (3 broke it, 8 conflicted)
 const wentBack = new Map();
-/** Lands the members as one train, splitting a failing one in halves; returns the exit code. */
-const landTrain = async (members) => {
-  if (members.length === 1) {
-    const code = await watch(members[0].n);
-    if (code !== 2 && code !== 3) return code;
+/** Lands the members as one train, splitting a failing one in halves; returns the exit code. `alone`: a train of its
+ *  own for one PR that needs a full run (B-206). */
+const landTrain = async (members, alone = false) => {
+  const brokeIt = () => {
     console.log(`#${members[0].n}: broke the train; back to its owner`);
     wentBack.set(members[0].n, 3);
     return 3;
+  };
+  if (members.length === 1 && !alone) {
+    const code = await watch(members[0].n);
+    if (code === NEEDS_FULL_RUN && inCheckout) return landTrain(members, true);
+    return code === 2 || code === 3 ? brokeIt() : code;
   }
   const t = { members: [], leftOut: [] };
   const landed = async () => {
     try {
-      await buildTrain(members, t);
+      await buildTrain(members, t, alone);
     } catch (e) {
       console.log(String(e.stderr || e.message).trim());
       if (e.leftover) return 9; // another run's branch: nothing of it is deleted
@@ -975,7 +1027,7 @@ const landTrain = async (members) => {
     const half = Math.ceil(t.members.length / 2),
       halves = [t.members.slice(0, half), t.members.slice(half)];
     const split = code === 2 || code === 3;
-    if (split)
+    if (split && !alone)
       console.log(
         `train #${t.train} failed; splitting it: ${halves.map((h) => h.map((m) => `#${m.n}`).join(', ')).join(' | ')}`,
       );
@@ -985,6 +1037,7 @@ const landTrain = async (members) => {
       console.log(`train #${t.train}: closed unmerged, its branch deleted`);
       return code;
     }
+    if (alone) return brokeIt();
     const first = await landTrain(halves[0]);
     if (![0, 3, 8].includes(first)) return first;
     const second = await landTrain(halves[1]);
@@ -1217,7 +1270,7 @@ if (trainSize) {
         // left to its owner, never the exit nor taken again (a train of one never exits 7); F-141-T05: so is one whose
         // watch left the merge queue (4) or whose branch GitHub refused to update (5): each is that PR's alone
         // review of #479: a train rebuilt down to one joined PR counts as that PR landing alone
-        if ([4, 5, 6].includes(landed) && left.length === 1 && joined.has(left[0].n)) {
+        if ([4, 5, 6, NEEDS_FULL_RUN].includes(landed) && left.length === 1 && joined.has(left[0].n)) {
           say(`#${left[0].n}: joined this run; its watch ended with exit ${landed}, so it is left to its owner`);
           dropped.add(left[0].n);
           continue;
@@ -1396,6 +1449,13 @@ for (;;) {
           ghFailed(pr, e, 'compare');
           wait(pr, false);
           continue;
+        }
+        const why = trainHeads.length ? '' : needsFullRun(pr, p, behind > 0);
+        if (why) {
+          console.log(
+            `#${pr}: ${why}; it needs one full run before it merges, ${parent && inCheckout ? 'so it gets a train of its own' : 'in a train: run the lander in a checkout, without --one'}`,
+          );
+          process.exit(NEEDS_FULL_RUN);
         }
         // B-148: at most two PRs in CI (parallel-work.md, Landing queue): a PR behind its base is updated only while
         // fewer than two PRs ahead of it this round have running checks (drafts and held PRs do not count)
