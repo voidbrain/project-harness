@@ -11,7 +11,9 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "tools/test-new.mjs"
   ],
   "capabilities": [
     "bounded-edit"
