@@ -204,6 +204,16 @@ export function checkPush(root, lines, env = process.env, remote = 'origin') {
 // parts() keeps the empty ones, what ended each (`end`), so a reader can follow && chains and subshells, and the
 // commands substituted inside its double quotes (`subs`).
 const HEREDOC = /^<<-?\s*(['"]?)([\w.-]+)\1/;
+/** Where the closing line of the heredoc opened at `from` ends; -1 when it has none. */
+function bodyEnd(line, from, end) {
+  for (let at = line.indexOf('\n', from); at >= 0;) {
+    const next = line.indexOf('\n', at + 1),
+      stop = next < 0 ? line.length : next;
+    if (line.slice(at + 1, stop).trim() === end) return stop;
+    at = next;
+  }
+  return -1;
+}
 /** Where a `$(…)` whose text starts at `from` ends, past its quotes, escapes, comments and heredoc bodies; -1 when no
  * end is found. */
 function closing(line, from) {
@@ -211,8 +221,8 @@ function closing(line, from) {
   for (let i = from; i < line.length; i++) {
     const c = line[i];
     const end = !quoted && c === '<' && line[i - 1] !== '<' && line.slice(i).match(HEREDOC)?.[2];
-    const body = end && line.slice(i).match(new RegExp(`\\n[ \\t]*${end.replace(/\./g, '\\.')}[ \\t]*(?=\\n|$)`));
-    if (body) i += body.index + body[0].length - 1;
+    const body = end ? bodyEnd(line, i, end) : -1;
+    if (body >= 0) i = body - 1;
     else if (c === '\\') i++;
     else if (c === '"') quoted = !quoted;
     else if (c === '$' && line[i + 1] === '{') i = Math.max(i, line.indexOf('}', i));
