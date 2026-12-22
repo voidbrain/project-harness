@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T13:51:03.049Z",
+  "reviewed": "2026-12-22T13:54:30.952Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
-    "AGENTS.md": "0d3296e67c860bfc1f82886ebefbbc6893182e0befb11a70a2aad993da6d01ab",
+    "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
     "APPLY.md": "cc6f319083055ffb5af6ed5ac5b08e0092be0d44faf4e41f42f64f4e44ab3cdd",
-    "core/AGENTS.md": "c1256f36a34d234d511216f51c1b2a455b6490eb78b8c98f3cd3f9ff1e50b21f",
+    "core/AGENTS.md": "fba28bc2e48de3760043374657bcbfc6707af7091473564504ad982a8eacc4c0",
     "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
