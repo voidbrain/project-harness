@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A passes while B contains A's head; two PRs that add the same ID on their own still fail.",
-    "2026-12-22, a head git does not have here keeps the clash; the message says to set the later PR's base to this PR's branch when that PR holds only a part of these commits, instead of renumbering (nerv:B-541)"
+    "2026-12-22, a head git does not have here keeps the clash; the message says to set the later PR's base to this PR's branch when that PR holds only a part of these commits, instead of renumbering (nerv:B-541)",
+    "2026-12-22, implemented on branch coding/b-217-t01-3d3c7182, PR #691, tests first: a record or step file that is already in the history two PRs share (their merge base) is the same one, so neither PR is refused for it, whichever was built on the other, and also after the older one gets another commit. In CI the PR's own head comes from the event (pull_request.head.sha), because HEAD is a merge commit. Git is asked only about PRs that name the same file. The queue job's first version passed only the newer PR, so the case of voidbrain/nerv#2382 stayed refused (review of #691)"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -40,7 +41,7 @@
     },
     {
       "pr": 691,
-      "note": "opened by NERV"
+      "note": "the change"
     }
   ],
   "areas": [

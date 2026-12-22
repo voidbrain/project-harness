@@ -1334,7 +1334,7 @@ test("B-217: check:work exempts a PR whose head is in this branch's history, not
   check = withEnv(root, outsideCi([mine, { ...prA, headRefOid: '1'.repeat(40) }]), 'tools/work-items.mjs', 'check');
   assert.notEqual(check.status, 0, check.stdout);
   assert.match(check.stderr, new RegExp(`${id}.*also added by open PR #5`));
-  assert.match(check.stderr, /set the later PR's base to this PR's branch/);
+  assert.match(check.stderr, /set the later PR's base to the earlier PR's branch/);
 });
 
 // Review of #691, the case that was reported: the older PR A was refused because the newer PR B, based on main, was
@@ -1347,7 +1347,7 @@ test('B-217: check:work passes the older PR whose record a newer PR took along, 
   const r = addRecord(root, ghBin(root, []), 'on the older branch');
   assert.equal(r.status, 0, r.stderr);
   const id = madeId(r);
-  git('add', '-A');
+  git('add', 'docs/work');
   git('commit', '-qm', 'a adds a record');
   const headA = git('rev-parse', 'HEAD').trim();
   git('checkout', '-q', '-b', 'b');

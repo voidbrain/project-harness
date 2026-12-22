@@ -1999,7 +1999,7 @@ function assertNewIdsFree(root, config) {
       process.stderr.write('! work-items check could not list open PRs: their IDs were not compared.\n');
     return;
   }
-  const mine = new Set(added.map((f) => f.split('/').pop()));
+  const mine = new Map(added.map((f) => [f.split('/').pop(), f]));
   const stackedOn = new Set();
   // a branch name names a PR of this repository only (a fork's main is not ours); the chain ends at the default branch
   const own = prs.filter((pr) => !pr.isCrossRepository);
@@ -2010,15 +2010,16 @@ function assertNewIdsFree(root, config) {
     stackBase = pr.baseRefName
   )
     stackedOn.add(pr.number);
-  // B-217: a PR whose head is in this branch's commits is carried by it, whatever its base: no clash. A head git does
-  // not have here (not fetched) cannot be compared: it keeps the clash.
-  const unknownHeads = new Set();
-  const carried = (pr) => {
-    if (!pr.headRefOid) return false;
-    const r = git('merge-base', '--is-ancestor', pr.headRefOid, 'HEAD');
-    if (r.status === 0) return true;
-    if (git('cat-file', '-e', `${pr.headRefOid}^{commit}`).status !== 0) unknownHeads.add(pr.number);
-    return false;
+  // B-217: a file that is already in the history this PR shares with the other one is the same record, whichever of the
+  // two was built on the other: no clash. In CI HEAD is a merge commit, so this PR's head comes from the event. A head
+  // git does not have here (not fetched) cannot be compared: it keeps the clash.
+  const head = event?.head?.sha ?? 'HEAD';
+  const unknown = [];
+  const shares = (pr) => {
+    const from = pr.headRefOid ? git('merge-base', head, pr.headRefOid) : null;
+    if (from?.status !== 0) unknown.push(pr.number);
+    return (name) =>
+      from?.status === 0 && git('cat-file', '-e', `${from.stdout.trim()}:${mine.get(name)}`).status === 0;
   };
   const clashes = prs
     .filter(
@@ -2026,31 +2027,27 @@ function assertNewIdsFree(root, config) {
         pr.number !== event?.number &&
         (pr.isCrossRepository || pr.headRefName !== current) && // B-197: a fork's same-name branch
         !pr.headRefName?.startsWith('train/') &&
-        !stackedOn.has(pr.number) &&
-        !carried(pr),
+        !stackedOn.has(pr.number),
     )
-    .map((pr) => ({
-      pr: pr.number,
-      ids: [
-        ...new Set(
-          (pr.files ?? [])
-            .map((f) =>
-              String(f.path ?? '')
-                .split('/')
-                .pop(),
-            )
-            .filter((name) => mine.has(name))
-            .map((name) => name.replace(/\.(md|json)$/, '')),
-        ),
-      ],
-    }))
+    .map((pr) => {
+      const same = (pr.files ?? [])
+        .map((f) =>
+          String(f.path ?? '')
+            .split('/')
+            .pop(),
+        )
+        .filter((name) => mine.has(name));
+      const shared = same.length ? shares(pr) : null;
+      const own = same.filter((name) => !shared(name)).map((name) => name.replace(/\.(md|json)$/, ''));
+      return { pr: pr.number, ids: [...new Set(own)] };
+    })
     .filter((c) => c.ids.length);
   if (clashes.length)
     throw Error(
       clashes.map((c) => `${c.ids.join(', ')}: also added by open PR #${c.pr}`).join('; ') +
         '; renumber to the next free ID (node tools/new.mjs takes it)' +
-        (clashes.some((c) => unknownHeads.has(c.pr))
-          ? "; git does not have the head of a PR named here (git fetch): if the later PR holds only a part of these commits, set the later PR's base to this PR's branch instead of renumbering"
+        (unknown.length
+          ? `; git does not have the commits of #${unknown.join(', #')} here (git fetch): if one of the two PRs was built on the other, set the later PR's base to the earlier PR's branch instead of renumbering`
           : ''),
     );
 }
