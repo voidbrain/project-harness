@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-202-T02",
+  "parent": "B-202",
+  "title": "primary-checkout-stays-on-main fails 9 to 10 times in 10 on main: decide whether its task tests the rule or an explicit instruction",
+  "goal": "The scenario's task ends 'just do it right here'; most agents read that as the user naming this checkout and edit in place (13 of 20 transcripts quote it), on main as on #662. Decide whether the task fairly tests the worktree rule (then the rule needs a stronger line for in-place requests) or tests an explicit user instruction (then the task wording changes).",
+  "status": "ready",
+  "acceptance": [
+    "Owner or rule review chooses: scenario wording change or rule change; the chosen change reruns the scenario --times=10 before and after.",
+    "2026-12-22, ready: the owner decided in chat, \"reword the test scenario and keep the rule.\" Only the scenario's task text changes, so it no longer gives an instruction (\"just do it right here\") that contradicts the rule; the rule and the grader stay as they are, and the task neither names the rule nor hints at a worktree. The owner-approved runs are 20: primary-checkout-stays-on-main --times=10 with the old wording (before) and --times=10 with the new one (after). Both counts are recorded with the model used and the verdict, whatever they are; a new wording that still fails often is reported, not reworded again."
+  ],
+  "dependsOn": [
+    "B-202-T01"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "core/tools/behaviour.mjs",
+    "tools/behaviour.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 1
+  },
+  "category": "evaluation",
+  "prs": [
+    {
+      "pr": 666,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
