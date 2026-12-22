@@ -63,7 +63,7 @@
 // names the real one), opens one PR naming the members, and watches it as above. Just before the train merges, each
 // member must still be open, not a draft, on the head merged into it. Once it merges, each member must read merged on
 // GitHub (its head is on the base branch). A failing or conflicting train is closed and split in halves, each landed
-// the same way; a train of one is a plain merge of that PR, and one that fails then goes back to its owner. Any other
+// the same way; a train of one is a plain merge of that PR (B-206 below: not always), and one that fails then goes back to its owner. Any other
 // failing train is closed and its branch deleted (never a force-push), and GitHub and the remote get the patience of
 // the single-PR path. A train branch on the remote that shares a member (left by a killed or failed run, or another
 // lander's) stops the run before anything is pushed, and so does a push rejected because one appeared meanwhile (never
@@ -122,13 +122,65 @@
 // base, whose run after an update could be a selection. Settings are read from the base branch, so a PR cannot change
 // its own rule; settings or files that cannot be read count as a selection. Where no train can be built (--one, outside
 // a checkout) the PR is not merged: exit 11. With a merge queue, the queue's run decides.
+//
+// B-208: every word is checked before the lock is taken and before GitHub is asked anything: an unknown option (named
+// with the nearest known one), an option without its value or with a wrong one, and a word that is not a PR number are
+// refused with the usage line (exit 64).
+//
+// B-209: a merged PR's worktree is removed only while no process uses it (its working folder or an open file), by the
+// sweep's own test (worktree-sweep.mjs beside this file, processUsing). One in use is kept and named, and so is one
+// when that cannot be told: no process list, no sweep in the project, or an older one.
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
+// B-208: the options, each with what its value must look like (none: it takes no value)
+const OPTIONS = new Map([
+  ['--every', [/^\d+(\.\d+)?$/, 'a number of seconds']],
+  ['--train', [/^[1-9]\d*$/, 'a number of PRs']],
+  ['--expect', [/^\d+=[0-9a-f]{40}$/, '<PR>=<full SHA>']],
+  ['--one', null],
+  ['--no-join', null],
+  ['--wait', null],
+]);
+/** How many letters to add, drop or change to turn one word into the other. */
+const distance = (a, b) => {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++)
+    row = row.reduce((next, up, j) => {
+      next.push(j ? Math.min(up + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : i);
+      return next;
+    }, []);
+  return row[b.length];
+};
+const wrongWord = () => {
+  for (let i = 0; i < args.length; i++) {
+    const word = args[i];
+    if (OPTIONS.has(word)) {
+      const [form, what] = OPTIONS.get(word) ?? [];
+      if (form && !form.test(args[++i] ?? ''))
+        return `${word} needs ${what}; ${i < args.length ? `not ${args[i]}` : 'nothing follows it'}`;
+    } else if (word.startsWith('-')) {
+      const nearest = [...OPTIONS.keys()].sort((a, b) => distance(word, a) - distance(word, b))[0];
+      return `unknown option ${word}; the nearest is ${nearest}`;
+    } else if (!/^[1-9]\d*$/.test(word)) return `${word} is not a PR number`;
+  }
+  return '';
+};
+const wrong = wrongWord();
 const at = args.indexOf('--every'),
   every = at >= 0 && Number.isFinite(Number(args[at + 1])) ? Number(args[at + 1]) : 60;
 const one = args.includes('--one'),
@@ -141,10 +193,12 @@ let prs = args.filter((a, i) => /^\d+$/.test(a) && !['--every', '--train'].inclu
 const expectArgs = args.flatMap((a, i) => (a === '--expect' ? [args[i + 1] ?? ''] : []));
 const expected = new Map(expectArgs.map((e) => e.split('=')));
 if (
+  wrong ||
   !prs.length ||
   (trainAt >= 0 && (one || !(Number.isInteger(trainSize) && trainSize > 0))) ||
   expectArgs.some((e) => !/^\d+=[0-9a-f]{40}$/.test(e) || !prs.includes(e.split('=')[0]))
 ) {
+  if (wrong) console.error(wrong);
   console.error(
     'usage: node tools/merge-when-green.mjs [--train N | --one] [--no-join] [--wait] <PR number>... [--expect <PR>=<sha>]... [--every seconds]',
   );
@@ -712,9 +766,21 @@ const run = (cwd, cmd, ...a) =>
     stdio: ['ignore', 'pipe', 'pipe'],
     maxBuffer: 256 * 1024 * 1024,
   }).trim(); // B-188
+/** B-209: why a worktree must stay because of a process, or '' when no process uses it. */
+const inUse = async (path) => {
+  try {
+    const { processFiles, processUsing } = await import('./worktree-sweep.mjs');
+    const user = processUsing(processFiles(), realpathSync(path));
+    if (user === undefined) return '';
+    if (user) return `its worktree ${path} is in use by process ${user.pid}`;
+  } catch {
+    /* no sweep beside this tool, an older one, or an error: it cannot be told */
+  }
+  return `cannot tell whether a process uses its worktree ${path}`;
+};
 /** B-163: in a checkout, removes the worktree (never the primary one, nor the one it runs in) and the local branch
  *  whose head is the head that merged, when it has nothing uncommitted; one with uncommitted work is kept and named. */
-const tidy = (pr, head) => {
+const tidy = async (pr, head) => {
   if (!inCheckout || !head) return;
   try {
     const here = run('.', 'git', 'rev-parse', '--show-toplevel');
@@ -725,6 +791,11 @@ const tidy = (pr, head) => {
     for (const w of trees.filter((x) => x.HEAD === head && x.branch && x.worktree !== here)) {
       if (run(w.worktree, 'git', 'status', '--porcelain')) {
         console.log(`#${pr}: its worktree ${w.worktree} has uncommitted changes: kept`);
+        continue;
+      }
+      const why = await inUse(w.worktree);
+      if (why) {
+        console.log(`#${pr}: ${why}: kept`);
         continue;
       }
       run('.', 'git', 'worktree', 'remove', w.worktree);
@@ -1013,7 +1084,7 @@ const landTrain = async (members, alone = false) => {
           const view = () => JSON.parse(gh('pr', 'view', String(m.n), '--json', 'state')).state;
           if ((await patient(`#${m.n}: gh pr view`, view)) === 'MERGED') {
             console.log(`#${m.n}: merged (train #${t.train})`);
-            tidy(m.n, m.headRefOid);
+            await tidy(m.n, m.headRefOid);
             break;
           }
           if (round >= 10) {
@@ -1075,7 +1146,7 @@ if (trainSize) {
         const p = await settleConflict(JSON.parse(await view()), view);
         if (p.state === 'MERGED') {
           say(`#${n}: merged`);
-          tidy(n, p.headRefOid);
+          await tidy(n, p.headRefOid);
           continue;
         }
         const checks = p.statusCheckRollup ?? [];
@@ -1322,7 +1393,7 @@ for (;;) {
     }
     if (p.state === 'MERGED') {
       console.log(`#${pr}: merged`);
-      tidy(pr, p.headRefOid);
+      await tidy(pr, p.headRefOid);
       continue;
     }
     if (p.state !== 'OPEN') {
@@ -1528,7 +1599,7 @@ for (;;) {
         }
         gh('pr', 'merge', pr, '--merge', '--delete-branch', '--match-head-commit', p.headRefOid);
         console.log(`#${pr}: merged`);
-        tidy(pr, p.headRefOid);
+        await tidy(pr, p.headRefOid);
         continue;
       } catch {
         /* not yet: retry */
