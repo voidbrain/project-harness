@@ -3638,6 +3638,47 @@ test('F-157-T02: check-conventions skips function-only modules, follows barrels,
   assert.match(r.out, /src\/core\/rows\.ts:1: Row is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
 });
 
+// B-204-T01: the avoid-any rule reads code, not prose: the word in a string, a template literal's text or a comment is
+// not a type; a real any (annotation, as any, <any>, inside a template literal's expression) is.
+test('B-204-T01: check-conventions reports a real any type, not the word in a string, template text or comment', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/app/prose.ts': [
+      "const a = 'gone: any commits';",
+      'const b = "it is a as any thing";',
+      'const c = `gone: any commits ${1} are <any> lost`;',
+      'const d = 1; /* x: any */ const e = 2;',
+      'const f = 3; // y as any',
+      "const g = 'it\\'s: any';",
+      '',
+    ].join('\n'),
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /avoid any/);
+  write(dir, {
+    'src/app/real.ts': [
+      'let a: any;',
+      'const b = x as any;',
+      'const c = <any>x;',
+      'const d = `text: any ${(v as any).w} more`;',
+      "const e = 'it\\'s' as any;",
+      '',
+    ].join('\n'),
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const line of [1, 2, 3, 4, 5])
+    assert.match(r.out, new RegExp(`src/app/real\\.ts:${line}: avoid any; use unknown`), r.out);
+  assert.doesNotMatch(r.out, /prose\.ts/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
