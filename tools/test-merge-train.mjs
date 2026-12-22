@@ -506,7 +506,12 @@ test('merge-when-green --train: records the landing in the history of the steps 
       },
       9: { 'c.txt': 'nine\n' },
     },
-    { files: { 'docs/work/tasks/F-002-T01.json': step('F-002-T01', 70) } },
+    {
+      files: {
+        '.harness.json': { version: '14.13.0' },
+        'docs/work/tasks/F-002-T01.json': step('F-002-T01', 70),
+      },
+    },
   );
   f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9) }, [], [], { race: true });
   const r = f.run(['--train', '5', '7', '8', '9']);
@@ -520,8 +525,72 @@ test('merge-when-green --train: records the landing in the history of the steps 
   assert.deepEqual(landed('F-001-T02').history, [entry(8)]);
   assert.deepEqual(landed('F-001-T03').history, [entry(8)]);
   assert.equal(landed('F-002-T01').history, undefined, 'a step that names no member is left alone');
-  assert.equal(f.main('ls-tree', '--name-only', 'main', 'docs/archive/'), '', 'the log is not written');
-  assert.match(readFileSync(join(f.root, 'body-102'), 'utf8'), /history of F-001-T01, F-001-T02, F-001-T03 names it/);
+  // review of #699: a member that no step names is named in the log, the others are not
+  const log = f.main('show', `main:docs/archive/reconciliation-${date.slice(0, 4)}.md`);
+  assert.match(log, /merge train #102\n\nMerge train #102: #9, merged together/);
+  assert.doesNotMatch(log, /#7|#8|#101/);
+  const body = readFileSync(join(f.root, 'body-102'), 'utf8');
+  assert.match(body, /history of F-001-T01, F-001-T02, F-001-T03 names it/);
+  assert.match(body, /reconciliation-\d{4}\.md names it for #9/);
+});
+
+// Review of #699: one lander lands trains in every repository, and a project on a Harness before 14.13.0 refuses a step
+// with a history (Invalid task identity/status), so its train would fail and its good PRs go back.
+for (const [version, accepts] of [
+  ['14.13.0', true],
+  ['15.0.0', true],
+  ['14.12.9', false],
+  ['14.9.1', false],
+  ['9.20.0', false],
+  [undefined, false],
+])
+  test(`merge-when-green --train: a project on Harness ${version} gets ${accepts ? 'the history' : 'the log, no history'}`, (t) => {
+    const step = { version: 1, id: 'F-001-T01', parent: 'F-001', prs: [{ pr: 7, note: 'the change' }] };
+    const f = setup(
+      t,
+      { 7: { 'a.txt': 'seven\n', 'docs/work/tasks/F-001-T01.json': step }, 8: { 'b.txt': 'eight\n' } },
+      { files: { '.harness.json': { ...(version && { version }), workItems: { enabled: false } } } },
+    );
+    f.state({ 7: f.pr(7), 8: f.pr(8) });
+    const r = f.run(['--train', '5', '7', '8']);
+    assert.equal(r.code, 0, r.out);
+    const landed = JSON.parse(f.main('show', 'main:docs/work/tasks/F-001-T01.json'));
+    assert.equal(landed.history?.length, accepts ? 1 : undefined);
+    const log = f.main('show', `main:docs/archive/reconciliation-${new Date().getFullYear()}.md`);
+    assert.match(log, accepts ? /Merge train #\d+: #8, merged/ : /Merge train #\d+: #7, #8, merged/);
+  });
+
+// Review of #699: a history written as the last field collided with every open PR that adds a last field to the step.
+test('merge-when-green --train: the history it writes does not collide with a PR that adds a last field or an acceptance line', (t) => {
+  const path = 'docs/work/tasks/F-001-T01.json';
+  const step = {
+    version: 1,
+    id: 'F-001-T01',
+    acceptance: ['One.'],
+    privacy: 'Neutral content only.',
+    validation: ['CI'],
+    prs: [{ pr: 7, note: 'the change' }],
+    areas: ['tools'],
+  };
+  const text = (o) => `${JSON.stringify(o, null, 2)}\n`;
+  const f = setup(
+    t,
+    {
+      7: { 'a.txt': 'seven\n' },
+      8: { [path]: text({ ...step, acceptance: ['One.', 'Two.'], notBefore: '2026-12-31' }) },
+      9: { 'c.txt': 'nine\n' },
+    },
+    { files: { '.harness.json': { version: '14.13.0' }, [path]: text(step) } },
+  );
+  f.state({ 7: f.pr(7), 8: f.pr(8, { isDraft: true }), 9: f.pr(9) });
+  const r = f.run(['--train', '5', '7', '8', '9']);
+  assert.match(r.out, /#8: not ready \(draft\)/);
+  const landed = JSON.parse(f.main('show', `main:${path}`));
+  assert.equal(landed.history.length, 1);
+  assert.deepEqual(Object.keys(landed).slice(4, 6), ['history', 'validation']);
+  // the open PR still merges cleanly into the main that has the history
+  const merged = f.main('merge-tree', '--write-tree', 'main', f.pr(8).headRefOid);
+  assert.match(merged, /^[0-9a-f]{40}$/);
 });
 
 test('merge-when-green: without a flag it waits for running checks, then lands the ready PRs as one train (B-152)', (t) => {
