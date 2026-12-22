@@ -8,7 +8,7 @@ import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const TOOL = fileURLToPath(new URL('../core/tools/passed-tree.mjs', import.meta.url));
-const { heavySteps, passedInFull, testedHead } = existsSync(TOOL) ? await import(TOOL) : {};
+const { heavySteps, mayBePartial, passedInFull, testedHead } = existsSync(TOOL) ? await import(TOOL) : {};
 const PATH_CI = '.github/workflows/ci.yml';
 const CI = `name: CI
 jobs:
@@ -272,6 +272,7 @@ test('CI: every heavy step of the shipped workflows also waits on tree_passed, a
     for (const s of heavy) assert.match(s, /^ {8}if: .*records_only != 'true' && .*tree_passed != 'true'$/m, file);
     assert.equal(heavySteps(text).length, heavy.length, file);
     if (!heavy.length) continue;
+    assert.equal(mayBePartial(text, { enabled: true, level: 'records' }), null, `${file}: its green run is a full one`);
     const plan = steps.find((x) => /^ {8}id: plan$/m.test(x));
     assert.match(plan, /^ {8}if: github\.event_name == 'pull_request'/m, `${file}: silent on a push, which may skip`);
     const own = steps.filter((s) => /passed-tree\.mjs/.test(s));

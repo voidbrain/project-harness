@@ -6,7 +6,8 @@
   "goal": "Remove merged job worktrees in the sweep, keeping jobs that never committed or are active",
   "status": "implemented",
   "acceptance": [
-    "worktree-sweep --apply removes a job worktree (<repo>.worktrees/job-<id>, detached, branch coding/<id>) only when the branch has commits of its own, all on the default branch, and the optional job database (worktreeSweep.jobsDatabase in .harness.json, read only) does not show it active; it keeps one that never committed, a dirty, unmerged or active one and a job-* folder elsewhere; an invalid setting exits 2. Failing test committed first in tools/test-worktree-sweep.mjs."
+    "worktree-sweep --apply removes a job worktree (<repo>.worktrees/job-<id>, detached, branch coding/<id>) only when the branch has commits of its own, all on the default branch, and the optional job database (worktreeSweep.jobsDatabase in .harness.json, read only) does not show it active; it keeps one that never committed, a dirty, unmerged or active one and a job-* folder elsewhere; an invalid setting exits 2. Failing test committed first in tools/test-worktree-sweep.mjs.",
+    "2026-12-22, kept implemented (closing sweep): #633 merged on green CI; missing: a release that carries it (merged after v14.11.0)."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 633,
       "note": "template fix, from NERV#2255; no release in it"
+    },
+    {
+      "pr": 674,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

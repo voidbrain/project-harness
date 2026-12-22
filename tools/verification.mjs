@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Optional change-aware verification planner. No tests, models, writes or workflows are launched.
-import { readFileSync, appendFileSync, realpathSync } from 'node:fs';
+import { readFileSync, appendFileSync, readlinkSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 export function matches(file, pattern) {
   if (typeof pattern !== 'string' || !pattern || pattern.startsWith('/') || pattern.includes('..'))
@@ -40,10 +40,17 @@ export function recordsPolicy(value) {
     throw Error('verification.records lists paths under docs/');
   return { records, notRecords: [...notRecords, ...RULES] };
 }
-/** Records only when every changed file is a record; `always` names why this run is full whatever it changes. */
-export function planRecords(p, { files, always = null }) {
+/**
+ * Records only when every changed file is a record: a plain .md or .json file on the list. `odd` holds the changed files
+ * that are not plain files or that a link reaches; `always` names why this run is full whatever it changes.
+ */
+export function planRecords(p, { files, odd = [], always = null }) {
   const other = files.filter(
-    (file) => !p.records.some((glob) => matches(file, glob)) || p.notRecords.some((glob) => matches(file, glob)),
+    (file) =>
+      !/\.(md|json)$/.test(file) ||
+      odd.includes(file) ||
+      !p.records.some((glob) => matches(file, glob)) ||
+      p.notRecords.some((glob) => matches(file, glob)),
   );
   const reason =
     always ??
@@ -211,6 +218,27 @@ export async function history(p, { api, ancestor, countMerges, base, now }) {
   }
   return { baseline: null, merges: null };
 }
+// The changed files that are never records: a link, submodule or executable, before or after the change, and a file that a
+// tracked link reaches (code may read it under another name).
+function oddFiles(cwd, git, changes) {
+  const links = git('ls-files', '-s', '-z')
+    .split('\0')
+    .filter((entry) => entry.startsWith('120000 '))
+    .map((entry) => entry.slice(entry.indexOf('\t') + 1));
+  const targets = links.flatMap((link) => {
+    const path = resolve(cwd, link);
+    const target = resolve(dirname(path), readlinkSync(path));
+    try {
+      return [target, resolve(cwd, relative(realpathSync(cwd), realpathSync(path)))];
+    } catch {
+      return [target]; // the link points at nothing now
+    }
+  });
+  const reached = (file) => targets.some((target) => !relative(target, resolve(cwd, file)).startsWith('..'));
+  return changes
+    .filter(({ file, modes }) => modes.some((mode) => !['000000', '100644'].includes(mode)) || reached(file))
+    .map(({ file }) => file);
+}
 export async function run(args = process.argv.slice(2), cwd = process.cwd(), env = process.env) {
   const options = { base: 'origin/main', full: false, githubOutput: false };
   const seen = new Set();
@@ -237,14 +265,20 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
       stdio: ['ignore', 'pipe', 'pipe'],
       maxBuffer: 256 * 1024 * 1024,
     }).trim(); // B-188
-  let base, paths;
+  let base,
+    paths,
+    odd = [];
   try {
     base = git('rev-parse', '--verify', options.base);
     const mergeBase = git('merge-base', base, 'HEAD');
-    paths = [
-      ...git('diff', '-z', '--name-only', '--no-renames', mergeBase, '--').split('\0'),
-      ...git('ls-files', '-z', '--others', '--exclude-standard').split('\0'),
-    ].filter(Boolean);
+    // `:<old mode> <new mode> <old> <new> <status>`, then the path; a submodule counts whatever .gitmodules says
+    const raw = git('diff', '--raw', '-z', '--no-renames', '--ignore-submodules=none', mergeBase, '--').split('\0');
+    const changes = [];
+    for (let i = 0; i + 1 < raw.length; i += 2)
+      changes.push({ file: raw[i + 1], modes: raw[i].slice(1).split(' ').slice(0, 2) });
+    const added = git('ls-files', '-z', '--others', '--exclude-standard').split('\0').filter(Boolean);
+    if (records) odd = oddFiles(cwd, git, changes);
+    paths = [...changes.map(({ file }) => file), ...added];
   } catch (error) {
     if (!records) throw error;
   }
@@ -259,7 +293,7 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
           : paths
             ? null
             : `The change against ${options.base} could not be read`;
-    const result = planRecords(records, { files: [...new Set(paths ?? [])].sort(), always });
+    const result = planRecords(records, { files: [...new Set(paths ?? [])].sort(), odd, always });
     if (options.githubOutput) {
       if (!env.GITHUB_OUTPUT) throw Error('GITHUB_OUTPUT is required');
       if (env.GITHUB_STEP_SUMMARY)

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-211",
+  "kind": "bug",
+  "title": "worktree-sweep misses a process in a worktree whose path has a non-ASCII letter when the locale is C",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

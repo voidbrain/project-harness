@@ -50,6 +50,7 @@
     "tools/backlog-queue.mjs": "core/tools/backlog-queue.mjs",
     "tools/passed-tree.mjs": "core/tools/passed-tree.mjs",
     "tools/verification.mjs": "core/tools/verification.mjs",
+    "docs/agents/verification-groups.md": "core/docs/agents/verification-groups.md",
     "docs/agents/verification.md": "core/docs/agents/verification.md",
     "docs/agents/verification-main.md": "core/docs/agents/verification-main.md",
     "tools/work-items.mjs": "core/tools/work-items.mjs",
@@ -229,6 +230,7 @@
         "core/tools/passed-tree.mjs",
         "core/docs/agents/verification.md",
         "core/docs/agents/verification-main.md",
+        "core/docs/agents/verification-groups.md",
         "tools/test-verification.mjs",
         "tools/test-passed-tree.mjs"
       ],
