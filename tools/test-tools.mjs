@@ -383,7 +383,8 @@ function freshProject(t, { branch = 'main', stamp = {}, audit = '2026-10-29' } =
   write(dir, {
     'src/app.txt': 'v1\n',
     [`docs/audits/${audit}.md`]: '# audit\n',
-    '.harness.json': stamp,
+    // F-164-T01 (deliberate change): the planner is off with its reason, so a fresh fixture has nothing to report
+    '.harness.json': { verification: { enabled: false, reason: 'Fixture: no CI.' }, ...stamp },
     'docs/BACKLOG.md': 'x\n',
     'docs/areas.json': JSON.stringify({ areas: [{ id: 'core', title: 'Core' }] }),
   });
@@ -3942,6 +3943,20 @@ test('ci-status: a main workflow gh cannot read is named, and a mainWorkflows th
   r = run(dir, 'ci-status.mjs', ['1'], fakeMainRunsGh(dir));
   assert.match(r.out, /mainWorkflows in \.harness\.json must be a list of workflow file names; ignored/);
   assert.doesNotMatch(r.out, /^main /m);
+});
+
+test('check-freshness: names a project whose verification planner is off without a reason, or on with no workflow that runs it (F-164-T01)', (t) => {
+  const off = /verification planner is off without a recorded reason/;
+  for (const verification of [undefined, {}, { enabled: false }, { enabled: false, reason: ' ' }])
+    assert.match(freshness(freshProject(t, { stamp: { verification } })).out, off, JSON.stringify(verification));
+  assert.doesNotMatch(freshness(freshProject(t)).out, /verification planner/);
+  const dir = freshProject(t, { stamp: { verification: { enabled: true, level: 'records' } } });
+  const idle = /verification planner is on, but no workflow runs it/;
+  assert.match(freshness(dir).out, idle);
+  write(dir, { '.github/workflows/ci.yml': 'steps:\n  # - run: node tools/verification.mjs\n' });
+  assert.match(freshness(dir).out, idle, 'a comment runs nothing');
+  write(dir, { '.github/workflows/ci.yml': 'steps:\n  - run: node tools/verification.mjs --github-output\n' });
+  assert.doesNotMatch(freshness(dir).out, /verification planner/);
 });
 
 test('check-freshness: a main workflow gh cannot read is a warning, and a mainWorkflows that is not a list is refused (review of #547)', (t) => {

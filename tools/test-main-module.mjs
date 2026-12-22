@@ -18,6 +18,7 @@ import { basename, join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { LIVE, writeRecords } from './fixture-records.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const guarded = (src, dir) =>
@@ -52,7 +53,12 @@ const snapshot = (dir) =>
 const checkTools = (src) => {
   const tmp = mkdtempSync(join(tmpdir(), 'main module '));
   const copy = join(tmp, 'copy');
-  cpSync(src, copy, { recursive: true, filter: (p) => !['.git', 'node_modules', '.claude'].includes(basename(p)) });
+  cpSync(src, copy, {
+    recursive: true,
+    filter: (p) =>
+      !['.git', 'node_modules', '.claude'].includes(basename(p)) && !LIVE.test(relative(src, p).replaceAll('\\', '/')),
+  });
+  writeRecords(copy);
   const link = join(tmp, 'link');
   symlinkSync(copy, link, 'dir');
   const silent = [];

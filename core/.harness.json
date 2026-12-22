@@ -53,6 +53,7 @@
     "tools/backlog-dependencies.mjs": "core/tools/backlog-dependencies.mjs",
     "tools/backlog-queue.mjs": "core/tools/backlog-queue.mjs",
     "tools/verification.mjs": "core/tools/verification.mjs",
+    "docs/agents/verification-groups.md": "core/docs/agents/verification-groups.md",
     "docs/agents/verification.md": "core/docs/agents/verification.md",
     "tools/work-items.mjs": "core/tools/work-items.mjs",
     "tools/new.mjs": "core/tools/new.mjs",
@@ -208,7 +209,15 @@
     "times": 3
   },
   "verification": {
-    "enabled": false
+    "enabled": true,
+    "level": "records",
+    "records": [
+      "docs/work/**",
+      "docs/archive/**",
+      "docs/audits/**",
+      "docs/BACKLOG.md"
+    ],
+    "notRecords": []
   },
   "workItems": {
     "enabled": false,
