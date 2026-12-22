@@ -6,6 +6,8 @@
 // past the predicted one, as when someone opens an issue meanwhile; `plant` ([branch, sha]) makes another lander push
 // that branch while this run predicts its number, just before it pushes. `ripen` (PR → views) turns a PR's pending
 // checks green after that many views of it (B-152); `turn` (PR → [views, change]) changes a PR after that many views;
+// `settings` is the base branch's .harness.json ('error': GitHub does not answer; unset: no such file) and `files`
+// (PR → changed files, as GitHub lists them) what a PR changes (B-206).
 // `churn` (PR → views) gives a PR a new head with running checks at each view, then green ones after that many (B-184).
 // Run with: npm run test:tools.
 import { test } from 'node:test';
@@ -61,6 +63,16 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   console.log(JSON.stringify({ data: { repository: { issues: none, discussions: none, pullRequests: { nodes: [{ number: 100 + trains() }] } } } }));
 } else if (a[0] === 'api' && a[1] === 'graphql') {
   console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+} else if (a[0] === 'api' && a[1].includes('/contents/.harness.json?ref=main')) {
+  if (st.settings === 'error') { process.stderr.write('HTTP 502: Bad Gateway'); process.exit(1); }
+  if (!st.settings) { process.stderr.write('gh: Not Found (HTTP 404)'); process.exit(1); }
+  const text = typeof st.settings === 'string' ? st.settings : JSON.stringify(st.settings);
+  console.log(JSON.stringify({ encoding: 'base64', content: Buffer.from(text).toString('base64') }));
+} else if (a[0] === 'api' && /\\/pulls\\/\\d+\\/files/.test(a[1])) {
+  const all = st.files?.[/pulls\\/(\\d+)/.exec(a[1])[1]];
+  if (!all) { process.stderr.write('HTTP 502: Bad Gateway'); process.exit(1); }
+  const page = Number(/[?&]page=(\\d+)/.exec(a[1])[1]);
+  console.log(JSON.stringify(all.slice((page - 1) * 100, page * 100)));
 } else if (a[0] === 'api' && a.includes('PUT')) {
   const n = a.find((x) => /pulls\\/\\d+\\/update-branch/.test(x)).split('/').at(-2);
   // \`refuse\`: GitHub refuses to update these PRs' branches (an HTTP 422)
@@ -1238,6 +1250,109 @@ test('merge-when-green --one: a records-only PR keeps its place in the list (F-1
   const r = f.run(['--one', '7', '8']);
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(f.log(), ['merge 7', 'update 8', 'merge 8']);
+});
+
+// B-206: with scoped checks (the planner's groups level) a PR's green run can be a selection of the tests; the full
+// suite is the train's. A single PR landed directly, so it reached main with no full run at all.
+const groups = { verification: { enabled: true, workflow: 'ci.yml', fullJob: 'full-suite' } };
+const checks = (full) => [
+  { name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' },
+  ...(full ? [{ name: 'full-suite', status: 'COMPLETED', conclusion: full }] : []),
+];
+const code = [{ filename: 'a.txt' }];
+
+test('merge-when-green: a single PR whose run was only a selection lands through a train of its own (B-206)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  const lands = (full, more) => {
+    f.state({ 7: f.pr(7, { statusCheckRollup: checks(full) }) }, [], [], {
+      settings: groups,
+      files: { 7: code },
+      ...more,
+    });
+    f.main('update-ref', 'refs/heads/main', f.main('rev-list', '--max-parents=0', 'main'));
+    f.main('for-each-ref', '--format=%(refname)', 'refs/heads/train/')
+      .split('\n')
+      .filter(Boolean)
+      .forEach((ref) => f.main('update-ref', '-d', ref));
+    const r = f.run(['7']);
+    assert.equal(r.code, 0, r.out);
+    return f.log().map((l) => l.split(' ').slice(0, 3).join(' '));
+  };
+  const train = ['create 101 train/7', 'merge 101'];
+  // no full job in its run, or one that was skipped
+  assert.deepEqual(lands(null), train);
+  assert.deepEqual(lands('SKIPPED'), train);
+  assert.equal(f.saved().prs[7].state, 'MERGED');
+  // doubt is a full run: settings or files GitHub does not give, settings that cannot be read, no full job named
+  assert.deepEqual(lands(null, { settings: 'error' }), train);
+  assert.deepEqual(lands(null, { settings: '{' }), train);
+  assert.deepEqual(lands('SUCCESS', { settings: { verification: { enabled: true } } }), train);
+  assert.deepEqual(lands(null, { files: {} }), train);
+  // a renamed file counts with its old path
+  assert.deepEqual(lands(null, { files: { 7: [{ filename: 'docs/a.md', previous_filename: 'src/a.mjs' }] } }), train);
+  assert.deepEqual(
+    lands(null, { files: { 7: [...Array(100).fill({ filename: 'docs/a.md' }), { filename: 'src/a.mjs' }] } }),
+    train,
+  );
+});
+
+test('merge-when-green: a single PR lands directly after a full run, with records only, or with no selection (B-206)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  for (const [name, full, more] of [
+    ['a full run', 'SUCCESS', { settings: groups }],
+    ['records only', null, { settings: groups, files: { 7: [{ filename: 'docs/a.md' }] } }],
+    ['the records level', null, { settings: { verification: { enabled: true, level: 'records' } } }],
+    ['the planner off', null, { settings: { verification: { enabled: false } } }],
+    ['no planner', null, { settings: { version: '14.9.1' } }],
+    ['no .harness.json', null, {}],
+  ]) {
+    f.state({ 7: f.pr(7, { statusCheckRollup: checks(full) }) }, [], [], { files: { 7: code }, ...more });
+    f.main('update-ref', 'refs/heads/main', f.main('rev-list', '--max-parents=0', 'main'));
+    const r = f.run(['7']);
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(f.log(), ['merge 7'], name);
+  }
+});
+
+test('merge-when-green: a train of one that fails goes back to its owner once, its train closed (B-206)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7, { statusCheckRollup: checks(null) }) }, [7], [], { settings: groups, files: { 7: code } });
+  const r = f.run(['7'], undefined, 60_000);
+  assert.equal(r.code, 3, r.out);
+  assert.match(r.out, /#7: broke the train; back to its owner/);
+  assert.deepEqual(
+    f.log().map((l) => l.split(' ').slice(0, 2).join(' ')),
+    ['create 101', 'close 101'],
+  );
+  assert.equal(f.main('for-each-ref', 'refs/heads/train/'), '');
+});
+
+test('merge-when-green: a single PR behind its base is not updated first when its new run could be a selection (B-206)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7, { statusCheckRollup: checks('SUCCESS') }) }, [], [], { settings: groups, files: { 7: code } });
+  f.main('update-ref', 'refs/heads/main', f.heads[8]);
+  const r = f.run(['7']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(
+    f.log().map((l) => l.split(' ').slice(0, 2).join(' ')),
+    ['create 101', 'merge 101'],
+  );
+});
+
+test('merge-when-green: where no train can be built, a PR whose run was only a selection is not merged (exit 11; B-206)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  const state = () =>
+    f.state({ 7: f.pr(7, { statusCheckRollup: checks(null) }) }, [], [], { settings: groups, files: { 7: code } });
+  for (const [args, cwd] of [
+    [['--one', '7'], undefined],
+    [['7'], f.root],
+  ]) {
+    state();
+    const r = f.run(args, cwd);
+    assert.equal(r.code, 11, r.out);
+    assert.match(r.out, /#7: .*full run/);
+    assert.deepEqual(f.log(), []);
+  }
 });
 
 // B-170: the landers these tests start read a status page of their own, never githubstatus.com: a slow network
