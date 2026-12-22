@@ -16,7 +16,8 @@
 //       B-179: it also refuses an Agent call whose prompt lacks the standard brief (npm run new -- brief; read-only
 //       agent types are exempt), a PR branch update from its base (gh pr update-branch, gh api PUT …/update-branch)
 //       and a merge outside the lander (gh pr merge, gh api PUT …/merge).
-//       B-218: it also refuses npm ci, npm install and npm run build in a primary checkout that has other worktrees,
+//       B-218: it also refuses an install or a build (npm ci, npm install, npm run build; pnpm, yarn, bun and ng build
+//       too) in a primary checkout that has other worktrees,
 //       also where the command gets there only when a cd or the clone before it fails. It sees agents' commands only:
 //       a person's own shell runs no adapter.
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
@@ -200,28 +201,49 @@ export function checkPush(root, lines, env = process.env, remote = 'origin') {
 // is split again. Enough to see a git push and its arguments, not a shell parser: the pre-push hook is the full check.
 // The simple commands of a command line: split on ; | & && || ( ) $( ` and newlines outside quotes; a heredoc's body
 // is text, not commands (B-179 review: a commit message or PR body naming `gh pr merge` is not a merge).
-// parts() keeps the empty ones and what ended each (`end`), so a reader can follow && chains and subshells.
+// parts() keeps the empty ones, what ended each (`end`), so a reader can follow && chains and subshells, and the
+// commands substituted inside its double quotes (`subs`).
+const HEREDOC = /^<<-?\s*(['"]?)([\w.-]+)\1/;
+/** Where the text of a `$(…)` that starts at `from` ends; the body of a heredoc in it is text. */
+function closing(line, from) {
+  for (let i = from, depth = 1; i < line.length; i++) {
+    const end = line.startsWith('<<', i) && line.slice(i).match(HEREDOC)?.[2];
+    const body = end ? line.slice(i).match(new RegExp(`\\n[ \\t]*${end.replace(/\./g, '\\.')}[ \\t]*(?=\\n|$)`)) : null;
+    if (body) i += body.index + body[0].length - 1;
+    else if (line[i] === '(') depth++;
+    else if (line[i] === ')' && !--depth) return i;
+  }
+  return line.length;
+}
 function parts(line) {
   const out = [];
   let cur = '',
     quote = null,
+    subs = [],
     heredocs = [];
   const cut = (end) => {
-    out.push({ text: cur.trim(), end });
+    out.push({ text: cur.trim(), end, subs });
     cur = '';
+    subs = [];
   };
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (quote) {
       if (c === '\\' && quote === '"') cur += c + (line[++i] ?? '');
-      else {
+      else if (quote === '"' && (c === '`' || line.startsWith('$(', i))) {
+        const from = i + (c === '`' ? 1 : 2),
+          to = c === '`' ? (line.indexOf('`', from) + 1 || line.length + 1) - 1 : closing(line, from);
+        subs.push(line.slice(from, to));
+        cur += line.slice(i, to + 1);
+        i = to;
+      } else {
         cur += c;
         if (c === quote) quote = null;
       }
     } else if (c === '\\') cur += c + (line[++i] ?? '');
     else if (c === '"' || c === "'") cur += quote = c;
     else if (line.startsWith('<<', i) && line[i + 2] !== '<') {
-      const m = line.slice(i).match(/^<<-?\s*(['"]?)([\w.-]+)\1/);
+      const m = line.slice(i).match(HEREDOC);
       if (m) {
         heredocs.push(m[2]);
         i += m[0].length - 1;
@@ -249,11 +271,11 @@ function parts(line) {
 }
 const wordsOf = (part) => part.match(/"[^"]*"|'[^']*'|\S+/g)?.map((x) => x.replace(/^["']|["']$/g, '')) ?? [];
 const words = (command, depth = 0) =>
-  parts(command).flatMap(({ text }) => {
+  parts(command).flatMap(({ text, subs }) => {
     if (!text) return [];
     const w = wordsOf(text);
     const inner = w.filter((x, i) => /\s/.test(x) && (w[i - 1] === '-c' || w[i - 1] === 'eval'));
-    return [w, ...(depth < 2 ? inner.flatMap((x) => words(x, depth + 1)) : [])];
+    return [w, ...(depth < 2 ? [...inner, ...subs].flatMap((x) => words(x, depth + 1)) : [])];
   });
 
 // a path relative to the repository, compared through real paths (a symlinked checkout, /var and /private/var on macOS)
@@ -313,25 +335,38 @@ function ghRule(w) {
   return path ? (path === 'update-branch' ? 'pr-update' : 'manual-merge') : null;
 }
 
-// B-218: the npm command that starts w, when it installs or builds in a folder: { prefix } names another folder
-const INSTALLS = /^(ci|clean-install|ic|install|i|add)$/;
-function npmInstall(w) {
-  let at = commandAt(w);
-  while (/^(nice|timeout|caffeinate)$/.test(w[at])) for (at++; /^(-|\d)/.test(w[at] ?? '');) at++;
-  if (!/(^|\/)npm$/.test(w[at] ?? '')) return null;
+// B-218: where a command starts, past the words that run the next one and their options
+const RUNS_NEXT = /^(nice|timeout|caffeinate|if|elif|while|until)$/;
+const startOf = (w) => {
+  let i = 0;
+  while (/^\w+=/.test(w[i]) || WRAPPERS.has(w[i]) || RUNS_NEXT.test(w[i]))
+    for (i++; /^(-|\d)/.test(w[i] ?? ''); i++) if (w[i] === '-u') i++;
+  return i;
+};
+const INSTALLS =
+  /^(ci|clean-install|ic|cit|install|i|it|install-test|add|update|up|upgrade|uninstall|un|remove|rm|prune|rebuild|rb|dedupe)$/;
+/** The package manager command w runs, when it installs or builds in a folder: { prefix } names another folder. */
+function packageInstall(w) {
+  let at = startOf(w);
+  const tool = w[at]?.match(/^(?:.*\/)?(npm|pnpm|yarn|bun|ng)$/)?.[1];
+  if (!tool) return null;
   const positional = [];
   let prefix = '';
   for (at++; at < w.length && w[at] !== '--'; at++) {
-    if (/^(-g|--global)$/.test(w[at])) return null;
-    if (/^(--prefix|-C)$/.test(w[at])) prefix = w[++at] ?? '';
-    else if (w[at].startsWith('--prefix=')) prefix = w[at].slice('--prefix='.length);
-    else if (/^(-w|--workspace)$/.test(w[at])) at++;
-    else if (!w[at].startsWith('-')) positional.push(w[at]);
+    const word = w[at].replace(/\d*[<>].*$/, '');
+    // everywhere else, or nothing installed
+    if (/^(-g|--global|-h|--help|-v|--version|--dry-run|--package-lock-only)$/.test(word)) return null;
+    if (/^(--prefix|-C|--dir|--cwd)$/.test(word)) prefix = w[++at] ?? '';
+    else if (/^--(prefix|dir|cwd)=/.test(word)) prefix = word.slice(word.indexOf('=') + 1);
+    else if (/^(--workspace|--filter|-F)$/.test(word) || (word === '-w' && tool === 'npm')) at++;
+    else if (word && !word.startsWith('-')) positional.push(word);
   }
-  const [verb, script] = positional;
-  return INSTALLS.test(verb) || (/^run(-script)?$/.test(verb) && /^(build|deps:install)$/.test(script))
-    ? { prefix }
-    : null;
+  const [verb = '', script] = positional;
+  const installs = tool === 'ng' ? verb === 'build' : INSTALLS.test(verb) || (tool === 'yarn' && !verb);
+  const builds =
+    (/^run(-script)?$/.test(verb) && /^(build|deps:install)$/.test(script)) ||
+    (/^(pnpm|yarn)$/.test(tool) && verb === 'build');
+  return installs || builds ? { prefix } : null;
 }
 /** The folder a word names from `from`; null when only the shell knows it (a variable, cd -). */
 function folder(from, word) {
@@ -339,7 +374,7 @@ function folder(from, word) {
   if (/[$`*]|^-$/.test(path)) return null;
   return isAbsolute(path) ? path : from && resolve(from, path);
 }
-/** The npm installs and builds of a command line, each with the folders it may run in: `sure`, and `left` where it
+/** The installs and builds of a command line, each with the folders it may run in: `sure`, and `left` where it
  * runs when a cd, or a command its && chain needs, fails. */
 function installs(line, cwd, depth = 0) {
   const all = parts(line),
@@ -350,9 +385,11 @@ function installs(line, cwd, depth = 0) {
     lost = [], // left behind by a cd of the && chain that is still going: reached once the chain has ended
     stops = false,
     before = '';
-  for (const [i, { text, end }] of all.entries()) {
+  for (const [i, { text, end, subs }] of all.entries()) {
     const w = text ? wordsOf(text) : [],
-      at = commandAt(w);
+      at = startOf(w),
+      // the then branch runs only when its condition succeeded, as after &&
+      joins = end === '&&' || /^then\b/.test(all.slice(i + 1).find((p) => p.text)?.text ?? '');
     if (w[at] === 'set' && w.slice(at + 1).some((x) => /^-\w*e|^errexit$/.test(x))) stops = true;
     if (w[at] === 'cd' || w[at] === 'pushd') {
       const word = w.slice(at + 1).find((x) => !/^-\w|^--$|^\d*[<>]/.test(x));
@@ -361,16 +398,15 @@ function installs(line, cwd, depth = 0) {
       if (/^(&&|\|\|)$/.test(before) || (!stops && to.some((d) => !d || !existsSync(d)))) lost.push(...here);
       here = to;
     }
-    const npm = npmInstall(w);
-    if (npm) {
-      const into = (dirs) => (npm.prefix ? dirs.map((d) => folder(d, npm.prefix)) : dirs);
+    const install = packageInstall(w);
+    if (install) {
+      const into = (dirs) => (install.prefix ? dirs.map((d) => folder(d, install.prefix)) : dirs);
       found.push({ w, sure: into(here), left: into(left) });
     }
     const shell = w.some((x) => /(^|\/)(ba|z|da|k)?sh$/.test(x));
+    const inner = w.filter((x, n) => /\s/.test(x) && (w[n - 1] === 'eval' || (shell && /^-\w*c$/.test(w[n - 1]))));
     if (depth < 2)
-      for (const [n, x] of w.entries())
-        if (/\s/.test(x) && (w[n - 1] === 'eval' || (shell && /^-\w*c$/.test(w[n - 1]))))
-          for (const dir of here) if (dir) found.push(...installs(x, dir, depth + 1));
+      for (const x of [...inner, ...subs]) for (const dir of here) if (dir) found.push(...installs(x, dir, depth + 1));
     if (end === '||') {
       // `|| exit` and `|| { …; exit 1; }`: nothing after it runs where the failure left the shell
       const next = all.slice(i + 1).map((p) => p.text);
@@ -379,11 +415,11 @@ function installs(line, cwd, depth = 0) {
     }
     if (end === '(' || end === '$(') outer.push({ here, left, lost });
     else if (end === ')' && outer.length) ({ here, left, lost } = outer.pop());
-    else if (end !== '&&' && text) {
+    else if (!joins && text) {
       left = [...left, ...lost];
       lost = [];
     }
-    if (text) before = end;
+    if (text) before = joins ? '&&' : end;
   }
   return found;
 }

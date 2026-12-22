@@ -399,6 +399,9 @@ test('B-179 review: the gh rules read the command, not text in quotes or heredoc
     assert.equal(call('Bash', { command }).code, 0, command);
   // on main, a redirection never hides the implicit target
   assert.equal(call('Bash', { command: 'git push 2>&1 | tail -2' }).code, 2);
+  // nor does a substitution inside double quotes (B-218)
+  for (const command of ['echo "$(echo "x"; gh pr merge 1)"', 'echo "$(gh pr merge 1)"'])
+    assert.equal(call('Bash', { command }).code, 2, command);
   // a heredoc never hides the command after it
   assert.equal(call('Bash', { command: "cat <<'EOF'\ntext\nEOF\ngh pr merge 1" }).code, 2);
   // a project whose new.mjs cannot be read refuses an unbriefed agent instead of letting it through
