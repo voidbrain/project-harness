@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T12:16:53.317Z",
+  "reviewed": "2026-12-22T13:26:28.795Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "1739a9786081270ff76c4318b002e4559346c562ce7007076e0858180f45bd89",
@@ -54,7 +54,7 @@
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
     "docs/apply/write-ci.md": "b828e3e28a003258f126644df290f72a433f00efcdc112e304093c0ba1914233",
-    "docs/apply/write-disk.md": "bd4841d25df79f885a24ff5983e216b4d52b9f40d88b5f816feb9f0361dcc7f0",
+    "docs/apply/write-disk.md": "cc6d53da2f0b21cc76e07ad6d5848b78c47cbe8c87d6e586fbf266cf760c2ec9",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
     "docs/apply/write-tools.md": "57564c815e26573e77b10166a05baa10a53686f5f5042d529a7238d60d9bf361",
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/verification.mjs",
+      "evidence": "B-213-T01: **/ matches zero or more folders in the planner and the impact map, so top-level files are read as documentation or a group where a list says so; verification-groups.md says it; tests first in tools/test-verification.mjs. B-215-T02: check:conventions names a shared default export again. write-disk.md describes the sweep as #681 left it. No requirement added or removed"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",
