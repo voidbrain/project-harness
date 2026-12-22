@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-213",
+  "kind": "bug",
+  "title": "The test planner's ** does not match zero folders, so a risk glob such as **/*.sql misses a file at the top",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

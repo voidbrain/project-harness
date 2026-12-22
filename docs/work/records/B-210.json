@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-210",
+  "kind": "bug",
+  "title": "worktree-sweep never removes a merged worktree once its branch is deleted from origin, which the lander does at every merge",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
