@@ -192,6 +192,10 @@ test('B-219: check-backlog fails on an archive entry a merge split, and names on
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /B-219/);
   assert.notEqual(check(old, head('B-001') + quoted + '\n---\n\n').code, 0, 'a code block is not a details block');
+  // three backticks around words in a line open no block
+  const inline = '\n```x``` is inline\n';
+  r = check(old, head('B-001') + inline + details(next('B-001'), dates('2026-11-01') + '\n```\ncode\n```\n'));
+  assert.equal(r.code, 0, r.out);
   // a quoted heading too, here (archive-recap's own check still reads it as an entry)
   const heading = head('B-001') + details(next('B-001') + '\n~~~\n### B-009\n~~~\n', dates('2026-11-01'));
   writeFileSync(path, archiveRecap('# Archive\n\n## Closed 2026-11-03\n\n' + old + heading));

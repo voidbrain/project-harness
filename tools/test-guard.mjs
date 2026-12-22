@@ -573,6 +573,34 @@ test('B-218 review: other package managers, verbs and spellings of an install ar
     assert.equal(call(command).code, 0, command);
 });
 
+test('B-218 review: a bracket or quote inside a quoted $(…) never hides the command after it', (t) => {
+  const { call } = shared(t);
+  const before = [
+    `echo "$(grep -c 'foo(' a.ts)"`,
+    'x="$(echo \\( )"',
+    'echo "$(grep -c "(" a)"',
+    'echo "$(ls # one (of them)\n)"',
+    `echo "$(echo "$(grep '(' a)")"`,
+    "echo \"$(cat <<'EOF'\n(it's\nEOF\n)\"",
+    'echo "$(cat <<<foo)"',
+    'echo "$(echo ( "',
+    'echo "a ` b"',
+  ];
+  for (const first of before)
+    for (const [then, code] of [
+      ['gh pr merge 5', 2],
+      ['npm ci', 2],
+      ['git push origin main', 2],
+      ['git status', 0],
+    ])
+      assert.equal(call(`${first} && ${then}`).code, code, `${first} && ${then}`);
+  assert.equal(call('corepack pnpm install').code, 2);
+  // one that never closes: the whole line is read as before this rule, whatever came earlier in it
+  const open = `x="$(git commit -m "it's (done)")" && x="$(echo "$(ls # it's)")" | echo "a \`echo ")"\` b"`;
+  assert.equal(call(`${open} && gh pr merge 5`).code, 2);
+  assert.equal(call('echo "$(echo ${x:-(})" && gh pr merge 5').code, 2);
+});
+
 test('check-harness: reports an adopted guard that is not installed, and an installed one', (t) => {
   const dir = project(t);
   cpSync(join(core, 'check-harness.mjs'), join(dir, 'tools', 'check-harness.mjs'));
