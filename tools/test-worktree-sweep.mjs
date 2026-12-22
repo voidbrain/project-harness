@@ -661,6 +661,37 @@ test('B-210-T01: a landed branch checked out again a moment ago is active, whate
   assert.match(sweep(root).out, /\[again\].*active 0 min ago: kept/);
 });
 
+// An agent outside the job runner is in no database, and between two of its commands no process has its folder: what it
+// left there must keep it, also once its branch has landed and whatever the idle time.
+test('B-223-T01: an agent that works on in its landed worktree, with no process there, keeps it', (t) => {
+  const commit = (dir) => {
+    write(dir, { 'src/more.txt': 'more\n' });
+    git(dir, 'add', '-A');
+    git(dir, 'commit', '-q', '-m', 'more');
+  };
+  for (const [name, work, why] of [
+    ['edited', (dir) => write(dir, { 'src/a.txt': 'edited\n' }), 'uncommitted changes'],
+    ['committed', commit, 'commits not pushed'],
+    [
+      'pushed',
+      (dir) => {
+        commit(dir);
+        git(dir, 'push', '-q', 'origin', 'pushed');
+      },
+      'its commits are not on main',
+    ],
+    ['next', (dir) => git(dir, 'switch', '-q', '-c', 'next-task'), 'no commit of its own'],
+  ]) {
+    const { root, dir } = landedLane(t, name);
+    assert.match(sweep(root, '--idle', '0').out, /merged: would remove/, `${name}: landed before the work`);
+    work(dir);
+    const r = sweep(root, '--apply', '--idle', '0');
+    assert.equal(r.code, 0, r.out);
+    assert.ok(existsSync(join(dir, 'src/a.txt')), `${name}\n${r.out}`);
+    assert.match(r.out, new RegExp(`${why}.*: kept`), name);
+  }
+});
+
 test('B-210-T01: a landed branch re-created or renamed for the next task has not landed', (t) => {
   const { root, dir } = landedLane(t, 'first');
   git(dir, 'branch', '-m', 'next-task');
