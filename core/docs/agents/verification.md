@@ -15,7 +15,7 @@ The verification planner reduces repeated work while keeping evidence and safegu
 }
 ```
 
-A pull request that changes only records skips the heavy CI steps (tests, builds, browsers); any other change runs everything. There are no groups, freshness limits or marker job.
+A pull request that changes only records skips the heavy CI steps (tests, builds, browsers); any other change runs everything. There are no groups, freshness limits or marker job. It changes CI only: where a rule says "with scoped verification enabled", it means the groups level.
 
 - **What is a record**: a path in `records` (under `docs/`; the four above when unset) that is not in `notRecords`. The rule files (`docs/agents/`, `docs/backlog/`, `docs/style-guide/`, BACKLOG-RULES, the style guide) are never records, whatever the project lists.
 - **Always everything**: a merge train (`train/*`), a push to the default branch, a manual, scheduled or merge-queue run, an empty change, a change that cannot be read against `origin/main`, and a plan that fails. The change is the whole difference from the merge base; a rename counts its old and new path.
