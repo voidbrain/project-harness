@@ -588,6 +588,50 @@ if (a[0] === 'pr' && a[1] === 'list') {
   assert.doesNotMatch(thin, /^Fresh:/m);
 });
 
+// F-155-T03: a step's history records what the log did: a train, a failed check once read, a push once reviewed. A
+// landing entry says that a PR landed, not that its failed check was read.
+test("check-freshness: with live views, a step's history names a train, a read failure and a reviewed push", (t) => {
+  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
+  const dir = freshProject(t, { stamp: { freshness: { auditDays: 7 }, workItems: live } });
+  for (const pr of [2, 3, 4]) land(dir, { pr, files: { 'src/app.txt': `v${pr}\n` } });
+  write(dir, { 'src/app.txt': 'direct\n' });
+  const direct = commitAll(dir, 'direct push');
+  const date = '2026-12-02';
+  write(dir, {
+    'docs/work/records/F-001.md': '### F-001\n\n**Invented**\n\n| 🔴 | 🔹 P3 | Open | 🟢 Small |\n',
+    'docs/work/tasks/F-001-T01.json': JSON.stringify({
+      id: 'F-001-T01',
+      parent: 'F-001',
+      status: 'implemented',
+      prs: [{ pr: 2 }, { pr: 3 }],
+      history: [
+        { date, text: 'Landed in a merge train', pr: 2, train: 4 },
+        { date, text: 'Landed in a merge train', pr: 3, train: 4 },
+        { date, text: 'Its failed check was a lost runner', pr: 3 },
+        { date, text: 'Reviewed: a direct push', commit: direct.slice(0, 7) },
+      ],
+    }),
+  });
+  const records = commitAll(dir, 'records').slice(0, 7);
+  git(dir, 'push', '-q', 'origin', 'main');
+  write(dir, {
+    'bin/gh': `#!${process.execPath}
+const a = process.argv.slice(2);
+if (a[0] === 'pr' && a[1] === 'list')
+  process.stdout.write(JSON.stringify([2, 3, 4].map((number) => ({ number, statusCheckRollup: [{ conclusion: number === 4 ? 'SUCCESS' : 'FAILURE' }] }))));
+else process.exit(1);
+`,
+  });
+  chmodSync(join(dir, 'bin', 'gh'), 0o755);
+  const out = freshness(dir, {
+    FRESHNESS_TODAY: new Date().toISOString().slice(0, 10),
+    PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
+  }).out;
+  assert.match(out, /^! Merged #2 failed CI/m, 'landing in a train is no reading of its failed check');
+  assert.doesNotMatch(out, /#3 |#4 /, 'the failure read and the train are recorded');
+  assert.match(out, new RegExp(`1 commit\\(s\\) with no PR found \\(${records}\\)`), 'the reviewed push is recorded');
+});
+
 // #380 review: under live views a direct push that changes only records or steps has no PR, so it is due as under
 // built views (the records-only exemption applies to a merged PR); and the window freshness.days is named in the
 // output, so a finding older than it is not silently gone.
@@ -4541,6 +4585,24 @@ process.stdout.write(JSON.stringify({ title: 'Change 7', statusCheckRollup: [{ c
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /named by no record/);
   assert.match(r.out, /#7: F-001\./);
+});
+
+// F-155-T03: a merge train is named in the history of the steps it landed.
+test("reconcile-draft: a train named only in a step's history names that record", (t) => {
+  const dir = freshProject(t);
+  cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
+  land(dir, { pr: 9, files: { 'src/a.txt': 'a\n' } });
+  write(dir, {
+    'docs/work/records/F-001.md': '### F-001\n\nNo PR in the prose.\n',
+    'docs/work/tasks/F-001-T01.json': {
+      id: 'F-001-T01',
+      parent: 'F-001',
+      prs: [{ pr: 7 }],
+      history: [{ date: '2026-12-02', text: 'Landed in a merge train', pr: 7, train: 9 }],
+    },
+  });
+  git(dir, 'remote', 'set-url', 'origin', 'https://github.com/fixture-owner/fixture-repo.git');
+  assert.match(run(dir, 'reconcile-draft.mjs', [], { PATH: '/usr/bin:/bin' }).out, /#9: F-001\./);
 });
 
 // B-189-T03: a note fragment is part of its record: a PR it names names that record.

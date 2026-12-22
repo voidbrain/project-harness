@@ -484,6 +484,46 @@ test('merge-when-green --train: a train whose predicted number was taken names t
   assert.doesNotMatch(entry, /#101/);
 });
 
+// F-155-T03: the landing is recorded in the history of each step that names a member; a train whose members name no step
+// still names itself in the log. How the members are chosen is unchanged.
+test('merge-when-green --train: records the landing in the history of the steps that name its members', (t) => {
+  const step = (id, pr, more = {}) => ({
+    version: 1,
+    id,
+    parent: id.slice(0, 5),
+    prs: [{ pr, note: 'the change' }],
+    ...more,
+  });
+  const old = { date: '2026-12-01', text: 'Read a failed check', pr: 7 };
+  const f = setup(
+    t,
+    {
+      7: { 'a.txt': 'seven\n', 'docs/work/tasks/F-001-T01.json': step('F-001-T01', 7, { history: [old] }) },
+      8: {
+        'b.txt': 'eight\n',
+        'docs/work/tasks/F-001-T02.json': step('F-001-T02', 8),
+        'docs/work/tasks/F-001-T03.json': step('F-001-T03', 8),
+      },
+      9: { 'c.txt': 'nine\n' },
+    },
+    { files: { 'docs/work/tasks/F-002-T01.json': step('F-002-T01', 70) } },
+  );
+  f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9) }, [], [], { race: true });
+  const r = f.run(['--train', '5', '7', '8', '9']);
+  assert.equal(r.code, 0, r.out);
+  const landed = (id) => JSON.parse(f.main('show', `main:docs/work/tasks/${id}.json`));
+  const commit = (n) => f.main('log', 'main', '--format=%H', '--grep', `^Merge PR #${n} `);
+  const date = new Date().toISOString().slice(0, 10);
+  // the number was taken meanwhile (race): the entries name the real train once
+  const entry = (n) => ({ date, text: 'Landed in a merge train', pr: n, train: 102, commit: commit(n) });
+  assert.deepEqual(landed('F-001-T01').history, [old, entry(7)]);
+  assert.deepEqual(landed('F-001-T02').history, [entry(8)]);
+  assert.deepEqual(landed('F-001-T03').history, [entry(8)]);
+  assert.equal(landed('F-002-T01').history, undefined, 'a step that names no member is left alone');
+  assert.equal(f.main('ls-tree', '--name-only', 'main', 'docs/archive/'), '', 'the log is not written');
+  assert.match(readFileSync(join(f.root, 'body-102'), 'utf8'), /history of F-001-T01, F-001-T02, F-001-T03 names it/);
+});
+
 test('merge-when-green: without a flag it waits for running checks, then lands the ready PRs as one train (B-152)', (t) => {
   const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } });
   const pending = [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }];
