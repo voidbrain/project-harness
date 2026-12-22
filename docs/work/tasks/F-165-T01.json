@@ -9,7 +9,8 @@
     "A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required.",
     "2026-12-22, ready: assigned by the coordinating session, which gave the rule bricks:B-084-T07 uses; built on the branch of #676 (F-164-T01), whose files change only where they read the plan.",
     "2026-12-22, implemented, tests first (tools/test-passed-tree.mjs, 6 of 6 failing before the tool): tools/passed-tree.mjs gives tree_passed=true only on a push to main that merges exactly the tree of its head, onto a main that head already holds, when a green pull request run of this workflow and repository on that head ran every job and every heavy step (each step's own conclusion is read: a skipped step leaves its job green). Everything else, and any error, runs everything. Here only test:tools waits on it; in angular/ the seven heavy steps; the solution workflow has none. No job is skipped or renamed, no permission changes. Replayed on this repository's last 12 merges: 12 of 12 would have skipped.",
-    "2026-12-22, open: a fresh-context review; the first main run after the merge that skips, which also shows whether the job's contents: read token may read past runs (if not, everything runs); a release."
+    "2026-12-22, review of b6675a06 (on #679): no wrong skip in the shipped workflows; changed, tests first: a run that may be partial (a matrix, a selection, a called workflow, a level other than records) proves nothing unless the job verification.fullJob names passed in it; an input named tree_passed is refused, only a job's output may carry the name; on a push the plan no longer says that everything runs; the page says that a step whose result main uses later never takes the condition.",
+    "2026-12-22, open: the review of the changes below; the first main run after the merge that skips, which also shows whether the job's contents: read token may read past runs (if not, everything runs); a release."
   ],
   "dependsOn": [],
   "resources": [
@@ -22,7 +23,9 @@
     "docs/agents/verification-main.md",
     ".github/workflows/ci.yml",
     "angular/.github/workflows/ci.yml",
-    "docs/apply/write-ci.md"
+    "docs/apply/write-ci.md",
+    "core/tools/verification.mjs",
+    "tools/verification.mjs"
   ],
   "capabilities": [
     "bounded-edit"

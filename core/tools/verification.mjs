@@ -265,7 +265,7 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
       if (env.GITHUB_STEP_SUMMARY)
         appendFileSync(
           env.GITHUB_STEP_SUMMARY,
-          `### Verification\n\n${result.full ? `Everything runs. ${result.reasons[0]}.` : `Records only (${result.files.length} changed file(s)): the heavy steps are skipped.`}\n`,
+          `### Verification\n\n${result.full ? `${env.GITHUB_EVENT_NAME === 'push' ? 'The plan skips nothing' : 'Everything runs'}. ${result.reasons[0]}.` : `Records only (${result.files.length} changed file(s)): the heavy steps are skipped.`}\n`,
         );
       appendFileSync(env.GITHUB_OUTPUT, `full=${result.full}\nrecords_only=${!result.full}\n`);
     }

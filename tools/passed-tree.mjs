@@ -4,31 +4,64 @@
 // the tree its pull request or train run passed in full gives true; an error, a missing answer or any doubt gives false,
 // and everything runs. The rule is bricks:B-084-T07's (voidbrain/bricks#608).
 // The heavy steps are those whose `if` reads tree_passed in the workflow file. A skipped step leaves its job green, so
-// the run's own steps are read, never only its result.
+// the run's own steps are read, never only its result. Where a run may be partial (a matrix, a selection of tests, a
+// called workflow), the full-suite job of the settings must have passed too.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** The names of the steps whose `if` reads tree_passed. Throws on a use it cannot tie to a named step. */
-export function heavySteps(workflow) {
-  const lines = workflow.split('\n').filter((line) => !/^\s*#/.test(line));
-  const uses = lines.filter((line) => /tree_passed/.test(line) && !/^\s+tree_passed: /.test(line)).length;
-  const names = [];
+/** The workflow's lines without comments, those outside every step, and its heavy steps with their lines and name. */
+function readWorkflow(workflow) {
+  const lines = workflow.split('\n').filter((line) => line.trim() && !/^\s*#/.test(line));
+  const steps = [],
+    outside = [];
   let step = null;
   for (const line of lines) {
-    const start = line.match(/^(\s*)- /);
-    if (start) step = { indent: `${start[1]}  `, name: null, heavy: false };
-    if (!step) continue;
-    const text = start ? `${start[1]}  ${line.slice(start[0].length)}` : line;
-    const [, indent, key, value] = text.match(/^(\s*)([\w-]+):\s*(.*)$/) ?? [];
-    if (indent !== step.indent) continue;
+    const dash = line.match(/^\s*(?=- )/)?.[0].length ?? null;
+    const indent = line.match(/^\s*/)[0].length;
+    // a list inside a step belongs to it; a line that is not deeper than its dash ends it
+    if (step && indent <= step.dash) step = null;
+    if (!step && dash !== null) steps.push((step = { dash, lines: [], name: null, if: '' }));
+    if (!step) {
+      outside.push(line);
+      continue;
+    }
+    step.lines.push(line);
+    const text = step.lines.length === 1 ? line.replace('- ', '  ') : line;
+    const [, spaces, key, value] = text.match(/^(\s*)([\w-]+):\s*(.*)$/) ?? [];
+    if (spaces?.length !== step.dash + 2) continue;
     if (key === 'name') step.name = value.replace(/\s+#.*$/, '').replace(/^(['"])(.*)\1$/, '$2');
-    if (key === 'if' && /tree_passed/.test(value)) names.push(step);
+    if (key === 'if') step.if = value;
   }
-  if (names.length !== uses || names.some(({ name }) => !name || name.includes('${{')))
+  return { lines, outside, heavy: steps.filter((s) => /tree_passed/.test(s.if)) };
+}
+
+/** The names of the steps whose `if` reads tree_passed. Throws on a use it cannot tie to a named step. */
+export function heavySteps(workflow) {
+  const { lines, heavy } = readWorkflow(workflow);
+  let parent = '';
+  const uses = lines.filter((line) => {
+    if (/^ {0,4}\S/.test(line)) parent = line.trim();
+    // only a job that publishes it may name it elsewhere: an input with this name goes to steps this tool cannot see
+    return /tree_passed/.test(line) && !(parent === 'outputs:' && /^ {6}tree_passed: /.test(line));
+  }).length;
+  if (heavy.length !== uses || heavy.some(({ name }) => !name || name.includes('${{')))
     throw Error('tree_passed is read only in the one-line `if` of a step with a plain name');
-  return names.map(({ name }) => name);
+  return heavy.map(({ name }) => name);
+}
+
+/** Why a green run of this workflow may have run only a part, or null. A step's name does not say how much it ran. */
+export function mayBePartial(workflow, verification) {
+  if (verification?.enabled !== true || verification.level !== 'records')
+    return 'verification.level is not records, so a run may select its tests';
+  const { lines, outside, heavy } = readWorkflow(workflow);
+  if (lines.some((line) => /\b(strategy|matrix)["']?:/.test(line))) return 'the workflow has a matrix';
+  if (lines.some((line) => /\buses:.*\.ya?ml\b/.test(line))) return 'the workflow calls another one';
+  const other = [...outside, ...heavy.flatMap((step) => step.lines)].find((line) =>
+    /\boutputs(\.(?!(records_only|tree_passed)\b)|\[)/.test(line),
+  );
+  return other ? `a job or a heavy step reads another output (${other.trim()})` : null;
 }
 
 /** The merged head when the checked-out merge has exactly its tree and landed on a main it already held, else null.
@@ -41,8 +74,9 @@ export function testedHead(cwd = process.cwd()) {
   return git('merge-base', main, head) === main ? head : null;
 }
 
-/** Whether this pull request run passed on `head` with every job and every heavy step run, none skipped. */
-export function passedInFull(run, { total_count: total, jobs }, { head, repo, path, heavy }) {
+/** Whether this pull request run passed on `head` with every job and every heavy step run, none skipped, and with the
+ * full-suite job when the settings name one. */
+export function passedInFull(run, { total_count: total, jobs }, { head, repo, path, heavy, fullJob }) {
   const steps = jobs.flatMap((job) => job.steps ?? []);
   return (
     run.event === 'pull_request' &&
@@ -54,6 +88,7 @@ export function passedInFull(run, { total_count: total, jobs }, { head, repo, pa
     jobs.length > 0 &&
     jobs.length === total &&
     jobs.every((job) => job.conclusion === 'success') &&
+    (!fullJob || jobs.some((job) => job.name === fullJob)) &&
     heavy.length > 0 &&
     heavy.every((name) => {
       const found = steps.filter((step) => step.name === name);
@@ -71,7 +106,12 @@ export function passedRun(env = process.env, cwd = process.cwd()) {
   const repo = env.GITHUB_REPOSITORY;
   const path = env.GITHUB_WORKFLOW_REF?.match(/\/(\.github\/workflows\/[\w.-]+)@/)?.[1];
   if (!repo || !path) return { reason: 'the repository or the workflow is not known' };
-  const heavy = heavySteps(readFileSync(join(cwd, path), 'utf8'));
+  const workflow = readFileSync(join(cwd, path), 'utf8');
+  const { verification } = JSON.parse(readFileSync(join(cwd, '.harness.json'), 'utf8'));
+  const heavy = heavySteps(workflow);
+  const fullJob = verification?.fullJob;
+  const partial = mayBePartial(workflow, verification);
+  if (partial && !fullJob) return { reason: `${partial}, and verification.fullJob names no full-suite job` };
   const head = testedHead(cwd);
   if (!head) return { reason: 'the tree is not the one a pull request tested' };
   const api = (query) =>
@@ -86,7 +126,9 @@ export function passedRun(env = process.env, cwd = process.cwd()) {
     );
   const file = path.split('/').at(-1);
   const { workflow_runs: runs } = api(`workflows/${file}/runs?event=pull_request&status=success&head_sha=${head}`);
-  const run = runs.find((r) => passedInFull(r, api(`runs/${r.id}/jobs?per_page=100`), { head, repo, path, heavy }));
+  const run = runs.find((r) =>
+    passedInFull(r, api(`runs/${r.id}/jobs?per_page=100`), { head, repo, path, heavy, fullJob }),
+  );
   return run ? { run: run.id } : { reason: `no run passed ${head.slice(0, 8)} in full` };
 }
 
