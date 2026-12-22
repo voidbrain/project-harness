@@ -79,7 +79,7 @@ export function mayBePartial(workflow, verification) {
 /** The merged head when the checked-out merge has exactly its tree and landed on a main it already held, else null.
  * Without the second, the run may have tested the head with a change main has taken back since. */
 export function testedHead(cwd = process.cwd()) {
-  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
   const [, main, head, ...more] = git('rev-list', '--parents', '-1', 'HEAD').split(' ');
   if (!head || more.length) return null;
   if (git('rev-parse', 'HEAD^{tree}') !== git('rev-parse', `${head}^{tree}`)) return null;
