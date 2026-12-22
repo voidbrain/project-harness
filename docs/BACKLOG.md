@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 23.75 h across 23 open steps of 7 features and 6 other records. Generated from the task files.
+**Remaining effort:** 25.75 h across 24 open steps of 7 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -854,6 +854,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="b-200"></a>[🐞 B-200](#top)
+
+**The worktree sweep never removes a finished coding job's worktree**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-200-T01 — Remove merged job worktrees in the sweep, keeping jobs that never committed or are active (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21, from 𖣂 NERV#2255 (B-501-T01 there): a job runner makes each coding job's worktree with `git worktree add -b coding/<id> <repo>.worktrees/job-<id>` and runs it detached at the branch tip. core/tools/worktree-sweep.mjs never removes a detached worktree, so every finished job stays on disk (about 300, 19 GB, in NERV on 2026-12-21). Its review (NERV#2255, comment 7904111591) found that a job counted as merged by its head alone is removed before it ever commits (paused on a usage limit, waiting on the owner), and its resume then fails because the branch exists. Owner decision 2026-12-21: the fix goes to every project, template first. |
+| **Reproduce** | In a fixture: a job worktree as above whose one commit is on origin/main; worktree-sweep --apply --idle 0 keeps it (detached). |
+| **Check** | worktree-sweep --apply removes a job worktree (<repo>.worktrees/job-<id>, detached, branch coding/<id>) only when the branch has commits of its own, all on the default branch, and the optional job database (worktreeSweep.jobsDatabase in .harness.json, read only) does not show it active; it keeps one that never committed, a dirty, unmerged or active one and a job-* folder elsewhere; an invalid setting exits 2. Failing test committed first in tools/test-worktree-sweep.mjs. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-200-t01"></a>B-200-T01 — Remove merged job worktrees in the sweep, keeping jobs that never committed or are active | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #633 template fix, from NERV#2255; no release in it |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-200.md) · [Notes](work/notes/B-200/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-200-T01: PR #633 template fix, from NERV#2255; no release in it. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
 
 </details>
 

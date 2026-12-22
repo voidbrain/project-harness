@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -223,4 +224,357 @@ test('F-147-T02: a lane that only fast-forwarded to main is never removed as mer
   assert.equal(r.code, 0, r.out);
   assert.ok(existsSync(join(dir, 'src/first.txt')), r.out);
   assert.doesNotMatch(r.out, /removed/);
+});
+
+// B-200-T01 (from 𖣂 NERV#2255): a job runner makes each coding job's worktree with `worktree add -b coding/<id>
+// <repo>.worktrees/job-<id>` and runs it detached at the branch tip, so the sweep, which never removes a detached
+// worktree, left every finished job on disk. A job's worktree is removed once its branch has commits of its own, all
+// on the default branch, and the job runner's database (worktreeSweep.jobsDatabase, read only) does not show it active.
+// A job that never committed (paused on a usage limit, waiting on the owner) may still resume: it stays.
+function jobs(t) {
+  const r = repo(t);
+  const { base, root } = r;
+  const wts = join(base, 'app.worktrees');
+  mkdirSync(wts);
+  const job = (id, { commit = true, merge = true, dir = wts } = {}) => {
+    const wt = join(dir, `job-${id}`);
+    git(root, 'worktree', 'add', '-q', '-b', `coding/${id}`, wt, 'origin/main');
+    if (commit) {
+      write(wt, { [`src/${id}.txt`]: id + '\n' });
+      git(wt, 'add', '-A');
+      // A job commits well before its work reaches main: its reflog entry a minute back, so no same-second tie.
+      const earlier = `${Math.floor(Date.now() / 1000) - 60} +0000`;
+      execFileSync('git', ['commit', '-q', '-m', id], { cwd: wt, env: { ...env, GIT_COMMITTER_DATE: earlier } });
+      git(wt, 'push', '-q', 'origin', merge ? 'HEAD:main' : `HEAD:refs/heads/coding/${id}`);
+      git(root, 'fetch', '-q', 'origin');
+    }
+    git(wt, 'checkout', '-q', '--detach', `coding/${id}`);
+    return wt;
+  };
+  return { ...r, wts, job };
+}
+
+test('B-200-T01: a job worktree that never committed is kept, so the job can resume', (t) => {
+  const { root, job } = jobs(t);
+  const zero = job('zero', { commit: false });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(zero, 'src/a.txt')), r.out);
+  assert.match(git(root, 'worktree', 'list'), /job-zero/);
+});
+
+test('B-200-T01: a merged job worktree is removed; a dirty, unmerged, active or stray one is kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const merged = job('merged');
+  const done = job('done');
+  const dirty = job('dirty');
+  write(dirty, { 'src/a.txt': 'edited\n' });
+  const running = job('running');
+  const unmerged = job('unmerged', { merge: false });
+  mkdirSync(join(base, 'elsewhere'));
+  const stray = job('stray', { dir: join(base, 'elsewhere') });
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('running', 'ended'), ('done', 'ended');
+    INSERT INTO eva_jobs VALUES ('coding-running', 'completed', '1'), ('coding-running-rab12', 'running', '2'),
+      ('coding-done', 'completed', '1');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  let r = sweep(root, '--idle', '0');
+  assert.match(r.out, /job-merged.*would remove/);
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(merged) && !existsSync(done), r.out);
+  for (const kept of [dirty, running, unmerged, stray])
+    assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
+});
+
+test('B-200-T01: an invalid worktreeSweep.jobsDatabase is refused', (t) => {
+  const { root } = jobs(t);
+  for (const bad of [7, '', ['a']]) {
+    write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: bad } }) });
+    const r = sweep(root);
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /worktreeSweep\.jobsDatabase/);
+  }
+});
+
+// Review of B-200-T01: a job branch moved to the default branch without a commit of its own (a fast-forward, a
+// `branch -f` or an update-ref to origin/main) has not committed: it stays.
+test('B-200-T01: a job branch moved to origin/main without a commit of its own is kept', (t) => {
+  const { root, job } = jobs(t);
+  const ff = job('ff', { commit: false });
+  write(root, { 'src/b.txt': 'main moves\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'main moves');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const later = { ...env, GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) + 60} +0000` };
+  execFileSync('git', ['update-ref', 'refs/heads/coding/ff', 'origin/main'], { cwd: root, env: later });
+  git(ff, 'checkout', '-q', '--detach', 'coding/ff');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(ff, 'src/b.txt')), r.out);
+});
+
+// Review of B-200-T01: a job database that is set but cannot be read keeps every job worktree and says why.
+test('B-200-T01: a set job database that cannot be read keeps a merged job worktree', (t) => {
+  const { base, root, job } = jobs(t);
+  const merged = job('merged');
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: join(base, 'missing.sqlite') } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(merged), r.out);
+  assert.match(r.out, /job database .* cannot be read/);
+});
+
+// sweep() takes the process list (probe), for a project's own tests on a system with neither lsof nor /proc.
+test('B-200-T01: sweep() reads the processes from its probe', async (t) => {
+  const { root, job } = jobs(t);
+  const merged = job('merged');
+  const { sweep: run } = await import(tool);
+  const rows = run(root, { apply: true, idle: 0, probe: () => [{ pid: 4242, path: merged }] });
+  assert.equal(rows.find((w) => w.path === merged)?.state, 'process 4242 uses it');
+  assert.ok(existsSync(merged));
+});
+
+test('B-200-T01: a job branch pulled to main in the same second origin/main moved there is kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('pull', { commit: false });
+  const other = join(base, 'other');
+  git(base, 'clone', '-q', join(base, 'origin.git'), other);
+  write(other, { 'src/c.txt': 'c\n' });
+  git(other, 'add', '-A');
+  git(other, 'commit', '-q', '-m', 'other');
+  git(other, 'push', '-q', 'origin', 'main');
+  git(wt, 'checkout', '-q', 'coding/pull');
+  git(wt, 'pull', '-q', '--ff-only', 'origin', 'main');
+  git(wt, 'checkout', '-q', '--detach', 'coding/pull');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/a.txt')), r.out);
+});
+
+test('B-200-T01: a job stopped by a usage limit (failed, with a reset time) is pending and kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const limited = job('limited');
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL, reset_at TEXT);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('limited', 'failed', '2999-01-01T10:00:00.000Z');
+    INSERT INTO eva_jobs VALUES ('coding-limited', 'failed', '1');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(limited, 'src/a.txt')), r.out);
+});
+
+test('B-200-T01: a usage-limited job whose reset time has passed is finished; its merged worktree is removed', (t) => {
+  const { base, root, job } = jobs(t);
+  const old = job('old');
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL, reset_at TEXT);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('old', 'failed', '2020-01-01T10:00:00.000Z');
+    INSERT INTO eva_jobs VALUES ('coding-old', 'failed', '1');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(old), r.out);
+});
+
+test('B-200-T01: a usage-limited job keeps its worktree for a day past its reset, and while its reset time is unreadable', (t) => {
+  const { base, root, job } = jobs(t);
+  const recent = job('recent');
+  const unreadable = job('unreadable');
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  const twoHoursAgo = new Date(Date.now() - 2 * 3600_000).toISOString();
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL, reset_at TEXT);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('recent', 'failed', '${twoHoursAgo}'), ('unreadable', 'failed', 'soon');
+    INSERT INTO eva_jobs VALUES ('coding-recent', 'failed', '1'), ('coding-unreadable', 'failed', '2');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const kept of [recent, unreadable]) assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
+});
+
+// 2026-12-22: a job runner moves a job's branch with update-ref (no message in its reflog) and main lands jobs with
+// merge commits, so a branch tip on main's own first-parent line is main's commit, not the job's, whenever
+// origin/<default> reached it here; when in doubt the worktree stays, and the sweep says why.
+const pushMain = (base, ...names) => {
+  const other = join(base, 'other');
+  if (!existsSync(other)) git(base, 'clone', '-q', join(base, 'origin.git'), other);
+  for (const name of names) {
+    write(other, { [`src/${name}.txt`]: name + '\n' });
+    git(other, 'add', '-A');
+    git(other, 'commit', '-q', '-m', name);
+  }
+  git(other, 'push', '-q', 'origin', 'main');
+};
+const moveJob = (root, wt, id, commit) => {
+  git(root, 'update-ref', `refs/heads/coding/${id}`, commit);
+  git(wt, 'checkout', '-q', '--detach', `coding/${id}`);
+};
+
+test('B-200-T01: a job branch at a main commit that origin/main never pointed to here is kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('older', { commit: false });
+  pushMain(base, 'first', 'second');
+  git(root, 'fetch', '-q', 'origin');
+  moveJob(root, wt, 'older', 'origin/main~1');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/first.txt')), r.out);
+  assert.match(r.out, /job-older.*no commits of its own/);
+});
+
+test('B-200-T01: a job branch at a main commit it had before origin/main moved there is kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('early', { commit: false });
+  pushMain(base, 'first');
+  git(root, 'fetch', '-q', join(base, 'origin.git'), 'main'); // FETCH_HEAD only
+  moveJob(root, wt, 'early', 'FETCH_HEAD');
+  const later = { ...env, GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) + 60} +0000` };
+  execFileSync('git', ['fetch', '-q', 'origin'], { cwd: root, env: later });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/first.txt')), r.out);
+  assert.match(r.out, /job-early.*no commits of its own/);
+});
+
+test('B-200-T01: a job landed with a merge commit is removed, its branch moved with update-ref', (t) => {
+  const { root, job } = jobs(t);
+  const wt = job('landed', { commit: false });
+  write(wt, { 'src/landed.txt': 'landed\n' });
+  git(wt, 'add', '-A');
+  git(wt, 'commit', '-q', '-m', 'landed'); // on the detached HEAD
+  moveJob(root, wt, 'landed', git(wt, 'rev-parse', 'HEAD'));
+  git(root, 'merge', '-q', '--no-ff', '-m', 'Merge landed', 'coding/landed');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(wt), r.out);
+});
+
+test('B-200-T01: a kept job worktree says why: no commits of its own, not merged, or active in the database', (t) => {
+  const { base, root, job } = jobs(t);
+  job('zero', { commit: false });
+  job('open', { merge: false });
+  job('busy');
+  const db = join(base, 'jobs.sqlite');
+  jobDatabase(db, "INSERT INTO queue_jobs VALUES ('busy', 'running');").close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--idle', '0');
+  assert.match(r.out, /job-zero.*no commits of its own.*kept/);
+  assert.match(r.out, /job-open.*not on main.*kept/);
+  assert.match(r.out, /job-busy.*job database.*kept/);
+});
+
+const jobDatabase = (path, rows = '') => {
+  const d = new DatabaseSync(path);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL); ${rows}`);
+  return d;
+};
+
+test('B-200-T01: a job that resumes while the sweep runs keeps its worktree', async (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('resumed');
+  const db = join(base, 'jobs.sqlite');
+  const d = jobDatabase(db, "INSERT INTO eva_jobs VALUES ('coding-resumed', 'completed', '1');");
+  let scans = 0;
+  const probe = () => {
+    // The first scan opens the sweep; the job's next run is recorded before the scan that precedes the removal.
+    if (++scans === 2) d.exec("INSERT INTO eva_jobs VALUES ('coding-resumed-rab12', 'running', '2');");
+    return [];
+  };
+  const { sweep: run } = await import(tool);
+  const row = run(root, { apply: true, idle: 0, db, probe }).find((w) => w.path === wt);
+  d.close();
+  assert.equal(scans, 2);
+  assert.ok(existsSync(join(wt, 'src/a.txt')), row?.action);
+  assert.match(row.state, /job database/);
+});
+
+test('B-200-T01: an active job keeps its worktree when that worktree is on its branch, not detached', (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('attached');
+  git(wt, 'checkout', '-q', 'coding/attached');
+  git(root, 'push', '-q', 'origin', 'coding/attached');
+  const db = join(base, 'jobs.sqlite');
+  jobDatabase(db, "INSERT INTO queue_jobs VALUES ('attached', 'running');").close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/a.txt')), r.out);
+});
+
+// Review of #633 at c290b8ac: runs after a package install (-p), a usage limit on a later run, commits another lane
+// made, final run states, and a database that fails while the sweep runs.
+test('B-200-T01: a job at a commit it did not make, landed by another lane or by a fast-forward, is kept', (t) => {
+  const { base, root, lane, job } = jobs(t);
+  const borrowed = job('borrowed', { commit: false });
+  const oldMain = job('oldmain', { commit: false });
+  pushMain(base, 'first');
+  git(root, 'fetch', '-q', 'origin');
+  moveJob(root, oldMain, 'oldmain', 'origin/main');
+  const other = lane('other-lane'); // from main, merges main into itself below and lands by fast-forward
+  moveJob(root, borrowed, 'borrowed', 'other-lane');
+  pushMain(base, 'second');
+  git(root, 'fetch', '-q', 'origin');
+  moveJob(root, oldMain, 'oldmain', 'origin/main');
+  git(other, 'merge', '-q', '--no-ff', '-m', 'Merge main', 'origin/main');
+  git(other, 'push', '-q', 'origin', 'HEAD:main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const kept of [borrowed, oldMain]) assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
+});
+
+test('B-200-T01: every later run of a job counts, and a run that failed lately may still resume', (t) => {
+  const { base, root, job } = jobs(t);
+  const ids = ['installed', 'limited', 'timed', 'reconciled', 'longago'];
+  const at = Object.fromEntries(ids.map((id) => [id, job(id)]));
+  const days = (n) => new Date(Date.now() - n * 24 * 3600_000).toISOString();
+  const db = join(base, 'jobs.sqlite');
+  jobDatabase(
+    db,
+    `INSERT INTO eva_jobs VALUES ('coding-installed', 'completed', '${days(2)}'),
+      ('coding-installed-pab12', 'running', '${days(1)}'), ('coding-limited', 'completed', '${days(9)}'),
+      ('coding-limited-cab12', 'failed', '${days(7)}'), ('coding-timed', 'timed_out', '${days(1)}'),
+      ('coding-reconciled', 'reconciled', '${days(1)}'), ('coding-longago', 'failed', '${days(9)}');`,
+  ).close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const id of ['installed', 'limited', 'timed']) assert.ok(existsSync(at[id]), `${id}\n${r.out}`);
+  for (const id of ['reconciled', 'longago']) assert.ok(!existsSync(at[id]), `${id}\n${r.out}`);
+});
+
+test('B-200-T01: a job database that fails while the sweep runs keeps the job worktrees and the sweep goes on', async (t) => {
+  const { base, root, lane, job } = jobs(t);
+  const wt = job('failing');
+  const done = lane('done');
+  const db = join(base, 'jobs.sqlite');
+  const d = jobDatabase(db);
+  const probe = () => {
+    d.exec('DROP TABLE IF EXISTS queue_jobs');
+    return [];
+  };
+  const { sweep: run } = await import(tool);
+  const rows = run(root, { apply: true, idle: 0, db, probe });
+  d.close();
+  assert.match(rows.find((w) => w.path === wt).state, /job database .* cannot be read/);
+  assert.ok(existsSync(wt));
+  assert.equal(rows.find((w) => w.path === done).action, 'freed');
 });

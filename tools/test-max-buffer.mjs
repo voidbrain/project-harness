@@ -179,7 +179,6 @@ const exempt = [
     why: `one exact tag: ${small}`,
   },
   { file: 'work-items.mjs', call: "'merge-base', '--is-ancestor', source, last]", why: `read by status: ${small}` },
-  { file: 'worktree-sweep.mjs', call: "'merge-base', '--is-ancestor', w.head, tip]", why: `read by status: ${small}` },
   { file: 'worktree-sweep.mjs', call: "'worktree', 'remove', w.path]", why: `stderr only: ${small}` },
   {
     file: 'worktree-sweep.mjs',

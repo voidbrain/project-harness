@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T08:46:32.152Z",
+  "reviewed": "2026-12-22T09:31:57.102Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
-    "AGENTS.md": "622db91d1defb9bfbbf78e4cef3e1d428dd0bb854078c599f88edfd8e940407e",
+    "AGENTS.md": "1739a9786081270ff76c4318b002e4559346c562ce7007076e0858180f45bd89",
     "APPLY.md": "cc6f319083055ffb5af6ed5ac5b08e0092be0d44faf4e41f42f64f4e44ab3cdd",
-    "core/AGENTS.md": "208fa134a14822bce1675c1309cb789fb1cba25ef776175fede4052b955dd99a",
+    "core/AGENTS.md": "0d6329ca8b5b458dd69dc83e7c9163f8c7f4056bc08cbca4e1dc8be4be589985",
     "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -32,9 +32,9 @@
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-landing.md": "0f4fe5693ceaf68732c730862e87cc234c879b8d9e0ab3f2b4307253b4f5dbe2",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work-queues.md": "cbd4dce910164fdff4deb778f427eeb1932b034961f8f0974fa684ded840ebda",
+    "docs/agents/parallel-work-queues.md": "c1074cf225c877cc5414d5797fd6e4747d4ff66cfcd80f85d2eeceb5e04eb3b4",
     "docs/agents/parallel-work-tasks.md": "42eb5d4f75ebb42532e1af2c51d4536fbcf1c082494a6d0fdd5c7fac68e24534",
-    "docs/agents/parallel-work.md": "4b56a082615a95e2b3a0d175d18ae567748c883bf362ff54f104bb3b5ae6811d",
+    "docs/agents/parallel-work.md": "6c5085814a07b8cb55b2c4aaee11fcee47ec09ea8a5557d6868e9eb7aabac305",
     "docs/agents/procedures.md": "01b236507a63e53a9419e8bfd9cd658f56f6020755a5c8f799ca8323b7cddf54",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -54,7 +54,7 @@
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
     "docs/apply/write-ci.md": "3d56fadea732d71fb00ea31f402b1980ff0451c495c4d5cdd4441f0c66e35e07",
-    "docs/apply/write-disk.md": "6e3c9afedded1d6eebde9ffb34b203e80caad85d1f1fd635150a0a0a7b3cffbf",
+    "docs/apply/write-disk.md": "bd4841d25df79f885a24ff5983e216b4d52b9f40d88b5f816feb9f0361dcc7f0",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
     "docs/apply/write-tools.md": "57564c815e26573e77b10166a05baa10a53686f5f5042d529a7238d60d9bf361",
@@ -130,6 +130,18 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/worktree-sweep.mjs",
+      "evidence": "B-200-T01 in #633 (from NERV#2255; owner 2026-12-21: every project): the sweep removes a finished coding job's detached worktree (<repo>.worktrees/job-<id>, branch coding/<id>) only when the job made a commit itself (a commit entry in the worktree's HEAD log or the branch's log), all its commits are on the default branch, and the optional read-only job database (worktreeSweep.jobsDatabase) does not show it active or able to resume, read again just before a removal; a database that cannot be read keeps every job worktree; a kept job worktree is listed with the reason; tests first in tools/test-worktree-sweep.mjs; fresh-context design review CHANGES at c290b8ac, fixed with tests, APPROVE at d94dd700"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/AGENTS.md",
+      "evidence": "B-200-T01 in #633: the ask-first exception for the worktree sweep names a finished coding job's detached worktree; parallel-work.md and parallel-work-queues.md say the same; no safeguard removed; no behaviour run (coordinating session 2026-12-22: the owner already allows removing fully merged worktrees, this names one more kind); no release in the PR"
+    },
     {
       "kind": "rule",
       "disposition": "implemented",

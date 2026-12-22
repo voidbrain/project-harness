@@ -6,9 +6,14 @@
 // is on the remote, that nothing touched for N minutes (default 30; the last HEAD move or install) and that no
 // process uses (its working folder or a file it holds open is inside); a worktree whose branch is merged is removed
 // instead: the branch is on origin, its reflog shows a commit the lane made (a fast-forward, reset or pull alone never
-// counts), and its head is on the default branch. A detached worktree is never removed. A dry run (the default) only says what it
-// would do. It never touches the primary checkout, a locked worktree, a dirty or unpushed one, or one a process uses
-// (lsof, else /proc; when neither answers, none is touched), and checks the processes again just before it acts.
+// counts), and its head is on the default branch. A detached worktree is never removed, except (B-200-T01) a coding
+// job's as a job runner makes it (`<repo>.worktrees/job-<id>`, detached, its branch coding/<id>) whose branch has
+// a commit the job made there, all its commits on the default branch, and which the job runner's
+// database (worktreeSweep.jobsDatabase in .harness.json, a SQLite file opened read only; optional) does not show
+// running, interrupted or able to resume; a job with no commits of its own may still resume, so it stays. A dry run (the
+// default) only says what it would do. It never touches the primary checkout, a locked worktree, a dirty or unpushed
+// one, or one a process uses (lsof, else /proc; when neither answers, none is touched), and checks the processes again
+// just before it acts.
 // F-147-T03: `--check-disk` (and diskCheck, which deps:install runs first) refuses heavy work below disk.minFreeGB of
 // free space (.harness.json, default 10; 0 turns it off): exit 1 below it, 2 on an invalid setting.
 import {
@@ -22,7 +27,8 @@ import {
   statSync,
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join, sep } from 'node:path';
+import { homedir } from 'node:os';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const INSTALLS = ['node_modules', 'dist', join('.angular', 'cache')];
@@ -135,14 +141,103 @@ function user(files, dir) {
   return files.find((f) => f.path === dir || f.path.startsWith(dir + sep));
 }
 
+const ancestor = (root, commit, tip) =>
+  spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', commit, tip], { stdio: 'ignore' }).status === 0;
+
+// A job runner keeps a usage-limited session's resume armed for a day past its reset (NERV: resetAt + 24 h).
+const RESUME_GRACE_MS = 24 * 60 * 60 * 1000;
+// A later run, or a job outside a queue, that stopped at a usage limit leaves no reset time, only a failed run: the
+// longest limit is a week, then the day above.
+const FAILED_RUN_MS = 8 * 24 * 60 * 60 * 1000;
+/** B-200-T01: a job runner's coding jobs as its database sees them, the contract in parallel-work.md ("Free the lane's
+ * disk"): tables queue_jobs(job_id, state) and eva_jobs(id, state, started), a job's runs coding-<id>, then
+ * coding-<id>-c, -p or -r and 4 hex; queue_jobs may have reset_at. A job id gives 'active' (a queue job running or
+ * interrupted, or failed with a reset_at less than a day past (a usage limit: it resumes), or its last run failed or
+ * timed out in the last 8 days, or in any state but completed, cancelled, not_started or reconciled), 'finished' or
+ * undefined (not in the database). Null when the database is missing
+ * or cannot be read (the sweep then keeps every job worktree); nothing is ever written. */
+function jobStates(path, now) {
+  if (!path || !existsSync(path)) return null;
+  let db;
+  try {
+    // Loaded here, so a project without the setting (and deps:install, which imports this file) never needs node:sqlite.
+    const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+    db = new DatabaseSync(path, { readOnly: true });
+    // A queue job stopped by a usage limit ends failed with a reset time and resumes after it (reset_at, when present;
+    // never cleared, so it counts for a day past the reset, the job runner's resume window, whether or not a resume was armed).
+    const limited = db.prepare("SELECT 1 FROM pragma_table_info('queue_jobs') WHERE name = 'reset_at'").get();
+    const queue = db.prepare(
+      `SELECT state, ${limited ? 'reset_at' : 'NULL'} AS resetAt FROM queue_jobs WHERE job_id = ?`,
+    );
+    const runs = db.prepare("SELECT id, state, started FROM eva_jobs WHERE id LIKE 'coding-%' ORDER BY started");
+    return {
+      state(id) {
+        const queued = queue.all(id);
+        // A job's runs are coding-<id>, then coding-<id>-c<4 hex> (a continuation), -p<4 hex> (a restart after an
+        // install) and -r<4 hex> (a resume).
+        const run = `coding-${id}`;
+        const own = runs
+          .all()
+          .filter((r) => r.id === run || (r.id.startsWith(run) && /^-[cpr][0-9a-f]{4}$/.test(r.id.slice(run.length))));
+        if (!queued.length && !own.length) return undefined;
+        if (
+          queued.some(
+            (q) =>
+              q.state === 'running' ||
+              q.state === 'interrupted' ||
+              (q.state === 'failed' && q.resetAt && !(Date.parse(q.resetAt) + RESUME_GRACE_MS <= now)),
+          )
+        )
+          return 'active';
+        const last = own.at(-1);
+        if (!last || ['completed', 'cancelled', 'not_started', 'reconciled'].includes(last.state)) return 'finished';
+        const stopped = last.state === 'failed' || last.state === 'timed_out';
+        return stopped && Date.parse(last.started) + FAILED_RUN_MS <= now ? 'finished' : 'active';
+      },
+      close: () => db.close(),
+    };
+  } catch {
+    db?.close();
+    return null;
+  }
+}
+
+// A reflog message of a commit made there.
+const AUTHORED = /^commit(?: \((?:amend|merge)\))?:/;
+
+// B-200-T01: a coding job's worktree, `<repo>.worktrees/job-<id>` as a job runner makes it: its id; null for any other
+// worktree.
+function jobId(root, w) {
+  const name = basename(w.path);
+  if (!name.startsWith('job-') || name.length === 4) return null;
+  return dirname(w.path) === join(dirname(root), `${basename(root)}.worktrees`) ? name.slice(4) : null;
+}
+
+// B-200-T01: why a detached coding job's worktree is not merged; null when it is. A job runner points a job's HEAD at
+// its branch tip before every run, so a job that never committed has its head on the default branch too, and may still
+// resume (`worktree add -b` again). Merged only when the job made a commit itself (a `commit` entry in this worktree's
+// HEAD log or the branch's log, for a commit its branch still has: a fast-forward, reset, `branch -f` or update-ref to
+// another's commit never counts), and the branch tip and the worktree's head are on the default branch.
+function jobUnmerged(root, w, main, tip, id) {
+  const ref = `refs/heads/coding/${id}`;
+  const head = git(root, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
+  if (!head) return `no branch coding/${id}`;
+  const log = (dir, name) => (git(dir, 'reflog', 'show', '--format=%H %gs', name) ?? '').split('\n');
+  const made = [...log(w.path, 'HEAD'), ...log(root, ref)].filter((e) => AUTHORED.test(e.slice(e.indexOf(' ') + 1)));
+  if (!made.some((e) => ancestor(root, e.split(' ')[0], head)))
+    return 'no commits of its own in its logs, the job may resume';
+  if (!ancestor(root, head, tip) || !ancestor(root, w.head, tip)) return `its commits are not on ${main}`;
+  return null;
+}
+
 // Merged: on origin, the lane authored a commit (its reflog has a commit, commit (amend) or commit (merge) entry; a
 // fast-forward, reset or pull alone never counts, re-check of #551), and its head is on the default branch.
 function merged(root, w, main, tip) {
   if (!tip || w.detached || !w.branch || w.branch === main) return false;
   if (!git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return false;
   const log = git(root, 'reflog', 'show', '--format=%gs', `refs/heads/${w.branch}`) ?? '';
-  if (!log.split('\n').some((entry) => /^commit(?: \((?:amend|merge)\))?:/.test(entry))) return false;
-  return spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', w.head, tip]).status === 0;
+  if (!log.split('\n').some((entry) => AUTHORED.test(entry))) return false;
+  return ancestor(root, w.head, tip);
 }
 
 function defaultBranch(root) {
@@ -162,13 +257,24 @@ function lastTouched(w) {
   return Math.max(...times);
 }
 
-/** Judge each worktree and, with apply, act: { path, branch, installs, kb, state, action }. */
-export function sweep(cwd, { apply = false, idle = 30, now = Date.now() } = {}) {
+/** Judge each worktree and, with apply, act: { path, branch, installs, kb, state, action }. db: the job runner's
+ * database, read only, for its coding jobs' state (none: a job's commits alone decide); probe: the process list
+ * (processFiles; a test on a system with neither lsof nor /proc passes its own). */
+export function sweep(cwd, { apply = false, idle = 30, now = Date.now(), db, probe = processFiles } = {}) {
   const all = list(cwd);
   const root = all.find((w) => w.primary)?.path ?? real(cwd);
   const main = defaultBranch(root);
   const tip = git(root, 'rev-parse', '--verify', '--quiet', `origin/${main}`);
-  const files = processFiles();
+  const jobs = jobStates(db, now);
+  try {
+    return judge(all, { root, main, tip, db, jobs, apply, idle, now, probe });
+  } finally {
+    jobs?.close();
+  }
+}
+
+function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
+  const files = probe();
   return all.map((w) => {
     const keep = (state) => ({ ...w, state, action: 'kept' });
     if (w.primary) return keep('primary checkout');
@@ -177,33 +283,63 @@ export function sweep(cwd, { apply = false, idle = 30, now = Date.now() } = {}) 
     if (inside === null) return keep('processes cannot be checked (no lsof or /proc)');
     if (inside) return keep(`process ${inside.pid} uses it`);
     // Review of #551: the first scan can be minutes old by the time this worktree's turn comes; look again.
-    const stillFree = () => user(processFiles(), w.path) === undefined;
+    const stillFree = () => user(probe(), w.path) === undefined;
     if (git(w.path, 'status', '--porcelain') !== '') return keep('uncommitted changes');
     if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);
-    if (merged(root, w, main, tip)) {
+    const id = jobId(root, w);
+    // Why the job database keeps this worktree; null when it does not.
+    const active = () => {
+      if (!id || !db) return null;
+      try {
+        return jobs.state(id) === 'active' ? 'the job database shows the job active or resuming' : null;
+      } catch {
+        return `the job database ${db} cannot be read`; // not opened (jobs is null), or it failed since
+      }
+    };
+    // Why a coding job's worktree is not removed, said with whatever is done instead.
+    const why = active() || (tip && id && w.detached ? jobUnmerged(root, w, main, tip, id) : null);
+    if (!why && ((tip && id && w.detached) || merged(root, w, main, tip))) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
+      const since = active();
+      if (since) return keep(since);
       const r = spawnSync('git', ['-C', root, 'worktree', 'remove', w.path], { encoding: 'utf8' });
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
-    if (!w.installs.length) return keep('no installs');
-    if (!apply) return { ...w, state: `idle ${minutes} min`, action: 'would free' };
+    if (!w.installs.length) return keep(why ?? 'no installs');
+    const idleState = `idle ${minutes} min${why ? `, ${why}` : ''}`;
+    if (!apply) return { ...w, state: idleState, action: 'would free' };
     if (!stillFree()) return keep('a process started using it');
     for (const p of w.installs) rmSync(join(w.path, p), { recursive: true, force: true });
-    return { ...w, state: `idle ${minutes} min`, action: 'freed' };
+    return { ...w, state: idleState, action: 'freed' };
   });
+}
+
+/** B-200-T01: worktreeSweep.jobsDatabase from .harness.json, a leading ~/ as the home folder, a relative path from
+ * the repository; undefined when unset; throws on an invalid setting. */
+function jobsDatabase(root) {
+  const path = readStamp(root).worktreeSweep?.jobsDatabase;
+  if (path === undefined) return undefined;
+  if (typeof path !== 'string' || !path)
+    throw Error(
+      `worktreeSweep.jobsDatabase in .harness.json is the path of the job runner's database; found ${JSON.stringify(path)}`,
+    );
+  return path.startsWith('~/') ? join(homedir(), path.slice(2)) : resolve(root, path);
+}
+
+function readStamp(root) {
+  try {
+    return JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
+  } catch {
+    return {}; // no stamp: the defaults
+  }
 }
 
 /** Free space against disk.minFreeGB: { ok, freeGB, minGB, message }; throws on an invalid setting. */
 export function diskCheck(root) {
-  let stamp = {};
-  try {
-    stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
-  } catch {
-    /* no stamp: the default */
-  }
+  const stamp = readStamp(root);
   const minGB = stamp.disk?.minFreeGB === undefined ? 10 : stamp.disk.minFreeGB;
   if (typeof minGB !== 'number' || !(minGB >= 0))
     throw Error(
@@ -249,7 +385,14 @@ if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.
     console.error(`worktree-sweep: ${e.message}`);
     process.exit(2);
   }
-  const rows = sweep(process.cwd(), { apply, idle });
+  let db;
+  try {
+    db = jobsDatabase(git(process.cwd(), 'rev-parse', '--show-toplevel') ?? process.cwd());
+  } catch (e) {
+    console.error(`worktree-sweep: ${e.message}`);
+    process.exit(2);
+  }
+  const rows = sweep(process.cwd(), { apply, idle, db });
   let total = 0;
   for (const w of rows) {
     total += w.kb ?? 0;
