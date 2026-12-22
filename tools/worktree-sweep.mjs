@@ -368,8 +368,8 @@ function hiddenFiles(dir) {
 // A commit made in a worktree, by its HEAD log's message; what a rebase writes is not one, its originals are.
 const MADE = /^(?:commit|cherry-pick|revert|am)\b/;
 /** B-224: the commits made in this worktree that only its own HEAD log names, `git worktree remove` deleting that log:
- * made with HEAD detached, and on no branch, remote branch, tag or other ref, nor in the log of a branch it was on. One
- * that `git commit --amend` replaced does not count. Null when git does not answer. */
+ * made with HEAD detached, and on no branch, remote branch, tag or other ref that outlives it, nor in the log of a
+ * branch it was on. One that `git commit --amend` replaced does not count. Null when git does not answer. */
 export function onlyNamedHere(dir) {
   const log = (name) =>
     git(dir, 'reflog', 'show', '--format=%H %gs', name, '--')
@@ -381,7 +381,8 @@ export function onlyNamedHere(dir) {
   const made = own.filter(([, message], k) => MADE.test(message) && !own[k - 1]?.[1].startsWith('commit (amend)'));
   if (!made.length) return [];
   const commits = [...new Set(made.map(([commit]) => commit))];
-  const unheld = git(dir, 'rev-list', '--ignore-missing', ...commits, '--not', '--glob=refs/*');
+  const ownRefs = ['bisect', 'worktree', 'rewritten'].map((kind) => `--exclude=refs/${kind}/*`); // deleted with it
+  const unheld = git(dir, 'rev-list', '--ignore-missing', ...commits, '--not', ...ownRefs, '--glob=refs/*');
   if (unheld === null) return null;
   if (!unheld) return [];
   const branches = new Set(
