@@ -406,3 +406,115 @@ test('B-200-T01: a usage-limited job keeps its worktree for a day past its reset
   assert.equal(r.code, 0, r.out);
   for (const kept of [recent, unreadable]) assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
 });
+
+// 2026-12-22: a job runner moves a job's branch with update-ref (no message in its reflog) and main lands jobs with
+// merge commits, so a branch tip on main's own first-parent line is main's commit, not the job's, whenever
+// origin/<default> reached it here; when in doubt the worktree stays, and the sweep says why.
+const pushMain = (base, ...names) => {
+  const other = join(base, 'other');
+  if (!existsSync(other)) git(base, 'clone', '-q', join(base, 'origin.git'), other);
+  for (const name of names) {
+    write(other, { [`src/${name}.txt`]: name + '\n' });
+    git(other, 'add', '-A');
+    git(other, 'commit', '-q', '-m', name);
+  }
+  git(other, 'push', '-q', 'origin', 'main');
+};
+const moveJob = (root, wt, id, commit) => {
+  git(root, 'update-ref', `refs/heads/coding/${id}`, commit);
+  git(wt, 'checkout', '-q', '--detach', `coding/${id}`);
+};
+
+test('B-200-T01: a job branch at a main commit that origin/main never pointed to here is kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('older', { commit: false });
+  pushMain(base, 'first', 'second');
+  git(root, 'fetch', '-q', 'origin');
+  moveJob(root, wt, 'older', 'origin/main~1');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/first.txt')), r.out);
+  assert.match(r.out, /job-older.*no commits of its own/);
+});
+
+test('B-200-T01: a job branch at a main commit it had before origin/main moved there is kept', (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('early', { commit: false });
+  pushMain(base, 'first');
+  git(root, 'fetch', '-q', join(base, 'origin.git'), 'main'); // FETCH_HEAD only
+  moveJob(root, wt, 'early', 'FETCH_HEAD');
+  const later = { ...env, GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) + 60} +0000` };
+  execFileSync('git', ['fetch', '-q', 'origin'], { cwd: root, env: later });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/first.txt')), r.out);
+  assert.match(r.out, /job-early.*no commits of its own/);
+});
+
+test('B-200-T01: a job landed with a merge commit is removed, its branch moved with update-ref', (t) => {
+  const { root, job } = jobs(t);
+  const wt = job('landed', { commit: false });
+  write(wt, { 'src/landed.txt': 'landed\n' });
+  git(wt, 'add', '-A');
+  git(wt, 'commit', '-q', '-m', 'landed'); // on the detached HEAD
+  moveJob(root, wt, 'landed', git(wt, 'rev-parse', 'HEAD'));
+  git(root, 'merge', '-q', '--no-ff', '-m', 'Merge landed', 'coding/landed');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(wt), r.out);
+});
+
+test('B-200-T01: a kept job worktree says why: no commits of its own, not merged, or active in the database', (t) => {
+  const { base, root, job } = jobs(t);
+  job('zero', { commit: false });
+  job('open', { merge: false });
+  job('busy');
+  const db = join(base, 'jobs.sqlite');
+  jobDatabase(db, "INSERT INTO queue_jobs VALUES ('busy', 'running');").close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--idle', '0');
+  assert.match(r.out, /job-zero.*no commits of its own.*kept/);
+  assert.match(r.out, /job-open.*not on main.*kept/);
+  assert.match(r.out, /job-busy.*job database.*kept/);
+});
+
+const jobDatabase = (path, rows = '') => {
+  const d = new DatabaseSync(path);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL); ${rows}`);
+  return d;
+};
+
+test('B-200-T01: a job that resumes while the sweep runs keeps its worktree', async (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('resumed');
+  const db = join(base, 'jobs.sqlite');
+  const d = jobDatabase(db, "INSERT INTO eva_jobs VALUES ('coding-resumed', 'completed', '1');");
+  let scans = 0;
+  const probe = () => {
+    // The first scan opens the sweep; the job's next run is recorded before the scan that precedes the removal.
+    if (++scans === 2) d.exec("INSERT INTO eva_jobs VALUES ('coding-resumed-rab12', 'running', '2');");
+    return [];
+  };
+  const { sweep: run } = await import(tool);
+  const row = run(root, { apply: true, idle: 0, db, probe }).find((w) => w.path === wt);
+  d.close();
+  assert.equal(scans, 2);
+  assert.ok(existsSync(join(wt, 'src/a.txt')), row?.action);
+  assert.match(row.state, /job database/);
+});
+
+test('B-200-T01: an active job keeps its worktree when that worktree is on its branch, not detached', (t) => {
+  const { base, root, job } = jobs(t);
+  const wt = job('attached');
+  git(wt, 'checkout', '-q', 'coding/attached');
+  git(root, 'push', '-q', 'origin', 'coding/attached');
+  const db = join(base, 'jobs.sqlite');
+  jobDatabase(db, "INSERT INTO queue_jobs VALUES ('attached', 'running');").close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/a.txt')), r.out);
+});
