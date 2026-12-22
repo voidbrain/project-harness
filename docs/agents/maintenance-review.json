@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T18:07:28.028Z",
+  "reviewed": "2026-12-22T18:40:56.786Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "c6b7748bac2022ee9f860e6282f5039fe14ff5e1a82e97383221a703d3ff712b",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "8e7cbb11463f89847f56075e50a58b834f41bd7df02f60d44b6ac4b613ffcbf2",
+    "docs/agents/parallel-work-landing.md": "9365d75e7f926bd38311d9a6d9ae260001edbee4781c04b6143f8a0277c92468",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "c1074cf225c877cc5414d5797fd6e4747d4ff66cfcd80f85d2eeceb5e04eb3b4",
     "docs/agents/parallel-work-tasks.md": "f440a64747c2ecec3f39540ee43b38e6945ccc70f205d1f05c7cf4dadb5853c4",
@@ -720,7 +720,7 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
-      "evidence": "F-155-T03 (#699): a merge train records its landing in the history of the steps that name its members, and check-pr-record, check-freshness and reconcile-draft read it; the reconciliation log still counts until F-155-T07, so no train is refused; tests first; the rule pages say the same and no requirement is removed"
+      "evidence": "F-155-T03 (#699): a merge train records its landing in the history of the steps that name its members, and check-pr-record, check-freshness and reconcile-draft read it; the reconciliation log still counts until F-155-T07, so no train is refused; from its review, a project on a Harness before 14.13.0 and a member that no step names still go in the log; tests first; the rule pages say the same and no requirement is removed"
     }
   ]
 }

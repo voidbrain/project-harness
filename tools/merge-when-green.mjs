@@ -58,8 +58,8 @@
 // out and goes back to its owner; a conflict only on the committed ledger is settled by rebuilding it), rebuilds the
 // views once (`node tools/work-items.mjs build`, when `workItems` is enabled with committed views) and the archive
 // recap (`node tools/archive-recap.mjs`, when the project has it; B-177), names the train in the
-// history of each step whose prs name a member (F-155-T03), or in docs/archive/reconciliation-<year>.md when no step
-// does, under the PR number GitHub will give it (predicted as work:pr does), pushes
+// history of each step whose prs name a member (F-155-T03), and in docs/archive/reconciliation-<year>.md for a member no
+// step names and in a project on a Harness before 14.13.0, under the PR number GitHub will give it (predicted as work:pr does), pushes
 // `train/<numbers>` once (one CI run; a second only when someone took that number meanwhile and a follow-up commit
 // names the real one), opens one PR naming the members, and watches it as above. Just before the train merges, each
 // member must still be open, not a draft, on the head merged into it. Once it merges, each member must read merged on
@@ -959,14 +959,23 @@ const committedViews = () => {
     return false; // no settings: no views to rebuild
   }
 };
-/** The step files under `dir` that name one of the members in their prs, each with the members it names (F-155-T03). */
+/**
+ * The step files under `dir` that name one of the members in their prs, each with the members it names (F-155-T03).
+ * None in a project on a Harness before 14.13.0: its check refuses a step with a history, and this lander may be newer
+ * than the project it lands in (review of #699).
+ */
 const memberSteps = (dir, members) => {
-  let tasks = 'docs/work/tasks';
+  let settings;
   try {
-    tasks = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8')).workItems?.tasks ?? tasks;
+    settings = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8'));
   } catch {
-    /* no settings: the default folder */
+    return []; // no settings: no Harness that is known to accept a history
   }
+  const [major, minor] = String(settings.version ?? '')
+    .split('.')
+    .map(Number);
+  if (!(major > 14 || (major === 14 && minor >= 13))) return [];
+  const tasks = settings.workItems?.tasks ?? 'docs/work/tasks';
   if (!existsSync(join(dir, tasks))) return [];
   return readdirSync(join(dir, tasks))
     .filter((f) => f.endsWith('.json'))
@@ -982,8 +991,18 @@ const memberSteps = (dir, members) => {
     });
 };
 /**
+ * The step with its history: in its place when it has one, else just before `validation`, lines a PR hardly ever
+ * changes; as the last field it collided with every open PR that adds a last field (review of #699).
+ */
+const withHistory = (step, history) => {
+  if (step.history || !('validation' in step)) return { ...step, history };
+  return Object.fromEntries(
+    Object.entries(step).flatMap((e) => (e[0] === 'validation' ? [['history', history], e] : [e])),
+  );
+};
+/**
  * Merges the members into a worktree from the base branch, names the train in the history of the steps that name its
- * members (F-155-T03; in the reconciliation log when no step names one), pushes it once
+ * members (F-155-T03; in the reconciliation log for a member no step names), pushes it once
  * and opens the train PR; fills `t` as it goes (members merged and left out, branch, train number), so a failure can
  * drop what exists. `alone`: one member is enough (B-206).
  */
@@ -1048,10 +1067,16 @@ const buildTrain = async (members, t, alone) => {
     const date = new Date().toISOString().slice(0, 10),
       logFile = `docs/archive/reconciliation-${date.slice(0, 4)}.md`;
     const steps = memberSteps(dir, t.members);
-    const place = steps.length
-      ? `The history of ${steps.map((s) => s.step.id).join(', ')} names it.`
-      : `${logFile} names it.`;
-    if (!steps.length) mkdirSync(join(dir, 'docs/archive'), { recursive: true });
+    // the log names the members that no step does
+    const logged = t.members.filter((m) => !steps.some((s) => s.landed.includes(m)));
+    const loggedList = logged.map((m) => `#${m.n}`).join(', ');
+    const place = [
+      steps.length && `The history of ${steps.map((s) => s.step.id).join(', ')} names it.`,
+      logged.length && `${logFile} names it${steps.length ? ` for ${loggedList}` : ''}.`,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    if (logged.length) mkdirSync(join(dir, 'docs/archive'), { recursive: true });
     const log = join(dir, logFile);
     const before = existsSync(log) ? readFileSync(log, 'utf8') : `# Reconciliation log ${date.slice(0, 4)}\n`;
     const name = (train) => {
@@ -1064,13 +1089,13 @@ const buildTrain = async (members, t, alone) => {
           commit: commits.get(m.n),
         }));
         const history = [...(step.history ?? []), ...entries];
-        writeFileSync(join(dir, path), `${JSON.stringify({ ...step, history }, null, 2)}\n`);
+        writeFileSync(join(dir, path), `${JSON.stringify(withHistory(step, history), null, 2)}\n`);
         git('add', path);
       }
-      if (steps.length) return;
+      if (!logged.length) return;
       writeFileSync(
         log,
-        `${before.trimEnd()}\n\n## ${date} — merge train #${train}\n\nMerge train #${train}: ${list}, merged together from ${base} and tested by one CI run; each PR keeps its own merge commit and its own record names.\n`,
+        `${before.trimEnd()}\n\n## ${date} — merge train #${train}\n\nMerge train #${train}: ${loggedList}, merged together from ${base}${steps.length ? " with PRs that their steps' history names," : ''} and tested by one CI run; each PR keeps its own merge commit and its own record names.\n`,
       );
       git('add', logFile);
     };

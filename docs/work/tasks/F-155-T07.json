@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "Tests that fail first: no tool writes to docs/archive/reconciliation-*.md; a train whose members name no step names itself in a dated note on the record that names a member; check-pr-record no longer accepts the log; check-freshness and reconcile-draft say to write the step's history; the ledger header reads its newest entry from the JSON fields; the guard refuses any added, changed or removed line in docs/archive/evidence-*.md and reconciliation-*.md; merge=union for them is dropped; the rules say so (rule review, no safeguard removed); core and tools copies match",
-    "It lands after a release in which every lander already writes history (F-155-T03): an older lander names its train only in the log, and CI would refuse that train"
+    "It lands after a release in which every lander already writes history (F-155-T03): an older lander names its train only in the log, and CI would refuse that train",
+    "2026-12-22, from the review of #699: a project on a Harness before 14.13.0 still needs the log, and one lander lands in every project, so the log can be frozen in a project only from the release it adopts, never by the lander's own version"
   ],
   "dependsOn": [
     "F-155-T03"
