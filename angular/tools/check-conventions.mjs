@@ -1,7 +1,7 @@
 // The stack conventions (docs/agents/angular.md) a script can check, and exports nothing uses. A rule nobody checks drifts.
 // Heuristic: the rules are text patterns and the unused-export count is a word count, not type analysis, so a match in a
-// string, an alias or a same-named identifier can mislead it. ESLint owns what it can check; a false result here is
-// fixed in this script (a release), never silenced in the code.
+// string, an alias or a same-named identifier can mislead it; only the avoid-any rule reads the parsed code. ESLint owns
+// what it can check; a false result here is fixed in this script (a release), never silenced in the code.
 import {
   existsSync,
   readFileSync,
@@ -153,7 +153,6 @@ const RULES = [
     'use class / style bindings and import only what the template uses',
   ],
   [/\*ng(If|For|Switch)\b/g, 'use @if / @for / @switch'],
-  [/:\s*any\b|\bas any\b|<any>/g, 'avoid any; use unknown'],
   // a static image needs NgOptimizedImage; bound sources (thumbnails, data URLs) are exempt
   [/<img\b[^>]*\ssrc="[^"]+"/g, 'static images use NgOptimizedImage (ngSrc)'],
   // `this.r?.f(this.sig())` skips sig() while r is missing: the effect never subscribes (AGENTS known pitfall)
@@ -162,9 +161,22 @@ const RULES = [
     'read signals before an optional-chained call in effect()',
   ],
 ];
+// B-204: where the TypeScript parser finds the type any; the word in a string, a comment or a template's markup is none.
+const anyTypes = (file) => {
+  if (file.endsWith('.html') || !/\bany\b/.test(text[file])) return [];
+  const source = ts.createSourceFile(file, text[file], ts.ScriptTarget.Latest, true);
+  const found = [];
+  const visit = (node) => {
+    if (node.kind === ts.SyntaxKind.AnyKeyword) found.push(node.getStart());
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+};
 for (const file of app) {
   for (const [pattern, message] of RULES)
     for (const m of text[file].matchAll(pattern)) report(file, m.index, message);
+  for (const index of anyTypes(file)) report(file, index, 'avoid any; use unknown');
   for (const [dir, allowed] of PURE_DIRS)
     if (fromRoot(file).includes(`/${dir}`))
       for (const m of text[file].matchAll(/import\s+([^;]*?)\s+from '@angular\/([^']+)'/g))

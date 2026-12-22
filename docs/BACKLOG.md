@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 40.25 h across 33 open steps of 8 features and 15 other records. Generated from the task files.
+**Remaining effort:** 39.25 h across 33 open steps of 8 features and 15 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -602,9 +602,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-204-T01 — The avoid-any rule reads types, not text (failing test first) (Planned).
+💻 **→** Next: B-204-T01 — The avoid-any rule reads types, not text (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -616,8 +616,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-204-t01"></a>B-204-T01 — The avoid-any rule reads types, not text (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #672 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-204-t01"></a>B-204-T01 — The avoid-any rule reads types, not text (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #672 recorded; PR #685 the change |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -626,7 +626,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-204-T01: PR #672 recorded. — |
+| PR / evidence | Steps: B-204-T01: PR #672 recorded; PR #685 the change. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
