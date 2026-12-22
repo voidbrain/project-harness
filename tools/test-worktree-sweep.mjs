@@ -757,3 +757,23 @@ test('B-210-T01: a landed worktree with ignored files of its own is kept and nam
   r = sweep(root, '--apply', '--idle', '0');
   assert.ok(!existsSync(dir), r.out);
 });
+
+test('B-210-T01: maintenance outcomes the committed receipt holds do not keep a landed worktree; a draft does', (t) => {
+  const { root, dir } = landedLane(t, 'receipt');
+  const [first, second, draft] = ['first', 'second', 'draft'].map((id) => ({ id, status: 'adopted' }));
+  write(join(root, '.git'), { 'info/exclude': '.harness/review-outcomes.json\n' });
+  write(dir, { 'docs/agents/maintenance-review.json': JSON.stringify({ outcomes: [first, second] }, null, 2) });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'receipt');
+  git(dir, 'push', '-q', 'origin', 'receipt:main');
+  git(root, 'fetch', '-q', 'origin');
+  for (const unrecorded of [JSON.stringify([draft, first]), '[{"id": "fir', '{}', '[]']) {
+    write(dir, { '.harness/review-outcomes.json': unrecorded });
+    const r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(existsSync(join(dir, '.harness/review-outcomes.json')), `${unrecorded}\n${r.out}`);
+    assert.match(r.out, /\[receipt\].*holds ignored files: \.harness\/review-outcomes\.json/);
+  }
+  write(dir, { '.harness/review-outcomes.json': JSON.stringify([first, second]) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(dir), r.out);
+});
