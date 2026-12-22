@@ -191,6 +191,63 @@ test('CLI joins real git staged, unstaged, deleted and untracked paths with inte
   }
 });
 
+// B-221-T01: on a push to main HEAD is origin/main, so the diff against it is empty. The push's own previous commit is the base.
+test('groups level, on a push: the change since the push’s previous commit selects the groups it touches (B-221-T01)', async (t) => {
+  const { mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { execFileSync } = await import('node:child_process');
+  const { run } = await import('../core/tools/verification.mjs');
+  const merged = async (changes, before) => {
+    const root = mkdtempSync(join(tmpdir(), 'verification push '));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const git = (...args) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
+        cwd: root,
+        encoding: 'utf8',
+      }).trim();
+    git('init', '-q', '-b', 'main');
+    for (const folder of ['src', 'docs', 'bin']) mkdirSync(join(root, folder));
+    writeFileSync(join(root, '.harness.json'), JSON.stringify({ verification: settings }));
+    writeFileSync(join(root, 'src/reminders.ts'), 'original');
+    writeFileSync(join(root, 'docs/old.md'), 'old');
+    git('add', '.');
+    git('commit', '-qm', 'previous main');
+    const previous = git('rev-parse', 'HEAD');
+    for (const [path, text] of Object.entries(changes)) writeFileSync(join(root, path), text);
+    git('add', '.');
+    git('commit', '-qm', 'the merge');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    writeFileSync(join(root, '.git/info/exclude'), 'bin/\nevent.json\n');
+    writeFileSync(join(root, 'event.json'), JSON.stringify({ before: before ?? previous }));
+    const gh = join(root, 'bin/gh');
+    writeFileSync(
+      gh,
+      `#!${process.execPath}\nconst path=process.argv[3];const value=path.includes('/jobs?')?{jobs:[{name:'full-suite',status:'completed',conclusion:'success',completed_at:new Date(Date.now()-1000).toISOString()}]}:{workflow_runs:[{id:1,event:'workflow_dispatch',status:'completed',conclusion:'success',head_sha:${JSON.stringify(previous)},head_branch:'main'}]};process.stdout.write(JSON.stringify(value));`,
+    );
+    chmodSync(gh, 0o755);
+    return run([], root, {
+      ...process.env,
+      GITHUB_REPOSITORY: 'fixture/project',
+      GITHUB_ACTIONS: 'true',
+      GITHUB_EVENT_NAME: 'push',
+      GITHUB_EVENT_PATH: join(root, 'event.json'),
+      PATH: join(root, 'bin') + ':' + process.env.PATH,
+    });
+  };
+  const source = await merged({ 'src/reminders.ts': 'merged' });
+  assert.equal(source.full, false, String(source.reasons));
+  assert.deepEqual(source.groups, ['core']);
+  assert.deepEqual(source.files, ['src/reminders.ts']);
+  const records = await merged({ 'docs/old.md': 'merged' });
+  assert.deepEqual([records.full, records.groups], [false, []], 'a records-only merge starts no suite');
+  for (const before of ['0'.repeat(40), 'f'.repeat(40)]) {
+    const lost = await merged({ 'docs/old.md': 'merged' }, before);
+    assert.equal(lost.full, true, `a previous commit ${before.slice(0, 4)} that cannot be read runs everything`);
+    assert.deepEqual(lost.groups, ['core', 'browser']);
+  }
+});
+
 test('summary: one line names the mode, the groups, the file count and the evidence', () => {
   assert.equal(
     summary({
