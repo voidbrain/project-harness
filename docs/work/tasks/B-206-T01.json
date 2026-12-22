@@ -4,9 +4,10 @@
   "parent": "B-206",
   "title": "A train of one whose PR run was partial becomes a real train (failing test first)",
   "goal": "A train of one whose PR run was partial becomes a real train (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "One ready PR whose run was partial gets a train branch of its own and lands on that train's full run; a PR whose run was full, and a records-only PR, still land directly."
+    "One ready PR whose run was partial gets a train branch of its own and lands on that train's full run; a PR whose run was full, and a records-only PR, still land directly.",
+    "2026-12-22, implemented (merge-when-green.mjs), tests first: a single PR at the planner's groups level merges directly only when verification.fullJob succeeded on its head or it is records-only; any other, or one behind its base, lands through train/<number>. Settings come from the base branch; a failed lookup counts as a selection. With --one or outside a checkout such a PR is not merged (exit 11). An independent review is due before it lands"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
