@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { settings, notesDir, TASK, TASK_CATEGORIES, MARK_KINDS, validMarks } from './work-items.mjs';
+import { settings, notesDir, TASK, TASK_CATEGORIES, MARK_KINDS, validMarks, taskCatalog } from './work-items.mjs';
 import { AUDIT_AREAS } from './check-audits.mjs';
 import { load, neighbours, NEIGHBOURS } from './overlap.mjs';
 
@@ -446,12 +446,22 @@ export function accept(root, id, args, date = today()) {
   if (o.pr && !(Number.isInteger(pr) && pr > 0)) throw Error('--pr is a number');
   if (o['pr-note'] && !o.pr) throw Error('--pr-note needs --pr');
   if (!text && !o.pr && !status) throw Error('accept needs --text, --pr or --status');
-  const task = JSON.parse(readFileSync(file, 'utf8'));
+  const before = readFileSync(file, 'utf8');
+  const task = JSON.parse(before);
+  if (JSON.stringify(task, null, 2) + '\n' !== before)
+    throw Error(`${file} is not in the two-space format new.mjs writes: other lines would change, edit it by hand`);
   if (pr && (task.prs ?? []).some((p) => p.pr === pr)) throw Error(`PR ${pr} is already listed on ${id}`);
   if (text) task.acceptance = [...(task.acceptance ?? []), `${date}, ${text}`];
   if (pr) task.prs = [...(task.prs ?? []), { pr, ...(o['pr-note'] ? { note: one(o, 'pr-note') } : {}) }];
   if (status) task.status = status;
   writeFileSync(file, JSON.stringify(task, null, 2) + '\n');
+  // the catalog's own rules (lengths, labels, a closed step's hours) decide; a refused step gets its file back
+  try {
+    taskCatalog(root, settings(root));
+  } catch (e) {
+    writeFileSync(file, before);
+    throw Error(`${id} is left unchanged: ${e.message}`);
+  }
   return { id, file };
 }
 
