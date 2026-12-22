@@ -514,6 +514,62 @@ test('B-218: a worktree, a project without worktrees, another folder and other n
   assert.equal(r.code, 0, r.out);
 });
 
+test('B-218 review: other package managers, verbs and spellings of an install are seen; what installs nothing is not', (t) => {
+  const { lane, call } = shared(t);
+  for (const command of [
+    'pnpm install',
+    'pnpm --filter app add left-pad',
+    'pnpm -w add left-pad',
+    'pnpm build',
+    'yarn',
+    'yarn --immutable',
+    'yarn add left-pad',
+    'yarn build',
+    'bun install',
+    'bun run build',
+    'ng build',
+    'npx ng build',
+    'npx --yes ng build --configuration production',
+    'npm cit',
+    'npm it',
+    'npm update',
+    'npm uninstall left-pad',
+    'npm prune',
+    'npm rebuild',
+    'npm ci>/dev/null',
+    'npm ci>/dev/null 2>&1',
+    'env -i npm ci',
+    'env -u CI npm ci',
+    'echo "$(npm ci)"',
+    'echo "log: `npm ci`"',
+    'if cd /tmp/none-1; then ls; fi; npm ci',
+  ])
+    assert.equal(call(command).code, 2, command);
+  for (const command of [
+    'npm ci --help',
+    'npm install --dry-run',
+    'npm install --package-lock-only',
+    'yarn --version',
+    'pnpm test',
+    'bun test',
+    'ng version',
+    'npx ng test',
+    'npm outdated',
+    `if cd "${lane}"; then npm ci; fi`,
+    'if cd /tmp/none-1; then npm ci; fi',
+    'if cd /tmp/none-1\nthen npm ci\nfi',
+    `pnpm -C "${lane}" install`,
+    `yarn --cwd "${lane}" install`,
+    `echo "$(cd "${lane}" && npm ci)"`,
+    'git commit -m "$(date): npm ci is refused"',
+    'git commit -m "runs \\`npm ci\\` in a worktree"',
+    // the usual way to pass a long text: its lines are text, quotes in it included
+    'gh pr create --title x --body "$(cat <<\'EOF\'\nSays "hello" (twice)\n\nnpm ci\nEOF\n)"',
+    "git commit -m \"$(cat <<'EOF'\nfix: x\n\nIt's `npm ci`; npm run build\nEOF\n)\"",
+  ])
+    assert.equal(call(command).code, 0, command);
+});
+
 test('check-harness: reports an adopted guard that is not installed, and an installed one', (t) => {
   const dir = project(t);
   cpSync(join(core, 'check-harness.mjs'), join(dir, 'tools', 'check-harness.mjs'));
