@@ -584,7 +584,7 @@ assert(!proposalProblems.length, proposalProblems.join('\n'));
 checkProofGrows();
 assert(!proofProblems.length, proofProblems.join('\n'));
 // F-145-T02: a UI step (capability ui) of a feature whose record names a mock, once implemented, verified or closed,
-// names in one evidence entry (an acceptance entry, a prs note or its review) the words side-by-side, an existing image
+// names in one evidence entry (an acceptance or evidence entry, a prs note or its review) the words side-by-side, an existing image
 // under the mock's docs/design/<feature>/ folder and the mock's picture (BACKLOG-RULES, "Approved mocks").
 const mockProblems = [];
 const mocks = new Map();
@@ -612,9 +612,15 @@ if (mocks.size && existsSync(taskDir))
     const { pictures, approved } = mocks.get(task?.parent) ?? {};
     if (!pictures || !task.capabilities?.includes?.('ui')) continue;
     if (!['implemented', 'verified', 'closed'].includes(task.status)) continue;
-    const entries = [...(task.acceptance ?? []), ...(task.prs ?? []).map((p) => p?.note), task.review].filter(
-      (v) => typeof v === 'string',
-    );
+    const entries = [
+      ...(task.acceptance ?? []),
+      ...(task.prs ?? []).map((p) => p?.note),
+      task.review,
+      // F-155-T05: an evidence entry's text and link count as one entry; its date counts when the text names no day
+      ...(task.evidence ?? []).map((e) =>
+        [/\b\d{4}-\d{2}-\d{2}\b/.test(e.text) ? '' : e.date, e.text, e.link].filter(Boolean).join(' '),
+      ),
+    ].filter((v) => typeof v === 'string');
     // review of #478: the day the step reached its status (the latest day in an entry naming Implemented, Verified or
     // Closed); a step that got there before the mock was approved, or names no such day, needs no side-by-side
     const reached = entries
@@ -638,7 +644,7 @@ if (mocks.size && existsSync(taskDir))
     );
     if (!shown)
       mockProblems.push(
-        `${task.id}: a UI step of ${task.parent} with a mock, ${task.status}, names no side-by-side screenshot beside ${pictures.join(' or ')} in its evidence: add an acceptance entry with the words side-by-side, the screenshot's path under ${folder} and the mock's path (BACKLOG-RULES, "Approved mocks")`,
+        `${task.id}: a UI step of ${task.parent} with a mock, ${task.status}, names no side-by-side screenshot beside ${pictures.join(' or ')} in its evidence: add an evidence or acceptance entry with the words side-by-side, the screenshot's path under ${folder} and the mock's path (BACKLOG-RULES, "Approved mocks")`,
       );
   }
 assert(!mockProblems.length, mockProblems.join('\n'));
