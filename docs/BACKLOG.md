@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 22.5 h across 21 open steps of 7 features and 5 other records. Generated from the task files.
+**Remaining effort:** 22.75 h across 22 open steps of 7 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -730,7 +730,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) (Implemented; verification pending).
 
@@ -745,7 +745,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-162-t01"></a>F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #668 opened by NERV |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="f-162-t02"></a>F-162-T02 — merge-when-green --wait: read the lock again, refuse an unknown repository, repeat the waiting line | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #671 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -754,7 +755,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-162-T01: PR #663 recorded; PR #668 opened by NERV. — |
+| PR / evidence | Steps: F-162-T01: PR #663 recorded; PR #668 opened by NERV · F-162-T02: PR #671 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
