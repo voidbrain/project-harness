@@ -410,6 +410,48 @@ test('B-179 review: the gh rules read the command, not text in quotes or heredoc
   assert.match(r.out, /tools\/new\.mjs could not be read/);
 });
 
+test('B-212-T01: the rules read gh and git push behind common wrappers, a path and bash -lc', (t) => {
+  const dir = project(t);
+  const call = (command, extra) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: dir }), extra);
+  for (const command of [
+    'bash -lc "gh pr merge 5"',
+    "zsh -ic 'gh pr merge 5'",
+    'timeout 60 gh pr merge 5',
+    'nice gh pr merge 5',
+    'nice -n 10 gh pr merge 5',
+    'caffeinate gh pr merge 5',
+    'echo 5 | xargs gh pr merge',
+    '/opt/homebrew/bin/gh pr merge 5',
+    'timeout 60 /usr/bin/gh pr merge 5',
+  ]) {
+    const r = call(command);
+    assert.equal(r.code, 2, command);
+    assert.match(r.out, /HARNESS_GUARD_ALLOW=manual-merge/, command);
+  }
+  for (const command of ['bash -lc "gh pr update-branch 5"', 'timeout 60 gh pr update-branch 5'])
+    assert.match(call(command).out, /HARNESS_GUARD_ALLOW=pr-update/, command);
+  for (const command of [
+    "bash -lc 'git push origin main'",
+    'timeout 60 git push origin main',
+    '/usr/bin/git push origin main',
+  ])
+    assert.match(call(command).out, /HARNESS_GUARD_ALLOW=default-branch/, command);
+  // the owner's approval, before the command or in the environment
+  assert.equal(call('HARNESS_GUARD_ALLOW=manual-merge timeout 60 gh pr merge 5').code, 0);
+  assert.equal(call('timeout 60 gh pr merge 5', { HARNESS_GUARD_ALLOW: 'manual-merge' }).code, 0);
+  assert.equal(call('bash -lc "HARNESS_GUARD_ALLOW=manual-merge gh pr merge 5"').code, 0);
+  // text that only names the command
+  for (const command of [
+    'git commit -m "timeout 60 gh pr merge 5"',
+    'git commit -F - <<EOF\nbash -lc "gh pr merge 5"\nEOF',
+    'echo timeout 60 gh pr merge',
+    'timeout 60 gh pr view 5',
+    "bash -lc 'git status'",
+  ])
+    assert.equal(call(command).code, 0, command);
+});
+
 // B-218: a reviewer's `npm ci` ran in the primary checkout, because a failed clone or cd left the shell there.
 const shared = (t) => {
   const dir = project(t);
