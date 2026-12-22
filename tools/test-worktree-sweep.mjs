@@ -883,3 +883,44 @@ test('B-210-T01: the sweep says why a worktree without installs stays', (t) => {
   assert.match(out, /\[empty\].*no commit of its own in its logs.*: kept/);
   assert.match(out, /loose {2}\[detached\].*detached, not a coding job's: kept/);
 });
+
+test('B-210-T01: a lane whose commit is only on its origin branch, dropped by a reset or a rebase, has not landed', (t) => {
+  const { base, root, lane } = repo(t);
+  const reset = lane('reset');
+  const rebased = lane('dropped');
+  pushMain(base, 'moved');
+  git(root, 'fetch', '-q', 'origin');
+  git(reset, 'reset', '-q', '--hard', 'origin/main');
+  git(rebased, 'rebase', '-q', '--onto', 'origin/main', 'dropped');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const kept of [reset, rebased]) assert.ok(existsSync(join(kept, 'src/moved.txt')), `${kept}\n${r.out}`);
+});
+
+test('B-210-T01: a landed cherry-pick with a resolved conflict is removed', (t) => {
+  const { root, lane } = repo(t);
+  const picked = lane('conflict', { push: false, commit: false });
+  write(root, { 'src/a.txt': 'fix\n' });
+  git(root, 'commit', '-q', '-am', 'fix');
+  write(picked, { 'src/a.txt': 'other\n' });
+  git(picked, 'commit', '-q', '-am', 'other');
+  git(picked, 'push', '-q', 'origin', 'conflict:main');
+  git(root, 'fetch', '-q', 'origin');
+  git(picked, 'checkout', '-q', '-b', 'next', 'origin/main');
+  assert.throws(() => git(picked, 'cherry-pick', 'main'));
+  write(picked, { 'src/a.txt': 'both\n' });
+  git(picked, 'add', '-A');
+  git(picked, '-c', 'core.editor=true', 'cherry-pick', '--continue');
+  git(picked, 'push', '-q', 'origin', 'next:main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(picked), r.out);
+});
+
+test('B-210-T01: without the default branch of origin the sweep says so, for a job worktree too', (t) => {
+  const { root, job } = jobs(t);
+  job('early');
+  git(root, 'update-ref', '-d', 'refs/remotes/origin/main');
+  git(root, 'update-ref', 'refs/remotes/origin/other', 'coding/early');
+  assert.match(sweep(root, '--idle', '0').out, /job-early.*no origin\/main to compare with/);
+});
