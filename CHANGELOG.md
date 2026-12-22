@@ -20,10 +20,10 @@ In short: less waiting for tests that prove nothing new, and fewer ways to lose 
 - **Evidence and check results have their own fields on a step** (F-155-T02, #660). Minor: `evidence` and `results` in the step's JSON; `check:backlog` refuses a malformed entry, and one already published that is changed or removed.
 - **`npm run new -- accept` updates a step** (F-163-T01, #670). Minor: it adds a dated acceptance line or a PR, or sets the status, and changes nothing else in the file.
 - **`check:work` names a record whose steps are all closed** (B-214-T01, #681), also one kept as JSON. Patch.
-- **`**/` in a path pattern also matches the top folder** (B-213-T01, #PRNUM). Patch: `**/x.md` missed a top-level `x.md` in the planner and the impact map. A top-level README.md in a documentation list is now scoped where it used to run everything.
-- **check:conventions names a shared default export again** (B-215-T02, #PRNUM). Patch, Angular: a regression of 14.9.1; `/*` inside a string no longer hides the code after it.
+- **`**/` in a path pattern also matches the top folder** (B-213-T01, #684). Patch: `**/x.md` missed a top-level `x.md` in the planner and the impact map. A top-level README.md in a documentation list is now scoped where it used to run everything.
+- **check:conventions names a shared default export again** (B-215-T02, #684). Patch, Angular: a regression of 14.9.1; `/*` inside a string no longer hides the code after it.
 - **The behaviour scenario about the primary checkout no longer asks for the slip it tests** (B-202-T02, #669). Patch.
-- **Records**: the full audit of 2026-12-22 and its findings, B-207 to B-216 (#677); closing sweeps (#674, #PRNUM); B-203 to B-206 and B-217 opened (#669, #672, #673, #675, #PRNUM).
+- **Records**: the full audit of 2026-12-22 and its findings, B-207 to B-216 (#677); closing sweeps (#674, #684); B-203 to B-206 and B-217 opened (#669, #672, #673, #675, #684).
 
 ## 14.11.0, 2026-12-22
 

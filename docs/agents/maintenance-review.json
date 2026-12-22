@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T13:41:25.425Z",
+  "reviewed": "2026-12-22T13:44:21.721Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "1739a9786081270ff76c4318b002e4559346c562ce7007076e0858180f45bd89",
@@ -130,6 +130,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/14-12.md",
+      "evidence": "Release 14.12.0: version, changelog and upgrade note; parallel-work-landing.md says which run a leftover train branch stops. No requirement added or removed"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",

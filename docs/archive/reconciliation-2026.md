@@ -522,10 +522,10 @@ Closing sweep #674, records only. PRs #660, #667–#673 and #633 since b462c08 m
 
 Kept implemented, merged after v14.11.0 and waiting for the release that carries them: F-155-T02 (#660), F-162-T01 (#668), F-162-T02 (#671), F-163-T01 (#670) and B-200-T01 (#633). #667 released 14.11.0; #669 is B-202-T02. #672 and #673 only opened B-204 and B-205, both open.
 
-## 2026-12-22 — main `3047058`
+## 2026-12-22 — main `3ee83dc`
 
-Closing sweep, landed together with the fixes B-213 and B-215-T02. PRs #674 to #679 and #681 since b3d0d67 merged on green CI; #680 was closed as contained in #681. Closed 18 records, F-165 kept open for a release.
+Closing sweep, in the PR of release 14.12.0. PRs #674 to #679, #681 and #682 since b3d0d67 merged on green CI; #680 was closed as contained in #681. Closed 18 records, F-165 kept open for a release.
 
 Closed because their steps were all closed: B-196 to B-199, B-201, B-202, F-142, F-152, F-153, F-156 and F-158 to F-161. Closed because #681 fixed them: B-207, B-210, B-211 and B-214. The first real skip on main is on F-165's step.
 
-They move into docs/archive/backlog-2026.md, because work:close still does that until F-154-T02. Kept open, with what is missing in a note on each: F-149 (second weekly audit, F-149-T05), F-151 (behaviour run, F-151-T02) and F-157 (B-215). F-152 closes on the owner's decision in chat that day to skip its behaviour run: "Harness F-152 ok". The late reviews of #600 and #638 are named in their notes. Notes on B-206 to B-211, B-213, B-214 and B-216 say what #676, #678 and #680 to #682 change. B-217 takes in nerv:B-541.
+They move into docs/archive/backlog-2026.md, because work:close still does that until F-154-T02. Kept open, with what is missing in a note on each: F-149 (second weekly audit, F-149-T05), F-151 (behaviour run, F-151-T02) and F-157 (B-215). F-152 closes on the owner's decision in chat that day to skip its behaviour run: "Harness F-152 ok". The late reviews of #600 and #638 are named in their notes. Notes on B-206 to B-211, B-213, B-214 and B-216 say what #676, #678 and #680 to #682 change. B-217 takes in nerv:B-541. B-213 and B-215-T02 land with this entry; B-206, B-208 and B-209 are implemented (#678, #682) and close with the release's own sweep.
