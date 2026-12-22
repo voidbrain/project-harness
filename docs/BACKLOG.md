@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b3d0d67`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 43.5 h across 30 open steps of 6 features and 16 other records. Generated from the task files.
+**Remaining effort:** 41 h across 30 open steps of 6 features and 16 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -317,7 +317,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-206-t01"></a>B-206-T01 — A train of one whose PR run was partial becomes a real train (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #675 recorded; PR #678 recorded |
+| 🟢 Small | <a id="b-206-t01"></a>B-206-T01 — A train of one whose PR run was partial becomes a real train (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #675 recorded; PR #682 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
@@ -327,7 +327,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-206-T01: PR #675 recorded; PR #678 recorded. — |
+| PR / evidence | Steps: B-206-T01: PR #675 recorded; PR #682 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -344,9 +344,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-208-T01 — Refuse unknown options before anything runs (failing test first) (Planned).
+💻 **→** Next: B-208-T01 — Refuse unknown options before anything runs (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -358,8 +358,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-208-t01"></a>B-208-T01 — Refuse unknown options before anything runs (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-208-t01"></a>B-208-T01 — Refuse unknown options before anything runs (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #682 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -368,7 +368,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-208-T01: PR #677 recorded. — |
+| PR / evidence | Steps: B-208-T01: PR #677 recorded; PR #682 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -1265,6 +1265,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-209"></a>[🐞 B-209](#top)
+
+**The lander removes a merged PR's worktree while a process still runs in it**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-209-T01 — The lander keeps a worktree in use (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). tidy() in core/tools/merge-when-green.mjs (B-163) checks only for uncommitted changes before git worktree remove. The sweep (F-147-T02) refuses a worktree a process uses; the lander, which removes most of them, does not look. The running session loses its folder, and files git ignores go without a word. |
+| **Reproduce** | In the fixture of tools/test-merge-train.mjs: a worktree on pr-7 with a process whose working folder is inside it and an ignored local file; merge-when-green 7 --no-join: exit 0, '#7: removed its worktree', the folder is gone and the process still runs. |
+| **Check** | The lander keeps and names a worktree that a process uses, by the sweep's own test (one implementation), and still removes a free one; when processes cannot be read it keeps it; a test across the lander and the sweep. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-209-t01"></a>B-209-T01 — The lander keeps a worktree in use (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #682 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-209.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-209-T01: PR #677 recorded; PR #682 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="b-211"></a>[🐞 B-211](#top)
 
 **worktree-sweep misses a process in a worktree whose path has a non-ASCII letter when the locale is C**
@@ -1567,47 +1608,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-209"></a>[🐞 B-209](#top)
-
-**The lander removes a merged PR's worktree while a process still runs in it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-209-T01 — The lander keeps a worktree in use (failing test first) (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). tidy() in core/tools/merge-when-green.mjs (B-163) checks only for uncommitted changes before git worktree remove. The sweep (F-147-T02) refuses a worktree a process uses; the lander, which removes most of them, does not look. The running session loses its folder, and files git ignores go without a word. |
-| **Reproduce** | In the fixture of tools/test-merge-train.mjs: a worktree on pr-7 with a process whose working folder is inside it and an ignored local file; merge-when-green 7 --no-join: exit 0, '#7: removed its worktree', the folder is gone and the process still runs. |
-| **Check** | The lander keeps and names a worktree that a process uses, by the sweep's own test (one implementation), and still removes a free one; when processes cannot be read it keeps it; a test across the lander and the sweep. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-209-t01"></a>B-209-T01 — The lander keeps a worktree in use (failing test first) | — | 0 h | 1.5 h | Planned | templates-and-rules | PR #677 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-209.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-209-T01: PR #677 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
 
