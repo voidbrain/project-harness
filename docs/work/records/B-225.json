@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-225",
+  "kind": "bug",
+  "title": "tools/bricks-shell.mjs installs an older Bricks range than the Bricks app-shell page",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

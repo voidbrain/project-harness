@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-167-T01",
+  "parent": "F-167",
+  "title": "The audit's documentation row is checked only with a README result",
+  "goal": "The audit's documentation row is checked only with a README result",
+  "status": "ready",
+  "acceptance": [
+    "Owner 2026-12-23, about 00:05, in chat (relayed by the coordinator session): \"ok\" to adding the stricter audit and the README warning to the Harness rules for all projects",
+    "The audit procedure says the documentation row is \"checked\" only with a short README result in the report: each sentence of the README on status, version, count, \"planned\" or \"used by\" compared with the code, npm and the records, and the finished features the README leaves out",
+    "Without that result the row is \"blocked\", or the README is named under its limits",
+    "The template's pages and this repository's copies say the same; it is a rule change, so the PR says so and docs/agents/behaviour-checks.md (\"When a run is required\") is followed"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/agents/audit.md",
+    "docs/agents/audit.md",
+    "core/docs/agents/audit-outputs.md",
+    "docs/agents/audit-outputs.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "docs",
+  "marks": {
+    "kind": "rule",
+    "label": "README result in the documentation audit"
+  },
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
