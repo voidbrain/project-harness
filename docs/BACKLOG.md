@@ -1744,9 +1744,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-165-T01 — The CI template and this repository skip a main run whose exact tree already passed in full (failing test first) (Planned).
+💻 **→** Next: F-165-T01 — The CI template and this repository skip a main run whose exact tree already passed in full (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1758,7 +1758,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-165-t01"></a>F-165-T01 — The CI template and this repository skip a main run whose exact tree already passed in full (failing test first) | — | 0 h | 3 h | Planned | templates-and-rules | PR #675 recorded |
+| 🟡 Medium | <a id="f-165-t01"></a>F-165-T01 — The CI template and this repository skip a main run whose exact tree already passed in full (failing test first) | — | 0 h | 3 h | Implemented; verification pending | templates-and-rules | PR #675 recorded; PR #679 implemented |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
 
 <details>
@@ -1768,7 +1768,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-165-T01: PR #675 recorded. — |
+| PR / evidence | Steps: F-165-T01: PR #675 recorded; PR #679 implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
