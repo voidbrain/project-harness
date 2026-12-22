@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T12:49:37.712Z",
+  "reviewed": "2026-12-22T13:09:57.777Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "1739a9786081270ff76c4318b002e4559346c562ce7007076e0858180f45bd89",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "c6b7748bac2022ee9f860e6282f5039fe14ff5e1a82e97383221a703d3ff712b",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "8f2f8d0b5e18271ecea92a6a24c1be89e68fb2a2781c4289890a11a71736686d",
+    "docs/agents/parallel-work-landing.md": "08e77cc70b1428c17440a74c3ee10646c07269897898a27748f713be0111c9ee",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "c1074cf225c877cc5414d5797fd6e4747d4ff66cfcd80f85d2eeceb5e04eb3b4",
     "docs/agents/parallel-work-tasks.md": "42eb5d4f75ebb42532e1af2c51d4536fbcf1c082494a6d0fdd5c7fac68e24534",
@@ -666,7 +666,7 @@
       "kind": "tool",
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
-      "evidence": "B-206-T01, B-208-T01, B-209-T01: parallel-work-landing.md (core and docs copies, the changed input) says when a PR alone gets a train of its own, exits 11 and 64, that a fork's PR is never put on a train branch and that a worktree in use is kept; every earlier requirement on the page is kept (diff read line by line), each new line is stricter; tests first in tools/test-merge-train.mjs"
+      "evidence": "B-206-T01, B-208-T01, B-209-T01: parallel-work-landing.md (core and docs copies, the changed input) says when a PR alone gets a train of its own, exits 11 and 64, that a fork's PR is never put on a train branch and that a worktree in use is kept; every earlier requirement on the page is kept, each new line is stricter; the page was over the 2,000-token budget, so sentences were shortened in place (2,144 to 1,990), only reasons and repeats left out, listed in #682; tests first in tools/test-merge-train.mjs"
     }
   ]
 }
