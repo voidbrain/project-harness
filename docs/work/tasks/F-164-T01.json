@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-164-T01",
+  "parent": "F-164",
+  "title": "Verification level \"records\": on by default, heavy steps skipped only for a records-only PR",
+  "goal": "A PR that changes only records skips the heavy CI steps; everything else runs everything",
+  "status": "ready",
+  "acceptance": [
+    "Tests that fail first (tools/test-verification.mjs): verification.level records selects records-only from the full diff against the merge base (renames, deletions and untracked files included) and an allow list of paths; the style guide, rule files, workflows, tools, package files and .harness.json are never records; an empty or unreadable diff, a failed fetch, an invalid setting or a failed plan runs everything",
+    "Pull requests from train/* branches, pushes to main, manual, scheduled and merge-queue runs are always full",
+    "Jobs keep their names and run; only heavy steps are skipped, with the reason in the job summary; the checks that validate records always run (this repository's CI, angular/ and solution/ workflows)",
+    "No tool test reads this repository's live records: they use fixtures, and a test run that reads a live record fails; the F-163-T01 tests of tools/test-new.mjs are moved to fixtures",
+    "The template has it on by default (core/.harness.json); APPLY's pages say how a new or reconciled project adopts it, which steps are heavy, and that a project whose tests read docs lists those paths as not records; check:freshness names a project where it is off without a recorded reason, or on with no workflow that runs the planner",
+    "The groups level (today's planner) is unchanged for a project that has groups; core/tools and tools copies match; npm run test:tools, check:template and lint pass",
+    "2026-12-22, ready: owner decision in chat the same day (\"on on all\"), two levels agreed with the coordinating session; a records-only train still runs everything (F-159-T01 is not changed)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/verification.mjs",
+    "tools/verification.mjs",
+    "tools/test-verification.mjs",
+    "tools/test-new.mjs",
+    "core/tools/check-freshness.mjs",
+    "tools/check-freshness.mjs",
+    "core/.harness.json",
+    ".harness.json",
+    ".github/workflows/ci.yml",
+    "angular/.github/workflows/ci.yml",
+    "solution/.github/workflows/ci.yml",
+    "core/docs/agents/verification.md",
+    "docs/agents/verification.md",
+    "docs/apply/write-ci.md",
+    "docs/apply/optional-b.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
