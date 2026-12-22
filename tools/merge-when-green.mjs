@@ -105,6 +105,12 @@
 // changed path matches RECORDS_ONLY below; a rename counts its old and new path) land as their own train first, then
 // the code PRs as theirs, so a records PR, whose CI can skip the tests, never waits for or fails with a code train.
 // The two kinds are never mixed; a PR whose changed files cannot be read counts as code. --one is unchanged.
+//
+// F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
+// lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
+// stale as above (two waiting landers never both take it: the link into place decides, and a lander that finds the
+// other name held lets go of the one it took before it waits), then lands its own PRs. It never joins the running
+// lander's train. A failing git fetch of a train is retried with backoff (patient), so no one fetches by hand first.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -116,6 +122,7 @@ const at = args.indexOf('--every'),
   every = at >= 0 && Number.isFinite(Number(args[at + 1])) ? Number(args[at + 1]) : 60;
 const one = args.includes('--one'),
   noJoin = args.includes('--no-join'), // B-199
+  wait = args.includes('--wait'), // F-162-T01
   trainAt = args.indexOf('--train'),
   trainSize = one ? 0 : trainAt >= 0 ? Number(args[trainAt + 1]) : 5;
 let prs = args.filter((a, i) => /^\d+$/.test(a) && !['--every', '--train'].includes(args[i - 1]));
@@ -128,7 +135,7 @@ if (
   expectArgs.some((e) => !/^\d+=[0-9a-f]{40}$/.test(e) || !prs.includes(e.split('=')[0]))
 ) {
   console.error(
-    'usage: node tools/merge-when-green.mjs [--train N | --one] [--no-join] <PR number>... [--expect <PR>=<sha>]... [--every seconds]',
+    'usage: node tools/merge-when-green.mjs [--train N | --one] [--no-join] [--wait] <PR number>... [--expect <PR>=<sha>]... [--every seconds]',
   );
   process.exit(64);
 }
@@ -260,35 +267,53 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
       return true;
     }
   };
-  for (const file of locks) {
-    if (take(file)) continue;
-    const held = read(file);
-    if (!Number.isInteger(held?.pid))
-      refuse(`the landing queue's lock ${file} cannot be read (a lander may be writing it; remove it if none runs)`);
-    if (alive(held.pid))
-      refuse(
-        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${file}); give it these PRs once it ends, or start one lander with all of them`,
-      );
-    // a stale lock is moved away under a unique name: only the lander whose move succeeded takes over
-    const away = `${file}.stale-${process.pid}-${Date.now()}`;
-    try {
-      renameSync(file, away);
-    } catch {
-      refuse('another lander took the landing queue just now');
-    }
-    if (read(away)?.pid !== held.pid) {
-      // a newer lander's lock replaced the stale one meanwhile: put it back
+  // F-162-T01: one try at both names; null when this lander holds them, else why not. A lock this try took is let go
+  // before the caller waits, so two waiters holding one name each never wait on each other.
+  const acquire = () => {
+    const busy = (why) => {
+      for (const file of locks) if (read(file)?.pid === process.pid) rmSync(file, { force: true });
+      return why;
+    };
+    for (const file of locks) {
+      if (take(file)) continue;
+      const held = read(file);
+      if (!Number.isInteger(held?.pid))
+        refuse(`the landing queue's lock ${file} cannot be read (a lander may be writing it; remove it if none runs)`);
+      if (alive(held.pid))
+        return busy(
+          `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${file}); give it these PRs once it ends, start one lander with all of them, or run this one with --wait to queue behind it`,
+        );
+      // a stale lock is moved away under a unique name: only the lander whose move succeeded takes over
+      const away = `${file}.stale-${process.pid}-${Date.now()}`;
       try {
-        linkSync(away, file);
+        renameSync(file, away);
       } catch {
-        /* yet another lock is there: that one holds the queue */
+        return busy('another lander took the landing queue just now');
+      }
+      if (read(away)?.pid !== held.pid) {
+        // a newer lander's lock replaced the stale one meanwhile: put it back
+        try {
+          linkSync(away, file);
+        } catch {
+          /* yet another lock is there: that one holds the queue */
+        }
+        rmSync(away, { force: true });
+        return busy('another lander took the landing queue just now');
       }
       rmSync(away, { force: true });
-      refuse('another lander took the landing queue just now');
+      if (!take(file)) return busy('another lander took the landing queue just now');
     }
-    rmSync(away, { force: true });
-    if (!take(file)) refuse('another lander took the landing queue just now');
+    return null;
+  };
+  let busy = acquire(),
+    said;
+  while (busy && wait) {
+    if (busy !== said) console.log(`waiting for the landing queue (--wait): ${busy}`);
+    said = busy;
+    await new Promise((r) => setTimeout(r, every * 1000));
+    busy = acquire();
   }
+  if (busy) refuse(busy);
 }
 /** F-141-T01: the PR's head is the one --expect named, or this lander's own update-branch merge of it. */
 const expectedHead = (pr, head) => {
