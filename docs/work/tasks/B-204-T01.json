@@ -4,9 +4,10 @@
   "parent": "B-204",
   "title": "The avoid-any rule reads types, not text (failing test first)",
   "goal": "The avoid-any rule reads types, not text (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The word any in a string, a template literal's text or a comment is not reported; a real any type (annotation, as any, <any>, inside a template literal's expression too) still is."
+    "The word any in a string, a template literal's text or a comment is not reported; a real any type (annotation, as any, <any>, inside a template literal's expression too) still is.",
+    "2026-12-22, implemented on branch queue/q2-b184: the any rule reads the code with strings, template text, comments and regex literals blanked; test first in tools/test-tools.mjs; the PR number is recorded when NERV opens it"
   ],
   "dependsOn": [],
   "resources": [
