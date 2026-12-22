@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-151-T03",
+  "parent": "F-151",
+  "title": "The sweep also removes a short, fixed list of leftovers our own tools make outside the worktrees",
+  "goal": "The nightly sweep keeps the temporary folder small, removing only what is known to be ours, old and unused",
+  "status": "planned",
+  "acceptance": [
+    "tools/worktree-sweep.mjs, after the worktrees, looks at a fixed list and nothing else; there is no general rule for old temporary files. The first entry is in the tool: Chrome's copies of itself on a Mac, the `code_sign_clone.XXXXXX` folders in `com.google.Chrome.code_sign_clone`, beside the user's temporary folder. The others are the project's own, named in .harness.json (worktreeSweep.leftovers): the exact start of a test folder's name, whose it is (the project's file that makes it) and how many hours old it must be",
+    "Each rule holds or the folder stays: it is a real folder, not a link, directly in the user's temporary folder (for Chrome, in its copy folder); it belongs to this user; its name is the listed start and the six characters mkdtemp adds, nothing else; nothing in it changed for the entry's hours (24 at least); and no process uses it, by the sweep's own test (processFiles, processUsing), read again just before removal. When the processes cannot be read, no leftover is removed. Age alone never decides: on 2026-12-22 the owner's running Chrome used a copy from 15 December",
+    "Chrome's copies cannot be told apart by who started Chrome, a test or the owner: the entry says so, and only an unused one goes. Folders named only `com.google.Chrome.XXXXXX` are not on the list until it is known what makes them",
+    "The report has a line for each entry: whose it is, how many were removed (in a dry run, would be), how many stay and why (in use, too new, not ours). Without --apply nothing is removed. A failed removal is named and the others go on. The run has a limit, for about 127,000 folders of one kind were counted on 2026-12-22; what is left waits for the next night, and the report says so",
+    "Tests failing first, with invented folders in a temporary folder of the test's own, never the real one: removed when old and unused; kept when a process holds a file in it, when new, when it is a link, when another name only starts alike, when the process list cannot be read; two sweeps at once do no harm. An invalid list (an empty or short start, a slash, a wildcard, fewer than 24 hours, no owner) exits 2 before anything is removed. The worktree tests pass unchanged",
+    "docs/agents/parallel-work.md and the rule in AGENTS.md on deleting what an agent did not create name this second exception and its limits; a fresh-context review of the code before merge. The projects get it at the next harness release; 𖣂 NERV's part is nerv:B-559-T02"
+  ],
+  "dependsOn": [
+    "F-151-T01"
+  ],
+  "resources": [
+    "core/tools/worktree-sweep.mjs",
+    "tools/test-worktree-sweep.mjs",
+    "core/docs/agents/parallel-work.md",
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
