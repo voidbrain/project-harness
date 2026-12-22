@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "One ready PR whose run was partial gets a train branch of its own and lands on that train's full run; a PR whose run was full, and a records-only PR, still land directly.",
-    "2026-12-22, implemented (merge-when-green.mjs), tests first: a single PR at the planner's groups level merges directly only when verification.fullJob succeeded on its head or it is records-only; any other, or one behind its base, lands through train/<number>. Settings come from the base branch; a failed lookup counts as a selection. With --one or outside a checkout such a PR is not merged (exit 11). An independent review is due before it lands"
+    "2026-12-22, implemented (merge-when-green.mjs), tests first: a single PR at the planner's groups level merges directly only when verification.fullJob succeeded on its head or it is records-only; any other, or one behind its base, lands through train/<number>. Settings come from the base branch; a failed lookup counts as a selection. With --one or outside a checkout such a PR is not merged (exit 11). An independent review is due before it lands",
+    "2026-12-22, review of #678, tests first: the full job counts only in the workflow named by verification.workflow; --one names the PRs it leaves when it stops with exit 11; a PR from a fork is never put on a train branch, because that is a branch of this repository and CI runs there with its rights. Main did build such trains until this fix: B-199 kept a fork's PR from joining by itself, but one listed by hand together with other PRs was merged into the train branch. A fork's PR now lands alone on its own checks, or not at all when it needs a full run"
   ],
   "dependsOn": [],
   "resources": [

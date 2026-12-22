@@ -4,9 +4,10 @@
   "parent": "B-209",
   "title": "The lander keeps a worktree in use (failing test first)",
   "goal": "The lander keeps a worktree in use (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The lander keeps and names a worktree that a process uses, by the sweep's own test (one implementation), and still removes a free one; when processes cannot be read it keeps it; a test across the lander and the sweep."
+    "The lander keeps and names a worktree that a process uses, by the sweep's own test (one implementation), and still removes a free one; when processes cannot be read it keeps it; a test across the lander and the sweep.",
+    "2026-12-22, implemented, tests first: before it removes a merged PR's worktree the lander asks the sweep's own test (processUsing in worktree-sweep.mjs, written with B-211); one in use is kept and named with its process, and so is one when that cannot be told (no process list, no sweep in the project, an older one). One test runs the lander and the sweep on the same worktree"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
