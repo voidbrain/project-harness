@@ -529,3 +529,11 @@ Closing sweep, in the PR of release 14.12.0. PRs #674 to #679, #681 and #682 sin
 Closed because their steps were all closed: B-196 to B-199, B-201, B-202, F-142, F-152, F-153, F-156 and F-158 to F-161. Closed because #681 fixed them: B-207, B-210, B-211 and B-214. The first real skip on main is on F-165's step.
 
 They move into docs/archive/backlog-2026.md, because work:close still does that until F-154-T02. Kept open, with what is missing in a note on each: F-149 (second weekly audit, F-149-T05), F-151 (behaviour run, F-151-T02) and F-157 (B-215). F-152 closes on the owner's decision in chat that day to skip its behaviour run: "Harness F-152 ok". The late reviews of #600 and #638 are named in their notes. Notes on B-206 to B-211, B-213, B-214 and B-216 say what #676, #678 and #680 to #682 change. B-217 takes in nerv:B-541. B-213 and B-215-T02 land with this entry; B-206, B-208 and B-209 are implemented (#678, #682) and close with the release's own sweep.
+
+## 2026-12-22 — main `3329757`
+
+Closing sweep for release v14.13.0, records only. PRs #683 to #694 and #696 to #700 merged on green CI.
+
+Closed 21 steps that waited only for a release: each fix is in v14.13.0, its PR had an approved review and green CI, and CI is green on main at the tag. With them 16 records close: B-200, B-203 to B-206, B-208, B-209, B-212, B-213, B-217 to B-219 and F-162 to F-165. B-215-T02, F-155-T02 and F-155-T05 close too; their records stay open for other steps.
+
+Kept implemented, because they merged after the tag: B-220-T01 (#698), F-155-T03 (#699) and F-155-T06 (#694 is in the release, its follow-up #697 is not). They close with the next release's sweep. B-221 (#700) is new and planned.

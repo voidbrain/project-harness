@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-206",
-  "kind": "bug",
-  "title": "merge-when-green lands a single PR whose own run was only partial, with no full run before main",
-  "priority": "P2",
-  "opened": "2026-12-22",
-  "reviewed": "2026-12-22"
-}

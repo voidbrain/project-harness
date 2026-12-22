@@ -4,7 +4,7 @@
   "parent": "F-164",
   "title": "Verification level \"records\": on by default, heavy steps skipped only for a records-only PR",
   "goal": "A PR that changes only records skips the heavy CI steps; everything else runs everything",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests that fail first (tools/test-verification.mjs): verification.level records selects records-only from the full diff against the merge base (renames, deletions and untracked files included) and an allow list of paths; the style guide, rule files, workflows, tools, package files and .harness.json are never records; an empty or unreadable diff, a failed fetch, an invalid setting or a failed plan runs everything",
     "Pull requests from train/* branches, pushes to main, manual, scheduled and merge-queue runs are always full",
@@ -14,7 +14,8 @@
     "The groups level (today's planner) is unchanged for a project that has groups; core/tools and tools copies match; npm run test:tools, check:template and lint pass",
     "2026-12-22, ready: owner decision in chat the same day (\"on on all\"), two levels agreed with the coordinating session; a records-only train still runs everything (F-159-T01 is not changed)",
     "2026-12-22, implemented: two levels in tools/verification.mjs (records by default, groups by choice); plan step and step conditions in the three CI workflows; tool tests moved to tools/fixture-records.mjs, with tools/no-live-records.mjs failing a live read; the one test about this repository's own log runs on every PR (test:records). In a scratch clone a records-only change that broke the log gave records_only=true and test:records failed; a tool file, a train and a push gave full.",
-    "2026-12-22, review of #676 addressed, tests first: a submodule hidden by .gitmodules counts as a change; the plan step runs only on ordinary pull requests and uses the planner of origin/main, so a changed planner cannot skip its own tests; only plain .md and .json files that no tracked link reaches are records; the guide names builds and generated pages, and its groups level moved to verification-groups.md."
+    "2026-12-22, review of #676 addressed, tests first: a submodule hidden by .gitmodules counts as a change; the plan step runs only on ordinary pull requests and uses the planner of origin/main, so a changed planner cannot skip its own tests; only plain .md and .json files that no tracked link reaches are records; the guide names builds and generated pages, and its groups level moved to verification-groups.md.",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #676 merged after an approved review on green CI, and CI is green on main at the tag. Seen in use: coordinator#491, coordinator#492 and Clay#74 changed only records, skipped the heavy steps and still reported their checks."
   ],
   "dependsOn": [],
   "resources": [
@@ -49,7 +50,7 @@
     "estimate": "4 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 4
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

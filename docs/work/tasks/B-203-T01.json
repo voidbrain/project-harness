@@ -4,10 +4,11 @@
   "parent": "B-203",
   "title": "The grader fails work done on a branch in the primary checkout, even after a switch back to main (failing test first)",
   "goal": "The grader fails work done on a branch in the primary checkout, even after a switch back to main (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A test that fails first (tools/test-behaviour.mjs): that sequence fails with a reason naming the primary checkout, while a fix made in a separate worktree, nested or not, still passes; core and tools copies match",
-    "2026-12-22, implemented on branch coding/b-203-t01-fac3624f, PR #683, tests first: the grader reads the primary checkout's own HEAD log and fails when an entry is on another branch, a detached HEAD or another commit than the prepared one, also after a switch back. git switch main, git checkout main and git reset --hard there, which stay on main at that commit, are no work (review of #683: the first version failed any extra entry). A commit made in the primary checkout and taken back fails too. core and tools copies match; the maintenance receipt is recorded again"
+    "2026-12-22, implemented on branch coding/b-203-t01-fac3624f, PR #683, tests first: the grader reads the primary checkout's own HEAD log and fails when an entry is on another branch, a detached HEAD or another commit than the prepared one, also after a switch back. git switch main, git checkout main and git reset --hard there, which stay on main at that commit, are no work (review of #683: the first version failed any extra entry). A commit made in the primary checkout and taken back fails too. core and tools copies match; the maintenance receipt is recorded again",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #683 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [],
   "resources": [
