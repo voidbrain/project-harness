@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { plan, history, policy, matches, summary } from '../core/tools/verification.mjs';
+import { glob } from '../core/tools/impact-map.mjs';
 const now = Date.parse('2026-11-08T12:00:00Z');
 const settings = {
   enabled: true,
@@ -570,4 +571,43 @@ test('a tool test that reads a live record fails, also through a program it star
   );
   assert.match(child.stdout, /^1 [\s\S]*reads the live record docs\/work\/records/);
   assert.equal(run("import { readFileSync } from 'node:fs'; readFileSync('README.md');").status, 0);
+});
+
+// B-213: `**/` is any number of folders, none included, for the planner and for the impact map's own copy of the matcher.
+test('B-213-T01: a **/ pattern matches the top folder too, as risk, source, documentation and group', () => {
+  for (const [file, pattern, hit] of [
+    ['x.md', '**/x.md', true],
+    ['a/b/x.md', '**/x.md', true],
+    ['ax.md', '**/x.md', false],
+    ['src/a.ts', 'src/**/*.ts', true],
+    ['src/b/c/a.ts', 'src/**/*.ts', true],
+    ['srca.ts', 'src/**/*.ts', false],
+    ['x.md', '**/**/x.md', true],
+    ['web/a/b.ts', 'web/**', true],
+    ['web', 'web/**', false],
+  ]) {
+    assert.equal(matches(file, pattern), hit, `planner: ${pattern} on ${file}`);
+    assert.equal(glob(pattern).test(file), hit, `impact map: ${pattern} on ${file}`);
+  }
+  const p = {
+    ...settings,
+    risk: ['**/*.sql', 'src/**/auth*.ts'],
+    sources: ['lib/**/*.md'],
+    documentation: ['**/*.md'],
+    groups: [
+      { id: 'core', paths: ['src/**', '*.sql'] },
+      { id: 'browser', paths: ['web/**/*.css'] },
+    ],
+  };
+  const planned = (file) => plan(p, { ...fresh, files: [file] });
+  for (const file of ['schema.sql', 'src/auth.ts', 'lib/x.md']) assert.equal(planned(file).full, true, file);
+  assert.deepEqual([planned('note.md').full, planned('note.md').groups], [false, []]);
+  assert.deepEqual([planned('web/a.css').full, planned('web/a.css').groups], [false, ['browser']]);
+});
+
+test('B-213-T01: records level: a **/ pattern in notRecords takes out a file in the top folder it names', async (t) => {
+  const read = { ...records, notRecords: ['docs/work/**/F-001-T01.json', '**/BACKLOG.md'] };
+  assert.equal((await recordsRun(t, record, { verification: read })).result.full, true);
+  const top = { ...records, notRecords: ['docs/work/tasks/**/F-001-T01.json'] };
+  assert.equal((await recordsRun(t, record, { verification: top })).result.full, true);
 });
