@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 8 | 6 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 8 | 10 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
@@ -9588,6 +9588,150 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-16 |
 | Verification | Pending |
 | Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### B-207
+
+**check:freshness never says that the checkout itself is behind origin/main, so finished work reads as due**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #681 merged 2026-12-22 on green CI, carrying #680 (closed as contained); main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; review of #680: APPROVE at a35222e8, 11 of 11 audit tests; tests first in tools/test-audits.mjs. Ships in the release after v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/check-freshness.mjs takes the merged PRs from origin/main but reads the backlog header, the steps and the audit manifests from the working tree. In a checkout behind origin/main it reports audits as overdue and the backlog as far behind although origin/main has both done, and no line names the checkout as the cause. On 2026-12-22 three agents were sent to repeat finished audits (reported by the coordinator session; checkouts 10 to 90 commits behind). Only this repository gets a hint, from check-harness, about the template clone. |
+| **Reproduce** | Clone the repository, git reset --hard 1b64e263 (origin/main at 73318575, 74 merges later), run node tools/check-freshness.mjs: exit 1, 'Audit areas due ... Last complete full report: docs/audits/2026-12-08-full-harness.md' and 'The backlog is behind main by 133 merged PR(s)'; origin/main holds the 2026-12-15 report and a header 8 PRs behind. The same clone at origin/main reports no audit due. |
+| **Check** | With HEAD behind the default branch on origin, the first finding says so with the number of commits and the command that brings it up to date, and says that the backlog and audit findings below describe this checkout, or they are read from origin; a branch with its own commits and an up-to-date checkout keep today's output; a test across both. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI, carrying #680 (closed as contained); main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; review of #680: APPROVE at a35222e8, 11 of 11 audit tests; tests first in tools/test-audits.mjs. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-207-T01. 2026-12-22: 2026-12-22, from the open PR #680: of the two answers the Check allows, the findings are read from origin. Uncommitted work in such a checkout, for example an audit just written, does not count until it is committed.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-210
+
+**worktree-sweep never removes a merged worktree once its branch is deleted from origin, which the lander does at every merge**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; independent reviews of #681, every must-fix done with a failing test first; 48 of 48 sweep tests; limits in the notes. Ships in the release after v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). merged() in core/tools/worktree-sweep.mjs needs refs/remotes/origin/<branch>. The lander merges with --delete-branch and check:freshness fetches with --prune, so that ref is gone soon after each merge and the sweep keeps the worktree ('no installs: kept'); its installs are freed, the worktree stays. F-147-T02 asks for worktrees whose branch is merged to be removed. #633 (B-200-T01, merged after the audit's baseline) keeps the same condition for branch worktrees. |
+| **Reproduce** | Fixture: two worktrees with one commit each, both merged into origin/main; delete one branch on origin and git fetch --prune: worktree-sweep --idle 0 says 'merged: would remove' for the one still on origin and 'would free' for the other. In this repository on 2026-12-22 a dry run kept 5 worktrees whose branch is an ancestor of origin/main and gone from origin. |
+| **Check** | A clean, idle, unused worktree whose branch has a commit the lane made and whose head is on the default branch is removed although origin no longer has the branch; the cases the reviews of #551 and #633 protect (fast-forwarded only, never pushed, detached) stay kept; tests for each. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; independent reviews of #681, every must-fix done with a failing test first; 48 of 48 sweep tests; limits in the notes. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-210-T01. 2026-12-22: Check of #681 at bea51598 (2026-12-22, CHANGES): a commit now has to be in the branch also while origin still has the branch, so a lane that dropped its commit by a reset or a rebase, leaving it on origin's branch only, has not landed. A landed cherry-pick with a resolved conflict is removed. Limit: after git checkout -B x origin/main on a fast-forwarded tip, which leaves no trace, a git rebase --force-rebase can make an old landed commit count as this task's; clean and idle for 30 minutes, the worktree is then removed, and its branch and commits stay. 2026-12-22: Third review of #681 (2026-12-22, APPROVE at c515a3b0): a lane rebased as its last step, or with only a cherry-pick, is removed once landed too, and every worktree that stays says why, not only "no installs". A lane whose only commit is a git revert or git am still stays, with the reason. 2026-12-22: Second review of #681 (2026-12-22): landed now needs a commit of the branch made in the worktree itself, so one that only checked a landed branch out stays and is listed with the reason, also when git worktree add -B left no trace; coverage and .cache count as rebuilt only at the top or beside a package.json; a change hidden with git update-index keeps the worktree. 2026-12-22: Review of #681 (2026-12-22, CHANGES): the idle time now counts from when HEAD moved in the worktree, not from the commit's date; a branch renamed or created anew has not landed; untracked files are seen whatever git's settings; a landed worktree with ignored files that nothing rebuilds stays and is named. On the same commit, git worktree add -B leaves no trace in the branch's log, so only the idle time protects that case. 2026-12-22: 2026-12-22, correction to the Check, from the open PR #681: never pushed stays kept only for a branch whose own commits are not on the default branch. One that was never pushed but whose commit reached the default branch through another branch now counts as landed, because git keeps no trace that tells it from a pushed and deleted branch. Its work is on the default branch and its local branch stays.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-211
+
+**worktree-sweep misses a process in a worktree whose path has a non-ASCII letter when the locale is C**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test with a non-ASCII path in the C locale, and tests for a process list that is not whole. Ships in the release after v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/worktree-sweep.mjs compares lsof's names with the worktree path. In the C locale, which a scheduled job (launchd, cron) has by default, lsof prints such letters as \\x escapes, so the folder never matches and the safeguard reads the worktree as unused. |
+| **Reproduce** | A merged worktree at .../été with a process whose working folder is inside: with LANG=en_US.UTF-8 the sweep says 'process N uses it: kept'; LC_ALL=C node tools/worktree-sweep.mjs --idle 0 --apply says 'merged: removed' and the process still runs (macOS, also with the tool as of #633). |
+| **Check** | The sweep finds the process in either locale, or keeps a worktree whose path it cannot compare; a test with a non-ASCII path and LC_ALL=C. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test with a non-ASCII path in the C locale, and tests for a process list that is not whole. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-211-T01. 2026-12-22: Review of #681 (2026-12-22, CHANGES): a process list that failed, was cut off, took over 60 seconds or lacks the sweep's own process is no list, and every worktree stays. 2026-12-22: 2026-12-22, from the open PR #681: both answers of the Check are used. lsof's escaped letters are decoded in every locale; a folder whose name holds a backslash or a control character cannot be compared and is kept.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-214
+
+**check:work never reports a record kept as JSON whose steps are all closed**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test for each form in tools/test-work-items.mjs. Ships in the release after v14.11.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). The allStepsClosed warning (F-069) in core/tools/work-items.mjs reads the status from the record's Markdown table. A record kept as JSON and prose (F-125) has none, so the warning cannot fire where every record is JSON. The records then stay open unseen, and check-harness counts them when it tells projects to wait for an empty template backlog. |
+| **Reproduce** | On 73318575, npm run check:work prints { enabled, records: 25, tasks: 444 } and no warning; 12 of the 25 records have every step closed: B-196 to B-199, F-142, F-151 to F-153, F-157 to F-160. |
+| **Check** | check:work names each JSON record whose steps are all closed, as it does a Markdown one; a record with an open step or none is not named; a test for each form. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #681 merged 2026-12-22 on green CI; main CI green at 3047058b (run 51061526553); test:tools ran in full on the same tree in #681's own run 51059589790; test for each form in tools/test-work-items.mjs. Ships in the release after v14.11.0. 2026-12-22: opened; first step B-214-T01. 2026-12-22: 2026-12-22, from the open PR #681: the new check named 17 records on main 97d84d73. The closing sweep of the same day closed 14 and kept F-149, F-151 and F-157 open for the reason in each. A record with no step is refused by check:work under feature plans, so it can never be named.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

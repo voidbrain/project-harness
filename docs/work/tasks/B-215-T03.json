@@ -35,5 +35,12 @@
   "prs": [],
   "areas": [
     "templates-and-rules"
+  ],
+  "relates": [
+    {
+      "step": "B-215-T01",
+      "kind": "distinct",
+      "why": "T01 follows export * only; this step takes the other barrel forms and builds on it."
+    }
   ]
 }
