@@ -524,7 +524,7 @@ Kept implemented, merged after v14.11.0 and waiting for the release that carries
 
 ## 2026-12-22 — main `3047058`
 
-Closing sweep, records only. PRs #674 to #679 and #681 since b3d0d67 merged on green CI; #680 was closed as contained in #681. Closed 18 records, F-165 kept open for a release.
+Closing sweep, landed together with the fixes B-213 and B-215-T02. PRs #674 to #679 and #681 since b3d0d67 merged on green CI; #680 was closed as contained in #681. Closed 18 records, F-165 kept open for a release.
 
 Closed because their steps were all closed: B-196 to B-199, B-201, B-202, F-142, F-152, F-153, F-156 and F-158 to F-161. Closed because #681 fixed them: B-207, B-210, B-211 and B-214. The first real skip on main is on F-165's step.
 
