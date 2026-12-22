@@ -4,9 +4,9 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
-## 14.14.0, 2026-12-22
+## 14.14.0, 2026-12-23
 
-- **cleaning up worktrees loses no commit; a landing is recorded on its steps** (B-224). Upgrade notes: [upgrades/14-14.md](docs/apply/upgrades/14-14.md), "14.14.0". Re-copy the tools and the three pages it lists, the sweep and the lander together; reconcile five adapted pages. AGENTS.md does not change. In a solution, 🚦 Coordinator's running service must be on 14.13.0 or later first. Skills to re-read: apply-harness and docs-hygiene (docs/archive/README.md changed); no published skill to upload.
+- **Cleaning up worktrees loses no commit; a landing is recorded on its steps** (B-224). Upgrade notes: [upgrades/14-14.md](docs/apply/upgrades/14-14.md), "14.14.0". Re-copy the tools and the three pages it lists, the sweep and the lander together; reconcile five adapted pages. AGENTS.md does not change. In a solution, 🚦 Coordinator's running service must be on 14.13.0 or later first. Skills to re-read: apply-harness and docs-hygiene (docs/archive/README.md changed); no published skill to upload.
 
 In short: cleaning up worktrees no longer loses a commit, and a landing is recorded on its steps.
 
