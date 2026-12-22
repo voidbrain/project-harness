@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-212-T02",
+  "parent": "B-212",
+  "title": "-c belongs to a shell, a wrapper's option may take a value, an approval reaches the handed command (failing test first)",
+  "goal": "-c belongs to a shell, a wrapper's option may take a value, an approval reaches the handed command (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "From the review of #689. A failing test first: grep -rc \"gh pr merge 5\" docs is allowed, because -c hands a command over only after a shell's name (as for installs); gh pr list | xargs -I {} gh pr merge {} and timeout -s KILL 60 gh pr merge 5 are refused; HARNESS_GUARD_ALLOW is read before bash -lc \"…\", after nice … env and after env -i. An approval for another rule or another command does not count"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

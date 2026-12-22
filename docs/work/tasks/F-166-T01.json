@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-166-T01",
+  "parent": "F-166",
+  "title": "Owner decides: switch on the guard's Claude Code adapter, starting with NERV only",
+  "goal": "Owner decides: switch on the guard's Claude Code adapter, starting with NERV only",
+  "status": "planned",
+  "acceptance": [
+    "The question: may Claude Code check each agent command against the guard's rules before it runs, first in the NERV folder on the owner's Mac? The commands, what gets refused and the undo are in F-166's Notes. Yes, later or no; an agent changes no settings file without that yes",
+    "The answer is written here with its date and words; after a yes, the test and the undo in the Notes have been tried once, and the other projects are a new question"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-22: one answer and three pasted commands. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ],
+  "ownerLink": "docs/work/records/F-166.md#notes"
+}
