@@ -110,7 +110,8 @@
 // lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
 // stale as above (two waiting landers never both take it: the link into place decides, and a lander that finds the
 // other name held lets go of the one it took before it waits), then lands its own PRs. It never joins the running
-// lander's train. A failing git fetch of a train is retried with backoff (patient), so no one fetches by hand first.
+// lander's train. A failing git fetch of a train waits a round and is retried, ten times at most (patient), so
+// no one fetches by hand first.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -277,6 +278,8 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
     for (const file of locks) {
       if (take(file)) continue;
       const held = read(file);
+      // the running lander ended between the two lines above: its lock is gone, so a waiting lander looks again
+      if (wait && !held && !existsSync(file)) return busy('another lander let go of the landing queue just now');
       if (!Number.isInteger(held?.pid))
         refuse(`the landing queue's lock ${file} cannot be read (a lander may be writing it; remove it if none runs)`);
       if (alive(held.pid))
