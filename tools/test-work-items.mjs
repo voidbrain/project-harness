@@ -3566,7 +3566,7 @@ test('F-155-T02: a step carries evidence and results; a malformed entry is refus
 });
 // F-155-T02: evidence moves onto its step verbatim, so it may cite a review or a test; shown in the record's PR / evidence
 // cell it must not stand in for the record's own citation (F-066), which check-backlog reads by its label.
-test("F-155-T02: a step's evidence and results never read as the record's own Review: or Test: citation", (t) => {
+test("F-155-T02: a step's newest evidence and result are shown, never as the record's own Review: or Test: citation", (t) => {
   const root = fixture(t);
   migrateLedger(root, config);
   profiles(root);
@@ -3595,6 +3595,23 @@ test("F-155-T02: a step's evidence and results never read as the record's own Re
     assert.doesNotMatch(row, label, said);
     assert.equal(row.split('|').length, 4, 'one cell, whatever the names hold');
   }
+  // Review of #660: the newest entry is the one with the latest date, not the last in the list; the last wins a tie.
+  json(join(root, config.tasks, 'F-001-T01.json'), {
+    ...task('F-001-T01'),
+    parent: 'F-001',
+    effort,
+    evidence: [
+      { date: '2026-12-05', text: 'Early' },
+      { date: '2026-12-05', text: 'Latest' },
+      { date: '2026-12-01', text: 'Moved in later' },
+    ],
+    results: [
+      { date: '2026-12-06', by: 'owner', kind: 'owner', result: 'passed' },
+      { date: '2026-12-02', by: 'owner', kind: 'owner', result: 'failed' },
+    ],
+  });
+  const ledger = renderLedger(root, planned);
+  assert.match(ledger, /evidence: 3 entries, newest 2026-12-05 Latest; result: 2026-12-06 owner owner passed/);
 });
 // F-129-T01: an optional `relates` list settles a close match found by check:overlap.
 test('F-129-T01: a step may say how it relates to another; a malformed note is refused', (t) => {
