@@ -1554,6 +1554,32 @@ test('F-163-T01: new.mjs accept appends the dated line, the prs entry and the st
   assert.ok(JSON.parse(readFileSync(file, 'utf8')).acceptance.at(-1).endsWith(', From the command line.'));
 });
 
+test('F-163-T01: new.mjs accept leaves the step unchanged when the result would fail check:work or reformat other lines', async (t) => {
+  const { accept } = await import('../core/tools/new.mjs');
+  const root = copy(t, { git: false });
+  const step = 'F-163-T01';
+  const file = join(root, `docs/work/tasks/${step}.json`);
+  const task = JSON.parse(readFileSync(file, 'utf8'));
+  task.status = 'ready';
+  task.effort.agentHours = 2;
+  const before = JSON.stringify(task, null, 2) + '\n';
+  writeFileSync(file, before);
+  const refused = (args, why) => {
+    assert.throws(() => accept(root, step, args, '2099-01-02'), why);
+    assert.equal(readFileSync(file, 'utf8'), before);
+  };
+  refused(['--text', 'x'.repeat(2000)], /F-163-T01 is left unchanged: Invalid acceptance/);
+  refused(['--pr', '700', '--pr-note', 'x'.repeat(201)], /left unchanged: Invalid prs/);
+  refused(['--pr', '700', '--pr-note', 'Review: fine'], /left unchanged: Step evidence must not carry/);
+  refused(['--status', 'closed'], /left unchanged: Invalid task effort/); // hours remain
+  // a file written another way (a compact list, an escaped character) would change on lines nobody asked for
+  const compact = before.replace(/"dependsOn": \[\s*\]/, '"dependsOn": [ ]');
+  assert.notEqual(compact, before);
+  writeFileSync(file, compact);
+  assert.throws(() => accept(root, step, ['--text', 'x'], '2099-01-02'), /not in the two-space format/);
+  assert.equal(readFileSync(file, 'utf8'), compact);
+});
+
 // B-189-T04: a style guide entry is one file of its own under docs/style-guide/entries/; the guide shows them where it says.
 test('B-189-T04: new.mjs style-entry writes one file per entry and style-guide prints them in the guide', async (t) => {
   const { styleEntry, styleGuide } = await import('../core/tools/new.mjs');
