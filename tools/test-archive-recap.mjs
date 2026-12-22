@@ -112,3 +112,106 @@ test('B-160: run refuses an archive block without exactly one summary table of o
     assert.equal(readFileSync(path, 'utf8'), merged, 'nothing written');
   }
 });
+
+// B-219: two entries added at the same place merge without a conflict, and the lines they share are kept once: the
+// first keeps its tables and loses its details, the second holds the closing lines of both.
+const issue = (id) =>
+  `| | |\n|---|---|\n| **Issue** | ${id} is broken |\n| **Reproduce** | run it |\n| **Check** | ${id}-T01 |\n`;
+const next = (id) => `**Next action / closure evidence:** Closed 2026-11-03: ${id} merged.\n`;
+const dates = (opened) => `| Opened | ${opened} |\n| Verification | Pending |\n| Reviewed | ${opened} |\n`;
+const details = (evidence, rows) =>
+  `\n<details>\n<summary>Next action, estimates and evidence</summary>\n\n${evidence}\n**Estimates:** No remaining effort.\n\n| Field | Value |\n|---|---|\n| PR / evidence | — |\n${rows}\n</details>\n\n---\n\n`;
+const head = (id) =>
+  `### ${id}\n\n**${id} title**\n\n${summary}💻 **→ Human action required: No**<br />Closed 2026-11-03: ${id} merged.\n\n${issue(id)}`;
+const whole = (id, opened) => head(id) + details(next(id), dates(opened));
+const split = (first, second) =>
+  head(first) + head(second) + details(next(first) + next(second), dates('2026-11-01') + dates('2026-11-02'));
+
+test('B-219: check-backlog fails on an archive entry a merge split, and names one already on the default branch', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'archive split '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, 'docs/archive'), { recursive: true });
+  mkdirSync(join(dir, 'tools'));
+  for (const tool of ['check-backlog.mjs', 'archive-recap.mjs'])
+    cpSync(new URL('../core/tools/' + tool, import.meta.url), join(dir, 'tools', tool));
+  const env = {
+    ...process.env,
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_NOSYSTEM: '1',
+    GIT_AUTHOR_NAME: 'test',
+    GIT_AUTHOR_EMAIL: 'test@example.com',
+    GIT_COMMITTER_NAME: 'test',
+    GIT_COMMITTER_EMAIL: 'test@example.com',
+  };
+  for (const k of ['GITHUB_REF', 'PR_NUMBER', 'GITHUB_ACTIONS']) delete env[k];
+  const git = (...args) => execFileSync('git', args, { cwd: dir, env, stdio: 'pipe' });
+  const path = join(dir, 'docs/archive/backlog-2026.md');
+  const check = (...entries) => {
+    writeFileSync(path, archiveRecap('# Archive\n\n## Closed 2026-11-03\n\n' + entries.join('')));
+    assert.equal(run(dir, ['--check']), 1, 'the recap check sees nothing wrong');
+    return backlog();
+  };
+  const backlog = () => {
+    const r = spawnSync(process.execPath, ['tools/check-backlog.mjs'], { cwd: dir, env, encoding: 'utf8' });
+    return { code: r.status, out: r.stdout + r.stderr };
+  };
+  const publish = () => {
+    git('add', '.');
+    git('commit', '-qm', 'published');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  };
+  git('init', '-q', '-b', 'main');
+  writeFileSync(join(dir, 'docs/BACKLOG.md'), '# Backlog\n');
+  // an older format: no details block and no Issue table
+  const old = record('F-001', '2026-11-03');
+  assert.equal(check(old).code, 0);
+  publish();
+  git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main');
+
+  const good = [old, whole('B-001', '2026-11-01'), whole('B-002', '2026-11-02')];
+  let r = check(...good);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /split/);
+  r = check(old, split('B-001', 'B-002'));
+  assert.notEqual(r.code, 0, 'a split entry');
+  assert.match(r.out, /B-001: 0 details blocks/);
+  assert.match(r.out, /B-002: 2 "Next action" lines, 2 Opened rows/);
+  assert.doesNotMatch(r.out, /F-001/);
+  assert.match(r.out, /each side's own additions/);
+  // each sign alone is enough: equal dates are kept once too
+  assert.notEqual(check(old, head('B-001') + '\n---\n\n').code, 0);
+  assert.notEqual(check(old, head('B-001') + details(next('B-001') + next('B-002'), dates('2026-11-01'))).code, 0);
+  assert.notEqual(
+    check(old, head('B-001') + details(next('B-001'), dates('2026-11-01') + dates('2026-11-02'))).code,
+    0,
+  );
+
+  // review: lines of a code block are text, not the entry's own
+  const quoted = '\n```md\n</details>\n| Opened | 2026-11-01 |\n**Next action / closure evidence:** x\n```\n';
+  r = check(old, head('B-001') + details(next('B-001') + quoted, dates('2026-11-01')));
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /B-219/);
+  assert.notEqual(check(old, head('B-001') + quoted + '\n---\n\n').code, 0, 'a code block is not a details block');
+  // three backticks around words in a line open no block
+  const inline = '\n```x``` is inline\n';
+  r = check(old, head('B-001') + inline + details(next('B-001'), dates('2026-11-01') + '\n```\ncode\n```\n'));
+  assert.equal(r.code, 0, r.out);
+  // a quoted heading too, here (archive-recap's own check still reads it as an entry)
+  const heading = head('B-001') + details(next('B-001') + '\n~~~\n### B-009\n~~~\n', dates('2026-11-01'));
+  writeFileSync(path, archiveRecap('# Archive\n\n## Closed 2026-11-03\n\n' + old + heading));
+  r = backlog();
+  assert.equal(r.code, 0, r.out);
+
+  // already on the default branch: named, not failed; a new one beside it still fails, and a repair is accepted
+  check(old, split('B-001', 'B-002'));
+  publish();
+  r = check(old, split('B-001', 'B-002'), whole('B-003', '2026-11-02'));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /already on main.*B-001: 0 details blocks.*B-002: 2 "Next action" lines/);
+  r = check(old, split('B-001', 'B-002'), split('B-003', 'B-004'));
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /B-003: 0 details blocks/);
+  r = check(...good);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /already on main/);
+});

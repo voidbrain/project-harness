@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 40.25 h across 31 open steps of 8 features and 13 other records. Generated from the task files.
+**Remaining effort:** 40.25 h across 33 open steps of 8 features and 15 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -125,6 +125,88 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-208-T01: PR #677 recorded; PR #682 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-218"></a>[🐞 B-218](#top)
+
+**The guard lets an agent run npm ci in a project's primary checkout**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-218-T01 — The guard refuses an install or a build in a shared primary checkout (failing tests first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Twice on 2026-12-22 a reviewer ran npm ci in NERV's primary checkout: a failed git clone or cd left the shell there and the next command ran anyway. It did no harm that day, but it reinstalls the packages that a running service, another session or the owner may be using. The guard's Claude Code adapter (core/tools/guard.mjs) sees each command before it runs and has no rule for it, and the reviewer agents' instructions ask for experiments in a temporary directory without saying that the copy must stop at a failed step. |
+| **Reproduce** | In a project with a second git worktree, send the adapter a Bash call with the primary checkout as its folder: npm ci, or git clone -q url /tmp/none; cd /tmp/none; npm ci. It exits 0. |
+| **Check** | The adapter refuses npm ci, npm install and npm run build that would run in a primary checkout with other worktrees, also when only a failed clone or cd leads there, and says in plain words where to run it; HARNESS_GUARD_ALLOW works as for the other rules; a worktree and a project without other worktrees stay allowed; the reviewer agents are told to make a scratch copy that stops at the first failure. Tests failing first, both directions. Ships in the release after 14.12.0. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-218-t01"></a>B-218-T01 — The guard refuses an install or a build in a shared primary checkout (failing tests first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #686 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-218.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-218-T01: PR #686 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-219"></a>[🐞 B-219](#top)
+
+**The archive check misses an entry whose last lines a merge moved into the next one**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-219-T01 — check:backlog finds an archive entry a merge split (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Two entries added to the year archive at the same place merge without a conflict (docs/archive is merge=union), and the lines they share are kept once. One entry then keeps its tables but loses its details block, and the next one holds the closing lines of both. Seen 2026-12-22 on nerv#2406 at 17983cb8: B-397 without details, B-219 with two Next action lines and two sets of Opened, Verification and Reviewed rows; every check passed and a person found it. B-160's check counts only the summary table and its row. The same damage is already on the default branch of four projects. F-154-T06 freezes the archive later; until then an entry can still be split. |
+| **Reproduce** | In a project whose archive is on origin/main, add an entry with its Signal and Issue tables but no details block, followed by one whose details block holds two Next action lines and two Opened rows; run node tools/check-backlog.mjs: it passes. |
+| **Check** | check:backlog fails, naming the entry and the repair, when a change adds an archive entry that lacks its details block or holds another record's closing lines; an entry already broken on the default branch is named, not failed; older formats stay accepted; it passes on every project's archives as they are on 2026-12-22. Test failing first with the real shape, made neutral. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-219-t01"></a>B-219-T01 — check:backlog finds an archive entry a merge split (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #686 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-219.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-219-T01: PR #686 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
