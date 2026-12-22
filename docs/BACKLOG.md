@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 35.25 h agent + 0.5 h owner across 37 open steps of 10 features and 14 other records. Generated from the task files.
+**Remaining effort:** 35.25 h agent + 0.5 h owner across 38 open steps of 10 features and 15 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -920,6 +920,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-217-T01: PR #684 recorded; PR #691 the change. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-220"></a>[🐞 B-220](#top)
+
+**check:conventions reports an <img> whose src is filled in by a template literal**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-220-T01 — check:conventions reports an &lt;img&gt; whose src is filled in by a template literal (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Reported from 🗺️ Hobo F-020-T02. The rule for static images (angular/tools/check-conventions.mjs, NgOptimizedImage) matches every quoted src, so it also reports HTML built in a template literal, where the source is bound with ${…}. The rule means to leave bound sources alone. Same in 14.9.0 and on main at 14.12.0. Effect: Hobo cannot add server/ to conventions.sourceDirs (hobo:F-020-T03). |
+| **Reproduce** | A .ts file under a source folder with a template literal that holds <img src="/s/${token}/img/${name}">: npm run check:conventions reports it as a static image. |
+| **Check** | A test fails first: a src that contains ${ inside a template literal is not reported; a fixed src, in a template or in a template literal, still is; the Angular copies match. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-220-t01"></a>B-220-T01 — check:conventions reports an &lt;img&gt; whose src is filled in by a template literal | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #698 the change |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-220.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-220-T01: PR #698 the change. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

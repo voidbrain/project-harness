@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-220",
+  "kind": "bug",
+  "title": "check:conventions reports an <img> whose src is filled in by a template literal",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
