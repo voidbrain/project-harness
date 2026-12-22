@@ -43,6 +43,10 @@
     {
       "pr": 697,
       "note": "commit is a string"
+    },
+    {
+      "pr": 703,
+      "note": "derived closing 2026-12-23"
     }
   ],
   "areas": [
