@@ -57,8 +57,9 @@
 // each into a worktree made from the base branch with its own merge commit (a PR that conflicts with the train is left
 // out and goes back to its owner; a conflict only on the committed ledger is settled by rebuilding it), rebuilds the
 // views once (`node tools/work-items.mjs build`, when `workItems` is enabled with committed views) and the archive
-// recap (`node tools/archive-recap.mjs`, when the project has it; B-177), names the train in
-// docs/archive/reconciliation-<year>.md under the PR number GitHub will give it (predicted as work:pr does), pushes
+// recap (`node tools/archive-recap.mjs`, when the project has it; B-177), names the train in the
+// history of each step whose prs name a member (F-155-T03), or in docs/archive/reconciliation-<year>.md when no step
+// does, under the PR number GitHub will give it (predicted as work:pr does), pushes
 // `train/<numbers>` once (one CI run; a second only when someone took that number meanwhile and a follow-up commit
 // names the real one), opens one PR naming the members, and watches it as above. Just before the train merges, each
 // member must still be open, not a draft, on the head merged into it. Once it merges, each member must read merged on
@@ -140,6 +141,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -957,8 +959,31 @@ const committedViews = () => {
     return false; // no settings: no views to rebuild
   }
 };
+/** The step files under `dir` that name one of the members in their prs, each with the members it names (F-155-T03). */
+const memberSteps = (dir, members) => {
+  let tasks = 'docs/work/tasks';
+  try {
+    tasks = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8')).workItems?.tasks ?? tasks;
+  } catch {
+    /* no settings: the default folder */
+  }
+  if (!existsSync(join(dir, tasks))) return [];
+  return readdirSync(join(dir, tasks))
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .flatMap((f) => {
+      try {
+        const step = JSON.parse(readFileSync(join(dir, tasks, f), 'utf8'));
+        const landed = members.filter((m) => Array.isArray(step.prs) && step.prs.some((p) => p?.pr === Number(m.n)));
+        return landed.length ? [{ path: `${tasks}/${f}`, step, landed }] : [];
+      } catch {
+        return []; // check:work reports a step file that is not JSON
+      }
+    });
+};
 /**
- * Merges the members into a worktree from the base branch, names the train in the reconciliation log, pushes it once
+ * Merges the members into a worktree from the base branch, names the train in the history of the steps that name its
+ * members (F-155-T03; in the reconciliation log when no step names one), pushes it once
  * and opens the train PR; fills `t` as it goes (members merged and left out, branch, train number), so a failure can
  * drop what exists. `alone`: one member is enough (B-206).
  */
@@ -970,12 +995,14 @@ const buildTrain = async (members, t, alone) => {
     run('.', 'git', 'fetch', '-q', 'origin', base, ...members.map((m) => `pull/${m.n}/head`)),
   );
   run('.', 'git', 'worktree', 'add', '-q', '--detach', dir, `origin/${base}`);
+  const commits = new Map(); // each member's own merge commit
   try {
     const git = (...a) => run(dir, 'git', ...a);
     for (const m of members) {
       try {
         git('merge', '--no-ff', '-q', '-m', `Merge PR #${m.n} (merge train)`, m.headRefOid);
         t.members.push(m);
+        commits.set(m.n, git('rev-parse', 'HEAD'));
         continue;
       } catch {
         /* a conflict: settled below when it is only the ledger */
@@ -986,6 +1013,7 @@ const buildTrain = async (members, t, alone) => {
         git('add', 'docs/BACKLOG.md');
         git('commit', '-q', '--no-edit');
         t.members.push(m);
+        commits.set(m.n, git('rev-parse', 'HEAD'));
       } else {
         git('merge', '--abort');
         t.leftOut.push(m);
@@ -1019,10 +1047,27 @@ const buildTrain = async (members, t, alone) => {
       list = t.members.map((m) => `#${m.n}`).join(', ');
     const date = new Date().toISOString().slice(0, 10),
       logFile = `docs/archive/reconciliation-${date.slice(0, 4)}.md`;
-    mkdirSync(join(dir, 'docs/archive'), { recursive: true });
+    const steps = memberSteps(dir, t.members);
+    const place = steps.length
+      ? `The history of ${steps.map((s) => s.step.id).join(', ')} names it.`
+      : `${logFile} names it.`;
+    if (!steps.length) mkdirSync(join(dir, 'docs/archive'), { recursive: true });
     const log = join(dir, logFile);
     const before = existsSync(log) ? readFileSync(log, 'utf8') : `# Reconciliation log ${date.slice(0, 4)}\n`;
     const name = (train) => {
+      for (const { path, step, landed } of steps) {
+        const entries = landed.map((m) => ({
+          date,
+          text: 'Landed in a merge train',
+          pr: Number(m.n),
+          train,
+          commit: commits.get(m.n),
+        }));
+        const history = [...(step.history ?? []), ...entries];
+        writeFileSync(join(dir, path), `${JSON.stringify({ ...step, history }, null, 2)}\n`);
+        git('add', path);
+      }
+      if (steps.length) return;
       writeFileSync(
         log,
         `${before.trimEnd()}\n\n## ${date} — merge train #${train}\n\nMerge train #${train}: ${list}, merged together from ${base} and tested by one CI run; each PR keeps its own merge commit and its own record names.\n`,
@@ -1033,7 +1078,12 @@ const buildTrain = async (members, t, alone) => {
     // one CI run; the number is predicted as work:pr does
     const predicted = await patient('gh api graphql (next number)', nextNumber);
     name(predicted);
-    git('commit', '-q', '-m', `Name merge train #${predicted} in the reconciliation log`);
+    git(
+      'commit',
+      '-q',
+      '-m',
+      `Name merge train #${predicted} in ${steps.length ? "its members' steps" : 'the reconciliation log'}`,
+    );
     await patient(`git push ${branch}`, () => pushTrain(git, branch));
     t.branch = branch; // only now is the branch this run's to delete (review of #453)
     const url = await patient('gh pr create', () =>
@@ -1047,7 +1097,7 @@ const buildTrain = async (members, t, alone) => {
         '--title',
         `Merge train: ${list}`,
         '--body',
-        `Merge train (merge-when-green --train): each PR merged from ${base} with its own merge commit, tested together by one CI run. ${logFile} names it.\n\n${t.members.map((m) => `- #${m.n} ${m.title}`).join('\n')}\n`,
+        `Merge train (merge-when-green --train): each PR merged from ${base} with its own merge commit, tested together by one CI run. ${place}\n\n${t.members.map((m) => `- #${m.n} ${m.title}`).join('\n')}\n`,
       ),
     );
     t.train = Number(/\/pull\/(\d+)/.exec(url)[1]);
