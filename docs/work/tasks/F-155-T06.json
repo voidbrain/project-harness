@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-155-T06",
+  "parent": "F-155",
+  "title": "A step's history field: its shape, only-grows check and place in the live index",
+  "goal": "A step can hold its PR and landing history as dated JSON entries that check:backlog guards and the live index carries, before any tool writes it",
+  "status": "planned",
+  "acceptance": [
+    "Tests that fail first (tools/test-work-items.mjs, test-tools.mjs, test-backlog-index.mjs): a step's history takes entries { date, text, pr?, train?, commit? }; the task catalog and check:backlog refuse a malformed one, with the limits evidence has; check:backlog refuses a branch that changes or removes one already on the default branch; the backlog index carries steps.history; the rules say so; core and tools copies match. No tool writes the field yet and the lander is unchanged"
+  ],
+  "dependsOn": [
+    "F-155-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

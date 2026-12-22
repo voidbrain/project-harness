@@ -1691,6 +1691,7 @@ function readCatalog(root, config, edits, at) {
       'proposals', // F-137-T01: <path>.md#<anchor>, validated by check:backlog
       'evidence', // F-155-T02: [{ date, text, link? }], append only (check:backlog)
       'results', // F-155-T02: [{ date, by, kind: owner | live, result, link? }], append only (check:backlog)
+      'history', // F-155-T06: [{ date, text, pr?, train?, commit? }], append only (check:backlog)
     ];
     if (
       Object.keys(t).some((k) => !allowed.includes(k)) ||
@@ -1808,10 +1809,12 @@ function readCatalog(root, config, edits, at) {
     if (t.review !== undefined && (typeof t.review !== 'string' || !t.review.trim() || t.review.length > 2000))
       throw Error('Invalid review: ' + file);
     // F-155-T02: what proves the step (evidence) and what the owner or a live run found (results), dated entries kept on
-    // the step in place of docs/archive/evidence-<year>.md and the Markdown result pages.
+    // the step in place of docs/archive/evidence-<year>.md and the Markdown result pages. F-155-T06: and its PR and landing
+    // history.
     for (const [field, keys, texts] of [
       ['evidence', ['date', 'text', 'link'], ['text']],
       ['results', ['date', 'by', 'kind', 'result', 'link'], ['by', 'result']],
+      ['history', ['date', 'text', 'pr', 'train', 'commit'], ['text']],
     ])
       if (
         t[field] !== undefined &&
@@ -1827,12 +1830,14 @@ function readCatalog(root, config, edits, at) {
               new Date(e.date).toISOString().slice(0, 10) !== e.date ||
               texts.some((k) => typeof e[k] !== 'string' || !e[k].trim() || e[k].length > 2000) ||
               (field === 'results' && !['owner', 'live'].includes(e.kind)) ||
+              [e.pr, e.train].some((n) => n !== undefined && !(Number.isSafeInteger(n) && n > 0)) ||
+              (e.commit !== undefined && !/^[0-9a-f]{7,40}$/.test(e.commit)) ||
               (e.link !== undefined &&
                 (typeof e.link !== 'string' || !e.link || e.link.length > 500 || /\s/.test(e.link))),
           ))
       )
         throw Error(
-          `Invalid ${field} (up to 200 dated entries ${keys.join(', ')}; link optional, up to 500 characters; texts up to 2,000): ${file}`,
+          `Invalid ${field} (up to 200 dated entries ${keys.join(', ')}; link, pr, train and commit optional; a link up to 500 characters, texts up to 2,000): ${file}`,
         );
     // Step evidence never stands in for the record's own: the labels check-backlog reads at record level are refused.
     if (

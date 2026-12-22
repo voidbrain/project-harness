@@ -3557,11 +3557,20 @@ test('F-155-T02: a step carries evidence and results; a malformed entry is refus
 // F-155-T06: PR and landing history, with the same rules as evidence and results.
 test('F-155-T06: a step carries its PR and landing history; a malformed entry is refused', (t) => {
   const root = fixture(t);
+  migrateLedger(root, config);
   profiles(root);
+  const planned = { ...config, featurePlans: true };
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
   const landed = { date: '2026-12-02', text: 'Landed', pr: 7, train: 9, commit: '8e522b55' };
   const read = (history) => {
-    json(join(root, config.tasks, 'B-001-T01.json'), { ...task('B-001-T01'), history });
-    return taskCatalog(root, config).tasks.find((x) => x.id === 'B-001-T01').history;
+    json(join(root, config.tasks, 'B-001-T01.json'), {
+      ...task('B-001-T01'),
+      parent: 'B-001',
+      effort,
+      history,
+    });
+    return taskCatalog(root, planned).tasks.find((x) => x.id === 'B-001-T01').history;
   };
   assert.deepEqual(read([landed, { date: '2026-12-03', text: 'Read a failed check' }]).length, 2);
   for (const entry of [

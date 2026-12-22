@@ -463,11 +463,13 @@ const checkProposals = (file, text) => {
   }
 };
 // F-155-T02: a step's evidence ({ date, text, link? }) and results ({ date, by, kind: owner | live, result, link? }) are
-// dated JSON entries, at most 200 of each, with the limits work-items.mjs (taskCatalog) has.
+// dated JSON entries, at most 200 of each, with the limits work-items.mjs (taskCatalog) has. F-155-T06: so is its PR and
+// landing history ({ date, text, pr?, train?, commit? }).
 const proofProblems = [];
 const PROOF = {
   evidence: { keys: ['date', 'text', 'link'], texts: ['text'] },
   results: { keys: ['date', 'by', 'kind', 'result', 'link'], texts: ['by', 'result'] },
+  history: { keys: ['date', 'text', 'pr', 'train', 'commit'], texts: ['text'] },
 };
 const checkProof = (id, task) => {
   for (const [field, { keys, texts }] of Object.entries(PROOF)) {
@@ -488,6 +490,13 @@ const checkProof = (id, task) => {
         if (!filled(e[k])) proofProblems.push(`${at} needs ${k}`);
         else if (e[k].length > 2000) proofProblems.push(`${at} ${k} is over 2000 characters`);
       if (field === 'results' && !['owner', 'live'].includes(e.kind)) proofProblems.push(`${at} kind is owner or live`);
+      if (field === 'history') {
+        for (const k of ['pr', 'train'])
+          if (e[k] !== undefined && !(Number.isSafeInteger(e[k]) && e[k] > 0))
+            proofProblems.push(`${at} ${k} is a PR number`);
+        if (e.commit !== undefined && !/^[0-9a-f]{7,40}$/.test(e.commit))
+          proofProblems.push(`${at} commit is a commit id`);
+      }
       if (e.link !== undefined && (!filled(e.link) || /\s/.test(e.link)))
         proofProblems.push(`${at} link is one path or URL`);
       else if (e.link?.length > 500) proofProblems.push(`${at} link is over 500 characters`);
