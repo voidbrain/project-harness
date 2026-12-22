@@ -464,7 +464,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 0.25 h | Implemented; verification pending | — | [F-155-T03](#f-155-t03), [F-155-T05](#f-155-t05), [F-155-T06](#f-155-t06) | templates-and-rules | PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 |
 | 🟢 Small | <a id="f-155-t05"></a>F-155-T05 — The mock side-by-side check reads a step's evidence field too | — | 0 h | 0 h | Implemented; verification pending | [F-155-T02](#f-155-t02) | — | templates-and-rules | PR #694 the change |
-| 🟢 Small | <a id="f-155-t06"></a>F-155-T06 — A step's history field: its shape, only-grows check and place in the live index | — | 0 h | 0 h | Implemented; verification pending | [F-155-T02](#f-155-t02) | [F-155-T03](#f-155-t03) | templates-and-rules | PR #694 the change |
+| 🟢 Small | <a id="f-155-t06"></a>F-155-T06 — A step's history field: its shape, only-grows check and place in the live index | — | 0 h | 0 h | Implemented; verification pending | [F-155-T02](#f-155-t02) | [F-155-T03](#f-155-t03) | templates-and-rules | PR #694 the change; PR #697 commit is a string |
 | 🟡 Medium | <a id="f-155-t03"></a>F-155-T03 — PR and landing history on the step: merge-when-green, check-pr-record, check-freshness, reconcile-draft and work-items stop using the reconciliation log | — | 0 h | 3 h | Planned | [F-155-T02](#f-155-t02), [F-155-T06](#f-155-t06) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #610 recorded; PR #694 split |
 | 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T03](#f-155-t03) | — | templates-and-rules | PR #610 recorded |
 | 🟡 Medium | **Total** | 2 h (1 of 6 steps) | 0 h (0 of 6 steps recorded) | 3.75 h | 1 of 6 completed | | | | |
@@ -484,7 +484,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 · F-155-T03: PR #610 recorded; PR #694 split · F-155-T04: PR #610 recorded · F-155-T05: PR #694 the change · F-155-T06: PR #694 the change. — |
+| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 · F-155-T03: PR #610 recorded; PR #694 split · F-155-T04: PR #610 recorded · F-155-T05: PR #694 the change · F-155-T06: PR #694 the change; PR #697 commit is a string. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
