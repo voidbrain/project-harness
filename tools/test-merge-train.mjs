@@ -758,10 +758,10 @@ test('merge-when-green --wait: a lock another waiter links while it is read is w
   const swaps = `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
     const { linkSync: link, readFileSync: read } = fs; let gone, done = false;
     fs.linkSync = (from, to) => { try { link(from, to); } catch (e) { if (!done) { done = true; gone = to; fs.rmSync(to); } throw e; } };
-    fs.readFileSync = (file, ...a) => { try { return read(file, ...a); } catch (e) { if (file === gone) { gone = undefined; fs.writeFileSync(file, ${JSON.stringify(other)}); } throw e; } };
+    fs.readFileSync = (file, ...a) => { try { return read(file, ...a); } catch (e) { if (file === gone) { gone = undefined; fs.writeFileSync(file, process.env.TEST_OTHER_LOCK); } throw e; } };
     syncBuiltinESMExports();`;
   const NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(swaps)}`;
-  const r = f.run(['--wait', '--one', '7'], f.dir, 60_000, { NODE_OPTIONS });
+  const r = f.run(['--wait', '--one', '7'], f.dir, 60_000, { NODE_OPTIONS, TEST_OTHER_LOCK: other });
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(f.log(), ['merge 7']);
   f.state({ 7: f.pr(7) });
@@ -784,11 +784,16 @@ test('merge-when-green --wait: a lock unreadable in two rounds that are not in a
   writeFileSync(f.lock, '');
   const held = JSON.stringify({ pid: standIn.pid, prs: ['5'] });
   const rounds = `import fs from 'node:fs'; const wait = globalThis.setTimeout; let round = 0;
-    const between = [() => fs.writeFileSync(${JSON.stringify(older)}, ${JSON.stringify(held)}),
-      () => fs.rmSync(${JSON.stringify(older)}), () => fs.rmSync(${JSON.stringify(f.lock)})];
+    const between = [() => fs.writeFileSync(process.env.TEST_OLDER_LOCK, process.env.TEST_HELD_LOCK),
+      () => fs.rmSync(process.env.TEST_OLDER_LOCK), () => fs.rmSync(process.env.TEST_NEWER_LOCK)];
     if (!process.env.MERGE_WHEN_GREEN_PARENT) globalThis.setTimeout = (...a) => { between[round++]?.(); return wait(...a); };`;
   const NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(rounds)}`;
-  const r = f.run(['--wait', '--one', '7'], f.dir, 60_000, { NODE_OPTIONS });
+  const r = f.run(['--wait', '--one', '7'], f.dir, 60_000, {
+    NODE_OPTIONS,
+    TEST_OLDER_LOCK: older,
+    TEST_NEWER_LOCK: f.lock,
+    TEST_HELD_LOCK: held,
+  });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /is landing #5/);
   assert.deepEqual(f.log(), ['merge 7']);
