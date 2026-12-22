@@ -1,0 +1,1 @@
+Release 14.13.0 prepared: it carries F-155-T05 and F-155-T06 (#694), with B-203, B-204, B-205, B-212, B-216, B-217, B-218 and B-219. Its upgrade note says no project writes evidence, results or history before Coordinator accepts them.
