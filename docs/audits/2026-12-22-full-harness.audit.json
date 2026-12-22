@@ -27,7 +27,7 @@
     },
     "harness": {
       "result": "checked",
-      "evidence": "check:harness, check:maintenance (83 outcomes, reviewed 2026-12-22), check:overlap, check:dependencies and check:integrations pass. The installed push guard refused a push to `main` of a scratch repository during this audit; it was not overridden. F-154-T05 leaves out one reader, check-harness (note on F-154).",
+      "evidence": "check:harness, check:maintenance (83 outcomes, reviewed 2026-12-22), check:overlap, check:dependencies and check:integrations pass. The installed push guard refused a push to `main` of a scratch repository during this audit; it was not overridden, and that check was done with a fetch. The first sweep fixtures, throwaway repositories without the guard, did push to their own `main`, once after that refusal; they were run again with fetches only, with the same results for B-210 and B-211. F-154-T05 leaves out one reader, check-harness (note on F-154).",
       "limits": "Adopted projects' stamps read for one setting only; their drift belongs to their own audits. No behaviour run."
     },
     "security": {
