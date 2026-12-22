@@ -28,7 +28,7 @@ Default freshness limits are seven days or ten merged PRs since the last success
 }
 ```
 
-Patterns support `*` within a directory and `**` across directories. A mapped change selects every affected group; unmapped changes request full checks. Source paths cannot hide behind a documentation pattern. Policy, planner and workflow changes always request full checks. Add shared contracts, authentication, persistence, execution gates, migrations and dependencies to project risk paths. The example is a shape, not a complete dependency map.
+Patterns support `*` within a directory and `**` across directories (`**/x.md` also matches `x.md` in the top folder). A mapped change selects every affected group; unmapped changes request full checks. Source paths cannot hide behind a documentation pattern. Policy, planner and workflow changes always request full checks. Add shared contracts, authentication, persistence, execution gates, migrations and dependencies to project risk paths. The example is a shape, not a complete dependency map.
 
 Fast applicable static/security/harness checks and affected regressions still run. Tests across changed joins, named backlog acceptance, independent review, privacy and green-merge requirements remain binding. A plan never turns a required human/device check into an automated pass. Inspect transitive dependencies and the impact map; widen selection when a group cannot establish the changed contract. This optional selection procedure replaces blanket repetition only in explicitly adopted projects. Existing projects need not migrate.
 
