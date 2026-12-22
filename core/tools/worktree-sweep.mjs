@@ -224,7 +224,8 @@ function jobUnmerged(root, w, main, tip, id) {
   if (!head) return `no branch coding/${id}`;
   const log = (dir, name) => (git(dir, 'reflog', 'show', '--format=%H %gs', name) ?? '').split('\n');
   const made = [...log(w.path, 'HEAD'), ...log(root, ref)].filter((e) => AUTHORED.test(e.slice(e.indexOf(' ') + 1)));
-  if (!made.some((e) => ancestor(root, e.split(' ')[0], head))) return 'no commits of its own in its logs, the job may resume';
+  if (!made.some((e) => ancestor(root, e.split(' ')[0], head)))
+    return 'no commits of its own in its logs, the job may resume';
   if (!ancestor(root, head, tip) || !ancestor(root, w.head, tip)) return `its commits are not on ${main}`;
   return null;
 }
