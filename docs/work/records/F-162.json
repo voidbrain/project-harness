@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-162",
-  "kind": "feature",
-  "title": "merge-when-green --wait queues behind the running lander of the repository instead of exiting 10",
-  "priority": "P2",
-  "opened": "2026-12-21",
-  "reviewed": "2026-12-22"
-}

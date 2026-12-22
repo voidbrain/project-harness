@@ -4,10 +4,11 @@
   "parent": "B-215",
   "title": "Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first)",
   "goal": "Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A type, interface or class that is a module's default export and is imported by two pages is named, also when it is declared first and exported by name; a module whose default export is a function stays unnamed; a string that holds /* or // opens no comment; a real comment still hides what is in it",
-    "2026-12-22, implemented in angular/tools/check-conventions.mjs, test first (tools/test-tools.mjs); both found by the late review of #638, posted to the coordinator session"
+    "2026-12-22, implemented in angular/tools/check-conventions.mjs, test first (tools/test-tools.mjs); both found by the late review of #638, posted to the coordinator session",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #684 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -4,7 +4,7 @@
   "parent": "F-165",
   "title": "The CI template and this repository skip a main run whose exact tree already passed in full (failing test first)",
   "goal": "The CI template and this repository skip a main run whose exact tree already passed in full (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required.",
     "2026-12-22, ready: assigned by the coordinating session, which gave the rule bricks:B-084-T07 uses; built on the branch of #676 (F-164-T01), whose files change only where they read the plan.",
@@ -12,7 +12,8 @@
     "2026-12-22, review of b6675a06 (on #679): no wrong skip in the shipped workflows; changed, tests first: a run that may be partial (a matrix, a selection, a called workflow, a level other than records) proves nothing unless the job verification.fullJob names passed in it; an input named tree_passed is refused, only a job's output may carry the name; on a push the plan step does not run (F-164-T01), so it no longer says that everything runs, and the tree step uses the tool main had before the merge; the page says that a step whose result main uses later never takes the condition.",
     "Review: design-reviewer, fresh context, 2026-12-22, APPROVE at 784a5e95 (on #679), one point fixed after it, test first: a heavy step, or an env above it, that names the event or its branches may run less on a pull request, so it needs the full-suite job too.",
     "2026-12-22, open: a look at that last change; the first main run after the merge that skips, which also shows whether the job's contents: read token may read past runs (if not, everything runs); a release.",
-    "2026-12-22, seen on main: the push of #681 (3047058b, run 51061526553) skipped only \"Copied tools against fixtures\" and printed \"This tree already passed: the heavy steps are skipped. Run 51059589790 passed every one of them on it.\", so the job's token can read past runs; the push of #679 itself (run 51054713772) ran everything. Still open: a look at the last change after the review, and a release"
+    "2026-12-22, seen on main: the push of #681 (3047058b, run 51061526553) skipped only \"Copied tools against fixtures\" and printed \"This tree already passed: the heavy steps are skipped. Run 51059589790 passed every one of them on it.\", so the job's token can read past runs; the push of #679 itself (run 51054713772) ran everything. Still open: a look at the last change after the review, and a release",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #679 merged after an approved review on green CI, and CI is green on main at the tag. The last change after the review was reviewed too (APPROVE at 869fd6e2, the merged head)."
   ],
   "dependsOn": [],
   "resources": [
@@ -42,7 +43,7 @@
     "estimate": "3 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

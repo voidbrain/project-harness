@@ -4,11 +4,12 @@
   "parent": "B-212",
   "title": "Read the common wrappers and -lc (failing test first)",
   "goal": "Read the common wrappers and -lc (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Each form above is refused under its rule, HARNESS_GUARD_ALLOW still lets an approved one through, and a commit message or heredoc that only names the command is still allowed; tests for each.",
     "2026-12-22, implemented on the job branch (no push yet, PR not opened): words() reads the quoted command after any shell -c flag group (-lc, -ic), the gh rule starts after timeout, nice, caffeinate and xargs with their options, matches gh and git by a path too, and the copied tools/guard.mjs matches core. Test first in tools/test-guard.mjs (B-212-T01). The job sandbox could not git init the test projects, so the new test was not seen red or green here; the same forms were run through checkToolCall in a scratch script and gave the expected refusals, approvals and allowances. CI runs the test.",
-    "2026-12-22, seen after the job: the review of #689 saw the new test fail with main's guard and pass with this one; merged with check green. What it left is B-212-T02"
+    "2026-12-22, seen after the job: the review of #689 saw the new test fail with main's guard and pass with this one; merged with check green. What it left is B-212-T02",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #689 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [],
   "resources": [
