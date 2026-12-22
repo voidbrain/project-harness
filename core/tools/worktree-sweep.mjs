@@ -8,9 +8,9 @@
 // instead: the branch is on origin, its reflog shows a commit the lane made (a fast-forward, reset or pull alone never
 // counts), and its head is on the default branch. A detached worktree is never removed, except (B-200-T01) a coding
 // job's as a job runner makes it (`<repo>.worktrees/job-<id>`, detached, its branch coding/<id>) whose branch has
-// commits of its own, made after the branch was created, all on the default branch, and which the job runner's
+// a commit the job made there, all its commits on the default branch, and which the job runner's
 // database (worktreeSweep.jobsDatabase in .harness.json, a SQLite file opened read only; optional) does not show
-// running, interrupted or pending; a job with no commits of its own may still resume, so it stays. A dry run (the
+// running, interrupted or able to resume; a job with no commits of its own may still resume, so it stays. A dry run (the
 // default) only says what it would do. It never touches the primary checkout, a locked worktree, a dirty or unpushed
 // one, or one a process uses (lsof, else /proc; when neither answers, none is touched), and checks the processes again
 // just before it acts.
@@ -146,11 +146,15 @@ const ancestor = (root, commit, tip) =>
 
 // A job runner keeps a usage-limited session's resume armed for a day past its reset (NERV: resetAt + 24 h).
 const RESUME_GRACE_MS = 24 * 60 * 60 * 1000;
+// A later run, or a job outside a queue, that stopped at a usage limit leaves no reset time, only a failed run: the
+// longest limit is a week, then the day above.
+const FAILED_RUN_MS = 8 * 24 * 60 * 60 * 1000;
 /** B-200-T01: a job runner's coding jobs as its database sees them, the contract in parallel-work.md ("Free the lane's
  * disk"): tables queue_jobs(job_id, state) and eva_jobs(id, state, started), a job's runs coding-<id>, then
- * coding-<id>-c<4 hex> or -r<4 hex>; queue_jobs may have reset_at. A job id gives 'active' (a queue job running or
- * interrupted, or failed with a reset_at less than a day past (a usage limit: it resumes), or its last run not
- * completed, failed or cancelled), 'finished' or undefined (not in the database). Null when the database is missing
+ * coding-<id>-c, -p or -r and 4 hex; queue_jobs may have reset_at. A job id gives 'active' (a queue job running or
+ * interrupted, or failed with a reset_at less than a day past (a usage limit: it resumes), or its last run failed or
+ * timed out in the last 8 days, or in any state but completed, cancelled, not_started or reconciled), 'finished' or
+ * undefined (not in the database). Null when the database is missing
  * or cannot be read (the sweep then keeps every job worktree); nothing is ever written. */
 function jobStates(path, now) {
   if (!path || !existsSync(path)) return null;
@@ -165,15 +169,16 @@ function jobStates(path, now) {
     const queue = db.prepare(
       `SELECT state, ${limited ? 'reset_at' : 'NULL'} AS resetAt FROM queue_jobs WHERE job_id = ?`,
     );
-    const runs = db.prepare("SELECT id, state FROM eva_jobs WHERE id LIKE 'coding-%' ORDER BY started");
+    const runs = db.prepare("SELECT id, state, started FROM eva_jobs WHERE id LIKE 'coding-%' ORDER BY started");
     return {
       state(id) {
         const queued = queue.all(id);
-        // A job's runs are coding-<id>, then coding-<id>-c<4 hex> (a continuation) and -r<4 hex> (a resume).
+        // A job's runs are coding-<id>, then coding-<id>-c<4 hex> (a continuation), -p<4 hex> (a restart after an
+        // install) and -r<4 hex> (a resume).
         const run = `coding-${id}`;
         const own = runs
           .all()
-          .filter((r) => r.id === run || (r.id.startsWith(run) && /^-[cr][0-9a-f]{4}$/.test(r.id.slice(run.length))));
+          .filter((r) => r.id === run || (r.id.startsWith(run) && /^-[cpr][0-9a-f]{4}$/.test(r.id.slice(run.length))));
         if (!queued.length && !own.length) return undefined;
         if (
           queued.some(
@@ -184,8 +189,10 @@ function jobStates(path, now) {
           )
         )
           return 'active';
-        if (own.length && !['completed', 'failed', 'cancelled'].includes(own.at(-1).state)) return 'active';
-        return 'finished';
+        const last = own.at(-1);
+        if (!last || ['completed', 'cancelled', 'not_started', 'reconciled'].includes(last.state)) return 'finished';
+        const stopped = last.state === 'failed' || last.state === 'timed_out';
+        return stopped && Date.parse(last.started) + FAILED_RUN_MS <= now ? 'finished' : 'active';
       },
       close: () => db.close(),
     };
@@ -194,6 +201,9 @@ function jobStates(path, now) {
     return null;
   }
 }
+
+// A reflog message of a commit made there.
+const AUTHORED = /^commit(?: \((?:amend|merge)\))?:/;
 
 // B-200-T01: a coding job's worktree, `<repo>.worktrees/job-<id>` as a job runner makes it: its id; null for any other
 // worktree.
@@ -205,21 +215,16 @@ function jobId(root, w) {
 
 // B-200-T01: why a detached coding job's worktree is not merged; null when it is. A job runner points a job's HEAD at
 // its branch tip before every run, so a job that never committed has its head on the default branch too, and may still
-// resume (`worktree add -b` again). Merged only when the branch has commits of its own, and its tip and the worktree's
-// head are on the default branch. Its own: it moved past the commit it was created from, and its tip was committed on
-// it (a `commit` reflog entry) or is not on the default branch's first-parent line. A tip on that line is the default
-// branch's own commit, however the job reached it (a fast-forward, reset, `branch -f` or update-ref); a runner that
-// moves the branch with update-ref leaves no `commit` entry, so its job landed by fast-forward stays too.
+// resume (`worktree add -b` again). Merged only when the job made a commit itself (a `commit` entry in this worktree's
+// HEAD log or the branch's log, for a commit its branch still has: a fast-forward, reset, `branch -f` or update-ref to
+// another's commit never counts), and the branch tip and the worktree's head are on the default branch.
 function jobUnmerged(root, w, main, tip, id) {
   const ref = `refs/heads/coding/${id}`;
   const head = git(root, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
   if (!head) return `no branch coding/${id}`;
-  const log = (git(root, 'reflog', 'show', '--format=%H %gs', ref) ?? '').split('\n');
-  const [start, ...created] = log.at(-1).split(' ');
-  if (!created.join(' ').startsWith('branch: Created from ')) return 'its branch log does not show where it started';
-  const committed = log.some((e) => e.startsWith(`${head} commit`));
-  const mainLine = () => git(root, 'rev-list', '--first-parent', tip)?.split('\n').includes(head) ?? true;
-  if (head === start || (!committed && mainLine())) return 'no commits of its own, the job may resume';
+  const log = (dir, name) => (git(dir, 'reflog', 'show', '--format=%H %gs', name) ?? '').split('\n');
+  const made = [...log(w.path, 'HEAD'), ...log(root, ref)].filter((e) => AUTHORED.test(e.slice(e.indexOf(' ') + 1)));
+  if (!made.some((e) => ancestor(root, e.split(' ')[0], head))) return 'no commits of its own, the job may resume';
   if (!ancestor(root, head, tip) || !ancestor(root, w.head, tip)) return `its commits are not on ${main}`;
   return null;
 }
@@ -230,7 +235,7 @@ function merged(root, w, main, tip) {
   if (!tip || w.detached || !w.branch || w.branch === main) return false;
   if (!git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return false;
   const log = git(root, 'reflog', 'show', '--format=%gs', `refs/heads/${w.branch}`) ?? '';
-  if (!log.split('\n').some((entry) => /^commit(?: \((?:amend|merge)\))?:/.test(entry))) return false;
+  if (!log.split('\n').some((entry) => AUTHORED.test(entry))) return false;
   return ancestor(root, w.head, tip);
 }
 
@@ -283,14 +288,22 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);
     const id = jobId(root, w);
-    if (db && !jobs && id) return keep(`the job database ${db} cannot be read`);
-    const active = () => id && jobs?.state(id) === 'active' && 'the job database shows the job active or resuming';
+    // Why the job database keeps this worktree; null when it does not.
+    const active = () => {
+      if (!id || !db) return null;
+      try {
+        return jobs.state(id) === 'active' ? 'the job database shows the job active or resuming' : null;
+      } catch {
+        return `the job database ${db} cannot be read`; // not opened (jobs is null), or it failed since
+      }
+    };
     // Why a coding job's worktree is not removed, said with whatever is done instead.
     const why = active() || (tip && id && w.detached ? jobUnmerged(root, w, main, tip, id) : null);
     if (!why && ((tip && id && w.detached) || merged(root, w, main, tip))) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
-      if (active()) return keep(active());
+      const since = active();
+      if (since) return keep(since);
       const r = spawnSync('git', ['-C', root, 'worktree', 'remove', w.path], { encoding: 'utf8' });
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
