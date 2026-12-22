@@ -5,14 +5,15 @@
 // one folder down, only when git ignores them). With --apply it frees them in a worktree that is clean, whose commit
 // is on the remote, that nothing touched for N minutes (default 30; the last HEAD move or install) and that no
 // process uses (its working folder or a file it holds open is inside); a worktree whose branch is merged is removed
-// instead: the branch is on origin, its reflog shows a commit the lane made (a fast-forward, reset or pull alone never
-// counts), and its head is on the default branch. A detached worktree is never removed, except (B-200-T01) a coding
+// instead: its reflog shows a commit the lane made (a fast-forward, reset or pull alone never counts) since the branch
+// was last created or renamed, and its head is on the default branch; it stays, named, when it holds ignored files that
+// no command rebuilds. A detached worktree is never removed, except (B-200-T01) a coding
 // job's as a job runner makes it (`<repo>.worktrees/job-<id>`, detached, its branch coding/<id>) whose branch has
 // a commit the job made there, all its commits on the default branch, and which the job runner's
 // database (worktreeSweep.jobsDatabase in .harness.json, a SQLite file opened read only; optional) does not show
 // running, interrupted or able to resume; a job with no commits of its own may still resume, so it stays. A dry run (the
 // default) only says what it would do. It never touches the primary checkout, a locked worktree, a dirty or unpushed
-// one, or one a process uses (lsof, else /proc; when neither answers, none is touched), and checks the processes again
+// one, or one a process uses (lsof, else /proc; when neither gives a whole list, none is touched), and checks the processes again
 // just before it acts.
 // F-147-T03: `--check-disk` (and diskCheck, which deps:install runs first) refuses heavy work below disk.minFreeGB of
 // free space (.harness.json, default 10; 0 turns it off): exit 1 below it, 2 on an invalid setting.
@@ -114,36 +115,40 @@ const lsofName = (name) =>
     .replace(/(?:\\x[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('\\x', ''), 'hex').toString('utf8'))
     .normalize();
 
-/** Every process's working folder and open files ({ pid, path }): lsof (-n -P: no name lookups, so it is quick), else
- * /proc; null when neither answers. */
-export function processFiles() {
-  const r = spawnSync('lsof', ['-w', '-n', '-P', '-Fpn'], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
-  if (r.stdout) {
-    const out = [];
+/** Every process's working folder and open files ({ pid, path }): lsof (-n -P: no name lookups, so it is quick), or
+ * /proc where lsof is not installed; null when there is no whole list: lsof failed, was stopped or took longer than
+ * timeout (ms), or this process itself is not in it (review of #681). */
+export function processFiles({ timeout = 60_000 } = {}) {
+  const r = spawnSync('lsof', ['-w', '-n', '-P', '-Fpn'], {
+    encoding: 'utf8',
+    maxBuffer: 512 * 1024 * 1024,
+    timeout,
+    killSignal: 'SIGKILL',
+  });
+  const out = [];
+  if (r.error?.code !== 'ENOENT') {
+    if (r.error || r.status !== 0) return null;
     let pid;
     for (const line of r.stdout.split('\n'))
       if (line[0] === 'p') pid = Number(line.slice(1));
       else if (line[0] === 'n' && line[1] === '/') out.push({ pid, path: lsofName(line.slice(1)) });
-    return out;
-  }
-  if (!existsSync('/proc')) return null;
-  const out = [];
-  for (const pid of readdirSync('/proc').filter((p) => /^\d+$/.test(p)))
-    try {
-      out.push({ pid: Number(pid), path: readlinkSync(`/proc/${pid}/cwd`) });
-      for (const fd of readdirSync(`/proc/${pid}/fd`))
-        try {
-          out.push({ pid: Number(pid), path: readlinkSync(`/proc/${pid}/fd/${fd}`) });
-        } catch {
-          /* closed meanwhile */
-        }
-    } catch {
-      /* gone, or not ours to read */
-    }
-  return out;
+  } else if (existsSync('/proc'))
+    for (const pid of readdirSync('/proc').filter((p) => /^\d+$/.test(p)))
+      try {
+        out.push({ pid: Number(pid), path: readlinkSync(`/proc/${pid}/cwd`) });
+        for (const fd of readdirSync(`/proc/${pid}/fd`))
+          try {
+            out.push({ pid: Number(pid), path: readlinkSync(`/proc/${pid}/fd/${fd}`) });
+          } catch {
+            /* closed meanwhile */
+          }
+      } catch {
+        /* gone, or not ours to read */
+      }
+  return out.some((f) => f.pid === process.pid) ? out : null;
 }
 /** The first process ({ pid, path }) that uses the folder, a real path; undefined when none does; null when that cannot
- * be told: no process list, or a name lsof writes in a form of its own (a backslash or a control character). Only
+ * be told: no whole process list, or a name lsof writes in a form of its own (a backslash or a control character). Only
  * undefined means free. */
 export function processUsing(files, dir) {
   if (files === null || /[\\\p{Cc}]/u.test(dir)) return null;
@@ -240,17 +245,23 @@ function jobUnmerged(root, w, main, tip, id) {
   return null;
 }
 
+// The branch starts again for another task: `git branch -m`, or created anew over an old one (`-B`, `branch -f`).
+const RESTARTED = /^branch: (?:renamed|reset) /i;
+
 // Merged: the lane authored a commit (its reflog has a commit, commit (amend) or commit (merge) entry; a fast-forward,
 // reset or pull alone never counts, re-check of #551), and its head is on the default branch. B-210: the lander deletes
 // a merged branch on origin; without it there, such a commit must still be in the branch, so it landed too (a lane that
-// dropped its commit and followed the default branch has landed nothing).
+// dropped its commit and followed the default branch has landed nothing). Only what the branch did since it was last
+// renamed or created anew counts (review of #681).
 function merged(root, w, main, tip) {
   if (!tip || w.detached || !w.branch || w.branch === main) return false;
   if (!ancestor(root, w.head, tip)) return false;
   const log = git(root, 'reflog', 'show', '--format=%H %gs', `refs/heads/${w.branch}`) ?? '';
-  const made = log.split('\n').filter((entry) => AUTHORED.test(entry.slice(entry.indexOf(' ') + 1)));
+  const entries = log.split('\n').map((entry) => [entry.split(' ')[0], entry.slice(entry.indexOf(' ') + 1)]);
+  const restart = entries.findIndex(([, message]) => RESTARTED.test(message));
+  const made = entries.slice(0, restart < 0 ? undefined : restart).filter(([, message]) => AUTHORED.test(message));
   if (git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return made.length > 0;
-  return made.some((entry) => ancestor(root, entry.split(' ')[0], w.head));
+  return made.some(([commit]) => ancestor(root, commit, w.head));
 }
 
 function defaultBranch(root) {
@@ -263,11 +274,28 @@ function defaultBranch(root) {
   return git(root, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD')?.replace(/^origin\//, '') ?? 'main';
 }
 
-// Seconds since the epoch of the last HEAD move in this worktree or the last change to its installs.
+// Milliseconds since the epoch of the last HEAD move in this worktree (its reflog entry's date, not the commit's: an old
+// commit can be checked out just now) or the last change to its installs. An unreadable date counts as now.
 function lastTouched(w) {
-  const times = [Number(git(w.path, 'log', '-g', '-1', '--format=%ct', 'HEAD')) * 1000 || 0];
+  const moved = git(w.path, 'log', '-g', '-1', '--date=unix', '--format=%gd', 'HEAD')?.match(/@\{(\d+)\}$/)?.[1];
+  const times = [moved ? Number(moved) * 1000 : Date.now()];
   for (const p of w.installs) times.push(statSync(join(w.path, p)).mtimeMs);
   return Math.max(...times);
+}
+
+// What a build, a test run, the harness or the system writes again: never a reason to keep a landed worktree.
+const REBUILT =
+  /(?:^|\/)(?:node_modules\/?|dist\/|\.angular\/|\.cache\/|coverage\/|\.DS_Store)$|^(?:docs\/BACKLOG\.md|\.test-report\.txt|\.test-timings\.txt)$/;
+/** The files and folders git ignores in a clean worktree that nothing rebuilds (local settings, notes): `git worktree
+ * remove` deletes them without a word. Null when git does not answer. */
+function ignoredFiles(dir) {
+  const out = git(dir, 'status', '--porcelain', '--ignored=matching', '--untracked-files=all', '-z');
+  if (out === null) return null;
+  const paths = out
+    .split('\0')
+    .filter(Boolean)
+    .map((entry) => entry.slice(3));
+  return paths.filter((p) => !REBUILT.test(p) && !(p.endsWith('/') && !readdirSync(join(dir, p)).length));
 }
 
 /** Judge each worktree and, with apply, act: { path, branch, installs, kb, state, action }. db: the job runner's
@@ -294,11 +322,11 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     if (w.locked) return keep('locked');
     const inside = processUsing(files, w.path);
     if (inside === null)
-      return keep('processes cannot be checked (no lsof or /proc, or a path that cannot be compared)');
+      return keep('processes cannot be checked (no whole list from lsof or /proc, or a path that cannot be compared)');
     if (inside) return keep(`process ${inside.pid} uses it`);
     // Review of #551: the first scan can be minutes old by the time this worktree's turn comes; look again.
     const stillFree = () => processUsing(probe(), w.path) === undefined;
-    if (git(w.path, 'status', '--porcelain') !== '') return keep('uncommitted changes');
+    if (git(w.path, 'status', '--porcelain', '--untracked-files=all') !== '') return keep('uncommitted changes');
     if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);
@@ -313,13 +341,22 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
       }
     };
     // Why a coding job's worktree is not removed, said with whatever is done instead.
-    const why = active() || (tip && id && w.detached ? jobUnmerged(root, w, main, tip, id) : null);
-    if (!why && ((tip && id && w.detached) || merged(root, w, main, tip))) {
+    let why = active() || (tip && id && w.detached ? jobUnmerged(root, w, main, tip, id) : null);
+    const landed = !why && ((tip && id && w.detached) || merged(root, w, main, tip));
+    if (landed) {
+      const own = ignoredFiles(w.path);
+      if (own === null) why = 'merged, but its ignored files cannot be read';
+      else if (own.length)
+        why = `merged, but it holds ignored files: ${own.slice(0, 5).join(', ')}${own.length > 5 ? ` and ${own.length - 5} more` : ''}`;
+    }
+    if (landed && !why) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
       const since = active();
       if (since) return keep(since);
-      const r = spawnSync('git', ['-C', root, 'worktree', 'remove', w.path], { encoding: 'utf8' });
+      const r = spawnSync('git', ['-C', root, '-c', 'status.showUntrackedFiles=all', 'worktree', 'remove', w.path], {
+        encoding: 'utf8',
+      });
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
     if (!w.installs.length) return keep(why ?? 'no installs');
