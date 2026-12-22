@@ -299,7 +299,7 @@ const words = (command, depth = 0) =>
   parts(command).flatMap(({ text, subs }) => {
     if (!text) return [];
     const w = wordsOf(text);
-    const inner = w.filter((x, i) => /\s/.test(x) && (w[i - 1] === '-c' || w[i - 1] === 'eval'));
+    const inner = w.filter((x, i) => /\s/.test(x) && (/^-\w*c$/.test(w[i - 1]) || w[i - 1] === 'eval'));
     return [w, ...(depth < 2 ? [...inner, ...subs].flatMap((x) => words(x, depth + 1)) : [])];
   });
 
@@ -336,8 +336,8 @@ const commandAt = (w) => {
   return i;
 };
 function ghRule(w) {
-  let at = commandAt(w);
-  if (w[at] !== 'gh') return null;
+  let at = startOf(w);
+  if (!/(^|\/)gh$/.test(w[at] ?? '')) return null;
   // gh's global flags before the subcommand: -R/--repo take a value
   for (at++; w[at]?.startsWith('-'); at++) if (/^(-R|--repo)$/.test(w[at])) at++;
   const [sub, verb] = w.slice(at);
@@ -361,7 +361,7 @@ function ghRule(w) {
 }
 
 // B-218: where a command starts, past the words that run the next one and their options
-const RUNS_NEXT = /^(nice|timeout|caffeinate|corepack|if|elif|while|until)$/;
+const RUNS_NEXT = /^(nice|timeout|caffeinate|xargs|corepack|if|elif|while|until)$/;
 const startOf = (w) => {
   let i = 0;
   while (/^\w+=/.test(w[i]) || WRAPPERS.has(w[i]) || RUNS_NEXT.test(w[i]))
@@ -510,7 +510,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
       const ok = approves(w);
       const gh = ghRule(w);
       if (gh && !ok(gh)) found.push(refusal(gh, `\`${w.join(' ')}\``));
-      const at = w.findIndex((x, i) => x === 'push' && w.slice(0, i).includes('git'));
+      const at = w.findIndex((x, i) => x === 'push' && w.slice(0, i).some((g) => /(^|\/)git$/.test(g)));
       if (at < 0) continue;
       const args = w.slice(at + 1),
         flags = args.filter((a) => a.startsWith('-'));
