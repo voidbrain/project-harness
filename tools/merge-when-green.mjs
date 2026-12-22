@@ -108,10 +108,12 @@
 //
 // F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
 // lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
-// stale as above (two waiting landers never both take it: the link into place decides, and a lander that finds the
-// other name held lets go of the one it took before it waits), then lands its own PRs. It never joins the running
-// lander's train. A failing git fetch of a train waits a round and is retried, ten times at most (patient), so
-// no one fetches by hand first.
+// stale as above, then lands its own PRs. Of two waiting landers one takes it: the link into place decides under each
+// of the two names, and a lander that finds the other name held lets go of the one it took before it waits. It never
+// joins the running lander's train. A failing git fetch of a train waits a round and is retried, ten times at most
+// (patient), so no one fetches by hand first. F-162-T02: with an unknown repository, which has one lock name only,
+// --wait is refused (exit 64). There is no order among waiters and no time limit: every ten rounds a waiter names the
+// holder and how long it has waited, so a holder that hangs is seen.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -171,6 +173,11 @@ const resolveRepo = () => {
   return null;
 };
 const repoSlug = resolveRepo();
+// F-162-T02: an unknown repository has one lock name, and with one name two landers can take over the same stale lock
+if (wait && !repoSlug) {
+  console.error('--wait needs to know the repository: set GH_REPO=<owner>/<repo>');
+  process.exit(64);
+}
 // B-154: a train is built in a worktree of the checkout the lander runs in, so it needs a checkout of the repository:
 // an origin naming the same owner/name (a local path counts, as in the tests).
 const inCheckout = (() => {
@@ -270,16 +277,25 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
   };
   // F-162-T01: one try at both names; null when this lander holds them, else why not. A lock this try took is let go
   // before the caller waits, so two waiters holding one name each never wait on each other.
+  const unread = new Set(); // the names this lander could not read in its last round
   const acquire = () => {
     const busy = (why) => {
       for (const file of locks) if (read(file)?.pid === process.pid) rmSync(file, { force: true });
       return why;
     };
     for (const file of locks) {
-      if (take(file)) continue;
+      if (take(file)) {
+        unread.delete(file);
+        continue;
+      }
       const held = read(file);
-      // the running lander ended between the two lines above: its lock is gone, so a waiting lander looks again
-      if (wait && !held && !existsSync(file)) return busy('another lander let go of the landing queue just now');
+      // F-162-T02: the running lander can end, and another waiter take the lock, between the two lines above: a waiting
+      // lander refuses only a lock it cannot read in two rounds in a row
+      if (wait && !held && !unread.has(file)) {
+        unread.add(file);
+        return busy('another lander let go of the landing queue just now');
+      }
+      if (held) unread.delete(file);
       if (!Number.isInteger(held?.pid))
         refuse(`the landing queue's lock ${file} cannot be read (a lander may be writing it; remove it if none runs)`);
       if (alive(held.pid))
@@ -310,8 +326,11 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
   };
   let busy = acquire(),
     said;
-  while (busy && wait) {
+  const since = Date.now();
+  for (let round = 0; busy && wait; round++) {
     if (busy !== said) console.log(`waiting for the landing queue (--wait): ${busy}`);
+    else if (round % 10 === 0)
+      console.log(`still waiting after ${Math.round((Date.now() - since) / 1000)} s (--wait): ${busy}`);
     said = busy;
     await new Promise((r) => setTimeout(r, every * 1000));
     busy = acquire();
