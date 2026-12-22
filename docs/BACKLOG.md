@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 25.75 h across 24 open steps of 7 features and 7 other records. Generated from the task files.
+**Remaining effort:** 31.75 h across 26 open steps of 8 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -900,6 +900,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-206"></a>[🐞 B-206](#top)
+
+**merge-when-green lands a single PR whose own run was only partial, with no full run before main**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-206-T01 — A train of one whose PR run was partial becomes a real train (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | With scoped checks a PR runs only the tests its change selects, and the full suite is meant to run in the train. The lander merges a single ready PR directly (landTrain: members.length === 1 watches that PR and merges it) and counts skipped jobs as passed, so such a PR reaches main with no full run before it. Found 2026-12-22 while adding selected browser tests to Bricks (bricks:B-084-T08, which waits for this). 𖣂 NERV has it today: its PRs run quick CI and only train/* branches run the full suite (nerv:B-509). |
+| **Reproduce** | In a project with scoped checks, run merge-when-green on one green code PR while no other PR is ready: it is merged directly and no train/* run exists for it. |
+| **Check** | One ready PR whose run was partial gets a train branch of its own and lands on that train's full run; a PR whose run was full, and a records-only PR, still land directly. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-206-t01"></a>B-206-T01 — A train of one whose PR run was partial becomes a real train (failing test first) | — | 0 h | 3 h | Planned | templates-and-rules | PR #675 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-206.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-206-T01: PR #675 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="f-155"></a>[✨ F-155](#top)
 
 **Evidence, PR history and check results live on the step's JSON; the evidence and reconciliation logs are frozen**
@@ -1234,6 +1275,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-165"></a>[✨ F-165](#top)
+
+**A push to main skips the CI jobs its train or PR just passed on the same tree**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-165-T01 — The CI template and this repository skip a main run whose exact tree already passed in full (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | main repeats the whole CI on a tree the PR or train passed minutes before. Measured 2026-12-22 on the last 20 completed main runs of ci.yml: in this repository all 20 had the same tree with every job passed (45 min, 20 jobs); Bricks 20 of 20 (1804 min, 200 jobs), Grover 20 of 20 (74 min, 60 jobs), NERV 20 same trees, 11 with every job main ran (25 of 47 min, 66 jobs). Bricks has a working version: bricks:B-084-T07, voidbrain/bricks#608, tools/browser-plan.mjs. |
+| **Reproduce** | Compare the tree of a merge commit on main with the tree of its second parent, then the jobs of the two CI runs. |
+| **Check** | A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-165-t01"></a>F-165-T01 — The CI template and this repository skip a main run whose exact tree already passed in full (failing test first) | — | 0 h | 3 h | Planned | templates-and-rules | PR #675 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-165.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-165-T01: PR #675 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
