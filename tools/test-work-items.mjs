@@ -3564,6 +3564,38 @@ test('F-155-T02: a step carries evidence and results; a malformed entry is refus
   ])
     assert.throws(() => (step('F-001-T01', more), taskCatalog(root, planned)), /Invalid (evidence|results)/);
 });
+// F-155-T02: evidence moves onto its step verbatim, so it may cite a review or a test; shown in the record's PR / evidence
+// cell it must not stand in for the record's own citation (F-066), which check-backlog reads by its label.
+test("F-155-T02: a step's evidence and results never read as the record's own Review: or Test: citation", (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n| PR / evidence | — |\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const label = /(?:^|[\s;(*])(?:No review|Review|No test|Test)(?:\*\*)?:/; // check-backlog.mjs, evidence()
+  for (const said of ['Review: APPROVE', 'No review: small', 'Test: covered', 'No test: docs only']) {
+    json(join(root, config.tasks, 'F-001-T01.json'), {
+      ...task('F-001-T01'),
+      parent: 'F-001',
+      effort,
+      evidence: [{ date: '2026-12-01', text: said }],
+      results: [{ date: '2026-12-02', by: 'a | b', kind: 'live', result: said }],
+    });
+    const row = renderLedger(root, planned)
+      .split('\n')
+      .find((line) => line.startsWith('| PR / evidence |'));
+    assert.match(row, /evidence: 1 entry, newest 2026-12-01 /);
+    assert.doesNotMatch(row, label, said);
+    assert.equal(row.split('|').length, 4, 'one cell, whatever the names hold');
+  }
+});
 // F-129-T01: an optional `relates` list settles a close match found by check:overlap.
 test('F-129-T01: a step may say how it relates to another; a malformed note is refused', (t) => {
   const root = fixture(t);
