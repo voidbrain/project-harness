@@ -532,7 +532,7 @@ They move into docs/archive/backlog-2026.md, because work:close still does that 
 
 ## 2026-12-22 — main `3329757`
 
-Closing sweep for release v14.13.0, records only. PRs #683 to #694 and #696 to #700 merged on green CI.
+Closing sweep for release v14.13.0, records only (#701). PRs #683 to #694 and #696 to #700 merged on green CI.
 
 Closed 21 steps that waited only for a release: each fix is in v14.13.0, its PR had an approved review and green CI, and CI is green on main at the tag. With them 16 records close: B-200, B-203 to B-206, B-208, B-209, B-212, B-213, B-217 to B-219 and F-162 to F-165. B-215-T02, F-155-T02 and F-155-T05 close too; their records stay open for other steps.
 
