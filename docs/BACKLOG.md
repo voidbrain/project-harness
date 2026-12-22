@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 25.25 h agent + 0.5 h owner across 21 open steps of 6 features and 6 other records. Generated from the task files.
+**Remaining effort:** 25.5 h agent + 0.5 h owner across 22 open steps of 6 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -516,6 +516,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-223-T01: PR #702 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-226"></a>[🐞 B-226](#top)
+
+**README describes the lander, the worktree sweep, the backlog view and the audits as they are**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-226-T01 — README describes the lander, the worktree sweep, the backlog view and the audits as they are (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | README.md says merge-when-green merges PRs one by one (merge trains are the default), misses tools/worktree-sweep.mjs, links docs/BACKLOG.md (not on main), names the 31 October audit as the current one, gives v2.2.2 as the example release, and says tools/bricks-shell.mjs uses the range of the Bricks page (the tool's own range is older). |
+| **Reproduce** | Read README.md beside core/tools/ and docs/audits/ on origin/main (2026-12-23). |
+| **Check** | Each sentence matches the tools; README names no release number or audit date that goes stale; npm run check:template passes. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-226-t01"></a>B-226-T01 — README describes the lander, the worktree sweep, the backlog view and the audits as they are | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #707 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-226.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-226-T01: PR #707 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
