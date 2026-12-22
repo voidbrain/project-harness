@@ -3755,6 +3755,75 @@ test('B-204-T01: an emoji, a regular expression or the place of the type does no
   );
 });
 
+// B-205-T01: the hand-built role rule reads markup: a role in a selector string passed to a query or in a comment is
+// not hand-built UI; one in a template (also a string template), a host object or [attr.role] is.
+test('B-205-T01: check-conventions counts a role in markup, not one in a query string or a comment', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    '.harness.json': { conventions: { uiRoles: 'ui-roles.json' } },
+    'ui-roles.json': {
+      roles: [
+        { role: 'menu', part: 'bx-menu', match: ['[role=menu]'] },
+        { role: 'switch', part: 'bx-switch', match: ['[role=switch]'] },
+        { role: 'listbox', part: 'bx-listbox', match: ['[role=listbox]'] },
+        { role: 'dialog', part: 'bx-dialog', match: ['dialog'] },
+      ],
+    },
+    'src/app/prose.ts': [
+      '// a menu: role="menu"',
+      '/** a switch: role="switch" or <dialog> */',
+      `const a = document.querySelector('[role="menu"]');`,
+      `const b = el.closest('[role=dialog]');`,
+      `const c = ['[role="listbox"]', "<dialog>"];`,
+      '',
+    ].join('\n'),
+  });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, {
+    'src/app/real.ts': [
+      "import { Component } from '@angular/core';",
+      '@Component({',
+      "  selector: 'app-x',",
+      '  template: `<div role="menu"></div>`,',
+      `  host: { role: 'switch', '[attr.role]': "'listbox'" },`,
+      '})',
+      'export class X {}',
+      '',
+    ].join('\n'),
+    'src/app/real.html': `<div [attr.role]="'menu'"></div>\n`,
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.doesNotMatch(r.out, /prose\.ts/);
+  assert.deepEqual(
+    [...r.out.matchAll(/^(\S+): hand-built (\w+):/gm)].map((m) => `${m[1]} ${m[2]}`).sort(),
+    ['src/app/real.html:1 menu', 'src/app/real.ts:4 menu', 'src/app/real.ts:5 listbox', 'src/app/real.ts:5 switch'],
+    r.out,
+  );
+  // a baseline written for the old counts falls: the project is told to write it again
+  write(dir, {
+    'docs/ui-baseline.json': {
+      version: 1,
+      total: 5,
+      files: {
+        'src/app/prose.ts': { menu: 1 },
+        'src/app/real.html': { menu: 1 },
+        'src/app/real.ts': { listbox: 1, menu: 1, switch: 1 },
+      },
+    },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /hand-built UI went down to 4 \(baseline 5\).*--baseline/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
