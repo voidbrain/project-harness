@@ -52,6 +52,18 @@ test("a PR in a task's prs passes", (t) => {
   assert.equal(run(pr(42)).status, 0);
 });
 
+// F-155-T03: a merge train names itself in the history of the steps it lands.
+test("a train or PR in a step's history passes", (t) => {
+  const run = project(t, {
+    'docs/work/tasks/F-001-T01.json': JSON.stringify({
+      history: [{ date: '2026-12-02', text: 'Landed', pr: 41, train: 42 }],
+    }),
+  });
+  assert.equal(run(pr(42)).status, 0);
+  assert.equal(run(pr(41)).status, 0);
+  assert.equal(run(pr(4)).status, 1);
+});
+
 test('a PR named in the archive or in an authored ledger passes', (t) => {
   assert.equal(project(t, { 'docs/archive/backlog-2026.md': 'Closed in #42.\n' })(pr(42)).status, 0);
   assert.equal(project(t, { 'docs/BACKLOG.md': '| PR / evidence | #42 |\n' })(pr(42)).status, 0);

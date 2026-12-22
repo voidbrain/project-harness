@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T17:39:41.679Z",
+  "reviewed": "2026-12-22T18:56:12.808Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -13,7 +13,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "9fd895a6bf4f61f53ae52bfdf94ed087543db2e401f2274043bb80bcc878806a",
     "core/tools/check-audits.mjs": "58c5c9ae5ecb9a52f1163da3c0a4cf35f65ce94b0c572ff66ebd28a4cf36f397",
-    "core/tools/check-freshness.mjs": "cf7d5fe913e6ec565518deb5ebb354aa12e6e79cfc5874807385d698d8d49bc9",
+    "core/tools/check-freshness.mjs": "78227214516ee229813cccedb7d4655316a4ffd294317266f7c45cf0cfb6c07d",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f8ffb63261875acb0b8c5b9e0795bdcb337d72e6ddd00e158",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "469144d2a9b86aeda7eb0c443d275252999be99603b289d67999825f61fabc8e",
@@ -30,7 +30,7 @@
     "docs/agents/change-impact.md": "c6b7748bac2022ee9f860e6282f5039fe14ff5e1a82e97383221a703d3ff712b",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
-    "docs/agents/parallel-work-landing.md": "8d19979ec6e57cc9b16bc2eea8a16be3c57ae7e5748fc6a510c45a3097c511fa",
+    "docs/agents/parallel-work-landing.md": "1fb0503477f8c30f06326dee31372e66d0a07f58b5a8678c685194a93dddbbe6",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "c1074cf225c877cc5414d5797fd6e4747d4ff66cfcd80f85d2eeceb5e04eb3b4",
     "docs/agents/parallel-work-tasks.md": "f440a64747c2ecec3f39540ee43b38e6945ccc70f205d1f05c7cf4dadb5853c4",
@@ -58,18 +58,18 @@
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
     "docs/apply/write-tools.md": "57564c815e26573e77b10166a05baa10a53686f5f5042d529a7238d60d9bf361",
-    "docs/backlog/closure.md": "1192daba27769f67d59c126cdd511c0d590747fceaf0dfa7ba31de019a5eae88",
+    "docs/backlog/closure.md": "a1028b3559d5f60444571cf64c7a41b880a2d5f3bfd2ccc39325ee993c77b5f2",
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
     "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
     "docs/backlog/feature-plans.md": "d93b9c93239d699fcad6e51d59a8ccc4b0f78b0e4ba7500a0cedb9bdc2fc05f5",
     "docs/backlog/human-action.md": "b260512f54a80f0cda65e7b3ff9a45d3b8005de8653071d62b285bd57637c68a",
-    "docs/backlog/ledger-header.md": "4a3186cfe396b2c9694feb7f366256fa4f162a5bfc6adff0919b37c519ab9961",
+    "docs/backlog/ledger-header.md": "e876991e9f7c4d87f99338094586a506dd6162b5935e85e4606663f3ef441104",
     "docs/backlog/ordering.md": "e301f0fcfc895ec535ae33e9f27cb6313debc39acaa35e465deab3db62320d39",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records-json.md": "f79f01c2e89c77b070495526ae2474d48d9a1a428d77daff675a77be05df3919",
-    "docs/backlog/records.md": "b2f7aa69d585e48cf3debe8c360b4708fa671c7c3436e30f5d82244423ffd109",
+    "docs/backlog/records-json.md": "06780ff765f43a3bf986966bdfdb6e351186ec842471471546601f335d4d90f9",
+    "docs/backlog/records.md": "94cebcea0322773f08a9137cfe064819ca2ada94a3fecf29f7628dcc5220ed48",
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "de5ef40446e83ae012fa164fc6df57c328cbe534ed88a205956852e80871cc3b",
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
@@ -715,6 +715,12 @@
       "disposition": "implemented",
       "target": "core/tools/check-backlog.mjs",
       "evidence": "F-155-T06 (#697): a history entry's commit must be a string in check:backlog and the task catalog, from the review of #694; tests first; no rule changed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-155-T03 (#699): a merge train records its landing in the history of the steps that name its members, and check-pr-record, check-freshness and reconcile-draft read it; the reconciliation log still counts until F-155-T07, so no train is refused; from its review, a project on a Harness before 14.13.0 and a member that no step names still go in the log; tests first; the rule pages say the same and no requirement is removed"
     }
   ]
 }
