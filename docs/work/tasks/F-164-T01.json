@@ -51,7 +51,12 @@
     "agentHours": 4
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 676,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "agent-speed"
   ]
