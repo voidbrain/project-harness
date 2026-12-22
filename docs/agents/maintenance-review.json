@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T17:19:59.890Z",
+  "reviewed": "2026-12-22T17:22:51.721Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -69,7 +69,7 @@
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records-json.md": "f79f01c2e89c77b070495526ae2474d48d9a1a428d77daff675a77be05df3919",
-    "docs/backlog/records.md": "fb51c42179e4caf6a0db759ae0ea5029d7552149d417ed205cbcad6b5079e451",
+    "docs/backlog/records.md": "b2f7aa69d585e48cf3debe8c360b4708fa671c7c3436e30f5d82244423ffd109",
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "de5ef40446e83ae012fa164fc6df57c328cbe534ed88a205956852e80871cc3b",
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
@@ -705,10 +705,10 @@
       "evidence": "F-155-T05 and F-155-T06 (#694): check:backlog reads a UI step's side-by-side in its evidence field, and a step can hold its landing history (history), checked and only growing like evidence; the task catalog and the backlog index carry it; tests first; feature-plans.md, records.md, records-json.md and parallel-work-tasks.md name the fields; no safeguard removed, nothing writes history yet"
     },
     {
-      "kind": "tool",
+      "kind": "rule",
       "disposition": "implemented",
-      "target": "docs/apply/upgrades/14-13.md",
-      "evidence": "Release 14.13.0: upgrade note with the B-205-T01 text from #695 and the order for evidence, results and history (Coordinator first), linked from APPLY.md; write-ci.md gets a missing comma; no rule changed"
+      "target": "core/docs/backlog/records.md",
+      "evidence": "Release 14.13.0 (#696): the upgrade notes 14-12 and 14-13, records.md and the record budget warning of check:backlog say that evidence, results and history wait until the coordinator's running service accepts them; the note carries the B-205-T01 text from #695. A limit in time on the F-155 rule; no requirement removed"
     }
   ]
 }
