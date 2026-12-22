@@ -1,6 +1,6 @@
 # Project harness backlog
 
-Current work ledger, reviewed 21 December 2026 against main `3c23d1e`. Sweep 2 #643, records only: PRs #634–#642 since bd7de00 merged on green CI. Closed B-201-T01 (#635, #640) and F-157-T02 (#638), both released in 14.9.1; records stay in place.
+Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643–#648, #650–#658, #662–#666 since 3c23d1e merged on green CI; the train #653 has its own entry above. #649, #659 and #661 were closed unmerged; #660 is open.
 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
@@ -371,7 +371,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #655 recorded; PR #656 ready; PR #658 recorded |
+| 🟢 Small | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #655 recorded; PR #656 ready; PR #658 recorded; PR #667 recorded |
 | 🟢 Small | **Total** | 4 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
@@ -389,7 +389,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-156-T02: PR #655 recorded; PR #656 ready; PR #658 recorded. — |
+| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-156-T02: PR #655 recorded; PR #656 ready; PR #658 recorded; PR #667 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -613,7 +613,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-161-t01"></a>F-161-T01 — One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #662 recorded |
+| 🟢 Small | <a id="f-161-t01"></a>F-161-T01 — One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #662 recorded; PR #667 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -623,7 +623,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-161-T01: PR #662 recorded. — |
+| PR / evidence | Steps: F-161-T01: PR #662 recorded; PR #667 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
