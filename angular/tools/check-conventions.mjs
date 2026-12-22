@@ -1,7 +1,7 @@
 // The stack conventions (docs/agents/angular.md) a script can check, and exports nothing uses. A rule nobody checks drifts.
 // Heuristic: the rules are text patterns and the unused-export count is a word count, not type analysis, so a match in a
-// string, an alias or a same-named identifier can mislead it; only the avoid-any rule reads the parsed code. ESLint owns
-// what it can check; a false result here is fixed in this script (a release), never silenced in the code.
+// string, an alias or a same-named identifier can mislead it; the avoid-any and hand-built role rules use the parser.
+// ESLint owns what it can check; a false result here is fixed in this script (a release), never silenced in the code.
 import {
   existsSync,
   readFileSync,
@@ -558,44 +558,23 @@ if (ui.roles !== undefined) {
   }
   // HTML comments are blanked (line breaks kept), so commented-out markup is not reported.
   const uncommented = (code) => code.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
-  // B-205: the markup of a .ts file: its comments, and every string or regular expression that is not a template or the
-  // value of a role property (`role: 'menu'`, `'[attr.role]': …`), are blanked (line breaks kept); a role in a query's
-  // selector string or in prose is not hand-built UI. Only a file that has something to count is parsed.
-  const MARKUP_PROPERTY = /^(?:template|\[?(?:attr\.)?role\]?)$/;
-  const TEXT_KINDS = new Set([
-    ts.SyntaxKind.StringLiteral,
-    ts.SyntaxKind.NoSubstitutionTemplateLiteral,
-    ts.SyntaxKind.TemplateHead,
-    ts.SyntaxKind.TemplateMiddle,
-    ts.SyntaxKind.TemplateTail,
-    ts.SyntaxKind.RegularExpressionLiteral,
-  ]);
+  // B-205: in a .ts file the comments, which are all the parser leaves between two tokens, and the regular expressions
+  // are blanked too. Every string stays: a template may be held in a constant or set as innerHTML.
   const markupOf = (file, patterns) => {
     const code = text[file];
-    if (!file.endsWith('.ts')) return uncommented(code);
-    if (!patterns.some((p) => new RegExp(p.source, p.flags).test(code))) return code;
+    if (!file.endsWith('.ts') || patterns.every((p) => code.search(p) < 0))
+      return uncommented(code);
     const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
-    const out = code.split(''); // UTF-16 units, as the parser's positions are
-    const blank = (from, to) => {
-      for (let i = from; i < to; i++) if (out[i] !== '\n' && out[i] !== '\r') out[i] = ' ';
+    let out = '';
+    const visit = (node) => {
+      const children = node.getChildren(source).filter((child) => !ts.isJSDoc(child)); // comments too
+      for (const child of children) visit(child);
+      if (children.length) return;
+      const kept = ts.isRegularExpressionLiteral(node) ? node.end : node.getStart(source);
+      out += code.slice(out.length, kept).replace(/[^\n]/g, ' ') + code.slice(kept, node.end);
     };
-    const visit = (node, kept) => {
-      const name = ts.isPropertyAssignment(node) ? node.name : undefined;
-      const keep =
-        kept ||
-        (name !== undefined &&
-          (ts.isIdentifier(name) || ts.isStringLiteral(name)) &&
-          MARKUP_PROPERTY.test(name.text));
-      const children = node.getChildren(source);
-      if (!children.length) {
-        for (const c of ts.getLeadingCommentRanges(code, node.getFullStart()) ?? [])
-          blank(c.pos, c.end);
-      }
-      if (!keep && TEXT_KINDS.has(node.kind)) blank(node.getStart(source), node.getEnd());
-      for (const child of children) visit(child, keep);
-    };
-    visit(source, false);
-    return out.join('');
+    visit(source);
+    return uncommented(out);
   };
   const used = new Set();
   // F-139-T04: counted, not reported, once docs/ui-baseline.json exists or --baseline writes it the first time
@@ -604,10 +583,11 @@ if (ui.roles !== undefined) {
   const ledger = existsSync(ledgerFile) || writing ? ledgerFile : null;
   const counts = {};
   for (const { role, part, match } of roles ?? []) {
+    // [role=menu] in a selector (a query, a style) is no markup; [role]="…" and [attr.role]="…" are bindings (B-205)
     const builds = match.map((m) =>
       m.startsWith('[role=')
         ? new RegExp(
-            `(?<![\\w-])(?:attr\\.)?role\\]?["']?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
+            `(?<![\\w-])(?:\\[(?:attr\\.)?role\\]|(?<!\\[\\s*)(?:attr\\.)?role)["']?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
             'gi',
           )
         : new RegExp(`<${m}(?=[\\s>/])`, 'gi'),
