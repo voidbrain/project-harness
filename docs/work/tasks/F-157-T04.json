@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-157-T04",
+  "parent": "F-157",
+  "title": "Owner decides: may the registry check start from today's gaps instead of listing every one",
+  "goal": "Owner decides: may the registry check start from today's gaps instead of listing every one",
+  "status": "planned",
+  "acceptance": [
+    "The question, from 2026-12-22: on 2026-12-19 you approved that every shared type is listed, or allowed with a reason. NERV has 387 that are not. May a project save today's gaps once, in a list that can only get shorter, while every new shared type must be listed? Yes: F-157-T03 is built (2 h) and NERV needs about 3 h. No: NERV lists or allows all 387 first (about 8 h more) and F-157-T03 is dropped",
+    "The owner's answer is written here with its date and words, then this step closes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-22: one yes/no answer. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 687,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ],
+  "ownerLink": "docs/work/records/F-157.md#notes"
+}
