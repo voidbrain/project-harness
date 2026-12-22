@@ -1613,7 +1613,17 @@ export function overlaps(a, b) {
     (b.endsWith('/**') && (a === b.slice(0, -3) || a.startsWith(b.slice(0, -2))))
   );
 }
-export function taskCatalog(root, config) {
+/** The step files, checked. `edits` (file name to step) stands in for files not written yet; an error names its file. */
+export function taskCatalog(root, config, edits = {}) {
+  const at = {};
+  try {
+    return readCatalog(root, config, edits, at);
+  } catch (e) {
+    if (at.file && !e.message.includes(at.file)) e.message += `: ${at.file}`;
+    throw e;
+  }
+}
+function readCatalog(root, config, edits, at) {
   const ledger = renderLedger(root, config, false),
     parents = new Set(
       [...ledger.matchAll(/^### (?:<a id="[fb]-\d+"><\/a>)?(?:\[(?:✨|🐞) )?([BF]-\d{3})(?:\]\(#top\))?$/gm)].map(
@@ -1649,8 +1659,9 @@ export function taskCatalog(root, config) {
     tasks = [];
   if (!existsSync(dir)) return { version: 1, tasks, profiles: profiles.profiles };
   for (const file of readdirSync(dir).sort()) {
+    at.file = file;
     if (!/^[BF]-\d{3}-T\d{2}\.json$/.test(file)) throw Error('Invalid task filename');
-    const t = readJSON(local(root, config.tasks + '/' + file));
+    const t = edits[file] ?? readJSON(local(root, config.tasks + '/' + file));
     const allowed = [
       'version',
       'id',
@@ -1855,9 +1866,11 @@ export function taskCatalog(root, config) {
     visiting = new Set();
   function visit(id) {
     if (done.has(id)) return;
+    at.file = id + '.json';
     if (visiting.has(id)) throw Error('Task dependency cycle');
     visiting.add(id);
     for (const dep of byId.get(id).dependsOn) {
+      at.file = id + '.json';
       if (EXTERNAL_STEP.test(dep)) continue; // resolved by the solution coordinator, never here
       if (!byId.has(dep)) throw Error('Unknown task prerequisite');
       visit(dep);
@@ -2258,7 +2271,7 @@ const remoteTagExists = (root, tag) => {
   if (result.status !== 0) throw Error(`Cannot read tags from origin: ${(result.stderr || '').trim()}`);
   return result.stdout.trim() !== '';
 };
-const localDate = (now) => {
+export const localDate = (now) => {
   const d = new Date(now);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };

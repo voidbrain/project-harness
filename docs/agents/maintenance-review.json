@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T07:56:40.198Z",
+  "reviewed": "2026-12-22T08:28:54.861Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "622db91d1defb9bfbbf78e4cef3e1d428dd0bb854078c599f88edfd8e940407e",
@@ -75,7 +75,7 @@
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
     "tools/task-claims.mjs": "4bd49d69ec65ddc31cd24190045935868f797024476253da8c984a469c44a436",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "1b0e0a05d630b35591f3925911855841b8531ee14110e2b64c2cfddd76b93a18"
+    "tools/work-items.mjs": "8522a9dc1ac84065c465f0b3eb9b1ba1676ca5a932d6627c5f85adb19291891c"
   },
   "measurements": {
     "samples": 3,
@@ -613,6 +613,12 @@
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
       "evidence": "F-162-T01 in #668: --wait queues behind the running lander instead of exiting 10, on either lock name; without it the exit is unchanged; parallel-work-landing.md names it; tests first in tools/test-merge-train.mjs (two waiting landers never overlap, a lock that goes away while it is read, a failing git fetch)"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "F-163-T01 in #670: new.mjs accept adds a dated acceptance line, a prs entry and a status to a step; the task catalog checks the step as it would be before it is written (taskCatalog takes edits) and every catalog error names its file; tests first in tools/test-new.mjs, review of #670 addressed"
     }
   ]
 }

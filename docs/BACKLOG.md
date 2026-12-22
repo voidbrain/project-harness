@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 23.25 h across 20 open steps of 7 features and 4 other records. Generated from the task files.
+**Remaining effort:** 21.5 h across 20 open steps of 7 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -765,6 +765,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-163"></a>[✨ F-163](#top)
+
+**new.mjs accept appends a dated acceptance line, a prs entry and a status to an existing step**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | new.mjs has note and step but no command to add to an existing step. On 2026-12-21 a NERV session added a dated acceptance line, a prs entry ({pr, note}) and a dated note to steps by hand with ad-hoc python 6+ times. |
+| **Reproduce** | Try to record on F-xxx-T01 that PR N was opened or that a check passed: no new.mjs command does it; the step JSON is edited by hand or with a one-off script, and its formatting and the check:backlog rules are kept by luck. |
+| **Check** | node tools/new.mjs accept <STEP> --text T, optionally with --pr N, --pr-note N and --status S, appends the dated line to acceptance, the prs entry and the status in the step's JSON, keeps its formatting byte for byte elsewhere, refuses an unknown step, a bad status or a duplicate prs entry, and the result passes check:backlog. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-163-t01"></a>F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #670 opened by NERV |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-163.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-163-T01: PR #663 recorded; PR #670 opened by NERV. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
 **Parallel PRs conflict on shared record notes after every merge train**
@@ -812,47 +853,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="f-163"></a>[✨ F-163](#top)
-
-**new.mjs accept appends a dated acceptance line, a prs entry and a status to an existing step**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) (Ready).
-
-| | |
-|---|---|
-| **Issue** | new.mjs has note and step but no command to add to an existing step. On 2026-12-21 a NERV session added a dated acceptance line, a prs entry ({pr, note}) and a dated note to steps by hand with ad-hoc python 6+ times. |
-| **Reproduce** | Try to record on F-xxx-T01 that PR N was opened or that a check passed: no new.mjs command does it; the step JSON is edited by hand or with a one-off script, and its formatting and the check:backlog rules are kept by luck. |
-| **Check** | node tools/new.mjs accept <STEP> --text T, optionally with --pr N, --pr-note N and --status S, appends the dated line to acceptance, the prs entry and the status in the step's JSON, keeps its formatting byte for byte elsewhere, refuses an unknown step, a bad status or a duplicate prs entry, and the result passes check:backlog. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-163-t01"></a>F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) | — | 0 h | 2 h | Ready | agent-speed | PR #663 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-163.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-163-T01: PR #663 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-21 |
 
 </details>
 
