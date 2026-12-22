@@ -120,8 +120,11 @@
 // merges directly only when the job named in `verification.fullJob` succeeded on its head, or when it is records-only
 // (RECORDS_ONLY). Any other lands through a train of its own (train/<number>), whose run is full; so does one behind its
 // base, whose run after an update could be a selection. Settings are read from the base branch, so a PR cannot change
-// its own rule; settings or files that cannot be read count as a selection. Where no train can be built (--one, outside
-// a checkout) the PR is not merged: exit 11. With a merge queue, the queue's run decides.
+// its own rule; the full job counts only in the planner's workflow (`verification.workflow`). What cannot be read counts
+// as a selection. Where no train can be built (--one, outside a checkout) the PR is not merged: the lander stops and
+// names the PRs not landed (exit 11). With a merge queue, the queue's run decides.
+// A PR from a fork is never put on a train branch, alone or with others, listed by hand or not: it lands alone on its own
+// checks, or not at all when it needs a full run (exit 11).
 //
 // B-208: every word is checked before the lock is taken and before GitHub is asked anything: an unknown option (named
 // with the nearest known one), an option without its value or with a wrong one, and a word that is not a PR number are
@@ -831,6 +834,9 @@ const byKind = async (ready) => {
 };
 /** B-206: the exit of a watch whose PR needs a full run before it may merge. */
 const NEEDS_FULL_RUN = 11;
+/** Review of #678: a train is a branch of this repository, so its CI would run a fork's code with this repository's
+ *  rights; a PR whose fork field is missing counts as one (as in B-199). */
+const FORK = 'from a fork (or its origin is not known), so it is never put on a train branch';
 /** B-206: whether the base branch's planner lets a PR run a selection of the tests, and its full job; throws on doubt. */
 const selection = (base) => {
   let answer;
@@ -841,7 +847,7 @@ const selection = (base) => {
     throw e;
   }
   const { verification: v } = JSON.parse(Buffer.from(JSON.parse(answer).content, 'base64').toString('utf8'));
-  return v?.enabled === true && v.level !== 'records' ? { fullJob: v.fullJob } : null;
+  return v?.enabled === true && v.level !== 'records' ? v : null;
 };
 /** B-206: whether GitHub lists only records-only paths for the PR, both names of a rename; throws on doubt. */
 const changesOnlyRecords = (pr) => {
@@ -856,15 +862,20 @@ const changesOnlyRecords = (pr) => {
   );
 };
 /** B-206: why a green PR may not merge on its own run, or '' when it may. */
-const needsFullRun = (pr, { baseRefName, statusCheckRollup }, behind) => {
+const needsFullRun = (pr, { baseRefName, statusCheckRollup }, behindForTrain) => {
   try {
     const planner = selection(baseRefName);
     if (!planner || changesOnlyRecords(pr)) return '';
-    const full = statusCheckRollup.filter((c) => c.name && c.name === planner.fullJob);
+    // review of #678: only in the planner's workflow; a job of that name in another one says nothing
+    const workflow = `.github/workflows/${planner.workflow}`;
+    const full = statusCheckRollup.filter((c) => {
+      const id = c.name === planner.fullJob && /\/actions\/runs\/(\d+)\//.exec(c.detailsUrl ?? '')?.[1];
+      return id && JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/actions/runs/${id}`)).path === workflow;
+    });
     if (!full.length || full.some((c) => c.conclusion !== 'SUCCESS'))
       return 'its run was only a selection of the tests';
     // an updated branch runs again, perhaps only a selection: the lander's own watch leaves it to a train at once
-    return behind && parent && inCheckout ? 'its run after an update could be only a selection of the tests' : '';
+    return behindForTrain ? 'its run after an update could be only a selection of the tests' : '';
   } catch (e) {
     return `whether its run was full cannot be read (${String(e.stderr || e.message).trim()})`;
   }
@@ -1063,7 +1074,8 @@ const landTrain = async (members, alone = false) => {
   };
   if (members.length === 1 && !alone) {
     const code = await watch(members[0].n);
-    if (code === NEEDS_FULL_RUN && inCheckout) return landTrain(members, true);
+    if (code === NEEDS_FULL_RUN && inCheckout && members[0].isCrossRepository === false)
+      return landTrain(members, true);
     return code === 2 || code === 3 ? brokeIt() : code;
   }
   const t = { members: [], leftOut: [] };
@@ -1141,7 +1153,13 @@ if (trainSize) {
       for (const n of prs) {
         const view = () =>
           patient(`#${n}: gh pr view`, () =>
-            gh('pr', 'view', n, '--json', 'state,isDraft,mergeable,headRefOid,baseRefName,title,statusCheckRollup'),
+            gh(
+              'pr',
+              'view',
+              n,
+              '--json',
+              'state,isDraft,isCrossRepository,mergeable,headRefOid,baseRefName,title,statusCheckRollup',
+            ),
           );
         const p = await settleConflict(JSON.parse(await view()), view);
         if (p.state === 'MERGED') {
@@ -1305,7 +1323,10 @@ if (trainSize) {
       // is safer than closing it: it may be another lander's live train, and the run deletes only what it created.
       // B-154: outside a checkout of the repository the ready PRs land one at a time (a train of one each)
       if (!inCheckout) say(`not in a checkout of ${repoSlug ?? 'the repository'}: landing the ready PRs one at a time`);
-      const trains = inCheckout ? await byKind(ready) : ready.map((p) => [p]);
+      const own = inCheckout ? ready.filter((p) => p.isCrossRepository === false) : [],
+        alone = ready.filter((p) => !own.includes(p));
+      if (inCheckout) for (const p of alone) say(`#${p.n}: ${FORK}; it lands alone, on its own checks`);
+      const trains = [...(own.length ? await byKind(own) : []), ...alone.map((p) => [p])];
       for (const [k, members] of trains.entries()) {
         // review of #458: in a checkout every train, one PR included, stops on a leftover train branch that shares a
         // member (it may be another lander's live train); outside one there is no checkout to look from, as with --one
@@ -1382,7 +1403,13 @@ for (;;) {
     let p, q;
     try {
       const view = () =>
-        gh('pr', 'view', pr, '--json', 'state,mergeable,isDraft,headRefOid,baseRefName,statusCheckRollup');
+        gh(
+          'pr',
+          'view',
+          pr,
+          '--json',
+          'state,mergeable,isDraft,isCrossRepository,headRefOid,baseRefName,statusCheckRollup',
+        );
       p = await settleConflict(JSON.parse(view()), view);
       if (p.state === 'OPEN') q = queueOf(pr);
       failures.view = 0;
@@ -1521,10 +1548,18 @@ for (;;) {
           wait(pr, false);
           continue;
         }
-        const why = trainHeads.length ? '' : needsFullRun(pr, p, behind > 0);
+        // a train of its own: only from the lander's watch in a checkout, and never for a fork's PR (review of #678)
+        const canTrain = parent && inCheckout && p.isCrossRepository === false;
+        const why = trainHeads.length ? '' : needsFullRun(pr, p, behind > 0 && canTrain);
         if (why) {
+          const how = canTrain
+            ? 'so it gets a train of its own'
+            : parent && inCheckout
+              ? `and it is ${FORK}: not merged`
+              : 'in a train: run the lander in a checkout, without --one';
+          const rest = [...left, ...prs.slice(prs.indexOf(pr) + 1)].map((n) => `#${n}`).join(', ');
           console.log(
-            `#${pr}: ${why}; it needs one full run before it merges, ${parent && inCheckout ? 'so it gets a train of its own' : 'in a train: run the lander in a checkout, without --one'}`,
+            `#${pr}: ${why}; it needs one full run before it merges, ${how}${rest ? `; not landed: ${rest}` : ''}`,
           );
           process.exit(NEEDS_FULL_RUN);
         }
