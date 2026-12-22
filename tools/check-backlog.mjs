@@ -408,7 +408,7 @@ for (let i = 0; i < headings.length; i++) {
   const tokens = Math.ceil(body.length / 4);
   if (tokens > recordBudget)
     warnings.push(
-      `${id}: about ${tokens.toLocaleString('en')} tokens, over the ${recordBudget.toLocaleString('en')}-token record budget (rules.budgets.record): move evidence older than the last reconciliation to the step's evidence field (docs/work/tasks/<step>.json, entries date, text, link; BACKLOG-RULES, "Record and evidence requirements")`,
+      `${id}: about ${tokens.toLocaleString('en')} tokens, over the ${recordBudget.toLocaleString('en')}-token record budget (rules.budgets.record): move evidence older than the last reconciliation to the step's evidence field (docs/work/tasks/<step>.json, entries date, text, link; not before your solution's coordinator accepts it, Harness upgrade note 14-13; BACKLOG-RULES, "Record and evidence requirements")`,
     );
 }
 // F-137-T01 (nerv docs/decisions/workshop-v2.md §7): a fenced proposals block in a record source or a document a task
@@ -494,7 +494,7 @@ const checkProof = (id, task) => {
         for (const k of ['pr', 'train'])
           if (e[k] !== undefined && !(Number.isSafeInteger(e[k]) && e[k] > 0))
             proofProblems.push(`${at} ${k} is a PR number`);
-        if (e.commit !== undefined && !/^[0-9a-f]{7,40}$/.test(e.commit))
+        if (e.commit !== undefined && !(typeof e.commit === 'string' && /^[0-9a-f]{7,40}$/.test(e.commit)))
           proofProblems.push(`${at} commit is a commit id`);
       }
       if (e.link !== undefined && (!filled(e.link) || /\s/.test(e.link)))
