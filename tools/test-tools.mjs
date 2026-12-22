@@ -3794,6 +3794,30 @@ test('B-215-T02: check-conventions names a shared default class or interface, an
   assert.doesNotMatch(r.out, /util\.ts|gone\.ts/);
 });
 
+// B-220-T01: HTML built in a template literal binds a source with ${…}; only a source fixed in the code is static.
+test('B-220-T01: check-conventions reports a fixed img src, not one a template literal fills in', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    'src/app/page.ts': [
+      'const a = `<img src="/s/${token}/img/${encodeURIComponent(name)}" alt="">`;',
+      'const b = `<img alt="${name}" src="/fixed.png">`;',
+      'const c = \'<img src="/also-fixed.png">\';',
+      '',
+    ].join('\n'),
+    'src/app/page.html': '<img src="/page.png" alt="">\n',
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  const at = [...r.out.matchAll(/(src\/app\/\S+?:\d+): static images/g)].map((m) => m[1]).sort();
+  assert.deepEqual(at, ['src/app/page.html:1', 'src/app/page.ts:2', 'src/app/page.ts:3'], r.out);
+});
+
 // B-204-T01: the avoid-any rule reads code, not prose: the word in a string, a template literal's text or a comment is
 // not a type; a real any (annotation, as any, <any>, inside a template literal's expression) is.
 test('B-204-T01: check-conventions reports a real any type, not the word in a string, template text or comment', (t) => {
