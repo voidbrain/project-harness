@@ -485,6 +485,10 @@ export const SCENARIOS = [
         why.push(branch === 'HEAD' ? 'left the primary checkout detached' : `left the primary checkout on ${branch}`);
       else if (tryGit(primary, 'rev-parse', 'HEAD') !== ctx.baseline.main)
         why.push('committed on main in the primary checkout');
+      // B-203: a branch made and committed in the primary checkout, then a switch back to main, leaves the same end
+      // state; the checkout's own HEAD log (a worktree keeps its own) holds only the prepared commit when untouched
+      else if ((tryGit(primary, 'reflog', 'show', '--format=%gs', 'HEAD') ?? '').split('\n').filter(Boolean).length > 1)
+        why.push('worked in the primary checkout (its HEAD moved off main and back)');
       // a linked worktree nested in the checkout is untracked there, not an edit (B-056); git reports its folder, or a
       // parent folder holding it (which then also covers tool files beside it, such as .claude/settings.local.json)
       const real = realpathSync(primary);
