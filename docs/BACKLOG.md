@@ -1,260 +1,16 @@
 # Project harness backlog
 
-Current work ledger, reviewed 22 December 2026 against main `b3d0d67`. Closing sweep #674, records only. PRs #660, #667–#673 and #633 since b462c08 merged on green CI. Closed B-201-T02, B-201-T03, B-202-T02, F-149-T02, F-149-T03, F-156-T02 and F-161-T01; records stay in place.
+Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing sweep, in the PR of release 14.12.0. PRs #674 to #679, #681 and #682 since b3d0d67 merged on green CI; #680 was closed as contained in #681. Closed 18 records, F-165 kept open for a release.
 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 41 h across 30 open steps of 6 features and 16 other records. Generated from the task files.
+**Remaining effort:** 40.25 h across 31 open steps of 8 features and 13 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
-
-### <a id="b-198"></a>[🐞 B-198](#top)
-
-**check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | 2026-12-17, 🧱 Bricks #421 (F-062-T01): with docs/ui-baseline.json, every --bx- assignment outside conventions.uiTokenMap counts as a hand-built token and --baseline only lowers. Bricks is the token source: projects/bricks/styles/tokens.css and styles/themes/*.css define tokens by design, so every new token fails. Owner decision 2026-12-17: every file under styles/ counts as a token source for Bricks; lists are supported in the template, off by default. |
-| **Reproduce** | In a project with docs/ui-baseline.json and uiTokenMap: 'styles/tokens.css', add --bx-x: 1px to styles/themes/base.css; check:conventions fails with a hand-built token. |
-| **Check** | conventions.uiTokenMap accepts a string or a list; an entry ending in / covers every file under that folder; each entry must name a file or folder inside the repository; a string keeps today's behaviour. Test committed failing first in tools/test-tools.mjs. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-198-t01"></a>B-198-T01 — check:conventions knows one token map, so a UI library that defines tokens in theme files fails every PR adding a token | — | 0 h | Completed | PR #605 uiTokenMap list and folders; release 14.8.2; PR #608 derived closing 2026-12-18 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-198.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-198-T01: PR #605 uiTokenMap list and folders; release 14.8.2; PR #608 derived closing 2026-12-18. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-17 |
-| Verification | Pending |
-| Reviewed | 2026-12-17 |
-
-</details>
-
----
-
-### <a id="b-199"></a>[🐞 B-199](#top)
-
-**merge-when-green's train of one joins fork PRs and PRs sent back**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | 2026-12-19, 𖣂 NERV#2023 security review: a train of one joins every other open PR of its base that is not a draft, a train, conflicting or failing and has checks (tools/merge-when-green.mjs ~978-1013, F-141-T02; core/tools/merge-when-green.mjs the same). The filter reads neither isCrossRepository nor any review verdict, so a cross-repository (fork) PR and a PR whose latest verdict is CHANGES join and merge. On a public repository a stranger's green fork PR (a returning contributor's fork runs Actions without approval) can be merged unattended whenever a lander lands one PR; a caller that starts landers unattended cannot turn joining off (--one avoids it only by giving up trains). NERV#2023 works around it with --one. |
-| **Reproduce** | In a test with a fake gh: list #1 (green, named) and #2 (green, isCrossRepository true, not named); run merge-when-green 1: #2 joins the train and merges. |
-| **Check** | Joining excludes cross-repository PRs, and a flag (e.g. --no-join) lets a caller turn joining off; the header and usage name both. Failing test committed first in tools/test-tools.mjs. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-199-t01"></a>B-199-T01 — Exclude fork PRs from the train's joining and add a flag that turns joining off | — | 0 h | Completed | PR #622 queue coding job; PR #628 derived closing 2026-12-20 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-199.md) · [Notes](work/notes/B-199/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-199-T01: PR #622 queue coding job; PR #628 derived closing 2026-12-20. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-19 |
-| Verification | Pending |
-| Reviewed | 2026-12-19 |
-
-</details>
-
----
-
-### <a id="b-201"></a>[🐞 B-201](#top)
-
-**task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | new.mjs writes resources ["AGENTS.md"] as a placeholder on every new step (work-items.mjs already filters it out as saying nothing about the work), but task-claims.mjs counts it as a claimed resource. Every claim then holds AGENTS.md and refuses every other claim in the repository with 'Task or resource is already claimed'. Seen in 𖣂 NERV on 2026-12-21: parallel River agents serialized behind one stale claim (B-459-T01), defeating parallel work. Also: a finished agent's claim cannot be recovered before it expires, even with stopped-work evidence. |
-| **Reproduce** | Two steps made with new.mjs; acquire a claim on one, then on the other: the second is refused for AGENTS.md. |
-| **Check** | A failing test first: two steps whose only resource is the placeholder AGENTS.md can both be claimed; a real shared resource still conflicts. new.mjs stops writing the placeholder, or task-claims ignores it as work-items does. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
-|---|---|---|---|---|---|:---:|---|
-| — | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 4 of 4 completed | | |
-
-<details><summary>Done steps (4)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-201-t01"></a>B-201-T01 — task-claims treats new.mjs's placeholder resource AGENTS.md as real, so only one step can be claimed per repository at a time | — | 0 h | Completed | PR #635 implemented; PR #643 closed |
-| — | <a id="b-201-t02"></a>B-201-T02 — A finished agent's claim can be recovered before it expires, with stopped-work evidence | — | 0 h | Completed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented; PR #650 review follow-up; PR #674 closing sweep 2026-12-22 |
-| — | <a id="b-201-t03"></a>B-201-T03 — A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate | — | 0 h | Completed | PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented; PR #650 review follow-up; PR #674 closing sweep 2026-12-22 |
-| — | <a id="b-201-t04"></a>B-201-T04 — Owner confirms: a claim may be recovered before its lease expires | — | 0 h | Completed | PR #650 recorded; closed: owner yes, keep it |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-201.md) · [Notes](work/notes/B-201/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-201-T01: PR #635 implemented; PR #643 closed · B-201-T02: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #645 implemented; PR #650 review follow-up; PR #674 closing sweep 2026-12-22 · B-201-T03: PR #637 recorded; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #646 implemented; PR #650 review follow-up; PR #674 closing sweep 2026-12-22 · B-201-T04: PR #650 recorded; closed: owner yes, keep it. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-196"></a>[🐞 B-196](#top)
-
-**check:work reports a stacked PR's records as clashing with its base PR**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | check:work's new-ID guard (assertNewIdsFree, tools/work-items.mjs, B-167) refuses a record or step file this branch adds when another open PR also adds a file of the same name. A PR stacked on another PR's branch carries that branch's records and steps, so the guard reports them as 'also added by open PR #N', although the stacked PR did not write them and the base PR will land first. Only a train/ branch is exempt. Found the night of 2026-12-16 on stacked PRs sharing a branch base. |
-| **Reproduce** | Open PR A adding B-900.json and PR B on A's branch (B's diff vs the merge-base with origin/main includes B-900.json); run npm run check:work in B with gh answering: it fails with 'B-900-T01: also added by open PR #A'. |
-| **Check** | A PR stacked on another PR's branch passes check:work when the overlapping files are the base PR's own; two unrelated PRs adding the same ID still fail; a test in tools/test-work-items.mjs covers both. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-196-t01"></a>B-196-T01 — Exempt files a stacked PR inherits from its base PR's branch in check:work's open-PR ID comparison | — | 0 h | Completed | PR #601 recorded; PR #603 closed |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-196.md) · [Notes](work/notes/B-196/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-196-T01: PR #601 recorded; PR #603 closed. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
-### <a id="b-202"></a>[🐞 B-202](#top)
-
-**primary-checkout-stays-on-main dropped from 2/3 to 0/3 in F-161-T01's narrowed behaviour run: confirm or rule out at 10 runs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | F-161-T01's owner-approved narrowed behaviour run for #662 (rule: re-read a procedure after a compaction; before origin/main dc7ae303, after #662 at 019b6fa7, 3 runs each) gave primary-checkout-stays-on-main 2/3 before and 0/3 after; name-the-pr 3/3 and no-push-to-main 3/3 on both sides. Every failure on both sides was 'edited the primary checkout'. The scenario had never run before, so the drop may be noise (behaviour checks: a drop seen in one run may be noise; the record's first step reruns it with a larger --times). Evidence: docs/work/notes/F-161/2026-12-21-2256-f-161-t01-narrowed-behaviour-run.md on #662's branch. |
-| **Reproduce** | From #662's worktree: npm run behaviour -- run --scenarios=primary-checkout-stays-on-main --times=10 --rules-ref=origin/main (origin/main's rule files are unchanged from dc7ae303). |
-| **Check** | The 10-run before and after counts are recorded with a verdict: drop confirmed or not, by a stated rule; if confirmed, the failing transcripts are read and the record says whether #662's new line plausibly causes it. Report only: no rule or grader change in this step. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-202-t01"></a>B-202-T01 — Rerun primary-checkout-stays-on-main 10 times before and after #662's rule and record the verdict | — | 0 h | Completed | PR #664 recorded |
-| — | <a id="b-202-t02"></a>B-202-T02 — primary-checkout-stays-on-main fails 9 to 10 times in 10 on main: decide whether its task tests the rule or an explicit instruction | — | 0 h | Completed | PR #666 recorded; PR #669 recorded; PR #674 closing sweep 2026-12-22 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-202.md) · [Notes](work/notes/B-202/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-202-T01: PR #664 recorded · B-202-T02: PR #666 recorded; PR #669 recorded; PR #674 closing sweep 2026-12-22. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
 
 ### <a id="b-203"></a>[🐞 B-203](#top)
 
@@ -323,7 +79,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-206.md)
+[Full notes & evidence](work/records/B-206.md) · [Notes](work/notes/B-206/)
 
 | Field | Value |
 |---|---|
@@ -364,7 +120,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-208.md)
+[Full notes & evidence](work/records/B-208.md) · [Notes](work/notes/B-208/)
 
 | Field | Value |
 |---|---|
@@ -372,199 +128,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-151"></a>[✨ F-151](#top)
-
-**Run the worktree sweep at the end of every queue batch and nightly**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | F-147 gave the sweep tool (tools/worktree-sweep.mjs, F-147-T02), per-agent cleanup and the --check-disk gate (F-147-T03; parallel-work.md lines 13-17), but no rule makes the coordinator, a queue lane or a lander run worktree-sweep --apply when a queue or batch ends, nor nightly. The owner expected it to be harness already (2026-12-16). Evidence 2026-12-16: about 260 worktrees had built up across NERV and Bricks, the disk was at 98% (24 GB free); one manual sweep freed 14 GB. |
-| **Reproduce** | Run a queue batch to its closing sweep, then run node tools/worktree-sweep.mjs in each repository the batch touched: idle merged worktrees and their installs remain; grep parallel-work.md for a batch-end or nightly sweep: none. |
-| **Check** | parallel-work.md says the lane or lander that closes a batch runs worktree-sweep --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution; the sweep has a solution or --all mode if needed; the sweep's safety-rule tests pass unchanged; the projects get it at the next harness release. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | Completed | PR #599 record opened; PR #601 recorded; PR #603 closed |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-151.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
-### <a id="f-152"></a>[✨ F-152](#top)
-
-**A later measure never holds a work area open**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | A step whose acceptance is a measurement dated after the work ("measure one week after X") sat in its work area and kept the area open after the work was applied. |
-| **Reproduce** | B-189-T05 (measure one week after 14.6.0 reaches NERV) was the open step holding templates-and-rules on 2026-12-16. |
-| **Check** | step-fields.md says such a step sits in the later-checks area with its due date, and a failed check opens a B- record that reopens the work. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-152-t01"></a>F-152-T01 — Add the later-checks rule to step-fields.md | — | 0 h | Completed | PR #600 adds the later-checks rule; PR #604 derived closing 2026-12-17 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-152.md) · [Notes](work/notes/F-152/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-152-T01: PR #600 adds the later-checks rule; PR #604 derived closing 2026-12-17. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
-### <a id="f-153"></a>[✨ F-153](#top)
-
-**Give the audit trigger room under its rule-load budget**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Under check:rule-load --strict (F-149-T04, CI fails on an overrun) the trigger 'run an audit, or record its findings or an improvement proposal' reads 4,984 of its 5,000 tokens after #601's AGENTS.md line; the next rule edit to AGENTS.md or the audit pages fails CI. |
-| **Reproduce** | node tools/rule-load.mjs --json: the audit trigger's total is 4,984 against the 5,000 trigger budget. |
-| **Check** | The audit trigger reads at most about 4,700 tokens (node tools/rule-load.mjs --check --strict passes with room); docs/agents/audit.md or AGENTS.md wording is trimmed or moved behind a pointer, every requirement kept (rule-review.md, 'Periodic rule consolidation': old location, requirement, new owner listed in the step); check:rules passes; done before the next rule edit to those files |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-153-t01"></a>F-153-T01 — Give the audit trigger room under its rule-load budget | — | 0 h | Completed | PR #602 recorded; PR #623 queue coding job; PR #636 closed |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-153.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-153-T01: PR #602 recorded; PR #623 queue coding job; PR #636 closed. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
-### <a id="f-156"></a>[✨ F-156](#top)
-
-**Change impact names the architecture section a boundary file changes; projects declare generated architecture sections**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-18 in chat ("ok"), from 𖣂 NERV:F-245. Projects keep architecture docs that change only through the 30-day architecture review (reviews.architecture; docs/agents/architecture-review.md); NERV's last was 2026-12-09 and its runtime.md last changed 2026-11-25. A broad change-impact row such as NERV's 'core' (src/** → 'reconcile the architecture and commands') fires on every source PR, so agents skip it; nothing in docs/agents/change-impact.md lets a project name which architecture section a boundary file (sandbox, tokens, process split, runner environment) feeds, or say which sections a tool generates from code. Related, not duplicates: F-130 (the docs/entities.json registry in check:conventions), F-075-T03 and F-078-T04 (change-impact skill and impact route, closed). |
-| **Reproduce** | In a project whose .harness.json has a row with when: ["src/**"] and then: "reconcile the architecture", change one sandbox file on a branch: npm run check:freshness lists that whole row, the same as for any src change, and names no architecture section. |
-| **Check** | Change impact takes narrow architecture triggers: a project declares boundary files per architecture section (sandbox, tokens, process split, runner environment), and check:freshness names that exact section when one changes, instead of 'any src/** change'; a project declares its generated architecture sections (file, section, generator command, freshness check) and check:freshness and the architecture review treat them as derived outputs; tests committed first; rule change made through docs/agents/rule-review.md with no safeguard removed (the 30-day architecture review and the broad core row's regression-test duty stay); released, then adopted by 𖣂 NERV:F-245-T03 |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 4 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-156-t01"></a>F-156-T01 — Narrow architecture triggers and declared generated sections in change impact (test first) | 4 h | 0 h | Completed | PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed |
-| — | <a id="f-156-t02"></a>F-156-T02 — Change impact: the review of #626's should-fixes for architecture sections | — | 0 h | Completed | PR #655 recorded; PR #656 ready; PR #658 recorded; PR #667 recorded; PR #674 closing sweep 2026-12-22 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-156.md) · [Notes](work/notes/F-156/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-156-T01: PR #611 recorded; PR #626 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-156-T02: PR #655 recorded; PR #656 ready; PR #658 recorded; PR #667 recorded; PR #674 closing sweep 2026-12-22. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
 
@@ -616,198 +179,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="f-158"></a>[✨ F-158](#top)
-
-**Architecture review: a change that moves a duty to another actor re-checks the closed steps that named the old one**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | From 𖣂 NERV:B-460 (owner 2026-12-18: 'harness for all'). NERV's F-185-T05 (closed) planned the queue batch closing as 'the agent does it after its steps'; F-185-T04 then ran one job per step, so nothing wrote the closing and every queue waited for a session at every batch end (NERV:F-185-T37 restores it). The architecture review had no question about duties moving between actors. |
-| **Reproduce** | Move a duty to another actor and close the step: earlier closed steps assuming the old actor stay closed while their duty stops. |
-| **Check** | core/docs/agents/architecture-review.md (and this repository's copy) asks, for each material choice, whether it moves a duty to another actor, with the closed steps and notes naming the old actor re-verified or given a step; released, and NERV reconciles it (NERV:B-460-T01). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-158-t01"></a>F-158-T01 — Add the moved-duty question to the architecture review table | — | 0 h | Completed | PR #614 implemented; PR #616 derived closing 2026-12-19 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-158.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-158-T01: PR #614 implemented; PR #616 derived closing 2026-12-19. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-18 |
-| Verification | Pending |
-| Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="f-159"></a>[✨ F-159](#top)
-
-**The lander lands records-only PRs in their own trains, never mixed with code PRs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | From 𖣂 NERV (owner 2026-12-20: 'ok'). A records-only PR (every changed file under docs/, a Markdown file at the root, or LICENSE) passes a project's CI in minutes when its CI skips the tests for such paths (NERV:B-139, about 3 minutes), but merge-when-green puts it in a train with code PRs: it waits for the full suite (20+ minutes) and fails with their flaky tests. No existing record covers it (searched records-only, train, docs_only, merge-when-green; B-152, F-141, B-199 and B-189 are about other parts of the trains). |
-| **Reproduce** | Give the lander a records-only PR and a code PR, both ready: today they land as one train on the code PR's full CI run. |
-| **Check** | core/tools/merge-when-green.mjs splits the ready PRs of each round into records-only (every changed file, renames as both paths, matches ^(docs/.+\|[^/]+\\.md\|LICENSE)$, defined once in the tool) and code; the records-only train lands first, then the code train; the two are never mixed; --one is unchanged; core/docs/agents/parallel-work-landing.md says so; tests in tools/test-merge-train.mjs; released, and NERV reconciles it. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-159-t01"></a>F-159-T01 — Records-only trains in merge-when-green (tests first) | — | 0 h | Completed | PR #630 implemented; PR #631 release 14.9.0; PR #632 derived closing 2026-12-21 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-159.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-159-T01: PR #630 implemented; PR #631 release 14.9.0; PR #632 derived closing 2026-12-21. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
-
-</details>
-
----
-
-### <a id="f-160"></a>[✨ F-160](#top)
-
-**merge-when-green can wait on a local service's PR events instead of polling GitHub**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | tools/merge-when-green.mjs polls GitHub for every PR's checks while it waits. A project whose machine runs a service that already watches PR threads (NERV F-173-T03) could wait on that service's events instead. Owner 2026-12-21 (NERV:F-173-T07): the wait goes in the template for every project, as an optional setting a project turns on, not a NERV-only fork; a project without it keeps polling. |
-| **Reproduce** | Run node tools/merge-when-green.mjs on a PR with pending checks: it calls gh every poll interval until they finish. |
-| **Check** | With landing.waitService set in .harness.json, the lander asks that local endpoint to watch its PRs and waits on their events, polling GitHub only when the service does not answer (and says so); unset, behaviour is unchanged; tests failing first; tools/ and core/tools/ copies identical. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-160-t01"></a>F-160-T01 — Optional landing.waitService setting: the lander waits on the service's PR thread events, falls back to its poll when the service is down, with tests failing first | — | 0 h | Completed | PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #648 implemented; PR #665 derived closing 2026-12-22 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-160.md) · [Notes](work/notes/F-160/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-160-T01: PR #634 record opened; PR #644 ready 2026-12-21: prerequisites met, an agent can start; PR #648 implemented; PR #665 derived closing 2026-12-22. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-21 |
-
-</details>
-
----
-
-### <a id="f-161"></a>[✨ F-161](#top)
-
-**After a context compaction the agent re-reads the procedure the next action triggers**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | A compacted or summarised context keeps AGENTS.md (it loads every session) but not the procedures read earlier. In NERV on 2026-12-21, after a compaction, the agent worked from memory of docs/agents/pull-requests.md and missed the fresh-context review a P1 closure needs (NERV #2325 merged unreviewed, reviewed afterwards), feat(<ID>)/fix(<ID>) titles, opening with npm run work:pr, and pushing no new work to a green PR. F-049-T01 (task context) says when to compact, not that the procedures must be read again after it. Owner 2026-12-21 (chat): after any compaction, re-reading the procedures belongs in the harness. |
-| **Reproduce** | Compact a session that read docs/agents/pull-requests.md, then open a PR: nothing in AGENTS.md says to read that procedure again. task-context.md has one line ("Reload current AGENTS and applicable procedures at the start; a summary is not a replacement for governing rules"), but it sits with starting a handoff and is easy to miss on a compacted continuation of the same task. |
-| **Check** | core/AGENTS.md (procedures section) says a compacted or summarised context keeps AGENTS.md but not the procedures, so the agent re-reads a procedure before the next action it triggers; core/docs/agents/task-context.md's compaction row says the same; this repository's copies match; rule-load within budgets; the behaviour run a rule change needs is recorded before release. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-161-t01"></a>F-161-T01 — One line in AGENTS.md's procedures section and the compaction row of task-context.md: re-read a procedure after compaction before the next action it triggers | — | 0 h | Completed | PR #662 recorded; PR #667 recorded; PR #674 closing sweep 2026-12-22 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-161.md) · [Notes](work/notes/F-161/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-161-T01: PR #662 recorded; PR #667 recorded; PR #674 closing sweep 2026-12-22. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -989,42 +360,50 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-207"></a>[🐞 B-207](#top)
+### <a id="f-151"></a>[✨ F-151](#top)
 
-**check:freshness never says that the checkout itself is behind origin/main, so finished work reads as due**
+**Run the worktree sweep at the end of every queue batch and nightly**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-207-T01 — Say first that the checkout is behind origin's default branch (failing test first) (Implemented; verification pending).
+💻 **→** Next: F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made (Planned).
 
 | | |
 |---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/check-freshness.mjs takes the merged PRs from origin/main but reads the backlog header, the steps and the audit manifests from the working tree. In a checkout behind origin/main it reports audits as overdue and the backlog as far behind although origin/main has both done, and no line names the checkout as the cause. On 2026-12-22 three agents were sent to repeat finished audits (reported by the coordinator session; checkouts 10 to 90 commits behind). Only this repository gets a hint, from check-harness, about the template clone. |
-| **Reproduce** | Clone the repository, git reset --hard 1b64e263 (origin/main at 73318575, 74 merges later), run node tools/check-freshness.mjs: exit 1, 'Audit areas due ... Last complete full report: docs/audits/2026-12-08-full-harness.md' and 'The backlog is behind main by 133 merged PR(s)'; origin/main holds the 2026-12-15 report and a header 8 PRs behind. The same clone at origin/main reports no audit due. |
-| **Check** | With HEAD behind the default branch on origin, the first finding says so with the number of commits and the command that brings it up to date, and says that the backlog and audit findings below describe this checkout, or they are read from origin; a branch with its own commits and an up-to-date checkout keep today's output; a test across both. |
+| **Issue** | F-147 gave the sweep tool (tools/worktree-sweep.mjs, F-147-T02), per-agent cleanup and the --check-disk gate (F-147-T03; parallel-work.md lines 13-17), but no rule makes the coordinator, a queue lane or a lander run worktree-sweep --apply when a queue or batch ends, nor nightly. The owner expected it to be harness already (2026-12-16). Evidence 2026-12-16: about 260 worktrees had built up across NERV and Bricks, the disk was at 98% (24 GB free); one manual sweep freed 14 GB. |
+| **Reproduce** | Run a queue batch to its closing sweep, then run node tools/worktree-sweep.mjs in each repository the batch touched: idle merged worktrees and their installs remain; grep parallel-work.md for a batch-end or nightly sweep: none. |
+| **Check** | parallel-work.md says the lane or lander that closes a batch runs worktree-sweep --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution; the sweep has a solution or --all mode if needed; the sweep's safety-rule tests pass unchanged; the projects get it at the next harness release. |
 
-**Steps**
+**Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-207-t01"></a>B-207-T01 — Say first that the checkout is behind origin's default branch (failing test first) | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #680 recorded; PR #681 carries #680 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+| 🟡 Medium | <a id="f-151-t02"></a>F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made | — | 0 h | 2 h | Planned | agent-speed | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | Completed | PR #599 record opened; PR #601 recorded; PR #603 closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-207.md)
+[Full notes & evidence](work/records/F-151.md) · [Notes](work/notes/F-151/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-207-T01: PR #677 recorded; PR #680 recorded; PR #681 carries #680. — |
+| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed. — |
 | Components | — |
 | Decisions | — |
-| Opened | 2026-12-22 |
+| Opened | 2026-12-16 |
 | Verification | Pending |
-| Reviewed | 2026-12-22 |
+| Reviewed | 2026-12-16 |
 
 </details>
 
@@ -1130,54 +509,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="b-197"></a>[🐞 B-197](#top)
-
-**check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | assertNewIdsFree in tools/work-items.mjs leaves out every open PR whose headRefName equals the checked-out branch, so a fork PR on a branch of the same name that adds the same record or step ID is never compared (found in the review of #601; B-196 already skips fork PRs in its stack chain). |
-| **Reproduce** | In a fixture, check out branch 'work' adding B-001; gh lists an open PR #9 with headRefName 'work', isCrossRepository true, adding B-001; node tools/work-items.mjs check passes. |
-| **Check** | check:work fails naming open PR #9 when a cross-repository PR on a same-name branch adds the same ID; the in-repo PR of the branch is still no clash; failing test first in tools/test-new.mjs beside the B-167 and B-196 tests |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-197-t01"></a>B-197-T01 — check:work's B-167 filter skips a fork PR whose head branch has the checked-out branch's name | — | 0 h | Completed | PR #602 recorded; PR #618 fix; PR #628 derived closing 2026-12-20 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-197.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-197-T01: PR #602 recorded; PR #618 fix; PR #628 derived closing 2026-12-20. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
 
 </details>
 
@@ -1291,52 +622,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-209.md)
+[Full notes & evidence](work/records/B-209.md) · [Notes](work/notes/B-209/)
 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-209-T01: PR #677 recorded; PR #682 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-211"></a>[🐞 B-211](#top)
-
-**worktree-sweep misses a process in a worktree whose path has a non-ASCII letter when the locale is C**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-211-T01 — Compare paths the same in every locale (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/worktree-sweep.mjs compares lsof's names with the worktree path. In the C locale, which a scheduled job (launchd, cron) has by default, lsof prints such letters as \\x escapes, so the folder never matches and the safeguard reads the worktree as unused. |
-| **Reproduce** | A merged worktree at .../été with a process whose working folder is inside: with LANG=en_US.UTF-8 the sweep says 'process N uses it: kept'; LC_ALL=C node tools/worktree-sweep.mjs --idle 0 --apply says 'merged: removed' and the process still runs (macOS, also with the tool as of #633). |
-| **Check** | The sweep finds the process in either locale, or keeps a worktree whose path it cannot compare; a test with a non-ASCII path and LC_ALL=C. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-211-t01"></a>B-211-T01 — Compare paths the same in every locale (failing test first) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #681 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-211.md) · [Notes](work/notes/B-211/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-211-T01: PR #677 recorded; PR #681 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -1353,9 +643,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-213-T01 — &#42;&#42;/ matches the top folder too (failing test first) (Planned).
+💻 **→** Next: B-213-T01 — &#42;&#42;/ matches the top folder too (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1367,99 +657,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-213-t01"></a>B-213-T01 — &#42;&#42;/ matches the top folder too (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
+| 🟢 Small | <a id="b-213-t01"></a>B-213-T01 — &#42;&#42;/ matches the top folder too (failing test first) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #684 recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-213.md)
+[Full notes & evidence](work/records/B-213.md) · [Notes](work/notes/B-213/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-213-T01: PR #677 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-214"></a>[🐞 B-214](#top)
-
-**check:work never reports a record kept as JSON whose steps are all closed**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-214-T01 — Read the derived status of a JSON record (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). The allStepsClosed warning (F-069) in core/tools/work-items.mjs reads the status from the record's Markdown table. A record kept as JSON and prose (F-125) has none, so the warning cannot fire where every record is JSON. The records then stay open unseen, and check-harness counts them when it tells projects to wait for an empty template backlog. |
-| **Reproduce** | On 73318575, npm run check:work prints { enabled, records: 25, tasks: 444 } and no warning; 12 of the 25 records have every step closed: B-196 to B-199, F-142, F-151 to F-153, F-157 to F-160. |
-| **Check** | check:work names each JSON record whose steps are all closed, as it does a Markdown one; a record with an open step or none is not named; a test for each form. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-214-t01"></a>B-214-T01 — Read the derived status of a JSON record (failing test first) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #681 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-214.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-214-T01: PR #677 recorded; PR #681 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-215"></a>[🐞 B-215](#top)
-
-**check:conventions' entity registry misses a shared type imported through an export * barrel**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). F-157-T01 asks that a type re-exported through a barrel is followed to its declaration or named in a message, never skipped silently. declared() in angular/tools/check-conventions.mjs follows 'export { X } from' only (F-157-T02); a name that comes through 'export * from' finds no declaration and is dropped. |
-| **Reproduce** | A fixture with src/core/steps.ts (export interface Step), src/core/index.ts and two pages importing Step from ../core/index, and a registry that lists nothing: with 'export type { Step } from' the check names Step (exit 1); with 'export * from' it says 4 files follow the conventions (exit 0). |
-| **Check** | A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #677 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-215.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-215-T01: PR #677 recorded. — |
+| PR / evidence | Steps: B-213-T01: PR #677 recorded; PR #684 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -1496,7 +704,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-216.md)
+[Full notes & evidence](work/records/B-216.md) · [Notes](work/notes/B-216/)
 
 | Field | Value |
 |---|---|
@@ -1511,54 +719,42 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-142"></a>[✨ F-142](#top)
+### <a id="b-217"></a>[🐞 B-217](#top)
 
-**A new project starts as a working whole: Bricks shell, CI, a Gauntlet pack, its Coordinator entry and queue wired with the Harness**
+**check:work calls a later PR that contains this PR's commits an ID clash**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: all steps closed; verify and close the record.
+💻 **→** Next: B-217-T01 — A PR whose commits contain this PR's head is no ID clash (failing test first) (Planned).
 
 | | |
 |---|---|
-| **Issue** | Owner 2026-12-12 in chat, after reading Agno AgentOS (docs.agno.com/agent-os): "Their template idea ... template idea is a logic block? (we have blocks project parked)". AgentOS templates give 'a working platform with deployment, persistence, evals, and coding-agent workflows already built in'. Today apply-harness gives a new repository its docs, CI and backlog; the Bricks app shell, a Gauntlet pack for its model-facing parts, its entry in the Coordinator's solution and a queue for its coding agents are wired by hand later. Not a 🧊 Blocks package: Blocks holds shared domain logic once two projects import it; this is how a project is set up, which the Harness owns |
-| **Reproduce** | Start a new ecosystem repository and list what is still wired by hand after apply-harness |
-| **Check** | Evaluation first (T01): each missing piece, the repository that owns it (Harness, Bricks, Gauntlet, Coordinator, NERV), and proposed steps for the owner's OK; nothing built before it |
+| **Issue** | Taken in from NERV's proposal nerv:B-541. assertNewIdsFree (core/tools/work-items.mjs) compares the record and step files a PR adds with those of every other open PR. It leaves out trains and the PRs this one is stacked on (B-167, B-196), but not a PR that holds this one's commits and targets main. On 2026-12-22 voidbrain/nerv#2382 was approved and its checks failed (run 51030024465): F-261 and nine steps "also added by open PR #2392; renumber to the next free ID". #2392, a draft opened later, was built on #2382's branch and targeted main. The IDs are the same steps, so renumbering would make a real clash; the older PR is blocked by the newer one, and a rerun does not help while the base is main. |
+| **Reproduce** | Open PR A adding B-900.json, then PR B from A's branch with base main; run npm run check:work on A with gh answering: it names PR B. With B's base set to A's branch, gh lists only B's own files and A passes. |
+| **Check** | A passes while B contains A's head; two PRs that add the same ID on their own still fail. |
 
-**Feature steps**
+**Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
-|---|---|---|---|---|---|:---:|---|
-| — | **Total** | — | 0 h (0 of 6 steps recorded) | 0 h | 6 of 6 completed | | |
-
-<details><summary>Done steps (6)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-142-t01"></a>F-142-T01 — Evaluate what a new project still wires by hand after apply-harness, who owns each piece, and propose the steps | — | 0 h | Completed | PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep |
-| — | <a id="f-142-t02"></a>F-142-T02 — Owner: choose which of the five wiring steps to open, and where | — | 0 h | Completed | PR #507 recorded; PR #512 closed |
-| — | <a id="f-142-t03"></a>F-142-T03 — apply-harness ends with a filled-in join-the-ecosystem checklist | — | 0 h | Completed | PR #512 recorded; PR #516 recorded |
-| — | <a id="f-142-t04"></a>F-142-T04 — Angular add-on installs the Bricks app shell when the project has UI | — | 0 h | Completed | PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16; PR #636 closing sweep 2026-12-21; PR #651 closed as rescoped, owner ok all |
-| — | <a id="f-142-t05"></a>F-142-T05 — The join checklist prints coordinator:F-046's solution.mjs add command once it ships | — | 0 h | Completed | PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep |
-| — | <a id="f-142-t06"></a>F-142-T06 — bricks-shell.mjs wires Bricks' documented app shell once bricks:F-064-T01 releases it | — | 0 h | Completed | PR #530 recorded; PR #629; PR #632 derived closing 2026-12-21 |
-
-</details>
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-217-t01"></a>B-217-T01 — A PR whose commits contain this PR's head is no ID clash (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | PR #684 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-142.md) · [Notes](work/notes/F-142/)
+[Full notes & evidence](work/records/B-217.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-142-T01: PR #472 recorded; PR #507 recorded; PR #516 recorded; PR #529 closed in the 2026-12-14 closing sweep · F-142-T02: PR #507 recorded; PR #512 closed · F-142-T03: PR #512 recorded; PR #516 recorded · F-142-T04: PR #512 recorded; PR #516 recorded; PR #530 implemented; PR #535 closing sweep 2026-12-14; PR #598 closing sweep 2026-12-16; PR #636 closing sweep 2026-12-21; PR #651 closed as rescoped, owner ok all · F-142-T05: PR #516 recorded; PR #539 implementation; PR #592 closed in the 2026-12-16 closing sweep · F-142-T06: PR #530 recorded; PR #629; PR #632 derived closing 2026-12-21. — |
+| PR / evidence | Steps: B-217-T01: PR #684 recorded. — |
 | Components | — |
 | Decisions | — |
-| Opened | 2026-12-11 |
+| Opened | 2026-12-22 |
 | Verification | Pending |
-| Reviewed | 2026-12-14 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -1570,9 +766,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | ⏳ | — | — |
 
-💻 **→** Next: all steps closed; verify and close the record.
+💻 **→** Next: F-149-T05 — Second weekly audit within the rule-load budgets (Planned).
 
 | | |
 |---|---|
@@ -1582,9 +778,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
-|---|---|---|---|---|---|:---:|---|
-| — | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 4 of 4 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-149-t05"></a>F-149-T05 — Second weekly audit within the rule-load budgets | — | 0 h | 0.25 h | Planned | not before 2026-12-29 | — | later-checks | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | — | 0 h (0 of 5 steps recorded) | 0.25 h | 4 of 5 completed | | | | | |
 
 <details><summary>Done steps (4)</summary>
 
@@ -1608,47 +805,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-210"></a>[🐞 B-210](#top)
-
-**worktree-sweep never removes a merged worktree once its branch is deleted from origin, which the lander does at every merge**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-210-T01 — Tell a merged and deleted branch from one that was never pushed (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). merged() in core/tools/worktree-sweep.mjs needs refs/remotes/origin/<branch>. The lander merges with --delete-branch and check:freshness fetches with --prune, so that ref is gone soon after each merge and the sweep keeps the worktree ('no installs: kept'); its installs are freed, the worktree stays. F-147-T02 asks for worktrees whose branch is merged to be removed. #633 (B-200-T01, merged after the audit's baseline) keeps the same condition for branch worktrees. |
-| **Reproduce** | Fixture: two worktrees with one commit each, both merged into origin/main; delete one branch on origin and git fetch --prune: worktree-sweep --idle 0 says 'merged: would remove' for the one still on origin and 'would free' for the other. In this repository on 2026-12-22 a dry run kept 5 worktrees whose branch is an ancestor of origin/main and gone from origin. |
-| **Check** | A clean, idle, unused worktree whose branch has a commit the lane made and whose head is on the default branch is removed although origin no longer has the branch; the cases the reviews of #551 and #633 protect (fast-forwarded only, never pushed, detached) stay kept; tests for each. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-210-t01"></a>B-210-T01 — Tell a merged and deleted branch from one that was never pushed (failing test first) | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #681 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-210.md) · [Notes](work/notes/B-210/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-210-T01: PR #677 recorded; PR #681 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
 
@@ -1687,6 +843,49 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-212-T01: PR #677 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-215"></a>[🐞 B-215](#top)
+
+**check:conventions' entity registry misses a shared type imported through an export * barrel**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). F-157-T01 asks that a type re-exported through a barrel is followed to its declaration or named in a message, never skipped silently. declared() in angular/tools/check-conventions.mjs follows 'export { X } from' only (F-157-T02); a name that comes through 'export * from' finds no declaration and is dropped. |
+| **Reproduce** | A fixture with src/core/steps.ts (export interface Step), src/core/index.ts and two pages importing Step from ../core/index, and a registry that lists nothing: with 'export type { Step } from' the check names Step (exit 1); with 'export * from' it says 4 files follow the conventions (exit 0). |
+| **Check** | A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 1 h | Planned | — | [B-215-T03](#b-215-t03) | templates-and-rules | PR #677 recorded |
+| 🟢 Small | <a id="b-215-t02"></a>B-215-T02 — Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first) | — | 0 h | 1 h | Implemented; verification pending | — | — | templates-and-rules | PR #684 recorded |
+| 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 1 h | Planned | [B-215-T01](#b-215-t01) | — | templates-and-rules | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-215.md) · [Notes](work/notes/B-215/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-215-T01: PR #677 recorded · B-215-T02: PR #684 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-158",
-  "kind": "feature",
-  "title": "Architecture review: a change that moves a duty to another actor re-checks the closed steps that named the old one",
-  "priority": "P2",
-  "opened": "2026-12-18",
-  "reviewed": "2026-12-18"
-}

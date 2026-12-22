@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-217-T01",
+  "parent": "B-217",
+  "title": "A PR whose commits contain this PR's head is no ID clash (failing test first)",
+  "goal": "A PR whose commits contain this PR's head is no ID clash (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "A passes while B contains A's head; two PRs that add the same ID on their own still fail.",
+    "2026-12-22, a head git does not have here keeps the clash; the message says to set the later PR's base to this PR's branch when that PR holds only a part of these commits, instead of renumbering (nerv:B-541)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "tools/test-new.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 684,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

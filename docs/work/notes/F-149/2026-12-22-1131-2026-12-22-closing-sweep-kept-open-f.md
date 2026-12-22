@@ -1,0 +1,1 @@
+2026-12-22, closing sweep: kept open. F-149-T04 was closed on 2026-12-17, before its success measure existed: check:rule-load within budgets for two consecutive weekly audits. The 2026-12-22 audit is the first one within budgets (2026-12-15 had three over). F-149-T05 takes the second reading, due 2026-12-29. Everything else here is done.
