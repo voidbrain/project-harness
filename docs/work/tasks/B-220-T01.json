@@ -4,9 +4,10 @@
   "parent": "B-220",
   "title": "check:conventions reports an <img> whose src is filled in by a template literal",
   "goal": "check:conventions reports an <img> whose src is filled in by a template literal",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A test fails first: a src that contains ${ inside a template literal is not reported; a fixed src, in a template or in a template literal, still is; the Angular copies match."
+    "A test fails first: a src that contains ${ inside a template literal is not reported; a fixed src, in a template or in a template literal, still is; the Angular copies match.",
+    "2026-12-22, implemented in #698, test first (tools/test-tools.mjs)"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,13 +25,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 698,
+      "note": "the change"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
