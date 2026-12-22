@@ -252,3 +252,28 @@ test('B-207-T01: with live views the steps are read from origin, with built view
   assert.match(r.out, /This checkout is 1 commit/);
   assert.doesNotMatch(r.out, /#6/, 'origin reconciled it');
 });
+
+// F-167-T01: from the release on, a checked documentation area shows its README result (or names the README as a limit)
+test('F-167-T01: a checked documentation area without a README result is blocked, in later reports only', () =>
+  fixture((root) => {
+    const later = Date.UTC(2027, 0, 5);
+    const all = () => Object.fromEntries(AUDIT_AREAS.map((a) => [a, value()]));
+    report(root, 'full', 'full', '2026-12-20T00:00:00.000Z', all());
+    assert.equal(auditStatus(root, Date.UTC(2026, 11, 21)).areas.documentation.status, 'fresh', 'an earlier report');
+    report(root, 'full', 'full', '2027-01-02T00:00:00.000Z', all());
+    const missing = auditStatus(root, later);
+    assert.equal(missing.areas.documentation.status, 'blocked');
+    assert.match(missing.areas.documentation.blocker, /README/);
+    assert.deepEqual(missing.due, ['documentation']);
+    assert.match(missing.lastFull.report, /2026-12-20/, 'not a complete full audit');
+    report(root, 'docs', 'scoped', '2027-01-03T00:00:00.000Z', {
+      documentation: { ...value(), limits: 'The README was not compared.' },
+    });
+    assert.equal(auditStatus(root, later).areas.documentation.status, 'fresh', 'the README stands under limits');
+    report(root, 'docs', 'scoped', '2027-01-04T00:00:00.000Z', { documentation: { ...value(), readme: ' ' } });
+    assert.equal(auditStatus(root, later).areas.documentation.status, 'blocked', 'an empty result is none');
+    report(root, 'docs', 'scoped', '2027-01-04T01:00:00.000Z', {
+      documentation: { ...value(), readme: '4 statements compared; the import page was missing and is added.' },
+    });
+    assert.equal(auditStatus(root, later).areas.documentation.status, 'fresh');
+  }));
