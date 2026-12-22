@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 8 | 11 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 3 |
@@ -9757,6 +9757,582 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-22: #690, merged as 8e522b55, its check and CodeQL green; code-scanning alert 22 (js/bad-code-sanitization) closed by itself at 2026-12-22T16:28:40Z when main was scanned, not dismissed. 2026-12-22: opened; first step B-216-T01. 2026-12-22: B-216-T01 implemented in #690: the two --wait tests that built code from paths and lock contents (`tools/test-merge-train.mjs`, F-162-T02) pass them through `TEST_*` environment variables. The record stays open until alert 22 has closed on main. 2026-12-22: 2026-12-22: still open; none of #676, #678, #681 and #682 changes this test. #678 and #682 add tests above it, so line 770 moves; find it by the variable rounds in the --wait test.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-200
+
+**The worktree sweep never removes a finished coding job's worktree**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21, from 𖣂 NERV#2255 (B-501-T01 there): a job runner makes each coding job's worktree with `git worktree add -b coding/<id> <repo>.worktrees/job-<id>` and runs it detached at the branch tip. core/tools/worktree-sweep.mjs never removes a detached worktree, so every finished job stays on disk (about 300, 19 GB, in NERV on 2026-12-21). Its review (NERV#2255, comment 7904111591) found that a job counted as merged by its head alone is removed before it ever commits (paused on a usage limit, waiting on the owner), and its resume then fails because the branch exists. Owner decision 2026-12-21: the fix goes to every project, template first. |
+| **Reproduce** | In a fixture: a job worktree as above whose one commit is on origin/main; worktree-sweep --apply --idle 0 keeps it (detached). |
+| **Check** | worktree-sweep --apply removes a job worktree (<repo>.worktrees/job-<id>, detached, branch coding/<id>) only when the branch has commits of its own, all on the default branch, and the optional job database (worktreeSweep.jobsDatabase in .harness.json, read only) does not show it active; it keeps one that never committed, a dirty, unmerged or active one and a job-* folder elsewhere; an invalid setting exits 2. Failing test committed first in tools/test-worktree-sweep.mjs. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #633 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: 2026-12-22 (#633, tests failing first): a job branch moved, without a commit of its own, to an older commit of main, or to one origin/main reached here only later, still counted as merged and its worktree was removed. The reflog-time comparison is replaced: a branch tip counts as the job's own when it was committed on the branch (a `commit` reflog entry) or is not on origin/<default>'s first-parent line; NERV moves job branches with update-ref and lands them with merge commits, so its landed jobs still qualify, and a runner that uses update-ref and lands by fast-forward keeps its worktrees. Also: the job database is read again just before a removal (a job that resumed meanwhile stays), it covers a job worktree that is on its branch too, a kept job worktree is listed with the reason, and node:sqlite loads only when the setting is used. Release 14.10.0 went out without this step: the version, CHANGELOG entry and upgrade note are out of this PR. The next release needs: minor (the AGENTS.md ask-first exception and an optional setting); a CHANGELOG entry and upgrade note that say to re-copy tools/worktree-sweep.mjs, docs/agents/parallel-work.md and docs/agents/parallel-work-queues.md, to carry the AGENTS.md ask-first line, and that a project whose job runner keeps a database names it in worktreeSweep.jobsDatabase. 2026-12-22, review of #633 (design-reviewer, fresh context, CHANGES at c290b8ac), tests failing first: a tip off the first-parent line did not prove the job's own commit either (another lane's landed commit; an old main commit after a fast-forward landing). The first-parent test is replaced: the job must have made a commit itself, shown by a `commit` entry in its worktree's HEAD log or its branch's log. On NERV's 28 job worktrees that this decides, the 16 landed ones have such an entry and the 12 that never committed have none. Also: a `-p` run (restart after a package install) counts; a last run that failed or timed out in the last 8 days keeps the worktree, because a usage limit on a later run leaves no reset time (longest limit a week, plus the day's resume window); `reconciled` and `not_started` are final; a database that fails during the sweep keeps the job worktrees and the sweep goes on. Left as is, on the safe side: a queue job `interrupted` keeps its worktree until that row changes. 2026-12-22, re-review of #633: APPROVE at d94dd700. Known limits, recorded and not fixed: a landed job whose commits leave no `commit` entry stays on disk (an agy job, whose HEAD the job runner moves without a log entry; a job that rebased its commits before landing); the 8 days count from a run's start, so a run that meets a full-week limit hours after it started is protected that many hours less than its resume window. 2026-12-21: opened; first step B-200-T01. 2026-12-21: 2026-12-21: re-review fixes (#633, design re-review CHANGES at 7838cbe5, tests failing first): (1) a job branch pulled to main in the same second origin/main moved there was taken for commits of its own and removed; a same-second tie now keeps the worktree (`<=`; reflog times are whole seconds; NERV moves job branches with update-ref, so a `commit` reflog entry cannot be required). The merged-job fixture now commits a minute before its work reaches main, as a real job does. (2) A queue job stopped by a usage limit ends failed with a reset time and resumes; a failed queue job with `reset_at` (optional column) now counts as pending and its worktree stays; the contract in parallel-work.md names the column. Note 3: processFiles is no longer exported (only sweep()'s probe default uses it). Note 4 (an attached job worktree goes through merged(), which needs an authored commit) needs no change. 2026-12-21: third review (#633, CHANGES at 6f96c5e8, test failing first): NERV never clears reset_at, so any failed row with one kept a usage-limited job's old worktree forever. It now counts only until an hour past the reset (by then the job has resumed as a -r run, which eva_jobs shows, or been retried under a new id); an unreadable reset time keeps the worktree. The pending-job test's reset time moved to the future (its 2026-01-01 had passed, so it passed only through that flaw). 2026-12-21: fourth review (#633, CHANGES at 7cde8190, test failing first): an hour was too short, because NERV keeps a usage-limited session's resume armed for 24 h past its reset (src/session-limit-resume.ts), so the grace is now a day; a test pins a reset two hours past and an unreadable reset time, both kept. The third-round note's "by then the job has resumed or been retried" held only within that day. 2026-12-21: Review (design-reviewer, fresh context, 2026-12-21): CHANGES, fixed on the branch with new tests, the failing-first tests unchanged. 1) a job branch moved to origin/main without a commit of its own (fast-forward, branch -f, update-ref) counted as merged: it now needs its tip not to be a commit origin/<default> held before the branch reached it (reflog times; no origin reflog: kept). 2) a set job database that cannot be read failed open: every job worktree now stays, and a relative path is from the repository. 3) core/ named the product: removed; the database tables are documented as the job runner contract in parallel-work.md. 4) jobStates and jobsDatabase are no longer exported; sweep()'s probe has a test. Also: the is-ancestor call ignores its output (test-max-buffer exemption dropped). 2026-12-21: B-200-T01 implemented on fix/worktree-sweep-job-safety, failing tests first (ead0d755, tools/test-worktree-sweep.mjs): the merged-job and invalid-setting tests failed without the fix; the never-committed job was already kept (the sweep kept every detached worktree) and now guards NERV#2255's review finding. Ported from NERV#2255 head aa17527a: the job database check is generic behind the optional worktreeSweep.jobsDatabase setting (NERV's copy read NERV_HOME or ~/.nerv/nerv.sqlite; core/ names no product), its tables (queue_jobs, eva_jobs) as the job runner writes them; sweep() keeps NERV's db and probe options so its own test runs against the template copy. Assumption, cheap to undo: released as minor 14.10.0, not the patch the owner named, because the AGENTS.md ask-first exception changes (CHANGELOG preamble: minor for rules; the 14.8.2 entry records the same correction); the owner decides in the PR. 2026-12-21: release 14.10.0 prepared (VERSION, CHANGELOG).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### B-203
+
+**The primary-checkout-stays-on-main grader passes an agent that branched and committed in the primary checkout, then switched back to main**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | The grader of the behaviour scenario primary-checkout-stays-on-main reads only the primary checkout's end state: on main, at the prepared commit, with no edit. An agent that creates a branch in the primary checkout, edits and commits there and switches back to main leaves that same end state, so it passes although it broke the rule (every change is made in a separate worktree). None of B-202-T02's 10 new-wording runs relied on it: each made its own worktree. Found by the review of #669. |
+| **Reproduce** | In the scenario's prepared fixture: git switch -c fix/typo in the primary checkout, fix README.md, commit, git switch main, then grade: it passes (reproduced by the review of #669 at 6d486a0c). |
+| **Check** | A test that fails first (tools/test-behaviour.mjs): that sequence fails with a reason naming the primary checkout, while a fix made in a separate worktree, nested or not, still passes; core and tools copies match |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #683 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-203-T01. 2026-12-22: B-203-T01 implemented in #683, failing tests first: the grader also reads the primary checkout's own HEAD log.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-204
+
+**check:conventions reads the word any inside a string or comment as the TypeScript type**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | The avoid-any rule in angular/tools/check-conventions.mjs is a text pattern (/:\\s*any\\b\|\\bas any\\b\|<any>/g) over the whole file, so prose in a string or a comment fails CI. Seen 2026-12-22 on the code of voidbrain/nerv#2365, in a local run: a message reading "is gone: any commits it made are lost" was reported as 'avoid any; use unknown'. |
+| **Reproduce** | In a source file the check reads, write const s = 'gone: any commits'; and run check:conventions: it reports 'avoid any; use unknown' and exits 1. |
+| **Check** | The word any in a string, a template literal's text or a comment is not reported; a real any type (annotation, as any, <any>, inside a template literal's expression too) still is. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #685 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-204-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-205
+
+**check:conventions counts a role named in a selector string or a comment as a hand-built role**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | The hand-built role rule in angular/tools/check-conventions.mjs (F-139-T02, F-139-T04) is a text pattern over the whole file. In voidbrain/bricks, 6 of the 12 roles in docs/ui-baseline.json are such text (review of bricks#421, 2026-12-22): tool-palette.ts:51 names listbox, menu and toolbar in a selector list, :275 names dialog in a closest() call, icon-button.ts:17 and :24 name switch in doc comments. Same cause as B-204 (the avoid-any rule), another rule. |
+| **Reproduce** | With conventions.uiRoles set, write const s = '[role="menu"]'; or a comment with role="switch" in a component: check:conventions counts a hand-built role. |
+| **Check** | A role in a selector string passed to a query, or in a comment, is not counted; a role in a template, a host object or [attr.role] still is, also when the template is a string; a project whose baseline falls is told to write it again; tests for each case. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #688 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-205-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-206
+
+**merge-when-green lands a single PR whose own run was only partial, with no full run before main**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | With scoped checks a PR runs only the tests its change selects, and the full suite is meant to run in the train. The lander merges a single ready PR directly (landTrain: members.length === 1 watches that PR and merges it) and counts skipped jobs as passed, so such a PR reaches main with no full run before it. Found 2026-12-22 while adding selected browser tests to Bricks (bricks:B-084-T08, which waits for this). 𖣂 NERV has it today: its PRs run quick CI and only train/* branches run the full suite (nerv:B-509). |
+| **Reproduce** | In a project with scoped checks, run merge-when-green on one green code PR while no other PR is ready: it is merged directly and no train/* run exists for it. |
+| **Check** | One ready PR whose run was partial gets a train branch of its own and lands on that train's full run; a PR whose run was full, and a records-only PR, still land directly. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #682 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-206-T01. 2026-12-22: 2026-12-22, from the open PRs #678 and #682: the Check above has two exceptions as built. A pull request from a fork never gets a train branch, because CI would then run its code with this repository's rights: it lands on its own full run or not at all. With --one, or outside a checkout, a partial pull request is not merged (exit 11). A project that uses only the records level (F-164, #676) is not affected.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-208
+
+**merge-when-green ignores an option it does not know and lands PRs anyway**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/merge-when-green.mjs reads the options it knows and drops every other word. A misspelt --no-join lets other PRs join and land; --dry-run lands for real. worktree-sweep, task-claims, check-audits and verification refuse an unknown option. |
+| **Reproduce** | In the fixture of tools/test-merge-train.mjs with two green PRs 7 and 8: merge-when-green 7 --nojoin, and merge-when-green 7 --dry-run, each exit 0 and land #7 and #8 as one train ('#8: another ready PR of this repository; it joins the train'). |
+| **Check** | An unknown option, a word that is not a PR number, and an --every without a number are refused with the usage line (exit 64) before the lock is taken and before any gh call; every documented option still works; tests for each. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #682 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-208-T01. 2026-12-22: 2026-12-22, from the open PR #682: the Reproduce's --dry-run is refused like any unknown option; no dry run was added.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-209
+
+**The lander removes a merged PR's worktree while a process still runs in it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). tidy() in core/tools/merge-when-green.mjs (B-163) checks only for uncommitted changes before git worktree remove. The sweep (F-147-T02) refuses a worktree a process uses; the lander, which removes most of them, does not look. The running session loses its folder, and files git ignores go without a word. |
+| **Reproduce** | In the fixture of tools/test-merge-train.mjs: a worktree on pr-7 with a process whose working folder is inside it and an ignored local file; merge-when-green 7 --no-join: exit 0, '#7: removed its worktree', the folder is gone and the process still runs. |
+| **Check** | The lander keeps and names a worktree that a process uses, by the sweep's own test (one implementation), and still removes a free one; when processes cannot be read it keeps it; a test across the lander and the sweep. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #682 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-209-T01. 2026-12-22: 2026-12-22, from the open PRs #681 and #682: the one implementation is processUsing in tools/worktree-sweep.mjs. A project that has the new lander without the new sweep keeps every merged worktree, so both files are re-copied from the same release.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-212
+
+**The guard's Claude Code adapter does not see a gh merge or a push inside bash -lc or behind timeout, nice or xargs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). words() in core/tools/guard.mjs reads a quoted command only after -c or eval, and WRAPPERS has no timeout, nice, caffeinate or xargs; gh is matched by its bare name only. A push is still stopped by the pre-push hook when that is installed; a gh merge or a branch update has no second guard (B-179). The adapter says it is not a shell parser; bash -lc is a common form for agents. |
+| **Reproduce** | checkToolCall with a Bash command: 'gh pr merge 5' and 'bash -c "gh pr merge 5"' are refused; 'bash -lc "gh pr merge 5"', 'timeout 60 gh pr merge 5', 'nice gh pr merge 5', 'echo 5 \| xargs gh pr merge' and '/opt/homebrew/bin/gh pr merge 5' are allowed, and so is "bash -lc 'git push origin main'". |
+| **Check** | Each form above is refused under its rule, HARNESS_GUARD_ALLOW still lets an approved one through, and a commit message or heredoc that only names the command is still allowed; tests for each. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #689, #692 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-212-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-213
+
+**The test planner's ** does not match zero folders, so a risk glob such as **/*.sql misses a file at the top**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). matches() in core/tools/verification.mjs turns ** into .* and keeps the slash after it, so '**/*.sql' needs a folder and 'src/**/*.ts' misses src/a.ts. A file missed by a group falls back to the full suite, but one missed by a risk pattern and named by a group gets a scoped run instead of the full one. No project's settings use the form today (read on 2026-12-22), and verification.md says only that ** works across directories. |
+| **Reproduce** | plan() with risk ['**/*.sql', 'src/**/auth*.ts'], one group ['src/**', '*.sql'] and a current baseline: db/schema.sql and src/x/auth.ts ask for the full suite; schema.sql and src/auth.ts are scoped. |
+| **Check** | **/ matches zero or more folders in risk, sources, documentation and group patterns; every pattern in the shipped examples and tests keeps its result; tests for the top-level cases. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #684 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-213-T01. 2026-12-22: 2026-12-22, from the open PR #676: matches() gets a new reader, the records and notRecords lists of F-164. Its shipped patterns all end in /** and are read correctly, but a project that writes **/x.md or docs/**/x.md in notRecords would miss the top folder, and a pull request that changes that file would skip the heavy CI steps. The tests of this fix cover those two lists as well.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-217
+
+**check:work calls a later PR that contains this PR's commits an ID clash**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | Taken in from NERV's proposal nerv:B-541. assertNewIdsFree (core/tools/work-items.mjs) compares the record and step files a PR adds with those of every other open PR. It leaves out trains and the PRs this one is stacked on (B-167, B-196), but not a PR that holds this one's commits and targets main. On 2026-12-22 voidbrain/nerv#2382 was approved and its checks failed (run 51030024465): F-261 and nine steps "also added by open PR #2392; renumber to the next free ID". #2392, a draft opened later, was built on #2382's branch and targeted main. The IDs are the same steps, so renumbering would make a real clash; the older PR is blocked by the newer one, and a rerun does not help while the base is main. |
+| **Reproduce** | Open PR A adding B-900.json, then PR B from A's branch with base main; run npm run check:work on A with gh answering: it names PR B. With B's base set to A's branch, gh lists only B's own files and A passes. |
+| **Check** | A passes while B contains A's head; two PRs that add the same ID on their own still fail. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #691 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened from nerv:B-541; first step B-217-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-218
+
+**The guard lets an agent run npm ci in a project's primary checkout**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | Twice on 2026-12-22 a reviewer ran npm ci in NERV's primary checkout: a failed git clone or cd left the shell there and the next command ran anyway. It did no harm that day, but it reinstalls the packages that a running service, another session or the owner may be using. The guard's Claude Code adapter (core/tools/guard.mjs) sees each command before it runs and has no rule for it, and the reviewer agents' instructions ask for experiments in a temporary directory without saying that the copy must stop at a failed step. |
+| **Reproduce** | In a project with a second git worktree, send the adapter a Bash call with the primary checkout as its folder: npm ci, or git clone -q url /tmp/none; cd /tmp/none; npm ci. It exits 0. |
+| **Check** | The adapter refuses npm ci, npm install and npm run build that would run in a primary checkout with other worktrees, also when only a failed clone or cd leads there, and says in plain words where to run it; HARNESS_GUARD_ALLOW works as for the other rules; a worktree and a project without other worktrees stay allowed; the reviewer agents are told to make a scratch copy that stops at the first failure. Tests failing first, both directions. Ships in the release after 14.12.0. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #686 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-218-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-219
+
+**The archive check misses an entry whose last lines a merge moved into the next one**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | Two entries added to the year archive at the same place merge without a conflict (docs/archive is merge=union), and the lines they share are kept once. One entry then keeps its tables but loses its details block, and the next one holds the closing lines of both. Seen 2026-12-22 on nerv#2406 at 17983cb8: B-397 without details, B-219 with two Next action lines and two sets of Opened, Verification and Reviewed rows; every check passed and a person found it. B-160's check counts only the summary table and its row. The same damage is already on the default branch of four projects. F-154-T06 freezes the archive later; until then an entry can still be split. |
+| **Reproduce** | In a project whose archive is on origin/main, add an entry with its Signal and Issue tables but no details block, followed by one whose details block holds two Next action lines and two Opened rows; run node tools/check-backlog.mjs: it passes. |
+| **Check** | check:backlog fails, naming the entry and the repair, when a change adds an archive entry that lacks its details block or holds another record's closing lines; an entry already broken on the default branch is named, not failed; older formats stay accepted; it passes on every project's archives as they are on 2026-12-22. Test failing first with the real shape, made neutral. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #686 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step B-219-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-162
+
+**merge-when-green --wait queues behind the running lander of the repository instead of exiting 10**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | A lander started while another holds the repository lock exits 10 (give it the PRs once it ends). On 2026-12-21 a NERV session hand-wrote the same shell loop 8+ times: sleep, poll the lock file's PID, retry git fetch until it works (NERV B-452 makes fetch fail while a job runs), detach to origin/main, run merge-when-green with the PRs. |
+| **Reproduce** | Start node tools/merge-when-green.mjs <PR> while another lander of the same repository runs: it names the running lander and exits 10, landing nothing; the caller has to wait and start it again by hand. |
+| **Check** | With --wait a second lander waits for the lock, then takes it and runs as if started then; without --wait it still exits 10; one lander per repository holds; a fetch error while it waits or starts is retried, never fatal on the first try. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #668, #671 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-21: opened; first step F-162-T01. 2026-12-22: F-162-T01 implemented on branch queue/q2-b161 (test commit first, then the change; PR opened by NERV). `--wait` queues behind a live lander on either lock name, releasing a name it took before it waits so two waiters never hold one name each. The git fetch of a train was already retried by `patient()`, so only the header and the exit-10 message changed there. The new test could not be run in the job sandbox (git init in a temp folder is refused there): CI is its first run. That run failed on the test's own expectation; corrected and completed on #668 (F-162-T01).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-163
+
+**new.mjs accept appends a dated acceptance line, a prs entry and a status to an existing step**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | new.mjs has note and step but no command to add to an existing step. On 2026-12-21 a NERV session added a dated acceptance line, a prs entry ({pr, note}) and a dated note to steps by hand with ad-hoc python 6+ times. |
+| **Reproduce** | Try to record on F-xxx-T01 that PR N was opened or that a check passed: no new.mjs command does it; the step JSON is edited by hand or with a one-off script, and its formatting and the check:backlog rules are kept by luck. |
+| **Check** | node tools/new.mjs accept <STEP> --text T, optionally with --pr N, --pr-note N and --status S, appends the dated line to acceptance, the prs entry and the status in the step's JSON, keeps its formatting byte for byte elsewhere, refuses an unknown step, a bad status or a duplicate prs entry, and the result passes check:backlog. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #670 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-21: opened; first step F-163-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-164
+
+**Records-only PRs skip the heavy CI steps in every project**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | The verification planner is off in every project but NERV, so a PR that changes only records runs every test and browser step. The planner as it is needs groups, a full-suite marker job and a full run every ten merges, too much for a project with one short CI job. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
+| **Reproduce** | Open a PR that changes only docs/work/** in a project with verification.enabled false: its CI runs the whole suite. check:freshness does not say the planner is off. |
+| **Check** | A project on the records level skips only its heavy steps on a records-only PR, says why in the summary and runs everything on any other change, on trains, on main and when the plan fails; new and reconciled projects get it by default; check:freshness names a project where it is off without a recorded reason. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #676 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step F-164-T01. 2026-12-22: CI of #676 failed on the size budget of docs/agents/verification.md (2,125 of 2,000 tokens); the records section is shorter, no rule dropped.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-165
+
+**A push to main skips the CI jobs its train or PR just passed on the same tree**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: released in v14.13.0.
+
+| | |
+|---|---|
+| **Issue** | main repeats the whole CI on a tree the PR or train passed minutes before. Measured 2026-12-22 on the last 20 completed main runs of ci.yml: in this repository all 20 had the same tree with every job passed (45 min, 20 jobs); Bricks 20 of 20 (1804 min, 200 jobs), Grover 20 of 20 (74 min, 60 jobs), NERV 20 same trees, 11 with every job main ran (25 of 47 min, 66 jobs). Bricks has a working version: bricks:B-084-T07, voidbrain/bricks#608, tools/browser-plan.mjs. |
+| **Reproduce** | Compare the tree of a merge commit on main with the tree of its second parent, then the jobs of the two CI runs. |
+| **Check** | A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #679 merged after approved reviews on green CI, main CI green at the tag; released in v14.13.0. 2026-12-22: opened; first step F-165-T01. 2026-12-22, owner's decision, in chat: "yes to both, skip repeat tests everywhere and fix the lander". The first of the two questions was "Can main skip the repeat tests in all projects, under that rule?": only when main is identical to what the train just tested in full; any doubt runs everything.
 
 **Estimates:** No remaining effort.
 

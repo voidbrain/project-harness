@@ -4,10 +4,11 @@
   "parent": "B-200",
   "title": "Remove merged job worktrees in the sweep, keeping jobs that never committed or are active",
   "goal": "Remove merged job worktrees in the sweep, keeping jobs that never committed or are active",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "worktree-sweep --apply removes a job worktree (<repo>.worktrees/job-<id>, detached, branch coding/<id>) only when the branch has commits of its own, all on the default branch, and the optional job database (worktreeSweep.jobsDatabase in .harness.json, read only) does not show it active; it keeps one that never committed, a dirty, unmerged or active one and a job-* folder elsewhere; an invalid setting exits 2. Failing test committed first in tools/test-worktree-sweep.mjs.",
-    "2026-12-22, kept implemented (closing sweep): #633 merged on green CI; missing: a release that carries it (merged after v14.11.0)."
+    "2026-12-22, kept implemented (closing sweep): #633 merged on green CI; missing: a release that carries it (merged after v14.11.0).",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #633 merged after an approved review on green CI, and CI is green on main at the tag. On NERV's real folders a dry run on 2026-12-22 named four of 122 worktrees, each checked by hand as landed, clean and unused."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
     "reviewed": "2026-12-21",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

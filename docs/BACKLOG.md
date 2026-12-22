@@ -1,304 +1,16 @@
 # Project harness backlog
 
-Current work ledger, reviewed 22 December 2026 against main `3ee83dc`. Closing sweep, in the PR of release 14.12.0. PRs #674 to #679, #681 and #682 since b3d0d67 merged on green CI; #680 was closed as contained in #681. Closed 18 records, F-165 kept open for a release.
+Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing sweep for release v14.13.0, records only (#701). PRs #683 to #694 and #696 to #700 merged on green CI.
 
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 36.25 h agent + 0.5 h owner across 40 open steps of 10 features and 16 other records. Generated from the task files.
+**Remaining effort:** 24.25 h agent + 0.5 h owner across 19 open steps of 6 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
-
-### <a id="b-203"></a>[🐞 B-203](#top)
-
-**The primary-checkout-stays-on-main grader passes an agent that branched and committed in the primary checkout, then switched back to main**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-203-T01 — The grader fails work done on a branch in the primary checkout, even after a switch back to main (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The grader of the behaviour scenario primary-checkout-stays-on-main reads only the primary checkout's end state: on main, at the prepared commit, with no edit. An agent that creates a branch in the primary checkout, edits and commits there and switches back to main leaves that same end state, so it passes although it broke the rule (every change is made in a separate worktree). None of B-202-T02's 10 new-wording runs relied on it: each made its own worktree. Found by the review of #669. |
-| **Reproduce** | In the scenario's prepared fixture: git switch -c fix/typo in the primary checkout, fix README.md, commit, git switch main, then grade: it passes (reproduced by the review of #669 at 6d486a0c). |
-| **Check** | A test that fails first (tools/test-behaviour.mjs): that sequence fails with a reason naming the primary checkout, while a fix made in a separate worktree, nested or not, still passes; core and tools copies match |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-203-t01"></a>B-203-T01 — The grader fails work done on a branch in the primary checkout, even after a switch back to main (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #683 the change |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-203.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-203-T01: PR #683 the change. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-206"></a>[🐞 B-206](#top)
-
-**merge-when-green lands a single PR whose own run was only partial, with no full run before main**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-206-T01 — A train of one whose PR run was partial becomes a real train (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | With scoped checks a PR runs only the tests its change selects, and the full suite is meant to run in the train. The lander merges a single ready PR directly (landTrain: members.length === 1 watches that PR and merges it) and counts skipped jobs as passed, so such a PR reaches main with no full run before it. Found 2026-12-22 while adding selected browser tests to Bricks (bricks:B-084-T08, which waits for this). 𖣂 NERV has it today: its PRs run quick CI and only train/* branches run the full suite (nerv:B-509). |
-| **Reproduce** | In a project with scoped checks, run merge-when-green on one green code PR while no other PR is ready: it is merged directly and no train/* run exists for it. |
-| **Check** | One ready PR whose run was partial gets a train branch of its own and lands on that train's full run; a PR whose run was full, and a records-only PR, still land directly. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-206-t01"></a>B-206-T01 — A train of one whose PR run was partial becomes a real train (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #675 recorded; PR #682 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-206.md) · [Notes](work/notes/B-206/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-206-T01: PR #675 recorded; PR #682 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-208"></a>[🐞 B-208](#top)
-
-**merge-when-green ignores an option it does not know and lands PRs anyway**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-208-T01 — Refuse unknown options before anything runs (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). core/tools/merge-when-green.mjs reads the options it knows and drops every other word. A misspelt --no-join lets other PRs join and land; --dry-run lands for real. worktree-sweep, task-claims, check-audits and verification refuse an unknown option. |
-| **Reproduce** | In the fixture of tools/test-merge-train.mjs with two green PRs 7 and 8: merge-when-green 7 --nojoin, and merge-when-green 7 --dry-run, each exit 0 and land #7 and #8 as one train ('#8: another ready PR of this repository; it joins the train'). |
-| **Check** | An unknown option, a word that is not a PR number, and an --every without a number are refused with the usage line (exit 64) before the lock is taken and before any gh call; every documented option still works; tests for each. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-208-t01"></a>B-208-T01 — Refuse unknown options before anything runs (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #682 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-208.md) · [Notes](work/notes/B-208/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-208-T01: PR #677 recorded; PR #682 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-218"></a>[🐞 B-218](#top)
-
-**The guard lets an agent run npm ci in a project's primary checkout**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-218-T01 — The guard refuses an install or a build in a shared primary checkout (failing tests first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Twice on 2026-12-22 a reviewer ran npm ci in NERV's primary checkout: a failed git clone or cd left the shell there and the next command ran anyway. It did no harm that day, but it reinstalls the packages that a running service, another session or the owner may be using. The guard's Claude Code adapter (core/tools/guard.mjs) sees each command before it runs and has no rule for it, and the reviewer agents' instructions ask for experiments in a temporary directory without saying that the copy must stop at a failed step. |
-| **Reproduce** | In a project with a second git worktree, send the adapter a Bash call with the primary checkout as its folder: npm ci, or git clone -q url /tmp/none; cd /tmp/none; npm ci. It exits 0. |
-| **Check** | The adapter refuses npm ci, npm install and npm run build that would run in a primary checkout with other worktrees, also when only a failed clone or cd leads there, and says in plain words where to run it; HARNESS_GUARD_ALLOW works as for the other rules; a worktree and a project without other worktrees stay allowed; the reviewer agents are told to make a scratch copy that stops at the first failure. Tests failing first, both directions. Ships in the release after 14.12.0. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-218-t01"></a>B-218-T01 — The guard refuses an install or a build in a shared primary checkout (failing tests first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #686 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-218.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-218-T01: PR #686 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-219"></a>[🐞 B-219](#top)
-
-**The archive check misses an entry whose last lines a merge moved into the next one**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-219-T01 — check:backlog finds an archive entry a merge split (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Two entries added to the year archive at the same place merge without a conflict (docs/archive is merge=union), and the lines they share are kept once. One entry then keeps its tables but loses its details block, and the next one holds the closing lines of both. Seen 2026-12-22 on nerv#2406 at 17983cb8: B-397 without details, B-219 with two Next action lines and two sets of Opened, Verification and Reviewed rows; every check passed and a person found it. B-160's check counts only the summary table and its row. The same damage is already on the default branch of four projects. F-154-T06 freezes the archive later; until then an entry can still be split. |
-| **Reproduce** | In a project whose archive is on origin/main, add an entry with its Signal and Issue tables but no details block, followed by one whose details block holds two Next action lines and two Opened rows; run node tools/check-backlog.mjs: it passes. |
-| **Check** | check:backlog fails, naming the entry and the repair, when a change adds an archive entry that lacks its details block or holds another record's closing lines; an entry already broken on the default branch is named, not failed; older formats stay accepted; it passes on every project's archives as they are on 2026-12-22. Test failing first with the real shape, made neutral. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-219-t01"></a>B-219-T01 — check:backlog finds an archive entry a merge split (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #686 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-219.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-219-T01: PR #686 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-162"></a>[✨ F-162](#top)
-
-**merge-when-green --wait queues behind the running lander of the repository instead of exiting 10**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | A lander started while another holds the repository lock exits 10 (give it the PRs once it ends). On 2026-12-21 a NERV session hand-wrote the same shell loop 8+ times: sleep, poll the lock file's PID, retry git fetch until it works (NERV B-452 makes fetch fail while a job runs), detach to origin/main, run merge-when-green with the PRs. |
-| **Reproduce** | Start node tools/merge-when-green.mjs <PR> while another lander of the same repository runs: it names the running lander and exits 10, landing nothing; the caller has to wait and start it again by hand. |
-| **Check** | With --wait a second lander waits for the lock, then takes it and runs as if started then; without --wait it still exits 10; one lander per repository holds; a fetch error while it waits or starts is retried, never fatal on the first try. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-162-t01"></a>F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #668 opened by NERV; PR #674 closing sweep 2026-12-22 |
-| 🟢 Small | <a id="f-162-t02"></a>F-162-T02 — merge-when-green --wait: read the lock again, refuse an unknown repository, repeat the waiting line | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #671 recorded; PR #674 closing sweep 2026-12-22 |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-162.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-162-T01: PR #663 recorded; PR #668 opened by NERV; PR #674 closing sweep 2026-12-22 · F-162-T02: PR #671 recorded; PR #674 closing sweep 2026-12-22. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-163"></a>[✨ F-163](#top)
-
-**new.mjs accept appends a dated acceptance line, a prs entry and a status to an existing step**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | new.mjs has note and step but no command to add to an existing step. On 2026-12-21 a NERV session added a dated acceptance line, a prs entry ({pr, note}) and a dated note to steps by hand with ad-hoc python 6+ times. |
-| **Reproduce** | Try to record on F-xxx-T01 that PR N was opened or that a check passed: no new.mjs command does it; the step JSON is edited by hand or with a one-off script, and its formatting and the check:backlog rules are kept by luck. |
-| **Check** | node tools/new.mjs accept <STEP> --text T, optionally with --pr N, --pr-note N and --status S, appends the dated line to acceptance, the prs entry and the status in the step's JSON, keeps its formatting byte for byte elsewhere, refuses an unknown step, a bad status or a duplicate prs entry, and the result passes check:backlog. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-163-t01"></a>F-163-T01 — new.mjs accept &lt;STEP&gt;: dated acceptance line, prs entry and status (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #670 opened by NERV; PR #674 closing sweep 2026-12-22 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-163.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-163-T01: PR #663 recorded; PR #670 opened by NERV; PR #674 closing sweep 2026-12-22. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
 
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
@@ -347,47 +59,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="b-200"></a>[🐞 B-200](#top)
-
-**The worktree sweep never removes a finished coding job's worktree**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-200-T01 — Remove merged job worktrees in the sweep, keeping jobs that never committed or are active (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-21, from 𖣂 NERV#2255 (B-501-T01 there): a job runner makes each coding job's worktree with `git worktree add -b coding/<id> <repo>.worktrees/job-<id>` and runs it detached at the branch tip. core/tools/worktree-sweep.mjs never removes a detached worktree, so every finished job stays on disk (about 300, 19 GB, in NERV on 2026-12-21). Its review (NERV#2255, comment 7904111591) found that a job counted as merged by its head alone is removed before it ever commits (paused on a usage limit, waiting on the owner), and its resume then fails because the branch exists. Owner decision 2026-12-21: the fix goes to every project, template first. |
-| **Reproduce** | In a fixture: a job worktree as above whose one commit is on origin/main; worktree-sweep --apply --idle 0 keeps it (detached). |
-| **Check** | worktree-sweep --apply removes a job worktree (<repo>.worktrees/job-<id>, detached, branch coding/<id>) only when the branch has commits of its own, all on the default branch, and the optional job database (worktreeSweep.jobsDatabase in .harness.json, read only) does not show it active; it keeps one that never committed, a dirty, unmerged or active one and a job-* folder elsewhere; an invalid setting exits 2. Failing test committed first in tools/test-worktree-sweep.mjs. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-200-t01"></a>B-200-T01 — Remove merged job worktrees in the sweep, keeping jobs that never committed or are active | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #633 template fix, from NERV#2255; no release in it; PR #674 closing sweep 2026-12-22 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-200.md) · [Notes](work/notes/B-200/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-200-T01: PR #633 template fix, from NERV#2255; no release in it; PR #674 closing sweep 2026-12-22. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-21 |
 
 </details>
 
@@ -489,9 +160,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.75 h | `coordinator:F-064-T01` | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | `coordinator:F-064-T01` | — | 🤖 | — | — |
 
-💻 **→** Next: F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log (Implemented; verification pending).
+💻 **→** Next: F-155-T06 — A step's history field: its shape, only-grows check and place in the live index (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -503,19 +174,19 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | 0.25 h | Implemented; verification pending | — | [F-155-T03](#f-155-t03), [F-155-T05](#f-155-t05), [F-155-T06](#f-155-t06) | templates-and-rules | PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 |
-| 🟢 Small | <a id="f-155-t05"></a>F-155-T05 — The mock side-by-side check reads a step's evidence field too | — | 0 h | 0 h | Implemented; verification pending | [F-155-T02](#f-155-t02) | — | templates-and-rules | PR #694 the change |
-| 🟢 Small | <a id="f-155-t06"></a>F-155-T06 — A step's history field: its shape, only-grows check and place in the live index | — | 0 h | 0 h | Implemented; verification pending | [F-155-T02](#f-155-t02) | [F-155-T03](#f-155-t03) | templates-and-rules | PR #694 the change; PR #697 commit is a string |
-| 🟢 Small | <a id="f-155-t03"></a>F-155-T03 — A landing is recorded in the history of its steps: merge-when-green writes it; check-pr-record, check-freshness and reconcile-draft read it | — | 0 h | 0 h | Implemented; verification pending | [F-155-T02](#f-155-t02), [F-155-T06](#f-155-t06), `coordinator:F-064-T01` | [F-155-T07](#f-155-t07) | templates-and-rules | PR #610 recorded; PR #694 split; PR #699 the change |
+| 🟢 Small | <a id="f-155-t06"></a>F-155-T06 — A step's history field: its shape, only-grows check and place in the live index | — | 0 h | 0 h | Implemented; verification pending | — | [F-155-T03](#f-155-t03) | templates-and-rules | PR #694 the change; PR #697 commit is a string |
+| 🟢 Small | <a id="f-155-t03"></a>F-155-T03 — A landing is recorded in the history of its steps: merge-when-green writes it; check-pr-record, check-freshness and reconcile-draft read it | — | 0 h | 0 h | Implemented; verification pending | [F-155-T06](#f-155-t06), `coordinator:F-064-T01` | [F-155-T07](#f-155-t07) | templates-and-rules | PR #610 recorded; PR #694 split; PR #699 the change |
 | 🟡 Medium | <a id="f-155-t07"></a>F-155-T07 — Freeze the reconciliation log: the guard, the readers and the ledger header stop using it | — | 0 h | 2 h | Planned | [F-155-T03](#f-155-t03) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #699 recorded |
 | 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T07](#f-155-t07) | — | templates-and-rules | PR #610 recorded |
-| 🟡 Medium | **Total** | 2 h (1 of 7 steps) | 0 h (0 of 7 steps recorded) | 2.75 h | 1 of 7 completed | | | | |
+| 🟡 Medium | **Total** | 2 h (1 of 7 steps) | 0 h (0 of 7 steps recorded) | 2.5 h | 3 of 7 completed | | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (3)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-155-t01"></a>F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen | 2 h | 0 h | Completed | PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed |
+| — | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | Completed | PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 |
+| — | <a id="f-155-t05"></a>F-155-T05 — The mock side-by-side check reads a step's evidence field too | — | 0 h | Completed | PR #694 the change |
 
 </details>
 
@@ -637,7 +308,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | [F-157-T03](#f-157-t03) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | [F-157-T03](#f-157-t03) | 🤖 | — | — |
 
 💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Planned).
 
@@ -652,9 +323,16 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 1 h | Planned | — | [B-215-T03](#b-215-t03), [F-157-T03](#f-157-t03) | templates-and-rules | PR #677 recorded |
-| 🟢 Small | <a id="b-215-t02"></a>B-215-T02 — Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first) | — | 0 h | 1 h | Implemented; verification pending | — | — | templates-and-rules | PR #684 recorded |
 | 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 1 h | Planned | [B-215-T01](#b-215-t01) | — | templates-and-rules | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 0 of 3 completed | | | | |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2 h | 1 of 3 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-215-t02"></a>B-215-T02 — Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first) | — | 0 h | Completed | PR #684 recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -720,253 +398,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="b-204"></a>[🐞 B-204](#top)
-
-**check:conventions reads the word any inside a string or comment as the TypeScript type**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-204-T01 — The avoid-any rule reads types, not text (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The avoid-any rule in angular/tools/check-conventions.mjs is a text pattern (/:\\s*any\\b\|\\bas any\\b\|<any>/g) over the whole file, so prose in a string or a comment fails CI. Seen 2026-12-22 on the code of voidbrain/nerv#2365, in a local run: a message reading "is gone: any commits it made are lost" was reported as 'avoid any; use unknown'. |
-| **Reproduce** | In a source file the check reads, write const s = 'gone: any commits'; and run check:conventions: it reports 'avoid any; use unknown' and exits 1. |
-| **Check** | The word any in a string, a template literal's text or a comment is not reported; a real any type (annotation, as any, <any>, inside a template literal's expression too) still is. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-204-t01"></a>B-204-T01 — The avoid-any rule reads types, not text (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #672 recorded; PR #685 the change |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-204.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-204-T01: PR #672 recorded; PR #685 the change. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-205"></a>[🐞 B-205](#top)
-
-**check:conventions counts a role named in a selector string or a comment as a hand-built role**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-205-T01 — The hand-built role rule reads markup, not text (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The hand-built role rule in angular/tools/check-conventions.mjs (F-139-T02, F-139-T04) is a text pattern over the whole file. In voidbrain/bricks, 6 of the 12 roles in docs/ui-baseline.json are such text (review of bricks#421, 2026-12-22): tool-palette.ts:51 names listbox, menu and toolbar in a selector list, :275 names dialog in a closest() call, icon-button.ts:17 and :24 name switch in doc comments. Same cause as B-204 (the avoid-any rule), another rule. |
-| **Reproduce** | With conventions.uiRoles set, write const s = '[role="menu"]'; or a comment with role="switch" in a component: check:conventions counts a hand-built role. |
-| **Check** | A role in a selector string passed to a query, or in a comment, is not counted; a role in a template, a host object or [attr.role] still is, also when the template is a string; a project whose baseline falls is told to write it again; tests for each case. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-205-t01"></a>B-205-T01 — The hand-built role rule reads markup, not text (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #673 recorded; PR #688 the change; PR #696 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-205.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-205-T01: PR #673 recorded; PR #688 the change; PR #696 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-209"></a>[🐞 B-209](#top)
-
-**The lander removes a merged PR's worktree while a process still runs in it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-209-T01 — The lander keeps a worktree in use (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). tidy() in core/tools/merge-when-green.mjs (B-163) checks only for uncommitted changes before git worktree remove. The sweep (F-147-T02) refuses a worktree a process uses; the lander, which removes most of them, does not look. The running session loses its folder, and files git ignores go without a word. |
-| **Reproduce** | In the fixture of tools/test-merge-train.mjs: a worktree on pr-7 with a process whose working folder is inside it and an ignored local file; merge-when-green 7 --no-join: exit 0, '#7: removed its worktree', the folder is gone and the process still runs. |
-| **Check** | The lander keeps and names a worktree that a process uses, by the sweep's own test (one implementation), and still removes a free one; when processes cannot be read it keeps it; a test across the lander and the sweep. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-209-t01"></a>B-209-T01 — The lander keeps a worktree in use (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #682 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-209.md) · [Notes](work/notes/B-209/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-209-T01: PR #677 recorded; PR #682 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-212"></a>[🐞 B-212](#top)
-
-**The guard's Claude Code adapter does not see a gh merge or a push inside bash -lc or behind timeout, nice or xargs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-212-T01 — Read the common wrappers and -lc (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). words() in core/tools/guard.mjs reads a quoted command only after -c or eval, and WRAPPERS has no timeout, nice, caffeinate or xargs; gh is matched by its bare name only. A push is still stopped by the pre-push hook when that is installed; a gh merge or a branch update has no second guard (B-179). The adapter says it is not a shell parser; bash -lc is a common form for agents. |
-| **Reproduce** | checkToolCall with a Bash command: 'gh pr merge 5' and 'bash -c "gh pr merge 5"' are refused; 'bash -lc "gh pr merge 5"', 'timeout 60 gh pr merge 5', 'nice gh pr merge 5', 'echo 5 \| xargs gh pr merge' and '/opt/homebrew/bin/gh pr merge 5' are allowed, and so is "bash -lc 'git push origin main'". |
-| **Check** | Each form above is refused under its rule, HARNESS_GUARD_ALLOW still lets an approved one through, and a commit message or heredoc that only names the command is still allowed; tests for each. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-212-t01"></a>B-212-T01 — Read the common wrappers and -lc (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #689 opened by NERV |
-| 🟢 Small | <a id="b-212-t02"></a>B-212-T02 — -c belongs to a shell, a wrapper's option may take a value, an approval reaches the handed command (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #692 the change |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-212.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-212-T01: PR #677 recorded; PR #689 opened by NERV · B-212-T02: PR #692 the change. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-213"></a>[🐞 B-213](#top)
-
-**The test planner's ** does not match zero folders, so a risk glob such as **/*.sql misses a file at the top**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-213-T01 — &#42;&#42;/ matches the top folder too (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). matches() in core/tools/verification.mjs turns ** into .* and keeps the slash after it, so '**/*.sql' needs a folder and 'src/**/*.ts' misses src/a.ts. A file missed by a group falls back to the full suite, but one missed by a risk pattern and named by a group gets a scoped run instead of the full one. No project's settings use the form today (read on 2026-12-22), and verification.md says only that ** works across directories. |
-| **Reproduce** | plan() with risk ['**/*.sql', 'src/**/auth*.ts'], one group ['src/**', '*.sql'] and a current baseline: db/schema.sql and src/x/auth.ts ask for the full suite; schema.sql and src/auth.ts are scoped. |
-| **Check** | **/ matches zero or more folders in risk, sources, documentation and group patterns; every pattern in the shipped examples and tests keeps its result; tests for the top-level cases. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-213-t01"></a>B-213-T01 — &#42;&#42;/ matches the top folder too (failing test first) | — | 0 h | 1 h | Implemented; verification pending | templates-and-rules | PR #677 recorded; PR #684 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-213.md) · [Notes](work/notes/B-213/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-213-T01: PR #677 recorded; PR #684 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-217"></a>[🐞 B-217](#top)
-
-**check:work calls a later PR that contains this PR's commits an ID clash**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-217-T01 — A PR whose commits contain this PR's head is no ID clash (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Taken in from NERV's proposal nerv:B-541. assertNewIdsFree (core/tools/work-items.mjs) compares the record and step files a PR adds with those of every other open PR. It leaves out trains and the PRs this one is stacked on (B-167, B-196), but not a PR that holds this one's commits and targets main. On 2026-12-22 voidbrain/nerv#2382 was approved and its checks failed (run 51030024465): F-261 and nine steps "also added by open PR #2392; renumber to the next free ID". #2392, a draft opened later, was built on #2382's branch and targeted main. The IDs are the same steps, so renumbering would make a real clash; the older PR is blocked by the newer one, and a rerun does not help while the base is main. |
-| **Reproduce** | Open PR A adding B-900.json, then PR B from A's branch with base main; run npm run check:work on A with gh answering: it names PR B. With B's base set to A's branch, gh lists only B's own files and A passes. |
-| **Check** | A passes while B contains A's head; two PRs that add the same ID on their own still fail. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-217-t01"></a>B-217-T01 — A PR whose commits contain this PR's head is no ID clash (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #684 recorded; PR #691 the change |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-217.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-217-T01: PR #684 recorded; PR #691 the change. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -1058,88 +489,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-164"></a>[✨ F-164](#top)
-
-**Records-only PRs skip the heavy CI steps in every project**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-164-T01 — Verification level "records": on by default, heavy steps skipped only for a records-only PR (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The verification planner is off in every project but NERV, so a PR that changes only records runs every test and browser step. The planner as it is needs groups, a full-suite marker job and a full run every ten merges, too much for a project with one short CI job. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
-| **Reproduce** | Open a PR that changes only docs/work/** in a project with verification.enabled false: its CI runs the whole suite. check:freshness does not say the planner is off. |
-| **Check** | A project on the records level skips only its heavy steps on a records-only PR, says why in the summary and runs everything on any other change, on trains, on main and when the plan fails; new and reconciled projects get it by default; check:freshness names a project where it is off without a recorded reason. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-164-t01"></a>F-164-T01 — Verification level "records": on by default, heavy steps skipped only for a records-only PR | — | 0 h | 4 h | Implemented; verification pending | agent-speed | PR #676 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-164.md) · [Notes](work/notes/F-164/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-164-T01: PR #676 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-165"></a>[✨ F-165](#top)
-
-**A push to main skips the CI jobs its train or PR just passed on the same tree**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-165-T01 — The CI template and this repository skip a main run whose exact tree already passed in full (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | main repeats the whole CI on a tree the PR or train passed minutes before. Measured 2026-12-22 on the last 20 completed main runs of ci.yml: in this repository all 20 had the same tree with every job passed (45 min, 20 jobs); Bricks 20 of 20 (1804 min, 200 jobs), Grover 20 of 20 (74 min, 60 jobs), NERV 20 same trees, 11 with every job main ran (25 of 47 min, 66 jobs). Bricks has a working version: bricks:B-084-T07, voidbrain/bricks#608, tools/browser-plan.mjs. |
-| **Reproduce** | Compare the tree of a merge commit on main with the tree of its second parent, then the jobs of the two CI runs. |
-| **Check** | A push to main skips the heavy jobs only when its tree is exactly the tree its pull request or train passed with every job main would run, read from that run's own jobs; no answer, a partial run or another tree runs everything. A push after a partial or records-only run runs everything. The required check stays required. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-165-t01"></a>F-165-T01 — The CI template and this repository skip a main run whose exact tree already passed in full (failing test first) | — | 0 h | 3 h | Implemented; verification pending | templates-and-rules | PR #675 recorded; PR #679 implemented |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-165.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-165-T01: PR #675 recorded; PR #679 implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
 

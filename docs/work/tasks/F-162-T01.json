@@ -4,7 +4,7 @@
   "parent": "F-162",
   "title": "merge-when-green --wait: wait for the repository lock, then land (failing test first)",
   "goal": "merge-when-green --wait: wait for the repository lock, then land (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests that fail first, committed before the change (tools/test-merge-train.mjs or test-tools.mjs): with --wait a lander started while another holds the repository lock (either lock name) waits, polling slowly, and once the lock is free or stale takes it as F-141-T01 does and lands its PRs; without --wait it still exits 10, unchanged; two waiting landers never both take the lock",
     "A git fetch that fails while the lander starts or waits is retried with backoff (the existing patient() helper or its like), so a caller no longer pre-fetches and detaches to origin/main by hand; the header comment and the exit-10 message name --wait",
@@ -12,7 +12,8 @@
     "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
     "2026-12-21, ready: the owner asked for scripts for work done by hand (\"other things done by hand that already have or deserve a script?\"); no prerequisite step; no owner decision open on this step.",
     "2026-12-22, completed on #668: CI's failure was the new test, never run in the job sandbox: it left out the update the second PR needs once main moved; it now checks the exact order and that the two landers never overlap. Added, tests first: a lock that goes away while a waiting lander reads it is waited for, not refused with exit 10; a failing git fetch retried by patient() has a test (it passed before the change). parallel-work-landing.md names --wait. Five waiters on free and on stale locks, six rounds with the fake remote on the Mac: one after the other each time. Open: fresh-context review, release.",
-    "2026-12-22, kept implemented (closing sweep): #668 merged and reviewed (APPROVE), main CI green; missing: a release that carries it (merged after v14.11.0)."
+    "2026-12-22, kept implemented (closing sweep): #668 merged and reviewed (APPROVE), main CI green; missing: a release that carries it (merged after v14.11.0).",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #668 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,7 +34,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-21 at agent speed. Not a measurement. Remaining 2026-12-22: review and release.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
