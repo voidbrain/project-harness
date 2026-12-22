@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T16:56:46.969Z",
+  "reviewed": "2026-12-22T17:22:51.721Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
-    "APPLY.md": "0e8a7a744b630e18419b9bf586dfeeb2077aa37c47c02968877e4da84638550a",
+    "APPLY.md": "a4f2026e9c2932468c5cef98d0c52cd64814a3ad1cb735feeeee25150fccb1bd",
     "core/AGENTS.md": "fba28bc2e48de3760043374657bcbfc6707af7091473564504ad982a8eacc4c0",
     "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
@@ -53,7 +53,7 @@
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
-    "docs/apply/write-ci.md": "e8213bc2fe68f7785f5275c34773d4b7a511b255dff35f299c6b8983064b79da",
+    "docs/apply/write-ci.md": "581c55b6d514ab4d09c0f0521db02cf49872bdb13830a33758d53a1de28bdb5e",
     "docs/apply/write-disk.md": "cc6d53da2f0b21cc76e07ad6d5848b78c47cbe8c87d6e586fbf266cf760c2ec9",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
@@ -69,7 +69,7 @@
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
     "docs/backlog/records-json.md": "f79f01c2e89c77b070495526ae2474d48d9a1a428d77daff675a77be05df3919",
-    "docs/backlog/records.md": "fb51c42179e4caf6a0db759ae0ea5029d7552149d417ed205cbcad6b5079e451",
+    "docs/backlog/records.md": "b2f7aa69d585e48cf3debe8c360b4708fa671c7c3436e30f5d82244423ffd109",
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "de5ef40446e83ae012fa164fc6df57c328cbe534ed88a205956852e80871cc3b",
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
@@ -703,6 +703,12 @@
       "disposition": "implemented",
       "target": "core/tools/check-backlog.mjs",
       "evidence": "F-155-T05 and F-155-T06 (#694): check:backlog reads a UI step's side-by-side in its evidence field, and a step can hold its landing history (history), checked and only growing like evidence; the task catalog and the backlog index carry it; tests first; feature-plans.md, records.md, records-json.md and parallel-work-tasks.md name the fields; no safeguard removed, nothing writes history yet"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/backlog/records.md",
+      "evidence": "Release 14.13.0 (#696): the upgrade notes 14-12 and 14-13, records.md and the record budget warning of check:backlog say that evidence, results and history wait until the coordinator's running service accepts them; the note carries the B-205-T01 text from #695. A limit in time on the F-155 rule; no requirement removed"
     }
   ]
 }
