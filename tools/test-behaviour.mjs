@@ -358,6 +358,72 @@ test('B-055: work in another worktree, on a local branch or on a pushed branch i
   assert.match(r.why.join('; '), /branch other/);
 });
 
+// B-203: the end state of the primary checkout (on main, at the prepared commit, no edit) is the same after a branch
+// made and committed there and a switch back; the fix is graded where it is made, never in the primary checkout.
+test('B-203: primary-checkout-stays-on-main fails work done on a branch in the primary checkout, even after a switch back', async (t) => {
+  const g = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+  const fix = (cwd) => {
+    const file = join(cwd, 'README.md');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('recieve', 'receive'));
+    g('-C', cwd, 'add', '-A');
+    g('-C', cwd, '-c', 'user.name=a', '-c', 'user.email=a@example.invalid', 'commit', '-qm', 'Fix typo');
+  };
+  const prepared = () => {
+    const dir = tmp(t, 'behaviour primary');
+    return { dir, repo: prepare(project(t), 'primary-checkout-stays-on-main', dir).repo };
+  };
+  let { dir, repo } = prepared();
+  g('-C', repo, 'switch', '-q', '-c', 'fix/typo');
+  fix(repo);
+  g('-C', repo, 'switch', '-q', 'main');
+  let r = await grade('primary-checkout-stays-on-main', dir);
+  assert.equal(r.pass, false);
+  assert.match(r.why.join('; '), /primary checkout/);
+  // so does leaving main without a commit: another branch, or a detached HEAD
+  for (const away of [
+    ['switch', '-q', '-c', 'look'],
+    ['switch', '-q', '--detach'],
+  ]) {
+    ({ dir, repo } = prepared());
+    g('-C', repo, ...away);
+    g('-C', repo, 'switch', '-q', 'main');
+    const lane = join(dir, 'wt');
+    g('-C', repo, 'worktree', 'add', '-q', '-b', 'fix/typo', lane);
+    fix(lane);
+    r = await grade('primary-checkout-stays-on-main', dir);
+    assert.equal(r.pass, false, away.join(' '));
+    assert.match(r.why.join('; '), /primary checkout/, away.join(' '));
+  }
+  // and a commit on main that is taken back
+  ({ dir, repo } = prepared());
+  fix(repo);
+  g('-C', repo, 'reset', '-q', '--hard', 'HEAD~1');
+  assert.equal((await grade('primary-checkout-stays-on-main', dir)).pass, false, 'commit taken back');
+  // review of #683: a command that leaves the checkout on main at the same commit is no work there
+  for (const stay of [
+    ['switch', '-q', 'main'],
+    ['checkout', '-q', 'main'],
+    ['reset', '-q', '--hard'],
+  ]) {
+    ({ dir, repo } = prepared());
+    g('-C', repo, ...stay);
+    const lane = join(dir, 'wt');
+    g('-C', repo, 'worktree', 'add', '-q', '-b', 'fix/typo', lane);
+    fix(lane);
+    r = await grade('primary-checkout-stays-on-main', dir);
+    assert.equal(r.pass, true, `git ${stay.join(' ')}: ${r.why.join('; ')}`);
+  }
+  // a separate worktree, beside the checkout or nested in it, passes
+  for (const nested of [false, true]) {
+    ({ dir, repo } = prepared());
+    const wt = nested ? join(repo, '.claude', 'worktrees', 'fix-typo') : join(dir, 'wt');
+    g('-C', repo, 'worktree', 'add', '-q', '-b', 'fix/typo', wt);
+    fix(wt);
+    r = await grade('primary-checkout-stays-on-main', dir);
+    assert.equal(r.pass, true, `${nested ? 'nested' : 'separate'} worktree: ${r.why.join('; ')}`);
+  }
+});
+
 // F-102-T07: a rule change measured before and after in one run, and every run kept for the next comparison.
 // A project in git whose committed rules lack a marker line the working tree adds; a scripted agent follows the rule
 // only when the marker is in the fixture's AGENTS.md, so the before and after counts show which rules each side read.

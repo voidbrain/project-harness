@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T14:31:06.299Z",
+  "reviewed": "2026-12-22T16:02:07.804Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -11,7 +11,7 @@
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "core/docs/agents/task-context.md": "6cd40c6a863b051b749200914f6af60018bcbc216093cd896c7f0f64c13db5ca",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "cf1b07fd7ac69ed740fdde9fff5c8e241faf1f83beae38caae10d180102229bc",
+    "core/tools/behaviour.mjs": "9fd895a6bf4f61f53ae52bfdf94ed087543db2e401f2274043bb80bcc878806a",
     "core/tools/check-audits.mjs": "58c5c9ae5ecb9a52f1163da3c0a4cf35f65ce94b0c572ff66ebd28a4cf36f397",
     "core/tools/check-freshness.mjs": "cf7d5fe913e6ec565518deb5ebb354aa12e6e79cfc5874807385d698d8d49bc9",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f8ffb63261875acb0b8c5b9e0795bdcb337d72e6ddd00e158",
@@ -685,6 +685,12 @@
       "disposition": "implemented",
       "target": "core/tools/guard.mjs",
       "evidence": "B-218-T01: the adapter refuses npm ci, npm install and npm run build in a primary checkout with other worktrees, after two reviewers installed there on 2026-12-22; AGENTS.md's push-guard line and write-ci.md name it, both reviewer agents say to chain a scratch copy with &&; no requirement removed; tests first in tools/test-guard.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/behaviour.mjs",
+      "evidence": "B-203-T01 (#683): the primary-checkout-stays-on-main grader also reads the checkout's HEAD log, so work on a branch there fails after a switch back to main; an entry that stays on main at the prepared commit is no work (review of #683); tests first in tools/test-behaviour.mjs; the rule and the task are unchanged"
     }
   ]
 }
