@@ -692,6 +692,66 @@ test('B-223-T01: an agent that works on in its landed worktree, with no process 
   }
 });
 
+// The HEAD log of a worktree goes with it: a commit made there with HEAD detached, held by no branch, remote branch or
+// tag, is then named by nothing, and git deletes it later (review of #702).
+test('B-224-T01: a commit only the worktree itself names keeps it; one a tag holds does not', (t) => {
+  const { root, dir } = landedLane(t, 'lost');
+  git(dir, 'switch', '-q', '--detach');
+  write(dir, { 'src/aside.txt': 'aside\n' });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'aside');
+  const commit = git(dir, 'rev-parse', 'HEAD');
+  git(dir, 'switch', '-q', 'lost');
+  let r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, 'src/a.txt')), r.out);
+  assert.match(r.out, new RegExp(`merged, but only its own log names the commit ${commit.slice(0, 9)}.*: kept`));
+  git(root, 'tag', 'aside', commit);
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(dir), r.out);
+});
+
+test('B-224-T01: a commit replaced or dropped on a branch does not keep a landed worktree', (t) => {
+  const { root, lane } = repo(t);
+  const dir = lane('tidied', { push: false });
+  const commit = (file, message) => {
+    write(dir, { [`src/${file}.txt`]: file + '\n' });
+    git(dir, 'add', '-A');
+    git(dir, 'commit', '-q', '-m', message);
+  };
+  git(dir, 'commit', '-q', '--amend', '-m', 'amended');
+  commit('dropped', 'dropped');
+  git(dir, 'reset', '-q', '--hard', 'HEAD~1');
+  commit('fix', 'fixup! amended');
+  git(dir, '-c', 'sequence.editor=true', 'rebase', '-q', '-i', '--autosquash', 'origin/main');
+  // amended while HEAD is detached, then taken into the branch
+  git(dir, 'switch', '-q', '--detach');
+  commit('last', 'last');
+  git(dir, 'commit', '-q', '--amend', '-m', 'last, amended');
+  const last = git(dir, 'rev-parse', 'HEAD');
+  git(dir, 'switch', '-q', 'tidied');
+  git(dir, 'merge', '-q', '--ff-only', last);
+  commit('end', 'end');
+  git(dir, 'push', '-q', 'origin', 'tidied:main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(dir), r.out);
+});
+
+test('B-224-T01: a landed job worktree with a commit its branch does not have is kept', (t) => {
+  const { root, job } = jobs(t);
+  const wt = job('aside');
+  write(wt, { 'src/more.txt': 'more\n' });
+  git(wt, 'add', '-A');
+  git(wt, 'commit', '-q', '-m', 'more');
+  git(wt, 'checkout', '-q', '--detach', 'coding/aside');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(wt, 'src/a.txt')), r.out);
+  assert.match(r.out, /only its own log names the commit/);
+});
+
 test('B-210-T01: a landed branch re-created or renamed for the next task has not landed', (t) => {
   const { root, dir } = landedLane(t, 'first');
   git(dir, 'branch', '-m', 'next-task');
