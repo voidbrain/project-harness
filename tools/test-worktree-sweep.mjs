@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
@@ -635,4 +635,292 @@ test('B-211-T01: a folder whose name cannot be compared gives null, never "unuse
   assert.equal(processUsing(files, '/w/a\\b'), null);
   assert.equal(processUsing(files, '/w/a\tb'), null);
   assert.equal(processUsing([{ pid: 8, path: '/w/\u00e9/src' }], '/w/e\u0301').pid, 8);
+});
+
+// Review of #681. The commits in these fixtures are old, so only the date HEAD moved can say "just now".
+const LONG_AGO = { ...env, GIT_AUTHOR_DATE: '2026-01-01T10:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T10:00:00Z' };
+function landedLane(t, name) {
+  const r = repo(t);
+  const dir = r.lane(name, { commit: false, push: false });
+  write(dir, { [`src/${name}.txt`]: name + '\n' });
+  const old = (cwd, ...args) => execFileSync('git', args, { cwd, env: LONG_AGO, encoding: 'utf8' }).trim();
+  old(dir, 'add', '-A');
+  old(dir, 'commit', '-q', '-m', name);
+  old(dir, 'push', '-q', 'origin', `${name}:main`);
+  old(r.root, 'fetch', '-q', 'origin');
+  rmSync(join(dir, 'node_modules'), { recursive: true });
+  rmSync(join(dir, 'dist'), { recursive: true });
+  return { ...r, dir };
+}
+
+test('B-210-T01: a landed branch checked out again a moment ago is active, whatever the date of its commit', (t) => {
+  const { base, root, dir } = landedLane(t, 'again');
+  assert.match(sweep(root).out, /\[again\].*merged: would remove/, 'HEAD moved long ago');
+  git(root, 'worktree', 'remove', dir);
+  git(root, 'worktree', 'add', '-q', join(base, 'second'), 'again');
+  assert.match(sweep(root).out, /\[again\].*active 0 min ago: kept/);
+});
+
+test('B-210-T01: a landed branch re-created or renamed for the next task has not landed', (t) => {
+  const { root, dir } = landedLane(t, 'first');
+  git(dir, 'branch', '-m', 'next-task');
+  const other = landedLane(t, 'reused');
+  git(other.root, 'worktree', 'remove', other.dir);
+  const again = join(other.base, 'reused again');
+  // Main moved on since; on the same commit git records nothing, and only the idle time protects the worktree.
+  git(other.root, 'commit', '-q', '--allow-empty', '-m', 'main moves');
+  git(other.root, 'merge', '-q', '--no-edit', 'origin/main');
+  git(other.root, 'push', '-q', 'origin', 'main');
+  git(other.root, 'fetch', '-q', 'origin');
+  git(other.root, 'worktree', 'add', '-q', '-B', 'reused', again, 'origin/main');
+  for (const [at, kept] of [
+    [root, dir],
+    [other.root, again],
+  ]) {
+    const r = sweep(at, '--apply', '--idle', '0');
+    assert.equal(r.code, 0, r.out);
+    assert.ok(existsSync(join(kept, 'src/a.txt')), r.out);
+  }
+});
+
+test('B-211-T01: a process list that is cut off, fails, is rubbish or lacks the sweep itself keeps every worktree', (t) => {
+  const { base, root, dir } = landedLane(t, 'free');
+  const bin = join(base, 'bin');
+  for (const [name, script] of [
+    ['killed', 'echo p1; echo n/tmp; echo p$PPID; echo n/tmp; kill -9 $$'],
+    ['exit 1', 'echo p1; echo n/tmp; echo p$PPID; echo n/tmp; exit 1'],
+    ['rubbish', 'echo "lsof: what?"'],
+    ['without the sweep', 'echo p1; echo n/tmp'],
+    ['silent', 'exit 0'],
+  ]) {
+    write(bin, { lsof: `#!/bin/sh\n${script}\n` });
+    chmodSync(join(bin, 'lsof'), 0o755);
+    const r = spawnSync(process.execPath, [tool, '--apply', '--idle', '0'], {
+      cwd: root,
+      env: { ...env, PATH: `${bin}:${env.PATH}` },
+      encoding: 'utf8',
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(existsSync(dir), `${name}: ${r.stdout}`);
+    assert.match(r.stdout, /\[free\].*processes cannot be checked/, name);
+  }
+});
+
+test('B-211-T01: a process list that takes too long is no list', (t) => {
+  const { base } = repo(t);
+  const bin = join(base, 'bin');
+  write(bin, { lsof: '#!/bin/sh\necho p$PPID\necho n/tmp\nexec sleep 20\n' });
+  chmodSync(join(bin, 'lsof'), 0o755);
+  const code = `import(process.argv[2]).then((m) => console.log(m.processFiles({ timeout: 300 })))`;
+  const r = spawnSync(process.execPath, ['-e', code, 'import only', tool], {
+    env: { ...env, PATH: `${bin}:${env.PATH}` },
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+  assert.equal(r.stdout.trim(), 'null', r.stderr);
+});
+
+test('B-210-T01: untracked work is seen when git is set not to show it', (t) => {
+  const { root, dir } = landedLane(t, 'hidden');
+  git(root, 'config', 'status.showUntrackedFiles', 'no');
+  write(dir, { 'src/new.txt': 'work\n' });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, 'src/new.txt')), r.out);
+  assert.match(r.out, /\[hidden\].*uncommitted changes: kept/);
+});
+
+test('B-210-T01: a landed worktree with ignored files of its own is kept and names them; rebuilt ones do not count', (t) => {
+  const { root, dir } = landedLane(t, 'local');
+  write(join(root, '.git'), {
+    'info/exclude': '.local/\n.env\ndocs/BACKLOG.md\n.test-report.txt\ncoverage/\n.DS_Store\n',
+  });
+  write(dir, { '.local/é.txt': 'mine\n', '.env': 'x\n' });
+  install(dir);
+  let r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(dir, '.local/é.txt')) && existsSync(join(dir, '.env')), r.out);
+  assert.match(r.out, /\[local\].*merged, but it holds ignored files: \.env, \.local\/.*freed/);
+  assert.ok(!existsSync(join(dir, 'node_modules')), 'its installs are still freed');
+  rmSync(join(dir, '.local'), { recursive: true });
+  rmSync(join(dir, '.env'));
+  install(dir);
+  install(join(dir, 'packages/one'));
+  write(dir, {
+    'docs/BACKLOG.md': 'built\n',
+    '.test-report.txt': 'x\n',
+    'coverage/a.json': '{}\n',
+    '.angular/cache/x': 'x\n',
+    '.DS_Store': 'x\n',
+  });
+  mkdirSync(join(dir, '.local')); // an empty folder holds nothing to lose
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(dir), r.out);
+});
+
+test('B-210-T01: maintenance outcomes the committed receipt holds do not keep a landed worktree; a draft does', (t) => {
+  const { root, dir } = landedLane(t, 'receipt');
+  const [first, second, draft] = ['first', 'second', 'draft'].map((id) => ({ id, status: 'adopted' }));
+  write(join(root, '.git'), { 'info/exclude': '.harness/review-outcomes.json\n' });
+  write(dir, { 'docs/agents/maintenance-review.json': JSON.stringify({ outcomes: [first, second] }, null, 2) });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'receipt');
+  git(dir, 'push', '-q', 'origin', 'receipt:main');
+  git(root, 'fetch', '-q', 'origin');
+  for (const unrecorded of [JSON.stringify([draft, first]), '[{"id": "fir', '{}', '[]']) {
+    write(dir, { '.harness/review-outcomes.json': unrecorded });
+    const r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(existsSync(join(dir, '.harness/review-outcomes.json')), `${unrecorded}\n${r.out}`);
+    assert.match(r.out, /\[receipt\].*holds ignored files: \.harness\/review-outcomes\.json/);
+  }
+  write(dir, { '.harness/review-outcomes.json': JSON.stringify([first, second]) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(dir), r.out);
+});
+
+test('B-210-T01: a worktree that only checked out a landed branch is kept, and the sweep says why', (t) => {
+  for (const args of [
+    ['second', 'again'],
+    ['-B', 'again', 'second', 'origin/main'],
+  ]) {
+    const { base, root, dir } = landedLane(t, 'again');
+    git(root, 'worktree', 'remove', dir);
+    const second = join(base, 'second');
+    git(root, 'worktree', 'add', '-q', ...args.map((arg) => (arg === 'second' ? second : arg)));
+    let r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(existsSync(join(second, 'src/a.txt')), r.out);
+    assert.match(r.out, /\[again\].*merged, but no commit of its branch was made in this worktree.*: kept/);
+    write(second, { 'src/more.txt': 'more\n' });
+    git(second, 'add', '-A');
+    git(second, 'commit', '-q', '-m', 'more');
+    git(second, 'push', '-q', 'origin', 'again:main');
+    git(root, 'fetch', '-q', 'origin');
+    r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(!existsSync(second), `its own commit landed\n${r.out}`);
+  }
+});
+
+test('B-210-T01: coverage and .cache are rebuilt only at the top and in package folders', (t) => {
+  const { root, dir } = landedLane(t, 'coverage');
+  write(join(root, '.git'), { 'info/exclude': 'coverage/\n.cache/\n' });
+  write(dir, { 'docs/coverage/notes.md': 'mine\n', 'docs/.cache/notes.md': 'mine\n' });
+  let r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(existsSync(join(dir, 'docs/coverage/notes.md')), r.out);
+  assert.match(r.out, /holds ignored files: docs\/\.cache\/, docs\/coverage\/.*kept/);
+  rmSync(join(dir, 'docs'), { recursive: true });
+  write(dir, { 'packages/one/package.json': '{}\n' });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'package');
+  git(dir, 'push', '-q', 'origin', 'coverage:main');
+  git(root, 'fetch', '-q', 'origin');
+  for (const at of ['', 'packages/one/']) write(dir, { [`${at}coverage/a.json`]: '{}\n', [`${at}.cache/a`]: 'x\n' });
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(dir), r.out);
+});
+
+test('B-210-T01: an edit hidden from git status with update-index keeps a landed worktree and is named', (t) => {
+  for (const flag of ['--assume-unchanged', '--skip-worktree']) {
+    const { root, dir } = landedLane(t, 'hidden');
+    git(dir, 'update-index', flag, 'src/a.txt');
+    write(dir, { 'src/a.txt': 'edited\n' });
+    let r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(existsSync(join(dir, 'src/a.txt')), `${flag}\n${r.out}`);
+    assert.match(r.out, /\[hidden\].*merged, but git is told to ignore changes in: src\/a\.txt: kept/);
+    if (flag === '--assume-unchanged') continue;
+    rmSync(join(dir, 'src/a.txt')); // as in a sparse checkout: marked, and not there
+    r = sweep(root, '--apply', '--idle', '0');
+    assert.ok(!existsSync(dir), r.out);
+  }
+});
+
+test('B-210-T01: a lane rebased as its last step, or with only a cherry-pick, is removed once landed', (t) => {
+  const { base, root, lane } = repo(t);
+  const land = (branch) => {
+    git(root, 'push', '-q', 'origin', `${branch}:main`);
+    git(root, 'fetch', '-q', '--prune', 'origin');
+  };
+  const rebased = lane('rebased', { push: false });
+  const picked = lane('picked', { commit: false, push: false });
+  const idle = lane('no-work', { commit: false, push: false });
+  const skipped = lane('forwarded', { commit: false, push: false });
+  pushMain(base, 'moved');
+  git(root, 'fetch', '-q', 'origin');
+  git(rebased, 'rebase', '-q', 'origin/main');
+  land('rebased');
+  write(root, { 'src/hotfix.txt': 'hotfix\n' });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'hotfix');
+  git(picked, 'reset', '-q', '--hard', 'origin/main');
+  git(picked, 'cherry-pick', 'main');
+  land('picked');
+  git(idle, 'rebase', '-q', 'origin/main'); // follows main, no work of its own
+  git(skipped, 'cherry-pick', '--ff', 'origin/main~2');
+  // The next task starts in a worktree whose last rebase landed: its picks belong to the old branch.
+  const reused = lane('old-task', { push: false });
+  git(join(base, 'other'), 'pull', '-q', '--ff-only', 'origin', 'main');
+  pushMain(base, 'again');
+  git(root, 'fetch', '-q', 'origin');
+  git(reused, 'rebase', '-q', 'origin/main');
+  land('old-task');
+  git(reused, 'checkout', '-q', '-b', 'new-task', 'origin/main');
+  git(reused, 'rebase', '-q', '--force-rebase', 'origin/main');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const gone of [rebased, picked]) assert.ok(!existsSync(gone), `${gone}\n${r.out}`);
+  for (const kept of [idle, skipped, reused]) assert.ok(existsSync(join(kept, 'src/a.txt')), `${kept}\n${r.out}`);
+});
+
+test('B-210-T01: the sweep says why a worktree without installs stays', (t) => {
+  const { root, lane } = repo(t);
+  const bare = (dir) => ['node_modules', 'dist'].forEach((p) => rmSync(join(dir, p), { recursive: true }));
+  bare(lane('open'));
+  bare(lane('empty', { commit: false }));
+  const loose = lane('loose', { commit: false });
+  git(loose, 'checkout', '-q', '--detach');
+  bare(loose);
+  const { out } = sweep(root, '--idle', '0');
+  assert.match(out, /\[open\].*its commits are not on main: kept/);
+  assert.match(out, /\[empty\].*no commit of its own in its logs.*: kept/);
+  assert.match(out, /loose {2}\[detached\].*detached, not a coding job's: kept/);
+});
+
+test('B-210-T01: a lane whose commit is only on its origin branch, dropped by a reset or a rebase, has not landed', (t) => {
+  const { base, root, lane } = repo(t);
+  const reset = lane('reset');
+  const rebased = lane('dropped');
+  pushMain(base, 'moved');
+  git(root, 'fetch', '-q', 'origin');
+  git(reset, 'reset', '-q', '--hard', 'origin/main');
+  git(rebased, 'rebase', '-q', '--onto', 'origin/main', 'dropped');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const kept of [reset, rebased]) assert.ok(existsSync(join(kept, 'src/moved.txt')), `${kept}\n${r.out}`);
+});
+
+test('B-210-T01: a landed cherry-pick with a resolved conflict is removed', (t) => {
+  const { root, lane } = repo(t);
+  const picked = lane('conflict', { push: false, commit: false });
+  write(root, { 'src/a.txt': 'fix\n' });
+  git(root, 'commit', '-q', '-am', 'fix');
+  write(picked, { 'src/a.txt': 'other\n' });
+  git(picked, 'commit', '-q', '-am', 'other');
+  git(picked, 'push', '-q', 'origin', 'conflict:main');
+  git(root, 'fetch', '-q', 'origin');
+  git(picked, 'checkout', '-q', '-b', 'next', 'origin/main');
+  assert.throws(() => git(picked, 'cherry-pick', 'main'));
+  write(picked, { 'src/a.txt': 'both\n' });
+  git(picked, 'add', '-A');
+  git(picked, '-c', 'core.editor=true', 'cherry-pick', '--continue');
+  git(picked, 'push', '-q', 'origin', 'next:main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(picked), r.out);
+});
+
+test('B-210-T01: without the default branch of origin the sweep says so, for a job worktree too', (t) => {
+  const { root, job } = jobs(t);
+  job('early');
+  git(root, 'update-ref', '-d', 'refs/remotes/origin/main');
+  git(root, 'update-ref', 'refs/remotes/origin/other', 'coding/early');
+  assert.match(sweep(root, '--idle', '0').out, /job-early.*no origin\/main to compare with/);
 });

@@ -52,8 +52,11 @@
     "tools/browser-coverage.mjs": "core/tools/browser-coverage.mjs",
     "tools/backlog-dependencies.mjs": "core/tools/backlog-dependencies.mjs",
     "tools/backlog-queue.mjs": "core/tools/backlog-queue.mjs",
+    "tools/passed-tree.mjs": "core/tools/passed-tree.mjs",
     "tools/verification.mjs": "core/tools/verification.mjs",
+    "docs/agents/verification-groups.md": "core/docs/agents/verification-groups.md",
     "docs/agents/verification.md": "core/docs/agents/verification.md",
+    "docs/agents/verification-main.md": "core/docs/agents/verification-main.md",
     "tools/work-items.mjs": "core/tools/work-items.mjs",
     "tools/new.mjs": "core/tools/new.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
@@ -208,7 +211,15 @@
     "times": 3
   },
   "verification": {
-    "enabled": false
+    "enabled": true,
+    "level": "records",
+    "records": [
+      "docs/work/**",
+      "docs/archive/**",
+      "docs/audits/**",
+      "docs/BACKLOG.md"
+    ],
+    "notRecords": []
   },
   "workItems": {
     "enabled": false,

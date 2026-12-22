@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { AUDIT_AREAS, auditStatus } from './check-audits.mjs';
 const now = Date.UTC(2026, 9, 31, 12),
@@ -120,3 +121,134 @@ test('F-134-T01: an optional findings list, each with an id, its text and its ev
       assert.throws(() => auditStatus(root, now), /finding/i, JSON.stringify(findings));
     }
   }));
+
+// B-207: a checkout behind origin's default branch, with nothing of its own, is named with its distance, and what
+// check:freshness calls due (audits, reviews, backlog) is read from origin; a branch with commits of its own is judged
+// as it stands.
+const env = {
+  ...process.env,
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'test',
+  GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'test',
+  GIT_COMMITTER_EMAIL: 'test@example.com',
+};
+delete env.CI;
+delete env.GITHUB_ACTIONS;
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: 'pipe' }).trim();
+const DAY = 86_400_000;
+const full = (root, name, age) =>
+  report(root, name, 'full', new Date(Date.now() - age * DAY).toISOString(), {
+    ...Object.fromEntries(AUDIT_AREAS.map((a) => [a, value()])),
+  });
+const header = (sha) => `# Backlog\n\nCurrent work ledger, reviewed against main \`${sha.slice(0, 7)}\`.\n`;
+/** A project whose audit is 20 days old and whose header is one PR behind; origin/main then gets both up to date. */
+function stale(t, stamp = {}) {
+  const base = mkdtempSync(join(tmpdir(), 'stale checkout '));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const root = join(base, 'app'),
+    origin = join(base, 'origin.git');
+  const put = (path, text) => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  };
+  const commit = (message) => {
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', message);
+    return git(root, 'rev-parse', 'HEAD');
+  };
+  mkdirSync(join(root, 'docs/audits'), { recursive: true });
+  git(root, 'init', '-q', '-b', 'main');
+  for (const f of ['check-freshness.mjs', 'check-audits.mjs', 'impact-map.mjs'])
+    cpSync(new URL(`../core/tools/${f}`, import.meta.url), join(root, 'tools', f));
+  put('.harness.json', JSON.stringify({ verification: { enabled: false, reason: 'Fixture: no CI.' }, ...stamp }));
+  put('docs/areas.json', JSON.stringify({ areas: [{ id: 'core', title: 'Core' }] }));
+  put('docs/reviews/2026-01-01-token.md', '# Review\n');
+  full(root, 'old', 20);
+  const first = commit('start');
+  put('docs/BACKLOG.md', header(first));
+  commit('Merge pull request #1 from someone/reconcile');
+  put('src/app.txt', 'v2\n');
+  const old = commit('Merge pull request #2 from someone/feature');
+  full(root, 'new', 1);
+  put(`docs/reviews/${new Date(Date.now() - DAY).toISOString().slice(0, 10)}-token.md`, '# Review\n');
+  const audited = commit('Merge pull request #3 from someone/audit');
+  put('docs/BACKLOG.md', header(audited));
+  commit('Merge pull request #4 from someone/reconcile');
+  git(root, 'clone', '-q', '--bare', root, origin);
+  git(root, 'remote', 'add', 'origin', origin);
+  git(root, 'fetch', '-q', 'origin');
+  const run = () => {
+    const r = spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs')], {
+      cwd: root,
+      env: { ...env, HARNESS_HOME: join(base, 'no-template') },
+      encoding: 'utf8',
+    });
+    return { code: r.status, out: r.stdout + r.stderr };
+  };
+  return { root, put, commit, run, old };
+}
+
+test('B-207-T01: a checkout behind origin says how far first, and calls nothing due that origin has done', (t) => {
+  const f = stale(t, { audit: { enforce: true }, reviews: { token: { days: 7 } } });
+  assert.match(f.run().out, /^Fresh:/, 'up to date: as before');
+  git(f.root, 'reset', '-q', '--hard', f.old);
+  const r = f.run();
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /^! This checkout is 2 commit\(s\) behind origin\/main/, r.out);
+  assert.match(r.out, /git merge --ff-only origin\/main/);
+  assert.doesNotMatch(r.out, /Audit areas due|backlog is behind|Review "token"/);
+  assert.equal(git(f.root, 'status', '--porcelain'), '', 'the checkout is left as it was');
+});
+
+test('B-207-T01: what is due on origin too is still named from a checkout behind it', (t) => {
+  const f = stale(t, { audit: { enforce: true, days: 1 } });
+  git(f.root, 'reset', '-q', '--hard', f.old);
+  const r = f.run();
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Audit areas due .*-new\.md/);
+});
+
+test('B-207-T01: a branch with commits of its own is judged as it stands', (t) => {
+  const f = stale(t);
+  git(f.root, 'reset', '-q', '--hard', f.old);
+  f.put('src/mine.txt', 'mine\n');
+  f.commit('my work');
+  const r = f.run();
+  assert.doesNotMatch(r.out, /This checkout is/);
+  assert.match(r.out, /Audit areas due .*-old\.md/);
+});
+
+test('B-207-T01: with live views the steps are read from origin, with built views the ledger is', (t) => {
+  const step = (status) => JSON.stringify({ id: 'F-001-T01', status, prs: [{ pr: 2 }, { pr: 3 }] });
+  const f = stale(t, { workItems: { enabled: true, views: 'live' } });
+  f.put('docs/work/tasks/F-001-T01.json', step('implemented'));
+  const done = f.commit('Merge pull request #5 from someone/steps');
+  git(join(f.root, '../origin.git'), 'fetch', '-q', f.root, 'main:main');
+  git(f.root, 'reset', '-q', '--hard', f.old);
+  assert.doesNotMatch(f.run().out, /Merged #[23]/);
+  git(f.root, 'reset', '-q', '--hard', done);
+  assert.doesNotMatch(f.run().out, /Merged #[23]|This checkout is/);
+
+  // built: a stand-in builder, called on the folder it must read
+  const b = stale(t, { workItems: { enabled: true } });
+  b.put(
+    'tools/work-items.mjs',
+    `import { readFileSync, writeFileSync } from 'node:fs';
+     import { join } from 'node:path';
+     export const builtLedger = (root) => readFileSync(join(root, 'docs/source.md'), 'utf8');
+     export const buildView = (root) => writeFileSync(join(root, 'docs/BACKLOG.md'), builtLedger(root));`,
+  );
+  b.put('docs/source.md', header(b.old));
+  b.put('.gitignore', 'docs/BACKLOG.md\n');
+  git(b.root, 'rm', '-q', '--cached', 'docs/BACKLOG.md');
+  const before = b.commit('Merge pull request #6 from someone/built');
+  b.put('docs/source.md', header(before));
+  b.commit('Merge pull request #7 from someone/reconcile');
+  git(join(b.root, '../origin.git'), 'fetch', '-q', b.root, 'main:main');
+  git(b.root, 'reset', '-q', '--hard', before);
+  const r = b.run();
+  assert.match(r.out, /This checkout is 1 commit/);
+  assert.doesNotMatch(r.out, /#6/, 'origin reconciled it');
+});
