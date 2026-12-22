@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T16:37:06.125Z",
+  "reviewed": "2026-12-22T17:07:28.646Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
-    "APPLY.md": "0e8a7a744b630e18419b9bf586dfeeb2077aa37c47c02968877e4da84638550a",
+    "APPLY.md": "a4f2026e9c2932468c5cef98d0c52cd64814a3ad1cb735feeeee25150fccb1bd",
     "core/AGENTS.md": "fba28bc2e48de3760043374657bcbfc6707af7091473564504ad982a8eacc4c0",
     "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
@@ -697,6 +697,12 @@
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
       "evidence": "B-217-T01 (#691): check:work no longer calls a record an ID clash when it is in the history both PRs share, so an older PR passes while a newer one built on it is open; two PRs that add the same ID on their own are still refused; tests first in tools/test-new.mjs; no rule changed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/14-13.md",
+      "evidence": "B-205-T01 (#695): the upgrade note that a project with conventions.uiRoles lowers its UI baseline with the release that carries the fix, linked from APPLY.md; no rule changed"
     }
   ]
 }
