@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-22T10:21:10.000Z",
+  "baseline": "73318575431117c0d1bf8fc197bec45539da5c1b",
+  "report": "docs/audits/2026-12-22-full-harness.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "No TODO, FIXME or stub in `tools/`, `core/`, `angular/` or `solution/`; lint, format:check, check:tooling, check:conflict-markers and check:source-sizes (off, no setting) pass; root and core copies identical (check:template). The diff of the copied tools since 1b64e263 read (47 template files, 1,352 lines added). Defects: B-208 (options the lander does not know), B-216 (one CodeQL alert in a test).",
+      "limits": "Read in full: merge-when-green, worktree-sweep, guard, verification, check-freshness, check-audits, task-claims, check-pr-record; the others by their diff only. No unused-export check exists for tools."
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "Traced on scratch repositories and the fixtures' fake GitHub: a stale checkout through check:freshness (B-207), the lander's options (B-208) and clean-up (B-209), the sweep after a branch deletion (B-210) and in the C locale (B-211), the guard's command reading (B-212), the planner's globs (B-213), check:work on JSON records (B-214), the entity registry through a barrel (B-215). `--wait`, `--expect`, `--no-join` and joined PRs: code and tests read, no fault found.",
+      "limits": "macOS only; the sweep on Linux (/proc) and a live GitHub train were not run."
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "Every `tools/test-*.mjs` file at the baseline, three at a time: 716 tests, 716 pass, none skipped, 21 minutes at load ~50. Each defect above passes that suite, so each is a missing case: no test gives the lander an unknown option, or a worktree in use, and the freshness test with a local branch behind asks only that the merged PRs are found.",
+      "limits": "Assertion quality sampled on the lander, sweep and guard tests. The whole-suite time on this loaded machine is no measure."
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "check:template (194 root documents and links), check:rules (73 procedure documents) and check:skills pass; every core tool is named in a guide; the npm scripts the guides name exist here, except `coverage` and `coverage:browser`, which are a project's. check:rule-load is within budgets. Two pages promise more than the tool does: parallel-work.md on removing merged worktrees (B-210), verification.md on `**` (B-213).",
+      "limits": "Wording read on the pages the audited tools own; the rest by the checks."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "check:harness, check:maintenance (83 outcomes, reviewed 2026-12-22), check:overlap, check:dependencies and check:integrations pass. The installed push guard refused a push to `main` of a scratch repository during this audit; it was not overridden, and that check was done with a fetch. The first sweep fixtures, throwaway repositories without the guard, did push to their own `main`, once after that refusal; they were run again with fetches only, with the same results for B-210 and B-211. F-154-T05 leaves out one reader, check-harness (note on F-154).",
+      "limits": "Adopted projects' stamps read for one setting only; their drift belongs to their own audits. No behaviour run."
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "`npm audit`: 0 vulnerabilities, with and without dev dependencies; no Dependabot and no secret-scanning alert open; one code-scanning alert (B-216, test code). No secret pattern in the diff since 1b64e263. new.mjs sends the live index token only over https or to loopback (code read). Safeguard gaps: B-209 and B-211 (a worktree in use), B-212 (a merge the adapter does not see).",
+      "limits": "No penetration test; the pattern search is no proof that no secret exists; branch protection settings not read."
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "All 95 CI runs on main since 2026-12-15 passed. Tags v14.5.4 to v14.11.0 (11 releases) are on main, each with its own VERSION. Since 14.7.0, 227 PR runs: 130 passed, 58 cancelled, 39 failed (22 on maintenance evidence, 9 on 'the PR names itself', 8 others).",
+      "limits": "One failing step counted per run. Seven copied files changed after v14.11.0 wait for the next release."
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "All 25 active records and their open steps read; check:backlog, check:work, check:queue and check:archive-recap pass. 12 records have every step closed and nothing says so (B-214). The implemented steps were being closed by another agent at the same time (#674), so they are not repeated here. The reconciliation header was 8 PRs behind at the baseline, within its limit.",
+      "limits": "Estimates not measured again; B-206 and F-165 (#675) were opened by another session and not reviewed."
+    }
+  },
+  "findings": [
+    {
+      "id": "B-207",
+      "text": "check:freshness never says that the checkout is behind origin/main, so finished audits and reconciled work read as due.",
+      "evidence": "docs/work/records/B-207.md"
+    },
+    {
+      "id": "B-208",
+      "text": "merge-when-green ignores an option it does not know and lands PRs anyway.",
+      "evidence": "docs/work/records/B-208.md"
+    },
+    {
+      "id": "B-209",
+      "text": "The lander removes a merged PR's worktree while a process still runs in it.",
+      "evidence": "docs/work/records/B-209.md"
+    },
+    {
+      "id": "B-210",
+      "text": "worktree-sweep never removes a merged worktree once its branch is deleted from origin, which the lander does at every merge.",
+      "evidence": "docs/work/records/B-210.md"
+    },
+    {
+      "id": "B-211",
+      "text": "worktree-sweep misses a process in a worktree with a non-ASCII path in the C locale.",
+      "evidence": "docs/work/records/B-211.md"
+    },
+    {
+      "id": "B-212",
+      "text": "The guard's Claude Code adapter does not see a gh merge or a push inside bash -lc or behind timeout, nice or xargs.",
+      "evidence": "docs/work/records/B-212.md"
+    },
+    {
+      "id": "B-213",
+      "text": "The planner's **/ needs a folder, so a risk glob misses a file at the top and the run is scoped.",
+      "evidence": "docs/work/records/B-213.md"
+    },
+    {
+      "id": "B-214",
+      "text": "check:work never reports a JSON record whose steps are all closed.",
+      "evidence": "docs/work/records/B-214.md"
+    },
+    {
+      "id": "B-215",
+      "text": "check:conventions' entity registry misses a shared type imported through an export * barrel.",
+      "evidence": "docs/work/records/B-215.md"
+    },
+    {
+      "id": "B-216",
+      "text": "Open code-scanning alert 22 in tools/test-merge-train.mjs.",
+      "evidence": "docs/work/records/B-216.md"
+    }
+  ]
+}

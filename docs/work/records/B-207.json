@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-207",
+  "kind": "bug",
+  "title": "check:freshness never says that the checkout itself is behind origin/main, so finished work reads as due",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

@@ -11,7 +11,8 @@
     "A waiter repeats its line every ten rounds with the holder and how long it has waited; no queue order and no time limit; the header no longer says never where it means under both lock names",
     "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
     "2026-12-22, implemented from the review of #668, tests first. Of the review's two options for an unknown repository, --wait is refused (exit 64) rather than the takeover changed: that code is shared with landers started without --wait. Open: fresh-context review, release.",
-    "2026-12-22, review of #671 at 412322f2 (APPROVE) notes addressed, tests first: only a lock unreadable in two rounds in a row is refused; a waiter's own line no longer suggests --wait; the landing page names exit 64 and GH_REPO. Open: check of this difference, release."
+    "2026-12-22, review of #671 at 412322f2 (APPROVE) notes addressed, tests first: only a lock unreadable in two rounds in a row is refused; a waiter's own line no longer suggests --wait; the landing page names exit 64 and GH_REPO. Open: check of this difference, release.",
+    "2026-12-22, kept implemented (closing sweep): #671 merged and reviewed (APPROVE, and its difference checked), main CI green; missing: a release that carries it (merged after v14.11.0)."
   ],
   "dependsOn": [],
   "resources": [
@@ -39,6 +40,10 @@
     {
       "pr": 671,
       "note": "recorded"
+    },
+    {
+      "pr": 674,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [
