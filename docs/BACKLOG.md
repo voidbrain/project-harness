@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `b462c08`. PRs #643�
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 25 h across 20 open steps of 7 features and 4 other records. Generated from the task files.
+**Remaining effort:** 23.25 h across 20 open steps of 7 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -724,6 +724,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-162"></a>[✨ F-162](#top)
+
+**merge-when-green --wait queues behind the running lander of the repository instead of exiting 10**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A lander started while another holds the repository lock exits 10 (give it the PRs once it ends). On 2026-12-21 a NERV session hand-wrote the same shell loop 8+ times: sleep, poll the lock file's PID, retry git fetch until it works (NERV B-452 makes fetch fail while a job runs), detach to origin/main, run merge-when-green with the PRs. |
+| **Reproduce** | Start node tools/merge-when-green.mjs <PR> while another lander of the same repository runs: it names the running lander and exits 10, landing nothing; the caller has to wait and start it again by hand. |
+| **Check** | With --wait a second lander waits for the lock, then takes it and runs as if started then; without --wait it still exits 10; one lander per repository holds; a fetch error while it waits or starts is retried, never fatal on the first try. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-162-t01"></a>F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) | — | 0 h | 0.25 h | Implemented; verification pending | agent-speed | PR #663 recorded; PR #668 opened by NERV |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-162.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-162-T01: PR #663 recorded; PR #668 opened by NERV. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
 ### <a id="b-189"></a>[🐞 B-189](#top)
 
 **Parallel PRs conflict on shared record notes after every merge train**
@@ -771,47 +812,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="f-162"></a>[✨ F-162](#top)
-
-**merge-when-green --wait queues behind the running lander of the repository instead of exiting 10**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) (Ready).
-
-| | |
-|---|---|
-| **Issue** | A lander started while another holds the repository lock exits 10 (give it the PRs once it ends). On 2026-12-21 a NERV session hand-wrote the same shell loop 8+ times: sleep, poll the lock file's PID, retry git fetch until it works (NERV B-452 makes fetch fail while a job runs), detach to origin/main, run merge-when-green with the PRs. |
-| **Reproduce** | Start node tools/merge-when-green.mjs <PR> while another lander of the same repository runs: it names the running lander and exits 10, landing nothing; the caller has to wait and start it again by hand. |
-| **Check** | With --wait a second lander waits for the lock, then takes it and runs as if started then; without --wait it still exits 10; one lander per repository holds; a fetch error while it waits or starts is retried, never fatal on the first try. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-162-t01"></a>F-162-T01 — merge-when-green --wait: wait for the repository lock, then land (failing test first) | — | 0 h | 2 h | Ready | agent-speed | PR #663 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-162.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-162-T01: PR #663 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-21 |
 
 </details>
 
