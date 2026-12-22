@@ -68,6 +68,11 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   if (!st.settings) { process.stderr.write('gh: Not Found (HTTP 404)'); process.exit(1); }
   const text = typeof st.settings === 'string' ? st.settings : JSON.stringify(st.settings);
   console.log(JSON.stringify({ encoding: 'base64', content: Buffer.from(text).toString('base64') }));
+} else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+$/.test(a[1])) {
+  // run 5 is CI's; any other is another workflow's; run 9 cannot be read
+  const id = a[1].split('/').pop();
+  if (id === '9') { process.stderr.write('HTTP 502: Bad Gateway'); process.exit(1); }
+  console.log(JSON.stringify({ path: id === '5' ? '.github/workflows/ci.yml' : '.github/workflows/other.yml' }));
 } else if (a[0] === 'api' && /\\/pulls\\/\\d+\\/files/.test(a[1])) {
   const all = st.files?.[/pulls\\/(\\d+)/.exec(a[1])[1]];
   if (!all) { process.stderr.write('HTTP 502: Bad Gateway'); process.exit(1); }
@@ -1256,9 +1261,18 @@ test('merge-when-green --one: a records-only PR keeps its place in the list (F-1
 // B-206: with scoped checks (the planner's groups level) a PR's green run can be a selection of the tests; the full
 // suite is the train's. A single PR landed directly, so it reached main with no full run at all.
 const groups = { verification: { enabled: true, workflow: 'ci.yml', fullJob: 'full-suite' } };
-const checks = (full) => [
+const checks = (full, run = 5) => [
   { name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' },
-  ...(full ? [{ name: 'full-suite', status: 'COMPLETED', conclusion: full }] : []),
+  ...(full
+    ? [
+        {
+          name: 'full-suite',
+          status: 'COMPLETED',
+          conclusion: full,
+          detailsUrl: `https://github.com/octocat/hello-world/actions/runs/${run}/job/1`,
+        },
+      ]
+    : []),
 ];
 const code = [{ filename: 'a.txt' }];
 
@@ -1352,6 +1366,69 @@ test('merge-when-green: where no train can be built, a PR whose run was only a s
     const r = f.run(args, cwd);
     assert.equal(r.code, 11, r.out);
     assert.match(r.out, /#7: .*full run/);
+    assert.deepEqual(f.log(), []);
+  }
+});
+
+// Review of #678: a job of the same name in another workflow says nothing about CI.
+test("merge-when-green: the full job counts only in the planner's workflow (review of #678)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  for (const [name, statusCheckRollup, settings] of [
+    ['another workflow', checks('SUCCESS', 6), groups],
+    ['a run that cannot be read', checks('SUCCESS', 9), groups],
+    ['no run named', [{ name: 'full-suite', status: 'COMPLETED', conclusion: 'SUCCESS' }], groups],
+    ['no workflow set', checks('SUCCESS'), { verification: { enabled: true, fullJob: 'full-suite' } }],
+    ['skipped in CI, passed elsewhere', [...checks('SKIPPED'), ...checks('SUCCESS', 6)], groups],
+  ]) {
+    f.state({ 7: f.pr(7, { statusCheckRollup }) }, [], [], { settings, files: { 7: code } });
+    const r = f.run(['--one', '7']);
+    assert.equal(r.code, 11, `${name}: ${r.out}`);
+    assert.deepEqual(f.log(), [], name);
+  }
+  f.state({ 7: f.pr(7, { statusCheckRollup: [...checks('SUCCESS'), ...checks('SKIPPED', 6)] }) }, [], [], {
+    settings: groups,
+    files: { 7: code },
+  });
+  assert.equal(f.run(['--one', '7']).code, 0);
+});
+
+test('merge-when-green --one: the first PR that needs a full run stops it, and the others are named (review of #678)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': '7\n' }, 8: { 'b.txt': '8\n' }, 9: { 'c.txt': '9\n' } });
+  f.state(
+    { 7: f.pr(7, { statusCheckRollup: pending }), 8: f.pr(8, { statusCheckRollup: checks(null) }), 9: f.pr(9) },
+    [],
+    [],
+    { settings: groups, files: { 8: code } },
+  );
+  const r = f.run(['--one', '7', '8', '9']);
+  assert.equal(r.code, 11, r.out);
+  assert.match(r.out, /#8: .*full run.*; not landed: #7, #9$/m);
+});
+
+// Review of #678: a train is a branch of this repository, so its CI runs with this repository's rights. B-199 kept a
+// fork's PR from joining a train by itself; one listed by hand was still put on a train branch.
+test("merge-when-green: a fork's PR listed by hand is never put on a train branch (review of #678)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': '7\n' }, 8: { 'b.txt': '8\n' }, 9: { 'c.txt': '9\n' } });
+  const state = (fork, more) =>
+    f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9, { isCrossRepository: fork, ...more }) }, [], [], {
+      settings: more ? groups : undefined,
+      files: { 7: [{ filename: 'docs/a.md' }], 8: [{ filename: 'docs/b.md' }], 9: code },
+    });
+  // with others it stays out of their train and lands on its own checks, on its own branch
+  state(true);
+  let r = f.run(['7', '9', '8']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(
+    f.log().map((l) => l.split(' ').slice(0, 3).join(' ')),
+    ['create 101 train/7-8', 'merge 101', 'update 9', 'merge 9'],
+  );
+  assert.match(r.out, /#9: from a fork.*never put on a train branch/);
+  // one that needs a full run, or whose fork field is missing, is refused
+  for (const fork of [true, undefined]) {
+    state(fork, { statusCheckRollup: checks(null) });
+    r = f.run(['--no-join', '9']);
+    assert.equal(r.code, 11, r.out);
+    assert.match(r.out, /#9: .*full run.*from a fork/);
     assert.deepEqual(f.log(), []);
   }
 });
