@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-149-T05",
+  "parent": "F-149",
+  "title": "Second weekly audit within the rule-load budgets",
+  "goal": "Second weekly audit within the rule-load budgets",
+  "status": "planned",
+  "acceptance": [
+    "The next weekly full audit (due 2026-12-29) records check:rule-load within budgets, as the 2026-12-22 one did: with it, F-149-T04's success measure, two consecutive weekly audits, holds and F-149 closes. If a file is over budget, open a B- record that reopens the work (F-152)"
+  ],
+  "dependsOn": [
+    "F-149-T04"
+  ],
+  "resources": [
+    "docs/work/records/F-149.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "later-checks"
+  ],
+  "notBefore": "2026-12-29"
+}
