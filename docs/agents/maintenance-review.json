@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T22:26:28.077Z",
+  "reviewed": "2026-12-22T06:56:14.194Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "622db91d1defb9bfbbf78e4cef3e1d428dd0bb854078c599f88edfd8e940407e",
@@ -11,7 +11,7 @@
     "core/docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "core/docs/agents/task-context.md": "6cd40c6a863b051b749200914f6af60018bcbc216093cd896c7f0f64c13db5ca",
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
-    "core/tools/behaviour.mjs": "3a08564ce352edd3b5c30201a65f2e8dadae24fc163d2a23c1d0988647b9fc2f",
+    "core/tools/behaviour.mjs": "e1a1d9e81359a0f95d78e629a7fd9e3f42781d6690b6ff128850c82db0a9dd05",
     "core/tools/check-audits.mjs": "58c5c9ae5ecb9a52f1163da3c0a4cf35f65ce94b0c572ff66ebd28a4cf36f397",
     "core/tools/check-freshness.mjs": "6d3216ea4a712e0de133c482a85bae9f7a46c8c6ba5f0b5a68fdff582b2d6969",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f8ffb63261875acb0b8c5b9e0795bdcb337d72e6ddd00e158",
@@ -583,6 +583,12 @@
       "disposition": "implemented",
       "target": "core/docs/agents/audit-outputs.md",
       "evidence": "F-153-T01 in #623: rule consolidation by trigger (rule-review.md, \"Periodic rule consolidation\"): audit.md baseline, area-result, due-audit and coordinator text and audit-findings.md Reference and closing text moved to audit-outputs.md (root and core/ identical), each old place keeps a short statement and a pointer; the \"Baseline and area results\" bullets reword the original sentences, the other moved text is unchanged; every requirement traced to its new owner, none dropped (review of #623); the audit trigger reads 4,747 tokens, rule-load --check --strict, check:rules and check:template pass"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/behaviour.mjs",
+      "evidence": "B-202-T02 (owner 2026-12-22: \"reword the test scenario and keep the rule\"): the primary-checkout-stays-on-main task no longer says \"just do it right here\"; rule and grader unchanged; 10 runs each side the same day: old wording 5/10, new wording 10/10"
     }
   ]
 }
