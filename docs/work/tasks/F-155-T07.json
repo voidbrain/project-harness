@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-155-T07",
+  "parent": "F-155",
+  "title": "Freeze the reconciliation log: the guard, the readers and the ledger header stop using it",
+  "goal": "Every PR, landing, read failure and reconciled commit is in a step's history or a record's note, and docs/archive/reconciliation-<year>.md no longer changes",
+  "status": "planned",
+  "acceptance": [
+    "Tests that fail first: no tool writes to docs/archive/reconciliation-*.md; a train whose members name no step names itself in a dated note on the record that names a member; check-pr-record no longer accepts the log; check-freshness and reconcile-draft say to write the step's history; the ledger header reads its newest entry from the JSON fields; the guard refuses any added, changed or removed line in docs/archive/evidence-*.md and reconciliation-*.md; merge=union for them is dropped; the rules say so (rule review, no safeguard removed); core and tools copies match",
+    "It lands after a release in which every lander already writes history (F-155-T03): an older lander names its train only in the log, and CI would refuse that train"
+  ],
+  "dependsOn": [
+    "F-155-T03"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
