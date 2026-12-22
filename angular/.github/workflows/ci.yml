@@ -45,10 +45,12 @@ jobs:
       # F-165-T01: main skips the heavy steps when its pull request or train passed this very tree in full.
       - name: Did this tree already pass?
         id: tree
+        if: github.event_name == 'push'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }} # reads this repository's runs; without an answer every step runs
-        run: node tools/passed-tree.mjs
+        # the copy main had before this merge, so a change to the tool never decides to skip its own tests
+        run: git show HEAD^1:tools/passed-tree.mjs > "$RUNNER_TEMP/passed-tree.mjs" && node "$RUNNER_TEMP/passed-tree.mjs"
 
       - run: npm ci
 

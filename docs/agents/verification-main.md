@@ -2,7 +2,7 @@
 
 Read before you change how CI on `main` skips steps. Part of [selecting verification work](verification.md).
 
-A push to `main` skips the same heavy steps when its exact tree already passed all of them (F-165). `node tools/passed-tree.mjs` decides it, as step `tree` after `plan`, with `continue-on-error: true` and `GH_TOKEN`; each heavy step adds `&& steps.tree.outputs.tree_passed != 'true'` to its `if`, and a job that others need publishes this output too.
+A push to `main` skips the same heavy steps when its exact tree already passed all of them (F-165). `tools/passed-tree.mjs` decides it, as step `tree` after `plan`, on pushes only, with `continue-on-error: true` and `GH_TOKEN`. The step runs the copy `main` had before the merge (`git show HEAD^1:…`), so a change to the tool never skips its own tests, and the merge that adds the tool runs everything. Each heavy step adds `&& steps.tree.outputs.tree_passed != 'true'` to its `if`, and a job that others need publishes this output too.
 
 The owner allowed it for every project on 2026-12-22: only when `main` is identical to what the pull request or train just tested in full; any doubt runs everything.
 

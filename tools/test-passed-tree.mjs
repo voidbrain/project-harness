@@ -263,29 +263,6 @@ test('the full-suite job of the settings proves such a run (F-165-T01)', (t) => 
   assert.equal(ciRun(t, { change, jobs }).output, 'tree_passed=false\n');
 });
 
-test('on a push the plan does not say that everything runs: the tree step may skip (F-165-T01)', (t) => {
-  const { root } = repository(t);
-  const page = join(root, '.git/plan-summary');
-  const plan = spawnSync(
-    process.execPath,
-    [fileURLToPath(new URL('../core/tools/verification.mjs', import.meta.url)), '--github-output', '--base=main'],
-    {
-      cwd: root,
-      encoding: 'utf8',
-      env: {
-        PATH: process.env.PATH,
-        GITHUB_ACTIONS: 'true',
-        GITHUB_EVENT_NAME: 'push',
-        GITHUB_OUTPUT: join(root, '.git/plan-output'),
-        GITHUB_STEP_SUMMARY: page,
-      },
-    },
-  );
-  assert.equal(plan.status, 0, plan.stderr);
-  assert.match(readFileSync(page, 'utf8'), /Not a pull request: push/);
-  assert.doesNotMatch(readFileSync(page, 'utf8'), /everything runs/i);
-});
-
 test('CI: every heavy step of the shipped workflows also waits on tree_passed, and the tool can read them (F-165-T01)', () => {
   const root = fileURLToPath(new URL('..', import.meta.url));
   for (const file of [PATH_CI, `angular/${PATH_CI}`, `solution/${PATH_CI}`]) {
@@ -295,6 +272,8 @@ test('CI: every heavy step of the shipped workflows also waits on tree_passed, a
     for (const s of heavy) assert.match(s, /^ {8}if: .*records_only != 'true' && .*tree_passed != 'true'$/m, file);
     assert.equal(heavySteps(text).length, heavy.length, file);
     if (!heavy.length) continue;
+    const plan = steps.find((x) => /^ {8}id: plan$/m.test(x));
+    assert.match(plan, /^ {8}if: github\.event_name == 'pull_request'/m, `${file}: silent on a push, which may skip`);
     const own = steps.filter((s) => /passed-tree\.mjs/.test(s));
     assert.equal(own.length, 1, file);
     assert.match(own[0], /^ {8}id: tree$/m);
