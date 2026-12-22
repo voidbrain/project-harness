@@ -583,6 +583,8 @@ const prText = (t, repository) =>
 // F-155-T02: evidence is kept verbatim and may cite a review or a test; its label is shown with an escaped colon, so
 // check-backlog never takes it for the record's own citation.
 const proofText = (value) => cell(value).replace(/(No review|Review|No test|Test):/g, '$1&#58;');
+// The entry with the latest date; the last in the list wins a tie.
+const newest = (list) => (list?.length ? list.reduce((a, b) => (b.date >= a.date ? b : a)) : undefined);
 const NEXT_FROM_TASKS = /^(💻 \*\*→ Human action required: No\*\*<br \/>)Next: from tasks\.$/m;
 function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, externals = {}) {
   const steps = tasks.filter((t) => t.parent === id);
@@ -607,8 +609,8 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
     if (!row.test(text)) throw Error(`${id}: no PR / evidence row to place the step evidence in`);
     const summary = evidenced
       .map((t) => {
-        const e = t.evidence?.at(-1),
-          r = t.results?.at(-1);
+        const e = newest(t.evidence),
+          r = newest(t.results);
         return `${t.id}: ${[
           prText(t, repository),
           t.review && `step review: ${cell(t.review)}`,
@@ -1818,7 +1820,9 @@ export function taskCatalog(root, config) {
                 (typeof e.link !== 'string' || !e.link || e.link.length > 500 || /\s/.test(e.link))),
           ))
       )
-        throw Error(`Invalid ${field} (dated entries ${keys.join(', ')}; link optional): ${file}`);
+        throw Error(
+          `Invalid ${field} (up to 200 dated entries ${keys.join(', ')}; link optional, up to 500 characters; texts up to 2,000): ${file}`,
+        );
     // Step evidence never stands in for the record's own: the labels check-backlog reads at record level are refused.
     if (
       [...(t.prs ?? []).map((p) => p.note ?? ''), t.review ?? ''].some((v) =>
