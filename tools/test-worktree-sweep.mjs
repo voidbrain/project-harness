@@ -857,6 +857,7 @@ test('B-210-T01: a lane rebased as its last step, or with only a cherry-pick, is
   git(skipped, 'cherry-pick', '--ff', 'origin/main~2');
   // The next task starts in a worktree whose last rebase landed: its picks belong to the old branch.
   const reused = lane('old-task', { push: false });
+  git(join(base, 'other'), 'pull', '-q', '--ff-only', 'origin', 'main');
   pushMain(base, 'again');
   git(root, 'fetch', '-q', 'origin');
   git(reused, 'rebase', '-q', 'origin/main');
