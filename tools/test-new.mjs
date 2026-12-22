@@ -1602,6 +1602,16 @@ test('F-163-T01: new.mjs accept says a line is a duplicate, and names another st
     );
     assert.equal(readFileSync(file, 'utf8'), before);
   }
+  // a stray file is named itself, not the healthy step before it; an invalid profiles file is not called a step
+  writeFileSync(other, valid);
+  const refusedWith = (why) => assert.throws(() => accept(root, 'F-163-T01', ['--text', 'x'], '2099-01-02'), why);
+  writeFileSync(join(tasks, 'zz.txt'), 'x');
+  refusedWith(/already invalid: Invalid task filename: zz\.txt$/);
+  rmSync(join(tasks, 'zz.txt'));
+  const { profiles } = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')).workItems;
+  writeFileSync(join(root, profiles), '{}');
+  refusedWith(/^Error: Nothing is changed, the task catalog is already invalid: Invalid model profiles$/);
+  assert.equal(readFileSync(file, 'utf8'), before);
 });
 
 test('F-163-T01: new.mjs accept refuses when another process changes the step meanwhile, and dates the line locally (review of #670)', (t) => {
