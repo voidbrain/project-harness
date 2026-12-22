@@ -705,8 +705,51 @@ test('merge-when-green --wait: waits for the repository lock, then lands; withou
   const [ra, rb] = await Promise.all([a.ended, b.ended]);
   assert.equal(ra.code, 0, a.out());
   assert.equal(rb.code, 0, b.out());
-  assert.deepEqual(f.log().sort(), ['merge 7', 'merge 8']);
+  // one after the other, in either order: the second PR is then behind main, so its lander updates it before it merges
+  const [first, second] = f.log()[0] === 'merge 7' ? ['7', '8'] : ['8', '7'];
+  assert.deepEqual(f.log(), [`merge ${first}`, `update ${second}`, `merge ${second}`]);
+  const seen = f.viewed().map((v) => v.split(' ')[0]);
+  assert.ok(seen.lastIndexOf(first) < seen.indexOf(second), `the landers overlapped: ${seen}`);
   assert.equal(existsSync(f.lock) || existsSync(older), false, 'every lock is released');
+});
+
+test('merge-when-green --wait: a lock that goes away while it is read is waited for, not refused (F-162-T01)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  f.state({ 7: f.pr(7) });
+  mkdirSync(dirname(f.lock), { recursive: true });
+  writeFileSync(f.lock, JSON.stringify({ pid: process.pid, prs: ['5'] }));
+  // the running lander ends between this one's failed link and its read of the lock: the file is gone by then
+  const ends = `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
+    const link = fs.linkSync; let ended = false;
+    fs.linkSync = (from, to) => { try { link(from, to); } catch (e) { if (!ended) { ended = true; fs.rmSync(to); } throw e; } };
+    syncBuiltinESMExports();`;
+  const NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(ends)}`;
+  const r = f.run(['--wait', '--one', '7'], f.dir, 60_000, { NODE_OPTIONS });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /waiting for the landing queue/);
+  assert.deepEqual(f.log(), ['merge 7']);
+});
+
+test('merge-when-green: a git fetch that fails is retried, then the train lands (F-162-T01)', (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+  f.state({ 7: f.pr(7), 8: f.pr(8) });
+  const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+  // the first two fetches fail, as while another process holds the checkout's refs
+  write(f.root, {
+    'bin/git': `#!/bin/sh
+if [ "$1" = fetch ] && [ "$(cat '${f.root}/fetches' 2>/dev/null | wc -l)" -lt 2 ]; then
+  echo x >> '${f.root}/fetches'
+  echo 'fatal: cannot lock ref' >&2
+  exit 1
+fi
+exec '${real}' "$@"
+`,
+  });
+  execFileSync('chmod', ['+x', join(f.root, 'bin/git')]);
+  const r = f.run(['7', '8']);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(readFileSync(join(f.root, 'fetches'), 'utf8'), 'x\nx\n');
+  assert.deepEqual(f.log(), ['create 101 train/7-8 Merge train: #7, #8', 'merge 101']);
 });
 
 test('merge-when-green --expect: merges only the expected head or its own update of it (F-141-T01)', (t) => {
