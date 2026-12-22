@@ -17,7 +17,7 @@ This file is the index (F-078): each part lives under `docs/apply/`. Read the on
 | write CI, impact, coverage, guard and dotfiles (step 3) | [write-ci.md](docs/apply/write-ci.md) |
 | adopt parallel work, scoped verification, maintenance, task context, audits or the work queue | [optional-b.md](docs/apply/optional-b.md) |
 | adopt built backlog views (stop committing `docs/BACKLOG.md`; the default from 13.0.0) | [built-views.md](docs/apply/built-views.md) |
-| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then the upgrade notes after your version: [upgrades/6-7.md](docs/apply/upgrades/6-7.md), [upgrades/8.md](docs/apply/upgrades/8.md), [upgrades/13.md](docs/apply/upgrades/13.md), [upgrades/14.md](docs/apply/upgrades/14.md), [upgrades/14-5.md](docs/apply/upgrades/14-5.md), [upgrades/14-8.md](docs/apply/upgrades/14-8.md) |
+| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then the upgrade notes after your version: [upgrades/6-7.md](docs/apply/upgrades/6-7.md), [upgrades/8.md](docs/apply/upgrades/8.md), [upgrades/13.md](docs/apply/upgrades/13.md), [upgrades/14.md](docs/apply/upgrades/14.md), [upgrades/14-5.md](docs/apply/upgrades/14-5.md), [upgrades/14-8.md](docs/apply/upgrades/14-8.md), [upgrades/14-9.md](docs/apply/upgrades/14-9.md), [upgrades/14-10.md](docs/apply/upgrades/14-10.md), [upgrades/14-11.md](docs/apply/upgrades/14-11.md) |
 | keep a project-only change, or take a change asked from a project | [overrides.md](docs/apply/overrides.md) |
 
 ## Where each part went

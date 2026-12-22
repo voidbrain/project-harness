@@ -4,10 +4,15 @@
   "parent": "F-155",
   "title": "Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log",
   "goal": "Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Tests that fail first, committed before the change (tools/test-work-items.mjs, test-tools.mjs): the step schema accepts an evidence list (date, text, link) and a checks list (date, by, kind owner or live, result, evidence link) and check:backlog refuses a malformed entry; the live index and work views show them; check-backlog's record-budget message points to the step's evidence field, not docs/archive/evidence-<year>.md; no tool writes to docs/archive/evidence-*.md",
-    "core/tools and tools copies match; npm run test:tools, check:template and lint pass"
+    "Tests that fail first, committed before the change (tools/test-work-items.mjs, test-tools.mjs): the step schema accepts an evidence list (date, text, link) and a results list (date, by, kind owner or live, result, evidence link) and check:backlog refuses a malformed entry; the live index and work views show them; check-backlog's record-budget message points to the step's evidence field, not docs/archive/evidence-<year>.md; no tool writes to docs/archive/evidence-*.md",
+    "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
+    "Only grows (review of #624): check:backlog refuses a branch that changes or removes an evidence or results entry already on the default branch, while adding entries passes; a test fails first",
+    "2026-12-21, ready: F-155-T01 merged (#624); the record is owner-approved (owner 2026-12-18 \"ok record all\", 2026-12-21 \"ok all\"); no owner decision open on this step.",
+    "2026-12-21, implemented on the NERV job branch (the agent does not push): failing tests first in commit ea62a914, then the step fields (evidence, results), the only-grows check and the record-budget message in core/tools and tools. test-tools.mjs could not run in the job sandbox (git init is refused there); its CI run is the first proof of the check-backlog cases.",
+    "2026-12-22, completed on #660 (claim fence 28) after reading the job's diff against this acceptance. Added: the live index (tools/backlog-index.mjs) carries steps.evidence and steps.results, which the job had left out; a step's evidence or result shown in the record's PR / evidence cell never reads as the record's own Review: or Test: citation (it did), and a result's `by` is escaped; both from tests that fail first. records.md, records-json.md, closure.md and the archive README say the evidence part is in force and give the fields' shape; the maintenance receipt, which failed #660's CI, is re-recorded. CI ran the check:backlog cases the job could not (701 tests passed). The guard on the frozen evidence log stays with F-155-T03. Open: fresh-context review, release.",
+    "2026-12-22, review of #660 at 488e0e69 (design reviewer, CHANGES) addressed, tests first: the entries of a deleted or renamed step file must be in another step file, every published step file compared; the ledger's newest entry is the one with the latest date; check:backlog and the task catalog have the same limits (200 entries, texts 2,000 characters, link 500), stated in the error and in records-json.md; parallel-work-tasks.md names both fields. The mock side-by-side check does not read evidence (confirmed in check-backlog.mjs, from the code): F-155-T05. Left as is: entries are compared as written, so reordered keys read as changed. Open: re-review, release."
   ],
   "dependsOn": [
     "F-155-T01"
@@ -28,15 +33,23 @@
   "effort": {
     "size": "medium",
     "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-18",
-    "agentHours": 3
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement. Remaining 2026-12-22: review and release.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [
     {
       "pr": 610,
       "note": "recorded"
+    },
+    {
+      "pr": 656,
+      "note": "ready"
+    },
+    {
+      "pr": 660,
+      "note": "opened by NERV"
     }
   ],
   "areas": [

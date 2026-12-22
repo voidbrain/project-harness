@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-154-T06",
+  "parent": "F-154",
+  "title": "The year archive is frozen: nothing writes it, the guard refuses any change",
+  "goal": "docs/archive/backlog-*.md is frozen: archive-recap stops writing, merge-when-green drops the recap rebuild, the guard refuses any change, merge=union is dropped",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-21 in chat: \"ok all\" (accepts the split proposed in #647). Split (c) of F-154-T02. Tests failing first (test-archive-recap, test-guard, test-merge-train): archive-recap no longer writes a recap (or is removed with its state, helpers and tests); merge-when-green no longer rebuilds it; the guard's archive rule refuses any added, changed or removed line in docs/archive/backlog-*.md; the merge=union setup for the archive is dropped; core/tools and tools copies match. Ordered after 𖣂 NERV's River and Code page work."
+  ],
+  "dependsOn": [
+    "F-154-T05"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 651,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

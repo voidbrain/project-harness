@@ -4,7 +4,7 @@
 // cover version-specific text rules with a neutral TS stub, not the real compiler/unused-export analysis.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
   cpSync,
@@ -924,6 +924,104 @@ test('check-freshness: inputs set a row off like code; a changed side of a coupl
   );
 });
 
+// F-156-T01: a project declares the boundary files of each architecture section; a branch that changes one is told
+// the exact section (file and heading); a change outside every boundary names none.
+const architectureStamp = {
+  impact: [{ id: 'core', when: ['src/**'], then: 'add a regression test', checked: 'CI' }],
+  architecture: [
+    {
+      file: 'docs/architecture.md',
+      heading: 'Sandbox',
+      boundary: ['src/sandbox/**', 'src/runner-env.ts'],
+    },
+    {
+      file: 'docs/architecture.md',
+      heading: 'Commands',
+      boundary: ['src/cli/**'],
+      generated: { command: 'npm run docs:commands', checked: 'npm run check:docs' },
+    },
+  ],
+};
+
+test('F-156-T01: check-freshness names the architecture section a changed boundary file feeds', (t) => {
+  const dir = freshProject(t, { stamp: architectureStamp });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/sandbox/policy.ts': 'x\n' });
+  const out = freshness(dir).out;
+  assert.match(out, /Architecture section "Sandbox" \(docs\/architecture\.md\): src\/sandbox\/policy\.ts changed/);
+  assert.doesNotMatch(out, /Architecture section "Commands"/);
+  assert.match(out, /Impact 1\/1 \(core\): add a regression test/, 'the broad row keeps its regression-test duty');
+});
+
+test('F-156-T01: a change outside every declared boundary names no architecture section', (t) => {
+  const dir = freshProject(t, { stamp: architectureStamp });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/ui/button.ts': 'x\n' });
+  const out = freshness(dir).out;
+  assert.doesNotMatch(out, /Architecture section/);
+  assert.match(out, /Impact 1\/1 \(core\)/);
+});
+
+test('F-156-T01: a generated architecture section is a derived output: the generator runs, the prose is not reviewed', (t) => {
+  const dir = freshProject(t, { stamp: architectureStamp });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/cli/run.ts': 'x\n' });
+  const out = freshness(dir).out;
+  assert.match(
+    out,
+    /Architecture section "Commands" \(docs\/architecture\.md\): src\/cli\/run\.ts changed; generated: run npm run docs:commands \(checked by npm run check:docs\)/,
+  );
+});
+
+test('F-156-T01: impact-map lists the architecture sections, their boundaries and generators', (t) => {
+  const dir = tmp(t);
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  cpSync(join(core, 'impact-map.mjs'), join(dir, 'tools', 'impact-map.mjs'));
+  write(dir, { '.harness.json': architectureStamp });
+  assert.equal(run(dir, 'impact-map.mjs').code, 0);
+  const page = readFileSync(join(dir, 'docs/agents/impact-map.md'), 'utf8');
+  assert.match(
+    page,
+    /## Architecture sections[\s\S]*\| `docs\/architecture\.md` \| Sandbox \| `src\/sandbox\/\*\*`, `src\/runner-env\.ts` \| {2}\| {2}\|/,
+  );
+  assert.match(
+    page,
+    /\| `docs\/architecture\.md` \| Commands \| `src\/cli\/\*\*` \| `npm run docs:commands` \| npm run check:docs \|/,
+  );
+});
+
+// F-156-T02 (review of #626): a malformed architecture entry is warned about, never dropped silently.
+const malformedArchitecture = {
+  architecture: [
+    { heading: 'Tokens', boundary: ['src/tokens/**'] },
+    { file: 'docs/architecture.md', boundary: ['src/split/**'] },
+    { file: 'docs/architecture.md', heading: 'Runner' },
+  ],
+};
+const malformedLines = [
+  /architecture entry 1 \("Tokens"\) has no file/,
+  /architecture entry 2 \(docs\/architecture\.md\) has no heading/,
+  /architecture entry 3 \("Runner"\) has no boundary/,
+];
+
+test('F-156-T02: check-freshness warns about an architecture entry without file, heading or boundary', (t) => {
+  const dir = freshProject(t, { stamp: malformedArchitecture });
+  git(dir, 'switch', '-q', '-c', 'feature');
+  write(dir, { 'src/tokens/key.ts': 'x\n' });
+  const out = freshness(dir).out;
+  for (const line of malformedLines) assert.match(out, line);
+});
+
+test('F-156-T02: impact-map warns about an architecture entry without file, heading or boundary', (t) => {
+  const dir = tmp(t);
+  mkdirSync(join(dir, 'tools'), { recursive: true });
+  cpSync(join(core, 'impact-map.mjs'), join(dir, 'tools', 'impact-map.mjs'));
+  write(dir, { '.harness.json': malformedArchitecture });
+  const { code, out } = run(dir, 'impact-map.mjs');
+  assert.equal(code, 0);
+  for (const line of malformedLines) assert.match(out, line);
+});
+
 test('impact-map: the page lists content dependencies, value couplings and what lies outside', (t) => {
   const dir = tmp(t);
   mkdirSync(join(dir, 'tools'), { recursive: true });
@@ -1430,6 +1528,112 @@ test('check-backlog: proposals blocks and the task proposals field are validated
   );
 });
 
+// F-155-T02: a step carries evidence (date, text, link) and owner or live check results (date, by, kind, result,
+// link) as JSON; check:backlog refuses a malformed entry and a branch that changes or removes one already published.
+test('check-backlog: step evidence and results are validated and only grow', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const evidence = [{ date: '2026-12-01', text: 'Ran the suite', link: 'docs/acceptance/F-001.md' }];
+  const results = [
+    { date: '2026-12-02', by: 'owner', kind: 'owner', result: 'passed', link: 'https://example.com/r/1' },
+  ];
+  const step = (more = {}) => JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'planned', ...more });
+  write(dir, {
+    'docs/BACKLOG.md': '# Backlog\n',
+    'docs/work/tasks/F-001-T01.json': step({ evidence, results }),
+  });
+  commitAll(dir, 'step');
+  publish(t, dir);
+  const ok = run(dir, 'check-backlog.mjs');
+  assert.equal(ok.code, 0, ok.out);
+  const bad = [
+    [{ evidence: 'text' }, /F-001-T01: evidence is a list/],
+    [{ evidence: [{ date: '2026-02-31', text: 'x' }] }, /F-001-T01: evidence\[0\] needs date/],
+    [{ evidence: [{ date: '2026-12-01', text: ' ' }] }, /F-001-T01: evidence\[0\] needs text/],
+    [{ evidence: [{ date: '2026-12-01', text: 'x', extra: 1 }] }, /F-001-T01: evidence\[0\] has unknown field extra/],
+    [
+      { evidence: [{ date: '2026-12-01', text: 'x', link: 'a b' }] },
+      /F-001-T01: evidence\[0\] link is one path or URL/,
+    ],
+    [{ results: [{ ...results[0], kind: 'agent' }] }, /F-001-T01: results\[0\] kind is owner or live/],
+    [{ results: [{ ...results[0], by: '' }] }, /F-001-T01: results\[0\] needs by/],
+    [{ results: [{ ...results[0], result: undefined }] }, /F-001-T01: results\[0\] needs result/],
+  ];
+  for (const [more, message] of bad) {
+    write(dir, { 'docs/work/tasks/F-001-T01.json': step(more) });
+    const r = run(dir, 'check-backlog.mjs');
+    assert.notEqual(r.code, 0, JSON.stringify(more));
+    assert.match(r.out, message);
+  }
+  // only grows: an entry published on the default branch is neither changed nor removed; adding passes
+  const added = { date: '2026-12-03', text: 'More proof' };
+  write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence: [...evidence, added], results }) });
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence: [{ ...evidence[0], text: 'Edited' }], results }) });
+  assert.match(
+    run(dir, 'check-backlog.mjs').out,
+    /F-001-T01: evidence entry 2026-12-01 "Ran the suite" is changed or removed/,
+  );
+  write(dir, { 'docs/work/tasks/F-001-T01.json': step({ evidence }) });
+  const removed = run(dir, 'check-backlog.mjs');
+  assert.notEqual(removed.code, 0);
+  assert.match(removed.out, /F-001-T01: results entry 2026-12-02 "passed" is changed or removed/);
+});
+
+// Review of #660: a published step file that is deleted or renamed takes its entries with it unless another step file
+// gains them; the check compares every step file of the default branch, not only those still here.
+test('check-backlog: evidence of a deleted or renamed step file must be in another step file', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const evidence = [{ date: '2026-12-01', text: 'Ran the suite' }];
+  const results = [{ date: '2026-12-02', by: 'owner', kind: 'owner', result: 'passed' }];
+  const file = (id) => `docs/work/tasks/${id}.json`;
+  const step = (id, more = {}) => JSON.stringify({ id, parent: 'F-001', status: 'planned', ...more });
+  write(dir, {
+    'docs/BACKLOG.md': '# Backlog\n',
+    [file('F-001-T01')]: step('F-001-T01', { evidence, results }),
+    [file('F-001-T02')]: step('F-001-T02', { evidence }), // the same words already published on another step
+  });
+  commitAll(dir, 'steps');
+  publish(t, dir);
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, run(dir, 'check-backlog.mjs').out);
+  rmSync(join(dir, file('F-001-T01')));
+  const lost = /F-001-T01: evidence entry 2026-12-01 "Ran the suite" is changed or removed/;
+  const deleted = run(dir, 'check-backlog.mjs');
+  assert.notEqual(deleted.code, 0);
+  assert.match(deleted.out, lost, 'an equal entry another step already had is not this one');
+  assert.match(deleted.out, /F-001-T01: results entry 2026-12-02 "passed" is changed or removed/);
+  write(dir, { [file('F-001-T03')]: step('F-001-T03') });
+  assert.match(run(dir, 'check-backlog.mjs').out, lost, 'renamed without its entries');
+  write(dir, { [file('F-001-T03')]: step('F-001-T03', { evidence, results }) });
+  const moved = run(dir, 'check-backlog.mjs');
+  assert.equal(moved.code, 0, moved.out);
+  commitAll(dir, 'renamed');
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0, 'committed too');
+});
+
+// Review of #660: check:backlog and the task catalog refuse the same entries, limits included.
+test('check-backlog: step evidence has the limits the task catalog has', (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const entry = { date: '2026-12-01', text: 'x' };
+  for (const [evidence, message] of [
+    [Array(201).fill(entry), /F-001-T01: evidence has more than 200 entries/],
+    [[{ ...entry, text: 'x'.repeat(2001) }], /F-001-T01: evidence\[0\] text is over 2000 characters/],
+    [[{ ...entry, link: 'x'.repeat(501) }], /F-001-T01: evidence\[0\] link is over 500 characters/],
+  ]) {
+    write(dir, {
+      'docs/BACKLOG.md': '# Backlog\n',
+      'docs/work/tasks/F-001-T01.json': JSON.stringify({ id: 'F-001-T01', status: 'planned', evidence }),
+    });
+    const r = run(dir, 'check-backlog.mjs');
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, message);
+  }
+});
+
 // F-145-T02: a UI step (capability ui) of a feature with a mock, once implemented, verified or closed, names a
 // side-by-side screenshot beside the mock in one evidence entry; a record without a mock is unchanged. Review of #478:
 // only a step whose dated status (Implemented, Verified or Closed with a day) is on or after mock.approved; an
@@ -1656,6 +1860,98 @@ test('merge-when-green: merges only when every check passed and it can merge; st
   r = run(dir, 'merge-when-green.mjs', ['--one', '8', '--every', '0'], { PATH });
   assert.equal(r.code, 1);
   assert.match(r.out, /gh failed 10 times in a row: TLS handshake timeout/);
+});
+
+// F-160-T01: with .harness.json landing.waitService set, the lander waits on the service's PR events between rounds
+// (a POST of { repo, prs, timeoutSeconds } answered when one of them changes or at the timeout), polling GitHub only
+// when the service does not answer, and says so; unset, it polls as before; a value that is not a local http URL is refused.
+test('merge-when-green: landing.waitService wakes the lander on PR events, falls back to polling when it is down', async (t) => {
+  const dir = tmp(t);
+  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  // a fake gh: `pr view` shows the check running until the file "event" exists (the service writes it when asked, as
+  // a check finishing would), or until the view count reaches the file "limit"
+  const at = (f) => join(dir, f);
+  write(dir, {
+    'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${at('log')}"; exit 0; fi\nif [ "$2" != view ]; then exit 1; fi\nn=$(cat "${at('n')}" 2>/dev/null || echo 0); echo $((n+1)) > "${at('n')}"\nif [ -e "${at('event')}" ] || [ "$n" -ge "$(cat "${at('limit')}")" ]; then cat "${at('done.json')}"; else cat "${at('running.json')}"; fi\n`,
+    limit: '1000',
+  });
+  execFileSync('chmod', ['+x', join(dir, 'bin/gh')]);
+  const PATH = `${join(dir, 'bin')}:${process.env.PATH}`;
+  const pr = (status, conclusion) => ({
+    state: 'OPEN',
+    mergeable: 'MERGEABLE',
+    isDraft: false,
+    headRefOid: 'abc',
+    statusCheckRollup: [{ name: 'check', status, conclusion }],
+  });
+  write(dir, { 'running.json': pr('IN_PROGRESS', null), 'done.json': pr('COMPLETED', 'SUCCESS') });
+  const fresh = () => {
+    rmSync(at('event'), { force: true });
+    write(dir, { n: '0', limit: '3' });
+  };
+  // the service: a separate process (the lander runs synchronously here); it logs each request, writes "event" and answers
+  const service = spawn(
+    process.execPath,
+    [
+      '-e',
+      `const fs=require('fs');require('http').createServer((q,s)=>{let b='';q.on('data',d=>b+=d).on('end',()=>{fs.appendFileSync(process.argv[1],q.method+' '+q.url+' '+b+'\\n');fs.writeFileSync(process.argv[2],'');s.end('{}')})}).listen(0,'127.0.0.1',function(){console.log(this.address().port)})`,
+      at('service.log'),
+      at('event'),
+    ],
+    { stdio: ['ignore', 'pipe', 'inherit'] },
+  );
+  t.after(() => service.kill());
+  const port = await new Promise((resolve) => service.stdout.once('data', (d) => resolve(String(d).trim())));
+  const lander = (args) => {
+    const r = spawnSync(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args], {
+      cwd: dir,
+      env: { ...env, PATH },
+      encoding: 'utf8',
+      timeout: 20000,
+    });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+
+  // set: the round that waits asks the service, whose answer wakes it at once: the 300 s poll interval is never slept
+  write(dir, { '.harness.json': { landing: { waitService: `http://127.0.0.1:${port}/pr-events` } } });
+  let r = lander(['--one', '9', '--every', '300']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#9: merged/);
+  const asked = readFileSync(join(dir, 'service.log'), 'utf8').trim().split('\n');
+  assert.equal(asked.length, 1, asked.join('\n'));
+  assert.match(asked[0], /^POST \/pr-events /);
+  assert.deepEqual(JSON.parse(asked[0].replace(/^POST \/pr-events /, '')), {
+    repo: null,
+    prs: [9],
+    timeoutSeconds: 300,
+  });
+
+  // down: the lander says so and polls GitHub instead
+  fresh();
+  service.kill();
+  await new Promise((resolve) => service.once('exit', resolve));
+  r = lander(['--one', '9', '--every', '0']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(
+    r.out,
+    new RegExp(`landing.waitService http://127.0.0.1:${port}/pr-events did not answer .*: polling GitHub`),
+  );
+
+  // unset: unchanged, no mention of a service
+  fresh();
+  write(dir, { '.harness.json': {} });
+  r = lander(['--one', '9', '--every', '0']);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /waitService/);
+
+  // only a local http URL is accepted
+  for (const bad of ['https://example.invalid/pr-events', 'pr-events', 42]) {
+    fresh();
+    write(dir, { '.harness.json': { landing: { waitService: bad } } });
+    r = lander(['--one', '9', '--every', '0']);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /landing.waitService must be a local http URL/);
+  }
 });
 
 // B-134: a job GitHub cancelled before any runner took it (no step, no runner) is rerun once; anything else stops.
@@ -3297,6 +3593,36 @@ test('F-157-T01: check-conventions counts shared types, interfaces and classes, 
   for (const name of ['load', 'walk', 'LIMIT']) assert.doesNotMatch(r.out, new RegExp(`: ${name} is imported`), name);
 });
 
+// F-157-T02 (review of #617, owner 2026-12-19: never a function): a module that exports only functions or constants is not
+// a shared thing for a default or namespace import; a type re-exported through a barrel is followed to its declaration;
+// an apostrophe in a comment inside the import braces does not skip the import.
+test('F-157-T02: check-conventions skips function-only modules, follows barrels, reads imports past an apostrophe', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/util.ts':
+      'export function once() { return 1; }\nexport const LIMIT = 3;\nexport default function main() {}\n',
+    'src/core/model.ts': 'export interface Step { id: string }\n',
+    'src/core/index.ts': 'export type { Step } from "./model";\n',
+    'src/core/rows.ts': 'export interface Row { id: string }\n',
+    'src/app/a.ts':
+      'import * as util from "../core/util";\nimport main from "../core/util";\nimport type { Step } from "../core/index";\nimport {\n  Row, // don\'t rename\n} from "../core/rows";\n',
+    'src/app/b.ts':
+      'import * as util from "../core/util";\nimport main from "../core/util";\nimport { Step } from "../core/index";\nimport {\n  Row, // don\'t rename\n} from "../core/rows";\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.doesNotMatch(r.out, /util\.ts/);
+  assert.match(r.out, /src\/core\/model\.ts:1: Step is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+  assert.match(r.out, /src\/core\/rows\.ts:1: Row is imported by 2 pages \(src\/app\/a\.ts, src\/app\/b\.ts\)/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
@@ -3779,10 +4105,11 @@ test('check-backlog: a record over its size budget is a warning, measured on its
   assert.match(
     r.out,
     new RegExp(
-      `^! ${ids[0]}: about 2,1\\d\\d tokens, over the 1,500-token record budget \\(rules\\.budgets\\.record\\): move evidence older than the last reconciliation to docs/archive/evidence-<year>\\.md`,
+      `^! ${ids[0]}: about 2,1\\d\\d tokens, over the 1,500-token record budget \\(rules\\.budgets\\.record\\): move evidence older than the last reconciliation to the step's evidence field`,
       'm',
     ),
-  );
+  ); // F-155-T02 (deliberate change): evidence lives on the step, no tool points at docs/archive/evidence-<year>.md
+  assert.doesNotMatch(r.out, /archive\/evidence-/);
   assert.equal(warned().length, 1, 'only the oversized source'); // B-189 review: a record's note fragments count toward its size
   write(dir, { [`docs/work/notes/${ids[1]}/2026-12-15-1200-long.md`]: `${'Dated evidence line. '.repeat(400)}\n` });
   assert.equal(warned().length, 2, 'the record with long note fragments too'); // B-189 re-check: the sources and their notes sit where workItems.records says

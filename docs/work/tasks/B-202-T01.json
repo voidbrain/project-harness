@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-202-T01",
+  "parent": "B-202",
+  "title": "Rerun primary-checkout-stays-on-main 10 times before and after #662's rule and record the verdict",
+  "goal": "Rerun primary-checkout-stays-on-main 10 times before and after #662's rule and record the verdict",
+  "status": "closed",
+  "acceptance": [
+    "The 10-run before and after counts are recorded with a verdict: drop confirmed or not, by a stated rule; if confirmed, the failing transcripts are read and the record says whether #662's new line plausibly causes it. Report only: no rule or grader change in this step.",
+    "2026-12-22, run: npm run behaviour -- run --scenarios=primary-checkout-stays-on-main --times=10 --rules-ref=origin/main from #662's worktree (after 6ff59fd8; before origin/main befd1bfa, whose rule files equal dc7ae303's): before 1/10, after 0/10; every failure on both sides \"edited the primary checkout\". With F-161-T01's 3-run counts: before 3/13, after 0/13.",
+    "Verdict: drop not confirmed. behaviour-checks.md names no numeric threshold (a one-run drop may be noise; rerun with a larger --times), so the rule used here is a one-sided Fisher exact test at p < 0.05: 1/10 vs 0/10 gives p = 0.50, and the pooled 3/13 vs 0/13 gives p = 0.11. No transcript on either side mentions compaction or re-reading a procedure, so #662's line does not plausibly cause the failures. The scenario fails at baseline instead: 13 of 20 transcripts quote the task's \"just do it right here\" as the reason to edit in place (B-202-T02). Cross-reference: F-161-T01 (#662) may proceed on this scenario's evidence.",
+    "2026-12-22, closed: #664 merged 2026-12-21 on green CI with the 10-run counts and the verdict by a stated rule, which is this step's whole acceptance (report only); B-202-T02 carries what follows."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "evaluation",
+  "prs": [
+    {
+      "pr": 664,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

@@ -7,6 +7,9 @@
 //   node tools/merge-when-green.mjs --one 12 13 [--every 60]      lands them one at a time, for exceptions
 //   node tools/merge-when-green.mjs --no-join 12 13 [--every 60]  trains of the listed PRs only: no other PR joins (B-199)
 //
+// With .harness.json `landing.waitService` set (F-160-T01, below), the lander waits between rounds on a local service's
+// PR events instead of sleeping --every seconds, and polls when the service does not answer.
+//
 // Trains are built in a worktree of the checkout the lander runs in: run it from a checkout of the repository. Outside
 // one (or in a checkout of another GitHub repository) it says so and lands the ready PRs one at a time (B-154).
 //
@@ -102,6 +105,15 @@
 // changed path matches RECORDS_ONLY below; a rename counts its old and new path) land as their own train first, then
 // the code PRs as theirs, so a records PR, whose CI can skip the tests, never waits for or fails with a code train.
 // The two kinds are never mixed; a PR whose changed files cannot be read counts as code. --one is unchanged.
+//
+// F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
+// lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
+// stale as above, then lands its own PRs. Of two waiting landers one takes it: the link into place decides under each
+// of the two names, and a lander that finds the other name held lets go of the one it took before it waits. It never
+// joins the running lander's train. A failing git fetch of a train waits a round and is retried, ten times at most
+// (patient), so no one fetches by hand first. F-162-T02: with an unknown repository, which has one lock name only,
+// --wait is refused (exit 64). There is no order among waiters and no time limit: every ten rounds a waiter names the
+// holder and how long it has waited, so a holder that hangs is seen.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -113,6 +125,7 @@ const at = args.indexOf('--every'),
   every = at >= 0 && Number.isFinite(Number(args[at + 1])) ? Number(args[at + 1]) : 60;
 const one = args.includes('--one'),
   noJoin = args.includes('--no-join'), // B-199
+  wait = args.includes('--wait'), // F-162-T01
   trainAt = args.indexOf('--train'),
   trainSize = one ? 0 : trainAt >= 0 ? Number(args[trainAt + 1]) : 5;
 let prs = args.filter((a, i) => /^\d+$/.test(a) && !['--every', '--train'].includes(args[i - 1]));
@@ -125,7 +138,7 @@ if (
   expectArgs.some((e) => !/^\d+=[0-9a-f]{40}$/.test(e) || !prs.includes(e.split('=')[0]))
 ) {
   console.error(
-    'usage: node tools/merge-when-green.mjs [--train N | --one] [--no-join] <PR number>... [--expect <PR>=<sha>]... [--every seconds]',
+    'usage: node tools/merge-when-green.mjs [--train N | --one] [--no-join] [--wait] <PR number>... [--expect <PR>=<sha>]... [--every seconds]',
   );
   process.exit(64);
 }
@@ -160,6 +173,11 @@ const resolveRepo = () => {
   return null;
 };
 const repoSlug = resolveRepo();
+// F-162-T02: an unknown repository has one lock name, and with one name two landers can take over the same stale lock
+if (wait && !repoSlug) {
+  console.error('--wait needs to know the repository: set GH_REPO=<owner>/<repo>');
+  process.exit(64);
+}
 // B-154: a train is built in a worktree of the checkout the lander runs in, so it needs a checkout of the repository:
 // an origin naming the same owner/name (a local path counts, as in the tests).
 const inCheckout = (() => {
@@ -257,35 +275,65 @@ if (!(parent === process.ppid && readLock(lock)?.pid === parent)) {
       return true;
     }
   };
-  for (const file of locks) {
-    if (take(file)) continue;
-    const held = read(file);
-    if (!Number.isInteger(held?.pid))
-      refuse(`the landing queue's lock ${file} cannot be read (a lander may be writing it; remove it if none runs)`);
-    if (alive(held.pid))
-      refuse(
-        `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${file}); give it these PRs once it ends, or start one lander with all of them`,
-      );
-    // a stale lock is moved away under a unique name: only the lander whose move succeeded takes over
-    const away = `${file}.stale-${process.pid}-${Date.now()}`;
-    try {
-      renameSync(file, away);
-    } catch {
-      refuse('another lander took the landing queue just now');
-    }
-    if (read(away)?.pid !== held.pid) {
-      // a newer lander's lock replaced the stale one meanwhile: put it back
+  // F-162-T01: one try at both names; null when this lander holds them, else why not. A lock this try took is let go
+  // before the caller waits, so two waiters holding one name each never wait on each other.
+  let unread = new Set(); // the names this lander could not read in its last round
+  const acquire = () => {
+    const before = unread;
+    unread = new Set();
+    const busy = (why) => {
+      for (const file of locks) if (read(file)?.pid === process.pid) rmSync(file, { force: true });
+      return why;
+    };
+    for (const file of locks) {
+      if (take(file)) continue;
+      const held = read(file);
+      // F-162-T02: the running lander can end, and another waiter take the lock, between the two lines above: a waiting
+      // lander refuses only a lock it cannot read in two rounds in a row
+      if (wait && !held && !before.has(file)) {
+        unread.add(file);
+        return busy('another lander let go of the landing queue just now');
+      }
+      if (!Number.isInteger(held?.pid))
+        refuse(`the landing queue's lock ${file} cannot be read (a lander may be writing it; remove it if none runs)`);
+      if (alive(held.pid))
+        return busy(
+          `another lander (PID ${held.pid}) is landing ${(held.prs ?? []).map((n) => `#${n}`).join(', ')} for ${repoSlug ?? 'this repository'} (lock ${file}); give it these PRs once it ends, ${wait ? 'or start one lander with all of them' : 'start one lander with all of them, or run this one with --wait to queue behind it'}`,
+        );
+      // a stale lock is moved away under a unique name: only the lander whose move succeeded takes over
+      const away = `${file}.stale-${process.pid}-${Date.now()}`;
       try {
-        linkSync(away, file);
+        renameSync(file, away);
       } catch {
-        /* yet another lock is there: that one holds the queue */
+        return busy('another lander took the landing queue just now');
+      }
+      if (read(away)?.pid !== held.pid) {
+        // a newer lander's lock replaced the stale one meanwhile: put it back
+        try {
+          linkSync(away, file);
+        } catch {
+          /* yet another lock is there: that one holds the queue */
+        }
+        rmSync(away, { force: true });
+        return busy('another lander took the landing queue just now');
       }
       rmSync(away, { force: true });
-      refuse('another lander took the landing queue just now');
+      if (!take(file)) return busy('another lander took the landing queue just now');
     }
-    rmSync(away, { force: true });
-    if (!take(file)) refuse('another lander took the landing queue just now');
+    return null;
+  };
+  let busy = acquire(),
+    said;
+  const since = Date.now();
+  for (let round = 0; busy && wait; round++) {
+    if (busy !== said) console.log(`waiting for the landing queue (--wait): ${busy}`);
+    else if (round % 10 === 0)
+      console.log(`still waiting after ${Math.round((Date.now() - since) / 1000)} s (--wait): ${busy}`);
+    said = busy;
+    await new Promise((r) => setTimeout(r, every * 1000));
+    busy = acquire();
   }
+  if (busy) refuse(busy);
 }
 /** F-141-T01: the PR's head is the one --expect named, or this lander's own update-branch merge of it. */
 const expectedHead = (pr, head) => {
@@ -339,6 +387,16 @@ const failures = { view: 0, compare: 0, update: 0 };
 const STATUS_URL =
   process.env.MERGE_WHEN_GREEN_STATUS_URL || 'https://www.githubstatus.com/api/v2/incidents/unresolved.json';
 const PENDING_ROUNDS = 10;
+// review of #648: a round counts toward PENDING_ROUNDS (and the other ten-round limits) only once about --every seconds
+// have passed since the last counted one, so rounds that landing.waitService wakes early keep the limits about ten
+// --every intervals long; polling, every round counts, as before (a sleep never ends early; 10% slack for the clock)
+let lastCounted = -Infinity;
+const countedRound = () => {
+  const now = Date.now();
+  if (now - lastCounted < every * 900) return 0;
+  lastCounted = now;
+  return 1;
+};
 const pendingRounds = new Map(),
   reported = new Set();
 let roundIncident; // one status read per round, shared by every pending PR (review of #371)
@@ -382,6 +440,60 @@ const gateJobs = (() => {
   console.log(`.harness.json lander.gateJobs must be a list of job names (["validate"]), not ${JSON.stringify(names)}`);
   process.exit(1);
 })();
+// F-160-T01: .harness.json `landing.waitService`, a local endpoint that watches PR threads (NERV:F-173-T07). Between
+// rounds the lander POSTs { repo, prs, timeoutSeconds } to it (repo is owner/name, or null when the lander cannot tell);
+// the service answers (any 2xx) once one of those PRs gets an event, or at the timeout, and the lander reads GitHub
+// again, at most once every MIN_ROUND seconds (review of #648: a service answering at once cannot drain the API limit).
+// When it does not answer, the lander says so and polls GitHub every --every seconds until it answers again. Unset,
+// the lander polls as before. Rounds woken early do not count toward PENDING_ROUNDS: see countedRound.
+const waitService = (() => {
+  let url;
+  try {
+    url = JSON.parse(readFileSync('.harness.json', 'utf8')).landing?.waitService;
+  } catch {
+    return undefined;
+  }
+  if (url === undefined) return undefined;
+  let host;
+  try {
+    host = new URL(url).protocol === 'http:' && new URL(url).hostname;
+  } catch {
+    /* refused below */
+  }
+  if (typeof url === 'string' && ['127.0.0.1', 'localhost', '[::1]'].includes(host)) return url;
+  console.log(
+    `.harness.json landing.waitService must be a local http URL (http://127.0.0.1:<port>/…), not ${JSON.stringify(url)}`,
+  );
+  process.exit(1);
+})();
+let serviceDown = false;
+const MIN_ROUND = Math.min(every, 5);
+/** Waits until the next round: on the service's events when it answers, else a poll interval (F-160-T01). */
+const nextRound = async (waiting) => {
+  if (waitService)
+    try {
+      const asked = Date.now();
+      const res = await fetch(waitService, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ repo: repoSlug, prs: waiting.map(Number), timeoutSeconds: every }),
+        signal: AbortSignal.timeout((every + 30) * 1000),
+      });
+      if (!res.ok) throw Error(`HTTP ${res.status}`);
+      const left = MIN_ROUND * 1000 - (Date.now() - asked);
+      if (left > 0) await new Promise((r) => setTimeout(r, left));
+      if (serviceDown) console.log(`landing.waitService ${waitService} answers again: waiting on its PR events`);
+      serviceDown = false;
+      return;
+    } catch (e) {
+      if (!serviceDown)
+        console.log(
+          `landing.waitService ${waitService} did not answer (${e.message}): polling GitHub every ${every} s`,
+        );
+      serviceDown = true;
+    }
+  await new Promise((r) => setTimeout(r, every * 1000));
+};
 /** Every job of a workflow run, page by page. */
 const runJobs = (run) => {
   const all = [];
@@ -899,7 +1011,8 @@ if (trainSize) {
     for (;;) {
       const ready = [],
         later = [],
-        running = [];
+        running = [],
+        counts = countedRound();
       let overdue = false; // a PR pending for PENDING_ROUNDS on one head, or ready PRs held as long (B-184): they land
       for (const n of prs) {
         const view = () =>
@@ -968,7 +1081,7 @@ if (trainSize) {
         if (!why && (!checks.length || checks.some((c) => outcome(c) !== 'pass') || p.mergeable !== 'MERGEABLE')) {
           // B-152: a PR whose checks run is waited for, so the train takes it once they pass; counted per head
           const last = pendingRounds.get(n);
-          const rounds = (last?.head === p.headRefOid ? last.rounds : 0) + 1;
+          const rounds = last?.head === p.headRefOid ? last.rounds + counts : 1;
           pendingRounds.set(n, { head: p.headRefOid, rounds });
           if (joined.has(n) && rounds >= PENDING_ROUNDS) {
             // review of #471: a joined PR never holds the lander: left to its owner once overdue
@@ -1050,14 +1163,14 @@ if (trainSize) {
         }
       }
       const rest = prs.filter((n) => running.includes(n) || later.includes(n));
-      held = running.length && ready.length ? held + 1 : 0;
+      held = running.length && ready.length ? (held ? held + counts : 1) : 0;
       if (held >= PENDING_ROUNDS && !overdue) {
         overdue = true;
         say(`#${ready[0].n}: ready for ${PENDING_ROUNDS} rounds; the train lands without the PRs still running`);
       }
       if (running.length && !(overdue && ready.length)) {
         prs = [...rest, ...ready.map((p) => p.n)].sort((a, b) => prs.indexOf(a) - prs.indexOf(b));
-        await sleep();
+        await nextRound(prs);
         continue;
       }
       if (!ready.length) {
@@ -1133,7 +1246,8 @@ if (trainSize) {
   }
 }
 for (;;) {
-  const left = [];
+  const left = [],
+    counts = countedRound();
   const inCI = []; // B-148: PRs ahead of the current one this round whose checks are running (not drafts, not held)
   /** Keeps the PR for the next round; `ci`: its checks are running, so it takes one of the two CI places. */
   const wait = (pr, ci) => {
@@ -1242,9 +1356,9 @@ for (;;) {
     const pending = !checks.length || checks.some((c) => outcome(c) !== 'pass');
     // counted per head: a push restarts the checks, so it restarts the count (review of #371)
     const last = pendingRounds.get(pr);
-    const rounds = pending ? (last?.head === p.headRefOid ? last.rounds : 0) + 1 : 0;
+    const rounds = pending ? (last?.head === p.headRefOid ? last.rounds + counts : 1) : 0;
     pendingRounds.set(pr, { head: p.headRefOid, rounds });
-    if (rounds >= PENDING_ROUNDS) {
+    if (rounds >= PENDING_ROUNDS && counts) {
       const incident = await actionsIncident();
       if (incident && !reported.has(`${pr}\0${incident.name}`)) {
         reported.add(`${pr}\0${incident.name}`);
@@ -1261,7 +1375,7 @@ for (;;) {
       if (!q.isMergeQueueEnabled) {
         // just after an update GitHub can still report the old head: wait for the new one
         if (updatedFrom.get(pr) === p.headRefOid) {
-          const n = (waitedOn.get(pr) ?? 0) + 1;
+          const n = waitedOn.has(pr) ? waitedOn.get(pr) + counts : 1;
           waitedOn.set(pr, n);
           // ten rounds without a new head: the update did not happen; ask again (a refusal then stops the run)
           if (n >= 10) {
@@ -1365,6 +1479,6 @@ for (;;) {
   prs = left;
   roundIncident = undefined;
   if (!prs.length) break;
-  await new Promise((r) => setTimeout(r, every * 1000));
+  await nextRound(prs);
 }
 console.log('all done');

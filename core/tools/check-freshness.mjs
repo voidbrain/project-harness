@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'n
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { couplingsTouched, describe, plan } from './impact-map.mjs';
+import { architectureProblems, architectureTouched, couplingsTouched, describe, plan } from './impact-map.mjs';
 
 const github = process.argv.includes('--github');
 // Quiet by default: findings, then one line for the maintenance evidence; --verbose prints its full JSON.
@@ -316,6 +316,20 @@ for (const { coupling: c, files } of couplingsTouched(stamp.couplings, changed))
   warn(
     `Coupled value "${c.value}": ${files.join(', ')} changed; it also lives in ${(c.places ?? []).map((p) => `${p.file}${p.what ? ` (${p.what})` : ''}`).join(', ')}: keep them equal${c.kept ? ` (kept by ${c.kept})` : ' (nothing keeps them equal)'}.`,
   );
+
+// the architecture sections a changed boundary file feeds (.harness.json "architecture"): the exact section, not only the
+// broad row; a generated one is left to its generator; an entry without file, heading or boundary is named (F-156-T02)
+for (const p of architectureProblems(stamp.architecture)) warn(`${p}.`);
+for (const { section: s, files } of architectureTouched(stamp.architecture, changed)) {
+  const shown = `${files.slice(0, 3).join(', ')}${files.length > 3 ? ` (+${files.length - 3})` : ''}`;
+  warn(
+    `Architecture section "${s.heading}" (${s.file}): ${shown} changed; ${
+      s.generated?.command
+        ? `generated: run ${s.generated.command}${s.generated.checked ? ` (checked by ${s.generated.checked})` : ' (nothing checks it)'}`
+        : 'reconcile that section with the change, or record why it stands'
+    }.`,
+  );
+}
 
 // 3c. evaluation dependencies (.harness.json "evaluations"): each names a project-owned command that exits 0 when every
 // case of the dependency's pinned test content has a covering run, and 1 listing the pending cases otherwise. Reported

@@ -4,10 +4,13 @@
   "parent": "F-155",
   "title": "Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen",
   "goal": "Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "core/docs/BACKLOG-RULES.md, core/docs/backlog/records.md (Record size), records-json.md, ledger-header.md, core/docs/archive/README.md, core/docs/agents/session-start.md and parallel-work-landing.md say: evidence that leaves a record goes onto the step it proves as a JSON field (no more docs/archive/evidence-<year>.md); PR and landing history goes in the step's prs and a history field (no more docs/archive/reconciliation-<year>.md); owner and live check results go onto the step they check as a JSON field, while how-to procedures stay Markdown linked by ownerLink; evidence-<year>.md and reconciliation-<year>.md are frozen dated evidence, read-only; the rules name where a change with no product record names its PR once the log is frozen; data in JSON, Markdown for prose only (owner 2026-12-07); this repository's copies match (check:template passes)",
-    "Rule change, done under rule review (docs/agents/rule-review.md, \"Periodic rule consolidation\"): the step lists each old location, the requirement it enforced, its new owner and why; no safeguard is removed: no evidence is discarded, every PR still names itself, and the logs' only-grows protection becomes the frozen-file protection F-154 gives backlog-*.md; wording agrees with F-154-T01 (PR #609); check:rules and rule-load --check --strict pass"
+    "Rule change, done under rule review (docs/agents/rule-review.md, \"Periodic rule consolidation\"): the step lists each old location, the requirement it enforced, its new owner and why; no safeguard is removed: no evidence is discarded, every PR still names itself, and the logs' only-grows protection becomes the frozen-file protection F-154 gives backlog-*.md; wording agrees with F-154-T01 (PR #609); check:rules and rule-load --check --strict pass",
+    "2026-12-21, ready: owner 2026-12-21 in chat: \"ok all\" (rebuild draft #624 on today's main with its review fixed, then a fresh-context review).",
+    "2026-12-21, rebuilt on main for review (CHANGES at 1d594d79) in #624: records.md Record size keeps \"link it from PR / evidence\": evidence-<year>.md with ## <ID> until F-155-T02, the step's evidence field after, named from PR / evidence; the Data-in-JSON bullet leads with \"From F-155-T02/T03\"; parallel-work-landing.md keeps \"and its members\" until F-155-T03; the note names #624 and both F-154-T01 PRs; maintenance receipt recorded.",
+    "2026-12-21, second review of #624 (CHANGES at 7d04ef4d) fixed: records.md says evidence, history and results entries only grow (check:backlog refuses a change or removal from F-155-T02/T03), and F-155-T02 and T03 carry that check in their acceptance; F-155-T02 says results, not checks; the work note names the branch coding/f-155-t01-59ff91c0 and the check behind each moved requirement."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,16 +31,29 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement. Closed 2026-12-21: #624 merged as 6fac2c139 after a fresh-context design review (APPROVE) with every check green; released in v14.10.0 (#654, merged 49d36b41, main CI runs 50840193075, 50840193190, 50840192635 green).",
     "reviewed": "2026-12-18",
-    "agentHours": 2
+    "agentHours": 0,
+    "baselineAgentHours": 2
   },
   "category": "docs",
   "prs": [
     {
       "pr": 610,
       "note": "recorded"
+    },
+    {
+      "pr": 624,
+      "note": "queue coding job"
+    },
+    {
+      "pr": 652,
+      "note": "ready, owner ok all"
+    },
+    {
+      "pr": 657,
+      "note": "records: closed"
     }
   ],
   "areas": [

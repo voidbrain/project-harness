@@ -177,23 +177,75 @@ test('leases are fenced, expiry never grants takeover and stale release cannot r
     b = transition(released.state, 'acquire', request(), 3000);
   assert.ok(b.claim.fence > a.claim.fence);
   assert.throws(() => transition(b.state, 'release', { ...a.claim, confirmedStopped: true }, 4000), /Stale/);
-  assert.throws(
-    () =>
-      transition(
-        b.state,
-        'recover',
-        { task: b.claim.task, fence: b.claim.fence, confirmedStopped: true, reason: 'Observed stopped worker' },
-        4000,
-      ),
-    /expired/,
-  );
   const recovered = transition(
     b.state,
     'recover',
-    { task: b.claim.task, fence: b.claim.fence, confirmedStopped: true, reason: 'Observed stopped worker' },
+    {
+      task: b.claim.task,
+      fence: b.claim.fence,
+      owner: 'agent-b',
+      confirmedStopped: true,
+      reason: 'Observed stopped worker',
+    },
     64000,
   );
   assert.equal(recovered.claim.state, 'released');
+});
+test("a finished agent's live claim is recovered before expiry only with confirmed stopped work and evidence (B-201-T02)", () => {
+  const empty = { version: 1, fence: 0, claims: [] },
+    a = transition(empty, 'acquire', { ...request(), minutes: 120 }, 1000),
+    live = { task: a.claim.task, fence: a.claim.fence, owner: 'agent-b' };
+  assert.throws(
+    () => transition(a.state, 'recover', { ...live, reason: 'session reported finished; PR pushed' }, 2000),
+    /confirmed stopped/,
+  );
+  assert.throws(() => transition(a.state, 'recover', { ...live, confirmedStopped: true }, 2000), /evidence/);
+  assert.throws(
+    () => transition(a.state, 'recover', { ...live, confirmedStopped: true, reason: 'done' }, 2000),
+    /evidence/,
+  );
+  const recovered = transition(
+    a.state,
+    'recover',
+    { ...live, confirmedStopped: true, reason: 'session reported finished; PR pushed' },
+    2000,
+  );
+  assert.equal(recovered.claim.state, 'released');
+  assert.equal(recovered.claim.recovery.reason, 'session reported finished; PR pushed');
+  // review of #645: the recovery names who recovered the claim; without a valid name it is refused
+  assert.equal(recovered.claim.recovery.by, 'agent-b');
+  for (const owner of [undefined, '', 'two words'])
+    assert.throws(
+      () =>
+        transition(
+          a.state,
+          'recover',
+          { ...live, owner, confirmedStopped: true, reason: 'Session reported finished' },
+          2000,
+        ),
+      /who recovers/,
+    );
+  assert.deepEqual(parseClaimArgs(['recover', '--task', 'F-001-T01', '--owner', 'agent-b']).values.owner, 'agent-b');
+  assert.ok(transition(recovered.state, 'acquire', request(), 3000).claim.fence > a.claim.fence);
+});
+test("new.mjs's placeholder resource AGENTS.md is never claimed; a real shared resource still conflicts (B-201)", () => {
+  const empty = { version: 1, fence: 0, claims: [] },
+    a = transition(empty, 'acquire', request('F-001-T01', ['AGENTS.md']), 1000);
+  const b = transition(a.state, 'acquire', request('F-002-T01', ['AGENTS.md']), 2000);
+  assert.equal(b.state.claims.filter((c) => c.state === 'active').length, 2);
+  const c = transition(b.state, 'acquire', request('F-003-T01', ['AGENTS.md', 'src/a.ts']), 3000);
+  assert.throws(
+    () => transition(c.state, 'acquire', request('F-004-T01', ['AGENTS.md', 'src/a.ts']), 4000),
+    /already claimed/,
+  );
+});
+test('a step that really edits AGENTS.md reserves it as contract:agents-md; two such steps conflict (B-201-T03)', () => {
+  const empty = { version: 1, fence: 0, claims: [] },
+    edit = ['AGENTS.md', 'contract:agents-md'],
+    a = transition(empty, 'acquire', request('F-001-T01', edit), 1000);
+  assert.throws(() => transition(a.state, 'acquire', request('F-002-T01', edit), 2000), /already claimed/);
+  const b = transition(a.state, 'acquire', request('F-003-T01', ['AGENTS.md']), 2000);
+  assert.equal(b.state.claims.filter((c) => c.state === 'active').length, 2);
 });
 test('unknown or duplicate flags fail before Git operations', () => {
   for (const args of [
@@ -3472,6 +3524,94 @@ test('F-114: an optional areas list on a step tags project areas, shown in an Ar
     Array.from({ length: 17 }, (_, i) => `area-${i}`),
   ])
     assert.throws(() => (step('F-001-T01', { areas }), taskCatalog(root, planned)), /Invalid areas/);
+});
+// F-155-T02: a step's evidence and owner or live check results are JSON fields the work views show.
+test('F-155-T02: a step carries evidence and results; a malformed entry is refused and the ledger shows them', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n| PR / evidence | — |\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  const evidence = [
+    { date: '2026-12-01', text: 'Ran the fixture suite' },
+    { date: '2026-12-02', text: 'Screenshot', link: 'docs/acceptance/F-001.md' },
+  ];
+  const results = [{ date: '2026-12-03', by: 'owner', kind: 'owner', result: 'passed', link: 'https://example.com/r' }];
+  step('F-001-T01', { evidence, results });
+  const found = taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01');
+  assert.deepEqual([found.evidence, found.results], [evidence, results]);
+  const out = renderLedger(root, planned);
+  assert.match(out, /F-001-T01: [^\n]*evidence: 2 entries, newest 2026-12-02 Screenshot/);
+  assert.match(out, /F-001-T01: [^\n]*result: 2026-12-03 owner owner passed/);
+  for (const more of [
+    { evidence: 'text' },
+    { evidence: [{ date: '2026-12-01' }] },
+    { evidence: [{ date: '12 Dec', text: 'x' }] },
+    { evidence: [{ date: '2026-12-01', text: 'x', extra: 1 }] },
+    { evidence: Array.from({ length: 201 }, () => ({ date: '2026-12-01', text: 'x' })) },
+    { results: [{ ...results[0], kind: 'agent' }] },
+    { results: [{ ...results[0], by: undefined }] },
+    { results: [{ ...results[0], link: 'a b' }] },
+  ])
+    assert.throws(() => (step('F-001-T01', more), taskCatalog(root, planned)), /Invalid (evidence|results)/);
+});
+// F-155-T02: evidence moves onto its step verbatim, so it may cite a review or a test; shown in the record's PR / evidence
+// cell it must not stand in for the record's own citation (F-066), which check-backlog reads by its label.
+test("F-155-T02: a step's newest evidence and result are shown, never as the record's own Review: or Test: citation", (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n| PR / evidence | — |\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-01', agentHours: 0.25 };
+  const label = /(?:^|[\s;(*])(?:No review|Review|No test|Test)(?:\*\*)?:/; // check-backlog.mjs, evidence()
+  for (const said of ['Review: APPROVE', 'No review: small', 'Test: covered', 'No test: docs only']) {
+    json(join(root, config.tasks, 'F-001-T01.json'), {
+      ...task('F-001-T01'),
+      parent: 'F-001',
+      effort,
+      evidence: [{ date: '2026-12-01', text: said }],
+      results: [{ date: '2026-12-02', by: 'a | b', kind: 'live', result: said }],
+    });
+    const row = renderLedger(root, planned)
+      .split('\n')
+      .find((line) => line.startsWith('| PR / evidence |'));
+    assert.match(row, /evidence: 1 entry, newest 2026-12-01 /);
+    assert.doesNotMatch(row, label, said);
+    assert.equal(row.split('|').length, 4, 'one cell, whatever the names hold');
+  }
+  // Review of #660: the newest entry is the one with the latest date, not the last in the list; the last wins a tie.
+  json(join(root, config.tasks, 'F-001-T01.json'), {
+    ...task('F-001-T01'),
+    parent: 'F-001',
+    effort,
+    evidence: [
+      { date: '2026-12-05', text: 'Early' },
+      { date: '2026-12-05', text: 'Latest' },
+      { date: '2026-12-01', text: 'Moved in later' },
+    ],
+    results: [
+      { date: '2026-12-06', by: 'owner', kind: 'owner', result: 'passed' },
+      { date: '2026-12-02', by: 'owner', kind: 'owner', result: 'failed' },
+    ],
+  });
+  const ledger = renderLedger(root, planned);
+  assert.match(ledger, /evidence: 3 entries, newest 2026-12-05 Latest; result: 2026-12-06 owner owner passed/);
 });
 // F-129-T01: an optional `relates` list settles a close match found by check:overlap.
 test('F-129-T01: a step may say how it relates to another; a malformed note is refused', (t) => {

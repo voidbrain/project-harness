@@ -65,7 +65,7 @@ Before editing a file listed in `.harness.json` (`copied`, `forked`, `adapted`, 
 
 ### Procedures: read before the task
 
-Each procedure is binding when its trigger applies: read it before the task; a short index never defers a requirement. All of them: [procedure index](docs/agents/procedures.md). `npm run check:rules` fails when a never or ask-first rule lives only in a procedure.
+Each procedure is binding when its trigger applies: read it before the task; a short index never defers a requirement. A compacted or summarised context keeps this file but not the procedures: re-read a procedure before the next action it triggers. All of them: [procedure index](docs/agents/procedures.md). `npm run check:rules` fails when a never or ask-first rule lives only in a procedure.
 
 | Before you | Read |
 |---|---|
