@@ -29,7 +29,6 @@ import {
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const INSTALLS = ['node_modules', 'dist', join('.angular', 'cache')];
@@ -157,6 +156,8 @@ function jobStates(path, now) {
   if (!path || !existsSync(path)) return null;
   let db;
   try {
+    // Loaded here, so a project without the setting (and deps:install, which imports this file) never needs node:sqlite.
+    const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
     db = new DatabaseSync(path, { readOnly: true });
     // A queue job stopped by a usage limit ends failed with a reset time and resumes after it (reset_at, when present;
     // never cleared, so it counts for a day past the reset, the job runner's resume window, whether or not a resume was armed).
@@ -164,15 +165,15 @@ function jobStates(path, now) {
     const queue = db.prepare(
       `SELECT state, ${limited ? 'reset_at' : 'NULL'} AS resetAt FROM queue_jobs WHERE job_id = ?`,
     );
-    const runs = db.prepare("SELECT id, state FROM eva_jobs WHERE id LIKE 'coding-%' ORDER BY started").all();
+    const runs = db.prepare("SELECT id, state FROM eva_jobs WHERE id LIKE 'coding-%' ORDER BY started");
     return {
       state(id) {
         const queued = queue.all(id);
         // A job's runs are coding-<id>, then coding-<id>-c<4 hex> (a continuation) and -r<4 hex> (a resume).
         const run = `coding-${id}`;
-        const own = runs.filter(
-          (r) => r.id === run || (r.id.startsWith(run) && /^-[cr][0-9a-f]{4}$/.test(r.id.slice(run.length))),
-        );
+        const own = runs
+          .all()
+          .filter((r) => r.id === run || (r.id.startsWith(run) && /^-[cr][0-9a-f]{4}$/.test(r.id.slice(run.length))));
         if (!queued.length && !own.length) return undefined;
         if (
           queued.some(
@@ -194,46 +195,38 @@ function jobStates(path, now) {
   }
 }
 
-// B-200-T01: a coding job's worktree, `<repo>.worktrees/job-<id>` as a job runner makes it, detached: its id; null for
-// any other worktree.
+// B-200-T01: a coding job's worktree, `<repo>.worktrees/job-<id>` as a job runner makes it: its id; null for any other
+// worktree.
 function jobId(root, w) {
   const name = basename(w.path);
-  if (!w.detached || !name.startsWith('job-') || name.length === 4) return null;
+  if (!name.startsWith('job-') || name.length === 4) return null;
   return dirname(w.path) === join(dirname(root), `${basename(root)}.worktrees`) ? name.slice(4) : null;
 }
 
-// B-200-T01, review of the job runner's own copy: a job runner points a job's HEAD at its branch tip before every run,
-// so a job that never committed has its head on the default branch too, and may still resume (`worktree add -b`
-// again). Merged only when the branch has commits of its own (it moved past the commit it was created from, and not
-// to a commit origin/<default> held before or moved to in the same second (reflog times are whole seconds): a fast-forward to the default branch, a `branch -f` or an update-ref to it
-// never counts; with no reflog for origin/<default> nothing tells, so it stays), its tip and the worktree's head are
-// on the default branch, and the job database (when one is set) does not show the job running, interrupted or pending.
-function jobMerged(root, w, main, tip, id, jobs) {
+// B-200-T01: why a detached coding job's worktree is not merged; null when it is. A job runner points a job's HEAD at
+// its branch tip before every run, so a job that never committed has its head on the default branch too, and may still
+// resume (`worktree add -b` again). Merged only when the branch has commits of its own, and its tip and the worktree's
+// head are on the default branch. Its own: it moved past the commit it was created from, and its tip was committed on
+// it (a `commit` reflog entry) or is not on the default branch's first-parent line. A tip on that line is the default
+// branch's own commit, however the job reached it (a fast-forward, reset, `branch -f` or update-ref); a runner that
+// moves the branch with update-ref leaves no `commit` entry, so its job landed by fast-forward stays too.
+function jobUnmerged(root, w, main, tip, id) {
   const ref = `refs/heads/coding/${id}`;
   const head = git(root, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
-  if (!head) return false;
-  // Each reflog entry as [commit, when the ref moved there (Unix seconds), message].
-  const entries = (r) =>
-    (git(root, 'reflog', 'show', '--date=unix', '--format=%H %gd %gs', r) ?? '')
-      .split('\n')
-      .map((e) => /^([0-9a-f]+) \S+@\{(\d+)\} ?(.*)$/.exec(e))
-      .filter(Boolean)
-      .map(([, commit, at, message]) => [commit, Number(at), message]);
-  const log = entries(ref);
-  const start = log.at(-1)?.[2].startsWith('branch: Created from ') ? log.at(-1)[0] : null;
-  if (!start || start === head) return false;
-  const reached = Math.min(...log.filter(([c]) => c === head).map(([, at]) => at));
-  const mainLog = entries(`refs/remotes/origin/${main}`);
-  if (!mainLog.length || mainLog.some(([c, at]) => c === head && at <= reached)) return false;
-  if (!ancestor(root, head, tip) || !ancestor(root, w.head, tip)) return false;
-  return jobs?.state(id) !== 'active';
+  if (!head) return `no branch coding/${id}`;
+  const log = (git(root, 'reflog', 'show', '--format=%H %gs', ref) ?? '').split('\n');
+  const [start, ...created] = log.at(-1).split(' ');
+  if (!created.join(' ').startsWith('branch: Created from ')) return 'its branch log does not show where it started';
+  const committed = log.some((e) => e.startsWith(`${head} commit`));
+  const mainLine = () => git(root, 'rev-list', '--first-parent', tip)?.split('\n').includes(head) ?? true;
+  if (head === start || (!committed && mainLine())) return 'no commits of its own, the job may resume';
+  if (!ancestor(root, head, tip) || !ancestor(root, w.head, tip)) return `its commits are not on ${main}`;
+  return null;
 }
 
 // Merged: on origin, the lane authored a commit (its reflog has a commit, commit (amend) or commit (merge) entry; a
 // fast-forward, reset or pull alone never counts, re-check of #551), and its head is on the default branch.
-function merged(root, w, main, tip, jobs) {
-  const id = jobId(root, w);
-  if (tip && id) return jobMerged(root, w, main, tip, id, jobs);
+function merged(root, w, main, tip) {
   if (!tip || w.detached || !w.branch || w.branch === main) return false;
   if (!git(root, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${w.branch}`)) return false;
   const log = git(root, 'reflog', 'show', '--format=%gs', `refs/heads/${w.branch}`) ?? '';
@@ -289,18 +282,24 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);
-    if (db && !jobs && jobId(root, w)) return keep(`the job database ${db} cannot be read`);
-    if (merged(root, w, main, tip, jobs)) {
+    const id = jobId(root, w);
+    if (db && !jobs && id) return keep(`the job database ${db} cannot be read`);
+    const active = () => id && jobs?.state(id) === 'active' && 'the job database shows the job active or resuming';
+    // Why a coding job's worktree is not removed, said with whatever is done instead.
+    const why = active() || (tip && id && w.detached ? jobUnmerged(root, w, main, tip, id) : null);
+    if (!why && ((tip && id && w.detached) || merged(root, w, main, tip))) {
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
+      if (active()) return keep(active());
       const r = spawnSync('git', ['-C', root, 'worktree', 'remove', w.path], { encoding: 'utf8' });
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
-    if (!w.installs.length) return keep('no installs');
-    if (!apply) return { ...w, state: `idle ${minutes} min`, action: 'would free' };
+    if (!w.installs.length) return keep(why ?? 'no installs');
+    const idleState = `idle ${minutes} min${why ? `, ${why}` : ''}`;
+    if (!apply) return { ...w, state: idleState, action: 'would free' };
     if (!stillFree()) return keep('a process started using it');
     for (const p of w.installs) rmSync(join(w.path, p), { recursive: true, force: true });
-    return { ...w, state: `idle ${minutes} min`, action: 'freed' };
+    return { ...w, state: idleState, action: 'freed' };
   });
 }
 
