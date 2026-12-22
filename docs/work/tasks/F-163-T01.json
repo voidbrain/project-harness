@@ -4,13 +4,14 @@
   "parent": "F-163",
   "title": "new.mjs accept <STEP>: dated acceptance line, prs entry and status (failing test first)",
   "goal": "new.mjs accept <STEP>: dated acceptance line, prs entry and status (failing test first)",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Tests that fail first, committed before the change (tools/test-tools.mjs or test-work-items.mjs): node tools/new.mjs accept <STEP> --text T appends \"<today>, T\" to the step's acceptance; --pr N, with an optional --pr-note N, appends {pr, note} to prs and refuses a pr already listed; --status S sets one of the step statuses and refuses any other; an unknown step or a record ID is refused before anything is written",
     "The step JSON keeps its two-space formatting and key order (only the touched lists change in the diff) and passes check:backlog and check:work; a dated note on the record stays new -- note <ID> (one file per note), and the help text names both",
     "Once F-155-T02 has landed the step's evidence field, accept does not write it unless that step asks: evidence stays F-155's",
     "core/tools and tools copies match; npm run test:tools, check:template and lint pass",
-    "2026-12-21, ready: the owner asked for scripts for work done by hand (\"other things done by hand that already have or deserve a script?\"); no prerequisite step; no owner decision open on this step."
+    "2026-12-21, ready: the owner asked for scripts for work done by hand (\"other things done by hand that already have or deserve a script?\"); no prerequisite step; no owner decision open on this step.",
+    "2026-12-22, implemented on job branch queue/q2-b162: new.mjs accept (core/tools and tools copies), test first in 4fac266d; PR number is NERV's to add."
   ],
   "dependsOn": [],
   "resources": [
