@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T11:14:42.756Z",
+  "reviewed": "2026-12-22T11:12:09.268Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "1739a9786081270ff76c4318b002e4559346c562ce7007076e0858180f45bd89",
@@ -13,7 +13,7 @@
     "core/docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "core/tools/behaviour.mjs": "cf1b07fd7ac69ed740fdde9fff5c8e241faf1f83beae38caae10d180102229bc",
     "core/tools/check-audits.mjs": "58c5c9ae5ecb9a52f1163da3c0a4cf35f65ce94b0c572ff66ebd28a4cf36f397",
-    "core/tools/check-freshness.mjs": "6d3216ea4a712e0de133c482a85bae9f7a46c8c6ba5f0b5a68fdff582b2d6969",
+    "core/tools/check-freshness.mjs": "706993654fc69f0bdf899941e1d39cdc412bdc7417e56c2c963cc3539f3e176f",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f8ffb63261875acb0b8c5b9e0795bdcb337d72e6ddd00e158",
     "core/tools/check-rules.mjs": "78bbe906bfe93a3d00bd7c5e9b078d660002ef9b5aa579f26eb2f6c3507f994e",
     "core/tools/coverage-table.mjs": "469144d2a9b86aeda7eb0c443d275252999be99603b289d67999825f61fabc8e",
@@ -34,8 +34,8 @@
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "c1074cf225c877cc5414d5797fd6e4747d4ff66cfcd80f85d2eeceb5e04eb3b4",
     "docs/agents/parallel-work-tasks.md": "42eb5d4f75ebb42532e1af2c51d4536fbcf1c082494a6d0fdd5c7fac68e24534",
-    "docs/agents/parallel-work.md": "5e4406c6332951870675d3ec75482140b3886ab4886753d173a8998f69458c4b",
-    "docs/agents/procedures.md": "01b236507a63e53a9419e8bfd9cd658f56f6020755a5c8f799ca8323b7cddf54",
+    "docs/agents/parallel-work.md": "6c5085814a07b8cb55b2c4aaee11fcee47ec09ea8a5557d6868e9eb7aabac305",
+    "docs/agents/procedures.md": "a2830d58cede1c684a44ee05f30d6a2d3e49e0a2198d26529761cb48ab93df33",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
     "docs/agents/skills-discovery.md": "ad322a2b93f2dc1b8f27d0b052248d57c050ca852077589ba889447577357057",
@@ -47,13 +47,13 @@
     "docs/apply/adopt.md": "383331897554a529e1912a28ff40950f9572027950a9e9471ceabe615333ea1f",
     "docs/apply/built-views.md": "3c60fedc8db65f2457152ca5614129518f0fadfc1901e290d6d4a30711dde0dd",
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
-    "docs/apply/optional-b.md": "1ef8343e196be774b40cf4560ae434155773455068be4f5d0346009d2901962f",
+    "docs/apply/optional-b.md": "56c5eab34965531b36b4cb4ca76a8a56b9252589660b212cd80aeb43f8dd1500",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
     "docs/apply/reconcile.md": "779ce693e9830212d221b33330c3b0bae041aa2df291098f302ee3165cf21c49",
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
-    "docs/apply/write-ci.md": "3d56fadea732d71fb00ea31f402b1980ff0451c495c4d5cdd4441f0c66e35e07",
+    "docs/apply/write-ci.md": "83af2e102822811b4fbcaec3917fc1cbf868f7a0ef211b50ed706bb23ebb11d6",
     "docs/apply/write-disk.md": "bd4841d25df79f885a24ff5983e216b4d52b9f40d88b5f816feb9f0361dcc7f0",
     "docs/apply/write-docs.md": "953afacb2a06a46f1e104c759a85d3bbefc6d2a10d20b2caf3e5babed295b1c4",
     "docs/apply/write-lint.md": "c1da0843aaf69e8589dc1004d2416eee80eeb8ebe88fe8f4fb9d5b704959e79d",
@@ -75,7 +75,7 @@
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
     "tools/task-claims.mjs": "4bd49d69ec65ddc31cd24190045935868f797024476253da8c984a469c44a436",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "04c6d0f1fed680aa0eebbe6b6c0de7568772dad4f1deffdc7cbfa8899a98a8a8"
+    "tools/work-items.mjs": "8522a9dc1ac84065c465f0b3eb9b1ba1676ca5a932d6627c5f85adb19291891c"
   },
   "measurements": {
     "samples": 3,
@@ -130,12 +130,6 @@
     }
   },
   "outcomes": [
-    {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "core/tools/worktree-sweep.mjs",
-      "evidence": "B-210-T01, B-211-T01, B-214-T01: the sweep removes a landed lane whose branch origin no longer has, finds a process in every locale and keeps a path it cannot compare; check:work names JSON records whose steps are all closed; tests first in tools/test-worktree-sweep.mjs and tools/test-work-items.mjs. parallel-work.md describes the merged rule; the cases the reviews of #551 and #633 protect stay"
-    },
     {
       "kind": "tool",
       "disposition": "implemented",
@@ -643,6 +637,12 @@
       "disposition": "implemented",
       "target": "core/tools/merge-when-green.mjs",
       "evidence": "F-162-T02 in #671 (follow-up of the review of #668): --wait refuses only a lock unreadable in two rounds in a row, needs a known repository (exit 64, named in parallel-work-landing.md) and repeats its line every ten rounds; tests first in tools/test-merge-train.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/verification.mjs",
+      "evidence": "F-164-T01: a records level, on by default; a PR that changes only records skips the heavy CI steps, never a job or a records check; check:freshness names a project that is off without a reason; tool tests read invented records, a live read fails; tests first in tools/test-verification.mjs and tools/test-tools.mjs"
     }
   ]
 }

@@ -13,6 +13,7 @@ import {
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
+import { LIVE, writeRecords } from './fixture-records.mjs';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 
@@ -26,15 +27,18 @@ Object.assign(process.env, {
   GIT_CONFIG_KEY_1: 'maintenance.auto',
   GIT_CONFIG_VALUE_1: 'false',
 });
-// A copy of this repository's tracked files with the template's new.mjs, so the real checks run on it.
+// A copy of this repository's tracked files with the template's new.mjs, so the real checks run on it; its records are
+// invented ones (F-164-T01).
 // B-150: { areas: false } drops docs/areas.json, for tests of what new.mjs writes in a project that plans without areas.
 function copy(t, { areas = true, git: useGit = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'harness new '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const f of execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8' }).split('\n').filter(Boolean)) {
+    if (LIVE.test(f)) continue;
     mkdirSync(dirname(join(root, f)), { recursive: true });
     copyFileSync(join(repo, f), join(root, f));
   }
+  writeRecords(root);
   copyFileSync(join(repo, 'core/tools/new.mjs'), join(root, 'tools/new.mjs'));
   if (!areas) rmSync(join(root, 'docs/areas.json'));
   // F-127-T03: this repository has migrated (categoryRequired); the fixture is a project that has not, and the
@@ -1513,15 +1517,15 @@ test('B-189-T03: new.mjs note refuses a record still kept as Markdown', async (t
 test('F-163-T01: new.mjs accept appends the dated line, the prs entry and the status, and refuses before it writes', async (t) => {
   const { accept } = await import('../core/tools/new.mjs');
   const root = copy(t, { git: false }); // accept reads and writes one step file: no repository needed
-  const step = 'F-163-T01';
+  const step = 'F-008-T01';
   const file = join(root, `docs/work/tasks/${step}.json`);
   const before = readFileSync(file, 'utf8');
   const unchanged = () => assert.equal(readFileSync(file, 'utf8'), before);
   // refused before anything is written
   assert.throws(() => accept(root, 'F-999-T01', ['--text', 'x'], '2099-01-02'), /No step F-999-T01/);
-  assert.throws(() => accept(root, 'F-163', ['--text', 'x'], '2099-01-02'), /No step F-163/);
+  assert.throws(() => accept(root, 'F-008', ['--text', 'x'], '2099-01-02'), /No step F-008/);
   assert.throws(() => accept(root, step, ['--text', 'x', '--status', 'done'], '2099-01-02'), /--status is one of/);
-  assert.throws(() => accept(root, step, ['--text', 'x', '--pr', '663'], '2099-01-02'), /663 is already listed/);
+  assert.throws(() => accept(root, step, ['--text', 'x', '--pr', '12'], '2099-01-02'), /12 is already listed/);
   assert.throws(() => accept(root, step, ['--text', 'x', '--pr', 'seven'], '2099-01-02'), /--pr is a number/);
   assert.throws(() => accept(root, step, ['--pr-note', 'n'], '2099-01-02'), /--pr-note needs --pr/);
   assert.throws(() => accept(root, step, [], '2099-01-02'), /--text, --pr or --status/);
@@ -1557,7 +1561,7 @@ test('F-163-T01: new.mjs accept appends the dated line, the prs entry and the st
 test('F-163-T01: new.mjs accept leaves the step unchanged when the result would fail check:work or reformat other lines', async (t) => {
   const { accept } = await import('../core/tools/new.mjs');
   const root = copy(t, { git: false });
-  const step = 'F-163-T01';
+  const step = 'F-008-T01';
   const file = join(root, `docs/work/tasks/${step}.json`);
   const task = JSON.parse(readFileSync(file, 'utf8'));
   task.status = 'ready';
@@ -1587,24 +1591,24 @@ test('F-163-T01: new.mjs accept says a line is a duplicate, and names another st
   const { accept } = await import('../core/tools/new.mjs');
   const root = copy(t, { git: false });
   const tasks = join(root, 'docs/work/tasks');
-  const file = join(tasks, 'F-163-T01.json');
-  accept(root, 'F-163-T01', ['--text', 'once'], '2099-01-02');
+  const file = join(tasks, 'F-008-T01.json');
+  accept(root, 'F-008-T01', ['--text', 'once'], '2099-01-02');
   const before = readFileSync(file, 'utf8');
-  assert.throws(() => accept(root, 'F-163-T01', ['--text', 'once'], '2099-01-02'), /already in the acceptance/);
-  const other = join(tasks, 'F-162-T01.json');
+  assert.throws(() => accept(root, 'F-008-T01', ['--text', 'once'], '2099-01-02'), /already in the acceptance/);
+  const other = join(tasks, 'B-007-T01.json');
   const valid = readFileSync(other, 'utf8');
   const breaks = [(x) => (x.title = ''), (x) => (x.effort.size = 'huge'), (x) => (x.dependsOn = ['F-999-T01'])];
   for (const broken of [...breaks.map((f) => (x) => (f(x), JSON.stringify(x))), () => '{']) {
     writeFileSync(other, broken(JSON.parse(valid)));
     assert.throws(
-      () => accept(root, 'F-163-T01', ['--text', 'x'], '2099-01-02'),
-      (e) => /already invalid.*F-162-T01\.json/s.test(e.message) && !e.message.includes('F-163-T01'),
+      () => accept(root, 'F-008-T01', ['--text', 'x'], '2099-01-02'),
+      (e) => /already invalid.*B-007-T01\.json/s.test(e.message) && !e.message.includes('F-008-T01'),
     );
     assert.equal(readFileSync(file, 'utf8'), before);
   }
   // a stray file is named itself, not the healthy step before it; an invalid profiles file is not called a step
   writeFileSync(other, valid);
-  const refusedWith = (why) => assert.throws(() => accept(root, 'F-163-T01', ['--text', 'x'], '2099-01-02'), why);
+  const refusedWith = (why) => assert.throws(() => accept(root, 'F-008-T01', ['--text', 'x'], '2099-01-02'), why);
   writeFileSync(join(tasks, 'zz.txt'), 'x');
   refusedWith(/already invalid: Invalid task filename: zz\.txt$/);
   rmSync(join(tasks, 'zz.txt'));
@@ -1616,9 +1620,9 @@ test('F-163-T01: new.mjs accept says a line is a duplicate, and names another st
 
 test('F-163-T01: new.mjs accept refuses when another process changes the step meanwhile, and dates the line locally (review of #670)', (t) => {
   const root = copy(t, { git: false });
-  const file = join(root, 'docs/work/tasks/F-163-T01.json');
+  const file = join(root, 'docs/work/tasks/F-008-T01.json');
   const run = (more) =>
-    spawnSync(process.execPath, ['tools/new.mjs', 'accept', 'F-163-T01', '--text', 'Mine.'], {
+    spawnSync(process.execPath, ['tools/new.mjs', 'accept', 'F-008-T01', '--text', 'Mine.'], {
       cwd: root,
       env: { ...process.env, ...more },
       encoding: 'utf8',
@@ -1626,7 +1630,7 @@ test('F-163-T01: new.mjs accept refuses when another process changes the step me
   // another process rewrites the step after every read of it
   const edits = `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
     const read = fs.readFileSync; let n = 0;
-    fs.readFileSync = (file, ...a) => { const s = read(file, ...a); if (String(file).endsWith('F-163-T01.json'))
+    fs.readFileSync = (file, ...a) => { const s = read(file, ...a); if (String(file).endsWith('F-008-T01.json'))
       fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(s), title: 'theirs ' + ++n }, null, 2) + '\\n'); return s; };
     syncBuiltinESMExports();`;
   const r = run({ NODE_OPTIONS: `--import data:text/javascript,${encodeURIComponent(edits)}` });
