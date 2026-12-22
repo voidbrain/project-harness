@@ -4,11 +4,12 @@
   "parent": "B-201",
   "title": "A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate",
   "goal": "A step that really edits AGENTS.md can reserve it; the docs say the placeholder exemption is deliberate",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "From #635's review (APPROVE with should-fix): since the placeholder AGENTS.md is never claimed, two rule-change steps that both edit AGENTS.md can be claimed together. Add a reserve form for a real edit (e.g. a distinct resource name new.mjs or the step author uses) with a test that two such steps conflict; docs/agents/parallel-work-tasks.md:13 says the placeholder exemption is deliberate next to 'Unknown scope is a reason to serialize work'",
     "Implemented 2026-12-21 (#646): a step that really edits AGENTS.md lists contract:agents-md (the existing contract:name kind; no tool change); a test shows two such steps conflict and a placeholder-only step still claims beside them (passes on main too: it pins documented behaviour); docs/agents/parallel-work-tasks.md says the placeholder exemption is deliberate. Open: fresh-context review, release.",
-    "2026-12-21, review of #646, in #650: step-fields.md and new.mjs's help point at contract:agents-md. Release note for the release PR: projects re-copy docs/agents/parallel-work-tasks.md, docs/agents/claims.md, docs/backlog/step-fields.md, tools/task-claims.mjs and tools/new.mjs, and add contract:agents-md to the resources of every open step that edits AGENTS.md; recover now needs --owner."
+    "2026-12-21, review of #646, in #650: step-fields.md and new.mjs's help point at contract:agents-md. Release note for the release PR: projects re-copy docs/agents/parallel-work-tasks.md, docs/agents/claims.md, docs/backlog/step-fields.md, tools/task-claims.mjs and tools/new.mjs, and add contract:agents-md to the resources of every open step that edits AGENTS.md; recover now needs --owner.",
+    "2026-12-22, closed (closing sweep): #646 and #650 merged 2026-12-21 on green CI; released in v14.10.0, whose upgrade note asks for contract:agents-md. In the code today: the test in tools/test-work-items.mjs, parallel-work-tasks.md, step-fields.md and new.mjs's help. Review: fresh context, APPROVE on #646 and #650."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-21 at agent speed. Not a measurement. Remaining 2026-12-21: review and release.",
     "reviewed": "2026-12-21",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -48,6 +49,10 @@
     {
       "pr": 650,
       "note": "review follow-up"
+    },
+    {
+      "pr": 674,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [
