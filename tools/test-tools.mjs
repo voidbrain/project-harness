@@ -1585,6 +1585,33 @@ test('check-backlog: step evidence and results are validated and only grow', (t)
   assert.match(removed.out, /F-001-T01: results entry 2026-12-02 "passed" is changed or removed/);
 });
 
+// F-155-T06: a step's PR and landing history is the third such field: { date, text, pr?, train?, commit? }.
+test('check-backlog: step history is validated and only grows', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const landed = { date: '2026-12-02', text: 'Landed', pr: 7, train: 9, commit: '8e522b55' };
+  const step = (history) => JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status: 'planned', history });
+  const check = (history) => {
+    write(dir, { 'docs/work/tasks/F-001-T01.json': step(history) });
+    return run(dir, 'check-backlog.mjs');
+  };
+  write(dir, { 'docs/BACKLOG.md': '# Backlog\n', 'docs/work/tasks/F-001-T01.json': step([landed]) });
+  commitAll(dir, 'step');
+  publish(t, dir);
+  assert.equal(check([landed]).code, 0, check([landed]).out);
+  assert.equal(check([landed, { date: '2026-12-03', text: 'Failed check read: runner lost' }]).code, 0);
+  for (const [entry, message] of [
+    [{ ...landed, text: '' }, /F-001-T01: history\[0\] needs text/],
+    [{ ...landed, pr: '7' }, /F-001-T01: history\[0\] pr is a PR number/],
+    [{ ...landed, train: 0 }, /F-001-T01: history\[0\] train is a PR number/],
+    [{ ...landed, commit: 'main' }, /F-001-T01: history\[0\] commit is a commit id/],
+    [{ ...landed, link: 'docs/run.md' }, /F-001-T01: history\[0\] has unknown field link/],
+  ])
+    assert.match(check([entry]).out, message);
+  assert.match(check([]).out, /F-001-T01: history entry 2026-12-02 "Landed" is changed or removed/);
+});
+
 // Review of #660: a published step file that is deleted or renamed takes its entries with it unless another step file
 // gains them; the check compares every step file of the default branch, not only those still here.
 test('check-backlog: evidence of a deleted or renamed step file must be in another step file', (t) => {
@@ -1736,6 +1763,58 @@ test('check-backlog: a UI step of a feature with a mock needs side-by-side evide
   assert.equal(run(dir, 'check-backlog.mjs').code, 0);
   write(dir, { 'docs/work/records/F-001.json': record(), 'docs/work/tasks/F-001-T02.json': step('closed') });
   assert.equal(run(dir, 'check-backlog.mjs').code, 0);
+});
+
+// F-155-T05: since F-155-T02 evidence belongs in the step's evidence field ({ date, text, link? }).
+test("check-backlog: the side-by-side and the status day are read in a step's evidence field too", (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const mock = { picture: 'docs/design/river/mock.png', approved: '2026-12-11', by: 'owner' };
+  write(dir, {
+    'docs/BACKLOG.md': '# Backlog\n',
+    'docs/design/river/mock.png': 'png',
+    'docs/design/river/side-by-side.png': 'png',
+    'docs/work/records/F-001.json': JSON.stringify({
+      version: 1,
+      id: 'F-001',
+      kind: 'feature',
+      title: 'River',
+      priority: 'P2',
+      mock,
+    }),
+  });
+  const check = (fields) => {
+    const step = {
+      id: 'F-001-T02',
+      parent: 'F-001',
+      status: 'implemented',
+      capabilities: ['ui'],
+      acceptance: ['Built'],
+    };
+    write(dir, { 'docs/work/tasks/F-001-T02.json': JSON.stringify({ ...step, ...fields }) });
+    return run(dir, 'check-backlog.mjs');
+  };
+  const done = { acceptance: ['Built', 'Implemented 2026-12-12'] };
+  const entry = (text, link) => ({ date: '2026-12-12', text, ...(link && { link }) });
+  const shot = 'docs/design/river/side-by-side.png';
+  for (const evidence of [
+    [entry(`Side-by-side ${shot} beside docs/design/river/mock.png`)],
+    [entry('Side-by-side with docs/design/river/mock.png', shot)],
+  ])
+    assert.equal(check({ ...done, evidence }).code, 0, check({ ...done, evidence }).out);
+  // one entry holds all three: spread over two, or without the mock, the step still fails
+  const missing = /F-001-T02: a UI step of F-001 with a mock, implemented, names no side-by-side screenshot/;
+  for (const evidence of [
+    [entry('Tests pass')],
+    [entry('Side-by-side', shot)],
+    [entry('Side-by-side with docs/design/river/mock.png'), entry('Screenshot', shot)],
+  ])
+    assert.match(check({ ...done, evidence }).out, missing, JSON.stringify(evidence));
+  // the day the step reached its status: the entry's date, unless its text names the day
+  assert.match(check({ evidence: [entry('Implemented in #7')] }).out, missing);
+  assert.equal(check({ evidence: [{ date: '2026-12-10', text: 'Implemented in #7' }] }).code, 0);
+  assert.equal(check({ evidence: [entry('Implemented 2026-12-10, moved here later')] }).code, 0);
 });
 
 test("check-backlog: a record in a year's archive closed that year", (t) => {

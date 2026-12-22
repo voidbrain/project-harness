@@ -38,6 +38,7 @@ const TABLES = {
     'not_before',
     'evidence',
     'results',
+    'history',
   ],
   depends_on: ['repo', 'item', 'target', 'file'],
   prs: ['repo', 'item', 'number', 'state', 'merged_at', 'ci', 'file'],
@@ -271,9 +272,10 @@ export function readSnapshot(dir, repo, ownerName, others = []) {
       category: t.category ?? null,
       // F-126-T01: the date the step waits for; the live views compare it with today.
       not_before: t.notBefore ?? null,
-      // F-155-T02: the step's dated evidence and check results, as JSON arrays.
+      // F-155-T02, F-155-T06: the step's dated evidence, check results and landing history, as JSON arrays.
       evidence: t.evidence?.length ? JSON.stringify(t.evidence) : null,
       results: t.results?.length ? JSON.stringify(t.results) : null,
+      history: t.history?.length ? JSON.stringify(t.history) : null,
     });
     for (const target of t.dependsOn) rows.depends_on.push({ repo, item: t.id, target, file });
     for (const p of t.prs ?? [])

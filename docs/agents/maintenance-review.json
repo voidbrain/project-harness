@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T16:37:06.125Z",
+  "reviewed": "2026-12-22T16:56:46.969Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
@@ -33,7 +33,7 @@
     "docs/agents/parallel-work-landing.md": "8d19979ec6e57cc9b16bc2eea8a16be3c57ae7e5748fc6a510c45a3097c511fa",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "c1074cf225c877cc5414d5797fd6e4747d4ff66cfcd80f85d2eeceb5e04eb3b4",
-    "docs/agents/parallel-work-tasks.md": "42eb5d4f75ebb42532e1af2c51d4536fbcf1c082494a6d0fdd5c7fac68e24534",
+    "docs/agents/parallel-work-tasks.md": "f440a64747c2ecec3f39540ee43b38e6945ccc70f205d1f05c7cf4dadb5853c4",
     "docs/agents/parallel-work.md": "5a13f7560a93a57251a98b8930b8707739fb3052ef30eb0b3e9e1be9dc3a243d",
     "docs/agents/procedures.md": "a2830d58cede1c684a44ee05f30d6a2d3e49e0a2198d26529761cb48ab93df33",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
@@ -62,20 +62,20 @@
     "docs/backlog/documentation.md": "40f08b53258e7f0890c64d2a6c3096006fe9c2752be83735af662149f7eb6a9f",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
     "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
-    "docs/backlog/feature-plans.md": "1de8df9ba6d0e736aa7abd0ae59c41d6a81c631215824f0d80398294a8b6e1a0",
+    "docs/backlog/feature-plans.md": "d93b9c93239d699fcad6e51d59a8ccc4b0f78b0e4ba7500a0cedb9bdc2fc05f5",
     "docs/backlog/human-action.md": "b260512f54a80f0cda65e7b3ff9a45d3b8005de8653071d62b285bd57637c68a",
     "docs/backlog/ledger-header.md": "4a3186cfe396b2c9694feb7f366256fa4f162a5bfc6adff0919b37c519ab9961",
     "docs/backlog/ordering.md": "e301f0fcfc895ec535ae33e9f27cb6313debc39acaa35e465deab3db62320d39",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "3308272089fcae4aabefa4dab245e88d033f09f5480f8f1c3a4cbd78c23cddc2",
-    "docs/backlog/records-json.md": "9394487b6002324811852a7c4129693db003cdf7541aead70710ac6e6925710f",
-    "docs/backlog/records.md": "572f6a048b37adaa6d5fcd44f3f1d3859527a7d3154f6a378f8b30eefaf124d7",
+    "docs/backlog/records-json.md": "f79f01c2e89c77b070495526ae2474d48d9a1a428d77daff675a77be05df3919",
+    "docs/backlog/records.md": "fb51c42179e4caf6a0db759ae0ea5029d7552149d417ed205cbcad6b5079e451",
     "docs/backlog/review.md": "e6727f19b5872dfe3278e6e948433cc15100d5f2f3e72e7c9d335455465c8759",
     "docs/backlog/step-fields.md": "de5ef40446e83ae012fa164fc6df57c328cbe534ed88a205956852e80871cc3b",
     "docs/backlog/steps.md": "f95f9c6895a05dc3f5b0de4467b42c86d8f546ba76db68dc4dc4fd87db5bb869",
     "tools/task-claims.mjs": "4bd49d69ec65ddc31cd24190045935868f797024476253da8c984a469c44a436",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "1092597d2bf840cef220cf5fe0cdaa8b73be92cf43bdf6f265f7489eb096e04d"
+    "tools/work-items.mjs": "b741e3a951421702a3dffa37074dd0e4dc336c275152b1a98aba3c7f150e82bb"
   },
   "measurements": {
     "samples": 3,
@@ -697,6 +697,12 @@
       "disposition": "implemented",
       "target": "core/tools/work-items.mjs",
       "evidence": "B-217-T01 (#691): check:work no longer calls a record an ID clash when it is in the history both PRs share, so an older PR passes while a newer one built on it is open; two PRs that add the same ID on their own are still refused; tests first in tools/test-new.mjs; no rule changed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-backlog.mjs",
+      "evidence": "F-155-T05 and F-155-T06 (#694): check:backlog reads a UI step's side-by-side in its evidence field, and a step can hold its landing history (history), checked and only growing like evidence; the task catalog and the backlog index carry it; tests first; feature-plans.md, records.md, records-json.md and parallel-work-tasks.md name the fields; no safeguard removed, nothing writes history yet"
     }
   ]
 }
