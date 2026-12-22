@@ -4,7 +4,7 @@
   "parent": "F-163",
   "title": "new.mjs accept <STEP>: dated acceptance line, prs entry and status (failing test first)",
   "goal": "new.mjs accept <STEP>: dated acceptance line, prs entry and status (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests that fail first, committed before the change (tools/test-tools.mjs or test-work-items.mjs): node tools/new.mjs accept <STEP> --text T appends \"<today>, T\" to the step's acceptance; --pr N, with an optional --pr-note N, appends {pr, note} to prs and refuses a pr already listed; --status S sets one of the step statuses and refuses any other; an unknown step or a record ID is refused before anything is written",
     "The step JSON keeps its two-space formatting and key order (only the touched lists change in the diff) and passes check:backlog and check:work; a dated note on the record stays new -- note <ID> (one file per note), and the help text names both",
@@ -14,7 +14,8 @@
     "2026-12-22, implemented on job branch queue/q2-b162: new.mjs accept (core/tools and tools copies), test first in 4fac266d; PR number is NERV's to add.",
     "2026-12-22, completed on #670, test first: accept runs the task catalog on the result and gives the file back when it is refused (lengths, record-level labels, hours left on a closed step), and refuses a file not in the two-space format, whose other lines would change (1 of 439 steps here). It does not write the evidence or results fields F-155-T02 added. This line was written with it. Open: fresh-context review, release.",
     "2026-12-22, review of #670 at 3b2d9232 (design reviewer, CHANGES) addressed, tests first: the catalog runs once before the change and names a step that is already invalid (every catalog error now names its file), and once with the change before anything is written, so nothing is restored and a kill leaves no refused text; a duplicate or too long line is said; --text is one line, --pr plain digits, the date local as in work:close; a step another process changed meanwhile is refused. Open: re-review, release.",
-    "2026-12-22, kept implemented (closing sweep): #670 merged and reviewed (APPROVE at 04c03d80), main CI green; missing: a release that carries it (merged after v14.11.0)."
+    "2026-12-22, kept implemented (closing sweep): #670 merged and reviewed (APPROVE at 04c03d80), main CI green; missing: a release that carries it (merged after v14.11.0).",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #670 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [],
   "resources": [
@@ -35,7 +36,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-21 at agent speed. Not a measurement. Remaining 2026-12-22: review and release.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

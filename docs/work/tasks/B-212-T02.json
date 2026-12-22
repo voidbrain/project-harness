@@ -4,11 +4,12 @@
   "parent": "B-212",
   "title": "-c belongs to a shell, a wrapper's option may take a value, an approval reaches the handed command (failing test first)",
   "goal": "-c belongs to a shell, a wrapper's option may take a value, an approval reaches the handed command (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "From the review of #689. A failing test first: grep -rc \"gh pr merge 5\" docs is allowed, because -c hands a command over only after a shell's name (as for installs); gh pr list | xargs -I {} gh pr merge {} and timeout -s KILL 60 gh pr merge 5 are refused; HARNESS_GUARD_ALLOW is read before bash -lc \"…\", after nice … env and after env -i. An approval for another rule or another command does not count",
     "2026-12-22, implemented in #692, tests first in tools/test-guard.mjs, for installs too. Also read: $SHELL -c, su -c and npx -c as shells, and the option values of env -u, sudo -u and caffeinate -u. On 100,000 generated lines the only ones no longer refused hold the command as text for grep -c or python3 -c",
-    "2026-12-22, after the review of #692: script -qc and flock … -c start a shell too, and env --unset and sudo --user take a value; tests first"
+    "2026-12-22, after the review of #692: script -qc and flock … -c start a shell too, and env --unset and sudo --user take a value; tests first",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #692 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [],
   "resources": [

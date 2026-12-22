@@ -9,7 +9,7 @@
     "A harness release carries F-155-T01 to T03 with a CHANGELOG entry and an upgrade note saying projects keep their existing evidence-, reconciliation- and acceptance files unchanged as dated evidence and adopt the new fields from the release on"
   ],
   "dependsOn": [
-    "F-155-T03"
+    "F-155-T07"
   ],
   "resources": [
     "AGENTS.md"

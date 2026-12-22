@@ -4,10 +4,11 @@
   "parent": "F-155",
   "title": "The mock side-by-side check reads a step's evidence field too",
   "goal": "check:backlog accepts the side-by-side screenshot of a UI step named in its evidence field, where evidence now belongs",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A test that fails first (tools/test-tools.mjs): a UI step of a feature with a mock whose evidence entry (text or link) names the words side-by-side, the screenshot and the mock's picture passes; without it the step still fails; the day the step reached its status is read there too; docs/backlog/feature-plans.md names the field; core and tools copies match",
-    "2026-12-22, implemented in #694, test first: an evidence entry's text and link count as one entry, and its date is the status day when its text names none"
+    "2026-12-22, implemented in #694, test first: an evidence entry's text and link count as one entry, and its date is the status day when its text names none",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #694 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [
     "F-155-T02"

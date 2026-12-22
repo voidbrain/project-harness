@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-204",
-  "kind": "bug",
-  "title": "check:conventions reads the word any inside a string or comment as the TypeScript type",
-  "priority": "P3",
-  "opened": "2026-12-22",
-  "reviewed": "2026-12-22"
-}

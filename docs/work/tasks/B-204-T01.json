@@ -4,10 +4,11 @@
   "parent": "B-204",
   "title": "The avoid-any rule reads types, not text (failing test first)",
   "goal": "The avoid-any rule reads types, not text (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The word any in a string, a template literal's text or a comment is not reported; a real any type (annotation, as any, <any>, inside a template literal's expression too) still is.",
-    "2026-12-22, implemented on branch coding/b-204-t01-147f4b37, PR #685: the rule reports the AnyKeyword nodes of the TypeScript parser the script already loads, in .ts and .mjs files that hold the word; a template (.html) is not read for it. A queue job's first version, a hand-written reader, hid real types after an emoji or a regular expression (review of #685) and is gone. any is now also reported where the pattern missed it, such as Record<string, any>. As before: a line that starts with a comment is skipped, a comment opener in a string opens none (B-215-T02), and without typescript installed the script stops with Cannot find module 'typescript'. On copies of voidbrain/nerv main (29fa648f) and voidbrain/bricks main (ad646b3d) it reports the same as the pattern: no any. Tests first (tools/test-tools.mjs), with the real parser: typescript 6.0.3 is a new development dependency of this repository only"
+    "2026-12-22, implemented on branch coding/b-204-t01-147f4b37, PR #685: the rule reports the AnyKeyword nodes of the TypeScript parser the script already loads, in .ts and .mjs files that hold the word; a template (.html) is not read for it. A queue job's first version, a hand-written reader, hid real types after an emoji or a regular expression (review of #685) and is gone. any is now also reported where the pattern missed it, such as Record<string, any>. As before: a line that starts with a comment is skipped, a comment opener in a string opens none (B-215-T02), and without typescript installed the script stops with Cannot find module 'typescript'. On copies of voidbrain/nerv main (29fa648f) and voidbrain/bricks main (ad646b3d) it reports the same as the pattern: no any. Tests first (tools/test-tools.mjs), with the real parser: typescript 6.0.3 is a new development dependency of this repository only",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #685 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [],
   "resources": [

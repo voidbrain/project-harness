@@ -1,0 +1,1 @@
+The owner asked why NERV cleans its work folders by itself but left the Chrome copies: the sweep knows only Git worktrees. F-151-T03 gives it a short, fixed list of our own tools' leftovers, never old temporary files in general.

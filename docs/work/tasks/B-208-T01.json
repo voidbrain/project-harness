@@ -4,10 +4,11 @@
   "parent": "B-208",
   "title": "Refuse unknown options before anything runs (failing test first)",
   "goal": "Refuse unknown options before anything runs (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "An unknown option, a word that is not a PR number, and an --every without a number are refused with the usage line (exit 64) before the lock is taken and before any gh call; every documented option still works; tests for each.",
-    "2026-12-22, implemented in merge-when-green.mjs, tests first: every word of the command line is checked before the lock and before any gh call; an unknown option is named with the nearest known one, and an option with a missing or wrong value, or a word that is not a PR number, is refused with the usage line (exit 64). No --dry-run was added"
+    "2026-12-22, implemented in merge-when-green.mjs, tests first: every word of the command line is checked before the lock and before any gh call; an unknown option is named with the nearest known one, and an option with a missing or wrong value, or a word that is not a PR number, is refused with the usage line (exit 64). No --dry-run was added",
+    "2026-12-22, closed: in release v14.13.0 (21ee8e9f); #682 merged after an approved review on green CI, and CI is green on main at the tag."
   ],
   "dependsOn": [],
   "resources": [
