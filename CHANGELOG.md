@@ -4,6 +4,24 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.13.0, 2026-12-22
+
+Upgrade notes: [upgrades/14-13.md](docs/apply/upgrades/14-13.md), "14.13.0". Re-copy the tools it lists, one page and the two reviewers; reconcile three adapted backlog pages; carry the changed AGENTS.md line. No project writes `evidence`, `results` or `history` in a step before 🚦 Coordinator accepts them. Skills to re-read: apply-harness (AGENTS.md and APPLY.md changed) and modern-web-guidance (AGENTS.md changed); no published skill to upload.
+
+In short: the guard and the checks refuse the right things, and say less about the wrong ones.
+
+- **A step can hold its landing history** (F-155-T06, #694). Minor: an optional `history` field, `[{ date, text, pr, train, commit }]`, the last three optional. `check:backlog` refuses a malformed entry and one already published that is changed or removed; the backlog index gets a `steps.history` column. No tool writes it yet (F-155-T03).
+- **The mock check reads a step's `evidence`** (F-155-T05, #694). Patch: the side-by-side screenshot of a UI step may stand there too, not only in `acceptance`, a `prs` note or `review`.
+- **A record that a newer PR took along is no ID clash** (B-217-T01, #691). Patch: `check:work` refused the older of two PRs when the newer one was built on its branch. Two PRs that add the same ID on their own are still refused.
+- **The guard refuses an install in a shared primary checkout** (B-218, #686). Patch: the Claude Code adapter stops an install or a build in a primary checkout that has other worktrees, also where only a failed clone or `cd` leads there. The two reviewer agents say how to make a scratch copy safely.
+- **The guard reads commands better** (B-212-T01, B-212-T02, #689, #692). Patch: it sees a merge inside `bash -lc "…"` and after a wrapper's options, no longer refuses `grep -c` for the text it searches, and finds the owner's approval written before such a command.
+- **`check:backlog` finds a split archive entry** (B-219, #686). Patch: two archive entries that a merge ran into each other. One already on the default branch is a warning.
+- **`check:conventions` finds the type `any` with the TypeScript parser** (B-204-T01, #685). Patch, Angular: no more reports for the word in a string or a comment; `Record<string, any>` and `type A = any` are now found.
+- **`check:conventions` no longer counts a role that stands only in text as hand-built UI** (B-205-T01, #688). Patch, Angular: a comment, a selector or a regular expression. 🧱 Bricks lowers its baseline with it.
+- **The behaviour check sees work done in the primary checkout** (B-203-T01, #683), also after a switch back to main. Patch.
+- **The lander's `--wait` tests pass their paths as data** (B-216-T01, #690, #693). Patch: test code only; code-scanning alert 22 closed by itself.
+- **Records**: a shrinking baseline for the registry's completeness check (F-157-T03, #687); F-166 asks the owner about switching the guard's adapter on (#692).
+
 ## 14.12.0, 2026-12-22
 
 Upgrade notes: [upgrades/14-12.md](docs/apply/upgrades/14-12.md), "14.12.0". Re-copy the 10 tools and 7 pages it lists, with 3 new files (tools/passed-tree.mjs, docs/agents/verification-main.md, docs/agents/verification-groups.md); carry the changed AGENTS.md line; reconcile four adapted backlog pages; set `verification` in `.harness.json` and add two steps to CI. Skills to re-read: apply-harness (.harness.json, AGENTS.md and README.md changed), docs-hygiene (README.md changed) and modern-web-guidance (AGENTS.md changed); no published skill to upload.
