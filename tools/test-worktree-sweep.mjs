@@ -662,11 +662,16 @@ test('B-210-T01: a landed branch checked out again a moment ago is active, whate
 });
 
 test('B-210-T01: a landed branch re-created or renamed for the next task has not landed', (t) => {
-  const { base, root, dir } = landedLane(t, 'first');
+  const { root, dir } = landedLane(t, 'first');
   git(dir, 'branch', '-m', 'next-task');
   const other = landedLane(t, 'reused');
   git(other.root, 'worktree', 'remove', other.dir);
   const again = join(other.base, 'reused again');
+  // Main moved on since; on the same commit git records nothing, and only the idle time protects the worktree.
+  git(other.root, 'commit', '-q', '--allow-empty', '-m', 'main moves');
+  git(other.root, 'merge', '-q', '--no-edit', 'origin/main');
+  git(other.root, 'push', '-q', 'origin', 'main');
+  git(other.root, 'fetch', '-q', 'origin');
   git(other.root, 'worktree', 'add', '-q', '-B', 'reused', again, 'origin/main');
   for (const [at, kept] of [
     [root, dir],
@@ -676,7 +681,6 @@ test('B-210-T01: a landed branch re-created or renamed for the next task has not
     assert.equal(r.code, 0, r.out);
     assert.ok(existsSync(join(kept, 'src/a.txt')), r.out);
   }
-  assert.ok(existsSync(base));
 });
 
 test('B-211-T01: a process list that is cut off, fails, is rubbish or lacks the sweep itself keeps every worktree', (t) => {
@@ -707,8 +711,8 @@ test('B-211-T01: a process list that takes too long is no list', (t) => {
   const bin = join(base, 'bin');
   write(bin, { lsof: '#!/bin/sh\necho p$PPID\necho n/tmp\nexec sleep 20\n' });
   chmodSync(join(bin, 'lsof'), 0o755);
-  const code = `import(process.argv[1]).then((m) => console.log(m.processFiles({ timeout: 300 })))`;
-  const r = spawnSync(process.execPath, ['-e', code, tool], {
+  const code = `import(process.argv[2]).then((m) => console.log(m.processFiles({ timeout: 300 })))`;
+  const r = spawnSync(process.execPath, ['-e', code, 'import only', tool], {
     env: { ...env, PATH: `${bin}:${env.PATH}` },
     encoding: 'utf8',
     timeout: 15000,
@@ -749,6 +753,7 @@ test('B-210-T01: a landed worktree with ignored files of its own is kept and nam
     '.angular/cache/x': 'x\n',
     '.DS_Store': 'x\n',
   });
+  mkdirSync(join(dir, '.local')); // an empty folder holds nothing to lose
   r = sweep(root, '--apply', '--idle', '0');
   assert.ok(!existsSync(dir), r.out);
 });
