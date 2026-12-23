@@ -4,13 +4,13 @@
   "parent": "B-189",
   "title": "Measure one week after 14.6.0 reaches NERV",
   "goal": "Measure for one week after 14.6.0 reaches NERV whether note fragments and style entries cut conflicts and are used",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Starts one week after 14.6.0 reached NERV: NERV's reconcile 14.5.3 -> 14.6.1 (voidbrain/nerv#1805) merged 2026-12-16, so notBefore 2026-12-23 is the due date.",
     "Record and STYLE-GUIDE conflicts in NERV merge trains for one week after the reconcile, measured as in docs/evaluations/2026-12-15-shared-record-conflicts.md, compared with the week before.",
     "Share of note-adding sessions that use new -- note, and share of UI sessions that read the style entries (new -- style-guide).",
     "If conflicts do not drop or agents keep editing ## Notes, open a B- record that reopens the B-189 work, and propose reverting or changing the rule to the owner.",
-    "2026-12-22, prepared locally with provisional counts to 19:25 (docs/evaluations/2026-12-22-note-fragments-first-week.md); follow-up B-222. Left, from 2026-12-23 03:51: count the whole week again, correct the page and B-222, review, land. Not measured: the two session shares, which need session transcripts that no tool here reads; the page gives the share per note instead",
+    "2026-12-23, the whole week counted (docs/evaluations/2026-12-22-note-fragments-first-week.md): conflicts per landed PR 0.52 before, 0.27 after, but under ## Notes level (8.8 and 8.5 per 100 PRs), and 47 of 378 new notes (12%) are files of their own. So agents keep editing ## Notes: B-222 is open and asks the owner. Not measured: the two session shares, which need session transcripts; the page gives the share per note instead",
     "2026-12-22, decided by the coordinator: the share per note, from Git, stands for the session shares, and session transcripts are not opened. The counting scripts are beside the page (run.sh)"
   ],
   "dependsOn": [
