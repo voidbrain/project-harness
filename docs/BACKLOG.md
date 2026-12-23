@@ -111,9 +111,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-221-T01 — On a push, compare with the push's previous commit (failing test first) (Planned).
+💻 **→** Next: B-221-T01 — On a push, compare with the push's previous commit (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -125,7 +125,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-221-t01"></a>B-221-T01 — On a push, compare with the push's previous commit (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | PR #700 recorded |
+| 🟡 Medium | <a id="b-221-t01"></a>B-221-T01 — On a push, compare with the push's previous commit (failing test first) | — | 0 h | 2 h | Implemented; verification pending | templates-and-rules | PR #700 recorded; PR #705 opened by NERV |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -135,7 +135,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-221-T01: PR #700 recorded. — |
+| PR / evidence | Steps: B-221-T01: PR #700 recorded; PR #705 opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

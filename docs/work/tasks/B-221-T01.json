@@ -4,10 +4,11 @@
   "parent": "B-221",
   "title": "On a push, compare with the push's previous commit (failing test first)",
   "goal": "On a push, compare with the push's previous commit (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "On a push the planner compares with the push's previous commit and selects the groups the merged change touches; a records-only merge starts no suite; a previous commit that cannot be read runs everything.",
-    "The failing test is committed first and kept unchanged. A tree that already passed in full (tools/passed-tree.mjs) still selects nothing. NERV, the project on the groups level, takes it as nerv:F-264-T02"
+    "The failing test is committed first and kept unchanged. A tree that already passed in full (tools/passed-tree.mjs) still selects nothing. NERV, the project on the groups level, takes it as nerv:F-264-T02",
+    "2026-12-22, implemented on coding/b-221-t01-2d97a2ac, test first (tools/test-verification.mjs). 2026-12-23, after review: the previous commit gives only the changed files, and only when HEAD is already in origin/main; the merged PRs since the full run are counted up to HEAD"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,6 +38,10 @@
     {
       "pr": 700,
       "note": "recorded"
+    },
+    {
+      "pr": 705,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
