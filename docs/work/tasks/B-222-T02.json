@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-222-T02",
+  "parent": "B-222",
+  "title": "check:backlog says when a branch adds a dated note under ## Notes",
+  "goal": "check:backlog says when a branch adds a dated note under ## Notes",
+  "status": "planned",
+  "acceptance": [
+    "Only if the owner chooses the check. A test that fails first: a branch that adds a dated line under ## Notes of a record already on the default branch is told to use new -- note <ID>; a new record's first note and a reworded line pass.",
+    "records-json.md no longer describes ## Notes as the place for new dated evidence; core and root copies match; the upgrade note says how."
+  ],
+  "dependsOn": [
+    "B-222-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 711,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

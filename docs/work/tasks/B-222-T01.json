@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-222-T01",
+  "parent": "B-222",
+  "title": "The owner chooses: a check for the note rule, or no note rule",
+  "goal": "The owner chooses: a check for the note rule, or no note rule",
+  "status": "planned",
+  "acceptance": [
+    "The owner chooses in chat or on the PR: A. check:backlog reports a dated line added under ## Notes of an existing record (proposed: the notes kept as own files have not conflicted once, they are only little used); B. the rule goes, and notes return to ## Notes. The choice is recorded here; with B, B-222-T02 is rewritten."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 711,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ],
+  "ownerLink": "docs/evaluations/2026-12-22-note-fragments-first-week.md"
+}
