@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-155-T08",
+  "parent": "F-155",
+  "title": "A closing sweep in a merge train does not write its landing into every step it names",
+  "goal": "A landing touches few files, so a train with a closing sweep does not collide with open PRs",
+  "status": "planned",
+  "acceptance": [
+    "Seen in the review of nerv#2477: the lander writes a history entry into every step whose prs names a member. Measured on 𖣂 NERV on 2026-12-23: of 1425 PRs that steps name, 116 are named in more than 5 steps, 35 in more than 10 and 18 in more than 20, up to 113; the ten largest are records work, most of them closing sweeps. No train has done this yet",
+    "Effects to avoid: conflicts with every open PR that changes one of those steps; a train whose file list is over the 100 files that GitHub gives for a PR; and, with nerv:B-516-T06, a train that also carries code holds each step whose file it changes until it lands",
+    "Tests that fail first (tools/test-merge-train.mjs): a member that more steps name than a small limit gets one entry in one place, the place F-155-T07 chooses for a member that no step names (until then the reconciliation log); a member below the limit is written into its steps as now; check-pr-record, check-freshness and reconcile-draft accept both. Writing only into the steps that the PR changed does not solve it: nearly all of those the large sweeps name were changed by them",
+    "Until then a closing sweep lands on its own, not in a train with code; core and tools copies match"
+  ],
+  "dependsOn": [
+    "F-155-T03"
+  ],
+  "resources": [
+    "core/tools/merge-when-green.mjs",
+    "tools/merge-when-green.mjs",
+    "tools/test-merge-train.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
