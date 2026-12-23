@@ -778,9 +778,16 @@ if (existsSync(readmeFile)) {
     const all = [...new Set(values)];
     return all.slice(0, 10).join(', ') + (all.length > 10 ? ` and ${all.length - 10} more` : '');
   };
-  const prose = readFileSync(readmeFile, 'utf8')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1.*$/gm, '');
+  // the text outside comments; one that never closes runs to the end
+  const readme = readFileSync(readmeFile, 'utf8');
+  const shown = [];
+  for (let at = 0; at < readme.length; ) {
+    const open = readme.indexOf('<!--', at);
+    shown.push(readme.slice(at, open < 0 ? readme.length : open));
+    const close = open < 0 ? -1 : readme.indexOf('-->', open + 4);
+    at = close < 0 ? readme.length : close + 3;
+  }
+  const prose = shown.join('').replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1.*$/gm, '');
 
   // versions: only a number written right after this package's name, "Version" at the start of a
   // paragraph, heading or list item, or project-harness
