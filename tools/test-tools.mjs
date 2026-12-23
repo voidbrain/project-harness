@@ -535,6 +535,16 @@ test('F-167-T02: check-freshness names README links to nothing and to files that
   assert.equal(freshness(dir).code, 0, 'a warning never fails the check');
 });
 
+test('F-167-T02: a README comment is not read: one in another, and one that never closes', (t) => {
+  const dir = readmeProject(
+    t,
+    '# Garden\n\n<!-- old <!-- [a](docs/a.md) -->[gone](docs/gone.md)\n\n<!-- Version 1.0.0 -->\n\n<!-- [b](docs/b.md)\n\nVersion 1.1.0\n',
+  );
+  const lines = readmeLines(dir);
+  assert.equal(lines.length, 1, lines.join('\n'));
+  assert.match(lines[0], /do not exist \(docs\/gone\.md\)/);
+});
+
 test('F-167-T02: an unchanged README is named after 14 days and 10 closed feature steps, until a dated check', (t) => {
   const dir = readmeProject(t, '# Garden\n\n[gone](docs/gone.md)\n', {
     files: { 'docs/work/tasks/F-001-T90.json': { id: 'F-001-T90', status: 'closed' } }, // closed before the README
