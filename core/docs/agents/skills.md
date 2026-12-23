@@ -12,7 +12,7 @@ Moved to [skill discovery](skills-discovery.md): "Discover additional skills" (w
 
 ## Locate and share
 
-The harness publishes `skills/apply-harness/SKILL.md` in its repository. Locate it in the template checkout named by `.harness.json`, or read it from the selected verified template revision through GitHub. It is not copied into every consumer by default. Do not install or register a copy of it for a client: nothing compares an installed copy with the template, so it goes stale unnoticed. Agents without skill discovery can read that file explicitly and follow the linked procedure.
+The harness publishes `skills/apply-harness/SKILL.md` in its repository. Locate it in the template checkout named by `.harness.json`, or read it from the selected verified template revision through GitHub. It is not copied into every consumer by default. Never install or register a copy of it: nothing compares the copy with the template, so it goes stale. Agents without skill discovery can read that file explicitly and follow the linked procedure.
 
 Install or register another shared skill only when needed for the actual client. Check that client's current documented discovery locations and supported fields; a committed SKILL.md does not prove automatic discovery by every agent. Prefer one canonical directory with a client-supported reference or link. If the client requires a copy, record its upstream repository/path/revision and compare it on update. Review existing personal/project skills with the same name before enabling another; do not delete or overwrite them silently. This repository does not edit personal installations.
 
