@@ -278,6 +278,8 @@ test('F-167-T01: a checked documentation area without a README result is blocked
       ['No README problems. The guides were not compared.', 'blocked'],
       ['Not compared: README.md and the clips', 'fresh'],
       ['README.md not compared, no access to npm', 'fresh'],
+      ['README.md and docs/guide.md not compared', 'fresh'],
+      ['Not compared: docs/ARCHITECTURE.md, README.md', 'fresh'],
     ]) {
       report(root, 'docs', 'scoped', '2027-01-03T12:00:00.000Z', { documentation: { ...value(), limits } });
       assert.equal(auditStatus(root, later).areas.documentation.status, status, limits);
