@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-169-T02",
+  "parent": "F-169",
+  "title": "The reviewer of a PR here gets the diff without the byte copies",
+  "goal": "The reviewer of a PR here gets the diff without the byte copies",
+  "status": "planned",
+  "acceptance": [
+    "This repository's pull-requests guidance (a project line) gives the git diff command that leaves out the copied paths of .harness.json, whose equality with core/ check:template proves in CI; a reviewer still reads every adapted file and every core/ change",
+    "check:template passes on the reviewed head before the short diff is used; without it the reviewer reads the whole diff"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.5
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 712,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

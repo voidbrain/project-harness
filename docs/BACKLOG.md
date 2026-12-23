@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 34.5 h agent + 0.75 h owner across 26 open steps of 7 features and 7 other records. Generated from the task files.
+**Remaining effort:** 49 h agent + 1 h owner across 34 open steps of 10 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -189,6 +189,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-227"></a>[🐞 B-227](#top)
+
+**The maintenance review is one file, so parallel harness PRs conflict on it and their CI stops**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | docs/agents/maintenance-review.json holds the review time, one hash per input (73 inputs) and every outcome, and the check compares the whole set. Each PR that changes one input rewrites the file, so two such PRs conflict or invalidate each other even when they touch different inputs. Merges replayed since 2026-12-16: 26 of 203 conflicted, 21 of them on this file. PR runs of CI in the same week: 24 of 48 failures stopped at 'Required maintenance evidence'. 19 commits changed nothing but this file. Found by the 2026-12-23 architecture review. |
+| **Reproduce** | On two branches from main change two different files of maintenance.inputs, record a review on each with node tools/maintenance.mjs review, then merge one into the other: docs/agents/maintenance-review.json conflicts, and after taking either side node tools/maintenance.mjs check fails. |
+| **Check** | Two PRs that change and review different inputs merge in any order without a conflict, and the check passes on the result. A changed input nobody reviewed, a changed policy, an outcome without evidence and a review older than reviewDays still fail, each with a test. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-227-t01"></a>B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) | — | 0 h | 4 h | Planned | agent-speed | PR #712 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-227.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-227-T01: PR #712 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
 ### <a id="f-155"></a>[✨ F-155](#top)
 
 **Evidence, PR history and check results live on the step's JSON; the evidence and reconciliation logs are frozen**
@@ -239,6 +280,90 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-168"></a>[✨ F-168](#top)
+
+**A release's unchanged copies reach a project with one command**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-168-T01 — check-harness writes the copies it already lists as safe updates (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Every release is copied into eleven projects. The 24 releases from 14.1.0 to 14.14.0, in ten days, changed 213 template files; about 152 of them (71%) are files projects take byte for byte. check-harness and reconcile-preview name what to copy but neither writes it, so an agent reads the guide and copies by hand each time. Since 2026-12-01 a version line of .harness.json changed in 196 commits over the eleven projects. Found by the 2026-12-23 architecture review. |
+| **Reproduce** | In a project one release behind, run node tools/check-harness.mjs and node tools/reconcile-preview.mjs: both list the copies, neither makes them. |
+| **Check** | In a project behind a release, one command copies every copied file the project never changed. It writes nothing over a file that differs locally, and lists forked, adapted and new files as work left. It moves the stamp only when nothing is left. It never commits, pushes or merges. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-168-t01"></a>F-168-T01 — check-harness writes the copies it already lists as safe updates (failing test first) | — | 0 h | 4 h | Planned | agent-speed | PR #712 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-168.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-168-T01: PR #712 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="f-169"></a>[✨ F-169](#top)
+
+**An agent reads less for one job: the whole reading path, not one page at a time**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | The 2026-12-23 token review: AGENTS.md and CLAUDE.md shrank from 3,483 to 3,177 tokens since 2026-11-22 and every trigger is within its 5,000 budget, but rule-load counts one trigger at a time. The ten pages an agent needs to claim a step, change it and open its PR went from about 10,500 to 14,400 tokens. Two more costs: 17% of the text of this repository's merged diffs since 2026-12-16 is copied files, whose source is in the same diff, and work:tasks prints 1.04 MB (about 260,000 tokens) when called without a filter. |
+| **Reproduce** | Run npm run rule-load: no line adds up the pages one job reads. Run npm run work:tasks \| wc -c. Compare git diff of a tool PR with and without the paths in .harness.json copied. |
+| **Check** | rule-load reports the reading path of a coding job with a budget; a reviewer of this repository gets a diff without the byte copies check:template proves; work:tasks cannot print the whole backlog by accident. No rule is dropped. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-169-t01"></a>F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) | — | 0 h | 2 h | Planned | agent-speed | PR #712 recorded |
+| 🟢 Small | <a id="f-169-t02"></a>F-169-T02 — The reviewer of a PR here gets the diff without the byte copies | — | 0 h | 0.5 h | Planned | agent-speed | PR #712 recorded |
+| 🟢 Small | <a id="f-169-t03"></a>F-169-T03 — work:tasks asks for a filter or --all (failing test first) | — | 0 h | 1 h | Planned | agent-speed | PR #712 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3.5 h | 0 of 3 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-169.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-169-T01: PR #712 recorded · F-169-T02: PR #712 recorded · F-169-T03: PR #712 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
@@ -531,6 +656,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-170"></a>[✨ F-170](#top)
+
+**How often a project takes a Harness release**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h agent + 0.25 h owner | — | — | ⏳ | — | 🤔 |
+
+🧑 **→** Next: [🤔](reviews/architecture/2026-12-23.md) F-170-T01 — Owner decides: at most one Harness update a day per project, instead of waiting for an empty backlog (Planned).
+
+| | |
+|---|---|
+| **Issue** | session-start.md says a project reconciles only once the template's backlog is empty, safety and privacy fixes at once (F-116). The backlog was not empty when these updates were taken (16 active records on 2026-12-23, before this one), so the rule is not followed and nothing else sets the pace. In the month to 2026-12-23 there were 104 releases. Harness updates merged: hobo 24 of 146 PRs, Grover 25 of 193, Gauntlet 24 of 170, Bricks 16 of 569. On 2026-12-14 and 15 hobo, Grover and Gauntlet each took ten. From Gauntlet's token review of 2026-12-23, checked in the architecture review of the same day. |
+| **Reproduce** | Read 'Harness release' in docs/agents/session-start.md, then count the merged PRs that move .harness.json in a project between 2026-12-14 and 2026-12-15. |
+| **Check** | The owner's answer is recorded with its date and words. After a yes, session-start.md states the pace, check:freshness says the same, and in the two weeks after the release no project merges two Harness updates in a day, safety and privacy fixes apart. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-170-t01"></a>F-170-T01 — Owner decides: at most one Harness update a day per project, instead of waiting for an empty backlog | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-170-T02](#f-170-t02) | templates-and-rules | [🤔](reviews/architecture/2026-12-23.md) | PR #712 recorded |
+| 🟡 Medium | <a id="f-170-t02"></a>F-170-T02 — session-start and check:freshness state the pace the owner chose | — | 0 h | 1.5 h | Planned | [F-170-T01](#f-170-t01) | — | templates-and-rules | ⏳ 🤖 | PR #712 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-170.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-170-T01: PR #712 recorded · F-170-T02: PR #712 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
 ### <a id="b-220"></a>[🐞 B-220](#top)
 
 **check:conventions reports an <img> whose src is filled in by a template literal**
@@ -756,6 +923,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-228"></a>[🐞 B-228](#top)
+
+**The usage report prints every job, so the token review cannot read it**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | node tools/work-usage.mjs report printed 2.5 MB of JSON on 2026-12-23, about 620,000 tokens, because it lists every job; docs/agents/rule-review.md names it as an input of the token review. With --repository=project-harness it is still 72 KB. No option prints only the totals. Most of the volume is jobs named after test fixtures; what writes them is outside this repository. |
+| **Reproduce** | Run node tools/work-usage.mjs report \| wc -c with a store of some thousand jobs. |
+| **Check** | One documented command prints jobs, coverage and token totals per repository in under 4 KB whatever the number of jobs; the full JSON stays as it is for its readers; rule-review.md names the short one. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-228-t01"></a>B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) | — | 0 h | 1.5 h | Planned | agent-speed | PR #712 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-228.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-228-T01: PR #712 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
