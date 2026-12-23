@@ -11,7 +11,10 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/docs/agents/solution-profile.md",
+    "docs/agents/solution-profile.md",
+    "solution/docs/SOLUTION.md",
+    "docs/apply/optional-a.md"
   ],
   "capabilities": [
     "bounded-edit"

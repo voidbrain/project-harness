@@ -11,7 +11,18 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "README.md",
+    "core/.claude/agents/design-reviewer.md",
+    "core/.claude/agents/mechanical-reviewer.md",
+    ".claude/agents/design-reviewer.md",
+    ".claude/agents/mechanical-reviewer.md",
+    "core/docs/agents/skills.md",
+    "docs/agents/skills.md",
+    "docs/agents/areas.md",
+    "docs/apply/adopt.md",
+    "docs/apply/optional-a.md",
+    "skills/fresh-context-review/SKILL.md"
   ],
   "capabilities": [
     "bounded-edit"
