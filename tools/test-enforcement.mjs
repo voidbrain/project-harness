@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync, copyFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  copyFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -11,6 +20,10 @@ const put = (root, path, text) => {
   mkdirSync(join(root, path, '..'), { recursive: true });
   writeFileSync(join(root, path), text);
 };
+const reviewFiles = (root) =>
+  readdirSync(join(root, 'docs/agents/maintenance-reviews'))
+    .sort()
+    .map((f) => join(root, 'docs/agents/maintenance-reviews', f));
 test('maintenance fails missing/stale/changed evidence and broken outcomes; friction numbers suggest no rule changes (F-112-T01)', () => {
   const root = temp();
   try {
@@ -36,10 +49,12 @@ test('maintenance fails missing/stale/changed evidence and broken outcomes; fric
     put(root, 'AGENTS.md', 'Changed rules');
     assert.throws(() => maintenance(root, ['check']), /inputs changed/);
     maintenance(root, ['review', '--outcomes=.harness/outcomes.json']);
-    const receipt = join(root, 'docs/agents/maintenance-review.json'),
-      row = JSON.parse(readFileSync(receipt));
-    row.reviewed = '2000-01-01T00:00:00.000Z';
-    writeFileSync(receipt, JSON.stringify(row));
+    // B-227 (deliberate change): each review is a file of its own, so all of them are made old here.
+    for (const file of reviewFiles(root)) {
+      const row = JSON.parse(readFileSync(file));
+      row.reviewed = row.reviewed.replace(/^\d{4}/, '2000');
+      writeFileSync(file, JSON.stringify(row));
+    }
     assert.throws(() => maintenance(root, ['check']), /stale/);
     put(
       root,
@@ -51,6 +66,127 @@ test('maintenance fails missing/stale/changed evidence and broken outcomes; fric
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+// A Git repository with two reviewed inputs; review(text) records one outcome, commit() keeps the state.
+function reviewed(t, maintenanceSettings = {}) {
+  const root = temp();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  const cfg = { enabled: true, reviewDays: 7, requireMeasurement: false, inputs: ['a.md', 'b.md'] };
+  put(root, '.harness.json', JSON.stringify({ maintenance: { ...cfg, ...maintenanceSettings } }));
+  put(root, '.gitignore', '.harness/\n');
+  put(root, 'a.md', 'a\n');
+  put(root, 'b.md', 'b\n');
+  git('init', '-q', '-b', 'main');
+  for (const [key, value] of [
+    ['user.name', 'Fixture'],
+    ['user.email', 'fixture@example.invalid'],
+    ['gc.auto', '0'],
+    ['maintenance.auto', 'false'],
+  ])
+    git('config', key, value);
+  const review = (evidence, more = {}) => {
+    put(
+      root,
+      '.harness/outcomes.json',
+      JSON.stringify([{ kind: 'none', disposition: 'no-change', evidence, ...more }]),
+    );
+    return maintenance(root, ['review', '--outcomes=.harness/outcomes.json']);
+  };
+  const commit = (message) => {
+    git('add', '-A');
+    assert.equal(git('commit', '-qm', message).status, 0);
+  };
+  return { root, git, review, commit, check: () => maintenance(root, ['check']) };
+}
+test('B-227: two branches that change and review different inputs merge in either order, and the check passes', (t) => {
+  const { root, git, review, commit, check } = reviewed(t);
+  review('Start');
+  commit('start');
+  for (const name of ['a', 'b']) {
+    git('switch', '-qc', name, 'main');
+    put(root, `${name}.md`, `${name} changed\n`);
+    assert.throws(check, new RegExp(`inputs changed: ${name}\\.md`));
+    review(`Read ${name}`);
+    commit(name);
+  }
+  for (const [first, second] of [
+    ['a', 'b'],
+    ['b', 'a'],
+  ]) {
+    git('switch', '-qc', `${first}-then-${second}`, 'main');
+    for (const branch of [first, second]) {
+      const merge = git('merge', '-q', '--no-edit', '--no-ff', branch);
+      assert.equal(merge.status, 0, merge.stdout + merge.stderr);
+    }
+    assert.deepEqual(
+      check()
+        .outcomes.map((row) => row.evidence)
+        .sort(),
+      ['Read a', 'Read b', 'Start'],
+    );
+  }
+});
+test('B-227: the newest review of an input decides; an unreviewed, reverted or lost one fails by name', (t) => {
+  const { root, review, check } = reviewed(t);
+  review('Start');
+  put(root, 'a.md', 'second\n');
+  review('Second');
+  assert.equal(check().enabled, true);
+  put(root, 'a.md', 'a\n');
+  assert.throws(check, /inputs changed: a\.md/, 'back to the first reviewed text');
+  put(root, 'a.md', 'second\n');
+  rmSync(reviewFiles(root).at(-1));
+  assert.throws(check, /inputs changed: a\.md/, 'its review is gone');
+  review('Again');
+  put(root, 'b.md', 'both changed\n');
+  put(root, 'a.md', 'both changed\n');
+  assert.throws(check, /inputs changed: a\.md, b\.md/);
+});
+test('B-227: a changed policy, a future review and a review without evidence fail', (t) => {
+  const { root, review, check } = reviewed(t);
+  review('Start');
+  const settings = readFileSync(join(root, '.harness.json'), 'utf8');
+  put(root, '.harness.json', settings.replace('"reviewDays":7', '"reviewDays":30'));
+  assert.throws(check, /policy changed/);
+  review('Thirty days');
+  assert.equal(check().enabled, true);
+  put(root, '.harness.json', settings);
+  assert.throws(check, /policy changed/, 'back to the first policy');
+  review('Seven days again');
+  const [first, , last] = reviewFiles(root);
+  const edit = (file, change) => {
+    const text = readFileSync(file, 'utf8');
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(text), ...change }));
+    return () => writeFileSync(file, text);
+  };
+  let undo = edit(first, { outcomes: [{ kind: 'none', disposition: 'no-change', evidence: ' ' }] });
+  assert.throws(check, /Invalid review outcome/, 'in an old review too');
+  undo();
+  undo = edit(first, { outcomes: [{ kind: 'tool', disposition: 'implemented', target: 'gone.mjs', evidence: 'x' }] });
+  assert.throws(check, /Implemented target missing/);
+  undo();
+  undo = edit(last, { reviewed: new Date(Date.now() + 86400000).toISOString() });
+  assert.throws(check, /future/);
+  undo();
+  assert.equal(check().enabled, true);
+});
+test('B-227: the single receipt of earlier releases counts as the first review and is never written again', (t) => {
+  const { root, review, check } = reviewed(t);
+  const { policy, inputs, ...rest } = review('Old');
+  rmSync(join(root, 'docs/agents/maintenance-reviews'), { recursive: true });
+  const old = JSON.stringify({ ...rest, policy, inputs }, null, 2) + '\n';
+  put(root, 'docs/agents/maintenance-review.json', old);
+  assert.equal(check().enabled, true);
+  put(root, 'a.md', 'new\n');
+  // An outcomes file that still holds the recorded rows adds only its new one.
+  const row = (evidence) => ({ kind: 'none', disposition: 'no-change', evidence });
+  put(root, '.harness/outcomes.json', JSON.stringify([row('Old'), row('New')]));
+  const added = maintenance(root, ['review', '--outcomes=.harness/outcomes.json']);
+  assert.deepEqual(Object.keys(added.inputs), ['a.md']);
+  assert.deepEqual(added.outcomes, [row('New')]);
+  assert.equal(readFileSync(join(root, 'docs/agents/maintenance-review.json'), 'utf8'), old);
+  assert.deepEqual(check().outcomes, [row('Old'), row('New')]);
 });
 test('B-044: a backlog outcome links a generated record heading with its anchor and link', () => {
   const root = temp();
@@ -91,6 +227,10 @@ test('maintenance rejects symlinked ancestors and does not overwrite another des
     mkdirSync(join(outside, 'agents'));
     symlinkSync(outside, join(root, 'docs'));
     assert.throws(() => maintenance(root, ['review', '--outcomes=AGENTS.md']), /escapes/);
+    rmSync(join(root, 'docs'));
+    mkdirSync(join(root, 'docs/agents'), { recursive: true });
+    symlinkSync(outside, join(root, 'docs/agents/maintenance-reviews'));
+    assert.throws(() => maintenance(root, ['review', '--outcomes=AGENTS.md']), /symlink/);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(outside, { recursive: true, force: true });

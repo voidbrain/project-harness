@@ -891,7 +891,10 @@ test('B-210-T01: maintenance outcomes the committed receipt holds do not keep a 
   const { root, dir } = landedLane(t, 'receipt');
   const [first, second, draft] = ['first', 'second', 'draft'].map((id) => ({ id, status: 'adopted' }));
   write(join(root, '.git'), { 'info/exclude': '.harness/review-outcomes.json\n' });
-  write(dir, { 'docs/agents/maintenance-review.json': JSON.stringify({ outcomes: [first, second] }, null, 2) });
+  write(dir, {
+    'docs/agents/maintenance-review.json': JSON.stringify({ outcomes: [first] }, null, 2),
+    'docs/agents/maintenance-reviews/2099-01-01T000000.000Z-0a.json': JSON.stringify({ outcomes: [second] }, null, 2), // B-227
+  });
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'receipt');
   git(dir, 'push', '-q', 'origin', 'receipt:main');
