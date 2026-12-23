@@ -7,7 +7,9 @@ export const AUDIT_AREAS = ['code', 'logic', 'tests', 'documentation', 'harness'
 // that the README was not compared; without either it counts as blocked. Earlier reports stay as they were published. The
 // date lies after every project has taken the release: an audit done the old way before that must not turn blocked.
 const README_RESULT_FROM = '2027-01-01';
-const README_NOT_COMPARED = /\breadme(?:\.md)?\b[^.;]*\bnot compared\b|\bnot compared\b[^.;]*\breadme\b/i;
+// within one sentence; the dot of a file name does not end it
+const README_NOT_COMPARED =
+  /\breadme\b(?:[^.;]|\.(?=\S))*\bnot compared\b|\bnot compared\b(?:[^.;]|\.(?=\S))*\breadme\b/i;
 export function auditStatus(root, now = Date.now()) {
   root = realpathSync(root);
   const stamp = JSON.parse(readFileSync(resolve(root, '.harness.json'), 'utf8'));
