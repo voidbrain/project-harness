@@ -10,7 +10,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 In short: cleaning up worktrees no longer loses a commit, and a landing is recorded on its steps.
 
-- **The sweep and the lander keep a worktree whose own log alone names a commit** (B-224-T01, #704). Patch: a commit made with HEAD detached in a landed worktree was lost when the worktree was removed. Both now keep it and name the commit. Take this soon where the sweep runs by itself.
+- **Safety or privacy fix: the sweep and the lander keep a worktree whose own log alone names a commit** (B-224-T01, #704). A commit made with HEAD detached in a landed worktree was lost when the worktree was removed. Both now keep it and name the commit. Take this soon where the sweep runs by itself.
 - **The lander records a landing in the history of its steps** (F-155-T03, #699). Minor: a merge train adds a `history` entry to each step that names one of its members; `check:pr-record`, `check:freshness` and `reconcile:draft` read it. A member that no step names, and a project on a release before 14.13.0, still go in the reconciliation log.
 - **A history entry's commit must be text** (F-155-T06, #697). Patch: `check:backlog` and the step catalog refuse a number or a list there.
 - **`check:conventions` no longer reports an image source that a template literal fills in** (B-220-T01, #698). Patch, Angular.
