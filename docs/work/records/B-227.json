@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-227",
+  "kind": "bug",
+  "title": "The maintenance review is one file, so parallel harness PRs conflict on it and their CI stops",
+  "priority": "P2",
+  "opened": "2026-12-23",
+  "reviewed": "2026-12-23"
+}

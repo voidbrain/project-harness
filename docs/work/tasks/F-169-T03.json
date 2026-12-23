@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-169-T03",
+  "parent": "F-169",
+  "title": "work:tasks asks for a filter or --all (failing test first)",
+  "goal": "work:tasks asks for a filter or --all (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "work:tasks without an ID or --all prints one line that names work:next and --all, and exits 1; with an ID it prints that step or the record's steps; --all prints today's JSON unchanged",
+    "Every caller of work:tasks in the template, the guides and the projects' scripts is found first and named in the upgrade note"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 712,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

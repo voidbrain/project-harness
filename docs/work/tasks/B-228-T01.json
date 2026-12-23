@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-228-T01",
+  "parent": "B-228",
+  "title": "A short report: jobs, coverage and token totals per repository (failing test first)",
+  "goal": "A short report: jobs, coverage and token totals per repository (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "One documented command prints jobs, coverage and token totals per repository in under 4 KB whatever the number of jobs; the full JSON stays as it is for its readers; rule-review.md names the short one."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 712,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

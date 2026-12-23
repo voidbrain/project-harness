@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-170-T01",
+  "parent": "F-170",
+  "title": "Owner decides: at most one Harness update a day per project, instead of waiting for an empty backlog",
+  "goal": "Owner decides: at most one Harness update a day per project, instead of waiting for an empty backlog",
+  "status": "planned",
+  "acceptance": [
+    "The question: may every project take the newest Harness release at most once a day, with releases marked as a safety or privacy fix at once, in place of waiting until the Harness backlog is empty and in place of taking speed releases at once? Yes, no, or keep speed releases at once",
+    "The answer is written here with its date and words; no rule changes before a yes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 712,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ],
+  "ownerLink": "docs/reviews/architecture/2026-12-23.md"
+}
