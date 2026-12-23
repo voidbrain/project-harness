@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-231-T02",
+  "parent": "B-231",
+  "title": "The Angular major of a new project follows Bricks",
+  "goal": "The Angular major of a new project follows Bricks",
+  "status": "implemented",
+  "acceptance": [
+    "docs/apply/adopt.md names the newest major Bricks supports and the command that shows it; still npx, never a global CLI",
+    "2026-12-23, implemented: Bricks 0.41.0 asks for @angular/core ^22.3.0 and the newest Angular is 22.3.4, so latest fits today but not after Angular 23"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

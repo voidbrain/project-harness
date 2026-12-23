@@ -4,10 +4,11 @@
   "parent": "F-169",
   "title": "The reviewer of a PR here gets the diff without the byte copies",
   "goal": "The reviewer of a PR here gets the diff without the byte copies",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "This repository's pull-requests guidance (a project line) gives the git diff command that leaves out the copied paths of .harness.json, whose equality with core/ check:template proves in CI; a reviewer still reads every adapted file and every core/ change",
-    "check:template passes on the reviewed head before the short diff is used; without it the reviewer reads the whole diff"
+    "check:template passes on the reviewed head before the short diff is used; without it the reviewer reads the whole diff",
+    "2026-12-23, implemented (claim fence 37): over the last 20 merges to 367d13e4 the short diff is 15% smaller. Two lines in areas.md that repeated another were merged or dropped, so the coding path of F-169-T01 does not grow"
   ],
   "dependsOn": [],
   "resources": [

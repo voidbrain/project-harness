@@ -11,6 +11,7 @@
 
 .harness/friction-session.json
 .harness/review-outcomes.json
+.harness/mine.json
 
 node_modules
 dist/
