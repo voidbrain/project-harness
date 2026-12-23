@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 25.5 h agent + 0.5 h owner across 22 open steps of 6 features and 7 other records. Generated from the task files.
+**Remaining effort:** 24.5 h agent + 0.5 h owner across 22 open steps of 6 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,9 +18,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-224-T01 — Keep a worktree whose HEAD log alone names a commit made detached (failing test first) (Planned).
+💻 **→** Next: B-224-T01 — Keep a worktree whose HEAD log alone names a commit made detached (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -30,10 +30,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-224-t01"></a>B-224-T01 — Keep a worktree whose HEAD log alone names a commit made detached (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-224-t01"></a>B-224-T01 — Keep a worktree whose HEAD log alone names a commit made detached (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #704 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -42,7 +42,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-224-T01: PR #704 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
