@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-23T09:09:36.808Z",
+  "inputs": {
+    "core/docs/agents/maintenance.md": "5678af39b733eb79c831532ffdae2428c1991e8f6c13ac7964bcc05011fadb69",
+    "core/tools/maintenance.mjs": "ce78aec45f1a9ec36e2abcf84986f25abcd6554d8351fb29741e7480057a151b",
+    "docs/agents/maintenance.md": "5678af39b733eb79c831532ffdae2428c1991e8f6c13ac7964bcc05011fadb69",
+    "docs/agents/parallel-work.md": "0e8394e9da93499923dbab6ae181bc056a90052e66d47b6bb4fbc7429e1d4a51",
+    "tools/work-items.mjs": "6769d352f1761a907420bf9150cb2fc014e5a0960733d8d746bb131568086b2a"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/maintenance.mjs",
+      "evidence": "B-227-T01: each review is a file of its own and each input is checked against its newest review, so parallel PRs on different inputs merge. Every way the check failed before still fails, with a test: a changed input, a changed policy, a review too old or in the future, an outcome without evidence. New: an input that goes back to an older reviewed text fails by name. Tests first"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-227-T01: closing a record updates its open outcome in whichever review holds it; the sweep reads the outcomes of all reviews. No outcome is dropped"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/maintenance.md",
+      "evidence": "B-227-T01: the page says where reviews are kept and that the newest one of an input decides; parallel-work.md says reviews instead of receipt. No requirement removed; wording follows the tool"
+    }
+  ]
+}
