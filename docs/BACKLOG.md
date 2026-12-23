@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 25.5 h agent + 0.5 h owner across 19 open steps of 6 features and 5 other records. Generated from the task files.
+**Remaining effort:** 27.5 h agent + 0.5 h owner across 23 open steps of 7 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -43,6 +43,49 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-224-T01: PR #704 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-167"></a>[✨ F-167](#top)
+
+**README stays true: a stricter documentation audit and a warning when it goes out of date**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-167-T01 — The audit's documentation row is checked only with a README result (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Two recent full audits marked documentation as checked while the README was wrong: NERV's of 2026-12-17 (docs/audits/2026-12-17-full.md) only checked that every npm run command named in it exists, and Clay's of 2026-12-20 left two false sentences. docs/agents/audit.md asks for README versus actual behaviour, but nothing makes the auditor show it, and no check notices an old README. A read of eleven READMEs on 2026-12-23 found at least one outdated statement in each: a version, a count, a plan already built or a feature left out. |
+| **Reproduce** | Read the documentation row of NERV's audit of 2026-12-17 beside its README of that day ("0.1 foundation", no Workshop page); run npm run check:freshness there: no line about the README. |
+| **Check** | An audit whose documentation row says checked shows its README result, and check:freshness warns about a README with an outdated version, a dead link or no change while ten features closed. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-167-t01"></a>F-167-T01 — The audit's documentation row is checked only with a README result | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #710 recorded |
+| 🟢 Small | <a id="f-167-t02"></a>F-167-T02 — check:freshness warns when the README goes out of date | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #710 recorded |
+| 🟢 Small | <a id="f-167-t03"></a>F-167-T03 — The template's pages say areas, not roadmap | — | 0 h | 0.5 h | Ready | templates-and-rules | — |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.5 h | 0 of 3 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-167.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-167-T01: PR #710 recorded · F-167-T02: PR #710 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -627,6 +670,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-225"></a>[🐞 B-225](#top)
+
+**tools/bricks-shell.mjs installs an older Bricks range than the Bricks app-shell page**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-225-T01 — The shell tool installs the range the Bricks page names (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | BRICKS_RANGE in tools/bricks-shell.mjs is ^0.34.0, which for a 0.x version stays below 0.35.0, while Bricks' docs/adoption/app-shell.md says ^0.40.0 (seen on 2026-12-23): a new project gets an old Bricks. |
+| **Reproduce** | Compare BRICKS_RANGE in tools/bricks-shell.mjs with "1. Version" in Bricks' docs/adoption/app-shell.md. |
+| **Check** | The tool installs the range the page names, without a second copy of the number that can go stale, or a check reports when the two differ. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-225-t01"></a>B-225-T01 — The shell tool installs the range the Bricks page names (failing test first) | — | 0 h | 1.5 h | Planned | templates-and-rules |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-225.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
 

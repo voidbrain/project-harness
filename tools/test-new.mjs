@@ -561,6 +561,9 @@ test('new.mjs audit writes a dated report and manifest that fail check:audits un
     /--areas/,
   );
   assert.deepEqual(checkAuditReport('# Invented\n\n## Findings\n\nNone.\n').length, 8);
+  // F-167-T01: the documentation area has its README result to fill in
+  const docs = audit(root, ['--topic', 'docs', ...base.slice(2), '--areas', 'documentation', '--reviewed', reviewed]);
+  assert.equal(JSON.parse(readFileSync(docs.manifest, 'utf8')).areas.documentation.readme, '');
 });
 
 test('new.mjs release bumps every version stamp and adds the dated CHANGELOG entry; check:template passes', async (t) => {
