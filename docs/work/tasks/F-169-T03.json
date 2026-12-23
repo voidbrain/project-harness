@@ -4,14 +4,18 @@
   "parent": "F-169",
   "title": "work:tasks asks for a filter or --all (failing test first)",
   "goal": "work:tasks asks for a filter or --all (failing test first)",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "work:tasks without an ID or --all prints one line that names work:next and --all, and exits 1; with an ID it prints that step or the record's steps; --all prints today's JSON unchanged",
     "Every caller of work:tasks in the template, the guides and the projects' scripts is found first and named in the upgrade note"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "core/docs/agents/session-start.md",
+    "docs/agents/session-start.md",
+    "tools/test-work-items.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -34,6 +38,10 @@
   "prs": [
     {
       "pr": 712,
+      "note": "recorded"
+    },
+    {
+      "pr": 713,
       "note": "recorded"
     }
   ],

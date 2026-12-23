@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-229",
+  "kind": "bug",
+  "title": "A page in docs/ that links a record or an audit fails the tool tests",
+  "priority": "P3",
+  "opened": "2026-12-23",
+  "reviewed": "2026-12-23"
+}

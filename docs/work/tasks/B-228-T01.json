@@ -4,13 +4,21 @@
   "parent": "B-228",
   "title": "A short report: jobs, coverage and token totals per repository (failing test first)",
   "goal": "A short report: jobs, coverage and token totals per repository (failing test first)",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
-    "One documented command prints jobs, coverage and token totals per repository in under 4 KB whatever the number of jobs; the full JSON stays as it is for its readers; rule-review.md names the short one."
+    "work-usage.mjs report --summary prints, per repository, jobs, jobs per coverage and the known token totals with the number of events, in under 4 KB for a store of thousands of jobs; unknown counts stay unknown, never zero",
+    "report without --summary prints exactly today's JSON; --out and the filters keep working",
+    "rule-review.md names the short command as the token review's input"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/tools/work-usage.mjs",
+    "tools/work-usage.mjs",
+    "core/docs/agents/rule-review.md",
+    "docs/agents/rule-review.md",
+    "core/docs/agents/work-usage.md",
+    "docs/agents/work-usage.md",
+    "tools/test-work-usage.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -33,6 +41,10 @@
   "prs": [
     {
       "pr": 712,
+      "note": "recorded"
+    },
+    {
+      "pr": 713,
       "note": "recorded"
     }
   ],
