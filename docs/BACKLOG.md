@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 55.75 h agent + 1 h owner across 41 open steps of 10 features and 14 other records. Generated from the task files.
+**Remaining effort:** 56.75 h agent + 1 h owner across 42 open steps of 10 features and 15 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -990,6 +990,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-233-T01: PR #720 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-234"></a>[🐞 B-234](#top)
+
+**The tool tests leave their temporary folders on the Mac**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-234-T01 — The test run removes the temporary folders it makes (Planned).
+
+| | |
+|---|---|
+| **Issue** | `tools/test-rule-load.mjs` (lines 16, 219 and 238) makes a folder per test and leaves it behind. On 2026-12-23 the owner's Mac held 1,294 `rule-load-` folders older than two days, among about 148,000 from the tests of seven projects. |
+| **Reproduce** | Count `rule-load-*` in the temporary folder, run the test file, count again. |
+| **Check** | After the test run the temporary folder holds no new folder of ours, also when a test fails. Decided and written in the step: whether the template ships one preload for every project (one temporary folder for each test file's process, removed when it exits, as nerv:B-596 does in test/fixtures/temp-folder.ts), or each project keeps its own. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-234-t01"></a>B-234-T01 — The test run removes the temporary folders it makes | — | 0 h | 1 h | Planned | later-checks | PR #721 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-234.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-234-T01: PR #721 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
