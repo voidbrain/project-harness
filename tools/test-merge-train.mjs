@@ -1643,6 +1643,22 @@ test('merge-when-green: a worktree stays when it cannot be told whether a proces
   }
 });
 
+test("merge-when-green: a merged PR's worktree stays while only its own log names a commit (B-224)", (t) => {
+  const f = setup(t, { 7: { 'a.txt': 'seven\n' } });
+  const seven = join(f.root, 'tree 7');
+  git(f.dir, 'worktree', 'add', '-q', seven, 'pr-7');
+  git(seven, 'switch', '-q', '--detach');
+  git(seven, 'commit', '-q', '--allow-empty', '-m', 'aside');
+  const aside = git(seven, 'rev-parse', 'HEAD');
+  git(seven, 'switch', '-q', 'pr-7');
+  f.state({ 7: f.pr(7) });
+  const r = f.run(['7']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, new RegExp(`#7: only the log of its worktree .* names the commit ${aside.slice(0, 9)}.*: kept`));
+  assert.ok(existsSync(seven), r.out);
+  assert.notEqual(git(f.dir, 'branch', '--list', 'pr-7'), '');
+});
+
 // B-170: the landers these tests start read a status page of their own, never githubstatus.com: a slow network
 // answer (up to 10 s a round) pushed a train test past its timeout.
 test('merge-when-green tests: the landers read a local status page, never the network (B-170)', () => {
