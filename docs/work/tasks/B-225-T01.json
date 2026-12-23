@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-225-T01",
+  "parent": "B-225",
+  "title": "The shell tool installs the range the Bricks page names (failing test first)",
+  "goal": "The shell tool installs the range the Bricks page names (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "The tool installs the range the page names, without a second copy of the number that can go stale, or a check reports when the two differ."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/bricks-shell.mjs",
+    "tools/test-bricks-shell.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

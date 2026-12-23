@@ -443,6 +443,141 @@ test('check-freshness: a reconciled project is fresh', (t) => {
   );
 });
 
+// F-167-T02: a README that went out of date is named, never failed: an old version of the project or of the harness, a
+// link to nothing or to a file that is not on main, and no change for over 14 days while 10 feature steps closed.
+const readmeProject = (t, readme, { files = {}, stamp = {} } = {}) => {
+  const dir = freshProject(t, {
+    stamp: { version: '2.2.0', workItems: { tasks: 'docs/work/tasks' }, ...stamp },
+  });
+  write(dir, {
+    'README.md': readme,
+    'package.json': { name: '@invented/garden', version: '2.3.0' },
+    '.gitignore': 'built/\n',
+    ...files,
+  });
+  commitAll(dir, 'Add the README (#1)');
+  git(dir, 'push', '-q', 'origin', 'main');
+  return dir;
+};
+const readmeLines = (dir, extra) =>
+  freshness(dir, extra)
+    .out.split('\n')
+    .filter((l) => /README/.test(l));
+const closeSteps = (dir, count, { kind = 'F', from = 1 } = {}) => {
+  for (let n = from; n < from + count; n++)
+    write(dir, {
+      [`docs/work/tasks/${kind}-001-T${String(n).padStart(2, '0')}.json`]: {
+        id: `${kind}-001-T${n}`,
+        status: 'closed',
+      },
+    });
+  commitAll(dir, `Close steps from ${from} (#2)`);
+  git(dir, 'push', '-q', 'origin', 'main');
+};
+const inDays = (n) => ({ FRESHNESS_TODAY: new Date(Date.now() + n * 86_400_000).toISOString() });
+
+test('F-167-T02: check-freshness names an outdated version of the project or the harness in the README', (t) => {
+  const dir = readmeProject(
+    t,
+    [
+      '# Garden',
+      'Version 2.1.0 waters the beds.',
+      'It follows [project-harness](https://github.com/voidbrain/project-harness) v1.9.0.',
+      'Install `@invented/garden@2.0.0`.',
+    ].join('\n\n'),
+  );
+  const lines = readmeLines(dir);
+  assert.equal(lines.length, 2, lines.join('\n'));
+  assert.match(lines[0], /^! README\.md names version 2\.1\.0, 2\.0\.0 of this project; package\.json says 2\.3\.0/);
+  assert.match(lines[1], /^! README\.md names project-harness 1\.9\.0; \.harness\.json says 2\.2\.0/);
+  assert.match(lines[1], /link to \.harness\.json instead/, 'a number is old again after the next release');
+});
+
+test('F-167-T02: current versions and version numbers of other things in the README are quiet', (t) => {
+  const dir = readmeProject(
+    t,
+    [
+      '# Garden',
+      '**Version 2.3.0** follows [project-harness v2.2.0](https://github.com/voidbrain/project-harness/tree/v2.2.0).',
+      'Since project-harness 10.5.0 the rules are split; project-harness 9.0.0 or newer is needed.',
+      'Built with Angular CLI version 22.3.0, Node 24.1.0 and `@invented/garden-tools@1.0.0`; open http://127.0.0.1:4310.',
+      'Version 2.3.0 adds drip lines; version 2.2.0 added beds.',
+      '- Version 2.2.0: beds\n- Version 1.0.0 of the protocol',
+      'The page needs the Angular CLI,\nversion 22.3.0, in a wrapped line.',
+      '```bash\nnpm i @invented/garden@1.0.0 # Version 1.0.0\n```',
+    ].join('\n\n'),
+  );
+  assert.deepEqual(readmeLines(dir), []);
+  // no package.json, or one that is never versioned (0.0.0): there is nothing to compare with
+  write(dir, { 'package.json': { name: 'garden', version: '0.0.0' }, 'README.md': 'Version 1.4.0 waters.\n' });
+  assert.deepEqual(readmeLines(dir), []);
+  rmSync(join(dir, 'package.json'));
+  assert.deepEqual(readmeLines(dir), []);
+  rmSync(join(dir, 'README.md'));
+  assert.deepEqual(readmeLines(dir), []);
+});
+
+test('F-167-T02: check-freshness names README links to nothing and to files that are not on main', (t) => {
+  const dir = readmeProject(
+    t,
+    [
+      '[guide](docs/guide.md#start) [folder](docs/) [same page](#garden) [web](https://example.invalid/a.md)',
+      '[issues](../../issues) [spaced](<docs/the plan.md>) [encoded](docs/the%20plan.md) ![shot](docs/shot.png "Shot")',
+      '[gone](docs/gone.md) [page](built/page.md)\n\n[ref]: docs/old.md',
+      '`[code](docs/no.md)`\n\n```\n[code](docs/no.md)\n```\n\n<!-- [note](docs/no.md) -->',
+    ].join('\n\n'),
+    { files: { 'docs/guide.md': 'x\n', 'docs/the plan.md': 'x\n', 'docs/shot.png': 'x', 'built/page.md': 'x\n' } },
+  );
+  const lines = readmeLines(dir);
+  assert.equal(lines.length, 2, lines.join('\n'));
+  assert.match(lines[0], /^! README\.md links to files that do not exist \(docs\/gone\.md, docs\/old\.md\)/);
+  assert.match(lines[1], /^! README\.md links to files that are not on main \(built\/page\.md\)/);
+  assert.equal(freshness(dir).code, 0, 'a warning never fails the check');
+});
+
+test('F-167-T02: a README comment is not read: one in another, and one that never closes', (t) => {
+  const dir = readmeProject(
+    t,
+    '# Garden\n\n<!-- old <!-- [a](docs/a.md) -->[gone](docs/gone.md)\n\n<!-- Version 1.0.0 -->\n\n<!-- [b](docs/b.md)\n\nVersion 1.1.0\n',
+  );
+  const lines = readmeLines(dir);
+  assert.equal(lines.length, 1, lines.join('\n'));
+  assert.match(lines[0], /do not exist \(docs\/gone\.md\)/);
+});
+
+test('F-167-T02: an unchanged README is named after 14 days and 10 closed feature steps, until a dated check', (t) => {
+  const dir = readmeProject(t, '# Garden\n\n[gone](docs/gone.md)\n', {
+    files: { 'docs/work/tasks/F-001-T90.json': { id: 'F-001-T90', status: 'closed' } }, // closed before the README
+  });
+  const aged = (days) => readmeLines(dir, inDays(days)).filter((l) => /unchanged/.test(l));
+  closeSteps(dir, 9);
+  closeSteps(dir, 5, { kind: 'B' });
+  assert.deepEqual(aged(20), [], 'nine feature steps; bug steps do not count');
+  closeSteps(dir, 1, { from: 10 });
+  assert.deepEqual(aged(13), [], 'not old enough');
+  assert.equal(aged(20).length, 1);
+  assert.match(aged(20)[0], /^! README\.md is unchanged for 20 days while 10 feature steps closed/);
+  write(dir, {
+    'README.md': '# Garden\n\n[gone](docs/gone.md)\n\n<!-- README checked 2026-10-30: nothing to change -->\n',
+  });
+  commitAll(dir, 'Check the README (#3)');
+  git(dir, 'push', '-q', 'origin', 'main');
+  assert.deepEqual(aged(20), []);
+  assert.match(readmeLines(dir, inDays(20)).join('\n'), /docs\/gone\.md/, 'the link warning stays');
+  closeSteps(dir, 10, { from: 11 });
+  assert.equal(aged(20).length, 1, 'the same limits pass again');
+});
+
+test('F-167-T02: a checkout behind main reads the published README and its links', (t) => {
+  const dir = readmeProject(t, '[gone](docs/gone.md)\n');
+  const old = git(dir, 'rev-parse', 'HEAD');
+  write(dir, { 'README.md': '[shot](docs/shot.png)\n', 'docs/shot.png': 'x' });
+  commitAll(dir, 'Repair the README (#2)');
+  git(dir, 'push', '-q', 'origin', 'main');
+  git(dir, 'reset', '-q', '--hard', old);
+  assert.deepEqual(readmeLines(dir), []);
+});
+
 // F-139-T04: a project with docs/ui-baseline.json records each reconcile's hand-built UI total in
 // conventions.uiReconciled { version, total, previous, reason? }; check:freshness fails until the reconcile of the
 // stamped version is recorded, the total matches the baseline, and it is below the previous one (or zero, or the
