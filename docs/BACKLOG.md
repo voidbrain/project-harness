@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 24.5 h agent + 0.5 h owner across 18 open steps of 6 features and 5 other records. Generated from the task files.
+**Remaining effort:** 25.5 h agent + 0.5 h owner across 19 open steps of 6 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -201,7 +201,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-155-T07 — Freeze the reconciliation log: the guard, the readers and the ledger header stop using it (Planned).
 
@@ -216,8 +216,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-155-t07"></a>F-155-T07 — Freeze the reconciliation log: the guard, the readers and the ledger header stop using it | — | 0 h | 2 h | Planned | — | [F-155-T04](#f-155-t04) | templates-and-rules | PR #699 recorded |
+| 🟢 Small | <a id="f-155-t08"></a>F-155-T08 — A closing sweep in a merge train does not write its landing into every step it names | — | 0 h | 1 h | Planned | — | — | templates-and-rules | PR #709 recorded |
 | 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T07](#f-155-t07) | — | templates-and-rules | PR #610 recorded |
-| 🟡 Medium | **Total** | 2 h (1 of 7 steps) | 0 h (0 of 7 steps recorded) | 2.5 h | 5 of 7 completed | | | | |
+| 🟡 Medium | **Total** | 2 h (1 of 8 steps) | 0 h (0 of 8 steps recorded) | 3.5 h | 5 of 8 completed | | | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -238,7 +239,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 · F-155-T03: PR #610 recorded; PR #694 split; PR #699 the change; PR #703 derived closing 2026-12-23 · F-155-T04: PR #610 recorded · F-155-T05: PR #694 the change · F-155-T06: PR #694 the change; PR #697 commit is a string; PR #703 derived closing 2026-12-23 · F-155-T07: PR #699 recorded. — |
+| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 · F-155-T03: PR #610 recorded; PR #694 split; PR #699 the change; PR #703 derived closing 2026-12-23 · F-155-T04: PR #610 recorded · F-155-T05: PR #694 the change · F-155-T06: PR #694 the change; PR #697 commit is a string; PR #703 derived closing 2026-12-23 · F-155-T07: PR #699 recorded · F-155-T08: PR #709 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
