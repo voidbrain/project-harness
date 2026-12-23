@@ -2,12 +2,12 @@
 name: fresh-context-review
 description: Run an independent, read-only fresh-context review of a diff or PR using either the design reviewer (behaviour, security, migrations, lifecycle) or mechanical reviewer (byte copies, version bumps, pure reformats). Works standalone in any repository.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Fresh-context review
 
-Version: `1.0.0` · Releases: https://github.com/voidbrain/project-harness
+Version: `1.0.1` · Releases: https://github.com/voidbrain/project-harness
 
 Review a change from a fresh context without the author's assumptions. The reviewer reports findings only and never edits, commits, pushes, approves, or merges.
 
@@ -25,7 +25,7 @@ Review a change from a fresh context without the author's assumptions. The revie
    - Security and privacy issues (secrets, personal data, path traversal, unsanitized inputs)
    - Rule violations or claims in documentation or records that the code or test output does not support
 4. Verify with read-only commands or isolated temporary-directory experiments. Never touch live data, running services, or the main checkout.
-5. Report under **500 words**:
+5. Report under **500 words** (shorten the notes first; go over it rather than leave out a blocker or a should-fix finding):
    - **Blockers** (each with a concrete failing scenario and `file:line` or command evidence)
    - **Should-fix** (with `file:line` or command evidence)
    - **Notes** and **Not verified** (explicitly state anything you could not run or verify)
@@ -34,4 +34,4 @@ Review a change from a fresh context without the author's assumptions. The revie
 
 1. Run only the exact verification commands listed in the review request (e.g. diff against source tag, formatter check, syntax check).
 2. Report each check with its exact command, observed output, and `pass`, `fail`, or `not verified`.
-3. Never report an unrun check as passed. Keep the report under **250 words**, blockers first.
+3. Never report an unrun check as passed. Keep the report under **250 words**, blockers first; go over it rather than leave out a failed or unverified check.
