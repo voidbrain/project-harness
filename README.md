@@ -82,7 +82,7 @@ Skills are optional workflow entry points. Review missing capabilities, source a
 
 | Optional file | Owns |
 |---|---|
-| `skills/apply-harness/SKILL.md` | Optional shared entry point to APPLY; client discovery/installation is separate. |
+| `skills/apply-harness/SKILL.md` | Optional shared entry point to APPLY, read from this repository; not installed. |
 | `docs/agents/skills.md` | Sharing, packaging and the skill discovery review; links its child. |
 | `docs/agents/skills-discovery.md` | Reviewed discovery of new skills (OWASP AST10 checklist), dependencies, duplicate installations and client compatibility limits. |
 
