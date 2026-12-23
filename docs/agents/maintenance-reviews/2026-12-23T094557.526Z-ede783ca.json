@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-23T09:45:57.526Z",
+  "inputs": {
+    "core/docs/agents/maintenance.md": "f52a8e8bce519239de217e76664e452cb310062939e7d39b1eeedc06918d7f96",
+    "core/tools/maintenance.mjs": "a2cc3448afda85870945d725d2ee93f01e1f711e59ba43beaa3aa20e4fd10fe4",
+    "docs/agents/maintenance.md": "f52a8e8bce519239de217e76664e452cb310062939e7d39b1eeedc06918d7f96"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/maintenance.mjs",
+      "evidence": "B-227-T01, review of #714: a target that is gone fails in the newest review and is a named warning in an older one; no review is recorded on top of one dated in the future. Both could keep the check red for good. Tests first; tools/test-enforcement.mjs 13 of 13"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/maintenance.md",
+      "evidence": "B-227-T01, review of #714: the page says what a gone target does and how a wrong date is corrected. No requirement removed"
+    }
+  ]
+}

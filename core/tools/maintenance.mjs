@@ -82,7 +82,9 @@ export function maintenance(root, args) {
   const reviewed = Object.assign({}, ...past.map(({ review }) => review.inputs));
   const reviewedPolicy = past.findLast(({ review }) => review.policy)?.review.policy;
   const changed = Object.keys(inputs).filter((path) => reviewed[path] !== inputs[path]);
+  // Refuses a row without its evidence or target; returns the rows whose target is no longer there.
   const validate = (rows) => {
+    const gone = [];
     if (!Array.isArray(rows) || !rows.length) throw Error('Review outcomes required');
     for (const row of rows) {
       if (
@@ -93,28 +95,36 @@ export function maintenance(root, args) {
       )
         throw Error('Invalid review outcome');
       if (row.disposition === 'backlog') {
+        if (!/^[BF]-\d{3}$/.test(row.target ?? '')) throw Error('Outcome must link an owning active backlog record');
         if (
-          !/^[BF]-\d{3}$/.test(row.target ?? '') ||
           !new RegExp(`^### (?:<a id="[fb]-\\d+"><\\/a>)?(?:\\[(?:✨|🐞) )?${row.target}(?:\\]\\(#top\\))?$`, 'm').test(
             readFileSync(resolve(root, 'docs/BACKLOG.md'), 'utf8'),
           )
         )
-          throw Error('Outcome must link an owning active backlog record');
+          gone.push(`Outcome must link an owning active backlog record (${row.target})`);
       } else if (row.disposition === 'implemented') {
-        if (!existsSync(safe(row.target))) throw Error('Implemented target missing');
+        if (!existsSync(safe(row.target))) gone.push(`Implemented target missing (${row.target})`);
       } else if (row.kind !== 'none') throw Error('No-change outcome must use kind none');
     }
+    return gone;
   };
+  const newest = past.at(-1);
+  // A review recorded on top would have to be dated later still, so the wrong date is corrected first.
+  if (newest && Date.parse(newest.review.reviewed) - Date.now() > 864000)
+    throw Error(
+      `${newest.path} is dated in the future: correct the date in "reviewed" (and in its file name), then run this again`,
+    );
   if (command === 'review') {
     if (!outcomes) throw Error('Provide reviewed --outcomes=PATH; the tool never invents policy');
     const given = JSON.parse(readFileSync(safe(outcomes), 'utf8'));
-    validate(given);
+    const [gone] = validate(given);
+    if (gone) throw Error(gone);
     const recorded = new Set(past.flatMap(({ review }) => review.outcomes.map((row) => JSON.stringify(row))));
     const fresh = given.filter((row) => !recorded.has(JSON.stringify(row)));
     const result = {
       schemaVersion: 1,
       // Always after the reviews it follows, so it decides for its inputs.
-      reviewed: new Date(Math.max(Date.now(), Date.parse(past.at(-1)?.review.reviewed ?? 0) + 1)).toISOString(),
+      reviewed: new Date(Math.max(Date.now(), Date.parse(newest?.review.reviewed ?? 0) + 1)).toISOString(),
       ...(reviewedPolicy === policy ? {} : { policy }),
       inputs: Object.fromEntries(changed.map((path) => [path, inputs[path]])),
       measurements: friction(root, ['report']),
@@ -133,12 +143,15 @@ export function maintenance(root, args) {
     writeFileSync(resolve(root, REVIEWS, `${name}.json`), text, { flag: 'wx' });
     return result;
   }
-  const last = past.at(-1)?.review;
+  const last = newest?.review;
   if (!last) throw Error('Maintenance review missing: review evidence, then record review');
-  for (const { review } of past) validate(review.outcomes);
+  // As with the single file, a target must exist in the newest review and a new review clears it; in an older one it
+  // is only named, or a record closed in a parallel PR would fail this check for good.
+  const warnings = past.flatMap(({ path, review }) => validate(review.outcomes).map((gone) => `${path}: ${gone}`));
+  const current = warnings.find((warning) => warning.startsWith(`${newest.path}: `));
+  if (current) throw Error(`${current}: review it, then record review`);
   const age = (Date.now() - Date.parse(last.reviewed)) / 86400000;
   const why = [
-    ...(age < -0.01 ? ['the newest review is dated in the future'] : []),
     ...(age > cfg.reviewDays ? [`stale: no review in the last ${cfg.reviewDays} days`] : []),
     ...(reviewedPolicy === policy ? [] : ['policy changed']),
     ...(changed.length ? [`inputs changed: ${changed.join(', ')}`] : []),
@@ -152,6 +165,7 @@ export function maintenance(root, args) {
     enabled: true,
     reviewed: last.reviewed,
     outcomes: past.flatMap(({ review }) => review.outcomes),
+    ...(warnings.length ? { warnings } : {}),
     measurementSamples: last.measurements.samples,
     note: 'Evidence structure/freshness verified; semantic correctness requires review',
   };
@@ -173,9 +187,9 @@ if (isMain()) {
     // F-123-T02: live views are checked against a fresh local build too; F-140-T01: unset means built
     if (items?.enabled && ['built', 'live'].includes(items.views ?? 'built'))
       (await import('./work-items.mjs')).buildView(home);
-    console.log(
-      JSON.stringify(maintenance(fileURLToPath(new URL('..', import.meta.url)), process.argv.slice(2)), null, 2),
-    );
+    const result = maintenance(fileURLToPath(new URL('..', import.meta.url)), process.argv.slice(2));
+    console.log(JSON.stringify(result, null, 2));
+    for (const warning of result.warnings ?? []) console.warn(`! ${warning}`);
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;
