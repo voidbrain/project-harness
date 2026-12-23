@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-227-T01",
+  "parent": "B-227",
+  "title": "Keep each review as its own file and check each input against the reviews (failing test first)",
+  "goal": "Keep each review as its own file and check each input against the reviews (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "Two PRs that change and review different inputs merge in any order without a conflict, and the check passes on the result. A changed input nobody reviewed, a changed policy, an outcome without evidence and a review older than reviewDays still fail, each with a test."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
