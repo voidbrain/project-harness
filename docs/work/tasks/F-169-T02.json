@@ -4,14 +4,14 @@
   "parent": "F-169",
   "title": "The reviewer of a PR here gets the diff without the byte copies",
   "goal": "The reviewer of a PR here gets the diff without the byte copies",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "This repository's pull-requests guidance (a project line) gives the git diff command that leaves out the copied paths of .harness.json, whose equality with core/ check:template proves in CI; a reviewer still reads every adapted file and every core/ change",
     "check:template passes on the reviewed head before the short diff is used; without it the reviewer reads the whole diff"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "docs/agents/pull-requests.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -34,6 +34,10 @@
   "prs": [
     {
       "pr": 712,
+      "note": "recorded"
+    },
+    {
+      "pr": 713,
       "note": "recorded"
     }
   ],

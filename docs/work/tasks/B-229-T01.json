@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-229-T01",
+  "parent": "B-229",
+  "title": "The test copies keep a stand-in for each file they leave out and a page links (failing test first)",
+  "goal": "The test copies keep a stand-in for each file they leave out and a page links (failing test first)",
+  "status": "planned",
+  "acceptance": [
+    "A page that links an existing record or audit passes the tool tests; a link to a file that exists nowhere still fails check:template here and in the copies."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 713,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

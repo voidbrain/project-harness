@@ -4,7 +4,7 @@
   "parent": "F-169",
   "title": "rule-load adds up a named path of pages, starting with claim, change and PR (failing test first)",
   "goal": "rule-load adds up a named path of pages, starting with claim, change and PR (failing test first)",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "rule-load prints one line for a path of pages named in rules.paths (.harness.json), its total and its budget; --check warns over the budget, --strict fails, as for a trigger; a page named twice counts once",
     "This repository names the coding path (AGENTS, CLAUDE, session start, parallel work, claims, pull requests, BACKLOG-RULES, steps, step fields, areas), about 14,400 tokens on 2026-12-23; the budget starts at the measured value, so it can only stop growth",
@@ -12,7 +12,10 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/tools/rule-load.mjs",
+    "tools/rule-load.mjs",
+    "tools/test-rule-load.mjs",
+    ".harness.json"
   ],
   "capabilities": [
     "bounded-edit"
@@ -35,6 +38,10 @@
   "prs": [
     {
       "pr": 712,
+      "note": "recorded"
+    },
+    {
+      "pr": 713,
       "note": "recorded"
     }
   ],

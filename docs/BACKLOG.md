@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 49 h agent + 1 h owner across 34 open steps of 10 features and 9 other records. Generated from the task files.
+**Remaining effort:** 49.5 h agent + 1 h owner across 35 open steps of 10 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -197,7 +197,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) (Planned).
+💻 **→** Next: B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) (Ready).
 
 | | |
 |---|---|
@@ -209,7 +209,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-227-t01"></a>B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) | — | 0 h | 4 h | Planned | agent-speed | PR #712 recorded |
+| 🟡 Medium | <a id="b-227-t01"></a>B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) | — | 0 h | 4 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
 
 <details>
@@ -219,7 +219,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-227-T01: PR #712 recorded. — |
+| PR / evidence | Steps: B-227-T01: PR #712 recorded; PR #713 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
@@ -334,7 +334,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) (Planned).
+💻 **→** Next: F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) (Ready).
 
 | | |
 |---|---|
@@ -346,9 +346,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-169-t01"></a>F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) | — | 0 h | 2 h | Planned | agent-speed | PR #712 recorded |
-| 🟢 Small | <a id="f-169-t02"></a>F-169-T02 — The reviewer of a PR here gets the diff without the byte copies | — | 0 h | 0.5 h | Planned | agent-speed | PR #712 recorded |
-| 🟢 Small | <a id="f-169-t03"></a>F-169-T03 — work:tasks asks for a filter or --all (failing test first) | — | 0 h | 1 h | Planned | agent-speed | PR #712 recorded |
+| 🟡 Medium | <a id="f-169-t01"></a>F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) | — | 0 h | 2 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
+| 🟢 Small | <a id="f-169-t02"></a>F-169-T02 — The reviewer of a PR here gets the diff without the byte copies | — | 0 h | 0.5 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
+| 🟢 Small | <a id="f-169-t03"></a>F-169-T03 — work:tasks asks for a filter or --all (failing test first) | — | 0 h | 1 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3.5 h | 0 of 3 completed | | |
 
 <details>
@@ -358,7 +358,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-169-T01: PR #712 recorded · F-169-T02: PR #712 recorded · F-169-T03: PR #712 recorded. — |
+| PR / evidence | Steps: F-169-T01: PR #712 recorded; PR #713 recorded · F-169-T02: PR #712 recorded; PR #713 recorded · F-169-T03: PR #712 recorded; PR #713 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
@@ -835,6 +835,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-229"></a>[🐞 B-229](#top)
+
+**A page in docs/ that links a record or an audit fails the tool tests**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-229-T01 — The test copies keep a stand-in for each file they leave out and a page links (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | tools/test-new.mjs copies this repository without its live records, tasks and audits (LIVE in tools/fixture-records.mjs), then four tests run check:template on the copy, which reports each link to a left-out file as broken. check:template on the repository itself passes, so the author sees the failure only in CI. Seen on #712 (2026-12-23): two review pages with seven such links failed four tests; the pages now name records without links, though the review procedure asks for linked records. |
+| **Reproduce** | Add a page docs/reviews/token/2099-01-01.md with a link to an existing record under docs/work/records/, then run node --test --test-name-pattern=F-149-T02 tools/test-new.mjs: it fails with 'broken link'. |
+| **Check** | A page that links an existing record or audit passes the tool tests; a link to a file that exists nowhere still fails check:template here and in the copies. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-229-t01"></a>B-229-T01 — The test copies keep a stand-in for each file they leave out and a page links (failing test first) | — | 0 h | 0.5 h | Planned | templates-and-rules | PR #713 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-229.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-229-T01: PR #713 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
 ### <a id="f-149"></a>[✨ F-149](#top)
 
 **2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check**
@@ -936,7 +977,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) (Planned).
+💻 **→** Next: B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) (Ready).
 
 | | |
 |---|---|
@@ -948,7 +989,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-228-t01"></a>B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) | — | 0 h | 1.5 h | Planned | agent-speed | PR #712 recorded |
+| 🟡 Medium | <a id="b-228-t01"></a>B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) | — | 0 h | 1.5 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -958,7 +999,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-228-T01: PR #712 recorded. — |
+| PR / evidence | Steps: B-228-T01: PR #712 recorded; PR #713 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
