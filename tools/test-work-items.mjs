@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, cpSync, symlinkSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  existsSync,
+  cpSync,
+  symlinkSync,
+} from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -2536,8 +2546,10 @@ test('B-173: close moves a maintenance outcome the record owns to implemented, s
   ]);
   maintenance(root, ['review', '--outcomes=outcomes.json']);
   await closeRecord(root, config, 'F-001', closeOptions);
-  const receipt = JSON.parse(readFileSync(join(root, 'docs/agents/maintenance-review.json'), 'utf8'));
-  assert.deepEqual(receipt.outcomes, [
+  // B-227 (deliberate change): each review is a file of its own.
+  const dir = join(root, 'docs/agents/maintenance-reviews');
+  const review = JSON.parse(readFileSync(join(dir, readdirSync(dir)[0]), 'utf8'));
+  assert.deepEqual(review.outcomes, [
     {
       kind: 'rule',
       disposition: 'implemented',
