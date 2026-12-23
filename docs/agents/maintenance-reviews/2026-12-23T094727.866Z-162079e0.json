@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-23T09:46:45.387Z",
+  "reviewed": "2026-12-23T09:47:27.866Z",
   "inputs": {
-    "core/docs/agents/maintenance.md": "987d21491d5b322ba43066a664e7a8c3c4a8693f69a69aa329f1dae8aba03ddf",
+    "core/docs/agents/maintenance.md": "d1b5356ce8c755179b6f9b0c683f207cd66a18df02923750ee1fededf4cf8597",
     "core/tools/maintenance.mjs": "a2cc3448afda85870945d725d2ee93f01e1f711e59ba43beaa3aa20e4fd10fe4",
-    "docs/agents/maintenance.md": "987d21491d5b322ba43066a664e7a8c3c4a8693f69a69aa329f1dae8aba03ddf"
+    "docs/agents/maintenance.md": "d1b5356ce8c755179b6f9b0c683f207cd66a18df02923750ee1fededf4cf8597"
   },
   "measurements": {
     "samples": 3,
