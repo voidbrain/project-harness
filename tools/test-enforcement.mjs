@@ -11,7 +11,7 @@ import {
   copyFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { maintenance } from './maintenance.mjs';
 import { friction } from './friction.mjs';
@@ -163,12 +163,45 @@ test('B-227: a changed policy, a future review and a review without evidence fai
   let undo = edit(first, { outcomes: [{ kind: 'none', disposition: 'no-change', evidence: ' ' }] });
   assert.throws(check, /Invalid review outcome/, 'in an old review too');
   undo();
-  undo = edit(first, { outcomes: [{ kind: 'tool', disposition: 'implemented', target: 'gone.mjs', evidence: 'x' }] });
-  assert.throws(check, /Implemented target missing/);
-  undo();
   undo = edit(last, { reviewed: new Date(Date.now() + 86400000).toISOString() });
   assert.throws(check, /future/);
   undo();
+  assert.equal(check().enabled, true);
+});
+test('B-227: a target that is gone fails in the newest review and is named in an older one; a new review clears it', (t) => {
+  const { root, review, check } = reviewed(t);
+  put(root, 'tool.mjs', 'x\n');
+  put(root, 'docs/BACKLOG.md', '### F-100\n');
+  review('Built', { kind: 'tool', disposition: 'implemented', target: 'tool.mjs' });
+  review('Planned', { kind: 'tool', disposition: 'backlog', target: 'F-100' });
+  assert.equal(check().warnings, undefined);
+  const [built, planned] = reviewFiles(root).map((file) => relative(root, file));
+  put(root, 'docs/BACKLOG.md', '### F-101\n');
+  assert.throws(
+    check,
+    (e) => e.message.includes(planned) && /owning active backlog record \(F-100\).*record review/.test(e.message),
+  );
+  rmSync(join(root, 'tool.mjs'));
+  review('Looked at both');
+  const { warnings } = check();
+  assert.equal(warnings.length, 2, 'older reviews keep the finding visible');
+  assert.ok(warnings[0].includes(built) && /Implemented target missing \(tool\.mjs\)/.test(warnings[0]));
+  assert.ok(warnings[1].includes(planned));
+});
+test('B-227: no review is recorded on top of one dated in the future; its corrected date clears it', (t) => {
+  const { root, review, check } = reviewed(t);
+  review('Wrong clock');
+  const [file] = reviewFiles(root);
+  const right = readFileSync(file, 'utf8');
+  writeFileSync(
+    file,
+    JSON.stringify({ ...JSON.parse(right), reviewed: new Date(Date.now() + 86400000).toISOString() }),
+  );
+  const named = (e) => e.message.includes(relative(root, file)) && /dated in the future/.test(e.message);
+  assert.throws(check, named);
+  assert.throws(() => review('Again'), named);
+  assert.equal(reviewFiles(root).length, 1);
+  writeFileSync(file, right);
   assert.equal(check().enabled, true);
 });
 test('B-227: the single receipt of earlier releases counts as the first review and is never written again', (t) => {
