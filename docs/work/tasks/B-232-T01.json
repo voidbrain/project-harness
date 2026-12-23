@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-232-T01",
+  "parent": "B-232",
+  "title": "Say where component links go in a JSON record",
+  "goal": "Say where component links go in a JSON record",
+  "status": "implemented",
+  "acceptance": [
+    "The guide names the components list for JSON records and keeps the table row for a hand-written ledger; check:template and rule-load pass.",
+    "2026-12-23, implemented: the guide names the components list of a JSON record, and the table row for a hand-written ledger; two lines shortened to stay in the rule budget"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/agents/solution-profile.md",
+    "docs/agents/solution-profile.md",
+    "solution/docs/SOLUTION.md",
+    "docs/apply/optional-a.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 718,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

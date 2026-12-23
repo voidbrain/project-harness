@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 53.5 h agent + 1 h owner across 37 open steps of 10 features and 11 other records. Generated from the task files.
+**Remaining effort:** 55.25 h agent + 1 h owner across 39 open steps of 10 features and 13 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -918,6 +918,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-232"></a>[🐞 B-232](#top)
+
+**The solution guide puts component links where a JSON record refuses them**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-232-T01 — Say where component links go in a JSON record (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | core/docs/agents/solution-profile.md tells the coordinator to add a Components table row in a record's details. For a record kept as JSON and prose, check:work refuses it: 'prose holds a table; its fields belong in <ID>.json'. The links belong in the record's components list; the built ledger makes the row from it. Found in the review of coordinator#501. |
+| **Reproduce** | Add the row '\| Components \| client:F-012 \|' under a table head to docs/work/records/<ID>.md and run npm run check:work. |
+| **Check** | The guide and the solution template's page (solution/docs/SOLUTION.md) name the components list for JSON records and keep the table row for a hand-written ledger; check:template and rule-load pass. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-232-t01"></a>B-232-T01 — Say where component links go in a JSON record | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #718 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-232.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-232-T01: PR #718 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
 ### <a id="f-149"></a>[✨ F-149](#top)
 
 **2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check**
@@ -1042,6 +1083,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-228-T01: PR #712 recorded; PR #713 recorded; PR #716 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-231"></a>[🐞 B-231](#top)
+
+**The reviewers' word limits, a stale area row and the skill's install advice, from a prompt audit**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-231-T01 — Judge the audit's four findings and apply what holds (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | On 2026-12-23 the owner ran Claude Code's /doctor prompt-audit in this repository. Of its 18 findings four concern this repository. (1) The AGENTS.md area table names core/ and angular/ as template content and leaves out solution/. (5) design-reviewer has a limit of 500 words and mechanical-reviewer one of 250: a fixed limit can push a reviewer to drop findings on a large change. (13) The guides leave room for installing apply-harness, which is marked repo-only; an installed copy from 2026-11-28 had drifted and nothing compares it. (14) No page says how a new Angular project starts, and two installed skills disagree. The owner chose npx. |
+| **Reproduce** | Read the area table in AGENTS.md; the last line of core/.claude/agents/design-reviewer.md and mechanical-reviewer.md; 'Locate and share' in core/docs/agents/skills.md; search docs/apply for how a new Angular project starts. |
+| **Check** | The area table names solution/; the reviewers' limits are kept or replaced on the evidence of a comparison on 3 past PRs each, reported in this record; no guide advises installing apply-harness; docs/apply/adopt.md says how a new Angular project starts; check:template passes. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-231-t01"></a>B-231-T01 — Judge the audit's four findings and apply what holds | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #718 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-231.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-231-T01: PR #718 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |

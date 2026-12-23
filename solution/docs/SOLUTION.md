@@ -14,7 +14,7 @@ This repository owns solution outcomes, architecture, shared contracts and integ
 
 ## Work tracking
 
-Use ordinary B-/F- IDs in this repository's backlog. A solution record's Issue, next action and closure describe coordination, contracts or integration owned here. Add `| Components | component:F-001, other:B-002 |` to its metadata table to link implementation work. Use exact manifest IDs. A component may link back using a `Solution` metadata field; do not copy statuses or histories between ledgers.
+Use ordinary B-/F- IDs in this repository's backlog. A solution record's Issue, next action and closure describe coordination, contracts or integration owned here. To link implementation work, name it in the JSON record's `components` list, `["component:F-001", "other:B-002"]`; in a hand-written ledger, in the row `| Components | component:F-001, other:B-002 |`. Use exact manifest IDs. A component may link back using a `Solution` metadata field; do not copy statuses or histories between ledgers.
 
 The owner's order across repositories, if any, is [solution-order.json](solution-order.json) (solution profile, "Solution order", holds the rules). Replace the example with real references, or remove `order` from .solution.json if the owner sets none. Run `node tools/solution.mjs check` for local snapshots. Add `--remote` to resolve component refs through GitHub; configure an appropriately scoped `GH_TOKEN` locally for private repositories. Never commit credentials. Failed sources produce a failing exit status. The coordinator-only procedure: [solution refresh](agents/solution-refresh.md) (verification, how backlogs are read, the live index, adoption in CI).
 

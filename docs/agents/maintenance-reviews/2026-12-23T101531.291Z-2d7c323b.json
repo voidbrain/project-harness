@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-23T10:15:31.291Z",
+  "inputs": {
+    "AGENTS.md": "2d15a1ae5244d15a5531fc7e6002e56a7caec6cbdb76d8822a048059363aaa8c",
+    "docs/agents/areas.md": "192e5e7d0b19fd7a4698987781e21618a345414fa5a36ec16315415f3ff052fa",
+    "docs/agents/skills.md": "3ff1b8e6f03cdedcfe560b91a0dece8edf21bf13559b814ce6db78bda1d6f332",
+    "docs/agents/solution-profile.md": "7ca30ed1b6958c083e571ea26e405b764fdb4683fb13c6399c070ea0526da752",
+    "docs/apply/adopt.md": "9cd10c047d9f9a9be46603ef2cf65c0568d98cfec50a2d3cd6390289783b09fd",
+    "docs/apply/optional-a.md": "bcbcaa3bca6c37e095e1cf22b732c692e2087828e23727f032656fa797922f20"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "B-231-T01: the area table names solution/; docs/apply/adopt.md says how a new Angular project starts; the guides no longer leave room for installing apply-harness. The reviewers keep their word limits, with a line that no blocker, should-fix finding or failed check is left out (comparison on three changes each in the record). No rule removed"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/solution-profile.md",
+      "evidence": "B-232-T01: component links of a JSON record go in its components list, as check:work requires; the table row stays for a hand-written ledger. A history note was dropped for the budget, no rule"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-231",
+  "kind": "bug",
+  "title": "The reviewers' word limits, a stale area row and the skill's install advice, from a prompt audit",
+  "priority": "P3",
+  "opened": "2026-12-23",
+  "reviewed": "2026-12-23"
+}
