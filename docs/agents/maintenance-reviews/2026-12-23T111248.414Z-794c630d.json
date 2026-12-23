@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-23T11:12:48.414Z",
+  "inputs": {
+    "docs/agents/areas.md": "de81c7231295dc2b928abe0a5deeddbadaa650454d86e99c71a553ac1b303f98",
+    "docs/apply/adopt.md": "09c95466affef068f1e77e56867e7218d1a705dc501e24ecb9ab4c2b3abd6be4"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/pull-requests.md",
+      "evidence": "F-169-T02: a project line lets the reviewer leave out byte copies once check:template passes on the reviewed head; every adapted file and core/ change is still read, and the whole diff without that check. areas.md: two repeated lines merged, one historical lesson whose rule stands in the ownership review dropped"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/adopt.md",
+      "evidence": "B-231-T02: a new Angular project starts with the newest major Bricks supports, and the command that shows it; still npx, never a global CLI"
+    }
+  ]
+}
