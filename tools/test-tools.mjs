@@ -490,6 +490,7 @@ test('F-167-T02: check-freshness names an outdated version of the project or the
   assert.equal(lines.length, 2, lines.join('\n'));
   assert.match(lines[0], /^! README\.md names version 2\.1\.0, 2\.0\.0 of this project; package\.json says 2\.3\.0/);
   assert.match(lines[1], /^! README\.md names project-harness 1\.9\.0; \.harness\.json says 2\.2\.0/);
+  assert.match(lines[1], /link to \.harness\.json instead/, 'a number is old again after the next release');
 });
 
 test('F-167-T02: current versions and version numbers of other things in the README are quiet', (t) => {

@@ -260,16 +260,28 @@ test('F-167-T01: a checked documentation area without a README result is blocked
     const all = () => Object.fromEntries(AUDIT_AREAS.map((a) => [a, value()]));
     report(root, 'full', 'full', '2026-12-20T00:00:00.000Z', all());
     assert.equal(auditStatus(root, Date.UTC(2026, 11, 21)).areas.documentation.status, 'fresh', 'an earlier report');
+    // a project on the release before this rule still audits the old way in December
+    report(root, 'full', 'full', '2026-12-31T00:00:00.000Z', all());
+    assert.equal(auditStatus(root, Date.UTC(2027, 0, 1)).areas.documentation.status, 'fresh', 'before 1 January');
     report(root, 'full', 'full', '2027-01-02T00:00:00.000Z', all());
     const missing = auditStatus(root, later);
     assert.equal(missing.areas.documentation.status, 'blocked');
     assert.match(missing.areas.documentation.blocker, /README/);
     assert.deepEqual(missing.due, ['documentation']);
-    assert.match(missing.lastFull.report, /2026-12-20/, 'not a complete full audit');
+    assert.match(missing.lastFull.report, /2026-12-31/, 'not a complete full audit');
     report(root, 'docs', 'scoped', '2027-01-03T00:00:00.000Z', {
       documentation: { ...value(), limits: 'The README was not compared.' },
     });
     assert.equal(auditStatus(root, later).areas.documentation.status, 'fresh', 'the README stands under limits');
+    for (const [limits, status] of [
+      ['README commands exist; nothing else missing', 'blocked'],
+      ['No README problems. The guides were not compared.', 'blocked'],
+      ['Not compared: README.md and the clips', 'fresh'],
+      ['README.md not compared, no access to npm', 'fresh'],
+    ]) {
+      report(root, 'docs', 'scoped', '2027-01-03T12:00:00.000Z', { documentation: { ...value(), limits } });
+      assert.equal(auditStatus(root, later).areas.documentation.status, status, limits);
+    }
     report(root, 'docs', 'scoped', '2027-01-04T00:00:00.000Z', { documentation: { ...value(), readme: ' ' } });
     assert.equal(auditStatus(root, later).areas.documentation.status, 'blocked', 'an empty result is none');
     report(root, 'docs', 'scoped', '2027-01-04T01:00:00.000Z', {
