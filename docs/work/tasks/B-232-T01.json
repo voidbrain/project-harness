@@ -4,10 +4,11 @@
   "parent": "B-232",
   "title": "Say where component links go in a JSON record",
   "goal": "Say where component links go in a JSON record",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The guide names the components list for JSON records and keeps the table row for a hand-written ledger; check:template and rule-load pass.",
-    "2026-12-23, implemented: the guide names the components list of a JSON record, and the table row for a hand-written ledger; two lines shortened to stay in the rule budget"
+    "2026-12-23, implemented: the guide names the components list of a JSON record, and the table row for a hand-written ledger; two lines shortened to stay in the rule budget",
+    "2026-12-23, closed: #718 merged with green CI and an approved fresh-context review; ships in 14.15.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "agentHours": 0,
+    "estimateAgentHours": 0.25
   },
   "category": "docs",
   "prs": [

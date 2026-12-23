@@ -4,10 +4,11 @@
   "parent": "B-231",
   "title": "The Angular major of a new project follows Bricks",
   "goal": "The Angular major of a new project follows Bricks",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "docs/apply/adopt.md names the newest major Bricks supports and the command that shows it; still npx, never a global CLI",
-    "2026-12-23, implemented: Bricks 0.41.0 asks for @angular/core ^22.3.0 and the newest Angular is 22.3.4, so latest fits today but not after Angular 23"
+    "2026-12-23, implemented: Bricks 0.41.0 asks for @angular/core ^22.3.0 and the newest Angular is 22.3.4, so latest fits today but not after Angular 23",
+    "2026-12-23, closed: #720 merged with green CI and an approved fresh-context review; ships in 14.15.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "agentHours": 0,
+    "estimateAgentHours": 0.25
   },
   "category": "docs",
   "prs": [

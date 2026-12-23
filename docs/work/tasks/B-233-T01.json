@@ -4,10 +4,11 @@
   "parent": "B-233",
   "title": "Remove the stray file and ignore it",
   "goal": "Remove the stray file and ignore it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "git ls-files .harness is empty; the file is ignored; check:template passes.",
-    "2026-12-23, implemented: removed and ignored; no reader found in the tree"
+    "2026-12-23, implemented: removed and ignored; no reader found in the tree",
+    "2026-12-23, closed: #720 merged with green CI and an approved fresh-context review; ships in 14.15.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "agentHours": 0,
+    "estimateAgentHours": 0.25
   },
   "category": "code",
   "prs": [

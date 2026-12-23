@@ -4,12 +4,13 @@
   "parent": "F-169",
   "title": "rule-load adds up a named path of pages, starting with claim, change and PR (failing test first)",
   "goal": "rule-load adds up a named path of pages, starting with claim, change and PR (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "rule-load prints one line for a path of pages named in rules.paths (.harness.json), its total and its budget; --check warns over the budget, --strict fails, as for a trigger; a page named twice counts once",
     "This repository names the coding path (AGENTS, CLAUDE, session start, parallel work, claims, pull requests, BACKLOG-RULES, steps, step fields, areas), about 14,400 tokens on 2026-12-23; the budget starts at the measured value, so it can only stop growth",
     "No page text changes in this step",
-    "2026-12-23, implemented (claim fence 36), test first. This repository's path is held to 14,525 tokens, measured after #718. For the upgrade note: rules.paths is optional"
+    "2026-12-23, implemented (claim fence 36), test first. This repository's path is held to 14,525 tokens, measured after #718. For the upgrade note: rules.paths is optional",
+    "2026-12-23, closed: #719 merged with green CI and an approved fresh-context review; ships in 14.15.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,10 +31,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 2
+    "agentHours": 0,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [

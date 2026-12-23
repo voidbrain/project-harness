@@ -4,7 +4,7 @@
   "parent": "B-227",
   "title": "Keep each review as its own file and check each input against the reviews (failing test first)",
   "goal": "Keep each review as its own file and check each input against the reviews (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "maintenance.mjs review writes a new file for each review; it records the hash of each input that changed since that input's newest review, the policy hash when the policy changed, and the outcomes. It never rewrites an earlier review; the committed maintenance-review.json stays readable as the first one, so a project needs no migration",
     "Two branches that change and review different inputs merge in either order without a conflict, and check passes on the result (test on a real Git merge)",
@@ -12,7 +12,8 @@
     "work-items close and worktree-sweep, which read the outcomes, read all reviews; no recorded outcome is lost",
     "The upgrade note, written with the release like every one, names the readers outside the template that read maintenance-review.json, and says that a project takes the release only once its solution's coordinator reads both places: 🚦 coordinator:F-065 (coordinator session, 2026-12-23)",
     "2026-12-23, implemented (claim fence 33), tests first: the six maintenance tests fail with main's tool and pass now, a real merge of two branches in both orders among them; work-items close and the sweep read all reviews. This PR's own review is the first file in docs/agents/maintenance-reviews/",
-    "2026-12-23, review of #714: CHANGES at 7c7752a8, fixed with failing tests first: a gone target or a wrong clock no longer keeps the check red for good; the limits of the removed-file check are stated"
+    "2026-12-23, review of #714: CHANGES at 7c7752a8, fixed with failing tests first: a gone target or a wrong clock no longer keeps the check red for good; the limits of the removed-file check are stated",
+    "2026-12-23, closed: #714 merged with green CI and an approved fresh-context review; ships in 14.15.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,10 +41,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 4
+    "agentHours": 0,
+    "estimateAgentHours": 4
   },
   "category": "code",
   "prs": [
@@ -58,6 +60,10 @@
     {
       "pr": 714,
       "note": "recorded"
+    },
+    {
+      "pr": 722,
+      "note": "release 14.15.0"
     }
   ],
   "areas": [
