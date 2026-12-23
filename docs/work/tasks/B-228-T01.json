@@ -4,11 +4,12 @@
   "parent": "B-228",
   "title": "A short report: jobs, coverage and token totals per repository (failing test first)",
   "goal": "A short report: jobs, coverage and token totals per repository (failing test first)",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "work-usage.mjs report --summary prints, per repository, jobs, jobs per coverage and the known token totals with the number of events, in under 4 KB for a store of thousands of jobs; unknown counts stay unknown, never zero",
     "report without --summary prints exactly today's JSON; --out and the filters keep working",
-    "rule-review.md names the short command as the token review's input"
+    "rule-review.md names the short command as the token review's input",
+    "2026-12-23, implemented (claim fence 34), test first: --summary fails with main's tool and passes now, the 31 other usage tests unchanged; on this machine's store of about 3,850 jobs it prints 1.9 KB"
   ],
   "dependsOn": [],
   "resources": [
@@ -45,6 +46,10 @@
     },
     {
       "pr": 713,
+      "note": "recorded"
+    },
+    {
+      "pr": 716,
       "note": "recorded"
     }
   ],

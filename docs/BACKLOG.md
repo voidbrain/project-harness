@@ -1017,9 +1017,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) (Ready).
+💻 **→** Next: B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1031,7 +1031,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-228-t01"></a>B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) | — | 0 h | 1.5 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
+| 🟡 Medium | <a id="b-228-t01"></a>B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) | — | 0 h | 1.5 h | Implemented; verification pending | agent-speed | PR #712 recorded; PR #713 recorded; PR #716 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -1041,7 +1041,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-228-T01: PR #712 recorded; PR #713 recorded. — |
+| PR / evidence | Steps: B-228-T01: PR #712 recorded; PR #713 recorded; PR #716 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
