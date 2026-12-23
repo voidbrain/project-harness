@@ -4,11 +4,12 @@
   "parent": "F-169",
   "title": "The reviewer of a PR here gets the diff without the byte copies",
   "goal": "The reviewer of a PR here gets the diff without the byte copies",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "This repository's pull-requests guidance (a project line) gives the git diff command that leaves out the copied paths of .harness.json, whose equality with core/ check:template proves in CI; a reviewer still reads every adapted file and every core/ change",
     "check:template passes on the reviewed head before the short diff is used; without it the reviewer reads the whole diff",
-    "2026-12-23, implemented (claim fence 37): for `git diff 367d13e4~20 367d13e4` the short diff is 15% smaller (482,699 of 565,031 characters). Two lines in areas.md that repeated another were merged or dropped, so the coding path of F-169-T01 does not grow"
+    "2026-12-23, implemented (claim fence 37): for `git diff 367d13e4~20 367d13e4` the short diff is 15% smaller (482,699 of 565,031 characters). Two lines in areas.md that repeated another were merged or dropped, so the coding path of F-169-T01 does not grow",
+    "2026-12-23, closed: #720 merged with green CI and an approved fresh-context review; ships in 14.15.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "agentHours": 0,
+    "estimateAgentHours": 0.5
   },
   "category": "docs",
   "prs": [
