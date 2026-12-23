@@ -4,13 +4,14 @@
   "parent": "B-227",
   "title": "Keep each review as its own file and check each input against the reviews (failing test first)",
   "goal": "Keep each review as its own file and check each input against the reviews (failing test first)",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "maintenance.mjs review writes a new file for each review; it records the hash of each input that changed since that input's newest review, the policy hash when the policy changed, and the outcomes. It never rewrites an earlier review; the committed maintenance-review.json stays readable as the first one, so a project needs no migration",
     "Two branches that change and review different inputs merge in either order without a conflict, and check passes on the result (test on a real Git merge)",
     "check still fails, each with a test: an input changed after its newest review, also when it goes back to an older reviewed text; an input no review names; a changed policy; an outcome without evidence or target in any review; no review within reviewDays; a review dated in the future; a removed review file. The failure names the inputs concerned",
     "work-items close and worktree-sweep, which read the outcomes, read all reviews; no recorded outcome is lost",
-    "The upgrade note names the readers outside the template that read maintenance-review.json (the coordinator's project health)"
+    "The upgrade note names the readers outside the template that read maintenance-review.json, and says that a project takes the release only once its solution's coordinator reads both places: 🚦 coordinator:F-065 (coordinator session, 2026-12-23)",
+    "2026-12-23, implemented (claim fence 33), tests first: the six maintenance tests fail with main's tool and pass now, a real merge of two branches in both orders among them; work-items close and the sweep read all reviews. This PR's own review is the first file in docs/agents/maintenance-reviews/"
   ],
   "dependsOn": [],
   "resources": [
