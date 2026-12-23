@@ -11,7 +11,7 @@
     "Without that result the row is \"blocked\", or the README is named under its limits",
     "The template's pages and this repository's copies say the same; it is a rule change, so the PR says so and docs/agents/behaviour-checks.md (\"When a run is required\") is followed",
     "2026-12-23, implemented: the rule in audit.md, what the result holds in audit-outputs.md, and a readme field that npm run new -- audit writes. check:audits counts a checked documentation area reviewed from 2027-01-01 with neither that field nor a limit saying that the README was not compared as blocked; earlier reports stay valid. No behaviour run: AGENTS.md, CLAUDE.md, BACKLOG-RULES and docs/backlog/ are unchanged.",
-    "Condition for the start date (review of 2026-12-23): every project enforces its audits, so an audit done the old way after the start turns CI red when the project takes the release. The release must be out and taken by every project before 2027-01-01; otherwise it carries a later date"
+    "Condition for the start date (review of 2026-12-23): every project enforces its audits, so an audit done the old way after the start turns CI red when the project takes the release. The release must be out and taken by every project before 2027-01-01; otherwise it carries a later date. Whoever cuts the release checks README_RESULT_FROM in tools/check-audits.mjs and the same date in docs/agents/audit-outputs.md"
   ],
   "dependsOn": [],
   "resources": [
