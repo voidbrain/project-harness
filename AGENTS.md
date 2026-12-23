@@ -96,7 +96,7 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 
 | Area | Covers |
 |---|---|
-| Template content | `core/`, `angular/`: the files projects receive |
+| Template content | `core/`, `angular/`, `solution/`: for projects |
 | Tools | the copied checks and their settings in `.harness.json` |
 | Procedure | `APPLY.md`, the skill, versioning and reconciling |
 

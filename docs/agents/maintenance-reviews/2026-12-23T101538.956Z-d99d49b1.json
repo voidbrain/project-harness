@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-23T10:15:38.956Z",
+  "inputs": {
+    "core/docs/agents/work-usage.md": "b5c25c6dcaed0a03fc9cc896a167a9014c3ea040d82db744df549ef87a05051e",
+    "core/tools/work-usage.mjs": "c689eb6489dc812230372e390b1a827689f530976ccce2480ae6a2776ae611a8",
+    "docs/agents/rule-review.md": "2b6bc3f1b02c615236d154f41aeeebdf6b9277ffe3824e312e6c6d17f5835592",
+    "docs/agents/work-usage.md": "b5c25c6dcaed0a03fc9cc896a167a9014c3ea040d82db744df549ef87a05051e"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/rule-review.md",
+      "evidence": "B-228-T01: the periodic token review reads work-usage report --summary (1.9 KB for about 3,850 jobs) in place of the full report, which stays unchanged. No requirement changed; test first in tools/test-work-usage.mjs"
+    }
+  ]
+}
