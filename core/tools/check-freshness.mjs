@@ -809,7 +809,9 @@ if (existsSync(readmeFile)) {
     '(?<!\\b(?:since|from|until|before|after)\\s+)(?<![\\w/.-])project[- ]harness[ \\t,:(]+(?:(?:version|release|template)[ \\t]+)?',
   ).filter((v) => v !== harnessVersion);
   if (harnessVersion && old.length)
-    warn(`README.md names project-harness ${list(old)}; .harness.json says ${harnessVersion}: correct the README.`);
+    warn(
+      `README.md names project-harness ${list(old)}; .harness.json says ${harnessVersion}: correct the README, or link to .harness.json instead of naming a number.`,
+    );
 
   // relative links: the target is a file or folder that git has
   const links = prose.replace(/(?<!`)(`+)(?!`)(?:(?!\n\s*\n)[\s\S])*?(?<!`)\1(?!`)/g, '');
