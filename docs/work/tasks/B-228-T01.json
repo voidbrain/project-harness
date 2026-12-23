@@ -4,12 +4,13 @@
   "parent": "B-228",
   "title": "A short report: jobs, coverage and token totals per repository (failing test first)",
   "goal": "A short report: jobs, coverage and token totals per repository (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "work-usage.mjs report --summary prints, per repository, jobs, jobs per coverage and the known token totals with the number of events, in under 4 KB for a store of thousands of jobs; unknown counts stay unknown, never zero",
     "report without --summary prints exactly today's JSON; --out and the filters keep working",
     "rule-review.md names the short command as the token review's input",
-    "2026-12-23, implemented (claim fence 34), test first: --summary fails with main's tool and passes now, the 31 other usage tests unchanged; on this machine's store of about 3,850 jobs it prints 1.9 KB"
+    "2026-12-23, implemented (claim fence 34), test first: --summary fails with main's tool and passes now, the 31 other usage tests unchanged; on this machine's store of about 3,850 jobs it prints 1.9 KB",
+    "2026-12-23, closed: #716 merged with green CI and an approved fresh-context review; ships in 14.15.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +34,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 1.5
+    "agentHours": 0,
+    "estimateAgentHours": 1.5
   },
   "category": "code",
   "prs": [

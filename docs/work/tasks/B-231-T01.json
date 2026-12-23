@@ -4,10 +4,11 @@
   "parent": "B-231",
   "title": "Judge the audit's four findings and apply what holds",
   "goal": "Judge the audit's four findings and apply what holds",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The area table names solution/; the reviewers' limits are kept or replaced on the evidence of a comparison on 3 past PRs each, reported in this record; no guide advises installing apply-harness; docs/apply/adopt.md says how a new Angular project starts; check:template passes.",
-    "2026-12-23, implemented: findings 1, 13 and 14 applied; the reviewers keep their limits with a line that protects findings, on the comparison in the record"
+    "2026-12-23, implemented: findings 1, 13 and 14 applied; the reviewers keep their limits with a line that protects findings, on the comparison in the record",
+    "2026-12-23, closed: #718 merged with green CI and an approved fresh-context review; ships in 14.15.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,10 +37,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 1.5
+    "agentHours": 0,
+    "estimateAgentHours": 1.5
   },
   "category": "docs",
   "prs": [

@@ -4,6 +4,25 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.15.0, 2026-12-23
+
+- **Maintenance reviews are files of their own, so parallel PRs stop conflicting there** (B-227). Upgrade notes: [upgrades/14-15.md](docs/apply/upgrades/14-15.md), "14.15.0". Take it before 1 February 2027 (F-167-T01). Re-copy the tools it lists, the first three together. In a solution, 🚦 Coordinator's running service must read both review places first (coordinator:F-065). Skills to re-read: apply-harness, docs-hygiene and modern-web-guidance (AGENTS.md, README.md changed); published skill to upload again: fresh-context-review 1.0.1.
+
+In short: parallel PRs no longer conflict over maintenance reviews, an audit shows that it compared the README, and two commands stop filling an agent's context.
+
+- **Each maintenance review is its own file** (B-227-T01, #714). Minor: the newest review of an input decides; the old single file stays as the first one, and no project migrates. No review is recorded on top of one dated in the future.
+- **An audit shows its README result** (F-167-T01, #710). Minor, a rule change agreed by the owner on 23 December 2026. In audits from 1 February 2027 the documentation area counts as checked only with it. Earlier reports stay valid.
+- **`check:freshness` names a README that looks out of date** (F-167-T02, #710). Minor: a warning only.
+- **`work:tasks` needs an ID or `--all`** (F-169-T03, #717). Minor: a call without either now exits 1. In this repository one step prints 1.5 KB; all of them, 1 MB.
+- **`work-usage.mjs report --summary`** prints one line per repository (B-228-T01, #716). Minor.
+- **`rule-load` adds up a named path of pages** and holds it to its own budget (F-169-T01, #719). Minor, optional: `rules.paths`.
+- **On a push to main, the test planner tests what the merge changed** (B-221-T01, #705). Patch, only for projects on the groups level.
+- **The reviewer agents go over their word limit rather than leave out a finding** (B-231-T01, #718). Patch. No guide advises installing `apply-harness` any more.
+- **The guide names the `components` list of a JSON record** (B-232-T01, #718). Patch.
+- **For this repository only**: a shorter review diff, and a new Angular project follows the major Bricks supports (F-169-T02, B-231-T02, #720).
+- **This repository** holds the pages one coding job reads to 14,525 tokens (F-169-T01, #719).
+- **Records**: the token and architecture reviews of 23 December (#712), and #703, #709, #711, #713, #715. A stray file is removed (B-233-T01, #720).
+
 ## 14.14.0, 2026-12-23
 
 - **Cleaning up worktrees loses no commit; a landing is recorded on its steps** (B-224). Upgrade notes: [upgrades/14-14.md](docs/apply/upgrades/14-14.md), "14.14.0". Re-copy the tools and the three pages it lists, the sweep and the lander together; reconcile five adapted pages. AGENTS.md does not change. In a solution, 🚦 Coordinator's running service must be on 14.13.0 or later first. Skills to re-read: apply-harness and docs-hygiene (docs/archive/README.md changed); no published skill to upload.

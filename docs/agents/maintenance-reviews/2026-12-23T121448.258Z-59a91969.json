@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-23T12:14:48.258Z",
+  "inputs": {
+    "APPLY.md": "cae5becfe495e540192583ae9ce9c9a6c5025842eddcadfd8795c9dcc73dd4c4",
+    "core/docs/agents/audit-outputs.md": "99a0fa091ab26db1ae3613a7a1f9e015b6009a01eb72b12a8ba896c91e452105",
+    "core/tools/check-audits.mjs": "52ce43128c845bab9a3440b957b7a6b0e0b8cb6ca6226039d50f7136ea8b7601",
+    "docs/agents/audit-outputs.md": "99a0fa091ab26db1ae3613a7a1f9e015b6009a01eb72b12a8ba896c91e452105",
+    "docs/apply/reconcile.md": "08b02ed89fda8ec73006767dc0fe0762455bd2f119d6d82b57c54549ee27d2d1"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/14-15.md",
+      "evidence": "Release 14.15.0: APPLY.md and docs/apply/reconcile.md link the new upgrade notes. The README result of an audit (F-167-T01) starts on 1 February 2027 in place of 1 January, in the check, its test and audit-outputs.md: too short for every project to take the release over the holidays (coordinator session). No rule removed"
+    }
+  ]
+}
