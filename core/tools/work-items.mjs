@@ -2820,12 +2820,19 @@ if (isMain()) {
     } else {
       const limit =
         command === 'next' && extra.length === 1 ? /^--limit=([1-9]\d{0,3})$/.exec(extra[0])?.[1] : undefined;
+      // F-169-T03: every task as JSON is a large print; a caller names what it needs.
+      const all = command === 'tasks' && extra.length === 1 && extra[0] === '--all';
+      const only = command === 'tasks' && extra.length === 1 && /^[BF]-\d{3}(-T\d{2})?$/.test(extra[0]) && extra[0];
+      if (command === 'tasks' && !extra.length)
+        throw Error(
+          'work:tasks needs an ID (npm run work:tasks -- F-001 or F-001-T01), or --all for every task as JSON; to pick work, run work:next',
+        );
       if (
-        (extra.length && limit === undefined) ||
+        (extra.length && limit === undefined && !all && !only) ||
         !['migrate', 'build', 'check', 'tasks', 'calibrate', 'next'].includes(command)
       )
         throw Error(
-          'Use work-items.mjs migrate|build|check|tasks|calibrate|next [--limit=N] | categories [--out=<file>] | close <ID> --evidence=… [--release=vX.Y.Z] | pr <ID>[,<ID>] [--all-steps] [--trailer="Key: value"] -- <gh pr create options> | publish [--prepare | --ledger=<file>]',
+          'Use work-items.mjs migrate|build|check|calibrate|next [--limit=N] | tasks <ID>|--all | categories [--out=<file>] | close <ID> --evidence=… [--release=vX.Y.Z] | pr <ID>[,<ID>] [--all-steps] [--trailer="Key: value"] -- <gh pr create options> | publish [--prepare | --ledger=<file>]',
         );
       const root = process.cwd(),
         config = settings(root);
@@ -2843,7 +2850,13 @@ if (isMain()) {
       else if (command === 'build') writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
       else if (command === 'calibrate')
         console.log(JSON.stringify(calibrate(taskCatalog(root, config).tasks, config.estimation), null, 2));
-      else {
+      else if (only) {
+        const { tasks } = taskCatalog(root, config);
+        const step = tasks.find((t) => t.id === only),
+          steps = tasks.filter((t) => t.parent === only);
+        if (!step && !steps.length) throw Error(`${only}: no such step, or a record without steps`);
+        console.log(JSON.stringify(step ?? steps, null, 2));
+      } else {
         const result = command === 'check' ? checkWorkItems(root) : taskCatalog(root, config);
         console.log(JSON.stringify(result, null, 2));
         if (result.staleEstimates)
