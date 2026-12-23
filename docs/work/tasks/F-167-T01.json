@@ -42,7 +42,12 @@
     "kind": "rule",
     "label": "README result in the documentation audit"
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 710,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
