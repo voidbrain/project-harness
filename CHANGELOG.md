@@ -4,6 +4,20 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.14.0, 2026-12-23
+
+- **Cleaning up worktrees loses no commit; a landing is recorded on its steps** (B-224). Upgrade notes: [upgrades/14-14.md](docs/apply/upgrades/14-14.md), "14.14.0". Re-copy the tools and the three pages it lists, the sweep and the lander together; reconcile five adapted pages. AGENTS.md does not change. In a solution, 🚦 Coordinator's running service must be on 14.13.0 or later first. Skills to re-read: apply-harness and docs-hygiene (docs/archive/README.md changed); no published skill to upload.
+
+In short: cleaning up worktrees no longer loses a commit, and a landing is recorded on its steps.
+
+- **Safety or privacy fix: the sweep and the lander keep a worktree whose own log alone names a commit** (B-224-T01, #704). A commit made with HEAD detached in a landed worktree was lost when the worktree was removed. Both now keep it and name the commit. Take this soon where the sweep runs by itself.
+- **The lander records a landing in the history of its steps** (F-155-T03, #699). Minor: a merge train adds a `history` entry to each step that names one of its members; `check:pr-record`, `check:freshness` and `reconcile:draft` read it. A member that no step names, and a project on a release before 14.13.0, still go in the reconciliation log.
+- **A history entry's commit must be text** (F-155-T06, #697). Patch: `check:backlog` and the step catalog refuse a number or a list there.
+- **`check:conventions` no longer reports an image source that a template literal fills in** (B-220-T01, #698). Patch, Angular.
+- **A test shows that the sweep keeps the worktree of an agent that works on after its branch landed** (B-223-T01, #702). Test only.
+- **The template's own README is up to date** (B-226-T01, #707). Nothing to copy.
+- **Records**: the closing sweep for 14.13.0 (#701); B-221, on a push to main the groups planner selects no tests (#700).
+
 ## 14.13.0, 2026-12-22
 
 Upgrade notes: [upgrades/14-13.md](docs/apply/upgrades/14-13.md), "14.13.0". Re-copy the tools it lists, one page and the two reviewers; reconcile three adapted backlog pages; carry the changed AGENTS.md line. No project writes `evidence`, `results` or `history` in a step before 🚦 Coordinator accepts them. Skills to re-read: apply-harness (AGENTS.md and APPLY.md changed) and modern-web-guidance (AGENTS.md changed); no published skill to upload.

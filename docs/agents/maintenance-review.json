@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-22T23:32:54.018Z",
+  "reviewed": "2026-12-22T23:49:04.740Z",
   "policy": "e47932064d3650dcbc21f6dd9ba1bd62905c80035ff763e83195d1a05894e176",
   "inputs": {
     "AGENTS.md": "9c205e7dda7493e67a8ce1f6a00ef3945d9c1553294be52dc696c12603008cfe",
-    "APPLY.md": "a4f2026e9c2932468c5cef98d0c52cd64814a3ad1cb735feeeee25150fccb1bd",
+    "APPLY.md": "857f120905f9b1f1f37957b25cfc54cde685372388f1a88a819dedec3ef0406f",
     "core/AGENTS.md": "fba28bc2e48de3760043374657bcbfc6707af7091473564504ad982a8eacc4c0",
     "core/docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "core/docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
@@ -49,7 +49,7 @@
     "docs/apply/optional-a.md": "b396e7217372cb4375309381c0df5d3d25170e317af031b5b9fbc317047d2d62",
     "docs/apply/optional-b.md": "56c5eab34965531b36b4cb4ca76a8a56b9252589660b212cd80aeb43f8dd1500",
     "docs/apply/overrides.md": "5c097e1dc492dab9503436876779361574f2c41846002010d57ea3ae4b8f2ccb",
-    "docs/apply/reconcile.md": "b50f74fe1eaa096d1faff962c96a8b577a1a466a2316763192f676b4f520ff77",
+    "docs/apply/reconcile.md": "6d7f14e0e7f86361486f1247ab323f3e489549955f626f8b5ebca7f8edc5e315",
     "docs/apply/upgrades/6-7.md": "563b304e5bed1ee92d8402aab90008b430e7099fe6c7dc0cd446e6b45a1630e0",
     "docs/apply/upgrades/8.md": "70da2360d162c83a28898c96ab422f361c1e40703ce07995e55cc06c5cf0b057",
     "docs/apply/where.md": "4e9fe948dbc1c5023e6b319fb2c907be96f36cda167ffe4d96607428caffae36",
@@ -727,6 +727,12 @@
       "disposition": "implemented",
       "target": "core/tools/worktree-sweep.mjs",
       "evidence": "B-224-T01: the sweep keeps a landed worktree when only its own HEAD log names a commit made there, and merge-when-green.mjs asks the same function before it removes a landed PR's worktree; found by the review of #702; tests first; parallel-work.md says so and no requirement is removed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/14-14.md",
+      "evidence": "Release 14.14.0: version, changelog and upgrade note, and the links to 14.13 and 14.14 in APPLY.md and reconcile.md. No requirement added or removed"
     }
   ]
 }
