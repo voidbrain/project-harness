@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 27.5 h agent + 0.5 h owner across 23 open steps of 7 features and 6 other records. Generated from the task files.
+**Remaining effort:** 34.5 h agent + 0.75 h owner across 26 open steps of 7 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -102,9 +102,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | ⏳ | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-189-T05 — Measure one week after 14.6.0 reaches NERV (Planned).
+💻 **→** Next: B-189-T05 — Measure one week after 14.6.0 reaches NERV (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -114,10 +114,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-189-t05"></a>B-189-T05 — Measure one week after 14.6.0 reaches NERV | — | 0 h | 2 h | Planned | not before 2026-12-23 | — | later-checks | PR #600 moves the step to later-checks, due 2026-12-23 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 5 steps recorded) | 2 h | 4 of 5 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-189-t05"></a>B-189-T05 — Measure one week after 14.6.0 reaches NERV | — | 0 h | 2 h | Implemented; verification pending | later-checks | PR #600 moves the step to later-checks, due 2026-12-23; PR #711 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 5 steps recorded) | 2 h | 4 of 5 completed | | |
 
 <details><summary>Done steps (4)</summary>
 
@@ -137,7 +137,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md · B-189-T03: PR #577 recorded · B-189-T04: PR #577 recorded · B-189-T05: PR #600 moves the step to later-checks, due 2026-12-23. — |
+| PR / evidence | Steps: B-189-T01: PR #571 design note docs/evaluations/2026-12-15-shared-record-conflicts.md · B-189-T03: PR #577 recorded · B-189-T04: PR #577 recorded · B-189-T05: PR #600 moves the step to later-checks, due 2026-12-23; PR #711 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
@@ -184,55 +184,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-151"></a>[✨ F-151](#top)
-
-**Run the worktree sweep at the end of every queue batch and nightly**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made (Planned).
-
-| | |
-|---|---|
-| **Issue** | F-147 gave the sweep tool (tools/worktree-sweep.mjs, F-147-T02), per-agent cleanup and the --check-disk gate (F-147-T03; parallel-work.md lines 13-17), but no rule makes the coordinator, a queue lane or a lander run worktree-sweep --apply when a queue or batch ends, nor nightly. The owner expected it to be harness already (2026-12-16). Evidence 2026-12-16: about 260 worktrees had built up across NERV and Bricks, the disk was at 98% (24 GB free); one manual sweep freed 14 GB. |
-| **Reproduce** | Run a queue batch to its closing sweep, then run node tools/worktree-sweep.mjs in each repository the batch touched: idle merged worktrees and their installs remain; grep parallel-work.md for a batch-end or nightly sweep: none. |
-| **Check** | parallel-work.md says the lane or lander that closes a batch runs worktree-sweep --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution; the sweep has a solution or --all mode if needed; the sweep's safety-rule tests pass unchanged; the projects get it at the next harness release. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-151-t02"></a>F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made | — | 0 h | 2 h | Planned | agent-speed | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | Completed | PR #599 record opened; PR #601 recorded; PR #603 closed |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-151.md) · [Notes](work/notes/F-151/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
 
 </details>
 
@@ -293,6 +244,56 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="f-151"></a>[✨ F-151](#top)
+
+**Run the worktree sweep at the end of every queue batch and nightly**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 8 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made (Planned).
+
+| | |
+|---|---|
+| **Issue** | F-147 gave the sweep tool (tools/worktree-sweep.mjs, F-147-T02), per-agent cleanup and the --check-disk gate (F-147-T03; parallel-work.md lines 13-17), but no rule makes the coordinator, a queue lane or a lander run worktree-sweep --apply when a queue or batch ends, nor nightly. The owner expected it to be harness already (2026-12-16). Evidence 2026-12-16: about 260 worktrees had built up across NERV and Bricks, the disk was at 98% (24 GB free); one manual sweep freed 14 GB. |
+| **Reproduce** | Run a queue batch to its closing sweep, then run node tools/worktree-sweep.mjs in each repository the batch touched: idle merged worktrees and their installs remain; grep parallel-work.md for a batch-end or nightly sweep: none. |
+| **Check** | parallel-work.md says the lane or lander that closes a batch runs worktree-sweep --apply in each repository the batch touched, and a nightly run sweeps every repository of the solution; the sweep has a solution or --all mode if needed; the sweep's safety-rule tests pass unchanged; the projects get it at the next harness release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-151-t02"></a>F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made | — | 0 h | 2 h | Planned | agent-speed | — |
+| 🔴 Large | <a id="f-151-t03"></a>F-151-T03 — The sweep also removes a short, fixed list of leftovers our own tools make outside the worktrees | — | 0 h | 6 h | Planned | agent-speed | PR #711 recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 8 h | 1 of 3 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | Completed | PR #599 record opened; PR #601 recorded; PR #603 closed |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-151.md) · [Notes](work/notes/F-151/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed · F-151-T03: PR #711 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
 ### <a id="f-154"></a>[✨ F-154](#top)
 
 **Closing a record leaves it in place; the year archive is frozen**
@@ -341,6 +342,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### <a id="b-222"></a>[🐞 B-222](#top)
+
+**Agents still write notes into a record's ## Notes, so parallel PRs still conflict there**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | ⏳ | — | 🤔 |
+
+🧑 **→** Next: [🤔](evaluations/2026-12-22-note-fragments-first-week.md) B-222-T01 — The owner chooses: a check for the note rule, or no note rule (Planned).
+
+| | |
+|---|---|
+| **Issue** | One week after B-189's note fragments reached NERV, 47 of 378 new notes (12%) are files of their own; the rest are lines added to ## Notes, and conflicts there stayed level: 8.8 per 100 landed PRs before, 8.5 after ([evaluation](evaluations/2026-12-22-note-fragments-first-week.md)). The rule stands in records-json.md only, and no check reports a line added to ## Notes. |
+| **Reproduce** | On a branch, add a dated line at the top of ## Notes of an existing record: check:backlog and check:work say nothing about it. |
+| **Check** | A branch that adds a dated line to ## Notes of an existing record is told to use new -- note instead, or the rule is reverted; in the week after, conflicts under ## Notes per landed PR go down. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-222-t01"></a>B-222-T01 — The owner chooses: a check for the note rule, or no note rule | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [B-222-T02](#b-222-t02) | templates-and-rules | [🤔](evaluations/2026-12-22-note-fragments-first-week.md) | PR #711 recorded |
+| 🟢 Small | <a id="b-222-t02"></a>B-222-T02 — check:backlog says when a branch adds a dated note under ## Notes | — | 0 h | 1 h | Planned | [B-222-T01](#b-222-t01) | — | templates-and-rules | ⏳ 🤖 | PR #711 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-222.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-222-T01: PR #711 recorded · B-222-T02: PR #711 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "F-151-T03",
+  "parent": "F-151",
+  "title": "The sweep also removes a short, fixed list of leftovers our own tools make outside the worktrees",
+  "goal": "The nightly sweep keeps the temporary folder small, removing only what is known to be ours, old and unused",
+  "status": "planned",
+  "acceptance": [
+    "Before the code: the owner's yes to a nightly run that removes these leftovers by itself, recorded here with its date (so far there is only his question of 2026-12-22 why Chrome's copies stay, which is not a yes), and a design-reviewer's approval of the deletion rules below as a whole",
+    "**The list, and nothing else.** tools/worktree-sweep.mjs, after the worktrees, looks at a fixed list; there is no general rule for old temporary files. On a Mac only; elsewhere it says so and does nothing. The temporary folder is the one `getconf DARWIN_USER_TEMP_DIR` names, never TMPDIR; without an answer no leftover is touched. Three entries are Chrome's own, written in the tool and off until a project's .harness.json turns them on: (a) `code_sign_clone.XXXXXX` in `../X/com.google.Chrome.code_sign_clone`, Chrome's copies of itself, holding only `Google Chrome.app.bundle`, or empty after a removal stopped halfway; (b) `com.google.Chrome.XXXXXX`, holding only `SingletonSocket` (a socket) and `SingletonCookie` (a link), or what a removal stopped halfway left of the two; (c) `com.google.Chrome.chrome_chrome_url_fetcher_.XXXXXX`, empty. They cannot be told apart by who started Chrome, a test or the owner: the entry says so. The others are the project's own test folders (worktreeSweep.leftovers): the exact start of the name, at least 8 characters and ending in `-` or `.`, the project's file that makes it, and its hours; such a folder goes only when it is empty (all 127,514 `nerv-photos-` folders on the owner's Mac were, on 2026-12-22)",
+    "**Each rule holds or the folder stays.** It is a real folder, not a link, directly in the folder named above; it belongs to this user; its name is the listed start and six letters or digits, not all six small letters (`nerv-photos-backup` is a name somebody chose); it holds only what its entry allows. Age: the newest modification time, by lstat, of the folder itself and everything in it is at least the entry's hours ago (24 or more). Not the change time: Chrome's copies hard-link Chrome's executable, so every new copy renews it in the old ones. Age alone never decides: on 2026-12-22 a Chrome left running by a browser test (headless, a nerv-eval-browser profile, since 16 December) still used a copy from 15 December",
+    "**No process uses it**, by the sweep's own test (processFiles, processUsing), asked with both spellings of its path: the real one (`/private/var/…`) and the same without `/private`, always derived from the real path. lsof gives a socket's path as it was bound, for Chrome `/var/…`, so with the real path alone a running Chrome's folder would read as unused. When the processes cannot be read, no leftover is removed",
+    "**How it removes.** (b): unlink the two names, then rmdir; (c) and the project's folders: rmdir only; never a recursive removal of these. (a): a recursive removal that follows no link and never changes a mode or an owner (the executable in it is the same file as the installed Chrome's). A folder that is gone meanwhile is no error; a refused removal is named and the others go on",
+    "**Limits.** One lsof takes about 0.4 s on the owner's Mac, so one per folder would take 3 hours for 28,000 and NERV stops the sweep at 30 minutes. So: a batch of at most 500 folders ((a): 50) is judged, the processes are read once, afresh, then that batch is removed at once and its line printed, so that a stopped run has still said what it did. Chrome's entries come first, (b), (c), (a), then the project's in their written order. No new batch starts after 20,000 folders removed (in a dry run, that would be; names that do not match never count), or 15 minutes after the tool started, whichever comes first; the worktrees come first and count in the 15 minutes. What is left waits for the next night, and the report says how many",
+    "**The report** has a line for each entry: whose it is, how many were removed (in a dry run, would be), the disk space they held (a file with several links counted once, one that lives on elsewhere not at all; for Chrome's copies said as an upper bound, for they share blocks with the installed app), how many stay and why (in use, too new, other content, not ours, left for the next night). Without --apply nothing is removed",
+    "**Tests failing first**, with invented folders in a temporary folder of the test's own, passed in, never the real one. Removed: each entry's folder when old and unused; a socket folder left half removed and an empty copy folder. Kept: a process holds a file in it; a listening socket bound through a linked parent folder, so that its bound and real paths differ on every system; the temporary folder given in each spelling; a new empty fetcher folder; an old copy with one new file; an old copy whose shared executable was linked again a moment ago is still old; a link; a name that only starts alike; `nerv-photos-backup`; one more file than the entry allows; an unreadable process list. Also: the batch and the time limit reached; the tool killed between two batches, then run again; a folder that vanishes between judging and removing; the shared executable keeps its mode and content; two sweeps at once. An invalid list (a start that is empty, under 8 characters or without its ending, a slash, a wildcard, fewer than 24 hours, no file named) exits 2 before anything is removed. The system's name is passed in like the folder, so that on Linux in CI the tests do the work and not pass by doing nothing. The worktree tests pass unchanged",
+    "**Wording for AGENTS.md** (this repository's and core's), in the ask-first line, after \"never the primary or a detached one other than a finished coding job's: [parallel work](docs/agents/parallel-work.md), \"Free the lane's disk\"\", inside the same brackets: \"; and a leftover on the sweep's fixed list, only by the sweep, old, unused and holding only what its entry allows: the same section\"",
+    "**Wording for docs/agents/parallel-work.md** (line 19): \"This is the one bounded exception\" becomes \"This is the first of two bounded exceptions\", and at the end of the paragraph: \"The second (F-151-T03): on a Mac the sweep may remove leftovers of our own tools outside the worktrees, only those on its fixed list (Chrome's three kinds, off until the project's .harness.json turns them on, and the empty test folders that file names), only in the user's temporary folder, unchanged for 24 hours or more, used by no process and holding only what their entry allows. It never removes other temporary files, however old, and an agent never does it by hand on this rule.\"",
+    "A fresh-context review of the code before merge. The projects get it at the next harness release; 𖣂 NERV's part is nerv:B-559-T02",
+    "2026-12-22 (clay-agent), what makes them, read only: each start of the installed Chrome makes one socket folder, by which a second start finds the first (Chromium's process_singleton_posix.cc, CreateUniqueTempDir); its Cleanup() unlinks only the profile's own links, never this folder. The url_fetcher folders are the component updater's downloads (update_client/url_fetcher_downloader.cc). Counted on the owner's Mac: 16,696 and 11,952 since 3 December, 14,113 of the first older than a day; all 408 and 413 looked into had exactly this content, and 300 socket folders took 0 KB of disk, so they cost files, not space. Likely left by our browser tests, which end Chrome by a signal (2,563 on 22 December, beside 2,476 Chrome copies that day), not proved for each folder. lsof names a listening socket by the path it was bound with, not the real one: tried with a socket of our own, and seen by the records review on a running Chrome",
+    "2026-12-22 (clay-agent), the cause, tried with Chrome in temporary folders of my own, few runs: the installed Chrome ended by SIGTERM or SIGKILL, as 𖣂 NERV's tests end it, left its socket folder each time (5 of 5), and after 100 seconds a url_fetcher folder too. Closed by the DevTools command Browser.close it left nothing after 100 seconds (one run), nor in two earlier runs (their waiting time was not printed), but closed 2 seconds after its start it left them (3 of 3; two of these took 10 seconds and exited with 2), so closing it properly is no sure cure. Playwright's Chrome for Testing left such a folder too when ended by a signal (one run), under another name, `com.google.chrome.for.testing.XXXXXX`. Open point: no entry above matches that name; adding one needs the design review and the owner's yes. Playwright's headless shell made no folder at all, ended either way after 5 seconds (one run each). The source comes first (nerv:B-559-T03); this step is for what older branches, a killed test and the past leave"
+  ],
+  "dependsOn": [
+    "F-151-T01"
+  ],
+  "resources": [
+    "core/tools/worktree-sweep.mjs",
+    "tools/test-worktree-sweep.mjs",
+    "core/docs/agents/parallel-work.md",
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "6 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 6
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 711,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}
