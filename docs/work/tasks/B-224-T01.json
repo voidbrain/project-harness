@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-224-T01",
+  "parent": "B-224",
+  "title": "Keep a worktree whose HEAD log alone names a commit made detached (failing test first)",
+  "goal": "Keep a worktree whose HEAD log alone names a commit made detached (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "A worktree whose HEAD log has a commit made with HEAD detached that no branch, remote branch or tag holds is kept with the reason; an amended or rebased commit, unreachable in every normal lane, does not keep one; a landed job worktree still goes.",
+    "2026-12-22, implemented, tests first: the sweep keeps a landed worktree, a job's too, when only its own HEAD log names a commit made there, and says which; the lander, whose removal of a landed PR's worktree had the same hole, asks the same function. Not counted: a commit that any ref holds, that the log of a branch it was on names, or that an amend replaced; a clean merge and a rebase's copies. A detached commit taken over by cherry-pick still keeps the worktree. Read only on the 142 worktrees of nerv on that day it names three, none of them landed",
+    "2026-12-23, after the review of #704 (APPROVE at dacd036c, one should-fix), failing test first: refs/bisect, refs/worktree and refs/rewritten go with the worktree, so they hold no commit. A test also covers each way to detach HEAD and a detached cherry-pick; the queue's double, #706, still removed those five and is closed. Limit: when a rebased branch landed and was deleted, and a second branch lands in the same worktree, the commit from before the rebase keeps the worktree"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/worktree-sweep.mjs",
+    "core/tools/merge-when-green.mjs",
+    "tools/test-worktree-sweep.mjs",
+    "tools/test-merge-train.mjs",
+    "core/docs/agents/parallel-work.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 704,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
