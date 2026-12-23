@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 55.25 h agent + 1 h owner across 39 open steps of 10 features and 13 other records. Generated from the task files.
+**Remaining effort:** 55.75 h agent + 1 h owner across 41 open steps of 10 features and 14 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -374,7 +374,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) (Implemented; verification pending).
 
@@ -389,7 +389,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-169-t01"></a>F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #712 recorded; PR #713 recorded; PR #719 recorded |
-| 🟢 Small | <a id="f-169-t02"></a>F-169-T02 — The reviewer of a PR here gets the diff without the byte copies | — | 0 h | 0.5 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
+| 🟢 Small | <a id="f-169-t02"></a>F-169-T02 — The reviewer of a PR here gets the diff without the byte copies | — | 0 h | 0.5 h | Implemented; verification pending | agent-speed | PR #712 recorded; PR #713 recorded; PR #720 recorded |
 | 🟢 Small | <a id="f-169-t03"></a>F-169-T03 — work:tasks asks for a filter or --all (failing test first) | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #712 recorded; PR #713 recorded; PR #717 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3.5 h | 0 of 3 completed | | |
 
@@ -400,7 +400,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-169-T01: PR #712 recorded; PR #713 recorded; PR #719 recorded · F-169-T02: PR #712 recorded; PR #713 recorded · F-169-T03: PR #712 recorded; PR #713 recorded; PR #717 recorded. — |
+| PR / evidence | Steps: F-169-T01: PR #712 recorded; PR #713 recorded; PR #719 recorded · F-169-T02: PR #712 recorded; PR #713 recorded; PR #720 recorded · F-169-T03: PR #712 recorded; PR #713 recorded; PR #717 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
@@ -959,6 +959,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-233"></a>[🐞 B-233](#top)
+
+**A maintenance receipt copied by hand is tracked as .harness/mine.json**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-233-T01 — Remove the stray file and ignore it (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | .harness/mine.json came with the merge commit 891069b6 (B-189, 2026-12-15): a copy of the maintenance receipt, set aside while its conflict was resolved. No tool, page or workflow reads it. .harness/ holds local working files, and four of them are ignored by name, not this one. |
+| **Reproduce** | git ls-files .harness lists it; git grep mine.json finds no reader. |
+| **Check** | git ls-files .harness is empty; the file is ignored; check:template passes. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-233-t01"></a>B-233-T01 — Remove the stray file and ignore it | — | 0 h | 0.25 h | Implemented; verification pending | later-checks | PR #720 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-233.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-233-T01: PR #720 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
 ### <a id="f-149"></a>[✨ F-149](#top)
 
 **2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check**
@@ -1099,7 +1140,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.75 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-231-T01 — Judge the audit's four findings and apply what holds (Implemented; verification pending).
 
@@ -1114,7 +1155,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-231-t01"></a>B-231-T01 — Judge the audit's four findings and apply what holds | — | 0 h | 1.5 h | Implemented; verification pending | templates-and-rules | PR #718 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-231-t02"></a>B-231-T02 — The Angular major of a new project follows Bricks | — | 0 h | 0.25 h | Implemented; verification pending | templates-and-rules | PR #720 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.75 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1123,7 +1165,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-231-T01: PR #718 recorded. — |
+| PR / evidence | Steps: B-231-T01: PR #718 recorded · B-231-T02: PR #720 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
