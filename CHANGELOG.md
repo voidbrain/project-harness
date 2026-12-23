@@ -15,6 +15,7 @@ In short: cleaning up worktrees no longer loses a commit, and a landing is recor
 - **A history entry's commit must be text** (F-155-T06, #697). Patch: `check:backlog` and the step catalog refuse a number or a list there.
 - **`check:conventions` no longer reports an image source that a template literal fills in** (B-220-T01, #698). Patch, Angular.
 - **A test shows that the sweep keeps the worktree of an agent that works on after its branch landed** (B-223-T01, #702). Test only.
+- **The template's own README is up to date** (B-226-T01, #707). Nothing to copy.
 - **Records**: the closing sweep for 14.13.0 (#701); B-221, on a push to main the groups planner selects no tests (#700).
 
 ## 14.13.0, 2026-12-22
