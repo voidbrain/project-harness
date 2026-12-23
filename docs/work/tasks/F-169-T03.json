@@ -4,10 +4,11 @@
   "parent": "F-169",
   "title": "work:tasks asks for a filter or --all (failing test first)",
   "goal": "work:tasks asks for a filter or --all (failing test first)",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "work:tasks without an ID or --all prints one line that names work:next and --all, and exits 1; with an ID it prints that step or the record's steps; --all prints today's JSON unchanged",
-    "Every caller of work:tasks in the template, the guides and the projects' scripts is found first and named in the upgrade note"
+    "Every caller of work:tasks in the template, the guides and the projects' scripts is found first and named in the upgrade note",
+    "2026-12-23, implemented (claim fence 35), test first: here a step prints 1.5 KB instead of 1 MB. Callers, searched on the main branch of the 12 projects: only the package script work:tasks (core and angular lists, every project) and the line in session-start.md; no code, workflow or other guide calls it. For the upgrade note: without an ID or --all it now exits 1"
   ],
   "dependsOn": [],
   "resources": [
@@ -42,6 +43,10 @@
     },
     {
       "pr": 713,
+      "note": "recorded"
+    },
+    {
+      "pr": 717,
       "note": "recorded"
     }
   ],

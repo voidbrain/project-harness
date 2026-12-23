@@ -4302,6 +4302,34 @@ test('F-127-T02: work-items categories writes the proposal file and leaves every
   assert.equal(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'), before);
 });
 
+test("F-169-T03: work-items tasks prints one step or a record's steps; everything only with --all", (t) => {
+  const root = closable(t);
+  const run = (...args) =>
+    spawnSync(process.execPath, [resolve('core/tools/work-items.mjs'), 'tasks', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+  const all = run('--all');
+  assert.equal(all.status, 0, all.stderr);
+  const catalog = taskCatalog(root, config);
+  assert.equal(all.stdout, JSON.stringify(catalog, null, 2) + '\n', '--all is what tasks printed before');
+  const step = catalog.tasks.find((s) => s.id === 'F-001-T01');
+  assert.deepEqual(JSON.parse(run('F-001-T01').stdout), step);
+  assert.deepEqual(
+    JSON.parse(run('F-001').stdout),
+    catalog.tasks.filter((s) => s.parent === 'F-001'),
+  );
+  const bare = run();
+  assert.equal(bare.status, 1);
+  assert.equal(bare.stdout, '');
+  assert.match(bare.stderr, /^[^\n]*--all[^\n]*work:next[^\n]*\n$/, 'one line');
+  for (const args of [['F-999'], ['F-001-T99'], ['F-001', '--all'], ['--limit=1']]) {
+    const r = run(...args);
+    assert.equal(r.status, 1, args.join(' '));
+    assert.equal(r.stdout, '');
+  }
+});
+
 // F-138-T01: an optional marks on a step, { kind, label }: the kind is rule, format, process, release or tool, the
 // label one line; a trend chart marks the day the step closes.
 test('F-138-T01: an optional marks on a step, one of five kinds with a one-line label', (t) => {

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-230-T01",
+  "parent": "B-230",
+  "title": "The brief and the job pages say how an agent registers at job start and ends at job end",
+  "goal": "The brief and the job pages say how an agent registers at job start and ends at job end",
+  "status": "planned",
+  "acceptance": [
+    "Template first: a project may name in .harness.json the command that says an agent works on a step (start, sign of life, end). The standard brief (new.mjs brief) then prints it with the step filled in, and the job start and end pages say when to run it; a project that names none sees no change",
+    "The sign of life fits the project's limit (NERV: 30 minutes), also in a long wait; an agent that ends always ends its registration, and one that dies is dropped by the project's own limit",
+    "Tests first: the brief with and without the command; checkBrief refuses a brief that leaves it out where the project names one",
+    "NERV names its command in its own backlog after the release; nothing in this step waits for that"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 715,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

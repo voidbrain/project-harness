@@ -17,4 +17,4 @@ AGENTS.md says to run `npm run check:freshness` first in every session and do wh
 
 CI prints ordinary freshness findings as warnings; the required maintenance evidence check can fail in 3.0. `ci:status` needs a logged-in `gh`; if unavailable, inspect the same runs/jobs through an authenticated connector/API and name that evidence source. If neither is available, record the missing evidence; never claim the CLI ran.
 
-To pick the next work, run `npm run work:next` (with source-owned records): the steps that can move now, one line each in ledger order. `work:tasks` prints every task as JSON; read it only for a field `next` omits.
+To pick the next work, run `npm run work:next` (with source-owned records): the steps that can move now, one line each in ledger order. For a field `next` omits, `npm run work:tasks -- <ID>` prints that step, or the record's steps, as JSON (`--all` prints every task).
