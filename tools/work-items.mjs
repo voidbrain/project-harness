@@ -2373,18 +2373,28 @@ export async function closeRecord(
     archive = (await import(recapTool.href)).archiveRecap(archive);
 
   // B-173: a maintenance outcome this record owned is now implemented; its target becomes the archive that holds it.
-  // Read and rewritten in memory before anything is written, so a bad receipt refuses the close and changes nothing.
-  const receiptFile = local(root, 'docs/agents/maintenance-review.json');
-  let receipt = existsSync(receiptFile) ? readJSON(receiptFile) : undefined;
+  // Read and rewritten in memory before anything is written, so a bad review file refuses the close and changes nothing.
+  const reviewTool = new URL('./maintenance.mjs', import.meta.url);
   const owned = (row) => row.disposition === 'backlog' && row.target === id;
-  if (Array.isArray(receipt?.outcomes) && receipt.outcomes.some(owned)) {
-    const done = `${id} ${closure.replace(/^Closed/, 'closed')}`;
-    receipt.outcomes = receipt.outcomes.map((row) =>
-      owned(row)
-        ? { ...row, disposition: 'implemented', target: archiveRel, evidence: `${String(row.evidence).trim()} ${done}` }
-        : row,
-    );
-  } else receipt = undefined;
+  const done = `${id} ${closure.replace(/^Closed/, 'closed')}`;
+  const reviews = (existsSync(fileURLToPath(reviewTool)) ? (await import(reviewTool.href)).reviews(root) : [])
+    .filter(({ review }) => Array.isArray(review.outcomes) && review.outcomes.some(owned))
+    .map(({ path, review }) => ({
+      file: local(root, path),
+      review: {
+        ...review,
+        outcomes: review.outcomes.map((row) =>
+          owned(row)
+            ? {
+                ...row,
+                disposition: 'implemented',
+                target: archiveRel,
+                evidence: `${String(row.evidence).trim()} ${done}`,
+              }
+            : row,
+        ),
+      },
+    }));
 
   // B-165: a step's ownerLink to the record page follows the record into the archive, closed steps included;
   // B-171: so does a step of another record that links to it
@@ -2409,7 +2419,7 @@ export async function closeRecord(
   unlinkSync(recordFile);
   if (asJson) unlinkSync(jsonFile);
   rmSync(local(root, `${notesDir(config)}/${id}`), { recursive: true, force: true }); // B-189-T03: archived above
-  if (receipt) writeFileSync(receiptFile, JSON.stringify(receipt, null, 2) + '\n');
+  for (const { file, review } of reviews) writeFileSync(file, JSON.stringify(review, null, 2) + '\n');
   try {
     writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
   } catch (e) {
