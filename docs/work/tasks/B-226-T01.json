@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-226-T01",
+  "parent": "B-226",
+  "title": "README describes the lander, the worktree sweep, the backlog view and the audits as they are",
+  "goal": "README describes the lander, the worktree sweep, the backlog view and the audits as they are",
+  "status": "implemented",
+  "acceptance": [
+    "Each sentence matches the tools; README names no release number or audit date that goes stale; npm run check:template passes.",
+    "2026-12-23, implemented: checked against core/tools/merge-when-green.mjs, worktree-sweep.mjs, tools/bricks-shell.mjs and docs/audits/. The tool's older Bricks range is a bug of its own (B-225).",
+    "2026-12-23, review of 7321f7f4: the merge-when-green row tells a train (the failing or conflicting PR goes back, the others land) from --one (stops at the first problem), as the tool's header says."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "README.md",
+    "docs/work/records/B-226.json",
+    "docs/work/records/B-226.md",
+    "docs/work/tasks/B-226-T01.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed: review and landing remain. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 707,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
