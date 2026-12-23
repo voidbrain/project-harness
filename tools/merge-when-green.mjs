@@ -783,6 +783,16 @@ const inUse = async (path) => {
   }
   return `cannot tell whether a process uses its worktree ${path}`;
 };
+/** B-224: why a worktree must stay because only its own log names a commit made there, or '' when none is. The sweep's
+ *  own test; inUse has already kept the worktree when there is no sweep beside this tool. */
+const onlyName = async (path) => {
+  const { onlyNamedHere } = await import('./worktree-sweep.mjs');
+  const lost = onlyNamedHere?.(path);
+  if (!lost) return `cannot tell whether only the log of its worktree ${path} names a commit`;
+  return lost.length
+    ? `only the log of its worktree ${path} names the commit ${lost.map((c) => c.slice(0, 9)).join(', ')}`
+    : '';
+};
 /** B-163: in a checkout, removes the worktree (never the primary one, nor the one it runs in) and the local branch
  *  whose head is the head that merged, when it has nothing uncommitted; one with uncommitted work is kept and named. */
 const tidy = async (pr, head) => {
@@ -798,7 +808,7 @@ const tidy = async (pr, head) => {
         console.log(`#${pr}: its worktree ${w.worktree} has uncommitted changes: kept`);
         continue;
       }
-      const why = await inUse(w.worktree);
+      const why = (await inUse(w.worktree)) || (await onlyName(w.worktree));
       if (why) {
         console.log(`#${pr}: ${why}: kept`);
         continue;
