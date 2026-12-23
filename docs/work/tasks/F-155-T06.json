@@ -4,11 +4,12 @@
   "parent": "F-155",
   "title": "A step's history field: its shape, only-grows check and place in the live index",
   "goal": "A step can hold its PR and landing history as dated JSON entries that check:backlog guards and the live index carries, before any tool writes it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests that fail first (tools/test-work-items.mjs, test-tools.mjs, test-backlog-index.mjs): a step's history takes entries { date, text, pr?, train?, commit? }; the task catalog and check:backlog refuse a malformed one, with the limits evidence has; check:backlog refuses a branch that changes or removes one already on the default branch; the backlog index carries steps.history; the rules say so; core and tools copies match. No tool writes the field yet and the lander is unchanged",
     "2026-12-22, implemented in #694, tests first; the live index gets the column at the 🚦 Coordinator's next Harness update",
-    "2026-12-22, after the review of #694: a commit id that is a number or a list is refused too (#697), tests first"
+    "2026-12-22, after the review of #694: a commit id that is a number or a list is refused too (#697), tests first",
+    "2026-12-23, closed (derived closing, F-034-T02): #694 merged 2026-12-22 and #697 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [
     "F-155-T02"
@@ -42,6 +43,10 @@
     {
       "pr": 697,
       "note": "commit is a string"
+    },
+    {
+      "pr": 703,
+      "note": "derived closing 2026-12-23"
     }
   ],
   "areas": [

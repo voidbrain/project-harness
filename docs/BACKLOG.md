@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 24.5 h agent + 0.5 h owner across 22 open steps of 6 features and 7 other records. Generated from the task files.
+**Remaining effort:** 24.5 h agent + 0.5 h owner across 18 open steps of 6 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -201,9 +201,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | `coordinator:F-064-T01` | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-155-T06 — A step's history field: its shape, only-grows check and place in the live index (Implemented; verification pending).
+💻 **→** Next: F-155-T07 — Freeze the reconciliation log: the guard, the readers and the ledger header stop using it (Planned).
 
 | | |
 |---|---|
@@ -215,19 +215,19 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-155-t06"></a>F-155-T06 — A step's history field: its shape, only-grows check and place in the live index | — | 0 h | 0 h | Implemented; verification pending | — | [F-155-T03](#f-155-t03) | templates-and-rules | PR #694 the change; PR #697 commit is a string |
-| 🟢 Small | <a id="f-155-t03"></a>F-155-T03 — A landing is recorded in the history of its steps: merge-when-green writes it; check-pr-record, check-freshness and reconcile-draft read it | — | 0 h | 0 h | Implemented; verification pending | [F-155-T06](#f-155-t06), `coordinator:F-064-T01` | [F-155-T07](#f-155-t07) | templates-and-rules | PR #610 recorded; PR #694 split; PR #699 the change |
-| 🟡 Medium | <a id="f-155-t07"></a>F-155-T07 — Freeze the reconciliation log: the guard, the readers and the ledger header stop using it | — | 0 h | 2 h | Planned | [F-155-T03](#f-155-t03) | [F-155-T04](#f-155-t04) | templates-and-rules | PR #699 recorded |
+| 🟡 Medium | <a id="f-155-t07"></a>F-155-T07 — Freeze the reconciliation log: the guard, the readers and the ledger header stop using it | — | 0 h | 2 h | Planned | — | [F-155-T04](#f-155-t04) | templates-and-rules | PR #699 recorded |
 | 🟢 Small | <a id="f-155-t04"></a>F-155-T04 — Release the JSON evidence, history and check-result fields | — | 0 h | 0.5 h | Planned | [F-155-T07](#f-155-t07) | — | templates-and-rules | PR #610 recorded |
-| 🟡 Medium | **Total** | 2 h (1 of 7 steps) | 0 h (0 of 7 steps recorded) | 2.5 h | 3 of 7 completed | | | | |
+| 🟡 Medium | **Total** | 2 h (1 of 7 steps) | 0 h (0 of 7 steps recorded) | 2.5 h | 5 of 7 completed | | | | |
 
-<details><summary>Done steps (3)</summary>
+<details><summary>Done steps (5)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-155-t01"></a>F-155-T01 — Rules: evidence, PR history and check results on the step's JSON; evidence and reconciliation logs frozen | 2 h | 0 h | Completed | PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed |
 | — | <a id="f-155-t02"></a>F-155-T02 — Step JSON gains evidence and check-result fields; tools stop pointing at the evidence log | — | 0 h | Completed | PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 |
+| — | <a id="f-155-t03"></a>F-155-T03 — A landing is recorded in the history of its steps: merge-when-green writes it; check-pr-record, check-freshness and reconcile-draft read it | — | 0 h | Completed | PR #610 recorded; PR #694 split; PR #699 the change; PR #703 derived closing 2026-12-23 |
 | — | <a id="f-155-t05"></a>F-155-T05 — The mock side-by-side check reads a step's evidence field too | — | 0 h | Completed | PR #694 the change |
+| — | <a id="f-155-t06"></a>F-155-T06 — A step's history field: its shape, only-grows check and place in the live index | — | 0 h | Completed | PR #694 the change; PR #697 commit is a string; PR #703 derived closing 2026-12-23 |
 
 </details>
 
@@ -238,7 +238,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 · F-155-T03: PR #610 recorded; PR #694 split; PR #699 the change · F-155-T04: PR #610 recorded · F-155-T05: PR #694 the change · F-155-T06: PR #694 the change; PR #697 commit is a string · F-155-T07: PR #699 recorded. — |
+| PR / evidence | Steps: F-155-T01: PR #610 recorded; PR #624 queue coding job; PR #652 ready, owner ok all; PR #657 records: closed · F-155-T02: PR #610 recorded; PR #656 ready; PR #660 opened by NERV; PR #674 closing sweep 2026-12-22 · F-155-T03: PR #610 recorded; PR #694 split; PR #699 the change; PR #703 derived closing 2026-12-23 · F-155-T04: PR #610 recorded · F-155-T05: PR #694 the change · F-155-T06: PR #694 the change; PR #697 commit is a string; PR #703 derived closing 2026-12-23 · F-155-T07: PR #699 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -450,9 +450,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-220-T01 — check:conventions reports an &lt;img&gt; whose src is filled in by a template literal (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -462,10 +462,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-220-t01"></a>B-220-T01 — check:conventions reports an &lt;img&gt; whose src is filled in by a template literal | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #698 the change |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-220-t01"></a>B-220-T01 — check:conventions reports an &lt;img&gt; whose src is filled in by a template literal | — | 0 h | Completed | PR #698 the change; PR #703 derived closing 2026-12-23 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -474,7 +481,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-220-T01: PR #698 the change. — |
+| PR / evidence | Steps: B-220-T01: PR #698 the change; PR #703 derived closing 2026-12-23. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -491,9 +498,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-223-T01 — Test that an agent's landed worktree with new work in it is kept (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -503,10 +510,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-223-t01"></a>B-223-T01 — Test that an agent's landed worktree with new work in it is kept | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #702 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-223-t01"></a>B-223-T01 — Test that an agent's landed worktree with new work in it is kept | — | 0 h | Completed | PR #702 recorded; PR #703 derived closing 2026-12-23 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -515,7 +529,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-223-T01: PR #702 recorded. — |
+| PR / evidence | Steps: B-223-T01: PR #702 recorded; PR #703 derived closing 2026-12-23. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
