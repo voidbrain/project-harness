@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 49.5 h agent + 1 h owner across 35 open steps of 10 features and 10 other records. Generated from the task files.
+**Remaining effort:** 53.5 h agent + 1 h owner across 37 open steps of 10 features and 11 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -220,6 +220,48 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-227-T01: PR #712 recorded; PR #713 recorded; PR #714 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-230"></a>[🐞 B-230](#top)
+
+**Nothing tells an agent to say that it works on a step, so a dashboard says nobody is on it**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-230-T01 — The brief and the job pages say how an agent registers at job start and ends at job end (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV shows an agent outside its queues only when that agent registered itself (NERV B-368-T04: nerv agent start, a sign of life at least every 30 minutes, nerv agent end). On 2026-12-23 no instruction in the Harness or in NERV names that command: not the standard brief (new.mjs brief), not the job start and end pages. And task-claims acquire takes only a step that is ready, so an agent that fixes a PR sent back, whose step is planned or implemented, cannot claim it either. NERV's River then says 'nobody on it' while an agent works. Found in NERV F-238-T08. |
+| **Reproduce** | Search docs/agents and tools/new.mjs for a registration at job start: none. Then run task-claims acquire for a step that is implemented and has an open PR: 'Task is not ready, prerequisites remain, or its notBefore date has not come'. |
+| **Check** | An agent started with the standard brief in a project that names a registration command is told to run it at job start, to keep it alive and to end it; a step with an open PR can be claimed for the fix; tests for both |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-230-t01"></a>B-230-T01 — The brief and the job pages say how an agent registers at job start and ends at job end | — | 0 h | 2 h | Planned | templates-and-rules | PR #715 recorded |
+| 🟡 Medium | <a id="b-230-t02"></a>B-230-T02 — A step with an open PR can be claimed for the fix | — | 0 h | 2 h | Planned | templates-and-rules | PR #715 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-230.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-230-T01: PR #715 recorded · B-230-T02: PR #715 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
