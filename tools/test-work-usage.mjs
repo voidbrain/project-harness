@@ -1123,3 +1123,39 @@ test('workUsage.pauseGapMinutes in .harness.json sets the idle-gap threshold', (
     f.close();
   }
 });
+
+test('B-228: report --summary is one line per repository, small whatever the number of jobs; the full report stays', () => {
+  const f = fixture();
+  try {
+    const start = (repository, activity = 'coding') =>
+      f.run('start', '--repository=' + repository, '--item=F-001', '--agent=fixture', '--activity=' + activity).job;
+    const first = start('alpha');
+    writeFileSync(f.file, JSON.stringify(event));
+    f.run('import', '--job=' + first, '--file=' + f.file);
+    writeFileSync(f.file, JSON.stringify({ ...event, eventId: 'request-2', cacheReadTokens: null }));
+    f.run('import', '--job=' + first, '--file=' + f.file);
+    f.run('finish', '--job=' + first, '--coverage=complete', '--outcome=done');
+    for (let i = 0; i < 300; i++) start('alpha');
+    start('beta');
+    const full = f.run('report');
+    assert.deepEqual(f.run('report', '--summary'), {
+      version: 1,
+      repositories: {
+        alpha:
+          '301 jobs (1 complete, 300 unknown), 2 events: input 200, cache read 70 (unknown in 1), cache write 20, output 40',
+        beta: '1 job (1 unknown), no token counts',
+      },
+    });
+    assert.deepEqual(Object.keys(f.run('report', '--summary', '--repository=beta').repositories), ['beta']);
+    assert.deepEqual(f.run('report'), full, 'the full report is unchanged');
+    assert.equal(full.jobs.length, 302);
+    const out = join(f.root, 'summary.json');
+    f.run('report', '--summary', '--out=' + out);
+    assert.deepEqual(JSON.parse(readFileSync(out, 'utf8')), f.run('report', '--summary'));
+    for (const args of [['--summary', '--summary'], ['--summary=yes']])
+      assert.throws(() => f.run('report', ...args), /Unknown or duplicate/);
+    assert.throws(() => f.run('finish', '--summary', '--job=' + first), /Unknown or duplicate/);
+  } finally {
+    f.close();
+  }
+});

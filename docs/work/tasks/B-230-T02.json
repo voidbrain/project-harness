@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-230-T02",
+  "parent": "B-230",
+  "title": "A step with an open PR can be claimed for the fix",
+  "goal": "A step with an open PR can be claimed for the fix",
+  "status": "planned",
+  "acceptance": [
+    "Test first: task-claims acquire takes a planned or implemented step while it has an open PR that is not merged, so the agent that fixes a PR sent back holds a claim others can see; without an open PR such a step is refused as today",
+    "What cannot be read is not guessed: when the PR's state is unknown the claim is refused and the message says why; dependencies and notBefore still hold for a step that was never started",
+    "docs/agents/claims.md says so in one sentence"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 715,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
