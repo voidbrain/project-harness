@@ -195,9 +195,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) (Ready).
+💻 **→** Next: B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -209,7 +209,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-227-t01"></a>B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) | — | 0 h | 4 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
+| 🟡 Medium | <a id="b-227-t01"></a>B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) | — | 0 h | 4 h | Implemented; verification pending | agent-speed | PR #712 recorded; PR #713 recorded; PR #714 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | |
 
 <details>
@@ -219,7 +219,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-227-T01: PR #712 recorded; PR #713 recorded. — |
+| PR / evidence | Steps: B-227-T01: PR #712 recorded; PR #713 recorded; PR #714 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
