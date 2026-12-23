@@ -1,7 +1,7 @@
 // F-076-T01: rule-load measurement, on invented files.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -250,4 +250,46 @@ test('a generated page is not held to the procedure-file budget', () => {
     warnings.some((w) => w.includes('guide.md')),
     'an ordinary file over budget is still reported',
   );
+});
+
+test('F-169-T01: a named path of pages is added up once per page and held to its own budget', () => {
+  const { root } = project();
+  const settings = (budget, pages = ['AGENTS.md', 'docs/agents/task.md', 'docs/agents/task.md', 'CLAUDE.md']) =>
+    writeFileSync(
+      join(root, '.harness.json'),
+      JSON.stringify({ rules: { paths: { 'a coding job': { pages, budget } } } }),
+    );
+  const run = (...args) => spawnSync(process.execPath, [tool, ...args], { cwd: root, encoding: 'utf8' });
+  const size = (path) => estimate(readFileSync(join(root, path), 'utf8'));
+  const total = size('AGENTS.md') + size('docs/agents/task.md') + size('CLAUDE.md');
+  settings(total);
+  assert.deepEqual(ruleLoad(root).paths, [
+    {
+      name: 'a coding job',
+      pages: ['AGENTS.md', 'docs/agents/task.md', 'CLAUDE.md'].map((path) => ({ path, tokens: size(path) })),
+      tokens: total,
+      budget: total,
+    },
+  ]);
+  assert.match(run().stdout, new RegExp(`^ +${total} of ${total} +a coding job \\(3 pages\\)$`, 'm'));
+  assert.equal(run('--check', '--strict').status, 0, 'at its budget');
+  settings(total - 1);
+  const warned = run('--check');
+  assert.equal(warned.status, 0);
+  assert.match(warned.stdout, /the path "a coding job" reads \d+ tokens in 3 pages, over its \d+ budget/);
+  assert.equal(run('--check', '--strict').status, 1);
+  settings(total, ['AGENTS.md', 'docs/agents/gone.md']);
+  assert.match(
+    run('--check', '--strict').stdout,
+    /the path "a coding job" names docs\/agents\/gone\.md, which is not there/,
+  );
+  for (const [budget, pages] of [[0], ['many'], [undefined], [10, []], [10, 'AGENTS.md'], [10, ['../up.md']]]) {
+    settings(budget, pages);
+    const refused = run('--check');
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /rules\.paths "a coding job" needs/);
+  }
+  writeFileSync(join(root, '.harness.json'), '{}');
+  assert.deepEqual(ruleLoad(root).paths, []);
+  assert.doesNotMatch(run().stdout, /named path/i);
 });
