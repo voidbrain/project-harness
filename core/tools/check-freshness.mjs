@@ -781,7 +781,7 @@ if (existsSync(readmeFile)) {
   // the text outside comments; one that never closes runs to the end
   const readme = readFileSync(readmeFile, 'utf8');
   const shown = [];
-  for (let at = 0; at < readme.length; ) {
+  for (let at = 0; at < readme.length;) {
     const open = readme.indexOf('<!--', at);
     shown.push(readme.slice(at, open < 0 ? readme.length : open));
     const close = open < 0 ? -1 : readme.indexOf('-->', open + 4);
