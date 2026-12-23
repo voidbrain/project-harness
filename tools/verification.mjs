@@ -275,8 +275,16 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
       stdio: ['ignore', 'pipe', 'pipe'],
       maxBuffer: 256 * 1024 * 1024,
     }).trim(); // B-188
-  // B-221-T01: on a push HEAD is origin/main; the change to test is the one since the push's previous commit.
-  const push = !records && !seen.has('base') && env.GITHUB_EVENT_NAME === 'push';
+  const contains = (commit, tip) => {
+    try {
+      git('merge-base', '--is-ancestor', commit, tip);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  // B-221-T01: after a push to main HEAD is in origin/main; the change to test is the one since the push's previous commit.
+  const push = !records && !seen.has('base') && env.GITHUB_EVENT_NAME === 'push' && contains('HEAD', options.base);
   let unread = null;
   if (push) {
     let before;
@@ -332,6 +340,7 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
   }
   let evidence = {};
   if (p) {
+    const tip = push ? 'HEAD' : base; // the merge just pushed counts too
     try {
       const repository =
         env.GITHUB_REPOSITORY ||
@@ -353,15 +362,8 @@ export async function run(args = process.argv.slice(2), cwd = process.cwd(), env
       evidence = await history(p, {
         api,
         base: config.defaultBranch || 'main',
-        ancestor: (commit) => {
-          try {
-            git('merge-base', '--is-ancestor', commit, base);
-            return true;
-          } catch {
-            return false;
-          }
-        },
-        countMerges: (commit) => Number(git('rev-list', '--first-parent', '--count', `${commit}..${base}`)),
+        ancestor: (commit) => contains(commit, tip),
+        countMerges: (commit) => Number(git('rev-list', '--first-parent', '--count', `${commit}..${tip}`)),
       });
     } catch {
       evidence = { unavailable: 'GitHub full-run history could not be verified' };
