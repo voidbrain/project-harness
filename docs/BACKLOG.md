@@ -376,7 +376,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) (Ready).
+💻 **→** Next: F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -388,7 +388,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-169-t01"></a>F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) | — | 0 h | 2 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
+| 🟡 Medium | <a id="f-169-t01"></a>F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #712 recorded; PR #713 recorded; PR #719 recorded |
 | 🟢 Small | <a id="f-169-t02"></a>F-169-T02 — The reviewer of a PR here gets the diff without the byte copies | — | 0 h | 0.5 h | Ready | agent-speed | PR #712 recorded; PR #713 recorded |
 | 🟢 Small | <a id="f-169-t03"></a>F-169-T03 — work:tasks asks for a filter or --all (failing test first) | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #712 recorded; PR #713 recorded; PR #717 recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3.5 h | 0 of 3 completed | | |
@@ -400,7 +400,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-169-T01: PR #712 recorded; PR #713 recorded · F-169-T02: PR #712 recorded; PR #713 recorded · F-169-T03: PR #712 recorded; PR #713 recorded; PR #717 recorded. — |
+| PR / evidence | Steps: F-169-T01: PR #712 recorded; PR #713 recorded; PR #719 recorded · F-169-T02: PR #712 recorded; PR #713 recorded · F-169-T03: PR #712 recorded; PR #713 recorded; PR #717 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
