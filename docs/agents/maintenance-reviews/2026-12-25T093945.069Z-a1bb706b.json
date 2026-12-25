@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-25T09:39:45.069Z",
+  "inputs": {
+    "docs/agents/architecture-review.md": "fc87eb0c091f73913a1badb80682e3fe8ecb80bdff68ff21fe6bc725cc0fb78b",
+    "docs/agents/parallel-work-tasks.md": "9bff1adee32ccc107ec24f9a78183da6ccc3ecbf2b36832ef11fcab3522740a8",
+    "docs/agents/procedures.md": "ca2c1ec7bd19824ce43c34671980c84e1b6e8ab9818f269a7cea73effbfc2bd1",
+    "docs/backlog/steps.md": "a77be2dfcd2bf96f5932a90bbe7a9b5d78e263fb80e041abc25933a55e865e69"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/architecture-review.md",
+      "evidence": "F-167-T03: architecture-review, procedures, parallel-work-tasks and backlog/steps, with their core/ copies, name docs/areas.json where they said roadmap, or drop the word where nothing by that name is generated or checked. Diff read line by line; wording fix, no requirement removed; ordering.md still describes the legacy workQueue.roadmap. check:template passes"
+    }
+  ]
+}

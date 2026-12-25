@@ -4,7 +4,7 @@
   "parent": "F-167",
   "title": "The template's pages say areas, not roadmap",
   "goal": "The template's pages say areas, not roadmap",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "core/docs/agents/architecture-review.md (lines 5 and 21) and its copy here name docs/areas.json instead of a roadmap, every requirement kept; the other mentions (core/docs/agents/procedures.md, parallel-work-tasks.md and core/docs/backlog/steps.md) are read and changed where they mean a current file; the legacy workQueue.roadmap setting in ordering.md stays described"
   ],
@@ -31,10 +31,15 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 724,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
