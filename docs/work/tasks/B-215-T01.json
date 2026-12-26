@@ -4,9 +4,10 @@
   "parent": "B-215",
   "title": "Follow export * to the declaration (failing test first)",
   "goal": "Follow export * to the declaration (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both."
+    "A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both.",
+    "2026-12-26, implemented in angular/tools/check-conventions.mjs, test first (tools/test-tools.mjs), on branch coding/job-b-215-t01-fd898248; the new test could not run in the job sandbox (git init is refused there), so CI is its first run."
   ],
   "dependsOn": [],
   "resources": [
@@ -27,13 +28,17 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 677,
       "note": "recorded"
+    },
+    {
+      "pr": 726,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
