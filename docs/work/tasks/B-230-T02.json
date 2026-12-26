@@ -4,7 +4,7 @@
   "parent": "B-230",
   "title": "A step with an open PR can be claimed for the fix",
   "goal": "A step with an open PR can be claimed for the fix",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Test first: task-claims acquire takes a planned or implemented step while it has an open PR that is not merged, so the agent that fixes a PR sent back holds a claim others can see; without an open PR such a step is refused as today",
     "What cannot be read is not guessed: when the PR's state is unknown the claim is refused and the message says why; dependencies and notBefore still hold for a step that was never started",
@@ -29,7 +29,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
