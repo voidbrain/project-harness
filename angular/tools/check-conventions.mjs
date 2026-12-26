@@ -453,7 +453,20 @@ if (existsSync(registry)) {
             }
           }
         }
-        return null;
+        // B-215-T01: `export * from` re-exports every name: look in each target (a cycle ends at `seen`). A barrel
+        // with a target that cannot be followed (no source file of the app) is named, never skipped silently.
+        let unfollowed = null;
+        for (const m of code.matchAll(/^\s*export\s+\*\s*from\s*['"](\.[^'"]*)['"]/gm)) {
+          const target = resolveImport(file, m[1]);
+          if (!target) {
+            unfollowed ??= { file, name, index: m.index + m[0].indexOf('export'), open: true };
+            continue;
+          }
+          const found = declared(target, name, seen);
+          if (found && !found.open) return found;
+          unfollowed ??= found;
+        }
+        return unfollowed;
       };
       const shared = new Map();
       for (const [key, importing] of importers) {
