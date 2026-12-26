@@ -4154,6 +4154,45 @@ test('B-205-T01: a role in a comment after code or in a template is none; one in
   );
 });
 
+// B-215-T01: F-157-T02 followed `export { X } from` only; a type reached through `export * from` was dropped silently.
+test('B-215-T01: check-conventions follows export * (nested, cyclic) to the declaration, or names the barrel it cannot follow', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  const page =
+    'import { Step } from "../core/index";\nimport { Deep } from "../core/top";\nimport { Loop } from "../core/cyc-a";\nimport { Lost } from "../core/lost";\n';
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/steps.ts': 'export interface Step { id: string }\n',
+    'src/core/index.ts': "export * from './steps';\n",
+    'src/core/deep.ts': 'export interface Deep { id: string }\n',
+    'src/core/mid.ts': "export * from './deep';\n",
+    'src/core/top.ts': "export * from './mid';\n",
+    'src/core/cyc-a.ts': "export * from './cyc-b';\n",
+    'src/core/cyc-b.ts': "export * from './cyc-a';\nexport * from './cyc-c';\n",
+    'src/core/cyc-c.ts': 'export interface Loop { id: string }\n',
+    'src/core/lost.ts': "export * from './missing';\n",
+    'src/app/a.ts': page,
+    'src/app/b.ts': page,
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  for (const [file, name] of [
+    ['steps', 'Step'],
+    ['deep', 'Deep'],
+    ['cyc-c', 'Loop'],
+    ['lost', 'Lost'],
+  ])
+    assert.match(
+      r.out,
+      new RegExp(`src/core/${file}\\.ts:1: ${name} is imported by 2 pages \\(src/app/a\\.ts, src/app/b\\.ts\\)`),
+    );
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
