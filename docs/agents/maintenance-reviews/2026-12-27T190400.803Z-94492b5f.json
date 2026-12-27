@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-27T19:04:00.803Z",
+  "inputs": {
+    "AGENTS.md": "bda00f5dfcd1f3e9b93abf10297b9e6be80b81882d5d73be008376b164c20318",
+    "core/AGENTS.md": "e136ae0f7bac5781e83b1eed93087f996edec4748146ce4f0416a295435d88af",
+    "docs/agents/parallel-work.md": "4ed0ce3755ed7b914973ad2b8e30fadbae604bf27e67ec4939156488bead416c"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/parallel-work.md",
+      "evidence": "F-151-T03: \"Free the lane's disk\" and the ask-first line of AGENTS.md (both copies) name the second bounded exception, the leftovers on the sweep's fixed list, under the owner's yes of 2026-12-27 and the design review of that day; the independent review of the PR approved the code. For the reading budgets the conditions for removing a worktree now stand once on the page, above, and a few reasons are shorter; no rule removed"
+    }
+  ]
+}

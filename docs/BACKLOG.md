@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 46.5 h agent + 1 h owner across 34 open steps of 9 features and 11 other records. Generated from the task files.
+**Remaining effort:** 52.5 h agent + 1 h owner across 35 open steps of 9 features and 11 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -472,7 +472,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 8 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 14 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made (Planned).
 
@@ -484,11 +484,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-151-t02"></a>F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made | — | 0 h | 2 h | Planned | agent-speed | — |
-| 🔴 Large | <a id="f-151-t03"></a>F-151-T03 — The sweep also removes a short, fixed list of leftovers our own tools make outside the worktrees | — | 0 h | 6 h | Planned | agent-speed | PR #711 recorded |
-| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 8 h | 1 of 3 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-151-t02"></a>F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made | — | 0 h | 2 h | Planned | — | — | agent-speed | — |
+| 🔴 Large | <a id="f-151-t03"></a>F-151-T03 — The sweep also removes a short, fixed list of leftovers our own tools make outside the worktrees | — | 0 h | 6 h | Implemented; verification pending | — | [F-151-T04](#f-151-t04) | agent-speed | PR #711 recorded; PR #729 recorded |
+| 🔴 Large | <a id="f-151-t04"></a>F-151-T04 — The sweep also clears old files of Node's compile cache and of npm's download cache that no lockfile needs | — | 0 h | 6 h | Planned | [F-151-T03](#f-151-t03) | — | agent-speed | — |
+| 🟣 Very large | **Total** | — | 0 h (0 of 4 steps recorded) | 14 h | 1 of 4 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -505,7 +506,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed · F-151-T03: PR #711 recorded. — |
+| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed · F-151-T03: PR #711 recorded; PR #729 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
