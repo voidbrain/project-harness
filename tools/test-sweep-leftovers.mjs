@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   linkSync,
   lstatSync,
@@ -15,6 +16,7 @@ import {
   readFileSync,
   readdirSync,
   realpathSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -29,7 +31,7 @@ const HOUR = 3_600_000;
 const NOW = Date.now();
 const OWN = { start: 'app-photos-', madeBy: 'src/photos.mjs', hours: 24 };
 const COPY = 'Google Chrome.app.bundle';
-const none = () => [{ pid: process.pid, path: '/' }];
+const none = () => [{ pid: process.pid, path: '/', id: '1:2' }];
 
 /** A temporary folder as a Mac has it: T, and X with Chrome's copies beside it. */
 function mac(t) {
@@ -248,6 +250,130 @@ test('F-151-T03: a listening socket bound through a linked folder is in use by t
   assert.ok(existsSync(join(dir, 'SingletonSocket')));
 });
 
+// Review of #729: lsof gives one path for an open file, whichever of its names was looked up last.
+test('F-151-T03: every copy that shares a running program stays, whatever name the process list gives it', async (t) => {
+  if (spawnSync('lsof', ['-v']).error || tool.processFiles() === null) return t.skip('no lsof here');
+  const at = mac(t);
+  const app = join(at.base, 'installed');
+  copyFileSync(process.execPath, app);
+  chmodSync(app, 0o755);
+  const programs = ['Ab12Cd', 'Ef34Gh', 'Ij56Kl'].map((id) => {
+    const program = join(copyFolder(at, id), COPY, 'Contents/MacOS/Google Chrome');
+    linkSync(app, program);
+    return program;
+  });
+  const free = copyFolder(at, 'Mn78Op');
+  age(at.copies);
+  const child = spawn(programs[0], ['-e', "console.log('up'); setInterval(() => {}, 1000)"]);
+  t.after(() => child.kill('SIGKILL'));
+  await new Promise((up) => child.stdout.once('data', up));
+  const said = [];
+  const r = row(at.run({ probe: tool.processFiles, say: (line) => said.push(line) }), 'code_sign');
+  for (const program of programs) assert.ok(existsSync(program), JSON.stringify(r));
+  assert.ok(!existsSync(free));
+  assert.equal(r.stay['in use'] ?? 0, 3 - r.stay['Chrome is running from the same file']);
+  assert.match(said.join('\n'), /kept: Chrome is running from the same file/);
+  child.kill('SIGKILL');
+  await new Promise((end) => child.once('close', end));
+  assert.equal(row(at.run({ probe: tool.processFiles }), 'code_sign').removed, 3);
+});
+
+test('F-151-T03: a process list that does not say which files are open keeps the copies', (t) => {
+  const at = mac(t);
+  const copy = copyFolder(at, 'Ab12Cd');
+  const r = row(at.run({ probe: () => [{ pid: process.pid, path: '/' }] }), 'code_sign');
+  assert.deepEqual(r.stay, { 'the processes cannot be read': 1 });
+  assert.ok(existsSync(copy));
+});
+
+// Review of #729: the change comes while the processes are read, after the first look.
+test('F-151-T03: a folder changed between the look and the removal stays, and no link is followed', (t) => {
+  const changes = {
+    'the copy is now a link': (at, copy, other) => {
+      renameSync(copy, join(at.base, 'moved'));
+      symlinkSync(other, copy);
+    },
+    'the folder of the copies is now a link': (at, copy, other) => {
+      renameSync(at.copies, join(at.base, 'moved'));
+      mkdirSync(join(at.base, 'behind'));
+      renameSync(other, join(at.base, 'behind/code_sign_clone.Ab12Cd'));
+      symlinkSync(join(at.base, 'behind'), at.copies);
+    },
+    'another folder in its place': (at, copy, other) => {
+      renameSync(copy, join(at.base, 'moved'));
+      renameSync(other, copy);
+    },
+    'a new file in it': (at, copy) => writeFileSync(join(copy, COPY, 'Contents/new.txt'), 'mine'),
+    'a new file beside it': (at, copy) => writeFileSync(join(copy, 'notes.txt'), 'mine'),
+  };
+  for (const [what, change] of Object.entries(changes)) {
+    const at = mac(t);
+    const copy = copyFolder(at, 'Ab12Cd');
+    const other = join(at.base, 'other');
+    mkdirSync(join(other, COPY), { recursive: true });
+    writeFileSync(join(other, COPY, 'precious.txt'), 'mine');
+    age(other);
+    const files = () => readdirSync(at.base, { recursive: true }).filter((n) => /txt|plist/.test(n)).length;
+    let before;
+    const probe = () => {
+      change(at, copy, other);
+      before = files();
+      return none();
+    };
+    const r = row(at.run({ probe }), 'code_sign');
+    assert.equal(r.removed, 0, what);
+    assert.equal(files(), before, `${what}: nothing was deleted`);
+    assert.equal(Object.values(r.stay)[0], 1, `${what}: ${JSON.stringify(r)}`);
+  }
+  // The same for a folder of the project's own and a socket folder.
+  const at = mac(t);
+  const photos = folder(join(at.temp, 'app-photos-Xy12Zw'));
+  const [socket] = at.sockets('aB3dE6');
+  socketFolders([socket]);
+  const rows = at.run({
+    probe: () => {
+      writeFileSync(join(photos, 'new.jpg'), 'x');
+      rmSync(join(socket, 'SingletonCookie'));
+      symlinkSync('1', join(socket, 'SingletonCookie'));
+      return none();
+    },
+  });
+  assert.deepEqual([row(rows, 'app-photos-').removed, row(rows, 'com.google.Chrome.').removed], [0, 0]);
+  assert.ok(existsSync(photos) && lstatSync(join(socket, 'SingletonSocket')));
+});
+
+test('F-151-T03: a socket bound with a doubled or a dotted path is in use', (t) => {
+  const at = mac(t);
+  const dirs = at.sockets('aB3dE6', 'Zz9yX1');
+  socketFolders(dirs);
+  const probe = () => [
+    ...none(),
+    { pid: 7, path: `${at.temp}//com.google.Chrome.aB3dE6/SingletonSocket` },
+    { pid: 8, path: `${at.temp}/./com.google.Chrome.Zz9yX1/SingletonSocket` },
+  ];
+  assert.deepEqual(row(at.run({ probe }), 'com.google.Chrome.').stay, { 'in use': 2 });
+});
+
+test('F-151-T03: a folder that is not looked at is said as such, with why', (t) => {
+  const at = mac(t);
+  rmSync(at.copies, { recursive: true });
+  const lines = (options) => {
+    const said = [];
+    at.run({ ...options, say: (line) => said.push(line) });
+    return said.join('\n');
+  };
+  assert.match(lines(), /code_sign_clone\.\*.*not looked at: .*is not there/);
+  const behind = join(at.base, 'behind');
+  mkdirSync(behind);
+  symlinkSync(behind, at.copies);
+  assert.match(lines(), /code_sign_clone\.\*.*not looked at: .*is a link/);
+  assert.match(lines({ temp: join(at.base, 'none') }), /app-photos-\*.*not looked at: .*is not there/);
+  const file = join(at.base, 'file');
+  writeFileSync(file, '');
+  assert.match(lines({ temp: file }), /app-photos-\*.*not looked at: .*is no folder/);
+  assert.doesNotMatch(lines({ temp: file }), /app-photos-.* 0 removed/);
+});
+
 test('F-151-T03: the temporary folder may be given in any spelling; Chrome’s copies are found beside the real one', (t) => {
   const at = mac(t);
   symlinkSync('T', join(at.base, 'L'));
@@ -323,7 +449,7 @@ test('F-151-T03: a run killed between two batches has said what it did, and the 
       temp: ${JSON.stringify(at.temp)}, platform: 'darwin', apply: true, state: ${JSON.stringify(at.state)}, now: ${NOW},
       entries: leftoverEntries({ worktreeSweep: { leftovers: [${JSON.stringify(OWN)}] } }),
       limits: { batch: 2, copies: 1, removed: 100, minutes: 15 }, elapsed: () => 0, say: console.log,
-      probe: () => (++n === 2 ? process.kill(process.pid, 'SIGKILL') : [{ pid: process.pid, path: '/' }]),
+      probe: () => (++n === 2 ? process.kill(process.pid, 'SIGKILL') : [{ pid: process.pid, path: '/', id: '1:2' }]),
     });`;
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
   assert.equal(r.signal, 'SIGKILL', r.stderr);
@@ -390,6 +516,15 @@ test('F-151-T03: Chrome’s entries are off until the project turns them on; an 
       { start: 'app/photos-' },
       { start: 'app-photo*-' },
       { start: '../../photos-' },
+      { start: 'com.google.Chrome.' },
+      { start: 'com.google.' },
+      { start: 'com.apple.' },
+      { start: 'COM.Microsoft.' },
+      { start: 'org.mozilla.' },
+      { start: 'it.example-app.' },
+      { start: 'code_sign_clone.' },
+      { start: 'playwright-' }, // one word: another program's, or anybody's
+      { start: 'ab-photos-' },
       { hours: 23 },
       { hours: '24' },
       { hours: undefined },
