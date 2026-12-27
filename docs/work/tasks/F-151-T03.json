@@ -4,7 +4,7 @@
   "parent": "F-151",
   "title": "The sweep also removes a short, fixed list of leftovers our own tools make outside the worktrees",
   "goal": "The nightly sweep keeps the temporary folder small, removing only what is known to be ours, old and unused",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Before the code: the owner's yes to a nightly run that removes these leftovers by itself (given on 2026-12-27, next line), and a design-reviewer's approval of the deletion rules below as a whole",
     "**Owner 2026-12-27, about 19:24, in chat, passed on by the coordinator session**: \"yes, merge 728 and build the nightly clean-up\". The question it answers, word for word: \"Do you want me to merge pull request 728 into project-harness, and then build the nightly clean-up that deletes Chrome's leftovers, our old test folders and the npm and Node caches by itself?\" The explanation above the first asking: \"Every night NERV cleans only the old work folders. Cleaning Chrome's leftovers and our test folders has been planned since 22 December, but it needs your yes because it deletes by itself. It would only remove items on a fixed list that are at least a day old and not in use. I'd add the npm and Node caches to that list.\" The scope of this yes: Chrome's leftovers (the message told of the almost 10,000 small folders and Chrome's 11 unused copies of itself), our own old test folders, and the npm and Node caches, new to this step; each only on the fixed list, at least a day old and not in use. It names no folder of the two caches and does not say whether all or a part of them goes. Anything wider needs a new question",
@@ -25,7 +25,8 @@
     "One dry run on the owner's Mac, 2026-12-27, nothing removed, in 8 seconds: of 6,120 socket folders 1,076 would go and 5,044 are too new; of 3,693 fetcher folders 539 would go, 3,129 are too new and 25 hold something; all 11 copies of Chrome would go, at most 24.2 GB; no `nerv-photos-` folder is left. Two sweeps at once remove everything once, but macOS sometimes tells both that their rmdir worked, so a few folders may be counted twice",
     "**Review of the code, 2026-12-27 (#729), repaired.** Of a file with several names lsof tells only one, so files are compared by device and number too: while Chrome runs, every copy that shares its program stays, and the report says \"kept: Chrome is running from the same file\". Just before each removal the folder is judged again, the same folder in the same place; a change after that instant cannot be shut out. Paths are compared without `//` and `/./`. A project's own start is its name and one more word, never another program's (`com.apple.` and the like). A folder that is not looked at says so, with why. Known limit, left as the rule says: a name somebody chose with six letters or digits that are not all small letters, such as `app-photos-Backup` or `app-photos-202612`, goes when it is empty and old",
     "The second dry run on the owner's Mac, 2026-12-27, after the repairs, nothing removed, 8 seconds: the same counts as the first. No Chrome was running then, so all 11 copies would go; that a running one keeps them is shown by the test with a small stand-in, not yet by Chrome itself",
-    "The wording that stands in AGENTS.md and parallel-work.md is shorter than the two lines above, for their reading budgets (coordinator, 2026-12-27): the same bounds, with the list itself in the header of tools/worktree-sweep.mjs and here"
+    "The wording that stands in AGENTS.md and parallel-work.md is shorter than the two lines above, for their reading budgets (coordinator, 2026-12-27): the same bounds, with the list itself in the header of tools/worktree-sweep.mjs and here",
+    "2026-12-27, closed: #729 merged with green CI and an approved fresh-context review; ships in 14.16.0"
   ],
   "dependsOn": [
     "F-151-T01"
@@ -50,10 +51,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "6 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 6
+    "agentHours": 0,
+    "estimateAgentHours": 6
   },
   "category": "code",
   "prs": [
@@ -64,6 +66,10 @@
     {
       "pr": 729,
       "note": "recorded"
+    },
+    {
+      "pr": 730,
+      "note": "release 14.16.0"
     }
   ],
   "areas": [

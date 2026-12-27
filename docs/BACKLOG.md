@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 52.5 h agent + 1 h owner across 35 open steps of 9 features and 11 other records. Generated from the task files.
+**Remaining effort:** 45.5 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -107,9 +107,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-235-T01 — The sweep keeps an install that another worktree links to, and goes on when one cannot be judged (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -119,10 +119,17 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-235-t01"></a>B-235-T01 — The sweep keeps an install that another worktree links to, and goes on when one cannot be judged | — | 0 h | 1 h | Implemented; verification pending | later-checks | PR #728 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-235-t01"></a>B-235-T01 — The sweep keeps an install that another worktree links to, and goes on when one cannot be judged | 1 h | 0 h | Completed | PR #728 recorded; PR #730 release 14.16.0 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -131,7 +138,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-235-T01: PR #728 recorded. — |
+| PR / evidence | Steps: B-235-T01: PR #728 recorded; PR #730 release 14.16.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-27 |
@@ -472,7 +479,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 14 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 8 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made (Planned).
 
@@ -484,18 +491,18 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-151-t02"></a>F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made | — | 0 h | 2 h | Planned | — | — | agent-speed | — |
-| 🔴 Large | <a id="f-151-t03"></a>F-151-T03 — The sweep also removes a short, fixed list of leftovers our own tools make outside the worktrees | — | 0 h | 6 h | Implemented; verification pending | — | [F-151-T04](#f-151-t04) | agent-speed | PR #711 recorded; PR #729 recorded |
-| 🔴 Large | <a id="f-151-t04"></a>F-151-T04 — The sweep also clears old files of Node's compile cache and of npm's download cache that no lockfile needs | — | 0 h | 6 h | Planned | [F-151-T03](#f-151-t03) | — | agent-speed | — |
-| 🟣 Very large | **Total** | — | 0 h (0 of 4 steps recorded) | 14 h | 1 of 4 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-151-t02"></a>F-151-T02 — Behaviour run for the rule that lets an agent remove worktrees other sessions made | — | 0 h | 2 h | Planned | agent-speed | — |
+| 🔴 Large | <a id="f-151-t04"></a>F-151-T04 — The sweep also clears old files of Node's compile cache and of npm's download cache that no lockfile needs | — | 0 h | 6 h | Planned | agent-speed | — |
+| 🔴 Large | **Total** | 6 h (1 of 4 steps) | 0 h (0 of 4 steps recorded) | 8 h | 2 of 4 completed | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-151-t01"></a>F-151-T01 — Batch-end and nightly worktree sweep: rule in parallel-work.md, solution mode if needed | — | 0 h | Completed | PR #599 record opened; PR #601 recorded; PR #603 closed |
+| — | <a id="f-151-t03"></a>F-151-T03 — The sweep also removes a short, fixed list of leftovers our own tools make outside the worktrees | 6 h | 0 h | Completed | PR #711 recorded; PR #729 recorded; PR #730 release 14.16.0 |
 
 </details>
 
@@ -506,7 +513,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed · F-151-T03: PR #711 recorded; PR #729 recorded. — |
+| PR / evidence | Steps: F-151-T01: PR #599 record opened; PR #601 recorded; PR #603 closed · F-151-T03: PR #711 recorded; PR #729 recorded; PR #730 release 14.16.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
