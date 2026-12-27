@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-27T18:40:00.824Z",
+  "reviewed": "2026-12-27T19:04:00.803Z",
   "inputs": {
-    "AGENTS.md": "732288379a4dbcd669490696ef1efdccd4b24da13c400288b20af2abb7b42b7c",
-    "core/AGENTS.md": "54cf61ca75e775d5e9dd0b484387195672bf7377b30fc6cafc49b6ca38717a2c",
-    "docs/agents/parallel-work.md": "33ae7a0165d8fc2aeeace3d500c7d46ed29ebf5890a83b35355c944d8569d1c2"
+    "AGENTS.md": "bda00f5dfcd1f3e9b93abf10297b9e6be80b81882d5d73be008376b164c20318",
+    "core/AGENTS.md": "e136ae0f7bac5781e83b1eed93087f996edec4748146ce4f0416a295435d88af",
+    "docs/agents/parallel-work.md": "4ed0ce3755ed7b914973ad2b8e30fadbae604bf27e67ec4939156488bead416c"
   },
   "measurements": {
     "samples": 3,
@@ -63,7 +63,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "docs/agents/parallel-work.md",
-      "evidence": "F-151-T03: \"Free the lane's disk\" and the ask-first line of AGENTS.md (both copies) name the second bounded exception, the leftovers on the sweep's fixed list, in the design review's wording of 2026-12-27, under the owner's yes of that day. No rule removed; two remarks on the page are shorter, for its reading budget. The independent review of the PR is still to come"
+      "evidence": "F-151-T03: \"Free the lane's disk\" and the ask-first line of AGENTS.md (both copies) name the second bounded exception, the leftovers on the sweep's fixed list, under the owner's yes of 2026-12-27 and the design review of that day; the independent review of the PR approved the code. For the reading budgets the conditions for removing a worktree now stand once on the page, above, and a few reasons are shorter; no rule removed"
     }
   ]
 }
