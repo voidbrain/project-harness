@@ -1149,3 +1149,103 @@ test('B-235-T01: a worktree that cannot be judged is kept with the reason, and t
   assert.match(row.state, /cannot be judged: ENOENT/);
   assert.ok(!existsSync(join(last, 'node_modules')), JSON.stringify(rows));
 });
+
+const symlink = (from, target) => {
+  mkdirSync(dirname(from), { recursive: true });
+  symlinkSync(target, from, 'junction');
+};
+// Two spellings of one folder: this disk does not tell letter case apart.
+const oneCase = (t, base) => existsSync(join(base, 'APP')) || t.skip('a disk that tells letter case apart');
+
+test('B-235-T01: a link written in another letter case holds the install, and the landed worktree', (t) => {
+  const { base, root, lane } = linked(t);
+  if (!oneCase(t, base)) return;
+  const [a, landed, b] = ['a', 'landed', 'b'].map((name) => lane(name));
+  rmSync(join(b, 'node_modules'), { recursive: true });
+  symlink(join(b, 'node_modules'), join(base, 'A', 'NODE_MODULES'));
+  symlink(join(b, 'web/node_modules'), join(base, 'LANDED', 'node_modules'));
+  git(root, 'merge', '-q', '--no-ff', '-m', 'Merge landed', 'landed');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(a, 'node_modules/pkg')), r.out);
+  assert.ok(existsSync(join(landed, 'node_modules/pkg')), r.out);
+});
+
+test('B-235-T01: a process in a worktree that git knows in another letter case is seen', async (t) => {
+  const { base, root } = repo(t);
+  if (!oneCase(t, base)) return;
+  git(root, 'worktree', 'add', '-q', '-b', 'typed', join(base.replace('worktree sweep', 'WORKTREE sweep'), 'typed'));
+  const dir = join(base, 'typed');
+  write(dir, { 'src/typed.txt': 'typed\n' });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'typed');
+  git(dir, 'push', '-q', 'origin', 'typed');
+  install(dir);
+  const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { cwd: dir, stdio: 'ignore' });
+  t.after(() => child.kill());
+  await new Promise((resolve) => child.once('spawn', resolve));
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(existsSync(join(dir, 'node_modules')), r.out);
+});
+
+test('B-235-T01: a worktree that cannot be read may hold a link, so the others keep their installs', (t) => {
+  if (process.platform === 'win32' || process.getuid() === 0) return t.skip('no folder that this user cannot read');
+  const { root, lane } = linked(t);
+  const a = lane('a');
+  const shut = lane('b-shut');
+  chmodSync(shut, 0o000);
+  t.after(() => chmodSync(shut, 0o755));
+  const r = sweep(root, '--apply', '--idle', '0');
+  chmodSync(shut, 0o755);
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(a, 'node_modules/pkg')), r.out);
+  assert.match(r.out, /\/a {2}.*b-shut.*cannot be read.*: kept/);
+  rmSync(shut, { recursive: true });
+  assert.equal(sweep(root, '--apply', '--idle', '0').code, 0);
+  assert.ok(!existsSync(join(a, 'node_modules')), 'a worktree whose folder is gone holds nothing');
+});
+
+test('B-235-T01: a link made while the sweep looks at the processes again is seen', async (t) => {
+  const { root, lane } = linked(t);
+  const a = lane('a');
+  const b = lane('b', { push: false });
+  rmSync(join(b, 'node_modules'), { recursive: true });
+  const { sweep: run } = await import('../core/tools/worktree-sweep.mjs');
+  let calls = 0;
+  const probe = () => {
+    if (++calls === 2) symlink(join(b, 'node_modules'), join(a, 'node_modules'));
+    return [{ pid: process.pid, path: '/' }];
+  };
+  const rows = run(root, { apply: true, idle: 0, now: Date.now() + 1000, probe });
+  assert.ok(existsSync(join(a, 'node_modules/pkg')), JSON.stringify(rows));
+  assert.equal(rows.find((w) => w.path === a).action, 'kept');
+});
+
+test('B-235-T01: links two folders down, of single packages and of .angular hold what they lead to', (t) => {
+  const { root, lane } = linked(t);
+  write(root, { '.gitignore': 'node_modules\ndist\n.angular\n' });
+  git(root, 'commit', '-q', '-am', 'ignore .angular');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const targets = ['a', 'b', 'c', 'd'].map((name) => lane(name));
+  const [a, b, c, d] = targets;
+  write(d, { '.angular/cache/x': 'x' });
+  const user = lane('user', { push: false });
+  symlink(join(user, 'packages/web/node_modules'), join(a, 'node_modules'));
+  symlink(join(user, 'node_modules/one'), join(b, 'node_modules/pkg'));
+  symlink(join(user, 'node_modules/@scope/two'), join(c, 'node_modules/pkg'));
+  symlink(join(user, '.angular'), join(d, '.angular'));
+  const free = lane('free');
+  let r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const dir of targets) assert.ok(existsSync(join(dir, 'node_modules/pkg')), `${dir}\n${r.out}`);
+  assert.ok(existsSync(join(d, '.angular/cache/x')), r.out);
+  assert.ok(!existsSync(join(free, 'node_modules')), r.out);
+  // What a linked .angular leads to is never deleted through the link.
+  git(user, 'push', '-q', 'origin', 'user');
+  r = sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(join(user, 'node_modules')), r.out);
+  assert.ok(existsSync(join(d, '.angular/cache/x')), r.out);
+});
