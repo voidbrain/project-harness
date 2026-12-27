@@ -35,7 +35,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 728,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "later-checks"
   ]
