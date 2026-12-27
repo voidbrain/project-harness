@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "a keeps its install while b links to it, with the reason; a link without a target or a worktree that went away stops nothing; the other worktrees are swept.",
-    "2026-12-27, implemented: the sweep keeps a worktree with an install another one links to, never counts a link as an install, and keeps one it cannot judge with the reason (tests in tools/test-worktree-sweep.mjs, three of the four failed first). Not covered: a link from outside the repository's worktrees, or more than one folder down"
+    "2026-12-27, implemented: the sweep keeps a worktree with an install another one links to, never counts a link as an install, and keeps one it cannot judge with the reason (tests in tools/test-worktree-sweep.mjs, three of the four failed first)",
+    "2026-12-27, after the independent review: folders are compared as the disk knows them (letter case), an unreadable neighbour holds the others, the links are read again just before a delete, and links two folders down, of single packages and of .angular count. A link from outside the repository's worktrees stays uncovered: git worktree lock"
   ],
   "dependsOn": [],
   "resources": [

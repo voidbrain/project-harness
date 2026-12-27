@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-27T16:24:37.206Z",
+  "reviewed": "2026-12-27T16:29:45.442Z",
   "inputs": {
-    "docs/agents/parallel-work.md": "e612b661e968d67a19eee8b5bbb979b7bc34f6d72fac44689174b4be5de6ec8a"
+    "docs/agents/parallel-work.md": "d7eb5b3225d18845f14b98a605448106b8ac0ad14a1904b78dcd72ee37ab886b"
   },
   "measurements": {
     "samples": 3,
@@ -61,7 +61,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "docs/agents/parallel-work.md",
-      "evidence": "B-235-T01: one clause added to \"Free the lane's disk\": the sweep keeps a worktree whose install another one links to. It says what the tool now does; no rule removed, and a remark that the page makes twice (the sweep gives the sizes) stands once, for the reading budget. The independent review of the PR is still to come"
+      "evidence": "B-235-T01: \"Free the lane's disk\" says that the sweep keeps a worktree another one links to, and that `git worktree lock` keeps what a link from outside needs. No rule removed; the remarks that a kept worktree is listed with its reason now stand once, for the reading budget. The independent review of the PR asked for this wording's content; its second look is still to come"
     }
   ]
 }

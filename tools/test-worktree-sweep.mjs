@@ -1196,7 +1196,7 @@ test('B-235-T01: a worktree that cannot be read may hold a link, so the others k
   const a = lane('a');
   const shut = lane('b-shut');
   chmodSync(shut, 0o000);
-  t.after(() => chmodSync(shut, 0o755));
+  t.after(() => existsSync(shut) && chmodSync(shut, 0o755));
   const r = sweep(root, '--apply', '--idle', '0');
   chmodSync(shut, 0o755);
   assert.equal(r.code, 0, r.out);
