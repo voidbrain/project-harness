@@ -9,7 +9,8 @@
     "docs/agents/parallel-work-landing.md, \"Each worktree installs its own dependencies\": on a Mac with APFS, `cp -cR <other worktree>/node_modules node_modules` may take the place of the install, from a worktree with the same package-lock.json whose install is complete and which no install is changing. Everywhere else, and when the lock file differs, `npm run deps:install` as today. A link stays forbidden",
     "The same lock file is compared by its content, not by a package's version: two builds of one package had the same version number, and a build failed on the older one (NERV, 2026-12-27)",
     "Before the page changes: a build, a browser test and `npm sbom` pass on a clone",
-    "The reading budgets hold; the page is changed in core/ and in docs/"
+    "The reading budgets hold; the page is changed in core/ and in docs/",
+    "2026-12-27, recorded; nothing of it is built"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,7 +35,12 @@
     "agentHours": 0.5
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 731,
+      "note": "the step"
+    }
+  ],
   "areas": [
     "agent-speed"
   ]
