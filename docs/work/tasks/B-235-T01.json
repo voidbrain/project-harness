@@ -4,11 +4,12 @@
   "parent": "B-235",
   "title": "The sweep keeps an install that another worktree links to, and goes on when one cannot be judged",
   "goal": "The sweep keeps an install that another worktree links to, and goes on when one cannot be judged",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "a keeps its install while b links to it, with the reason; a link without a target or a worktree that went away stops nothing; the other worktrees are swept.",
     "2026-12-27, implemented: the sweep keeps a worktree with an install another one links to, never counts a link as an install, and keeps one it cannot judge with the reason (tests in tools/test-worktree-sweep.mjs, three of the four failed first)",
-    "2026-12-27, after the independent review: folders are compared as the disk knows them (letter case), an unreadable neighbour holds the others, the links are read again just before a delete, and links two folders down, of single packages and of .angular count. A link from outside the repository's worktrees stays uncovered: git worktree lock"
+    "2026-12-27, after the independent review: folders are compared as the disk knows them (letter case), an unreadable neighbour holds the others, the links are read again just before a delete, and links two folders down, of single packages and of .angular count. A link from outside the repository's worktrees stays uncovered: git worktree lock",
+    "2026-12-27, closed: #728 merged with green CI and an approved independent review; ships in 14.16.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,16 +31,21 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
     "reviewed": "2026-12-27",
-    "agentHours": 1
+    "agentHours": 0,
+    "estimateAgentHours": 1
   },
   "category": "code",
   "prs": [
     {
       "pr": 728,
       "note": "recorded"
+    },
+    {
+      "pr": 730,
+      "note": "release 14.16.0"
     }
   ],
   "areas": [
