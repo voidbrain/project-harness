@@ -390,9 +390,14 @@ test('F-151-T03: without a process list, a Mac or a temporary folder nothing goe
   const said = [];
   const say = (line) => said.push(line);
   assert.deepEqual(at.run({ platform: 'linux', say }), []);
-  assert.deepEqual(at.run({ temp: null, say }), []);
-  assert.match(said[0], /only on a Mac/);
-  assert.match(said[1], /temporary folder/);
+  assert.match(said.splice(0).join('\n'), /only on a Mac/);
+  assert.deepEqual(
+    at.run({ temp: null, say }).map((x) => x.removed),
+    [0, 0, 0, 0],
+  );
+  // NERV reads these forms: one line for each entry.
+  assert.equal(said.length, 4);
+  for (const line of said) assert.match(line, /^\S+\* \(.+\): not looked at: .*temporary folder/);
   assert.ok(existsSync(photos));
 });
 
