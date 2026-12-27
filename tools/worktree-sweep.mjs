@@ -42,7 +42,7 @@ import {
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const INSTALLS = ['node_modules', 'dist', join('.angular', 'cache')];
@@ -198,11 +198,11 @@ const lsofName = (name) =>
     .replace(/(?:\\x[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('\\x', ''), 'hex').toString('utf8'))
     .normalize();
 
-/** Every process's working folder and open files ({ pid, path }): lsof (-n -P: no name lookups, so it is quick), or
+/** Every process's working folder and open files ({ pid, path, id: device and number on the disk, when told }): lsof (-n -P: no name lookups, so it is quick), or
  * /proc where lsof is not installed; null when there is no whole list: lsof failed, was stopped or took longer than
  * timeout (ms), or this process itself is not in it (review of #681). */
 export function processFiles({ timeout = 60_000 } = {}) {
-  const r = spawnSync('lsof', ['-w', '-n', '-P', '-Fpn'], {
+  const r = spawnSync('lsof', ['-w', '-n', '-P', '-FpDin'], {
     encoding: 'utf8',
     maxBuffer: 512 * 1024 * 1024,
     timeout,
@@ -211,10 +211,16 @@ export function processFiles({ timeout = 60_000 } = {}) {
   const out = [];
   if (r.error?.code !== 'ENOENT') {
     if (r.error || r.status !== 0) return null;
-    let pid;
-    for (const line of r.stdout.split('\n'))
-      if (line[0] === 'p') pid = Number(line.slice(1));
-      else if (line[0] === 'n' && line[1] === '/') out.push({ pid, path: lsofName(line.slice(1)) });
+    let pid, device, number;
+    for (const line of r.stdout.split('\n')) {
+      const [field, value] = [line[0], line.slice(1)];
+      if (field === 'p') pid = Number(value);
+      if (field === 'p' || field === 'f') device = number = undefined;
+      else if (field === 'D') device = /^0x[0-9a-f]+$/i.test(value) ? BigInt(value) : undefined;
+      else if (field === 'i') number = value;
+      else if (field === 'n' && value[0] === '/')
+        out.push({ pid, path: lsofName(value), id: device && number ? `${device}:${number}` : undefined });
+    }
   } else if (existsSync('/proc'))
     for (const pid of readdirSync('/proc').filter((p) => /^\d+$/.test(p)))
       try {
@@ -639,10 +645,13 @@ export function leftoverEntries(stamp) {
   if (!Array.isArray(leftovers)) throw Error('worktreeSweep.leftovers in .harness.json is a list');
   const own = leftovers.map((entry) => {
     const { start, madeBy, hours } = entry ?? {};
-    if (typeof start !== 'string' || !/^[A-Za-z0-9._-]{7,}[-.]$/.test(start) || start.startsWith('.'))
+    if (typeof start !== 'string' || !/^(?=.{8})[A-Za-z0-9]{3,}(?:[-_.][A-Za-z0-9]+)+[-.]$/.test(start))
       throw Error(
-        `worktreeSweep.leftovers: "start" is the exact start of the folder's name, 8 or more letters, digits, ".", "_" or "-", the last one "-" or "."; found ${JSON.stringify(start)}`,
+        `worktreeSweep.leftovers: "start" is the exact start of the folder's name, 8 letters or more: the project's name and one more word, such as "app-photos-", with "-", "_" or "." between them and "-" or "." at the end; found ${JSON.stringify(start)}`,
       );
+    // com.apple., org.mozilla. and the like, and Chrome's own, which only chromeLeftovers turns on.
+    if (/^(?:[a-z]{2,4}|info|app)\.|^[^.]+\.[^.]+\.|^code_sign_clone/i.test(start))
+      throw Error(`worktreeSweep.leftovers: ${start} is how another program names its folders, not the project`);
     if (typeof madeBy !== 'string' || !madeBy.trim())
       throw Error(`worktreeSweep.leftovers: ${start} needs "madeBy", the project's file that makes these folders`);
     if (typeof hours !== 'number' || !(hours >= 24) || !Number.isFinite(hours))
@@ -662,26 +671,44 @@ function userTemp() {
   return path.startsWith('/') && existsSync(path) ? path : null;
 }
 
+const lookAt = (path) => lstatSync(path, { bigint: true });
+const idOf = ({ dev, ino }) => `${dev}:${ino}`;
 /** What is in a folder, itself first: { path, stat }, nothing followed. */
 function contents(path) {
-  const stat = lstatSync(path);
+  const stat = lookAt(path);
   const inside = stat.isDirectory() ? readdirSync(path).flatMap((name) => contents(join(path, name))) : [];
   return [{ path, stat }, ...inside];
 }
-/** Why a folder on the list stays, by itself; undefined when it may go, and its contents. */
+/** Why a folder on the list stays, by itself; when it may go, its contents. */
 function judgeLeftover(path, entry, uid, now) {
-  const stat = lstatSync(path);
-  if (!stat.isDirectory() || stat.uid !== uid) return { why: 'not a folder of ours' };
+  const stat = lookAt(path);
+  if (!stat.isDirectory() || stat.uid !== BigInt(uid ?? -1)) return { why: 'not a folder of ours' };
   const other = readdirSync(path).some((name) => {
     const kind = Object.hasOwn(entry.holds, name) && entry.holds[name];
-    return !kind || !lstatSync(join(path, name))[kind]();
+    return !kind || !lookAt(join(path, name))[kind]();
   });
   if (other) return { why: 'other content' };
   const all = contents(path);
   // The modification time: a new copy of Chrome renews the change time of the file the old ones share with it.
-  if (all.some((f) => now - f.stat.mtimeMs < entry.hours * HOUR_MS)) return { why: 'too new' };
+  if (all.some((f) => now - Number(f.stat.mtimeMs) < entry.hours * HOUR_MS)) return { why: 'too new' };
   return { all };
 }
+/** Why a folder may not go now that the processes are read: it, or the folder it is in, is not the one looked at, or it
+ * would no longer pass. A change after this look, in the instant before the removal, Node cannot shut out. */
+function changed({ path, all }, entry, parent, uid, now) {
+  if (real(parent) !== parent || idOf(lookAt(path)) !== idOf(all[0].stat)) return 'changed meanwhile';
+  return judgeLeftover(path, entry, uid, now).why;
+}
+/** Why the processes keep a folder; undefined when they do not. Of a file with several names lsof tells only one, so
+ * files are also compared by their number on the disk: Chrome's copies share the program with the installed one. */
+function usedBy(running, { path, all }, entry, spelt) {
+  const used = spelt(path).map((p) => processUsing(running.files, p));
+  if (used.includes(null) || (entry.copies && !running.ids.size)) return 'the processes cannot be read';
+  if (used.some(Boolean)) return 'in use';
+  if (all.some((f) => f.stat.isFile() && running.ids.has(idOf(f.stat)))) return SAME_FILE;
+  return undefined;
+}
+const SAME_FILE = 'Chrome is running from the same file';
 /** Runs `act`; what is gone meanwhile is no error: false. */
 function unlessGone(act) {
   try {
@@ -694,6 +721,7 @@ function unlessGone(act) {
 }
 /** Removes a copy of Chrome: no link is followed, no mode or owner changed. */
 function removeTree(path) {
+  if (!lstatSync(path).isDirectory()) throw Error('is no longer a folder');
   for (const name of readdirSync(path)) {
     const at = join(path, name);
     unlessGone(() => (lstatSync(at).isDirectory() ? removeTree(at) : unlinkSync(at)));
@@ -719,8 +747,10 @@ const stateFile = () =>
  * F-151-T03: removes the leftovers of `entries` in the user's temporary folder, in batches, each said (`say`) as soon as
  * it is done. A folder goes only when it is this user's, a real one named by its entry's start and six letters or
  * digits, holds only what the entry allows, has nothing newer than the entry's hours, and no process uses it. Gives, for
- * each entry, { name, removed, kb, stay (reason: how many), refused, left, notReached (nights in a row) }. Without apply
- * nothing is removed or written. The system, its folder, process list and clock are passed in by the tests.
+ * each entry, { name, removed, kb, stay (reason: how many), refused, left, notReached (nights in a row),
+ * notLookedAt (why) }. Without apply nothing is removed or written. The system, its folder, process list and clock are
+ * passed in by the tests. NERV reads the report's forms (nerv:B-559-T02): "<start>*: N removed" for a batch, then
+ * "<start>* (whose): " with "not reached, N nights in a row", "not looked at: <why>" or "; N refused: ".
  */
 export function sweepLeftovers({
   entries,
@@ -738,12 +768,11 @@ export function sweepLeftovers({
 }) {
   if (!entries.length) return [];
   if (platform !== 'darwin') return (say('Leftovers: only on a Mac; none looked at.'), []);
-  if (!temp) return (say('Leftovers: the system does not name the temporary folder; none looked at.'), []);
-  const top = real(temp);
+  const top = temp && real(temp);
   const verb = apply ? 'removed' : 'would be removed';
   let total = 0;
   const rows = entries.map((entry) => {
-    const parent = entry.copies ? join(dirname(top), 'X', 'com.google.Chrome.code_sign_clone') : top;
+    const parent = !top ? '' : entry.copies ? join(dirname(top), 'X', 'com.google.Chrome.code_sign_clone') : top;
     const row = {
       name: entry.start,
       whose: entry.whose,
@@ -756,11 +785,16 @@ export function sweepLeftovers({
     };
     const stays = (why) => (row.stay[why] = (row.stay[why] ?? 0) + 1);
     let names = [];
-    try {
-      if (real(parent) === parent) names = readdirSync(parent);
-    } catch (e) {
-      if (!gone(e)) row.refused.push({ path: parent, error: e.message });
-    }
+    if (!top) row.notLookedAt = 'the system does not name the temporary folder';
+    else
+      try {
+        const stat = lstatSync(parent);
+        if (stat.isSymbolicLink() || real(parent) !== parent) row.notLookedAt = `${parent} is a link, or in one`;
+        else if (!stat.isDirectory()) row.notLookedAt = `${parent} is no folder`;
+        else names = readdirSync(parent);
+      } catch (e) {
+        row.notLookedAt = e.code === 'ENOENT' ? `${parent} is not there` : `${parent} cannot be read (${e.message})`;
+      }
     const id = (name) => name.slice(entry.start.length);
     names = names.filter(
       (n) => n.startsWith(entry.start) && /^[A-Za-z0-9]{6}$/.test(id(n)) && !/^[a-z]{6}$/.test(id(n)),
@@ -781,24 +815,36 @@ export function sweepLeftovers({
         return [];
       });
       if (!found.length) continue;
-      const running = probe();
+      const list = probe();
+      const running = {
+        // A socket's path is told as it was bound, perhaps with // or /./ in it.
+        files: list && list.map((f) => ({ ...f, path: normalize(f.path) })),
+        ids: new Set(list?.map((f) => f.id).filter(Boolean)),
+      };
       const before = row.removed;
       for (const { path, all } of found) {
-        const used = spelt(path).map((p) => processUsing(running, p));
-        if (used.includes(null)) stays('the processes cannot be read');
-        else if (used.some(Boolean)) stays('in use');
+        const used = usedBy(running, { path, all }, entry, spelt);
+        if (used) stays(used);
         else {
           try {
+            const why = changed({ path, all }, entry, parent, uid, now);
+            if (why) {
+              stays(why);
+              continue;
+            }
             if (apply && !unlessGone(() => removeLeftover(path, entry))) continue;
           } catch (e) {
-            row.refused.push({ path, error: e.message });
+            if (e.code !== 'ENOENT') row.refused.push({ path, error: e.message });
             continue;
           }
           row.removed++;
           for (const { stat } of all) {
-            const key = stat.isDirectory() ? `folder ${files.size}` : `${stat.dev}:${stat.ino}`;
-            const file = files.get(key) ?? { names: 0, of: stat.isDirectory() ? 1 : stat.nlink, kb: stat.blocks / 2 };
-            files.set(key, { ...file, names: file.names + 1 });
+            const file = files.get(idOf(stat)) ?? {
+              names: 0,
+              of: stat.isDirectory() ? 1 : Number(stat.nlink),
+              kb: Number(stat.blocks) / 2,
+            };
+            files.set(idOf(stat), { ...file, names: file.names + 1 });
           }
         }
       }
@@ -844,10 +890,13 @@ function countNights(rows, { state, apply, night }) {
 
 function leftoverLine(row, verb) {
   const stay = Object.entries(row.stay);
+  const about = `${row.name}* (${row.whose}): `;
+  if (row.notLookedAt) return `${about}not looked at: ${row.notLookedAt}`;
   const nights = `${row.notReached} night${row.notReached === 1 ? '' : 's'} in a row`;
   return [
-    `${row.name}* (${row.whose}): ${row.notReached ? `not reached, ${nights}` : `${row.removed} ${verb}, ${human(row.kb)}`}`,
-    stay.length && `${stay.reduce((n, [, m]) => n + m, 0)} stay: ${stay.map(([why, n]) => `${n} ${why}`).join(', ')}`,
+    `${about}${row.notReached ? `not reached, ${nights}` : `${row.removed} ${verb}, ${human(row.kb)}`}`,
+    stay.length &&
+      `${stay.reduce((n, [, m]) => n + m, 0)} stay: ${stay.map(([why, n]) => `${n} ${why === SAME_FILE ? 'kept: ' : ''}${why}`).join(', ')}`,
     row.left && `${row.left} left for the next night`,
     row.refused.length &&
       `${row.refused.length} refused: ${row.refused
