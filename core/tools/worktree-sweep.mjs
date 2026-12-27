@@ -15,11 +15,15 @@
 // does not show running, interrupted or able to resume; a job with no commits of its own may still resume, so it
 // stays. A dry run (the default) only says what it would do. It never touches the primary checkout, a locked worktree,
 // a dirty or unpushed one, or one a process uses (lsof, else /proc; when neither gives a whole list, none is touched),
-// and checks the processes again just before it acts.
+// and checks the processes again just before it acts. B-235: nor one that another worktree links to (a link
+// down to two folders below its top, or of a package in its node_modules). A link from outside the repository's
+// worktrees is not seen: `git worktree lock` keeps the worktree it leads to. One that cannot be judged, since it went
+// away meanwhile say, stays with the reason while the sweep goes on.
 // F-147-T03: `--check-disk` (and diskCheck, which deps:install runs first) refuses heavy work below disk.minFreeGB of
 // free space (.harness.json, default 10; 0 turns it off): exit 1 below it, 2 on an invalid setting.
 import {
   existsSync,
+  lstatSync,
   readdirSync,
   readFileSync,
   readlinkSync,
@@ -30,7 +34,7 @@ import {
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const INSTALLS = ['node_modules', 'dist', join('.angular', 'cache')];
@@ -39,9 +43,10 @@ const git = (cwd, ...args) => {
   if (r.error?.code === 'ENOBUFS') throw Error(`git ${args.join(' ')}: the output is over 256 MiB, too large to read`);
   return r.status === 0 ? r.stdout.trim() : null;
 };
+// As the disk spells it: where letter case does not count, a path typed in another case is the same folder (B-235).
 const real = (p) => {
   try {
-    return realpathSync(p);
+    return realpathSync.native(p);
   } catch {
     return p;
   }
@@ -68,16 +73,81 @@ export function worktrees(cwd) {
     });
 }
 
-/** The installs and build output a worktree holds that git ignores (a tracked dist is source, never an install). */
+/** The installs and build output a worktree holds that git ignores (a tracked dist is source, never an install). A link
+ * to another folder's, or what stands behind a linked .angular, is not its own (B-235). */
 export function installs(dir) {
   const bases = [''];
   for (const d of readdirSync(dir, { withFileTypes: true }))
     if (d.isDirectory() && !d.name.startsWith('.') && !INSTALLS.includes(d.name)) bases.push(d.name);
-  const found = bases.flatMap((b) => INSTALLS.map((i) => join(b, i))).filter((p) => existsSync(join(dir, p)));
+  const folder = (p) => lstatSync(join(dir, p), { throwIfNoEntry: false })?.isDirectory() === true;
+  const found = bases
+    .flatMap((b) => INSTALLS.map((i) => join(b, i)))
+    .filter((p) => folder(p) && (basename(p) !== 'cache' || folder(dirname(p))));
   if (!found.length) return [];
   const r = spawnSync('git', ['-C', dir, 'check-ignore', ...found], { encoding: 'utf8' });
   const ignored = new Set(r.stdout.split('\n').filter(Boolean));
   return found.filter((p) => ignored.has(p));
+}
+
+const gone = (e) => ['ENOENT', 'ENOTDIR', 'ELOOP'].includes(e.code);
+/** B-235: the links a worktree holds: down to two folders below its top, and in each node_modules the packages. What is
+ * not there holds none; throws when a folder cannot be read. */
+function links(dir, depth = 0) {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch (e) {
+    if (gone(e)) return [];
+    throw e;
+  }
+  const inInstall = /(?:^|[\\/])node_modules(?:[\\/]@[^\\/]+)?$/.test(dir);
+  return entries.flatMap((d) => {
+    const at = join(dir, d.name);
+    if (d.isSymbolicLink()) return [at];
+    const down = inInstall
+      ? d.name.startsWith('@')
+      : INSTALLS.includes(d.name) || d.name === '.angular' || (depth < 2 && !d.name.startsWith('.'));
+    return d.isDirectory() && down && d.name !== 'dist' ? links(at, depth + 1) : [];
+  });
+}
+/** B-235: every link in the repository's worktrees: { by, at }, or { by, error } for one that cannot be
+ * read, since it may hold any link. */
+function allLinks(root) {
+  return worktrees(root)
+    .filter((w) => !w.bare)
+    .flatMap(({ path }) => {
+      try {
+        return links(path).map((at) => ({ by: path, at }));
+      } catch (e) {
+        return [{ by: path, error: e.message }];
+      }
+    });
+}
+// A folder by its device and number on the disk, whatever its spelling.
+const folderId = (path) => {
+  const { dev, ino } = statSync(path, { bigint: true });
+  return `${dev}:${ino}`;
+};
+/** B-235: why the folders `held` of the worktree `dir` stay, by the links of the others: one that leads into such a
+ * folder, or to a folder of the worktree around it. Null when none does. */
+function heldBy(all, dir, held) {
+  const upTo = (path, top) => (path === top || path === dirname(path) ? [path] : [path, ...upTo(dirname(path), top)]);
+  const inside = new Set(held.map(folderId));
+  const around = new Set(held.flatMap((p) => upTo(p, dir)).map(folderId));
+  for (const { by, at, error } of all) {
+    if (by === dir) continue;
+    if (error) return `whether ${by} links to it cannot be read (${error})`;
+    try {
+      statSync(at);
+      // The place the link names, itself perhaps a link, and where that ends.
+      for (const target of [resolve(dirname(at), readlinkSync(at)), real(at)])
+        if (around.has(folderId(target)) || upTo(target).some((up) => inside.has(folderId(up))))
+          return `${by} links to its ${relative(dir, join(real(dirname(target)), basename(target))) || 'folder'}`;
+    } catch (e) {
+      if (!gone(e)) return `whether ${by} links to it cannot be read (${e.message})`;
+    }
+  }
+  return null;
 }
 
 /** Kilobytes under each path (du -sk); null when du does not answer. */
@@ -104,8 +174,12 @@ export function list(cwd, { sizes = true } = {}) {
   return worktrees(cwd)
     .filter((w) => !w.bare && !w.prunable && existsSync(w.path))
     .map((w) => {
-      const paths = installs(w.path);
-      return { ...w, installs: paths, kb: sizes ? kilobytes(w.path, paths) : null };
+      try {
+        const paths = installs(w.path);
+        return { ...w, installs: paths, kb: sizes ? kilobytes(w.path, paths) : null };
+      } catch (e) {
+        return { ...w, installs: [], kb: null, unread: e.message }; // it went away during the scan
+      }
     });
 }
 
@@ -438,8 +512,19 @@ export function sweep(cwd, { apply = false, idle = 30, now = Date.now(), db, pro
 
 function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
   const files = probe();
+  const linked = allLinks(root);
+  // B-235: a worktree can change or go away during a scan of minutes; that never stops the sweep of the others.
   return all.map((w) => {
+    try {
+      return judgeOne(w);
+    } catch (e) {
+      return { ...w, state: `cannot be judged: ${e.message}`, action: 'kept' };
+    }
+  });
+
+  function judgeOne(w) {
     const keep = (state) => ({ ...w, state, action: 'kept' });
+    if (w.unread) return keep(`cannot be judged: ${w.unread}`);
     if (w.primary) return keep('primary checkout');
     if (w.locked) return keep('locked');
     const inside = processUsing(files, w.path);
@@ -466,22 +551,35 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     const job = tip && id && w.detached;
     const why = active() || (job ? jobUnmerged(root, w, main, tip, id) : unmerged(root, w, main, tip)) || holds(w);
     if (!why) {
+      const used = heldBy(linked, w.path, [w.path]);
+      if (used) return keep(used);
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
       const since = active();
       if (since) return keep(since);
+      const now = heldBy(allLinks(root), w.path, [w.path]);
+      if (now) return keep(now);
       const r = spawnSync('git', ['-C', root, '-c', 'status.showUntrackedFiles=all', 'worktree', 'remove', w.path], {
         encoding: 'utf8',
       });
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
     if (!w.installs.length) return keep(why);
+    const held = w.installs.map((p) => join(w.path, p));
+    const used = heldBy(linked, w.path, held);
+    if (used) return keep(used);
     const idleState = `idle ${minutes} min, ${why}`;
     if (!apply) return { ...w, state: idleState, action: 'would free' };
     if (!stillFree()) return keep('a process started using it');
-    for (const p of w.installs) rmSync(join(w.path, p), { recursive: true, force: true });
+    const since = heldBy(allLinks(root), w.path, held);
+    if (since) return keep(since);
+    try {
+      for (const p of w.installs) rmSync(join(w.path, p), { recursive: true, force: true });
+    } catch (e) {
+      return { ...w, state: idleState, action: `not wholly freed: ${e.message}` };
+    }
     return { ...w, state: idleState, action: 'freed' };
-  });
+  }
 }
 
 /** B-200-T01: worktreeSweep.jobsDatabase from .harness.json, a leading ~/ as the home folder, a relative path from
