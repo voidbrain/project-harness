@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-171-T01",
+  "parent": "F-171",
+  "title": "On a Mac, a new worktree takes node_modules as an APFS clone, not as a link",
+  "goal": "On a Mac, a new worktree takes node_modules as an APFS clone, not as a link",
+  "status": "planned",
+  "acceptance": [
+    "docs/agents/parallel-work-landing.md, \"Each worktree installs its own dependencies\": on a Mac with APFS, `cp -cR <other worktree>/node_modules node_modules` may take the place of the install, from a worktree with the same package-lock.json whose install is complete and which no install is changing. Everywhere else, and when the lock file differs, `npm run deps:install` as today. A link stays forbidden",
+    "The same lock file is compared by its content, not by a package's version: two builds of one package had the same version number, and a build failed on the older one (NERV, 2026-12-27)",
+    "Before the page changes: a build, a browser test and `npm sbom` pass on a clone",
+    "The reading budgets hold; the page is changed in core/ and in docs/"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/agents/parallel-work-landing.md",
+    "docs/agents/parallel-work-landing.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0.5
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
