@@ -191,7 +191,8 @@ test('F-151-T03: a folder of another user stays', { skip: process.platform === '
 test('F-151-T03: a shared executable linked again a moment ago keeps no old copy, and keeps its mode and content', (t) => {
   const at = mac(t);
   const app = join(at.base, 'installed');
-  writeFileSync(app, 'the program');
+  const program = 'the program'.padEnd(1024 * 1024);
+  writeFileSync(app, program);
   chmodSync(app, 0o555);
   const copy = copyFolder(at, 'Ab12Cd');
   linkSync(app, join(copy, COPY, 'Contents/MacOS/Google Chrome'));
@@ -201,9 +202,10 @@ test('F-151-T03: a shared executable linked again a moment ago keeps no old copy
   const kb = row(at.run({ apply: false }), 'code_sign').kb;
   assert.equal(row(at.run(), 'code_sign').removed, 1);
   assert.ok(!existsSync(copy));
-  assert.equal(readFileSync(app, 'utf8'), 'the program');
+  assert.ok(readFileSync(app, 'utf8') === program);
   assert.deepEqual([lstatSync(app).mode, lstatSync(app).uid], [before.mode, before.uid]);
-  assert.ok(kb <= 16, `what lives on elsewhere is not counted: ${kb} KB`);
+  // Its own small file and, on Linux, 4 KB for each folder; never the program's 1,024 KB.
+  assert.ok(kb < 100, `what lives on elsewhere is not counted: ${kb} KB`);
 });
 
 test('F-151-T03: a folder in use stays, whichever spelling the process list has', async (t) => {
