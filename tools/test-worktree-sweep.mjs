@@ -4,7 +4,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
@@ -1055,4 +1065,86 @@ test('B-210-T01: without the default branch of origin the sweep says so, for a j
   git(root, 'update-ref', '-d', 'refs/remotes/origin/main');
   git(root, 'update-ref', 'refs/remotes/origin/other', 'coding/early');
   assert.match(sweep(root, '--idle', '0').out, /job-early.*no origin\/main to compare with/);
+});
+
+// B-235: lanes on one disk share an install through a link (`ln -s ../a/node_modules`).
+function linked(t) {
+  const { base, root, lane } = repo(t);
+  write(root, { '.gitignore': 'node_modules\ndist\n' });
+  git(root, 'commit', '-q', '-am', 'ignore links too');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  const link = (from, to) => {
+    rmSync(join(from, 'node_modules'), { recursive: true, force: true });
+    symlinkSync(join(to, 'node_modules'), join(from, 'node_modules'), 'junction');
+  };
+  return { base, root, lane, link };
+}
+const isLink = (dir) => lstatSync(join(dir, 'node_modules'), { throwIfNoEntry: false })?.isSymbolicLink() === true;
+
+test('B-235-T01: an install that another worktree links to stays while the link exists, and the sweep goes on', (t) => {
+  const { root, lane, link } = linked(t);
+  const [a, b, c] = ['a', 'b', 'c'].map((name) => lane(name));
+  link(b, a);
+  for (const args of [
+    ['--idle', '0'],
+    ['--apply', '--idle', '0'],
+  ]) {
+    const r = sweep(root, ...args);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /\/a {2}.*b links to its node_modules: kept/);
+  }
+  assert.ok(existsSync(join(a, 'node_modules/pkg/index.js')), 'the shared install stays');
+  assert.ok(isLink(b), 'a link holds no space, so it is not freed');
+  assert.ok(!existsSync(join(b, 'dist')), 'its own build output is');
+  assert.ok(!existsSync(join(c, 'node_modules')), 'the worktree after them is swept');
+  rmSync(join(b, 'node_modules'));
+  assert.equal(sweep(root, '--apply', '--idle', '0').code, 0);
+  assert.ok(!existsSync(join(a, 'node_modules')), 'without the link it is freed');
+});
+
+test('B-235-T01: a landed worktree is not removed while another links to its install', (t) => {
+  const { root, lane, link } = linked(t);
+  const landed = lane('landed');
+  const other = lane('other');
+  link(other, landed);
+  git(root, 'merge', '-q', '--no-ff', '-m', 'Merge landed', 'landed');
+  git(root, 'push', '-q', 'origin', 'main');
+  git(root, 'fetch', '-q', 'origin');
+  assert.match(sweep(root, '--idle', '0').out, /\/landed {2}.*other links to its node_modules: kept/);
+  sweep(root, '--apply', '--idle', '0');
+  assert.ok(existsSync(join(landed, 'node_modules/pkg')));
+  rmSync(join(other, 'node_modules'));
+  sweep(root, '--apply', '--idle', '0');
+  assert.ok(!existsSync(landed));
+});
+
+test('B-235-T01: a link whose target is gone, or that leads round, stops nothing', (t) => {
+  const { base, root, lane, link } = linked(t);
+  const gone = lane('b-gone');
+  const round = lane('c-round');
+  const last = lane('d-last');
+  link(gone, join(base, 'nowhere'));
+  link(round, round);
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(isLink(gone) && isLink(round), r.out);
+  assert.ok(!existsSync(join(last, 'node_modules')), r.out);
+});
+
+test('B-235-T01: a worktree that cannot be judged is kept with the reason, and the sweep goes on', async (t) => {
+  const { root, lane } = repo(t);
+  const vanished = lane('a-vanished');
+  const last = lane('b-last');
+  const { processFiles, sweep: run } = await import('../core/tools/worktree-sweep.mjs');
+  // What a build or another session does during a scan of minutes.
+  const probe = () => {
+    rmSync(join(vanished, 'dist'), { recursive: true, force: true });
+    return processFiles();
+  };
+  const rows = run(root, { apply: true, idle: 0, probe });
+  const row = rows.find((w) => w.path === vanished);
+  assert.equal(row.action, 'kept');
+  assert.match(row.state, /cannot be judged: ENOENT/);
+  assert.ok(!existsSync(join(last, 'node_modules')));
 });
