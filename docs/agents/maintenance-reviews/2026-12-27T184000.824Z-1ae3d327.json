@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-27T18:40:00.824Z",
+  "inputs": {
+    "AGENTS.md": "732288379a4dbcd669490696ef1efdccd4b24da13c400288b20af2abb7b42b7c",
+    "core/AGENTS.md": "54cf61ca75e775d5e9dd0b484387195672bf7377b30fc6cafc49b6ca38717a2c",
+    "docs/agents/parallel-work.md": "33ae7a0165d8fc2aeeace3d500c7d46ed29ebf5890a83b35355c944d8569d1c2"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/parallel-work.md",
+      "evidence": "F-151-T03: \"Free the lane's disk\" and the ask-first line of AGENTS.md (both copies) name the second bounded exception, the leftovers on the sweep's fixed list, in the design review's wording of 2026-12-27, under the owner's yes of that day. No rule removed; two remarks on the page are shorter, for its reading budget. The independent review of the PR is still to come"
+    }
+  ]
+}
