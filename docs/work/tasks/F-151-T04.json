@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-151-T04",
+  "parent": "F-151",
+  "title": "The sweep also clears old files of Node's compile cache and of npm's download cache that no lockfile needs",
+  "goal": "The nightly sweep keeps the two caches small and never removes a package that an offline install needs",
+  "status": "planned",
+  "acceptance": [
+    "The owner's yes of 2026-12-27, its words, the question and its scope: F-151-T03. It names both caches, no folder of them, and only what is at least a day old and not in use",
+    "The wording below is the design review's of 2026-12-27, approved by the coordinator; `~/.npm/_npx` is out",
+    "**Both caches.** Two caches, each off until a project's .harness.json turns it on (`worktreeSweep.caches`). They belong to the user, not to a repository, so only one project on a machine turns them on. They run after all leftovers, compile cache first, then npm's, at most once in 20 hours (a stamp in the user's own state folder, written only by an --apply run that finished the entry), because the sweep also runs after every batch. On a Mac only. A cache folder that is a link, or does not belong to this user, is left alone. The sweep unlinks regular files only, one by one; it never follows a link and never removes a folder. A file gone meanwhile is no error. No cache work starts later than 15 minutes after the tool started.",
+    "**Node's compile cache.** `node-compile-cache` in the folder that `getconf DARWIN_USER_TEMP_DIR` names; never another place, such as one NODE_COMPILE_CACHE names. Every night, whatever its size. A file goes when it lies exactly one folder down (`<version>/<name>`), its name is 8 hexadecimal digits, or those with a temporary ending of Node's, and it was last modified 24 hours ago or more. Everything else stays, the version folders too. Running Node programs do not hold it back: Node reads a file whole at its start, and a missing one is compiled again. At most 200,000 files or 5 minutes a night; the rest waits. Report: files and disk space removed (dry run: would be), how many stay as too new, how many are left for the next night.",
+    "**npm's download cache.** `_cacache` in npm's default folder, `~/.npm`; a cache configured elsewhere is not touched. It runs only when `_cacache` is above `maxGB` (default 5), or when free disk is below `belowFreeGB` (default 20) and the cache is above 1 GB; otherwise the report gives its size and the word 'kept'. Never `npm cache clean --force`: it removes everything, and an offline install then fails. Never `npm cache verify` in the sweep: it frees nothing that is still indexed, and can remove what a running install has just written. Only files under `_cacache/content-v2` go; never the index, `tmp`, `_npx`, `_logs` or anything else in `~/.npm`. A file goes when all of these hold: (1) it was last modified 14 days ago or more; (2) no lockfile needs it. Its path is the hash of its content, so it is compared with every `integrity` in the package-lock.json of each repository in `worktreeSweep.caches.npm.repositories`, at the remote's default branch and in every worktree as it is on disk, for every system and optional packages too; (3) no process holds a file under `_cacache` open, by the sweep's own test, read afresh before each batch of 500. The project lists every repository whose jobs install offline. If one of them, a worktree or a lockfile cannot be read, or the process list cannot, nothing of this cache is removed and the report names the reason. A repository without a lockfile counts as read. A running npm does not by itself stop the sweep: `npm exec` keeps servers running all day, so waiting for none would mean never. Oldest files first, until the cache is at 80% of maxGB or, in the low-disk case, free disk is 5 GB above the limit; at most 5 minutes. If it is still too large because lockfiles need the rest, the report says so and nothing more goes. Report: size before and after, files removed, how many stay because a lockfile needs them, how many as too new, and why it ran (size or low disk).",
+    "**Dry run.** Without --apply both caches are only read, no stamp is written, and the numbers are those an --apply run would reach then.",
+    "**Chrome for Testing**, an entry of F-151-T03's kind, off until one such folder was looked into: (b2) `com.google.chrome.for.testing.XXXXXX` in the temporary folder: the rule, order and removal of (b), and its own line in the report. Before it is turned on, one such folder made by a Chrome for Testing in a temporary folder of the test's own is looked into, and its content is recorded here. If it holds anything but `SingletonSocket` and `SingletonCookie`, the entry stays off and comes back to review.",
+    "**Tests failing first.** - \"Compile cache: an old file goes; a new one, another name, a link, a file two folders down and the version folder stay; a Node program started before the removal ends with 0, and the next one fills the cache again.\" - \"npm, with a cache and a local registry of the test's own: after the sweep, `npm ci --offline` still works for a project on the list and for a worktree whose lockfile differs from the default branch; an old package no lockfile needs is gone, and an online install of it downloads it again though the index still names it; below the limits nothing goes; an unreadable lockfile or process list removes nothing; a file held open under the cache stops it; a second run within 20 hours does nothing.",
+    "**Wording for AGENTS.md and parallel-work.md.** Chrome's three kinds\" becomes \"Chrome's four kinds\", and the second exception adds: \"and, where the project turns them on, old files of Node's compile cache and of npm's download cache that no listed lockfile needs. An agent never clears either cache by hand.",
+    "Why, from what the review tried or read: - Compile cache: I deleted the files, and in another run the whole folder, while a Node program ran: both ended with 0. After the files were deleted, the next run wrote them again. Reading does not renew a file's date, so useful files go too; that costs only compiling again. It refills fast: 75 MB and 6,715 files by 19:28, the oldest dated 19:02. - npm: `cacache`'s verify first lists the index, then removes content that is not in the list, so content written in between can go. That is by reading, not tried. - By reading, npm downloads again when content is missing but indexed. Offline it cannot; hence rule (2). - The date of an npm file is that of its download, so age alone would remove packages in daily use.",
+    "A fresh-context review of the code before merge"
+  ],
+  "dependsOn": [
+    "F-151-T03"
+  ],
+  "resources": [
+    "core/tools/worktree-sweep.mjs",
+    "tools/test-worktree-sweep.mjs",
+    "core/docs/agents/parallel-work.md",
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "6 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 6
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}
