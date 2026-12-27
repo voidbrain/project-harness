@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-27T16:15:57.143Z",
+  "reviewed": "2026-12-27T16:24:37.206Z",
   "inputs": {
-    "docs/agents/parallel-work.md": "0058578b4f2d8aa113a36f26497894266b0ec014f5c9810924f792a370cefb5d"
+    "docs/agents/parallel-work.md": "e612b661e968d67a19eee8b5bbb979b7bc34f6d72fac44689174b4be5de6ec8a"
   },
   "measurements": {
     "samples": 3,
@@ -61,7 +61,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "docs/agents/parallel-work.md",
-      "evidence": "B-235-T01: one sentence added to \"Free the lane's disk\": the sweep keeps a worktree whose install another one links to, and one it cannot judge. It says what the tool now does; no rule removed. The independent review of the PR is still to come"
+      "evidence": "B-235-T01: one clause added to \"Free the lane's disk\": the sweep keeps a worktree whose install another one links to. It says what the tool now does; no rule removed, and a remark that the page makes twice (the sweep gives the sizes) stands once, for the reading budget. The independent review of the PR is still to come"
     }
   ]
 }
