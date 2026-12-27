@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 45.5 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
+**Remaining effort:** 46.5 h agent + 1 h owner across 34 open steps of 9 features and 11 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -96,6 +96,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-235"></a>[🐞 B-235](#top)
+
+**One worktree with a linked install stops the whole worktree sweep**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-235-T01 — The sweep keeps an install that another worktree links to, and goes on when one cannot be judged (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Worktrees on a short disk share one install through a link (ln -s ../a/node_modules). The sweep frees a's install while b links to it, then fails on b: it reads the time of a link whose target has just gone, throws, and ends with exit code 1. Every worktree after b keeps its installs, and b is left without one. A worktree that disappears during the scan stops the sweep the same way. |
+| **Reproduce** | In a repository with worktrees a and b, both clean, pushed and idle, make b's node_modules a link to a's; node tools/worktree-sweep.mjs --apply --idle 0 ends with ENOENT. The dry run ends well. |
+| **Check** | a keeps its install while b links to it, with the reason; a link without a target or a worktree that went away stops nothing; the other worktrees are swept. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-235-t01"></a>B-235-T01 — The sweep keeps an install that another worktree links to, and goes on when one cannot be judged | — | 0 h | 1 h | Implemented; verification pending | later-checks | PR #728 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-235.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-235-T01: PR #728 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
 
 </details>
 
