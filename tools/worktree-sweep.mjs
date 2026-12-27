@@ -15,11 +15,13 @@
 // does not show running, interrupted or able to resume; a job with no commits of its own may still resume, so it
 // stays. A dry run (the default) only says what it would do. It never touches the primary checkout, a locked worktree,
 // a dirty or unpushed one, or one a process uses (lsof, else /proc; when neither gives a whole list, none is touched),
-// and checks the processes again just before it acts.
+// and checks the processes again just before it acts. B-235: nor one whose install another worktree links to; and one
+// that cannot be judged, since it went away meanwhile say, stays with the reason while the sweep goes on.
 // F-147-T03: `--check-disk` (and diskCheck, which deps:install runs first) refuses heavy work below disk.minFreeGB of
 // free space (.harness.json, default 10; 0 turns it off): exit 1 below it, 2 on an invalid setting.
 import {
   existsSync,
+  lstatSync,
   readdirSync,
   readFileSync,
   readlinkSync,
@@ -68,16 +70,52 @@ export function worktrees(cwd) {
     });
 }
 
-/** The installs and build output a worktree holds that git ignores (a tracked dist is source, never an install). */
-export function installs(dir) {
+/** What stands where a worktree's installs and build output go, at the top level and one folder down; a link counts,
+ * also one whose target is gone. */
+function places(dir) {
   const bases = [''];
   for (const d of readdirSync(dir, { withFileTypes: true }))
     if (d.isDirectory() && !d.name.startsWith('.') && !INSTALLS.includes(d.name)) bases.push(d.name);
-  const found = bases.flatMap((b) => INSTALLS.map((i) => join(b, i))).filter((p) => existsSync(join(dir, p)));
+  return bases
+    .flatMap((b) => INSTALLS.map((i) => join(b, i)))
+    .map((path) => ({ path, stat: lstatSync(join(dir, path), { throwIfNoEntry: false }) }))
+    .filter((p) => p.stat)
+    .map(({ path, stat }) => ({ path, link: stat.isSymbolicLink() }));
+}
+
+/** The installs and build output a worktree holds that git ignores (a tracked dist is source, never an install). A link
+ * to another folder's holds no space, so it is none (B-235). */
+export function installs(dir) {
+  const found = places(dir).flatMap((p) => (p.link ? [] : [p.path]));
   if (!found.length) return [];
   const r = spawnSync('git', ['-C', dir, 'check-ignore', ...found], { encoding: 'utf8' });
   const ignored = new Set(r.stdout.split('\n').filter(Boolean));
   return found.filter((p) => ignored.has(p));
+}
+
+/** B-235: the first worktree with a link to something inside `dir`, and what it links to; undefined when none has. */
+function linkedFrom(all, dir) {
+  for (const other of all) {
+    if (other.path === dir) continue;
+    let links;
+    try {
+      links = places(other.path).filter((p) => p.link);
+    } catch {
+      continue; // gone, so its links are too
+    }
+    for (const { path } of links) {
+      const at = join(other.path, path);
+      try {
+        // The place it names, itself perhaps a link, and where that ends.
+        const named = resolve(dirname(at), readlinkSync(at));
+        for (const target of [join(real(dirname(named)), basename(named)), real(at)])
+          if (target.startsWith(dir + sep)) return { by: other.path, what: target.slice(dir.length + 1) };
+      } catch {
+        /* removed meanwhile */
+      }
+    }
+  }
+  return undefined;
 }
 
 /** Kilobytes under each path (du -sk); null when du does not answer. */
@@ -104,8 +142,12 @@ export function list(cwd, { sizes = true } = {}) {
   return worktrees(cwd)
     .filter((w) => !w.bare && !w.prunable && existsSync(w.path))
     .map((w) => {
-      const paths = installs(w.path);
-      return { ...w, installs: paths, kb: sizes ? kilobytes(w.path, paths) : null };
+      try {
+        const paths = installs(w.path);
+        return { ...w, installs: paths, kb: sizes ? kilobytes(w.path, paths) : null };
+      } catch (e) {
+        return { ...w, installs: [], kb: null, unread: e.message }; // it went away during the scan
+      }
     });
 }
 
@@ -438,8 +480,18 @@ export function sweep(cwd, { apply = false, idle = 30, now = Date.now(), db, pro
 
 function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
   const files = probe();
+  // B-235: a worktree can change or go away during a scan of minutes; that never stops the sweep of the others.
   return all.map((w) => {
+    try {
+      return judgeOne(w);
+    } catch (e) {
+      return { ...w, state: `cannot be judged: ${e.message}`, action: 'kept' };
+    }
+  });
+
+  function judgeOne(w) {
     const keep = (state) => ({ ...w, state, action: 'kept' });
+    if (w.unread) return keep(`cannot be judged: ${w.unread}`);
     if (w.primary) return keep('primary checkout');
     if (w.locked) return keep('locked');
     const inside = processUsing(files, w.path);
@@ -462,10 +514,17 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
         return `the job database ${db} cannot be read`; // not opened (jobs is null), or it failed since
       }
     };
+    // Removing it, or freeing its install, would break the worktree that links there.
+    const shared = () => {
+      const link = linkedFrom(all, w.path);
+      return link ? `${link.by} links to its ${link.what}` : null;
+    };
     // Why it is not removed, said with whatever is done instead.
     const job = tip && id && w.detached;
     const why = active() || (job ? jobUnmerged(root, w, main, tip, id) : unmerged(root, w, main, tip)) || holds(w);
     if (!why) {
+      const used = shared();
+      if (used) return keep(used);
       if (!apply) return { ...w, state: 'merged', action: 'would remove' };
       if (!stillFree()) return keep('a process started using it');
       const since = active();
@@ -476,12 +535,18 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
     if (!w.installs.length) return keep(why);
+    const used = shared();
+    if (used) return keep(used);
     const idleState = `idle ${minutes} min, ${why}`;
     if (!apply) return { ...w, state: idleState, action: 'would free' };
     if (!stillFree()) return keep('a process started using it');
-    for (const p of w.installs) rmSync(join(w.path, p), { recursive: true, force: true });
+    try {
+      for (const p of w.installs) rmSync(join(w.path, p), { recursive: true, force: true });
+    } catch (e) {
+      return { ...w, state: idleState, action: `not wholly freed: ${e.message}` };
+    }
     return { ...w, state: idleState, action: 'freed' };
-  });
+  }
 }
 
 /** B-200-T01: worktreeSweep.jobsDatabase from .harness.json, a leading ~/ as the home folder, a relative path from

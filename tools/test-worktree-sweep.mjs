@@ -1136,15 +1136,16 @@ test('B-235-T01: a worktree that cannot be judged is kept with the reason, and t
   const { root, lane } = repo(t);
   const vanished = lane('a-vanished');
   const last = lane('b-last');
-  const { processFiles, sweep: run } = await import('../core/tools/worktree-sweep.mjs');
-  // What a build or another session does during a scan of minutes.
+  const { sweep: run } = await import('../core/tools/worktree-sweep.mjs');
+  // What a build or another session does during a scan of minutes; a fixed process list, no lsof.
   const probe = () => {
     rmSync(join(vanished, 'dist'), { recursive: true, force: true });
-    return processFiles();
+    return [{ pid: process.pid, path: '/' }];
   };
-  const rows = run(root, { apply: true, idle: 0, probe });
+  // A second later: the install above can be newer than a clock read in the same millisecond.
+  const rows = run(root, { apply: true, idle: 0, now: Date.now() + 1000, probe });
   const row = rows.find((w) => w.path === vanished);
   assert.equal(row.action, 'kept');
   assert.match(row.state, /cannot be judged: ENOENT/);
-  assert.ok(!existsSync(join(last, 'node_modules')));
+  assert.ok(!existsSync(join(last, 'node_modules')), JSON.stringify(rows));
 });
