@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-27T19:16:41.921Z",
+  "inputs": {
+    "APPLY.md": "fb415aaf40e28298bab11602ee375e6c62ed29d75529ab49aae77a2dc30ff528",
+    "docs/apply/reconcile.md": "45eb51b8da566de8d810274d88d075c8adee7db2276922263104f0f893fcdd50",
+    "docs/apply/write-disk.md": "c4f5bb7066e1ef37d25eb06657738aaaf4b782373a282d1178d6fee9d76f2048"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/reconcile.md",
+      "evidence": "Release 14.16.0: APPLY.md and reconcile.md link the new upgrade notes, 14.16; no rule changed on either page. check:template, check:rule-load and check:backlog pass"
+    }
+  ]
+}

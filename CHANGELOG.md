@@ -4,6 +4,17 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 14.16.0, 2026-12-27
+
+- **The sweep keeps an install that another worktree links to, and can clear Chrome's leftovers** (B-235, F-151). Upgrade notes: [upgrades/14-16.md](docs/apply/upgrades/14-16.md), "14.16.0". Re-copy one tool and one page; carry two changed lines of AGENTS.md. Skills to re-read: apply-harness and modern-web-guidance (AGENTS.md changed); no published skill to upload.
+
+In short: the worktree sweep no longer breaks a linked install, and on a Mac it can also clear old, unused leftovers in the temporary folder, once a project turns that on.
+
+- **The sweep keeps a worktree whose install or build output another worktree links to** (B-235-T01, #728). Patch. Before, it freed the install, left the other worktree without one, and stopped there with an error. Now it names the worktree that links to it, and it goes on when a worktree cannot be read. A link from outside the repository's worktrees is not seen: `git worktree lock` keeps what it needs. Take this soon where worktrees share an install.
+- **On a Mac the sweep can remove a fixed list of leftovers** (F-151-T03, #729). Minor, optional, off until a project turns it on. Chrome's socket folders, empty download folders and copies of itself go with `worktreeSweep.chromeLeftovers: true`; a project's own empty test folders with `worktreeSweep.leftovers`. Each goes only when it is this user's, unchanged for 24 hours, used by no process and holding only what the list allows. While Chrome runs, the copies that share its program stay. **For a project that turns Chrome's on**: first a dry run while Chrome is open; the upgrade notes say how to read it.
+- **A rule change, agreed by the owner on 27 December 2026**: "deleting what it did not create" has a second bounded exception, those leftovers, by the sweep alone (AGENTS.md, `parallel-work.md`).
+- **Records**: the npm and Node caches are a step of their own, still to build (F-151-T04).
+
 ## 14.15.0, 2026-12-23
 
 - **Maintenance reviews are files of their own, so parallel PRs stop conflicting there** (B-227). Upgrade notes: [upgrades/14-15.md](docs/apply/upgrades/14-15.md), "14.15.0". Take it before 1 February 2027 (F-167-T01). Re-copy the tools it lists, the first three together. In a solution, 🚦 Coordinator's running service must read both review places first (coordinator:F-065). Skills to re-read: apply-harness, docs-hygiene and modern-web-guidance (AGENTS.md, README.md changed); published skill to upload again: fresh-context-review 1.0.1.
