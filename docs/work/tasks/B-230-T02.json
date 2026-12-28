@@ -4,11 +4,12 @@
   "parent": "B-230",
   "title": "A step with an open PR can be claimed for the fix",
   "goal": "A step with an open PR can be claimed for the fix",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Test first: task-claims acquire takes a planned or implemented step while it has an open PR that is not merged, so the agent that fixes a PR sent back holds a claim others can see; without an open PR such a step is refused as today",
     "What cannot be read is not guessed: when the PR's state is unknown the claim is refused and the message says why; dependencies and notBefore still hold for a step that was never started",
-    "docs/agents/claims.md says so in one sentence"
+    "docs/agents/claims.md says so in one sentence",
+    "2026-12-28, review in a fresh context: the code holds; CI had failed only for the missing maintenance review of tools/task-claims.mjs, added now. Known effect: a planned step also becomes claimable while the PR that only records it is open"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,7 +44,7 @@
     },
     {
       "pr": 725,
-      "note": "opened by NERV"
+      "note": "implemented"
     }
   ],
   "areas": [
