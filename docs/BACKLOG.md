@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 42 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
+**Remaining effort:** 42.5 h agent + 1 h owner across 34 open steps of 10 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -237,6 +237,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="f-171"></a>[✨ F-171](#top)
+
+**On a Mac a new worktree takes its install as an APFS clone**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-171-T01 — On a Mac, a new worktree takes node&#95;modules as an APFS clone, not as a link (Planned).
+
+| | |
+|---|---|
+| **Issue** | parallel-work-landing.md asks for one node_modules per worktree and never a link to another checkout's. To save disk, group worktrees in NERV linked to one shared install all the same, and the sweep of 14.15.0 could free that install under them (B-235). On APFS a clone (cp -cR) is a real folder that shares the disk space until a file changes, so nobody has to link. |
+| **Reproduce** | 2026-12-27, on the owner's Mac, NERV's node_modules (31,843 files): on a disk image where nothing else wrote, a full copy took 831 MB and a clone 10 MB, in about 7 seconds. In Bricks (290 packages): 7 seconds and 36 MB, measured with other work running. The trial of 2026-12-05 (docs/evaluations/2026-12-05-pnpm-trial.md) found 9 MB. |
+| **Check** | The page names the clone, when it may be used and what to do elsewhere; the rule against links stays. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-171-t01"></a>F-171-T01 — On a Mac, a new worktree takes node&#95;modules as an APFS clone, not as a link | — | 0 h | 0.5 h | Planned | agent-speed | PR #731 the step |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-171.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-171-T01: PR #731 the step. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
 
 </details>
 
