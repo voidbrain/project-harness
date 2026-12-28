@@ -4193,6 +4193,34 @@ test('B-215-T01: check-conventions follows export * (nested, cyclic) to the decl
     );
 });
 
+// B-215-T01, review of #726: a barrel that cannot be followed is named only for a name it may hide, and
+// `export type * from` is followed too.
+test('B-215-T01: an unfollowed export * hides no function or const of the barrel itself; export type * is followed', (t) => {
+  const dir = tmp(t);
+  cpSync(
+    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
+    join(dir, 'tools/check-conventions.mjs'),
+  );
+  const page =
+    'import type { Typed } from "../core/types";\nimport { helper, LIMIT, other } from "../core/mixed";\n';
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/typed.ts': 'export interface Typed { id: string }\n',
+    'src/core/types.ts': "export type * from './typed';\n",
+    'src/core/more.ts': 'export function other() { return 2; }\n',
+    'src/core/mixed.ts':
+      "export * from './missing';\nexport * from './more';\nexport async function helper() { return 1; }\nexport const LIMIT = 3;\n",
+    'src/app/a.ts': page,
+    'src/app/b.ts': page,
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/core\/typed\.ts:1: Typed is imported by 2 pages/);
+  assert.doesNotMatch(r.out, /helper|LIMIT|other/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   cpSync(
