@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 45.5 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
+**Remaining effort:** 45 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -155,7 +155,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-167-T01 — The audit's documentation row is checked only with a README result (Implemented; verification pending).
 
@@ -171,8 +171,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-167-t01"></a>F-167-T01 — The audit's documentation row is checked only with a README result | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #710 recorded; PR #722 release 14.15.0 |
 | 🟢 Small | <a id="f-167-t02"></a>F-167-T02 — check:freshness warns when the README goes out of date | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #710 recorded |
-| 🟢 Small | <a id="f-167-t03"></a>F-167-T03 — The template's pages say areas, not roadmap | — | 0 h | 0.5 h | Ready | templates-and-rules | — |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.5 h | 0 of 3 completed | | |
+| 🟢 Small | <a id="f-167-t03"></a>F-167-T03 — The template's pages say areas, not roadmap | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #724 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0 h | 0 of 3 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -181,7 +181,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-167-T01: PR #710 recorded; PR #722 release 14.15.0 · F-167-T02: PR #710 recorded. — |
+| PR / evidence | Steps: F-167-T01: PR #710 recorded; PR #722 release 14.15.0 · F-167-T02: PR #710 recorded · F-167-T03: PR #724 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
