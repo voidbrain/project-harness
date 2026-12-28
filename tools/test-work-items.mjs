@@ -40,7 +40,7 @@ import {
 } from '../core/tools/work-items.mjs';
 import { archiveRecap } from '../core/tools/archive-recap.mjs';
 import { maintenance } from '../core/tools/maintenance.mjs';
-import { transition, claimOperation, parseClaimArgs, readyToClaim } from '../core/tools/task-claims.mjs';
+import { transition, claimOperation, parseClaimArgs, readyToClaim, openPrState } from '../core/tools/task-claims.mjs';
 const sha = 'a'.repeat(40),
   config = {
     enabled: true,
@@ -3782,6 +3782,38 @@ test('F-126-T01: a ready step cannot be claimed before its notBefore date', () =
   assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-15')), true);
   assert.equal(readyToClaim(tasks[2], tasks, at('2026-12-20')), false); // its prerequisite is still open
   assert.equal(readyToClaim({ ...tasks[1], status: 'planned' }, tasks, at('2026-12-20')), false);
+});
+// B-230-T02: the agent that fixes a PR sent back holds a claim others can see, so a started step with an open PR is claimable.
+test('B-230-T02: a planned or implemented step with an open PR can be claimed; without one it is refused', () => {
+  const tasks = [
+    { id: 'F-001-T01', status: 'closed', dependsOn: [] },
+    { id: 'F-001-T02', status: 'implemented', dependsOn: ['F-001-T01'] },
+    { id: 'F-001-T03', status: 'planned', dependsOn: ['F-001-T02'] },
+    { id: 'F-001-T04', status: 'planned', dependsOn: ['F-001-T01'], notBefore: '2026-12-15' },
+    { id: 'F-001-T05', status: 'closed', dependsOn: [] },
+  ];
+  const at = (day) => Date.parse(day + 'T12:00:00Z');
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-20'), 'open'), true);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-20'), 'none'), false);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-20'), 'unknown'), false);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-20')), false);
+  assert.equal(readyToClaim({ ...tasks[1], status: 'planned' }, tasks, at('2026-12-20'), 'open'), true);
+  // Dependencies and notBefore still hold; a closed step is never claimed.
+  assert.equal(readyToClaim(tasks[2], tasks, at('2026-12-20'), 'open'), false);
+  assert.equal(readyToClaim(tasks[3], tasks, at('2026-12-14'), 'open'), false);
+  assert.equal(readyToClaim(tasks[4], tasks, at('2026-12-20'), 'open'), false);
+});
+test('B-230-T02: the PR state is read from every PR the step names; what cannot be read is not guessed', () => {
+  const states = { 1: 'MERGED', 2: 'OPEN', 3: 'CLOSED' };
+  const gh = (n) => {
+    if (!(n in states)) throw Error('gh could not read the pull request');
+    return states[n];
+  };
+  assert.equal(openPrState([{ pr: 1 }, { pr: 2 }], gh), 'open');
+  assert.equal(openPrState([{ pr: 1 }, { pr: 3 }], gh), 'none');
+  assert.equal(openPrState(undefined, gh), 'none');
+  assert.equal(openPrState([{ pr: 1 }, { pr: 9 }], gh), 'unknown');
+  assert.equal(openPrState([{ pr: 9 }, { pr: 2 }], gh), 'open');
 });
 
 // F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.
