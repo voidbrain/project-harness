@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-171",
+  "kind": "feature",
+  "title": "On a Mac a new worktree takes its install as an APFS clone",
+  "priority": "P2",
+  "opened": "2026-12-27",
+  "reviewed": "2026-12-27"
+}
