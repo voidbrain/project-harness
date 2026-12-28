@@ -4201,8 +4201,7 @@ test('B-215-T01: an unfollowed export * hides no function or const of the barrel
     fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
     join(dir, 'tools/check-conventions.mjs'),
   );
-  const page =
-    'import type { Typed } from "../core/types";\nimport { helper, LIMIT, other } from "../core/mixed";\n';
+  const page = 'import type { Typed } from "../core/types";\nimport { helper, LIMIT, other } from "../core/mixed";\n';
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
