@@ -4,14 +4,15 @@
   "parent": "B-215",
   "title": "Follow export * to the declaration (failing test first)",
   "goal": "Follow export * to the declaration (failing test first)",
-  "status": "implemented",
+  "status": "ready",
   "acceptance": [
     "A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both.",
     "2026-12-26, implemented in angular/tools/check-conventions.mjs, test first (tools/test-tools.mjs), on branch coding/job-b-215-t01-fd898248; the new test could not run in the job sandbox (git init is refused there), so CI is its first run."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "angular/tools/check-conventions.mjs",
+    "tools/test-tools.mjs"
   ],
   "capabilities": [
     "bounded-edit"
