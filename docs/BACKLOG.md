@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 45 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
+**Remaining effort:** 43 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -341,7 +341,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-230-T01 — The brief and the job pages say how an agent registers at job start and ends at job end (Planned).
 
@@ -356,8 +356,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-230-t01"></a>B-230-T01 — The brief and the job pages say how an agent registers at job start and ends at job end | — | 0 h | 2 h | Planned | templates-and-rules | PR #715 recorded |
-| 🟡 Medium | <a id="b-230-t02"></a>B-230-T02 — A step with an open PR can be claimed for the fix | — | 0 h | 2 h | Planned | templates-and-rules | PR #715 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | |
+| 🟢 Small | <a id="b-230-t02"></a>B-230-T02 — A step with an open PR can be claimed for the fix | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #715 recorded; PR #725 implemented |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -366,7 +366,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-230-T01: PR #715 recorded · B-230-T02: PR #715 recorded. — |
+| PR / evidence | Steps: B-230-T01: PR #715 recorded · B-230-T02: PR #715 recorded; PR #725 implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
