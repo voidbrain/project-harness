@@ -12,7 +12,8 @@ const run = (code) => {
   return spawnSync(process.execPath, ['--import', preload, '-e', code], { encoding: 'utf8', env });
 };
 // the folder a run made is the one its os.tmpdir() names
-const make = 'const os = require("node:os"), fs = require("node:fs"); fs.mkdtempSync(os.tmpdir() + "/x-"); console.log(os.tmpdir());';
+const make =
+  'const os = require("node:os"), fs = require("node:fs"); fs.mkdtempSync(os.tmpdir() + "/x-"); console.log(os.tmpdir());';
 
 test('a run keeps its temporary folders in one folder that is gone after it exits', () => {
   const result = run(make);
