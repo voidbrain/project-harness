@@ -453,10 +453,24 @@ if (existsSync(registry)) {
             }
           }
         }
-        // B-215-T01: `export * from` re-exports every name: look in each target (a cycle ends at `seen`). A barrel
-        // with a target that cannot be followed (no source file of the app) is named, never skipped silently.
+        // a function, constant or enum, or a name of a local `export { }` list, is no shared type and ends the search
+        const plain = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (
+          new RegExp(
+            `^\\s*export\\s+(?:declare\\s+)?(?:(?:async\\s+)?function\\s*\\*?|const\\s+enum|const|let|var|enum|namespace)\\s*${plain}(?![\\w$])`,
+            'm',
+          ).test(code) ||
+          [...code.matchAll(/^\s*export\s+(?:type\s+)?\{([^}]*)\}(?!\s*from)/gm)].some((m) =>
+            m[1].split(',').some((item) => item.trim().split(/\s+/).at(-1) === name),
+          )
+        )
+          return { value: true };
+        // B-215-T01: `export [type] * from` re-exports every name: look in each target (a cycle ends at `seen`). A
+        // barrel with a target that cannot be followed (no source file of the app) is named, never skipped silently.
         let unfollowed = null;
-        for (const m of code.matchAll(/^\s*export\s+\*\s*from\s*['"](\.[^'"]*)['"]/gm)) {
+        for (const m of code.matchAll(
+          /^\s*export\s+(?:type\s+)?\*\s*from\s*['"](\.[^'"]*)['"]/gm,
+        )) {
           const target = resolveImport(file, m[1]);
           if (!target) {
             unfollowed ??= { file, name, index: m.index + m[0].indexOf('export'), open: true };
@@ -478,7 +492,7 @@ if (existsSync(registry)) {
               ? { file: at, name: '*', index: 0 }
               : null
             : declared(at, imported);
-        if (!found) continue;
+        if (!found || found.value) continue;
         const id = `${found.file}\0${found.name}`;
         const entry = shared.get(id) ?? { ...found, pages: new Set() };
         for (const p of importing) entry.pages.add(p);
