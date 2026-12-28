@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 43 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
+**Remaining effort:** 42 h agent + 1 h owner across 33 open steps of 9 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -666,9 +666,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | [F-157-T03](#f-157-t03) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | [F-157-T03](#f-157-t03) | 🤖 | — | — |
 
-💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Planned).
+💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -680,9 +680,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 1 h | Planned | — | [B-215-T03](#b-215-t03), [F-157-T03](#f-157-t03) | templates-and-rules | PR #677 recorded |
+| 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 0 h | Implemented; verification pending | — | [B-215-T03](#b-215-t03), [F-157-T03](#f-157-t03) | templates-and-rules | PR #677 recorded; PR #726 implemented |
 | 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 1 h | Planned | [B-215-T01](#b-215-t01) | — | templates-and-rules | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2 h | 1 of 3 completed | | | | |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -699,7 +699,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-215-T01: PR #677 recorded · B-215-T02: PR #684 recorded. — |
+| PR / evidence | Steps: B-215-T01: PR #677 recorded; PR #726 implemented · B-215-T02: PR #684 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
