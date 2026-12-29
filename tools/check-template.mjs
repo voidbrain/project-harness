@@ -41,6 +41,16 @@ for (const file of ['core/.harness.json', ...walk('.', (n) => n === '.harness.fr
       if (!existsSync(join(root, source))) problems.push(`${file} names ${source}, which does not exist`);
 }
 
+// 3a. every tool of the template is on a list of copied files: one on none reaches no project, and nothing says so
+const listed = new Set(
+  ['core/.harness.json', ...walk('.', (n) => n === '.harness.fragment.json')].flatMap((f) => {
+    const s = JSON.parse(read(f));
+    return [...Object.values(s.copied ?? {}), ...Object.values(s.adapted ?? {})].flat();
+  }),
+);
+for (const file of ['core/tools', 'angular/tools'].flatMap((dir) => walk(dir, (n) => /\.(mjs|json)$/.test(n))))
+  if (!listed.has(file)) problems.push(`${file} is on no list of copied files: name it in the stack's "copied"`);
+
 // 3b. a page every project receives never links to one that only a stack's fragment copies: a dead link in every
 // project without that stack (B-129); it names such a page as a path instead
 {

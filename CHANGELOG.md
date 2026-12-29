@@ -4,6 +4,11 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 16.0.1, 2026-12-29
+
+- **The lists of copied files name every tool of 16.0.0**: `check-unused.mjs`, `left-processes.mjs` and, for Angular, `literal-colours.mjs` were on none, so a new project would not have got them (F-173-T14). Upgrade notes: [upgrades/16.md](docs/apply/upgrades/16.md), "16.0.0": take both in one step. Skills to re-read: none. Patch.
+- **In this repository**: `check:template` refuses a tool that no list names.
+
 ## 16.0.0, 2026-12-29
 
 - **Five more rules are refused by a check** (F-173). Upgrade notes: [upgrades/16.md](docs/apply/upgrades/16.md), "16.0.0". Major: a project names its token files, public places and what stays although nothing uses it. Skills to re-read: apply-harness.
