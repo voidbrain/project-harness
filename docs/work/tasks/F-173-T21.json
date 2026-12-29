@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-173-T21",
+  "parent": "F-173",
+  "title": "Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists",
+  "goal": "Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-29: \"all harness rules, on all projects, all checks, trim rules, enforcing, clear division of resp and rules btwn roles, tokens. dry, scripts and skills before, with discovery\"; and of the same day: \"what can be done by a script / skill instead of manually was already a rule\"",
+    "No such rule stood in the harness: the request of 2026-12-21 gave two scripts and no check. It becomes one line in core/AGENTS.md with its reason, and what stands behind it is named in tools/rules-enforced.json",
+    "A new skill or agent description says why no script does it, and npm run new searches the scripts and skills of the harness and the project first",
+    "The count of what is done by hand comes from the project keeper (nerv F-258-T06, F-258-T09); a project without NERV is judged by a person"
+  ],
+  "dependsOn": [
+    "F-173-T20"
+  ],
+  "resources": [
+    "core/tools/overlap.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-29. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 740,
+      "note": "step planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}
