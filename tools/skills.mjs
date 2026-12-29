@@ -343,15 +343,34 @@ export const changedSince = (root, base) => {
   return [...new Set(files.filter(Boolean))].sort();
 };
 
+/** F-173-T26: the published skills that changed since `base` and kept their version, so an upload would not tell. */
+export const staleSkills = (affected, base) =>
+  affected
+    .filter((a) => a.changed && a.published && a.staleVersion)
+    .map((a) => `skills/${a.skill} changed since ${base} and is still ${a.version}: raise metadata.version`);
+
+const versionAt = (root, base) => (dirName) => {
+  try {
+    const raw = git(root, ['show', `${base}:skills/${dirName}/SKILL.md`]);
+    return parseFrontmatter(raw).frontmatter.metadata?.version ?? null;
+  } catch {
+    return null;
+  }
+};
+/** The newest release here, or null in a clone without tags. */
+const lastTag = (root) => {
+  try {
+    return git(root, ['describe', '--tags', '--abbrev=0', 'HEAD']);
+  } catch {
+    return null;
+  }
+};
+
 const reportAffected = (root, baseArg) => {
-  let base = baseArg;
+  const base = baseArg ?? lastTag(root);
   if (!base) {
-    try {
-      base = git(root, ['describe', '--tags', '--abbrev=0', 'HEAD']);
-    } catch {
-      console.error('No release tag to compare with: pass one, as in `npm run skills:affected -- v1.0.0`.');
-      process.exit(2);
-    }
+    console.error('No release tag to compare with: pass one, as in `npm run skills:affected -- v1.0.0`.');
+    process.exit(2);
   }
   let changed;
   try {
@@ -360,15 +379,7 @@ const reportAffected = (root, baseArg) => {
     console.error(`"${base}" is not a commit or tag in this repository.`);
     process.exit(2);
   }
-  const versionAtBase = (dirName) => {
-    try {
-      const raw = git(root, ['show', `${base}:skills/${dirName}/SKILL.md`]);
-      return parseFrontmatter(raw).frontmatter.metadata?.version ?? null;
-    } catch {
-      return null;
-    }
-  };
-  const affected = affectedSkills({ root, changed, versionAtBase });
+  const affected = affectedSkills({ root, changed, versionAtBase: versionAt(root, base) });
   const reread = affected.filter((a) => a.files.length);
   const upload = affected.filter((a) => a.changed && a.published);
   console.log(
@@ -406,6 +417,17 @@ const main = () => {
     const result = checkSkills({ root });
     if (!result.ok) {
       console.error(result.problems.join('\n'));
+      process.exit(1);
+    }
+    const base = lastTag(root);
+    const stale = base
+      ? staleSkills(
+          affectedSkills({ root, changed: changedSince(root, base), versionAtBase: versionAt(root, base) }),
+          base,
+        )
+      : [];
+    if (stale.length) {
+      console.error(stale.join('\n'));
       process.exit(1);
     }
     const standalone = result.checked.filter((c) => !c.skipped).length;

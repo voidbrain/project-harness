@@ -120,7 +120,7 @@ test('an NgModule, a template named from the root and types that are not strict 
   assert.match(
     look({
       ...strict,
-      ...page("import * as ng from '@angular/core';\n@ng.Component({}) class A { constructor(x: X) {} }"),
+      ...page("import * as ng from '@angular/core';\n @ng.Component({}) class A { constructor(x: X) {} }"),
     }).out,
     /a\.ts:2: use inject\(\)/,
   );

@@ -24,7 +24,7 @@
 //       a merge and a change of branch (not back to the default one).
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
 // HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge,
-// primary-install, primary-edit, heavy-run, fixed-folder), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
+// primary-install, primary-edit, linked-install, heavy-run, fixed-folder), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
 // Settings: .harness.json "defaultBranch" when the remote's default cannot be read; "guard.fixedFolders", folders such as
 // a live install ("~/.app") where no agent edits a file, switches the branch or pulls.
 import { execFileSync } from 'node:child_process';
@@ -52,10 +52,21 @@ const RULES = {
     'the primary checkout is shared, so an agent installs and builds in a worktree of its own (AGENTS, "What the agent does on its own, and what it asks first"; parallel work, "Each worktree installs its own dependencies")',
   'primary-edit':
     'the primary checkout stays on the default branch with no edits: work in a git worktree of your own (AGENTS, "What the agent does on its own, and what it asks first")',
+  'linked-install':
+    'each worktree has a node_modules of its own: npm run deps:install (parallel work, "Each worktree installs its own dependencies")',
   'heavy-run':
     'test suites, builds and browser runs go one at a time on a machine (parallel work, "One heavy local run per machine")',
   'fixed-folder':
     'the project keeps this folder as it is and moves it only by its own update (AGENTS; .harness.json "guard.fixedFolders")',
+};
+/** `ln -s <another checkout>/node_modules …`: a link shares what an install here would delete (F-108-T02). */
+const linksInstall = (w) => {
+  const rest = w.slice(startOf(w));
+  return (
+    /(^|\/)ln$/.test(rest[0]) &&
+    rest.some((x) => /^-\w*s|^--symbolic$/.test(x)) &&
+    rest.some((x) => /(^|\/)node_modules\/?$/.test(x))
+  );
 };
 const ZERO = /^0+$/;
 const MARK = 'harness guard: node tools/guard.mjs pre-push';
@@ -481,6 +492,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
       const ok = approves(w);
       const gh = ghRule(w);
       if (gh && !ok(gh)) found.push(refusal(gh, `\`${w.join(' ')}\``));
+      if (linksInstall(w) && !ok('linked-install')) found.push(refusal('linked-install', `\`${w.join(' ')}\``));
       if (isHeavy(w) && !ok('heavy-run') && !env.GITHUB_ACTIONS) {
         const run = w.slice(w.findIndex((x) => !/^(do|then|else|if|elif|while|until|!|\{)$/.test(x))).join(' ');
         const line = `node tools/heavy.mjs -- ${/^\w+=/.test(run) ? 'env ' : ''}${run}`;

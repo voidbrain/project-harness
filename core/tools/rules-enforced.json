@@ -181,7 +181,7 @@
   "prose": [
     "**What the agent does on its own, and what it asks first.** These rules load with this file in every session; the procedures below are read when they apply, never in place of these rules."
   ],
-  "openProcedures": 25,
+  "openProcedures": 15,
   "procedures": {
     "10603398": {
       "rule": "This index links authoritative procedures; it does not duplicate or replace them",
@@ -560,8 +560,8 @@
     },
     "750e2b04": {
       "rule": "**When a run is required** (C12, coordinator:F-020): a rule change (a requiremen",
-      "by": "open",
-      "why": "A CI check on PRs touching AGENTS.md, CLAUDE.md, docs/BACKLOG-RULES.md, or docs/backlog/ could refuse a PR description lacking 'Kind of change: rule change' or 'Kind of change: wording fix' and require cited before-and-after behaviour evidence before release on rule changes (judging rule change vs w"
+      "by": "check",
+      "check": "tools/check-pr-record.mjs"
     },
     "5b796209": {
       "rule": "**Before and after a rule change** (F-102-T07): `npm run behaviour -- run --rule",
@@ -790,8 +790,8 @@
     },
     "90f1cca6": {
       "rule": "Known catalogue IDs: `github`, `angular`, `playwright`, `devtools`, `fusion`, `b",
-      "by": "open",
-      "why": "core/tools/mcp.mjs check refuses unknown IDs, malformed versions when present, non-HTTPS remote endpoints, URL credentials and token/header/env/command/args keys, but does not require version to be present on package-runner selections (playwright, devtools) during check (only during config) and does"
+      "by": "check",
+      "check": "tools/mcp.mjs"
     },
     "7935c482": {
       "rule": "`required: true` means required for the named workflow/reason, not for unrelated",
@@ -890,8 +890,8 @@
     },
     "7a9fec09": {
       "rule": "- **Each worktree installs its own dependencies.** Run `npm run deps:install` (`",
-      "by": "open",
-      "why": "core/tools/install-deps.mjs refuses a symlinked node_modules (exit 1) only when deps:install is invoked, whereas core/tools/guard.mjs does not refuse creating a symlinked node_modules directly (e.g., ln -s … node_modules) or bypassing deps:install; guard.mjs could block symlinking node_modules in Ba"
+      "by": "check",
+      "check": "tools/guard.mjs"
     },
     "4e524447": {
       "rule": "- **Agents stop at ready.** Brief a sub-agent with `npm run new -- brief …` (the",
@@ -1080,8 +1080,8 @@
     },
     "3988c3e2": {
       "rule": "The install (`npm run deps:install`) refuses to start below `disk.minFreeGB` of",
-      "by": "open",
-      "why": "install-deps.mjs refuses installs below disk.minFreeGB and worktree-sweep.mjs --check-disk exits 1 below it, but no check verifies that a project's other heavy-work scripts (full tests, browser runs, builds) run worktree-sweep.mjs --check-disk before starting."
+      "by": "check",
+      "check": "tools/heavy.mjs"
     },
     "d2e65c14": {
       "rule": "The lane or lander that closes a queue batch ([queues and handover](parallel-wor",
@@ -1245,8 +1245,8 @@
     },
     "21f8d7aa": {
       "rule": "Open every PR against `main`, never on another PR's branch (merging it would not",
-      "by": "open",
-      "why": "While core/tools/work-items.mjs enforces work:pr preconditions (clean work branch, no open PR, step ID for JSON records, valid trailers) and uncommitted built views, no check refuses a PR targeting a non-main base, a PR title not matching feat|fix(<ID>): <summary>, a PR body failing checkPrBody, or "
+      "by": "check",
+      "check": "tools/check-pr-record.mjs"
     },
     "57e8baeb": {
       "rule": "`npm run check:pr-record` (F-107-T02) fails a PR whose number no record, task `p",
@@ -1260,13 +1260,13 @@
     },
     "146449bc": {
       "rule": "A PR that changes AGENTS.md, CLAUDE.md, BACKLOG-RULES or `docs/backlog/` says \"K",
-      "by": "open",
-      "why": "No check inspects a PR's description for 'Kind of change: rule change' or 'Kind of change: wording fix' when AGENTS.md, CLAUDE.md, docs/BACKLOG-RULES.md, or docs/backlog/ changes, nor blocks a rule change until a behaviour run is recorded; a PR-event check could refuse rule-file PRs missing the decl"
+      "by": "check",
+      "check": "tools/check-pr-record.mjs"
     },
     "d710eb7b": {
       "rule": "- **Independent review.** A PR that closes a P1 record or changes a harness file",
-      "by": "open",
-      "why": "core/tools/check-backlog.mjs and core/tools/tighter.mjs (via check-rules.mjs) refuse a newly Verified/Closed P1 record without Review: or No review:, and check-harness.mjs --strict exits 1 if copied files differ, but check-freshness.mjs only warns when a branch edits harness files; a PR diff check c"
+      "by": "check",
+      "check": "tools/check-pr-record.mjs"
     },
     "e23d46b7": {
       "rule": "Read before you measure friction or consolidate rules; the agent-behaviour check",
@@ -1530,8 +1530,8 @@
     },
     "606be5b6": {
       "rule": "`npm run check:skills` checks every skill against the release it ships in: a sta",
-      "by": "open",
-      "why": "tools/skills.mjs (harness-only, not in core/tools/) validates skill references and metadata.version presence, but skills:affected only warns without exiting non-zero when a changed standalone skill keeps the same metadata.version since the last tag, and no check verifies that the release CHANGELOG e"
+      "by": "check",
+      "check": "tools/skills.mjs"
     },
     "2b830a17": {
       "rule": "Projects opt in via `reviews.skills.days` in `.harness.json` so `npm run check:f",
@@ -1695,8 +1695,8 @@
     },
     "b4a4be4d": {
       "rule": "- The order never skips a prerequisite or an owner decision: an item whose step",
-      "by": "open",
-      "why": "task-claims.mjs checks unmet dependsOn and Markdown human-action lines on acquire, but does not refuse claiming an owner-decision step on a JSON record (effort.ownerKind), and solution.mjs does not check readiness of ordered items; a check or claim guard could refuse starting any ordered item waitin"
+      "by": "check",
+      "check": "tools/task-claims.mjs"
     },
     "5416b8bf": {
       "rule": "- The list holds references only, never status: the state comes from the owning",
@@ -2105,8 +2105,8 @@
     },
     "b8aa3951": {
       "rule": "For reviewed fixtures or another authorized adapter, `allowance --format=normali",
-      "by": "open",
-      "why": "work-usage.mjs enforces the 64 KiB file bound and normalized allowance schema, but codexAllowance does not reject unknown fields inside payload and nothing refuses transcript or credential-store file paths before reading them."
+      "by": "check",
+      "check": "tools/work-usage.mjs"
     },
     "b0c5fff6": {
       "rule": "`report` includes allowance history and conservative changes only when provider/",

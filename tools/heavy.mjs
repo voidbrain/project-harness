@@ -9,6 +9,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -288,6 +289,16 @@ async function main(argv) {
       said = say;
     }
     leave();
+  }
+  // F-147-T03: nothing heavy starts on a full disk; a project without the tool has no limit
+  if (mine && existsSync(new URL('./worktree-sweep.mjs', import.meta.url))) {
+    const { diskCheck } = await import('./worktree-sweep.mjs');
+    const disk = diskCheck(process.cwd());
+    if (!disk.ok) {
+      release();
+      console.error(disk.message);
+      process.exit(75);
+    }
   }
   // behind what the person does: the lowest place in the queue for the processor, and on a Mac also for the disk
   const low =
