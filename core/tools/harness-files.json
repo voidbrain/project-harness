@@ -142,7 +142,7 @@
     "core/tools/coverage-table.mjs": "7b96337cf161764c",
     "core/tools/dependency-audit.mjs": "1fc56d83d5218dbb",
     "core/tools/friction.mjs": "9fc02400105e8fcc",
-    "core/tools/guard.mjs": "934f78cf3d8e8308",
+    "core/tools/guard.mjs": "2dfcff635e13796a",
     "core/tools/impact-map.mjs": "4eff29dd651050da",
     "core/tools/install-deps.mjs": "8d4ac5c2044c65f5",
     "core/tools/lcov-summary.mjs": "5050284f724cf088",
