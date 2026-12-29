@@ -1,0 +1,38 @@
+{
+  "audit-baseline": {
+    "docs/audits/2026-11-22-full-harness.audit.json": 1
+  },
+  "bounded-tests": {},
+  "broad-claim": {},
+  "doc-length": {},
+  "doc-shipped-only": {
+    "README.md": 1
+  },
+  "full-marker": {},
+  "human-line-link": {},
+  "impact-page": {},
+  "mock-named": {},
+  "mock-owner-check": {},
+  "one-run-per-head": {},
+  "outside-skill-command": {},
+  "own-folder-path": {},
+  "page-after-code": {},
+  "planner-step": {},
+  "printed-token": {},
+  "record-links": {},
+  "record-of-closed-steps": {
+    "docs/work/records/B-220.json": 1,
+    "docs/work/records/B-223.json": 1,
+    "docs/work/records/B-227.json": 1,
+    "docs/work/records/B-228.json": 1,
+    "docs/work/records/B-231.json": 1,
+    "docs/work/records/B-232.json": 1,
+    "docs/work/records/B-233.json": 1,
+    "docs/work/records/B-235.json": 1,
+    "docs/work/records/F-169.json": 1
+  },
+  "record-size": {},
+  "skill-source": {},
+  "step-area": {},
+  "verification-method": {}
+}

@@ -181,7 +181,7 @@
   "prose": [
     "**What the agent does on its own, and what it asks first.** These rules load with this file in every session; the procedures below are read when they apply, never in place of these rules."
   ],
-  "openProcedures": 88,
+  "openProcedures": 25,
   "procedures": {
     "10603398": {
       "rule": "This index links authoritative procedures; it does not duplicate or replace them",
@@ -305,13 +305,13 @@
     },
     "f7974b97": {
       "rule": "Use an existing decision record or add one for a new decision ([docs/decisions/R",
-      "by": "open",
-      "why": "new.mjs defines checkDecision() for decision record sections (Context, Decision with Decided by/date, Rejected options, Supersedes, Date) but no CI check runs it on docs/decisions/*.md or refuses rewriting published decision/rejected-options sections instead of superseding them (work-items.mjs alrea"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "b98b4575": {
       "rule": "Write a dated report under the project's existing audit/report conventions, with",
-      "by": "open",
-      "why": "check-freshness.mjs only checks the filename date of docs/reviews/architecture/<date>.md and never reads its content; a check could validate required report sections (baseline commit, scope, inspected paths, evidence, exclusions, decisions, findings, next actions) and reject empty reports (linking a"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "ad4b0f3b": {
       "rule": "A section the project declares as generated (`architecture[].generated` in `.har",
@@ -320,8 +320,8 @@
     },
     "f7216734": {
       "rule": "When `reviews.architecture.days` triggers in `check:freshness` (or during any sc",
-      "by": "open",
-      "why": "check-freshness.mjs checks only whether docs/reviews/architecture/<date>.md exists and is within reviews.architecture.days/changes (failing only under audit.enforce); a check could read the report and refuse one missing the comparison table with valid dispositions (adopt/adapt/reject/watch), entry l"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "c752f7b5": {
       "rule": "Detailed rules and lessons for each part of the project, kept out of AGENTS.md s",
@@ -440,8 +440,8 @@
     },
     "0b37179e": {
       "rule": "An optional `Reference` column of the finding table may cite an OpenCRE CRE ID o",
-      "by": "open",
-      "why": "check-audits.mjs does not inspect finding tables in audit markdown reports; a check could parse any Reference column and refuse entries that are neither an OpenCRE ID nor a version-pinned standard ID."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "63d73d79": {
       "rule": "Perform authorized feasible fixes with tests and record them; substantial refact",
@@ -455,8 +455,8 @@
     },
     "481c251e": {
       "rule": "Always write the report `docs/audits/YYYY-MM-DD-topic.md` and its dated `.audit.",
-      "by": "open",
-      "why": "check-audits.mjs only checks that a manifest's report file exists and starts with '#'; it never runs new.mjs's checkAuditReport for the required sections, never refuses a new docs/audits/*.md without a manifest and never compares published reports against origin/main to enforce immutability."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "4a1d44d1": {
       "rule": "The manifest keys areas by the IDs above, with the baseline's full commit SHA. E",
@@ -475,8 +475,8 @@
     },
     "05218d98": {
       "rule": "At session start and CI, run freshness plus `node tools/check-audits.mjs`. The d",
-      "by": "open",
-      "why": "`check-rules.mjs` (`dormant`) checks CI runs `check:freshness` and `check:audits` and `check-audits.mjs` enforces the 7-day default, but no hook or check enforces running them automatically at session start."
+      "by": "check",
+      "check": "tools/check-rules.mjs"
     },
     "0122fc4d": {
       "rule": "A full audit is due when area coverage is missing/stale, explicitly requested, o",
@@ -485,8 +485,8 @@
     },
     "dd1e680c": {
       "rule": "Pin the actual baseline commit; inspect current code before deciding a finding e",
-      "by": "open",
-      "why": "`check-audits.mjs` only validates that `baseline` matches 40 hex characters and never checks via `git cat-file` that it is an actual commit in the repository (inspecting current code before recording a finding and not expanding scope to another repo remain agent judgement)."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "93258a6f": {
       "rule": "| Area ID | Required inspection |",
@@ -570,8 +570,8 @@
     },
     "710d0c1b": {
       "rule": "**Held-out scenarios** (F-102-T08): `behaviour.heldOut` in `.harness.json` lists",
-      "by": "open",
-      "why": "A check could refuse a PR that edits a scenario listed in behaviour.heldOut inside tools/behaviour.mjs without removing its ID from behaviour.heldOut in .harness.json (while not tuning against held-out scenarios during drafting and filing a B- record on a local regression remain agent/reviewer judge"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "ed86562d": {
       "rule": "Run it on demand and when the rule files it copies change (AGENTS.md, CLAUDE.md,",
@@ -620,8 +620,8 @@
     },
     "e58ccdf7": {
       "rule": "- `node tools/impact-map.mjs` writes the readable page (`docs/agents/impact-map.",
-      "by": "open",
-      "why": "impact-map.mjs always overwrites docs/agents/impact-map.md and has no --check mode, and no harness check verifies that docs/agents/impact-map.md matches .harness.json or that CI keeps them equal."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "7294fbe5": {
       "rule": "Projects with scoped verification map impact obligations to selected groups unde",
@@ -640,8 +640,8 @@
     },
     "0868783b": {
       "rule": "Claim only what the step changes: exact files (`docs/work/records/F-001.md`, `sr",
-      "by": "open",
-      "why": "work-items.mjs and task-claims.mjs could refuse broad top-level globs (docs/**, src/**, test/**, docs/work/records/**) without explicit justification and cap lease duration for contract:backlog-ids and generated:backlog-views; currently resource() accepts any folder/** glob and leases allow up to 12"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "89b19f43": {
       "rule": "The optional `task-claims.mjs` uses the repository's normal authenticated Git re",
@@ -895,13 +895,13 @@
     },
     "4e524447": {
       "rule": "- **Agents stop at ready.** Brief a sub-agent with `npm run new -- brief …` (the",
-      "by": "open",
-      "why": "core/tools/guard.mjs (claude adapter) refuses unbriefed Agent calls, gh pr merge, and gh pr update-branch in Claude Code only, but nothing refuses gh run rerun on a waiting PR or enforces running fast checks/affected tests before pushing; guard.mjs could also block gh run rerun and a pre-push hook c"
+      "by": "check",
+      "check": "tools/guard.mjs"
     },
     "d7d7d84a": {
       "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
-      "by": "open",
-      "why": "core/tools/merge-when-green.mjs enforces its per-machine lock (exit 10), up-to-date base before merge, --expect SHA (exit 6), and --wait repository check (exit 64) when used, but nothing verifies GitHub branch protection enforces up-to-date branches (strict), prevents a second lander on another mach"
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
     },
     "4f29e069": {
       "rule": "- **Waiting on a service (optional, F-160).** A project whose machine runs a ser",
@@ -1040,8 +1040,8 @@
     },
     "e1168fb2": {
       "rule": "After adoption, `docs/work/records/ID.md` owns each active record; `docs/work/la",
-      "by": "open",
-      "why": "core/tools/work-items.mjs refuses edited generated views and unsupported Markdown link syntax during migration, and check-backlog.mjs/guard.mjs protect published archives, but nothing verifies that a branch allocating IDs claimed contract:backlog-ids or that edits to docs/work/layout.json, docs/area"
+      "by": "check",
+      "check": "tools/work-items.mjs"
     },
     "379772f4": {
       "rule": "`node tools/work-items.mjs migrate` splits a supported ledger without changing i",
@@ -1050,8 +1050,8 @@
     },
     "33200d40": {
       "rule": "Store one JSON file per task in the configured tasks directory. Fields: `version",
-      "by": "open",
-      "why": "core/tools/work-items.mjs (taskCatalog) refuses invalid task filenames, fields, statuses, dependsOn/externalMet, runner, areas, category (and missing category under categoryRequired), relates, suggestedProfile, and resource syntax, and task-claims.mjs exempts AGENTS.md while conflicting on contract:"
+      "by": "check",
+      "check": "tools/work-items.mjs"
     },
     "16d8236c": {
       "rule": "This optional workflow is adopted with `workItems.enabled` in `.harness.json`. I",
@@ -1255,8 +1255,8 @@
     },
     "52c562b6": {
       "rule": "- With scoped verification explicitly enabled, follow [verification selection](v",
-      "by": "open",
-      "why": "CI runs configured checks after push and core/tools/verification.mjs computes scoped CI plans, but no pre-push hook refuses pushing before local fast checks (format, lint, typecheck, backlog, rules, maintenance) pass in one pass; guard.mjs pre-push could run the fast-check bundle before allowing a p"
+      "by": "check",
+      "check": "tools/check-rules.mjs"
     },
     "146449bc": {
       "rule": "A PR that changes AGENTS.md, CLAUDE.md, BACKLOG-RULES or `docs/backlog/` says \"K",
@@ -1345,8 +1345,8 @@
     },
     "8f9caf69": {
       "rule": "Run when `reviews.token.days` triggers (or on demand) and write `docs/reviews/to",
-      "by": "open",
-      "why": "check-freshness.mjs checks only the filename and date of docs/reviews/token/<YYYY-MM-DD>.md (failing only with audit.enforce); a check could validate that the report cites work-usage/rule-load inputs and includes an adopt/adapt/reject table with reasons and sources."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "f355fb3c": {
       "rule": "AGENTS.md says to run `npm run check:freshness` first in every session and do wh",
@@ -1470,8 +1470,8 @@
     },
     "7c428447": {
       "rule": "- [AST09 — No Governance](https://owasp.org/www-project-agentic-skills-top-10/as",
-      "by": "open",
-      "why": "A check could verify that every adopted external skill has a committed review record containing source, revision/date, purpose, limits, fallback, and AST IDs checked (AST09); none currently does."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "bd1c8cfa": {
       "rule": "- [AST10 — Cross-Platform Reuse](https://owasp.org/www-project-agentic-skills-to",
@@ -1505,8 +1505,8 @@
     },
     "0a678f2c": {
       "rule": "The harness publishes `skills/apply-harness/SKILL.md` in its repository. Locate",
-      "by": "open",
-      "why": "A check in check-rules.mjs or tighter.mjs could refuse committed copies of skills/apply-harness/SKILL.md or .claude/skills/apply-harness/SKILL.md in consumer repositories (where .harness.json template.path !== '.')."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "dd453e64": {
       "rule": "Install or register another shared skill only when needed for the actual client.",
@@ -1570,8 +1570,8 @@
     },
     "baf49fbb": {
       "rule": "Record the dated report at `docs/reviews/skills/<YYYY-MM-DD>.md` and log every c",
-      "by": "open",
-      "why": "check-freshness.mjs checks only the filename and date of docs/reviews/skills/<YYYY-MM-DD>.md (failing only with audit.enforce); a check could validate that the report lists candidate outcomes in the four defined categories and links owning backlog records."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "4a89adb1": {
       "rule": "1. **Project skill**: add or update under `skills/<name>/`",
@@ -1595,8 +1595,8 @@
     },
     "c3b05b50": {
       "rule": "An external skill the harness adopts has a harness skill that pins it and a revi",
-      "by": "open",
-      "why": "A check could verify that every external skill adopted under skills/ sets metadata.distribution: repo-only, has a matching review record with required fields in docs/agents/skills.md, and is not copied into consumer repositories; none currently does."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "f85dad68": {
       "rule": "- **Source**: npm `modern-web-guidance` 1.0.4, publisher GoogleChrome (github.co",
@@ -1605,8 +1605,8 @@
     },
     "825d90c3": {
       "rule": "- **Pinned and off**: installed once per machine into a version-named folder out",
-      "by": "open",
-      "why": "A guard rule in guard.mjs (PreToolUse) or a static check on repo skills/scripts could refuse npx modern-web-guidance@latest, its install/update/remove subcommands, and calls lacking DISABLE_TELEMETRY=1 and --telemetry=false; none currently does."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "cef52069": {
       "rule": "- **AST checked**: AST01 (publisher, upstream SKILL.md and the CLI read), AST02",
@@ -1675,8 +1675,8 @@
     },
     "d69906fe": {
       "rule": "Portable repository/ref references are versioned; machine-specific checkout arra",
-      "by": "open",
-      "why": "check-private.mjs catches secrets and .env files, but neither solution.mjs nor check-private.mjs refuses absolute personal paths (such as /Users/... or /home/...) committed in .solution.json or other tracked shared files."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "1337ca63": {
       "rule": "An optional `order` in `.solution.json` names a coordinator JSON file (for examp",
@@ -1725,8 +1725,8 @@
     },
     "58b31026": {
       "rule": "- Add `--remote` to read component backlogs through the GitHub API. Each request",
-      "by": "open",
-      "why": "core/tools/check-private.mjs refuses committing GitHub tokens, but no check or guard refuses shell commands, scripts or workflow steps that print GH_TOKEN."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "4127b420": {
       "rule": "Local checkout identity must match the declared GitHub repository. Component HEA",
@@ -1740,8 +1740,8 @@
     },
     "e75572f2": {
       "rule": "Moved from the retired solution dashboard page (F-122), the reading rules unchan",
-      "by": "open",
-      "why": "core/tools/solution.mjs refuses unknown summary columns, unknown statuses, bad active headings, invalid .harness.json and forged backlog-views trees, but does not check that component archive files are configured in .solution.json archives and skips unheaded legacy table rows in archives (archived ?"
+      "by": "check",
+      "check": "tools/solution.mjs"
     },
     "4b8e3dae": {
       "rule": "`tools/backlog-index.mjs` (F-110) reads one repository's backlog at one commit i",
@@ -1875,8 +1875,8 @@
     },
     "4dcd8ada": {
       "rule": "Default freshness limits are seven days or ten merged PRs since the last success",
-      "by": "open",
-      "why": "`verification.mjs` enforces the 7-day / 10-PR freshness limits and baseline verification at runtime, but no check inspects `.github/workflows/*.yml` to refuse a `fullJob` marker that can succeed on a partial run or without every full-suite job passing."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "271a7b26": {
       "rule": "Patterns support `*` within a directory and `**` across directories (`**/x.md` a",
@@ -1895,8 +1895,8 @@
     },
     "306550f5": {
       "rule": "Run local test suites and verification commands with an explicit bounded timeout",
-      "by": "open",
-      "why": "No check inspects `package.json` test scripts or CI test commands to refuse test runners (such as `node --test`) missing an explicit bounded timeout like `--test-timeout=<ms>` or `timeout-minutes`."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "e118a854": {
       "rule": "Repeated stress campaigns, real-model evaluations, costly external/device checks",
@@ -1905,13 +1905,13 @@
     },
     "c711baa7": {
       "rule": "Use one pull-request workflow instead of duplicate push and PR executions for th",
-      "by": "open",
-      "why": "`check-tooling.mjs` refuses unpinned actions and `verification.mjs` falls back to full on failed lookup, but no check inspects `.github/workflows/*.yml` to refuse duplicate push+PR triggers, missing manual/weekly triggers, missing `fetch-depth: 0`, missing `actions: read`/`contents: read`/`GH_TOKEN`"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "6485c7d3": {
       "rule": "Keep required job names stable. Each job runs its applicable selected work or re",
-      "by": "open",
-      "why": "No check inspects `.github/workflows/*.yml` to refuse renamed required jobs vs `origin/main`, a `full-suite` marker that runs on partial plans or accepts failed/cancelled/skipped dependencies in `always()`, missing job summaries on groups plans, or concurrency rules that cancel the newest head's req"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "a7495434": {
       "rule": "GitHub history lookup is bounded by `historyLimit` successful workflow runs. If",
@@ -1925,8 +1925,8 @@
     },
     "7cf46663": {
       "rule": "A push to `main` skips the same heavy steps when its exact tree already passed a",
-      "by": "open",
-      "why": "core/tools/passed-tree.mjs checks tree_passed usage in step ifs at runtime, but no static workflow check refuses a workflow that runs HEAD's copy of passed-tree.mjs instead of git show HEAD^1:…, omits continue-on-error: true or GH_TOKEN, or places step tree outside push-only runs after plan; a workf"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "13d3b230": {
       "rule": "The owner allowed it for every project on 2026-12-22: only when `main` is identi",
@@ -1945,8 +1945,8 @@
     },
     "a120e2f8": {
       "rule": "- **A green step does not say how much it ran.** Name the job that passes only a",
-      "by": "open",
-      "why": "core/tools/passed-tree.mjs (mayBePartial) refuses skipping without verification.fullJob for non-records level, matrices, called .yml workflows, other outputs, and github.event/ref references, but does not detect local actions (uses: ./…) or GITHUB_ENV in the workflow YAML; mayBePartial could also re"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "502e1fa5": {
       "rule": "- **Never on a step whose result `main` uses later**: a build before a deploy, o",
@@ -1960,8 +1960,8 @@
     },
     "2d41491d": {
       "rule": "- The workflow's `pull_request` trigger names only `main`, as the shipped ones d",
-      "by": "open",
-      "why": "core/tools/passed-tree.mjs does not check that the workflow's pull_request trigger restricts branches to main only or verify the matched PR's base branch via the GitHub API; passed-tree.mjs could refuse skipping when pull_request triggers on other bases."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "098d9349": {
       "rule": "The verification planner has two levels, set in `verification` in `.harness.json",
@@ -1990,8 +1990,8 @@
     },
     "731e3419": {
       "rule": "- **CI**: the job that checks out with `fetch-depth: 0` has a step `plan`, befor",
-      "by": "open",
-      "why": "No check inspects `.github/workflows/*.yml` to refuse missing `fetch-depth: 0`, a `plan` step placed after file-writing steps or missing `continue-on-error: true`, running the PR's copy of `verification.mjs` instead of `origin/main`'s, job-level `if` on `records_only`, or skipping record-reading che"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "abb244ad": {
       "rule": "Read before you record an effectiveness observation. Moved from [work-usage](wor",
@@ -2285,8 +2285,8 @@
     },
     "2161e7b4": {
       "rule": "- One axe pass per main route in the browser suite, with `tools/axe-routes.mjs`",
-      "by": "open",
-      "why": "axe-routes.mjs fails routes passed to it that have serious or critical violations, but no check verifies that an @axe browser test exists, imports axe-routes.mjs or includes every main route from the app's router in ROUTES."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "26f5fb7f": {
       "rule": "What `check:conventions` checks about shared parts, the UI library, literal colo",
@@ -2310,8 +2310,8 @@
     },
     "748511bb": {
       "rule": "- Use `model()` for two-way bound properties with `[(prop)]` syntax instead of p",
-      "by": "open",
-      "why": "A check in angular/tools/check-conventions.mjs could refuse a component or directive that declares both <name> = input(...) and <name>Change = output(...) instead of model()."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "997580ac": {
       "rule": "- Use `computed()` for derived state",
@@ -2335,8 +2335,8 @@
     },
     "64a0931e": {
       "rule": "- When not using Signal Forms, prefer Reactive forms instead of Template-driven",
-      "by": "open",
-      "why": "A check in angular/tools/check-conventions.mjs could refuse FormsModule and ngModel template-driven form bindings in app files."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "b189e930": {
       "rule": "- Do NOT use `ngClass`, use `class` bindings instead",
@@ -2395,8 +2395,8 @@
     },
     "5ee8bd58": {
       "rule": "- Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for n",
-      "by": "open",
-      "why": "angular/tools/check-conventions.mjs does not enforce @Service over @Injectable({ providedIn: 'root' }); a version-gated rule for Angular v22+ could flag @Injectable({ providedIn: 'root' })."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "42bcc6b2": {
       "rule": "- Use the `inject()` function instead of constructor injection",
@@ -2405,8 +2405,8 @@
     },
     "94ce9e46": {
       "rule": "- In an `effect()`, read every signal before any guard or optional call (`const",
-      "by": "open",
-      "why": "angular/tools/check-conventions.mjs only matches the single-line regex effect(() => this.r?.f(this.sig())); an AST check could flag any signal call behind an if guard, short-circuit or optional chain inside effect()."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "b04e14dd": {
       "rule": "- Signals in `effect()` that write other signals are fine in v22, but wrap reads",
@@ -2415,8 +2415,8 @@
     },
     "3c8e41b5": {
       "rule": "- Bind sizes with units (`[style.height.px]`); a unit-less `[style.height]` is i",
-      "by": "open",
-      "why": "A check in angular/tools/check-conventions.mjs could flag unit-less [style.<length-property>] bindings in templates when not bound to a CSS-unit string."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "59c3430f": {
       "rule": "- Emulated encapsulation does not apply a component's CSS to projected content:",
@@ -2440,18 +2440,18 @@
     },
     "6a051dce": {
       "rule": "The live index shows active records by default and closed ones through a filter;",
-      "by": "open",
-      "why": "check-backlog.mjs does not yet refuse writes to docs/archive/backlog-<year>.md (pending F-154-T02), and no check verifies that a closed record retains its complete visible actions, original ID/priority, PR history, evidence, resolution and Closed YYYY-MM-DD."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "6c2583f9": {
       "rule": "The year archives `docs/archive/backlog-<year>.md` are frozen historical evidenc",
-      "by": "open",
-      "why": "check-backlog.mjs and guard.mjs currently refuse editing or removing existing lines in docs/archive/backlog-<year>.md and wrong closing years, but do not yet refuse appends to enforce frozen read-only year archives (pending F-154-T02)."
+      "by": "check",
+      "check": "tools/check-backlog.mjs"
     },
     "6f6c59ac": {
       "rule": "`docs/archive/evidence-<year>.md` is frozen the same way (F-155-T02), and `docs/",
-      "by": "open",
-      "why": "check-backlog.mjs and guard.mjs only check top-level docs/archive/*.md as append-only; they do not freeze docs/archive/evidence-<year>.md or reconciliation-<year>.md against appends and do not recurse into subdirectories like docs/archive/plans/."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "7ebcf9ef": {
       "rule": "Closing a documentation audit or recording change does not close a product featu",
@@ -2490,8 +2490,8 @@
     },
     "a93e2fbd": {
       "rule": "- Keep top-level docs (`README.md`, `docs/README.md`, `docs/INSTALL.md`, `docs/S",
-      "by": "open",
-      "why": "A script could check line counts of top-level docs (README.md, docs/README.md, docs/INSTALL.md, docs/STYLE-GUIDE.md) and refuse files exceeding 200 lines; none currently does."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "7f73a2a2": {
       "rule": "- Move feature-specific, platform-specific, or deep technical details into dedic",
@@ -2500,8 +2500,8 @@
     },
     "5210a3f5": {
       "rule": "- Keep docs current and free of backlog IDs or \"not yet shipped / planned\" lists",
-      "by": "open",
-      "why": "A script could scan top-level user-facing docs (README.md, docs/README.md, docs/INSTALL.md, docs/STYLE-GUIDE.md) and refuse backlog IDs (B-nnn / F-nnn) or 'not yet shipped' / 'planned' sections; none currently does."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "c8c193a5": {
       "rule": "- Effort estimates remaining work, including investigation, implementation and v",
@@ -2510,8 +2510,8 @@
     },
     "bef364f9": {
       "rule": "**Estimate calibration.** A verified or closed step has no remaining effort: set",
-      "by": "open",
-      "why": "core/tools/work-items.mjs refuses nonzero remaining effort on verified/closed steps and actuals on planned steps, but no check refuses closing a step without either actualAgentHours/actualDays or 'No actual: <reason>' in effort.basis, editing baselineAgentHours/baselineDays relative to the default b"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "fc1dc9e9": {
       "rule": "Read before you pin or run an evaluation dependency. Part of the [backlog rules]",
@@ -2540,8 +2540,8 @@
     },
     "8c33152f": {
       "rule": "Each stable task has scope/acceptance, dependencies, status and dated remaining",
-      "by": "open",
-      "why": "work-items.mjs validates effort types/quarter-units and refuses remaining effort > 0 on verified/closed steps, but does not compare against origin/main to refuse editing/removing baselineDays or baselineAgentHours once set (or dropping baselineDays on hours migration), and only warns (never fails) o"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "dd85d18b": {
       "rule": "Refine routine implementation detail autonomously within the accepted scope. Pro",
@@ -2550,13 +2550,13 @@
     },
     "e59b0299": {
       "rule": "Record scope and task steps must match: whenever either the record's scope/remai",
-      "by": "open",
-      "why": "work-items.mjs detects non-closed records whose steps are all closed (allStepsClosed) but only logs a warning with console.warn instead of exiting non-zero; making allStepsClosed fail check:work would refuse unclosed records with no open steps (semantic prose-vs-step scope matching remains reviewer "
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "8de1e4ee": {
       "rule": "An approved visual mock lives with its feature: picture and editable source unde",
-      "by": "open",
-      "why": "work-items.mjs validates mock paths only once mock is declared on a JSON record; a check could refuse files under docs/design/<feature>/ that no active or closed record names in its mock field."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "b751d089": {
       "rule": "- **Record field:** a JSON record's optional `mock` is `{ \"picture\", \"source\", \"",
@@ -2570,8 +2570,8 @@
     },
     "20ad55f5": {
       "rule": "- **Final owner acceptance (taste):** plan a last owner step (`effort.ownerKind:",
-      "by": "open",
-      "why": "A check in work-items.mjs or check-backlog.mjs could refuse a record declaring mock with UI steps that lacks a trailing owner step (effort.ownerKind: 'procedure', category: 'owner-check') depending on the UI steps, and refuse closing it without owner verification evidence (the visual taste compariso"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "caf262ec": {
       "rule": "Read whenever you change a record: its human-action line and Issue / Reproduce /",
@@ -2580,8 +2580,8 @@
     },
     "74b346b7": {
       "rule": "- The human-action line is visible in every active record, icon first: `🧑 **→ Hu",
-      "by": "open",
-      "why": "core/tools/check-backlog.mjs refuses missing/hidden human-action lines, cue Yes, missing Issue/Reproduce/Check rows and missing trailing ---, and core/tools/work-items.mjs refuses ready owner steps without ownerLink, but no check refuses a 🧑 human-action line missing its Markdown link, a Reproduce r"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "eddbd65a": {
       "rule": "Read before you move the backlog header, add a backlog reconcile log entry or ed",
@@ -2730,8 +2730,8 @@
     },
     "516df9db": {
       "rule": "- **A new note is a file of its own**: `docs/work/notes/<ID>/<YYYY-MM-DD>-<HHMM>",
-      "by": "open",
-      "why": "work-items.mjs refuses misnamed/empty/table-holding note fragments and orphan notes folders, and check-backlog.mjs warns on total record+notes size, but no check compares against origin/<defaultBranch> to refuse adding new lines directly to ## Notes in docs/work/records/<ID>.md instead of creating a"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "38839c38": {
       "rule": "- A step's JSON also carries what used to be appended to Markdown logs (F-155):",
@@ -2765,8 +2765,8 @@
     },
     "121f96e7": {
       "rule": "- Keep IDs stable; a hand-edited ledger keeps them in ID order within each secti",
-      "by": "open",
-      "why": "`check-backlog.mjs` refuses duplicate active IDs but does not enforce ID ordering in a hand-edited ledger or refuse an altered `Opened` date against `origin/main` or an archived copy on reopening; a script could check both (semantic equivalence for same-behaviour reuse and B- vs F- remain judgement)"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "97cbe882": {
       "rule": "- Each item records a reproducible trigger/request, scope, next action and closu",
@@ -2775,23 +2775,23 @@
     },
     "c0ea7df0": {
       "rule": "- PR / evidence identifies actual changes or checks with links and labels. Use `",
-      "by": "open",
-      "why": "`check-backlog.mjs` only warns when an active record exceeds `rules.budgets.record` and never refuses it, nor checks that `PR / evidence` uses links/labels or moves older evidence verbatim onto step `evidence`; a check could fail on records growing over the budget."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "f0a12ff5": {
       "rule": "- **Data in JSON, Markdown for prose only** (owner 2026-12-07; F-155). Evidence",
-      "by": "open",
-      "why": "`check-backlog.mjs` refuses malformed `evidence`/`history`/`results` entries and edits/removals of entries on the default branch, but does not yet refuse appends to frozen `docs/archive/evidence-<year>.md` or `docs/archive/reconciliation-<year>.md` (only edits/deletions of existing lines)."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "edce509b": {
       "rule": "- Verification records date, method, result and evidence separately from Reviewe",
-      "by": "open",
-      "why": "Neither `check-backlog.mjs` nor `work-items.mjs` validates Verification method names against the five allowed values, enforces one latest entry per method, or refuses combined `Pending; … passed` entries; a script could validate the Verification cell/field format and method list."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "a66403e4": {
       "rule": "- **A bug fix starts with a failing test.** The fix for a B- record commits a te",
-      "by": "open",
-      "why": "`check-backlog.mjs`, `check-rules.mjs` (`bugsWithoutTest`), and `tighter.mjs` (`closedWithoutProof`) refuse a finished B- record or step without a `Test:` or `No test:` citation, but no script verifies commit order (test committed before fix and not edited by the fix commit) or checks test-file exis"
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "970033a1": {
       "rule": "- Reviewed is when status/evidence were actually reconciled, not an inferred mer",
@@ -2830,13 +2830,13 @@
     },
     "0fbf2af6": {
       "rule": "| Reopened or unblocked | Restore the colour for the retained priority; preserve",
-      "by": "open",
-      "why": "`check-backlog.mjs` enforces the coloured priority marker on active records, but no script compares a reopened active record against its archived copy of the same ID to refuse a changed `Opened` date or dropped prior evidence."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "b4221189": {
       "rule": "Colour never replaces status text, priority labels or evidence. Table rows must",
-      "by": "open",
-      "why": "`check-backlog.mjs` checks table widths and status/priority text in `docs/BACKLOG.md`, but does not check table widths in `docs/archive/*.md`, blank lines before/after tables, or local links in backlog records and ledgers; a script could validate all of those."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "576e17a0": {
       "rule": "Read before you reconcile the backlog or review records. Part of the [backlog ru",
@@ -2875,8 +2875,8 @@
     },
     "d0f6d97e": {
       "rule": "- Parallel PRs all edit the backlog, so when one merges the others often conflic",
-      "by": "open",
-      "why": "A check could compare active record IDs and the ledger header SHA against origin/main and refuse a branch that drops an unarchived record or moves the header backward."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "6a28b40c": {
       "rule": "- The ledger header and `## Other changes`: [ledger header](ledger-header.md), r",
@@ -2910,13 +2910,13 @@
     },
     "07bd4445": {
       "rule": "7. Validate table structure, markers, links and dates before publishing. Add the",
-      "by": "open",
-      "why": "check-backlog.mjs refuses bad table widths, markers, Opened/Reviewed dates and 'this PR' placeholders and check-pr-record.mjs refuses an unnamed PR, but no check refuses broken local links in records or an active record still saying 'close when this PR merges' after its PR merged."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "8029b512": {
       "rule": "Staleness prompts review, not a status change by itself. During a full review, f",
-      "by": "open",
-      "why": "No check compares Opened against origin/main to refuse resetting it or flags long-held Verified records during review (honesty of Reviewed and verification dates remains reviewer judgement)."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "e443a535": {
       "rule": "Read before you set a step's optional `runner`, `areas`, `category`, `marks`, `p",
@@ -2935,13 +2935,13 @@
     },
     "43bc57bc": {
       "rule": "- A new step's `resources` is the placeholder `AGENTS.md`, which no claim holds;",
-      "by": "open",
-      "why": "task-claims.mjs ignores the AGENTS.md placeholder, but no check verifies that a step whose PR edits AGENTS.md declares contract:agents-md in its resources."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "e60a2a7e": {
       "rule": "- A step may name its `category`, the kind of work: `code`, `docs`, `research`,",
-      "by": "open",
-      "why": "work-items.mjs refuses invalid categories and missing categories when categoryRequired is true and new.mjs checks --area against docs/areas.json, but check-backlog.mjs only warns on open steps without an area and no check refuses hand-edited step areas missing from docs/areas.json."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "b5147d2b": {
       "rule": "- A step may carry `marks`, `{ \"kind\": \"rule\", \"label\": \"Merge trains are the de",
@@ -3050,8 +3050,8 @@
     },
     "8fb19625": {
       "rule": "- A waiting step's page is written by the step that makes it runnable, never ahe",
-      "by": "open",
-      "why": "work-items.mjs could refuse ownerLink on a planned or ready owner step whose prerequisites are not yet verified or closed; currently it accepts ownerLink regardless of prerequisite state."
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "cf7efd69": {
       "rule": "The rules are split by trigger so an agent reads only what its task needs (F-076",

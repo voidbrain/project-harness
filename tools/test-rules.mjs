@@ -30,7 +30,15 @@ function project(t, files) {
   const dir = mkdtempSync(join(tmpdir(), 'harness rules '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, 'tools'));
-  for (const f of ['check-rules.mjs', 'ci-commands.mjs', 'tighter.mjs', 'procedures.mjs'])
+  for (const f of [
+    'check-rules.mjs',
+    'ci-commands.mjs',
+    'tighter.mjs',
+    'procedures.mjs',
+    'check-instructions.mjs',
+    'instruction-pages.mjs',
+    'instruction-records.mjs',
+  ])
     cpSync(join(core, 'tools', f), join(dir, 'tools', f));
   const all = {
     'AGENTS.md': agents(),
