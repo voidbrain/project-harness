@@ -272,7 +272,7 @@ function gitFixture(t) {
   mkdirSync(join(a, 'docs/archive'), { recursive: true });
   writeFileSync(join(a, 'docs/archive/backlog-2026.md'), 'Published fixture evidence must remain\n');
   mkdirSync(join(a, 'tools'));
-  writeFileSync(join(a, 'tools/guard.mjs'), readFileSync('core/tools/guard.mjs'));
+  for (const f of ['guard', 'shell-words']) cpSync(`core/tools/${f}.mjs`, join(a, `tools/${f}.mjs`));
   git(a, ['add', '.']);
   git(a, ['commit', '-m', 'Fixture']);
   git(a, ['push', 'origin', 'main']);
@@ -2285,12 +2285,12 @@ test('F-095-T01: a step may wait on a step of another repository (repo:STEP-ID):
     /F-001-T02 waits on api:F-101-T04, and api derives from this/,
   );
   assert.throws(() => taskCatalog(root, master('*')), /derives from this/);
-  assert.ok(taskCatalog(root, master(['web'])));
+  for (const others of [['web'], []]) assert.ok(taskCatalog(root, master(others))); // [] says: nobody derives from it
   step('F-001-T02', { ...waits, externalMet: ['api:F-101-T04'] });
   assert.ok(taskCatalog(root, master('*')));
   step('F-001-T02', { ...waits, status: 'closed', effort: undefined });
   assert.ok(taskCatalog(root, master('*')));
-  for (const bad of ['api', [], ['API'], ['api', 'api'], [1]]) {
+  for (const bad of ['api', ['API'], ['api', 'api'], [1]]) {
     write(master(bad));
     assert.throws(() => settings(root), /Invalid workItems\.derivedRepositories/);
   }

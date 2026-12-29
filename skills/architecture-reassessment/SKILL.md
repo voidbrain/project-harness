@@ -2,6 +2,7 @@
 name: architecture-reassessment
 description: Run an evidence-based architecture reassessment when boundaries shift, recurring failures expose design assumptions, or hardware/dependencies change, including optional outside-landscape comparison. Works standalone in any repository.
 metadata:
+  judgement: "whether an assumption behind a boundary still holds, and which alternative is worth its cost"
   version: "1.0.0"
 ---
 

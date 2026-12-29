@@ -226,6 +226,11 @@ for (const file of docs) {
 
 // 7. the template's AGENTS skeleton keeps its safety block, and its procedure guides add no rule of their own
 const { checkRules } = await import(new URL('../core/tools/check-rules.mjs', import.meta.url).href);
+// F-173-T21: a page of upgrade notes that no index names is never read (16.md was on neither)
+for (const name of readdirSync(join(root, 'docs/apply/upgrades')))
+  for (const index of ['APPLY.md', 'docs/apply/reconcile.md'])
+    if (!read(index).includes(`upgrades/${name})`))
+      problems.push(`${index}: does not link docs/apply/upgrades/${name}`);
 for (const p of checkRules(join(root, 'core')).problems) problems.push(`core/${p}`);
 
 // 7b. this repository's own safety block is core/AGENTS.md's, word for word, plus marked project lines (B-128)

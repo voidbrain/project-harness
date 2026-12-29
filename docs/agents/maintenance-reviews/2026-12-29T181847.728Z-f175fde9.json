@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T18:18:47.728Z",
+  "inputs": {
+    "core/tools/check-rules.mjs": "cd7a5a4004dca8b496a755bebaac419023ab5e14b38cea1d462f7aceba883308",
+    "docs/agents/areas-maintenance.md": "cf95b031eb0442151fd4698afd5a8124effbbe32c35615df8eb066b66c8b13b5",
+    "docs/agents/areas.md": "ceac5c1532cf5b9641e0d8a337a7c64bdc81048e85017a983aedbe03758a2169",
+    "docs/apply/write-docs.md": "a6539b57d925eca1c6c060b8d93ff02f62f7ab195b7adafe049a7419bb894ea1",
+    "tools/work-items.mjs": "fa0d16e69766991ad9c8127a33d5246c2fb565854d988e4297885025f5037f0e"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-rules.mjs",
+      "evidence": "F-173: fifteen ways round the checks, found by an independent reader, and those a second one found; one test each in tools/test-tighter.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/areas.md",
+      "evidence": "F-173-T02: rules in area pages stand in lists and have an answer in docs/rules-enforced.json"
+    }
+  ]
+}

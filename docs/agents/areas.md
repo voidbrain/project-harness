@@ -17,7 +17,6 @@ Rules and lessons per area of this repository. Read the section of the area you 
 - A copied tool never carries a project setting: settings live in `.harness.json` and the tool reads them. A change that makes a project edit a copied file is a design defect here.
 - A tool's main-module check compares real paths: `realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '')` in a try. Compared without realpath, a tool started through a symlinked path (macOS `/var`, a symlinked checkout or home) did nothing and exited 0, so a check passed silently (B-186); `tools/test-main-module.mjs` runs every guarded tool through a symlink.
 - Optional dependency graphs read active and archived records; active reopened records own current prerequisites. Keep reverse links derived and local validation separate from external evidence or acceptance.
-
 - Copied tools read their settings from the project's `.harness.json`, and work when a setting or a folder is missing (empty backlog, no `docs/audits/`, no framework-free layer).
 - `check-harness` reports warnings; `check-freshness` fails required maintenance evidence and invalid/enforced overdue audit evidence. Backlog, conventions and template checks fail their contract violations.
 - `check-harness` compares against release **tags** only, after fetching them from GitHub; untagged commits on `main` are not a release. `check:template` also enforces workflow-level `contents: read`, SHA-pinned actions with release comments, no secret references/`pull_request_target`, and CycloneDX artifacts in Node CI.
@@ -32,8 +31,7 @@ Rules and lessons per area of this repository. Read the section of the area you 
 - The canonical shared `apply-harness` skill is `skills/apply-harness/SKILL.md` and reads the authoritative APPLY.md. It is not installed; a copy in a client's skill folder is its owner's to remove; absence or adoption of a consumer skill cannot gate a template release. Do not claim an external skill was updated without access to it.
 - Lesson (B-001, F-006, B-002): release records waited for "both projects report it", so a harness record stayed open on work only marginalia-wars or OpenBando could do. A release record closes on its tag; each project records its own reconcile (BACKLOG-RULES, "One repository, one backlog", 1.8.0).
 - Lesson (F-095, 2026-11-25): a release chained onto `merge-when-green.mjs` with `&&` and a pipe tagged and published `v10.12.0` on the old `main` after the merge had failed (the pipe hid its exit status). Merge and tag are separate, confirmed steps: the PR reads `MERGED` and `main`'s CI is green on that commit before any tag (AGENTS.md, "Releasing" step 4). The mistaken tag stays, a prerelease marked do-not-use; the change shipped as 10.12.1 (owner decision).
-
-The ownership review checks the Issue, next action and closure, including details: consumer reconciliation is never a master task. Template release checks use owned fixtures/contracts; observed consumer trials can be evidence without becoming a delivery dependency.
+- The ownership review checks the Issue, next action and closure, including details: consumer reconciliation is never a master task. Template release checks use owned fixtures/contracts; observed consumer trials can be evidence without becoming a delivery dependency.
 
 ## MCP recommendations
 

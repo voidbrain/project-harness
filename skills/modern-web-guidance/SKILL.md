@@ -2,6 +2,7 @@
 name: modern-web-guidance
 description: Current web-platform guidance (HTML, CSS, client-side JS, accessibility, performance) from the modern-web-guidance CLI, pinned to version 1.0.4 with telemetry off. Use at the start of HTML, CSS or client-side JavaScript UI work; not for backend, tooling, tests or infrastructure.
 metadata:
+  judgement: "which platform feature suits the page and the browsers it must run in"
   distribution: repo-only
 ---
 
