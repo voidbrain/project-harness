@@ -2,6 +2,7 @@
 name: docs-hygiene
 description: Keep repository documentation concise, accurate, and free of stale claims by keeping entry points short (~150-200 lines), moving deep details to topic files, and documenting shipped behaviour only. Works standalone in any repository.
 metadata:
+  judgement: "what a reader needs first, and whether a sentence still tells the truth"
   version: "1.0.0"
 ---
 

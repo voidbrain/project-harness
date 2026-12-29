@@ -15,13 +15,14 @@ const newer = (a, b) => {
   return at >= 0 && x[at] > y[at];
 };
 
-/** main: { version, since (seconds) } on the default branch; tags: { version: commit }; holds: whether HEAD has a commit. */
+/** main: [{ version, since (seconds) }], each version the default branch had; tags: { version: commit }; holds: whether HEAD has a commit. */
 export function releaseProblems({ main, tags, now, holds }) {
   const problems = [];
-  if (main && !(main.version in tags) && now - main.since > DAY)
-    problems.push(
-      `main names version ${main.version} for ${Math.floor((now - main.since) / DAY)} day(s) without its tag v${main.version}: tag and publish it.`,
-    );
+  for (const { version, since } of main)
+    if (!(version in tags) && now - since > DAY)
+      problems.push(
+        `main has had version ${version} for ${Math.floor((now - since) / DAY)} day(s) without its tag v${version}: tag and publish it.`,
+      );
   const latest = Object.keys(tags).reduce((a, b) => (a && newer(a, b) ? a : b), null);
   if (latest && !holds(tags[latest]))
     problems.push(
@@ -54,12 +55,26 @@ function run(root) {
   };
   const remote = git('ls-remote', '--tags', 'origin');
   if (remote === null) return { note: 'origin cannot be read: releases not checked' };
-  const version = git('show', 'origin/main:VERSION')?.trim();
-  const since = Number(git('log', '-1', '--format=%ct', 'origin/main', '--', 'VERSION'));
+  // the releases from here on; older history has versions that were never published
+  const log = git(
+    'log',
+    '--first-parent',
+    '--format=%H %ct',
+    '--since=2026-12-29T00:00:00Z',
+    'origin/main',
+    '--',
+    'VERSION',
+  );
+  const main = (log ?? '')
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => l.split(' '))
+    .map(([commit, at]) => ({ version: git('show', `${commit}:VERSION`)?.trim(), since: Number(at) }))
+    .filter((v) => v.version && v.since);
   const shallow = git('rev-parse', '--is-shallow-repository')?.trim() !== 'false';
   return {
     problems: releaseProblems({
-      main: version && since ? { version, since } : null,
+      main,
       tags: readTags(remote),
       now: Date.now() / 1000,
       // a shallow checkout (CI) lacks history, not releases

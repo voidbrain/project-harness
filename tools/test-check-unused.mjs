@@ -45,3 +45,19 @@ test('an allowance needs its reason, and goes when it excuses nothing', () => {
   assert.match(unused(files, { allow: [{ ...entry, reason: '' }] }).join(), /needs a file and a reason/);
   assert.match(unused([PKG, MAIN, ['src/part.mjs', PART]], { allow: [entry] }).join(), /excuses nothing now/);
 });
+
+test('a file that is there for several tests is their helper; one that only its own test reads is not', () => {
+  const only = (file) =>
+    unused(
+      [
+        MAIN,
+        PKG,
+        ['src/part.mjs', PART],
+        ['tools/open.mjs', 'export const open = 1;\n'],
+        [file, "import { open } from './open.mjs';\nopen;\n"],
+      ],
+      { pkg: {}, allow: [] },
+    );
+  assert.deepEqual(only('test/page.test.mjs'), []);
+  assert.match(only('test/open.test.mjs').join(), /open is used by its test only/);
+});
