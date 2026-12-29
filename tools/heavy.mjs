@@ -126,11 +126,14 @@ const startedAt = (pid) => (process.platform === 'win32' ? '' : ps('-o', 'lstart
 const works = (run, silent = false) =>
   (alive(run.pid) && !(silent && run.until && Date.now() >= run.until)) ||
   (!!run.group && process.platform !== 'win32' && Date.now() < run.until && alive(-run.group));
-const CLOCK = 3000; // `ps` cuts the start to a second, and Linux works it out from the boot time: a second more
+const CLOCK = 3000; // `ps` cuts a start to the second, here and in the file
 /** Whose is the process group of a run over its time: 'ours', 'other' (the number was given again), or 'unknown'. */
 function whose(run) {
-  if (!startedAt(process.pid)) return 'unknown'; // this session may not run ps
-  const at = (text) => Date.parse(`${text} UTC`);
+  const own = startedAt(process.pid);
+  if (!own) return 'unknown'; // this session may not run ps
+  // Linux works a start out from the boot time, seconds beside the clock: how far is seen on this process itself
+  const off = Date.parse(`${own} UTC`) - (Date.now() - process.uptime() * 1000);
+  const at = (text) => Date.parse(`${text} UTC`) - off;
   const leader = startedAt(run.group);
   // 18.0.0 wrote no start: its group began in the seconds after the run did
   const near = run.started ? [at(run.started), CLOCK] : [Date.parse(run.since), 10_000];

@@ -316,6 +316,29 @@ for (const [when, late] of [
     assert.equal(gone(Number(said(worker))), true);
   });
 
+test('a ps whose clock is seconds beside ours does not hide what is left of a run', async (t) => {
+  const dir = folder(t),
+    worker = join(dir, 'worker'),
+    bin = join(dir, 'bin');
+  mkdirSync(bin);
+  // the real answer, with every start five seconds early
+  writeFileSync(
+    join(bin, 'ps'),
+    `#!${process.execPath}
+const { stdout, status } = require('child_process').spawnSync('/bin/ps', process.argv.slice(2), { encoding: 'utf8' });
+const early = (text) => { const [day, date, time, year] = new Date(Date.parse(text + ' UTC') - 5000).toUTCString().replace(/^(\\w+), (\\d+) (\\w+) (\\d+) (\\S+) GMT$/, '$1|$3 $2|$5|$4').split('|'); return [day, date, time, year].join(' '); };
+process.stdout.write(stdout.replace(/\\w{3} \\w{3} +\\d+ \\d\\d:\\d\\d:\\d\\d \\d{4}/g, early));
+process.exitCode = status;
+`,
+    { mode: 0o755 },
+  );
+  const child = await left(t, dir, parentOf(worker));
+  child.kill('SIGKILL');
+  await new Promise((done) => ((child.exitCode ?? child.signalCode) ? done() : child.on('exit', done)));
+  assert.equal(await start(dir, node(''), { ...quick, PATH: `${bin}:${process.env.PATH}` }).ended, 0);
+  assert.equal(gone(Number(said(worker))), true);
+});
+
 test('a run whose start ps now says a second later is still the same run', async (t) => {
   const dir = folder(t);
   const started = new Date(Date.now() - 1500).toUTCString().replace(' GMT', '');
