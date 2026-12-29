@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.0.1, 2026-12-29
+
+- **No false alarm for constructors** (F-173-T27): `check:conventions` refused an error class or a helper that stood in a file with an Angular class. It reads the class now, and also finds an injected parameter without a modifier. `noImplicitAny` may be off in a `tsconfig` that names JavaScript files alone.
+- **Nothing holds the line of heavy runs** (F-173-T27): a run whose dispatcher was killed, and a run or a waiter that was stopped, make way at the limit; `GITHUB_ACTIONS=…` before a heavy command does not skip the line; `bunx` counts as a runner.
+- The shared open count of procedure instructions may not rise in a new version either. Take it with 18.0.0 in one step ([upgrades/18.md](docs/apply/upgrades/18.md), "18.0.0"). Skills to re-read: none. Patch.
+
 ## 18.0.0, 2026-12-29
 
 - **Procedure pages answer as the rules do** (F-173-T23): each paragraph, list item and table row is checked, judged by a named role, or gone; `check:rules` refuses a new one without an answer. 38 went. 88 that a script could refuse are open and counted, and the count only goes down (F-173-T26). Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.0.0". Major: a project answers its own instructions. Skills to re-read: apply-harness.
