@@ -1,6 +1,6 @@
 {
   "name": "project-harness",
-  "version": "15.0.0",
+  "version": "15.1.0",
   "private": true,
   "license": "MIT",
   "description": "Versioned agent harness template: AGENTS, backlog, style guide, checks",
@@ -35,6 +35,7 @@
     "check:archive-recap": "node tools/archive-recap.mjs --check",
     "guard:install": "node tools/guard.mjs install",
     "check:rules": "node tools/check-rules.mjs",
+    "check:private": "node tools/check-private.mjs",
     "check:tooling": "node tools/check-tooling.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

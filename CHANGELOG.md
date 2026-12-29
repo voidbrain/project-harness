@@ -4,6 +4,13 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 15.1.0, 2026-12-29
+
+- **The scan for private data knows device serials and has its script**. Upgrade notes: [upgrades/15.md](docs/apply/upgrades/15.md), "15.1.0". Skills to re-read: none.
+
+- **`check-private.mjs` refuses a device serial** behind its label or `adb -s`, and an iPhone's identifier (F-173-T12). Minor.
+- **`check:private` is in the script lists** and in the CI of the Angular and solution templates, and it runs in this repository. Minor: an existing project switches it on once it has listed its public places and allowances (F-173-T10).
+
 ## 15.0.0, 2026-12-29
 
 - **Every rule has something behind it, and every check is on** (F-173). Upgrade notes: [upgrades/15.md](docs/apply/upgrades/15.md), "15.0.0". Major: each project answers for its rules, re-copies its tools and switches its dormant checks on. Skills to re-read: apply-harness.

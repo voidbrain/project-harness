@@ -50,6 +50,30 @@ for (const [kind, sample] of Object.entries(SAMPLES))
     assert.ok(!r.out.includes(sample), 'the hit itself stays out of the log');
   });
 
+const PHONE = 'R58' + 'M41QZ' + '7KT';
+for (const [form, text] of Object.entries({
+  'a JSON field': `{ "serialNumber": "${PHONE}" }`,
+  'a label in prose': `Serial number: ${PHONE}`,
+  'an S/N label': `S/N: ${PHONE}`,
+  'an adb command': `adb -s ${PHONE} shell`,
+  'an iPhone identifier': '00008' + '110-' + '000A71E92C' + '38801E',
+}))
+  test(`F-173-T12: a device serial in ${form} is refused by file and line, and never printed`, (t) => {
+    const r = project(t, { 'src/a.txt': `one\ntwo ${text}\n` });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /src\/a\.txt:2: device serial/);
+    assert.ok(!r.out.includes(text) && !r.out.includes(PHONE), 'the hit itself stays out of the log');
+  });
+
+test('F-173-T12: invented serials and code that only names one pass', (t) => {
+  const r = project(t, {
+    'a.md': 'serial: 0123456789ABCDEF, S/N: XXXXXXXX0000, adb -s emulator-5554 shell\n',
+    'b.ts': 'const serial = readSerialNumber(device);\nconst serialNumber: string = row.serialNumber;\n',
+    'c.txt': 'id 0b9f2c1e-7a55-4c1d-9a3e-2f6b8d7c1a90\n',
+  });
+  assert.equal(r.code, 0, r.out);
+});
+
 test('F-173-T12: invented addresses, public places and code that only looks alike pass', (t) => {
   const r = project(
     t,
