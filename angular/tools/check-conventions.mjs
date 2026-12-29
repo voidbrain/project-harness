@@ -103,13 +103,13 @@ const ignored = (path) => {
   const rel = relative(root, path).split(sep).join('/');
   return ignoredPaths.some((p) => (p.endsWith('/') ? `${rel}/`.startsWith(p) : rel === p));
 };
-const walk = (dir, out = []) => {
+const walk = (dir, out = [], kind = /\.(ts|html|mjs)$/) => {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (ignored(path)) continue;
-    if (statSync(path).isDirectory()) walk(path, out);
-    else if (/\.(ts|html|mjs)$/.test(name)) out.push(path);
+    if (statSync(path).isDirectory()) walk(path, out, kind);
+    else if (kind.test(name)) out.push(path);
   }
   return out;
 };
@@ -196,6 +196,47 @@ for (const file of app) {
     for (const m of text[file].matchAll(/constructor\((private|public|protected|readonly)\s/g))
       report(file, m.index, 'use inject() instead of constructor injection');
 }
+
+// F-173-T16: styles use tokens only. A literal colour (#hex, rgb(), hsl()) outside the token files
+// (conventions.tokenFiles, relative to the repo root) fails. Today's cases are listed, one file each, in
+// conventions.literalColours; the list only gets shorter: a listed file without a literal colour fails too.
+const listOf = (key) => {
+  const list = conventions?.[key] ?? [];
+  if (!Array.isArray(list) || list.some((f) => typeof f !== 'string' || !f)) {
+    console.error(`conventions.${key} in .harness.json must list files: ${JSON.stringify(list)}`);
+    process.exit(1);
+  }
+  return list;
+};
+const TOKEN_FILES = listOf('tokenFiles');
+const KNOWN_LITERALS = listOf('literalColours');
+// in a style file any #hex; in a template or a script only one after a colon, quote, comma or bracket (not #ref or #id)
+const FUNCTIONS = String.raw`\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(`;
+const HEX = String.raw`#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b`;
+const styleLiteral = new RegExp(`(?<![\\w&-])${HEX}|${FUNCTIONS}`, 'g');
+const codeLiteral = new RegExp(`(?<=[:'"(,]\\s*)${HEX}|${FUNCTIONS}`, 'g');
+const styleFiles = SOURCE_DIRS.flatMap((dir) => walk(join(root, dir), [], /\.s?css$/));
+const literalFiles = new Set();
+for (const file of [...styleFiles, ...app.filter((f) => /\.(ts|html)$/.test(f))]) {
+  const rel = relative(root, file).split(sep).join('/');
+  if (TOKEN_FILES.includes(rel)) continue;
+  text[file] ??= readFileSync(file, 'utf8');
+  const found = [...text[file].matchAll(/\.s?css$/.test(file) ? styleLiteral : codeLiteral)].filter(
+    (m) =>
+      !/^\s*(\/\/|\*|\/\*)/.test(
+        text[file].split('\n')[text[file].slice(0, m.index).split('\n').length - 1],
+      ),
+  );
+  if (!found.length) continue;
+  literalFiles.add(rel);
+  if (!KNOWN_LITERALS.includes(rel))
+    for (const m of found) report(file, m.index, `literal colour ${m[0]}: use a token (var(--…))`);
+}
+for (const rel of KNOWN_LITERALS)
+  if (!literalFiles.has(rel))
+    problems.push(
+      `${rel}: listed in conventions.literalColours but holds no literal colour: remove it from the list`,
+    );
 
 // B-182: a package's API is used outside the repository. What its declared entries export (the files package.json's
 // exports and types name in a package that is not private, a .js path read as its .ts source, and
