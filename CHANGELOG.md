@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 17.0.1, 2026-12-29
+
+- **The guard's folder rules work on Windows** (F-173-T22): `guard.fixedFolders` compared paths with a hand-written `/`, so on Windows it refused nothing. `left-processes.mjs` compares the same way now. A test refuses such a comparison in every copied tool. Take it with 17.0.0 in one step ([upgrades/17.md](docs/apply/upgrades/17.md), "17.0.0"). Skills to re-read: none. Patch.
+
 ## 17.0.0, 2026-12-29
 
 - **The reading limit refuses, and script first** (F-173). Upgrade notes: [upgrades/17.md](docs/apply/upgrades/17.md), "17.0.0". Major: a project moves what is over the limit to the page its trigger names. Skills to re-read: apply-harness; every standalone skill has a new line and is to upload again.
