@@ -273,6 +273,29 @@ test('B-200-T01: a job worktree that never committed is kept, so the job can res
   assert.match(git(root, 'worktree', 'list'), /job-zero/);
 });
 
+// F-173-T07 (owner 2026-12-29: "why we continue consuming space if we have auto clean?"): closing checks and reviews
+// end without a commit of their own; 148 such folders filled the disk. Two days after its last run, a finished one goes.
+test('F-173-T07: a job that finished two days ago without a commit is removed; a later, active or unknown one stays', (t) => {
+  const { base, root, job } = jobs(t);
+  const ids = ['old', 'fresh', 'paused', 'unknown', 'touched'];
+  const wt = Object.fromEntries(ids.map((id) => [id, job(id, { commit: false })]));
+  write(wt.touched, { 'src/a.txt': 'edited\n' });
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  const ago = (hours) => new Date(Date.now() - hours * 3600_000).toISOString();
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('old', 'ended'), ('paused', 'interrupted');
+    INSERT INTO eva_jobs VALUES ('coding-old', 'completed', '${ago(49)}'), ('coding-fresh', 'completed', '${ago(47)}'),
+      ('coding-paused', 'completed', '${ago(99)}'), ('coding-touched', 'completed', '${ago(99)}');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(!existsSync(wt.old), r.out);
+  for (const id of ids.slice(1)) assert.ok(existsSync(join(wt[id], 'src/a.txt')), `${id}: ${r.out}`);
+});
+
 test('B-200-T01: a merged job worktree is removed; a dirty, unmerged, active or stray one is kept', (t) => {
   const { base, root, job } = jobs(t);
   const merged = job('merged');
