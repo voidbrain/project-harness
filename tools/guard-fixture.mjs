@@ -18,10 +18,11 @@ export const env = {
 env.TMPDIR = '/nowhere'; // these repositories stand for real ones: the guard leaves trials in the temp folder alone
 for (const k of ['CI', 'HARNESS_HOME', 'GITHUB_ACTIONS', 'HARNESS_GUARD_ALLOW']) delete env[k];
 
+const MAX = 64 * 1024 * 1024;
 export const git = (cwd, ...args) =>
-  execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  execFileSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer: MAX, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 export const tryGit = (cwd, args, extra = {}) => {
-  const r = spawnSync('git', args, { cwd, env: { ...env, ...extra }, encoding: 'utf8' });
+  const r = spawnSync('git', args, { cwd, env: { ...env, ...extra }, encoding: 'utf8', maxBuffer: MAX });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 };
 export const write = (dir, files) => {

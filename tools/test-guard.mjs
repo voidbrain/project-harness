@@ -2,6 +2,7 @@
 // pushes; the shared main folder is in test-guard-primary.mjs. Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { startOf, words } from '../core/tools/shell-words.mjs';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -464,4 +465,14 @@ test('check-harness: reports an adopted guard that is not installed, and an inst
   });
   rmSync(join(dir, '.git/hooks/pre-push'));
   assert.doesNotMatch(check(), /push guard/, 'not adopted: nothing to report');
+});
+
+test('shell-words.mjs: the commands of a line, with what stands in front of them and inside a shell', () => {
+  assert.deepEqual(words('cd a && nice -n 5 git push; echo "x; y"'), [
+    ['cd', 'a'],
+    ['nice', '-n', '5', 'git', 'push'],
+    ['echo', 'x; y'],
+  ]);
+  assert.equal(startOf(['nice', '-n', '5', 'git', 'push']), 3);
+  assert.ok(words('bash -c "git push origin main"').some((w) => w.join(' ') === 'git push origin main'));
 });

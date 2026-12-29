@@ -277,7 +277,7 @@ export function changedCopies(root, stamp) {
       problems.push(`tools/harness-files.json has no hash of ${source}: copy it from the harness`);
   for (const [path, source] of Object.entries(stamp.copied ?? {})) {
     const known = list.files?.[source];
-    if (!known && list.files && stamp.template?.path !== '.')
+    if (!known && list.files && /^\w+\/tools\/.*\.m?js$/.test(source) && stamp.template?.path !== '.')
       problems.push(`.harness.json: "copied" says ${path} is ${source}, and the harness has no such file`);
     if (known && !existsSync(join(root, path)))
       problems.push(`.harness.json: "copied" names ${path}, which is not here`);
