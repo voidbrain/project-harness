@@ -21,7 +21,7 @@ import {
 import { constants, tmpdir, userInfo } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUEUE, startOf } from './shell-words.mjs';
+import { handedOver, QUEUE, startOf } from './shell-words.mjs';
 
 const SCRIPT = /^(?:test|build|e2e|coverage|evals?)(?::|$)|^check:(?:fast|all)$/;
 const MANAGER = /^(npm|pnpm|yarn|bun)$/;
@@ -70,8 +70,9 @@ export function skipsLine(commands) {
   return commands.find((w) => {
     const at = startOf(w);
     if (/^(export|declare|typeset)$/.test(w[at])) return w.some((x) => SKIPS.test(x));
-    // before the command itself, or alone and exported by the next one
-    return w.slice(0, at).some((x) => SKIPS.test(x)) && (waits(w) || (at === w.length && exported));
+    // before the command itself or the shell that runs it, or alone and exported by the next one
+    const runs = waits(w) || handedOver(w).length > 0 || (at === w.length && exported);
+    return runs && w.slice(0, at).some((x) => SKIPS.test(x));
   });
 }
 
@@ -115,31 +116,45 @@ function watcher() {
     return seen.get(path).n >= looks;
   };
 }
-/** When a process started, or '' when there is none, or the session may not ask. */
-const startedAt = (pid) =>
-  process.platform === 'win32'
-    ? ''
-    : (spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], {
-        encoding: 'utf8',
-        env: { PATH: '/bin:/usr/bin', LC_ALL: 'C', TZ: 'UTC' },
-      }).stdout?.trim() ?? '');
+/** What `ps` says about processes in UTC, or '' when it finds none, or the session may not ask. */
+const ps = (...args) =>
+  spawnSync('ps', args, { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C', TZ: 'UTC' } }).stdout?.trim() ?? '';
+const startedAt = (pid) => (process.platform === 'win32' ? '' : ps('-o', 'lstart=', '-p', String(pid)));
 /** Does this run still work: it, or what it started (its process group) after it was killed, until its time is over?
  * `silent`: its dispatcher no longer says that it goes on, so nobody else keeps its time. */
 const works = (run, silent = false) =>
   (alive(run.pid) && !(silent && run.until && Date.now() >= run.until)) ||
   (!!run.group && process.platform !== 'win32' && Date.now() < run.until && alive(-run.group));
-/** Ends what a run over its time left working. A number may belong to somebody else by now, so the start must fit. */
+/** Whose is the process group of a run over its time: 'ours', 'other' (the number was given again), or 'unknown'. */
+function whose(run) {
+  if (!startedAt(process.pid)) return 'unknown'; // this session may not run ps
+  const at = (text) => Date.parse(`${text} UTC`);
+  const leader = startedAt(run.group);
+  // 18.0.0 wrote no start: its group began in the seconds after the run did
+  const near = (text) => Math.abs(at(text) - Date.parse(run.since)) < 10_000;
+  if (leader) return (run.started ? leader === run.started : near(leader)) ? 'ours' : 'other';
+  // the leader has gone, and its number stays taken while a worker of the group lives: one that began in the run's time
+  const workers = ps('-A', '-o', 'pgid=,lstart=')
+    .split('\n')
+    .map((l) => /^\s*(\d+)\s+(.+)$/.exec(l))
+    .filter((m) => Number(m?.[1]) === run.group);
+  const from = Math.floor(Date.parse(run.since) / 1000) * 1000;
+  return workers.some(([, , began]) => at(began) >= from && at(began) <= run.until + 1000) ? 'ours' : 'other';
+}
+/** Ends what a run over its time left working; false when it goes on and nobody can say whose it is: then we wait. */
 async function end(run) {
-  if (process.platform === 'win32' || !run?.group || !alive(-run.group)) return;
-  if (!run.started || startedAt(run.group) !== run.started) return;
+  if (process.platform === 'win32' || !run?.group || !alive(-run.group)) return true;
+  const group = whose(run);
+  if (group !== 'ours') return group === 'other';
   for (const signal of ['SIGTERM', 'SIGKILL']) {
     try {
       process.kill(-run.group, signal);
     } catch {
-      return; // it has ended
+      return true; // it has ended
     }
     for (let i = 0; i < 20 && alive(-run.group); i++) await wait(100);
   }
+  return true;
 }
 
 /** The runs in line, the first come first; a ticket whose session ended is taken away. */
@@ -182,7 +197,7 @@ async function take(root, run, silent) {
   }
   try {
     if (running(root, silent)) return false; // somebody took it since
-    await end(read(join(now, 'run.json')));
+    if (!(await end(read(join(now, 'run.json'))))) return false;
     rmSync(now, { recursive: true, force: true });
     mkdirSync(now);
     writeFileSync(join(now, 'run.json'), JSON.stringify(run));

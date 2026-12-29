@@ -139,7 +139,7 @@
   "files": {
     "angular/tools/axe-routes.mjs": "d33b7b93b4c76b5c",
     "angular/tools/check-conventions.mjs": "2acfb3c5c63cb408",
-    "angular/tools/convention-imports.mjs": "87143a1dfd989312",
+    "angular/tools/convention-imports.mjs": "e1a371bedbfb7d9c",
     "angular/tools/instruction-angular.mjs": "f8df894d6206274c",
     "angular/tools/literal-colours.mjs": "94d2728aafab7423",
     "core/.claude/agents/design-reviewer.md": "6de416def8b01a76",
@@ -203,7 +203,7 @@
     "core/tools/dependency-audit.mjs": "1fc56d83d5218dbb",
     "core/tools/friction.mjs": "9fc02400105e8fcc",
     "core/tools/guard.mjs": "5325cb5960b1fa85",
-    "core/tools/heavy.mjs": "bc5d7e92d3906757",
+    "core/tools/heavy.mjs": "640c9a8906687125",
     "core/tools/impact-map.mjs": "3c0503e4769429e0",
     "core/tools/install-deps.mjs": "8d4ac5c2044c65f5",
     "core/tools/instruction-pages.mjs": "c6bddbdddacd1916",
