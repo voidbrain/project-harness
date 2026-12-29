@@ -3,10 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ruleId, rulesOf } from '../core/tools/check-rules.mjs';
 
 const core = fileURLToPath(new URL('../core/', import.meta.url));
 const agents = (extra = '') => `## Checks before you finish
@@ -28,7 +29,7 @@ function project(t, files) {
   const dir = mkdtempSync(join(tmpdir(), 'harness rules '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, 'tools'));
-  cpSync(join(core, 'tools', 'check-rules.mjs'), join(dir, 'tools', 'check-rules.mjs'));
+  for (const f of ['check-rules.mjs', 'ci-commands.mjs']) cpSync(join(core, 'tools', f), join(dir, 'tools', f));
   for (const [p, c] of Object.entries({
     'AGENTS.md': agents(),
     'docs/BACKLOG-RULES.md': '# Rules\n\nClose a record once its checks pass.\n',
@@ -36,6 +37,16 @@ function project(t, files) {
   })) {
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     writeFileSync(join(dir, p), c);
+  }
+  // F-173-T02: every rule needs an answer; these tests are about where a rule stands.
+  const rules = rulesOf(readFileSync(join(dir, 'AGENTS.md'), 'utf8'));
+  const answers = Object.fromEntries(rules.map((rule) => [ruleId(rule), { rule, by: 'judgement', who: 'the owner' }]));
+  writeFileSync(join(dir, 'docs/rules-enforced.json'), JSON.stringify({ version: 1, open: 0, rules: answers }));
+  // F-173-T03: and every setting is on; these tests are about "rules".
+  const stamp = join(dir, '.harness.json');
+  if (existsSync(stamp)) {
+    const all = { audit: { dependencies: 'enforce' }, sourceSize: {}, mainWorkflows: [], coverage: { enforce: true } };
+    writeFileSync(stamp, JSON.stringify({ ...all, ...JSON.parse(readFileSync(stamp, 'utf8')) }));
   }
   const r = spawnSync(process.execPath, [join(dir, 'tools', 'check-rules.mjs')], { cwd: dir, encoding: 'utf8' });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };

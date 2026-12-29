@@ -4,6 +4,7 @@
   ],
   "copied": {
     "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
+    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs",
     "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs"
   },
   "adapted": {

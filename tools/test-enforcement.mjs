@@ -5,6 +5,7 @@ import {
   mkdirSync,
   writeFileSync,
   readFileSync,
+  realpathSync,
   readdirSync,
   rmSync,
   symlinkSync,
@@ -15,7 +16,7 @@ import { join, relative } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { maintenance } from './maintenance.mjs';
 import { friction } from './friction.mjs';
-const temp = () => mkdtempSync(join(tmpdir(), 'harness enforcement '));
+const temp = () => realpathSync(mkdtempSync(join(tmpdir(), 'harness enforcement ')));
 const put = (root, path, text) => {
   mkdirSync(join(root, path, '..'), { recursive: true });
   writeFileSync(join(root, path), text);
@@ -295,6 +296,17 @@ test('opt-in coverage enforcement uses main baseline rather than a lowered PR ba
     const run = () =>
       spawnSync(process.execPath, [join(root, 'tools/coverage-table.mjs'), '--check'], { encoding: 'utf8' });
     assert.equal(run().status, 1);
+    // the change that is measured cannot widen its own tolerance: main's counts
+    git('add', '.harness.json');
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'settings');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    cfg.coverage.drop = 100;
+    put(root, '.harness.json', JSON.stringify(cfg));
+    const widened = run();
+    assert.equal(widened.status, 1);
+    assert.match(widened.stdout, /more than 0 points down/);
+    assert.doesNotMatch(widened.stdout, /coverage missing/);
+    cfg.coverage.drop = 0;
     cfg.coverage.enforce = false;
     put(root, '.harness.json', JSON.stringify(cfg));
     assert.equal(run().status, 0);

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T12:15:22.998Z",
+  "inputs": {
+    "docs/agents/rule-review.md": "f67361fb4e810266f6328fd68a7cbb5a5dca35c35dfd40a6ec57a0b6d32b4906"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/rule-review.md",
+      "evidence": "F-173: the new section put the page 14 tokens over the read budget on GitHub; one sentence that repeated the rule is gone, no rule changed. node tools/rule-load.mjs --check --strict passes"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "package.json",
+      "evidence": "F-173: npm run check:rule-load only warned while CI refuses, so a local pass said nothing; it is strict here too now"
+    }
+  ]
+}

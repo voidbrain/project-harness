@@ -5,12 +5,71 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 42.5 h agent + 1 h owner across 34 open steps of 10 features and 10 other records. Generated from the task files.
+**Remaining effort:** 85.5 h agent + 1 h owner across 53 open steps of 11 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
+
+### <a id="f-173"></a>[✨ F-173](#top)
+
+**Every rule has something behind it, and every check is on**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 43 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-173-T01 — Hand-built interface parts are refused by default (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The owner, 2026-12-29: "find what never run or failed or superseed, for all prohects and global [...] stops new unchecked rules and enforce already existing". Of 456 written rules in 12 projects, 150 had a whole check behind them, 145 part of one and 49 nothing. Of 506 checks, 335 worked in each project that has them; others were never run by CI, only warned, or were left off by an upgrade note, and nobody came back. |
+| **Reproduce** | A project adds a line to AGENTS.md with nothing that checks it, leaves `uiRoles` out, or closes a bug without a test: every check passes. |
+| **Check** | A new rule without an answer, a check that is off without a reason, a changed safety line, a changed copied file and a repaired bug without its test each fail `check:rules` in every project, with no setting to switch that on. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-173-t01"></a>F-173-T01 — Hand-built interface parts are refused by default | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟢 Small | <a id="f-173-t02"></a>F-173-T02 — A rule with nothing behind it fails | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟢 Small | <a id="f-173-t03"></a>F-173-T03 — A check that is off says why, or fails | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟢 Small | <a id="f-173-t04"></a>F-173-T04 — A repaired bug names its test | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟢 Small | <a id="f-173-t05"></a>F-173-T05 — A copied file changed in a project fails there | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟢 Small | <a id="f-173-t06"></a>F-173-T06 — A late review fails like a late audit, by days or by landed changes | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟢 Small | <a id="f-173-t07"></a>F-173-T07 — A finished job without a commit gives its folder back after two days | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟢 Small | <a id="f-173-t08"></a>F-173-T08 — A source file over the budget fails unless it was known and did not grow | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟢 Small | <a id="f-173-t09"></a>F-173-T09 — A done bug or P1 record without its test or review fails | — | 0 h | 1 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟣 Very large | <a id="f-173-t10"></a>F-173-T10 — Each project answers for its own rules, with its checks on | — | 0 h | 12 h | Planned | agent-speed | — |
+| 🟡 Medium | <a id="f-173-t11"></a>F-173-T11 — A session that ends names the processes it leaves | — | 0 h | 2 h | Planned | agent-speed | — |
+| 🟡 Medium | <a id="f-173-t12"></a>F-173-T12 — A scan refuses secrets, personal data and real places in every project | — | 0 h | 4 h | Planned | agent-speed | — |
+| 🟡 Medium | <a id="f-173-t13"></a>F-173-T13 — main and release tags are protected in every project, and check:rules sees it | — | 0 h | 2 h | Planned | agent-speed | — |
+| 🟡 Medium | <a id="f-173-t14"></a>F-173-T14 — Unused exports and files fail in projects without Angular too | — | 0 h | 3 h | Planned | agent-speed | — |
+| 🟡 Medium | <a id="f-173-t15"></a>F-173-T15 — A step that waits on another repository's step from a master fails | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟡 Medium | <a id="f-173-t16"></a>F-173-T16 — Literal colours fail outside the token files | — | 0 h | 3 h | Planned | agent-speed | — |
+| 🟡 Medium | <a id="f-173-t17"></a>F-173-T17 — A version on main without its tag fails after a day, and a branch from a stale clone is refused | — | 0 h | 2 h | Planned | agent-speed | — |
+| 🟡 Medium | <a id="f-173-t18"></a>F-173-T18 — Coverage of the harness's own tools is measured and may not fall | — | 0 h | 2 h | Implemented; verification pending | agent-speed | PR #735 built |
+| 🟡 Medium | <a id="f-173-t19"></a>F-173-T19 — The search for a near-copy also reads the backlogs of the other repositories | — | 0 h | 2 h | Planned | agent-speed | — |
+| 🟣 Very large | **Total** | — | 0 h (0 of 19 steps recorded) | 43 h | 0 of 19 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-173.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-173-T01: PR #735 built · F-173-T02: PR #735 built · F-173-T03: PR #735 built · F-173-T04: PR #735 built · F-173-T05: PR #735 built · F-173-T06: PR #735 built · F-173-T07: PR #735 built · F-173-T08: PR #735 built · F-173-T09: PR #735 built · F-173-T15: PR #735 built · F-173-T18: PR #735 built. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
+
+</details>
+
+---
 
 ### <a id="b-224"></a>[🐞 B-224](#top)
 
@@ -1262,7 +1321,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-149-T05 — Second weekly audit within the rule-load budgets (Planned).
 
@@ -1274,10 +1333,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-149-t05"></a>F-149-T05 — Second weekly audit within the rule-load budgets | — | 0 h | 0.25 h | Planned | not before 2026-12-29 | — | later-checks | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | — | 0 h (0 of 5 steps recorded) | 0.25 h | 4 of 5 completed | | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-149-t05"></a>F-149-T05 — Second weekly audit within the rule-load budgets | — | 0 h | 0.25 h | Planned | later-checks | 🤖 | — |
+| 🟢 Small | **Total** | — | 0 h (0 of 5 steps recorded) | 0.25 h | 4 of 5 completed | | | |
 
 <details><summary>Done steps (4)</summary>
 

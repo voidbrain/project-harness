@@ -65,6 +65,10 @@ const run = (dir, tool, args = [], extra = {}) => {
   });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 };
+const conventionsTool = (dir) => {
+  for (const f of ['check-conventions.mjs', 'convention-imports.mjs'])
+    cpSync(fileURLToPath(new URL(`../angular/tools/${f}`, import.meta.url)), join(dir, 'tools', f));
+};
 const commitAll = (dir, message) => {
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', message);
@@ -2830,7 +2834,7 @@ test('check-backlog: every record has visible recap and estimates, with long act
     assert.notEqual(check(bad).code, 0);
 });
 
-test('check-backlog: a bug or P1 record made done here names its failing-first test or review; both only warn', (t) => {
+test('check-backlog: a bug or P1 record made done here names its failing-first test or review, or it fails (F-173-T09)', (t) => {
   const dir = tmp(t);
   cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
   const record = (id, priority, evidence) =>
@@ -2840,10 +2844,12 @@ test('check-backlog: a bug or P1 record made done here names its failing-first t
     return run(dir, 'check-backlog.mjs');
   };
   let r = check(record('B-001', '🔶 P2', ''), record('F-002', '🔺 P1', ''), record('F-003', '🔶 P2', ''));
-  assert.equal(r.code, 0);
-  assert.match(r.out, /! B-001: a done bug names its failing-first test/);
-  assert.match(r.out, /! F-002: a done P1 record cites its independent review/);
-  assert.doesNotMatch(r.out, /F-003/);
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /B-001: a done bug names its failing-first test/);
+  r = check(record('F-002', '🔺 P1', ''));
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /F-002: a done P1 record cites its independent review/);
+  assert.equal(check(record('F-003', '🔶 P2', '')).code, 0);
   r = check(
     record('B-001', '🔺 P1', '; Test: tools/test-x.mjs; Review: code-review skill, two findings fixed'),
     record('B-004', '🔶 P2', '; No test: device-only, checked by hand'),
@@ -2853,17 +2859,14 @@ test('check-backlog: a bug or P1 record made done here names its failing-first t
   assert.doesNotMatch(r.out, /^! /m);
   // the bold label form counts; a placeholder does not, nor a mention outside the evidence cells (the Next action above)
   assert.doesNotMatch(check(record('B-001', '🔶 P2', '; **Test:** tools/test-x.mjs')).out, /^! /m);
-  assert.match(
-    check(record('B-001', '🔶 P2', '; Test: …'), record('F-002', '🔺 P1', '; Review: <how>')).out,
-    /! B-001[\s\S]*! F-002/,
-  );
+  assert.match(check(record('B-001', '🔶 P2', '; Test: …')).out, /B-001: a done bug/);
+  assert.match(check(record('F-002', '🔺 P1', '; Review: <how>')).out, /F-002: a done P1/);
   write(dir, { 'docs/BACKLOG.md': '# Backlog\n\n' + record('B-001', '🔶 P2', '') });
-  assert.match(run(dir, 'check-backlog.mjs', [], { GITHUB_ACTIONS: 'true' }).out, /::warning title=Backlog::B-001/);
   // a record already done on the default branch was finished under older rules: not flagged
   git(dir, 'init', '-q', '-b', 'main');
   commitAll(dir, 'done before the rule');
   publish(t, dir);
-  assert.doesNotMatch(run(dir, 'check-backlog.mjs').out, /^! /m);
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0);
 });
 
 test('check-backlog: an empty ledger passes; a table row of the wrong width fails', (t) => {
@@ -3237,10 +3240,7 @@ printf '%s' '{"state":"OPEN","mergeable":"MERGEABLE","isDraft":false,"headRefOid
 
 test('Angular default checks follow the installed workspace version, not a cross-major range', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   // Isolate the text-rule boundary; a neutral TS stub exposes no AST nodes. This is not Angular compiler acceptance.
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
@@ -3263,10 +3263,7 @@ test('Angular default checks follow the installed workspace version, not a cross
 // project's code, so check-conventions skips what git ignores and still checks the tracked files beside it.
 test('B-176: check-conventions skips files git ignores under a source folder', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     '.gitignore': 'node_modules/\nsrc/core/dist/\n',
     'package.json': { dependencies: { '@angular/core': '>=18' } },
@@ -3290,10 +3287,7 @@ test('B-176: check-conventions skips files git ignores under a source folder', (
 // gives each `export function` line as an exported declaration; the tool follows the re-exports itself.
 test('B-182: check-conventions does not report exports a package entry point re-exports, and still reports unused ones', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     '.harness.json': { conventions: { sourceDirs: ['src'] } },
     'package.json': { type: 'module', exports: { '.': './src/index.ts', './extra': './src/extra/api.js' } },
@@ -3319,10 +3313,7 @@ test('B-182: check-conventions does not report exports a package entry point re-
 // private, and conventions.publicEntries. A source folder's index.ts and a private app's entries are checked as before.
 test('B-182: check-conventions still reports unused exports of a private app and of an undeclared index.ts', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     '.harness.json': { conventions: { sourceDirs: ['src'] } },
     'package.json': { private: true, type: 'module', main: './src/index.ts', exports: { '.': './src/index.ts' } },
@@ -3360,10 +3351,7 @@ test('B-182: check-conventions still reports unused exports of a private app and
 // it is the library's own part for that role or conventions.uiExceptions lists the file and role with a reason.
 test('F-139-T02: check-conventions reports a hand-built role the shared UI library provides', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   const roles = {
     version: 1,
     roles: [
@@ -3375,16 +3363,17 @@ test('F-139-T02: check-conventions reports a hand-built role the shared UI libra
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'node_modules/@lib/ui/ui-roles.json': roles,
-    'src/app/plan.html': '<div class="tabs" role="tablist">\n  <button role="tab">One</button>\n</div>\n',
+    'src/app/plan.html': '<div class="tabs" role="tablist">\n  <a href="/one">One</a>\n</div>\n',
     'src/app/plan.ts': "@Component({ selector: 'app-plan', templateUrl: './plan.html' })\nclass Plan {}\n",
     'src/app/ask.ts': "@Component({ selector: 'app-ask', template: `<dialog open>Sure?</dialog>` })\nclass Ask {}\n",
     'src/app/uses.html': '<bx-tabs [tabs]="tabs" />\n<bx-dialog />\n',
     // the library's own part may build its role
     'src/lib/tabs.ts': "@Component({ selector: 'bx-tabs', template: `<div role='tablist'></div>` })\nclass Tabs {}\n",
   });
-  // Without the setting nothing new is checked.
+  // F-173-T01 (deliberate, owner 2026-12-29): without the setting and without a library that is a dependency it fails.
   let r = run(dir, 'check-conventions.mjs');
-  assert.equal(r.code, 0, r.out);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /no shared UI library/);
   write(dir, { '.harness.json': { conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json' } } });
   r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 1, r.out);
@@ -3471,16 +3460,166 @@ test('F-139-T02: check-conventions reports a hand-built role the shared UI libra
   assert.match(r.out, /each role needs role, part and match/);
 });
 
+// F-173-T01 (owner 2026-12-29: "nothing enforced", "so you will fail on footer, or another panel! NO!"): the check knew
+// eight roles, and only in a project that had set conventions.uiRoles. Now every hand-built part, look and copy counts,
+// in every project that uses a shared UI library, without a setting.
+const uiProject = (dir, files = {}) => {
+  conventionsTool(dir);
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18', '@lib/ui': '1.0.0' } },
+    'node_modules/typescript/index.js': REAL_TYPESCRIPT,
+    'node_modules/@lib/ui/ui-roles.json': {
+      version: 1,
+      roles: [{ role: 'dialog', part: 'bx-dialog', match: ['dialog', '[role=dialog]'] }],
+    },
+    'src/app/home.ts': "@Component({ selector: 'app-home', template: `<bx-header /><p>Hello</p>` })\nclass Home {}\n",
+    ...files,
+  });
+};
+const uiPage = (name, template, styles = '') =>
+  `@Component({ selector: 'app-${name}', template: \`${template}\`, styles: \`${styles}\` })\nclass C {}\n`;
+
+test('F-173-T01: without any setting, the first hand-built part, look, global rule or role is refused', (t) => {
+  const dir = tmp(t);
+  uiProject(dir);
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  for (const [what, files, expected] of [
+    [
+      'a footer',
+      { 'src/app/foot.ts': uiPage('foot', '<footer>v1</footer>') },
+      /src\/app\/foot\.ts: 1 hand-built footer/,
+    ],
+    ['a button', { 'src/app/foot.ts': uiPage('foot', '<button>Go</button>') }, /1 hand-built button/],
+    ['a role', { 'src/app/foot.ts': uiPage('foot', '<div role="tablist"></div>') }, /1 hand-built \[role=tablist\]/],
+    [
+      'a role of the map',
+      { 'src/app/foot.ts': uiPage('foot', '<dialog></dialog>') },
+      /hand-built dialog: use bx-dialog/,
+    ],
+    [
+      'a look',
+      { 'src/app/foot.ts': uiPage('foot', '<p></p>', 'p { border: 1px solid red; margin: 0 }') },
+      /1 hand-built look/,
+    ],
+    [
+      'a template and a style file of its own',
+      {
+        'src/app/foot.ts': '',
+        'src/app/foot.html': '<section><table></table></section>',
+        'src/app/foot.scss': '.a { box-shadow: 0 0 1px red }',
+      },
+      /foot\.html: 1 hand-built table[\s\S]*foot\.scss: 1 hand-built look/,
+    ],
+    [
+      'a rule for every nav',
+      { 'src/app/foot.ts': '', 'src/styles.css': 'nav { margin-top: 65px }' },
+      /styles\.css: 1 hand-built rule for a plain element/,
+    ],
+  ]) {
+    write(dir, files);
+    r = run(dir, 'check-conventions.mjs');
+    assert.equal(r.code, 1, `${what}: ${r.out}`);
+    assert.match(r.out, expected, what);
+    for (const f of Object.keys(files)) rmSync(join(dir, f));
+  }
+  // Text, arrangement, the library's parts, comments and code that is no template are no parts.
+  write(dir, {
+    'src/app/foot.ts':
+      uiPage(
+        'foot',
+        '<!-- <button> --><ul><li><a href="/">x</a></li></ul><bx-button />',
+        'a { color: inherit; background: none }',
+      ) + "const s = '<button>';\n",
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+});
+
+test('F-173-T01: a piece that stands in two components counts in both', (t) => {
+  const dir = tmp(t);
+  const css = '.x { display: flex; gap: 8px; align-items: center }';
+  uiProject(dir, { 'src/app/a.ts': uiPage('a', '<p></p>', css) });
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  write(dir, { 'src/app/b.ts': uiPage('b', '<p></p>', '.y { gap: 8px; display: flex; align-items: center }') });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/app\/b\.ts: 1 hand-built copy/);
+});
+
+test('F-173-T01: the first --baseline takes what is there, and from then it only goes down', (t) => {
+  const dir = tmp(t);
+  uiProject(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button>') });
+  assert.equal(run(dir, 'check-conventions.mjs').code, 1);
+  let r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 0, r.out);
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button><button></button>') });
+  assert.match(run(dir, 'check-conventions.mjs').out, /3 hand-built button, baseline 2/);
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 1);
+  write(dir, { 'src/app/a.ts': uiPage('a', '<button></button>') });
+  assert.match(run(dir, 'check-conventions.mjs').out, /went down to 1 \(baseline 2\)/);
+});
+
+test('F-173 review: a list emptied in a change does not take new parts in: main has its own', (t) => {
+  const dir = tmp(t);
+  uiProject(dir, { 'src/app/a.ts': uiPage('a', '<button></button>') });
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
+  const git = (...a) =>
+    execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], {
+      stdio: 'ignore',
+    });
+  git('init', '-q', '-b', 'main');
+  git('add', 'docs', 'src');
+  git('commit', '-qm', 'before');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  write(dir, {
+    'src/app/a.ts': uiPage('a', '<button></button><button></button>'),
+    'docs/ui-baseline.json': { version: 1, total: 0, files: {} },
+  });
+  run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.match(run(dir, 'check-conventions.mjs').out, /hand-built button: 2, and main has 1/);
+});
+
+test('F-173-T01: a list from before counts the new kinds once, and the old ones still only go down', (t) => {
+  const dir = tmp(t);
+  uiProject(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button>') });
+  write(dir, { 'docs/ui-baseline.json': { version: 1, total: 0, files: {} } });
+  assert.equal(run(dir, 'check-conventions.mjs').code, 1);
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  write(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button><button></button>') });
+  assert.match(run(dir, 'check-conventions.mjs', ['--baseline']).out, /button rose from 2 to 3/);
+});
+
+test('F-173-T01: a project with components and no shared UI library says so with a reason, never silently', (t) => {
+  const dir = tmp(t);
+  uiProject(dir, { 'package.json': { dependencies: { '@angular/core': '>=18' } } });
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /no shared UI library/);
+  write(dir, { '.harness.json': { conventions: { noUiLibrary: 'a teaching sample without a design' } } });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // The library itself builds its parts: its role map is a file of its own.
+  write(dir, {
+    '.harness.json': { conventions: { uiRoles: 'src/ui-roles.json' } },
+    'src/ui-roles.json': { version: 1, roles: [{ role: 'dialog', part: 'bx-dialog', match: ['dialog'] }] },
+    'src/app/button.ts': uiPage('button', '<button></button>', 'button { border: 1px solid red }'),
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+});
+
 // F-139-T04: with docs/ui-baseline.json, hand-built roles are counted per file and role (plus --bx- token assignments
 // outside conventions.uiTokenMap) and held to the baseline: a count above it fails, one below it fails until
 // --baseline lowers the file in the same PR, and --baseline refuses to raise a count.
 test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json, which only goes down', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
-  const baseline = (files, total) => ({ version: 1, total, files });
+  conventionsTool(dir);
+  const baseline = (files, total) => ({ version: 2, kinds: ['button', 'tablist'], total, files });
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
@@ -3561,10 +3700,7 @@ test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json,
 // repository, and a string keeps the single-file behaviour.
 test('B-198-T01: check-conventions takes a list of token sources, folders included', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   const conventions = (uiTokenMap) => ({
     conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json', uiTokenMap },
   });
@@ -3612,10 +3748,7 @@ test('B-198-T01: check-conventions takes a list of token sources, folders includ
 // /); a bad string, an absolute path, a backslash or a nested list are refused too.
 test('B-198-T01: check-conventions refuses a uiTokenMap folder without / and other bad entries', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
@@ -3640,10 +3773,7 @@ test('B-198-T01: check-conventions refuses a uiTokenMap folder without / and oth
 // name defined in any other source file is reported; an entity without them, or no registry, checks nothing new.
 test('F-130-T02: check-conventions reports a registered name defined outside its module', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
@@ -3719,10 +3849,7 @@ test('F-130-T02: check-conventions reports a registered name defined outside its
 // function, arrow function or function-typed const with that name still is.
 test('B-161: check-conventions reports a helper defined again, not a local value with its name', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
@@ -3760,10 +3887,7 @@ test('B-161: check-conventions reports a helper defined again, not a local value
 // or more pages import is listed in docs/entities.json (names, or its file) or allow-listed there with a reason.
 test('F-157-T01: check-conventions names a shared import the registry neither lists nor allow-lists', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
@@ -3823,10 +3947,7 @@ test('F-157-T01: check-conventions names a shared import the registry neither li
 // in the braces that is not a name (a comment) is skipped, never put into a regular expression.
 test('F-157-T01: check-conventions resolves .ts import specifiers and skips non-names in the braces', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
@@ -3849,10 +3970,7 @@ test('F-157-T01: check-conventions resolves .ts import specifiers and skips non-
 // shared things; an exported function or constant that two pages import is never named.
 test('F-157-T01: check-conventions counts shared types, interfaces and classes, never functions', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
@@ -3873,10 +3991,7 @@ test('F-157-T01: check-conventions counts shared types, interfaces and classes, 
 // an apostrophe in a comment inside the import braces does not skip the import.
 test('F-157-T02: check-conventions skips function-only modules, follows barrels, reads imports past an apostrophe', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
@@ -3902,10 +4017,7 @@ test('F-157-T02: check-conventions skips function-only modules, follows barrels,
 // default export, and whatever follows a string that holds a comment opener.
 test('B-215-T02: check-conventions names a shared default class or interface, and reads past a /* in a string', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   const page =
     'const files = "src/*";\nconst site = "https://example.com"; import Store from "../core/store";\n/* a comment */\nimport Shape from "../core/shape";\nimport Named from "../core/named";\nimport main from "../core/util";\nimport { Late } from "../core/late";\nimport { gone } from "../core/gone";\n';
   write(dir, {
@@ -3932,10 +4044,7 @@ test('B-215-T02: check-conventions names a shared default class or interface, an
 // B-220-T01: HTML built in a template literal binds a source with ${…}; only a source fixed in the code is static.
 test('B-220-T01: check-conventions reports a fixed img src, not one a template literal fills in', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
@@ -3957,10 +4066,7 @@ test('B-220-T01: check-conventions reports a fixed img src, not one a template l
 // not a type; a real any (annotation, as any, <any>, inside a template literal's expression) is.
 test('B-204-T01: check-conventions reports a real any type, not the word in a string, template text or comment', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
@@ -3998,10 +4104,7 @@ test('B-204-T01: check-conventions reports a real any type, not the word in a st
 // or a regular expression that holds a quote; and any is a type wherever it stands, not only after a colon.
 test('B-204-T01: an emoji, a regular expression or the place of the type does not mislead the avoid-any rule', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
@@ -4040,10 +4143,7 @@ test('B-204-T01: an emoji, a regular expression or the place of the type does no
 // not hand-built UI; one in a template (also a string template), a host object or [attr.role] is.
 test('B-205-T01: check-conventions counts a role in markup, not one in a query string or a comment', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
@@ -4108,10 +4208,7 @@ test('B-205-T01: check-conventions counts a role in markup, not one in a query s
 // Review of #688: what hides a role is a comment, a regular expression or a selector's brackets, never the kind of string.
 test('B-205-T01: a role in a comment after code or in a template is none; one in any other string or property is', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
@@ -4157,10 +4254,7 @@ test('B-205-T01: a role in a comment after code or in a template is none; one in
 // B-215-T01: F-157-T02 followed `export { X } from` only; a type reached through `export * from` was dropped silently.
 test('B-215-T01: check-conventions follows export * (nested, cyclic) to the declaration, or names the barrel it cannot follow', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   const page =
     'import { Step } from "../core/index";\nimport { Deep } from "../core/top";\nimport { Loop } from "../core/cyc-a";\nimport { Lost } from "../core/lost";\n';
   write(dir, {
@@ -4197,10 +4291,7 @@ test('B-215-T01: check-conventions follows export * (nested, cyclic) to the decl
 // `export type * from` is followed too.
 test('B-215-T01: an unfollowed export * hides no function or const of the barrel itself; export type * is followed', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   const page = 'import type { Typed } from "../core/types";\nimport { helper, LIMIT, other } from "../core/mixed";\n';
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
@@ -4222,10 +4313,7 @@ test('B-215-T01: an unfollowed export * hides no function or const of the barrel
 
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   // A neutral TS stub (no AST nodes) isolates the text rules, as in the version test above.
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
@@ -4287,10 +4375,7 @@ test('F-098: check-conventions reads the source folders .harness.json names; wit
 test('F-098-T04: with sourceDirs, only the named folders are app code; without it, the /src/ heuristic as before', (t) => {
   // The checkout itself sits under a folder named src: an absolute-path test would count every file as app code.
   const dir = join(tmp(t), 'src', 'checkout');
-  cpSync(
-    fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-    join(dir, 'tools/check-conventions.mjs'),
-  );
+  conventionsTool(dir);
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
@@ -4322,10 +4407,7 @@ test('F-098-T04: with sourceDirs, only the named folders are app code; without i
 test('B-052: without sourceDirs, a parent folder named testing or like a pure folder changes nothing', (t) => {
   const setup = (parent) => {
     const dir = join(tmp(t), parent, 'checkout');
-    cpSync(
-      fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
-      join(dir, 'tools/check-conventions.mjs'),
-    );
+    conventionsTool(dir);
     write(dir, {
       'package.json': { dependencies: { '@angular/core': '>=18' } },
       'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-29T11:13:13.691Z",
+  "baseline": "ef00d795ecad539f49fc5db822228ee1a5909739",
+  "report": "docs/audits/2026-12-29-full-harness.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "lint, format:check, check:tooling, check:conflict-markers and check:template (copies identical) pass; no TODO or FIXME outside tests. The F-173 diff and the added lines of guard, maintenance, verification and passed-tree read. check:source-sizes fails (A3).",
+      "limits": "The lander's diff read in part. worktree-sweep, work-items and check-freshness: only their F-173 lines. No unused-export check exists for tools (F-173-T14)."
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "Scratch repositories against check:rules: a check in a job that never starts or may fail, in a workflow started by hand, or behind `|| exit 0`; a changed copy, a missing hash list, a dropped `copied` entry; a bug step without a test. All refused at the baseline; at `175fa1f5` several passed. The planner in a push's environment: A1.",
+      "limits": "macOS only. check:conventions' new default was read, not tried on an Angular project."
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "Run one by one at the baseline: rules-enforced (27 of 28, A2), source-sizes, guard, rules, enforcement and coverage-v8 pass, verification fails one test in a push's environment only (A1). At earlier heads: new, work-items, maintenance, pr-record, sweep-leftovers, passed-tree, rule-load, audits, code-map, tooling and own-records.",
+      "limits": "The whole suite was not run by this audit. Its coverage has no first measurement yet (A4). One test of test-new (release) failed at `175fa1f5` and passed at `2baa38d8`; the cause was not looked for."
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "README result below. check:template (207 documents and links), check:rules (81 procedure documents) and check:skills pass; check:rule-load is within budgets.",
+      "limits": "Upgrade note 15 read, not followed in a project.",
+      "readme": "Whole README compared: three statements wrong (check-backlog warns, rule-load never fails, about a dozen scenarios) and the main features of 15.0.0 missing; finding A9."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "check:rules: 35 rules, 8 checked, 13 for judgement, 11 open. check:maintenance fails (A5), the skills review is late (A6); check:overlap, check:dependencies, check:queue and check:integrations pass.",
+      "limits": "No behaviour run, though the impact map asks for one. Other projects' stamps not read."
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "`npm audit`: 0 vulnerabilities; no code-scanning, Dependabot or secret-scanning alert open (B-216's is closed). No secret pattern in the diff since `73318575`. Open rules on secrets and on protected refs have their steps (F-173-T12, F-173-T13).",
+      "limits": "No penetration test; a pattern search is no proof."
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "Tags v14.12.0 to v14.16.0 are on main, each with its own VERSION. Main CI is red at its head (A1). PR runs since the last audit: 101 passed, 37 cancelled, 20 failed (6 tool tests, 6 rule-load, 4 maintenance evidence, 3 'the PR names itself', 1 records check).",
+      "limits": "This branch has had no CI run. 15.0.0 has no tag yet, as expected before its merge."
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "All 30 active records and 53 open steps read; check:backlog and check:work pass. 9 records have every step closed (A8).",
+      "limits": "Long records and steps read in part (issue, check, latest notes). Estimates not measured. Whether an implemented step works in other projects was not checked."
+    }
+  },
+  "findings": [
+    {
+      "id": "2026-12-29-A1",
+      "text": "Every merge that runs the tool tests on main turns main red, and this branch still has the fault.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    },
+    {
+      "id": "2026-12-29-A2",
+      "text": "The branch fails `npm run test:tools`: \"the hashes and the rule lists that projects copy are fresh\" reads `docs/archive`, which the test run refuses.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    },
+    {
+      "id": "2026-12-29-A3",
+      "text": "The branch fails its own size check: five known files grew and `core/tools/check-rules.mjs` has 601 lines.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    },
+    {
+      "id": "2026-12-29-A4",
+      "text": "F-173-T18 is marked implemented, but its floor `docs/agents/coverage.json` does not exist, so `check:coverage` fails.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    },
+    {
+      "id": "2026-12-29-A5",
+      "text": "Required maintenance evidence is out of date for eight changed inputs.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    },
+    {
+      "id": "2026-12-29-A6",
+      "text": "The skills review is 35 days old, limit 30. Since F-173-T06 that fails.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    },
+    {
+      "id": "2026-12-29-A7",
+      "text": "Nothing reports a red main CI: main failed four times from 2026-12-23 and no record names it.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    },
+    {
+      "id": "2026-12-29-A8",
+      "text": "Nine records have every step closed and stay open: B-220, B-223, B-227, B-228, B-231, B-232, B-233, B-235, F-169.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    },
+    {
+      "id": "2026-12-29-A9",
+      "text": "README: check-backlog \"warns\" on a done bug without a test (it fails now); rule-load `--check` \"never fails\" (`--strict` does, in CI); \"about a dozen\" scenarios are 16. Missing: an answer for each rule, checks that are off, changed copies, source sizes, hand-built parts refused by default.",
+      "evidence": "docs/audits/2026-12-29-full-harness.md"
+    }
+  ]
+}

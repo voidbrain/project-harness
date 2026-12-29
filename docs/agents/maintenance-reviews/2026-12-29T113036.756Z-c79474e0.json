@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T11:30:36.756Z",
+  "inputs": {
+    "APPLY.md": "3879c915596b6b9de9ce6eed896b3840ae47fe478f617a59276e3e475a60067c",
+    "core/tools/check-freshness.mjs": "553cd88814c98a6db8bd9a75f17317a3b3390b0a645d2ad15cd846c38d7552c7",
+    "core/tools/check-rules.mjs": "a6b1c9eeb08eeab65c6506a4b8f4b24105c67a8c83c296310df7b11c30d09be5",
+    "core/tools/coverage-table.mjs": "696cd35972472678aff4ff108a6a4820c4355f30fdd0b1d91139afc56124fca2",
+    "docs/agents/parallel-work.md": "781ec6f4a37417d61a086e33f9992528eaa73720fe638a405e5ede7bee750473",
+    "docs/agents/rule-review.md": "f7ee1ac627aaa43bb63d56503d5f2a64ec4fee85cf5d54b3591db627da2f17cb",
+    "docs/apply/reconcile.md": "38ee2b366f66377629a7e44cf07595632ec72687dd0f4e121ee32952e5288bd1",
+    "docs/apply/write-tools.md": "52272ed2d90b7e87920e4aad311c7fb244d019ea9a059853b60c3684c54812af",
+    "docs/backlog/records.md": "72f0c17562e72cf2e8864f80e240b47ef8f25b8d966adfea189c199f50ef6fe5",
+    "tools/work-items.mjs": "fde8effd61f416db94ec53d5be17e91aae752d8c044a853914d3f887856f03b7"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/check-rules.mjs",
+      "evidence": "read twice in a fresh context by a reviewer who did not write it (2026-12-29, F-173); 24 ways past it closed, each with a case in tools/test-rules-enforced.mjs; what CI runs is a file of its own, tools/ci-commands.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/check-freshness.mjs",
+      "evidence": "late reviews fail where audit.enforce is on, also after 300 landed changes; read twice in a fresh context by a reviewer who did not write it (2026-12-29, F-173); cases in tools/test-tools.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/coverage-table.mjs",
+      "evidence": "read twice in a fresh context by a reviewer who did not write it (2026-12-29, F-173); it could never pass on the pull request that brings a baseline, nor for a run without branches: both repaired; the first real run measured 96.2 % of the lines"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/work-items.mjs",
+      "evidence": "F-173-T15: a master's open step that waits on a repository derived from it is refused; the case in tools/test-work-items.mjs failed first"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/rule-review.md",
+      "evidence": "new part \"What stands behind a rule\": the four answers. Its older text names a rule review by hand; check:rules now carries the part a machine can carry"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/parallel-work.md",
+      "evidence": "one sentence on the finished job's folder: two days after its last run ended, F-173-T07; shortened elsewhere to stay inside the token budget"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/backlog/records.md",
+      "evidence": "a repaired bug names its test, or says why none can show it: the words follow check:backlog, which now refuses it"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "APPLY.md",
+      "evidence": "links to the upgrade notes of 15; APPLY keeps only the pointer"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/reconcile.md",
+      "evidence": "link to upgrades/15.md; the order of the steps is unchanged"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/write-tools.md",
+      "evidence": "check:source-sizes fails instead of listing (F-173-T08): the words follow the tool; cases in tools/test-source-sizes.mjs"
+    }
+  ]
+}
