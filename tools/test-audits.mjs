@@ -302,15 +302,16 @@ test('F-173-T06: an overdue review fails where the audits are enforced, by days 
   let r = late.run();
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /✗ Review "token" .* days old \(limit 7/);
-  const f = stale(t, reviews({ days: 30, changes: 3 }));
+  const f = stale(t, reviews({ days: 30, changes: 6 }));
   assert.equal(f.run().code, 0, f.run().out);
   for (let i = 0; i < 4; i++) {
     f.put('docs/note.md', `change ${i}\n`);
     f.commit(`change ${i}`);
   }
+  git(f.root, 'push', '-q', 'origin', 'main');
   r = f.run();
   assert.equal(r.code, 1, r.out);
-  assert.match(r.out, /Review "token" .* changes old \(limit 3, reviews\.token\.changes/);
+  assert.match(r.out, /Review "token" .* changes old \(limit 6, reviews\.token\.changes/);
   const calm = stale(t, { reviews: { token: { days: 7, changes: 1 } } });
   assert.equal(calm.run().code, 0, 'not enforced: a warning, as before');
 });
