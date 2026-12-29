@@ -34,9 +34,19 @@
     {
       "pr": 735,
       "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
     }
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A step here that waits on bricks is refused. The check is off where workItems.derivedRepositories is not set, and nothing says so: bricks and gauntlet-protocol lack it, and there bricks F-050-T01 waits on clay:F-006-T01 and gauntlet-protocol F-037-T06 on blueprints:F-001-T10."
+    }
   ]
 }

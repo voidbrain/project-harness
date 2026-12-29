@@ -47,9 +47,19 @@
     {
       "pr": 742,
       "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
     }
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. An e-mail address, a private network address, a GitHub token and a place written on one line are refused by file and line, never printed. Some known key shapes and other usual ways to write a place are not seen; the list went to the owner, not here."
+    }
   ]
 }

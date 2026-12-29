@@ -35,9 +35,19 @@
     {
       "pr": 735,
       "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
     }
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A check left in package.json but taken out of CI is refused. A check whose script is removed as well is not missed, unless a rule or a setting names it. Some conditions on a workflow step or trigger that never hold for a pull request are read as running."
+    }
   ]
 }

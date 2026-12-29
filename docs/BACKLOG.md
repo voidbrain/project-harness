@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 74.5 h agent + 1 h owner across 55 open steps of 11 features and 10 other records. Generated from the task files.
+**Remaining effort:** 73.5 h agent + 1 h owner across 53 open steps of 11 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,9 +18,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 32 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 31 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-173-T01 — Hand-built interface parts are refused by default (Implemented; verification pending).
+💻 **→** Next: F-173-T02 — A rule with nothing behind it fails (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -32,28 +32,35 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-173-t01"></a>F-173-T01 — Hand-built interface parts are refused by default | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t02"></a>F-173-T02 — A rule with nothing behind it fails | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t03"></a>F-173-T03 — A check that is off says why, or fails | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t04"></a>F-173-T04 — A repaired bug names its test | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t05"></a>F-173-T05 — A copied file changed in a project fails there | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t06"></a>F-173-T06 — A late review fails like a late audit, by days or by landed changes | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t07"></a>F-173-T07 — A finished job without a commit gives its folder back after two days | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t08"></a>F-173-T08 — A source file over the budget fails unless it was known and did not grow | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t09"></a>F-173-T09 — A done bug or P1 record without its test or review fails | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built |
+| 🟢 Small | <a id="f-173-t02"></a>F-173-T02 — A rule with nothing behind it fails | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t03"></a>F-173-T03 — A check that is off says why, or fails | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t04"></a>F-173-T04 — A repaired bug names its test | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t05"></a>F-173-T05 — A copied file changed in a project fails there | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t06"></a>F-173-T06 — A late review fails like a late audit, by days or by landed changes | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t07"></a>F-173-T07 — A finished job without a commit gives its folder back after two days | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t08"></a>F-173-T08 — A source file over the budget fails unless it was known and did not grow | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t09"></a>F-173-T09 — A done bug or P1 record without its test or review fails | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
 | 🟣 Very large | <a id="f-173-t10"></a>F-173-T10 — Each project answers for its own rules, with its checks on | — | 0 h | 12 h | Planned | rules-enforced | — |
-| 🟢 Small | <a id="f-173-t11"></a>F-173-T11 — A session that ends names the processes it leaves | 2 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built |
-| 🟢 Small | <a id="f-173-t12"></a>F-173-T12 — A scan refuses secrets, personal data and real places in every project | 4 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built |
+| 🟢 Small | <a id="f-173-t11"></a>F-173-T11 — A session that ends names the processes it leaves | 2 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t12"></a>F-173-T12 — A scan refuses secrets, personal data and real places in every project | 4 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked |
 | 🟡 Medium | <a id="f-173-t13"></a>F-173-T13 — main and release tags are protected in every project, and check:rules sees it | — | 0 h | 2 h | Implemented; verification pending | rules-enforced | PR #744 built |
-| 🟢 Small | <a id="f-173-t14"></a>F-173-T14 — Unused exports and files fail in projects without Angular too | 3 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #742 built; PR #743 built |
-| 🟡 Medium | <a id="f-173-t15"></a>F-173-T15 — A step that waits on another repository's step from a master fails | — | 0 h | 2 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟡 Medium | <a id="f-173-t16"></a>F-173-T16 — Literal colours fail outside the token files | — | 0 h | 3 h | Implemented; verification pending | rules-enforced | PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built |
-| 🟢 Small | <a id="f-173-t17"></a>F-173-T17 — A version on main without its tag fails after a day, and a branch from a stale clone is refused | 2 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #742 built |
-| 🟡 Medium | <a id="f-173-t18"></a>F-173-T18 — Coverage of the harness's own tools is measured and may not fall | — | 0 h | 2 h | Implemented; verification pending | rules-enforced | PR #735 built |
-| 🟢 Small | <a id="f-173-t19"></a>F-173-T19 — The search for a near-copy also reads the backlogs of the other repositories | 2 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built |
+| 🟢 Small | <a id="f-173-t14"></a>F-173-T14 — Unused exports and files fail in projects without Angular too | 3 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #742 built; PR #743 built; PR #745 checked |
+| 🟡 Medium | <a id="f-173-t15"></a>F-173-T15 — A step that waits on another repository's step from a master fails | — | 0 h | 2 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
+| 🟡 Medium | <a id="f-173-t16"></a>F-173-T16 — Literal colours fail outside the token files | — | 0 h | 3 h | Implemented; verification pending | rules-enforced | PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t17"></a>F-173-T17 — A version on main without its tag fails after a day, and a branch from a stale clone is refused | 2 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #742 built; PR #745 checked |
+| 🟡 Medium | <a id="f-173-t18"></a>F-173-T18 — Coverage of the harness's own tools is measured and may not fall | — | 0 h | 2 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
 | 🟡 Medium | <a id="f-173-t20"></a>F-173-T20 — Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs | — | 0 h | 2 h | Ready | rules-enforced | PR #740 step planned; PR #744 built |
 | 🟢 Small | <a id="f-173-t21"></a>F-173-T21 — Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists | — | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #740 step planned; PR #744 built |
-| 🟣 Very large | **Total** | 13 h (5 of 21 steps) | 0 h (0 of 21 steps recorded) | 32 h | 0 of 21 completed | | |
+| 🟣 Very large | **Total** | 14 h (6 of 21 steps) | 0 h (0 of 21 steps recorded) | 31 h | 2 of 21 completed | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-173-t01"></a>F-173-T01 — Hand-built interface parts are refused by default | 1 h | 0 h | Completed | PR #735 built; PR #745 checked |
+| — | <a id="f-173-t19"></a>F-173-T19 — The search for a near-copy also reads the backlogs of the other repositories | 2 h | 0 h | Completed | PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -62,7 +69,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built · F-173-T02: PR #735 built · F-173-T03: PR #735 built · F-173-T04: PR #735 built · F-173-T05: PR #735 built · F-173-T06: PR #735 built · F-173-T07: PR #735 built · F-173-T08: PR #735 built · F-173-T09: PR #735 built · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built · F-173-T13: PR #744 built · F-173-T14: PR #742 built; PR #743 built · F-173-T15: PR #735 built · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built · F-173-T17: PR #742 built · F-173-T18: PR #735 built · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked · F-173-T04: PR #735 built; PR #745 checked · F-173-T05: PR #735 built; PR #745 checked · F-173-T06: PR #735 built; PR #745 checked · F-173-T07: PR #735 built; PR #745 checked · F-173-T08: PR #735 built; PR #745 checked · F-173-T09: PR #735 built; PR #745 checked · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked · F-173-T13: PR #744 built · F-173-T14: PR #742 built; PR #743 built; PR #745 checked · F-173-T15: PR #735 built; PR #745 checked · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked · F-173-T17: PR #742 built; PR #745 checked · F-173-T18: PR #735 built; PR #745 checked · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
