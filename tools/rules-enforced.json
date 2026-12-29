@@ -171,6 +171,11 @@
       "by": "check",
       "check": "check:rules",
       "proof": "harness"
+    },
+    "bc557422": {
+      "rule": "**Unsure**: ask the user before editing. Never decide silently.",
+      "by": "judgement",
+      "who": "the owner"
     }
   }
 }

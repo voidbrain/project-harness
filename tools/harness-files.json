@@ -165,7 +165,7 @@
     "core/tools/reconcile-draft.mjs": "06cf21d827e0c391",
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "8e59879d84f979c7",
+    "core/tools/rules-enforced.json": "8bb1b008e6bf5039",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "96900bca83d0975d",
     "core/tools/test-timing-reporter.mjs": "f667f4e7a41c03c5",
