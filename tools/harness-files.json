@@ -1,5 +1,5 @@
 {
-  "version": "18.0.0",
+  "version": "18.0.1",
   "core": [
     "core/.claude/agents/design-reviewer.md",
     "core/.claude/agents/mechanical-reviewer.md",
@@ -139,7 +139,7 @@
   "files": {
     "angular/tools/axe-routes.mjs": "d33b7b93b4c76b5c",
     "angular/tools/check-conventions.mjs": "2acfb3c5c63cb408",
-    "angular/tools/convention-imports.mjs": "0c49435c908d966c",
+    "angular/tools/convention-imports.mjs": "87143a1dfd989312",
     "angular/tools/instruction-angular.mjs": "f8df894d6206274c",
     "angular/tools/literal-colours.mjs": "94d2728aafab7423",
     "core/.claude/agents/design-reviewer.md": "6de416def8b01a76",
@@ -223,7 +223,7 @@
     "core/tools/reconcile-draft.mjs": "06cf21d827e0c391",
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "a2d45bcc024bdc9a",
+    "core/tools/rules-enforced.json": "b56acf49acbf9a66",
     "core/tools/shell-words.mjs": "b2a7076620cca44d",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "96900bca83d0975d",
