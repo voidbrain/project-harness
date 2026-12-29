@@ -1,6 +1,6 @@
 {
   "version": "15.0.0",
-  "open": 9,
+  "open": 8,
   "safety": [
     "ee0e8b53",
     "66f0308a",
@@ -160,8 +160,9 @@
     },
     "5ebb0938": {
       "rule": "This backlog owns only this repository's work: reject foreign next actions and c",
-      "by": "open",
-      "step": "F-173-T15"
+      "by": "check",
+      "check": "check:work",
+      "proof": "harness"
     },
     "c63a033c": {
       "rule": "Before any UI change (templates, styles, user-facing text) read the style guide ",

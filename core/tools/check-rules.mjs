@@ -29,7 +29,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reached } from './ci-commands.mjs';
+import { reached, triggers } from './ci-commands.mjs';
 
 export const START = '<!-- safety:start -->',
   END = '<!-- safety:end -->';
@@ -228,12 +228,17 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   };
 }
 
-/** Workflows that run by the clock: nobody sees one fail unless "mainWorkflows" names it. */
-const scheduled = (root) => {
+/** Workflows that run by the clock or after a merge: nobody sees one fail unless "mainWorkflows" names it. */
+const unwatched = (root, watched) => {
   const dir = join(root, '.github/workflows');
-  return existsSync(dir)
-    ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f) && /^\s*schedule:/m.test(readFileSync(join(dir, f), 'utf8')))
-    : [];
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => {
+    if (!/\.ya?ml$/.test(f) || watched.includes(f)) return false;
+    const text = readFileSync(join(dir, f), 'utf8').replaceAll('\r', '');
+    const by = triggers(text.split('\n').filter((l) => !/^\s*#/.test(l)));
+    const onTag = /^\s*push:\s*\n\s*tags:/m.test(text) && !/^\s*branches:/m.test(text);
+    return by.includes('schedule') || (by.includes('push') && !onTag);
+  });
 };
 
 /**
@@ -249,7 +254,7 @@ export function dormant(root, stamp) {
   const on = {
     'audit.dependencies': stamp.audit?.dependencies === 'enforce',
     sourceSize: !!stamp.sourceSize,
-    mainWorkflows: Array.isArray(stamp.mainWorkflows) && scheduled(root).every((f) => stamp.mainWorkflows.includes(f)),
+    mainWorkflows: Array.isArray(stamp.mainWorkflows) && !unwatched(root, stamp.mainWorkflows).length,
     'workItems.categoryRequired': !stamp.workItems?.enabled || stamp.workItems.categoryRequired === true,
     coverage: !!coverage,
     ...(coverage && { 'coverage.enforce': stamp.coverage.enforce === true }),
@@ -280,7 +285,7 @@ export function dormant(root, stamp) {
     }
     if (!String(why?.reason ?? '').trim()) {
       say(
-        `${key} is switched off, and nothing says why: switch it on, or write "off": { "${key}": { "reason": "…" } }`,
+        `${key} is switched off, and nothing says why: switch it on${key === 'mainWorkflows' ? `, naming ${unwatched(root, stamp.mainWorkflows ?? []).join(', ') || 'none ([])'}` : ''}, or write "off": { "${key}": { "reason": "…" } }`,
       );
       continue;
     }

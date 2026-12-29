@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 15.0.0, 2026-12-29
 
-- **Every rule has something behind it, and every check is on** (F-173). Upgrade notes: [upgrades/15.md](docs/apply/upgrades/15.md), "15.0.0". Major: each project answers for its rules, re-copies its tools and switches its dormant checks on. Skills to re-read: apply-harness and module-review.
+- **Every rule has something behind it, and every check is on** (F-173). Upgrade notes: [upgrades/15.md](docs/apply/upgrades/15.md), "15.0.0". Major: each project answers for its rules, re-copies its tools and switches its dormant checks on. Skills to re-read: apply-harness.
 
 In short: a rule that nothing enforces, a check that nobody runs, a repaired bug without a test and a changed safety line now stop the pull request, in every project. The owner asked for it on 29 December 2026.
 
@@ -16,6 +16,10 @@ In short: a rule that nothing enforces, a check that nobody runs, a repaired bug
 - **A repaired bug names its test** (F-173-T04), and a done bug or P1 record without its test or review fails instead of warning (F-173-T09). Major.
 - **A copied file changed in a project fails there**, without the network (F-173-T05). Major.
 - **Late reviews fail like late audits**, by days or after 300 landed changes (F-173-T06). Major, where `audit.enforce` is on.
+- **A workflow that runs after a merge or by the clock is watched** (F-173-T03): `mainWorkflows` names each one, so a red `main` is seen. Major.
+- **The tests' coverage of the harness's tools is measured and may not drop** (F-173-T18): 96 % of the lines today. Projects have had this check since F-124; now it is on or says why. `check:coverage` may begin in the pull request that brings its baseline.
+- **A master never waits on what derives from it** (F-173-T15): `workItems.derivedRepositories` names those repositories, or "*". Minor.
+- **`check-private.mjs` refuses secrets, personal data and real places** (F-173-T12), named by file and line and never printed. Minor: a project that switches it on lists its public places and its allowances first.
 - **A source file over the budget fails**, unless it was known and did not grow (F-173-T08). Major.
 - **The sweep removes a finished job's folder without a commit of its own after two days** (F-173-T07). Patch. Such folders stayed for ever and filled the disk.
 

@@ -250,6 +250,10 @@ test('F-173-T03: each dormant setting is refused by its name', (t) => {
     files: { ...stamp(), '.github/workflows/nightly.yml': 'on:\n  schedule:\n    - cron: "0 1 * * *"\n' },
   });
   assert.match(r.out, /mainWorkflows is switched off/, 'a nightly run that is not named');
+  const flow = (on) =>
+    check(t, { entry: names, files: { ...stamp(), '.github/workflows/after.yml': `on:\n${on}` } }).out;
+  assert.match(flow('  push:\n    branches: [main]\n'), /switch it on, naming after\.yml/, 'a run after a merge');
+  assert.doesNotMatch(flow('  push:\n    tags: ["v*"]\n'), /mainWorkflows/, 'a release has its reader');
   r = check(t, { entry: names, files: { ...stamp(), 'docs/entities.json': null } });
   assert.match(r.out, /docs\/entities\.json is switched off, and nothing says why/);
 });

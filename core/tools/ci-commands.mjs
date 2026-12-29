@@ -71,7 +71,7 @@ export function binding(text, strict = true) {
 }
 
 /** What starts a workflow, by its "on" keys. */
-function triggers(lines) {
+export function triggers(lines) {
   const at = lines.findIndex((l) => /^["']?on["']?:/.test(l));
   if (at < 0) return [];
   const inline = lines[at].replace(/^["']?on["']?:/, '').trim();

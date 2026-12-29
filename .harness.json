@@ -42,6 +42,7 @@
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
     "tools/guard.mjs": "core/tools/guard.mjs",
+    "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
@@ -94,6 +95,8 @@
     "maxLines": 600
   },
   "mainWorkflows": [
+    "backlog-views.yml",
+    "ci.yml",
     "maintenance.yml"
   ],
   "coverage": {
