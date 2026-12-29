@@ -291,23 +291,37 @@ test('a session that may not run ps waits for what is left, and never works besi
   assert.equal(said(log), 'b');
 });
 
-test('a worker whose group leader has gone is ended before the next run', async (t) => {
-  const dir = folder(t),
-    worker = join(dir, 'worker');
-  // the two files come in as arguments, not inside the code
-  const parent = (path) => [
-    ...node(
-      `const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});const f=require('fs');f.writeFileSync(process.argv[1],String(c.pid));f.writeFileSync(process.argv[2],String(process.pid));setInterval(()=>{},1000)`,
-    ),
-    worker,
-    path,
-  ];
-  const child = await left(t, dir, parent);
-  child.kill('SIGKILL');
-  await new Promise((done) => ((child.exitCode ?? child.signalCode) ? done() : child.on('exit', done)));
-  assert.equal(gone(Number(said(worker))), false);
+// its two files come in as arguments, not inside the code
+const parentOf = (worker) => (path) => [
+  ...node(
+    `const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});const f=require('fs');f.writeFileSync(process.argv[1],String(c.pid));f.writeFileSync(process.argv[2],String(process.pid));setInterval(()=>{},1000)`,
+  ),
+  worker,
+  path,
+];
+// Linux works a start out from the boot time: `ps` may say a second more or less than the clock did (seen in CI)
+for (const [when, late] of [
+  ['', 0],
+  [', also when ps says that it began a second before the run', 1500],
+])
+  test(`a worker whose group leader has gone is ended before the next run${when}`, async (t) => {
+    const dir = folder(t),
+      worker = join(dir, 'worker');
+    const more = late ? { since: new Date(Date.now() + late).toISOString() } : {};
+    const child = await left(t, dir, parentOf(worker), more);
+    child.kill('SIGKILL');
+    await new Promise((done) => ((child.exitCode ?? child.signalCode) ? done() : child.on('exit', done)));
+    assert.equal(gone(Number(said(worker))), false);
+    assert.equal(await start(dir, node(''), quick).ended, 0);
+    assert.equal(gone(Number(said(worker))), true);
+  });
+
+test('a run whose start ps now says a second later is still the same run', async (t) => {
+  const dir = folder(t);
+  const started = new Date(Date.now() - 1500).toUTCString().replace(' GMT', '');
+  const child = await left(t, dir, forever, { started });
   assert.equal(await start(dir, node(''), quick).ended, 0);
-  assert.equal(gone(Number(said(worker))), true);
+  assert.equal(gone(child.pid), true);
 });
 
 test('a run that 18.0.0 started, without its start in the file, is ended past its limit too', async (t) => {
