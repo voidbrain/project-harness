@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.0.0, 2026-12-29
+
+- **Procedure pages answer as the rules do** (F-173-T23): each paragraph, list item and table row is checked, judged by a named role, or gone; `check:rules` refuses a new one without an answer. 38 went. 88 that a script could refuse are open and counted, and the count only goes down (F-173-T26). Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.0.0". Major: a project answers its own instructions. Skills to re-read: apply-harness.
+- **A finding has an outcome and its date** (F-173-T24): fixed, step, declined or nothing; `check:audits` refuses one without. Major.
+- **One heavy run on a machine at a time** (F-173-T25): test suites, builds and browser runs go through the dispatcher `tools/heavy.mjs`, and the guard refuses them otherwise. First come, first served, over all projects and agents; `--list` says who runs and who waits; a run ends after 30 minutes (`HARNESS_HEAVY_MINUTES`) with everything it started. Major for agents, not for scripts or CI.
+- **A step has one actor**, and an owner's step says what it asks: `check:work` fails where it warned. Major.
+- **Angular**: `check:conventions` refuses an NgModule, a template or style named from the root, and strict types switched off.
+
 ## 17.0.1, 2026-12-29
 
 - **The guard's folder rules work on Windows** (F-173-T22): `guard.fixedFolders` compared paths with a hand-written `/`, so on Windows it refused nothing. `left-processes.mjs` compares the same way now. A test refuses such a comparison in every copied tool. Take it with 17.0.0 in one step ([upgrades/17.md](docs/apply/upgrades/17.md), "17.0.0"). Skills to re-read: none. Patch.

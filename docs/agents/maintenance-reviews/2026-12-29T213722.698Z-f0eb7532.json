@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T21:37:22.698Z",
+  "inputs": {
+    "core/docs/agents/audit-outputs.md": "665171cdd5cc672dfec7e6281b848394340b4c1eeaac716585c02048a5de40f5",
+    "core/docs/agents/work-usage.md": "6ae49a4788dda38023eac6cdfe35f4386c3b1f01a154b2cd4059be9df0c7bbfb",
+    "core/tools/check-audits.mjs": "00e9a9413b98b478f4fad5b34a6421defad36497849d102722d9a9534172dcbc",
+    "core/tools/check-rules.mjs": "f0e5d32c95feff3900c1207f7876d0ba794aa3b6051f1488e4a002ebce5c5ff4",
+    "docs/BACKLOG-RULES.md": "4633a30d290d80eba69045bece5d3547882fae3b558b71dd7680a86a06e754b8",
+    "docs/agents/audit-outputs.md": "665171cdd5cc672dfec7e6281b848394340b4c1eeaac716585c02048a5de40f5",
+    "docs/agents/work-usage.md": "6ae49a4788dda38023eac6cdfe35f4386c3b1f01a154b2cd4059be9df0c7bbfb",
+    "docs/backlog/steps.md": "95e18bb5ef919790e861b03d0d034855247f2ffffd136326aa20be0ee48da8e6"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/rules-enforced.json",
+      "evidence": "F-173-T23: each instruction of the procedure pages has an answer; 38 that repeated or outlived others are removed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/heavy.mjs",
+      "evidence": "F-173-T25: the rule 'one heavy local run per machine' was text only; load 35 on 12 cores on 2026-12-29"
+    },
+    {
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "F-173",
+      "evidence": "F-173-T26: 88 instructions a script could refuse are open and counted"
+    }
+  ]
+}

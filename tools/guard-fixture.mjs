@@ -55,7 +55,7 @@ export function project(t) {
     remote = join(dir, 'remote.git');
   mkdirSync(join(work, 'tools'), { recursive: true });
   git(work, 'init', '-q', '-b', 'main');
-  for (const f of ['guard.mjs', 'shell-words.mjs']) cpSync(join(core, f), join(work, 'tools', f));
+  for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs']) cpSync(join(core, f), join(work, 'tools', f));
   write(work, { 'docs/archive/backlog-2026.md': archive('F-001'), 'docs/BACKLOG.md': '# Backlog\n' });
   commit(work, 'start');
   git(dir, 'clone', '-q', '--bare', work, remote);
