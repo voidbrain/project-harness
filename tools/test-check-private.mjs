@@ -16,6 +16,12 @@ const SAMPLES = {
   'Anthropic key': 'sk-' + 'ant-' + 'api03-' + RANDOM.slice(0, 40),
   'AWS key': 'AKIA' + 'Q7RZ2QKX4TB7RNZL',
   'Telegram token': '123456789' + ':AA' + RANDOM.slice(0, 33),
+  'OpenAI key': 'sk-' + 'proj-' + RANDOM.slice(0, 40),
+  'Stripe key': 'sk_' + 'live_' + RANDOM.slice(8, 40),
+  'npm token': 'npm' + '_' + RANDOM.slice(0, 36),
+  'Hugging Face token': 'hf' + '_' + RANDOM.slice(0, 34),
+  'Tailscale key': 'tskey-' + 'auth-' + RANDOM.slice(8, 40),
+  'signed token': 'eyJ' + 'hbGciOiJIUzI1NiJ9' + '.eyJ' + 'zdWIiOiIxMjM0NTY3' + '.' + RANDOM.slice(0, 30),
   'e-mail address': 'someone.real' + '@' + 'gmail.com',
   'private network address': '192.168' + '.7.23',
   'tailnet name': 'my-mac.tail1a2b3' + '.ts.net',
@@ -102,4 +108,27 @@ test('F-173-T12: an exception names its file, its kind and why; one that covers 
     project(t, key, allow({ file: 'k.txt', kind: 'private key', count: 1, reason: 'x' })).out,
     /a secret is never allowed/,
   );
+});
+
+for (const [form, text] of Object.entries({
+  'over two lines': '  lat: 45.' + '71234,\n  lng: 11.' + '81234,\n',
+  'as a pair': 'const home = [45.' + '71234, 11.' + '81234];\n',
+  'as GeoJSON': '{ "coordinates": [11.' + '81234, 45.' + '71234] }\n',
+}))
+  test(`F-173-T12: a real place ${form} is refused`, (t) => {
+    const r = project(t, { 'a.ts': text });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /a\.ts:1: real place/);
+  });
+
+test('F-173-T12: a tailnet address and a committed .env are refused; their examples pass', (t) => {
+  const r = project(t, { 'a.md': '100.' + '87.12.9\n', '.env': 'PORT=1\n' });
+  assert.match(r.out, /a\.md:1: private network address/);
+  assert.match(r.out, /^\.env: a file with a machine's settings/m);
+  const fine = project(t, {
+    'a.md': '100.64.0.7\n',
+    '.env.example': 'PORT=1\n',
+    'b.ts': 'const path = [12.345678, 3.456789];\n',
+  });
+  assert.equal(fine.code, 0, fine.out);
 });

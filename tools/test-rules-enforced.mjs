@@ -81,7 +81,7 @@ test('a check behind a setting is refused where the project lacks the setting', 
   const set = {
     '.harness.json': JSON.stringify({
       ...ON,
-      off: { 'check:lost': { reason: 'x', decided: 'the owner' } },
+      off: { 'check:lost': WAITS },
       conventions: { uiRoles: 'a.json' },
     }),
   };
@@ -147,7 +147,7 @@ test('F-173-T03: with every setting on, or off for a written reason, the project
       conventions: undefined,
       coverage: undefined,
       off: {
-        'check:lost': { reason: 'x', decided: 'the owner' },
+        'check:lost': WAITS,
         coverage: { reason: 'no code yet', step: 'F-001-T01' },
       },
     }),
@@ -188,7 +188,7 @@ test('F-173-T03: a reason is written, its step is open, and it goes when the che
     check(t, {
       entry: names,
       files: {
-        ...stamp({ ...change, off: { 'check:lost': { reason: 'x', decided: 'the owner' }, [key]: value } }),
+        ...stamp({ ...change, off: { 'check:lost': WAITS, [key]: value } }),
         'docs/work/tasks/F-001-T02.json': step('closed'),
       },
     }).out;
@@ -271,7 +271,10 @@ test('F-173-T05: a copied file changed here is refused, unless it is a fork with
     check(t, { entry: names, files: { ...mine(change), ...list(version), 'tools/check-names.mjs': text } });
   assert.equal(run('same\n').code, 0, run('same\n').out);
   assert.match(run('other\n').out, /tools\/check-names\.mjs is the harness's, and was changed here/);
-  assert.equal(run('other\n', { forked: { 'tools/check-names.mjs': { why: 'ours reads a queue' } } }).code, 0);
+  assert.equal(
+    run('other\n', { forked: { 'tools/check-names.mjs': { why: 'ours reads a queue of its own' } } }).code,
+    0,
+  );
   assert.match(run('other\n', { forked: { 'tools/check-names.mjs': { why: '' } } }).out, /was changed here/);
   assert.match(run('same\n', {}, '15.1.0').out, /harness-files\.json is of 15\.1\.0, and the project says 15\.0\.0/);
 });
