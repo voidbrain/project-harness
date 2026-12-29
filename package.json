@@ -55,7 +55,7 @@
     "work:usage": "node tools/work-usage.mjs",
     "work:launch": "node tools/usage-launch.mjs",
     "rule-load": "node tools/rule-load.mjs",
-    "check:rule-load": "node tools/rule-load.mjs --check"
+    "check:rule-load": "node tools/rule-load.mjs --check --strict"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
