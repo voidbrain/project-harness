@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T21:19:57.763Z",
+  "inputs": {
+    "APPLY.md": "b165c8b53606b0bae6d67da506a75ee848a1cd77916ac0b49432634f5de76b7c",
+    "core/docs/agents/audit-outputs.md": "3341427e8da0b04c328bdb917d2f989dad4581e77cd782ead287b291e97b3f45",
+    "core/docs/agents/maintenance.md": "346604412bcda34c37e7d2ac50b958e97967d151843dccf61c52fdb1ddc4491c",
+    "core/docs/agents/task-context.md": "6527c1806e1e37c495a9927a9116c8caea01389d405731dd0bcdac5b3db48505",
+    "core/docs/agents/work-usage.md": "9040fbae6f914b5db6ec2d31bdc2ee94e601a3d7c3477707d39c9e9515dc9498",
+    "core/tools/check-audits.mjs": "073cc75f3903e0a423ebdf66313b7f28afe1e3ad540dd42e7909f9f395b9157d",
+    "core/tools/check-rules.mjs": "a263df401199025adc5890d04ebf4f83d70dfeffc9361d1441d2a3af7047e369",
+    "docs/agents/audit-outputs.md": "3341427e8da0b04c328bdb917d2f989dad4581e77cd782ead287b291e97b3f45",
+    "docs/agents/maintenance.md": "346604412bcda34c37e7d2ac50b958e97967d151843dccf61c52fdb1ddc4491c",
+    "docs/agents/mcp.md": "ca4f11acfa11a62a196529207b611785ad3d86f433b5d02c1cd70faaf6ccac20",
+    "docs/agents/parallel-work-landing.md": "f78b41471eb0c0c59e1dacec0ce2f07fbe2cfe99f489908cd84ea76e4d3def92",
+    "docs/agents/parallel-work-plans.md": "49557bb1b2338158fc783e6dbb3053a44ee921bf90f0773d58cf0283ea8a420c",
+    "docs/agents/procedures.md": "988289866b65ac792dcffa58e559b5f7fc182f4c365115873d005ae413705d02",
+    "docs/agents/rule-review.md": "bbcb589010982e7808c53f0b97c6a1a5d8631debcb711b7dd06f28913fd4b794",
+    "docs/agents/skills.md": "edb19f2602599f203d961af265f639dc0df5af82cf78918ecbbac233415ecaa9",
+    "docs/agents/solution-profile.md": "91b2f3da4fa3d4fb795e732117f921833beb4601067704ef68dd772ebc4691d3",
+    "docs/agents/task-context.md": "6527c1806e1e37c495a9927a9116c8caea01389d405731dd0bcdac5b3db48505",
+    "docs/agents/work-usage-launch.md": "c0e5ef9686468f0fb43acd110abac326fda7e4f5b65c9274717fd9911274aa7c",
+    "docs/agents/work-usage.md": "9040fbae6f914b5db6ec2d31bdc2ee94e601a3d7c3477707d39c9e9515dc9498",
+    "docs/apply/reconcile.md": "fc6df8b103c34695fb0f519e85bc759a24c4ecd9705f86cec98e43b9b6d3cd64",
+    "docs/backlog/documentation.md": "2006de98e9c32281c698e384e2e085d3cb7be03666bfa34ac20be0ffb2b03b30",
+    "docs/backlog/feature-plans.md": "51ec30070489fe19cb592c3bbff145f5f779cf6585885bc5f546c6a0cd42eae4",
+    "docs/backlog/ownership.md": "61ba10f48ccc25b8d92a5879f02e66a866fb3ee1ec9151ff86984ba5bdedd96e",
+    "docs/backlog/records.md": "27a11e8ac5ddb9b70b3e824609baaea924cb5011682f011ba63b0d3e5932e05e",
+    "docs/backlog/review.md": "1b81ec936d71a1a3e28f53ba81c0f72340fbb95790c8709751fcfd01def2bf6c",
+    "docs/backlog/steps.md": "d734cdb5b1c36ee0176f989a5817d6b166dd87fef74c440fc7dc6a517907b68d",
+    "tools/work-items.mjs": "0f4d8fd46d90012fe0e1d33b0c020771d3402330f24068f984fc04cf165dc508"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/rules-enforced.json",
+      "evidence": "F-173-T23: each instruction of the procedure pages has an answer; 38 that repeated or outlived others are removed"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/heavy.mjs",
+      "evidence": "F-173-T25: the rule 'one heavy local run per machine' was text only; load 35 on 12 cores on 2026-12-29"
+    },
+    {
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "F-173",
+      "evidence": "F-173-T26: 88 instructions a script could refuse are open and counted"
+    }
+  ]
+}
