@@ -24,6 +24,7 @@
 // Settings: .harness.json "rules": { agents?: "AGENTS.md", procedures?: ["docs/BACKLOG-RULES.md", "docs/backlog/*.md",
 // "docs/agents/*.md"],
 // maxLines?: 200 }.
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
@@ -228,6 +229,116 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   };
 }
 
+/** Workflows that run by the clock: nobody sees one fail unless "mainWorkflows" names it. */
+const scheduled = (root) => {
+  const dir = join(root, '.github/workflows');
+  return existsSync(dir)
+    ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f) && /^\s*schedule:/m.test(readFileSync(join(dir, f), 'utf8')))
+    : [];
+};
+
+/**
+ * F-173-T03: checks of the harness that are there and switched off. Each is on, or "off" in .harness.json says why:
+ * { "<setting or check:script>": { "reason": "…", "step"?: the open step that switches it on } }.
+ */
+export function dormant(root, stamp) {
+  const scripts = json(join(root, 'package.json'))?.scripts ?? {};
+  const { names } = reached(root, scripts);
+  const angular = (stamp.stacks ?? []).includes('angular');
+  const coverage = stamp.coverage && typeof stamp.coverage === 'object';
+  const on = {
+    'audit.dependencies': stamp.audit?.dependencies === 'enforce',
+    sourceSize: !!stamp.sourceSize,
+    mainWorkflows: Array.isArray(stamp.mainWorkflows) && scheduled(root).every((f) => stamp.mainWorkflows.includes(f)),
+    'workItems.categoryRequired': !stamp.workItems?.enabled || stamp.workItems.categoryRequired === true,
+    coverage: !!coverage,
+    ...(coverage && { 'coverage.enforce': stamp.coverage.enforce === true }),
+    ...(angular && {
+      'conventions.pureDirs': (stamp.conventions?.pureDirs ?? []).length > 0,
+      'docs/entities.json': existsSync(join(root, 'docs/entities.json')),
+    }),
+  };
+  // a bundle (check:fast) is as good as its parts: each of them has its own line here
+  const bundle = (command) => /^(?:npm run [^&|;]+)(?:&& npm run [^&|;]+)+$/.test(command);
+  for (const [name, command] of Object.entries(scripts))
+    if (name.startsWith('check:') && !bundle(command)) on[name] = names.has(name);
+  const off = stamp.off ?? {};
+  const problems = [];
+  const say = (text) => problems.push(`.harness.json: ${text}`);
+  for (const [key, is] of Object.entries(on)) {
+    const why = off[key];
+    if (is) {
+      if (why) say(`${key} is on: take it out of "off"`);
+      continue;
+    }
+    if (!String(why?.reason ?? '').trim()) {
+      say(
+        `${key} is switched off, and nothing says why: switch it on, or write "off": { "${key}": { "reason": "…" } }`,
+      );
+      continue;
+    }
+    if (why.step === undefined) continue;
+    const task = json(join(root, `docs/work/tasks/${why.step}.json`));
+    if (!task) say(`${key} is off until ${why.step}, but ${why.step} does not exist`);
+    else if (['implemented', 'closed'].includes(task.status))
+      say(`${why.step} is ${task.status}, and ${key} is still off`);
+  }
+  for (const key of Object.keys(off)) if (!(key in on)) say(`"off" names ${key}, which is no check here`);
+  return problems;
+}
+
+/** F-173-T03: the lines of the harness's safety block, by id, each still there; any other carries the project's mark. */
+function safetyLines(text, safety, agentsPath) {
+  if (!safety) return [];
+  const lines = rulesOf(text.slice(text.indexOf(START) + START.length, text.indexOf(END)));
+  const ids = new Set(lines.map(ruleId));
+  return [
+    ...safety
+      .filter((id) => !ids.has(id))
+      .map(
+        (id) => `${agentsPath}: a line of the harness's safety block is gone or reworded [${id}]: copy the block again`,
+      ),
+    ...lines
+      .filter((l) => !safety.includes(ruleId(l)) && !l.includes('<!-- project -->'))
+      .map(
+        (l) =>
+          `${agentsPath}: safety line that is neither the harness's nor marked <!-- project -->: ${l.slice(0, 90)}`,
+      ),
+  ];
+}
+
+/** F-173-T04: a bug step this branch finishes names a test that exists, or says why none can show the bug. */
+export function bugsWithoutTest(root, branch = 'main') {
+  const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const base = `origin/${branch}`;
+  const folder = 'docs/work/tasks';
+  if (git('rev-parse', '-q', '--verify', `${base}^{commit}`).status !== 0) return [];
+  const done = (t) => ['implemented', 'closed'].includes(t?.status);
+  const changed = [
+    ...git('diff', '--name-only', '--relative', base, '--', folder).stdout.split('\n'),
+    ...git('ls-files', '--others', '--exclude-standard', '--', folder).stdout.split('\n'),
+  ].filter((f) => /\/B-\d+-T\d+\.json$/.test(f));
+  const problems = [];
+  for (const file of new Set(changed)) {
+    const task = json(join(root, file));
+    if (!done(task)) continue;
+    const before = git('show', `${base}:./${file}`);
+    try {
+      if (before.status === 0 && done(JSON.parse(before.stdout))) continue;
+    } catch {
+      // unreadable there: judged as new here
+    }
+    const text = JSON.stringify(task);
+    const tests = text.match(/[\w@./-]+\.[a-z]{2,4}\b/g) ?? [];
+    if (/No test: *[^\s"…<]/.test(text)) continue;
+    if (tests.some((p) => /test|spec|e2e/i.test(p) && existsSync(join(root, p.replace(/^\.\//, ''))))) continue;
+    problems.push(
+      `${file}: ${task.id}: a repaired bug names the test that keeps it repaired (its path, in acceptance or evidence), or "No test: why none can show it"`,
+    );
+  }
+  return problems;
+}
+
 export function checkRules(root) {
   let stamp = {};
   try {
@@ -293,6 +404,15 @@ export function checkRules(root) {
       `${agentsPath} has ${lines} lines (rules.maxLines ${maxLines}): move procedure detail to its document and leave a trigger; never move a rule`,
     );
   const { problems: unanswered, list, summary } = enforced(root, stamp, agentsPath);
+  unanswered.push(
+    ...safetyLines(
+      readFileSync(join(root, agentsPath), 'utf8'),
+      json(join(root, 'tools/rules-enforced.json'))?.safety,
+      agentsPath,
+    ),
+    ...(existsSync(join(root, '.harness.json')) ? dormant(root, stamp) : []),
+    ...bugsWithoutTest(root, stamp.defaultBranch),
+  );
   return { problems, unanswered, list, summary, warnings, procedures };
 }
 

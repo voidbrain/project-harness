@@ -133,7 +133,13 @@ test('a check that does not exist, or that no test has seen refusing, is refused
 test('a check behind a setting is refused where the project lacks the setting', (t) => {
   const entry = { ...names, setting: 'conventions.uiRoles' };
   assert.match(check(t, { entry }).out, /needs conventions\.uiRoles in \.harness\.json/);
-  const set = { '.harness.json': JSON.stringify({ conventions: { uiRoles: 'a.json' } }) };
+  const set = {
+    '.harness.json': JSON.stringify({
+      ...ON,
+      off: { 'check:lost': { reason: 'x' } },
+      conventions: { uiRoles: 'a.json' },
+    }),
+  };
   assert.equal(check(t, { entry, files: set }).code, 0);
 });
 
@@ -234,7 +240,12 @@ test('F-173-T03: each dormant setting is refused by its name', (t) => {
     assert.equal(r.code, 1, key);
     assert.ok(r.out.includes(`${key} is switched off, and nothing says why`), `${key}: ${r.out}`);
   }
-  const r = check(t, { entry: names, files: { ...stamp(), 'docs/entities.json': null } });
+  let r = check(t, {
+    entry: names,
+    files: { ...stamp(), '.github/workflows/nightly.yml': 'on:\n  schedule:\n    - cron: "0 1 * * *"\n' },
+  });
+  assert.match(r.out, /mainWorkflows is switched off/, 'a nightly run that is not named');
+  r = check(t, { entry: names, files: { ...stamp(), 'docs/entities.json': null } });
   assert.match(r.out, /docs\/entities\.json is switched off, and nothing says why/);
 });
 
