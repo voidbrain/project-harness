@@ -53,7 +53,7 @@ export function instructionsOf(page) {
 export const instructionId = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
 
 /** The answers of every instruction on these pages, and what is wrong with them. */
-export function procedureAnswers(root, pages, { before, beforeShared, runs = () => true } = {}) {
+export function procedureAnswers(root, pages, { before, beforeShared, isNew = () => false, runs = () => true } = {}) {
   const template = json(join(root, 'tools/rules-enforced.json'));
   const shared = template.procedures ?? {};
   const mine = json(join(root, 'docs/rules-enforced.json'));
@@ -106,10 +106,9 @@ export function procedureAnswers(root, pages, { before, beforeShared, runs = () 
   if (open < allowed) problems.push(`docs/rules-enforced.json: lower "openProcedures" to ${open}`);
   if (before && allowed > (before.openProcedures ?? 0))
     problems.push(`docs/rules-enforced.json: "openProcedures" rose to ${allowed}: it only goes down`);
-  if (
-    beforeShared?.version === template.version &&
-    (template.openProcedures ?? 0) > (beforeShared?.openProcedures ?? 0)
-  )
+  // a new version too: only a page that main does not have may bring open instructions of its own
+  const brought = list.filter((l) => !own[l.id] && l.entry?.by === 'open' && isNew(l.file)).length;
+  if (beforeShared && (template.openProcedures ?? 0) > (beforeShared.openProcedures ?? 0) + brought)
     problems.push(`tools/rules-enforced.json: "openProcedures" rose to ${template.openProcedures}: it only goes down`);
   const count = (by) => list.filter((l) => l.entry?.by === by).length;
   return {

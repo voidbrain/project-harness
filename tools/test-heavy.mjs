@@ -184,7 +184,7 @@ test('first come, first served; --list says who runs and who waits', async (t) =
     all.push(start(dir, node(write(log, name))));
     await until(() => list().waiting.length === Number(name));
   }
-  assert.match(all[2].said(), /1 before this one/);
+  await until(() => /1 before this one/.test(all[2].said()));
   writeFileSync(go, '');
   await Promise.all(all.map((c) => c.ended));
   assert.equal(said(log), '123');
@@ -206,23 +206,23 @@ test('a killed dispatcher keeps its place while what it started still works', as
 const quick = { HARNESS_HEAVY_SILENT_SECONDS: '1' };
 const forever = (path) =>
   node(`require('fs').writeFileSync(${JSON.stringify(path)},String(process.pid));setInterval(()=>{},1000)`);
-const gone = (pid) => {
-  try {
-    process.kill(pid, 0);
-    return false;
-  } catch {
-    return true;
-  }
-};
-const killed = (t, child, path) =>
+// one that ended under a parent that stands still is still listed, as a zombie
+const gone = (pid) =>
+  /^(Z.*)?$/.test(spawnSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' }).stdout.trim());
+/** Ends a dispatcher and what it started, also when the test fails. The number is read while its file is there. */
+const killed = (t, child, path) => {
+  let pid = 0;
+  const look = setInterval(() => (pid ||= Number(said(path))), 50);
   t.after(() => {
+    clearInterval(look);
     child.kill('SIGKILL');
     try {
-      process.kill(-Number(said(path)), 'SIGKILL');
+      if (pid > 1) process.kill(-pid, 'SIGKILL'); // -0 would be this test's own group
     } catch {
       /* it has ended */
     }
   });
+};
 
 test('what a killed dispatcher started is stopped by the next in line once its time is over', async (t) => {
   const dir = folder(t),
