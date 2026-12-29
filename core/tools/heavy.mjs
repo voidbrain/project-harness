@@ -3,8 +3,9 @@
 // agent wait in one line, first come first served, and one runs at a time. Copied from the project harness `core/tools/`.
 //   node tools/heavy.mjs -- npm run test:tools     waits its turn and runs it behind what the person at the machine does
 //   node tools/heavy.mjs --list                    who runs, since when, and who waits (--json for a program)
-// A run ends after 30 minutes (HARNESS_HEAVY_MINUTES), with everything it started. The guard refuses such a command
-// without this tool. In CI, and inside a run that has the place, the command runs at once.
+// A run ends after 30 minutes (HARNESS_HEAVY_MINUTES), with everything it started; when its dispatcher was killed or
+// stands still, the next in line ends it. The guard refuses such a command without this tool. In CI, and inside a run
+// that has the place, the command runs at once.
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -14,6 +15,7 @@ import {
   realpathSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { constants, tmpdir, userInfo } from 'node:os';
@@ -41,6 +43,7 @@ export function isHeavy(w) {
     rest = w.slice(at + 1).map((x) => x.replace(/^\d*[<>].*$/, ''));
   if (rest.some((x) => /^(--help|-h|--version)$/.test(x))) return false;
   const plain = rest.filter((x, i) => x && !x.startsWith('-') && !VALUED[tool]?.test(rest[i - 1]));
+  if (/^(bunx|pnpx)$/.test(tool)) return isHeavy(plain);
   if (MANAGER.test(tool)) {
     if (tool === 'yarn' && plain[0] === 'workspace') plain.splice(0, 2);
     const [verb, script] = plain;
@@ -56,6 +59,20 @@ export function isHeavy(w) {
   if (TEST_RUNNER.test(tool)) return tool !== 'playwright' || plain[0] === 'test';
   if (tool !== 'node' || !rest.includes('--test')) return false;
   return plain.length !== 1 || /[*{]/.test(plain[0]) || !/\.[cm]?[jt]sx?$/.test(plain[0]);
+}
+
+const SKIPS = /^(?:GITHUB_ACTIONS|HARNESS_HEAVY(?:_LOCK)?)=["']?[^"']/;
+/** Of the simple commands of a line: the one that sets a variable with which a run does not wait its turn, or undefined. */
+export function skipsLine(commands) {
+  const waits = (w) => isHeavy(w) || w.slice(0, startOf(w)).some((x) => QUEUE.test(x));
+  if (!commands.some(waits)) return undefined;
+  const exported = commands.some((w) => w[0] === 'export');
+  return commands.find((w) => {
+    const at = startOf(w);
+    if (/^(export|declare|typeset)$/.test(w[at])) return w.some((x) => SKIPS.test(x));
+    // before the command itself, or alone and exported by the next one
+    return w.slice(0, at).some((x) => SKIPS.test(x)) && (waits(w) || (at === w.length && exported));
+  });
 }
 
 // one line for every project and session of this person; the shared folder, since a sandbox changes TMPDIR
@@ -77,9 +94,53 @@ const alive = (pid) => {
     return e.code === 'EPERM';
   }
 };
-/** Does this run still work: it, or what it started (its process group) after it was killed, until its time is over? */
-const works = (run) =>
-  alive(run.pid) || (!!run.group && process.platform !== 'win32' && Date.now() < run.until && alive(-run.group));
+const TURN = 250; // how often a waiter looks
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+/** Says that this process goes on: a stopped one (SIGSTOP) is alive and says nothing. */
+const touch = (path) => {
+  try {
+    utimesSync(path, new Date(), new Date());
+  } catch {
+    /* it is gone */
+  }
+};
+/** Looks that count how long a file stays untouched. Looks, not the clock: after a sleep of the machine nobody is late. */
+function watcher() {
+  const looks = Number(process.env.HARNESS_HEAVY_SILENT_SECONDS || 15) * (1000 / TURN);
+  const seen = new Map();
+  return (path) => {
+    const at = statSync(path, { throwIfNoEntry: false })?.mtimeMs;
+    const last = seen.get(path);
+    seen.set(path, { at, n: last && last.at === at ? last.n + 1 : 0 });
+    return seen.get(path).n >= looks;
+  };
+}
+/** When a process started, or '' when there is none, or the session may not ask. */
+const startedAt = (pid) =>
+  process.platform === 'win32'
+    ? ''
+    : (spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], {
+        encoding: 'utf8',
+        env: { PATH: '/bin:/usr/bin', LC_ALL: 'C', TZ: 'UTC' },
+      }).stdout?.trim() ?? '');
+/** Does this run still work: it, or what it started (its process group) after it was killed, until its time is over?
+ * `silent`: its dispatcher no longer says that it goes on, so nobody else keeps its time. */
+const works = (run, silent = false) =>
+  (alive(run.pid) && !(silent && run.until && Date.now() >= run.until)) ||
+  (!!run.group && process.platform !== 'win32' && Date.now() < run.until && alive(-run.group));
+/** Ends what a run over its time left working. A number may belong to somebody else by now, so the start must fit. */
+async function end(run) {
+  if (process.platform === 'win32' || !run?.group || !alive(-run.group)) return;
+  if (!run.started || startedAt(run.group) !== run.started) return;
+  for (const signal of ['SIGTERM', 'SIGKILL']) {
+    try {
+      process.kill(-run.group, signal);
+    } catch {
+      return; // it has ended
+    }
+    for (let i = 0; i < 20 && alive(-run.group); i++) await wait(100);
+  }
+}
 
 /** The runs in line, the first come first; a ticket whose session ended is taken away. */
 function line(root) {
@@ -96,27 +157,39 @@ function line(root) {
   return out;
 }
 /** Who has the machine now, or null. */
-function running(root) {
+function running(root, silent) {
   const now = join(root, 'now'),
     run = read(join(now, 'run.json'));
-  if (run) return works(run) ? run : null;
+  if (run) return works(run, silent) ? run : null;
   // a place without a name was made a moment ago
   const made = statSync(now, { throwIfNoEntry: false })?.mtimeMs;
   return made && Date.now() - made < 10_000 ? { command: 'starting' } : null;
 }
-/** Takes the machine for the first in line; the folder is made at once or not at all, so two never have it. */
-function take(root, run) {
-  if (running(root)) return false;
-  const now = join(root, 'now');
+/** Takes the machine for the first in line. One at a time decides, and the folder is made at once or not at all, so two
+ * never have it. */
+async function take(root, run, silent) {
+  if (running(root, silent)) return false;
+  const now = join(root, 'now'),
+    door = join(root, 'door');
+  // a door left by a run that was killed in it
+  if (Date.now() - (statSync(door, { throwIfNoEntry: false })?.mtimeMs ?? Infinity) > 30_000)
+    rmSync(door, { recursive: true, force: true });
   try {
-    rmSync(now, { recursive: true, force: true });
-    mkdirSync(now);
+    mkdirSync(door);
   } catch (e) {
     if (e.code === 'EEXIST') return false;
     throw e;
   }
-  writeFileSync(join(now, 'run.json'), JSON.stringify(run));
-  return read(join(now, 'run.json'))?.pid === run.pid;
+  try {
+    if (running(root, silent)) return false; // somebody took it since
+    await end(read(join(now, 'run.json')));
+    rmSync(now, { recursive: true, force: true });
+    mkdirSync(now);
+    writeFileSync(join(now, 'run.json'), JSON.stringify(run));
+    return true;
+  } finally {
+    rmSync(door, { recursive: true, force: true });
+  }
 }
 function open(root) {
   mkdirSync(join(root, 'line'), { recursive: true, mode: 0o700 });
@@ -124,7 +197,6 @@ function open(root) {
   if (statSync(root).uid !== userInfo().uid) throw Error(`${root} belongs to somebody else`);
   chmodSync(root, 0o700);
 }
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const text = (r) => `${r.command} (${r.project ?? '?'}, process ${r.pid ?? '?'}, since ${r.since ?? '?'})`;
 
 function list(root, json) {
@@ -181,10 +253,16 @@ async function main(argv) {
         leave();
         process.exit(128 + constants.signals[signal]);
       });
-    for (let said = ''; ; await wait(250)) {
-      const before = line(root).findIndex((r) => r.name === ticket);
+    const still = watcher();
+    for (let said = ''; ; await wait(TURN)) {
+      touch(join(root, 'line', ticket));
+      // one that stands still is passed; it has its place again when it goes on
+      const before = line(root)
+        .filter((r) => r.name === ticket || !still(join(root, 'line', r.name)))
+        .findIndex((r) => r.name === ticket);
+      const silent = still(join(root, 'now', 'run.json'));
       const run = { ...me, since: new Date().toISOString(), until: Date.now() + minutes * 60_000 };
-      if (before <= 0 && take(root, run)) {
+      if (before <= 0 && (await take(root, run, silent))) {
         mine = true;
         break;
       }
@@ -209,7 +287,9 @@ async function main(argv) {
     shell: process.platform === 'win32',
   });
   const now = join(root, 'now', 'run.json');
-  if (mine && child.pid) writeFileSync(now, JSON.stringify({ ...read(now), group: child.pid }));
+  if (mine && child.pid)
+    writeFileSync(now, JSON.stringify({ ...read(now), group: child.pid, started: startedAt(child.pid) }));
+  if (mine) setInterval(() => read(now)?.key === me.key && touch(now), 1000).unref();
   const stop = (signal) => {
     if (!child.pid) return;
     if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/t', '/f']);
