@@ -31,6 +31,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { procedureAnswers } from './procedures.mjs';
 import { decision, hiddenCopies, loosened, prose as looseRules, changedCopies, putOff } from './tighter.mjs';
 import { reached, triggers } from './ci-commands.mjs';
 
@@ -498,7 +499,19 @@ export function checkRules(root) {
     ...withoutJudgement(root),
     ...bugsWithoutTest(root, stamp.defaultBranch),
   );
-  return { problems, unanswered, list, summary, warnings, procedures };
+  // the rule pages have answers of their own; a generated page and the notes of one release hold no lasting instruction
+  const rulePages = ruleFiles(root, agentsPath);
+  const lasting = procedures.filter(
+    (f) =>
+      !rulePages.includes(f) &&
+      !f.startsWith('docs/apply/') &&
+      !/^<!--\s*(?:generated|written) by\b/i.test(readFileSync(join(root, f), 'utf8').slice(0, 600)),
+  );
+  const steps = procedureAnswers(root, lasting, {
+    before: onMain(root, 'docs/rules-enforced.json', stamp.defaultBranch),
+  });
+  unanswered.push(...steps.problems);
+  return { problems, unanswered, list, summary, warnings, procedures, steps };
 }
 
 // run as a script (also through a symlinked folder), not imported
@@ -511,14 +524,17 @@ const direct = (() => {
 })();
 if (direct) {
   const root = fileURLToPath(new URL('..', import.meta.url));
-  const { problems, unanswered, list, summary, warnings, procedures } = checkRules(root);
+  const { problems, unanswered, list, summary, warnings, procedures, steps } = checkRules(root);
   if (process.argv.includes('--write')) {
     const path = join(root, 'docs/rules-enforced.json');
     const own = json(path) ?? { version: 1, open: 0, rules: {} };
     const missing = list.filter((l) => !l.entry);
     for (const l of missing) own.rules[l.id] = { rule: l.rule.slice(0, 80), by: '' };
+    const unsaid = steps.list.filter((l) => !l.entry);
+    if (unsaid.length) own.procedures ??= {};
+    for (const l of unsaid) own.procedures[l.id] = { rule: l.text.slice(0, 80), by: '' };
     writeFileSync(path, `${JSON.stringify(own, null, 2)}\n`);
-    console.log(`docs/rules-enforced.json: ${missing.length} entries to fill in.`);
+    console.log(`docs/rules-enforced.json: ${missing.length + unsaid.length} entries to fill in.`);
     process.exit(0);
   }
   if (process.argv.includes('--list')) {
@@ -541,7 +557,10 @@ if (direct) {
     );
     process.exitCode = 1;
   }
-  console.log(`${summary}.`);
+  const n = steps.count;
+  console.log(
+    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction.`,
+  );
   if (process.exitCode) process.exit();
   console.log(
     `Rules: the safety block holds the never and ask-first rules; ${procedures.length} procedure document(s) add none of their own; every AGENTS link resolves.`,

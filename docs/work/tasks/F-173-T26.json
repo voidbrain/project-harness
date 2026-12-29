@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-173-T26",
+  "parent": "F-173",
+  "title": "The 88 instructions a script could refuse get their check, or a named role that judges, or go",
+  "goal": "openProcedures is 0 in the harness",
+  "status": "planned",
+  "acceptance": [
+    "The owner, 2026-12-29: \"already exists only as text, any other?\" 88 more, each with the check it needs in its \"why\" (tools/rules-enforced.json, \"procedures\")",
+    "First those that already cost something: a step or record that only warns, an audit without its manifest, a rule change without its behaviour run, leftovers of merged branches; then workflows, records and pages",
+    "Each check has a test that breaks the rule; judgement only when no script can tell; the number goes down in every release and never up"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/rules-enforced.json",
+    "core/tools/**",
+    "tools/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "6 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 6
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

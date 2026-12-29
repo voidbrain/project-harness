@@ -181,7 +181,7 @@ test('guard: the Claude Code adapter exits 2 with the reason for a forced or def
   for (const command of [
     'git push -u origin feature',
     'git push origin --delete feature',
-    'git status && npm test',
+    'git status && node tools/heavy.mjs -- npm test',
     'echo "git push --force"',
   ])
     assert.equal(call('Bash', { command }).code, 0, command);

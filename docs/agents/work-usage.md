@@ -8,10 +8,6 @@ Moved to [client launch](work-usage-launch.md): "Client instruction entry points
 
 Moved to [effectiveness observations](work-usage-effectiveness.md): "Effectiveness observations (optional)".
 
-## In short
-
-When `.harness.json` enables `workUsage.enabled`, follow this guide at each job start, phase change and completion. Record actual client/model and backlog/task identity, import authorized metadata counters when exposed, and retain unknown coverage otherwise. Keep token metadata private and separate from prompts, credentials and conversation text. A model/client assignment need not be declared by the owner before launch unless task suitability requires it; instruction loading and measured usage availability still require verification.
-
 ## Start, label and finish
 
 Start one job at an independently attributable task boundary, before its model work when the host supports that boundary. Record the actual agent and model; omit model when unexposed. Keep a continuing debugging/review/CI job coherent. A phase annotation alone does not split a provider turn's tokens. Mixed turns use an explicit source mapping or remain `unallocated`; repeated attribution to several items is refused.

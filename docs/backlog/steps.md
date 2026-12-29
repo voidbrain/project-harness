@@ -2,8 +2,6 @@
 
 Read before you plan a feature or add, start or close a step. Part of the [backlog rules](../BACKLOG-RULES.md).
 
-Moved to [upfront feature plans](feature-plans.md): "Optional upfront feature plans".
-
 ## Overlapping steps
 
 - `npm run new -- record|step` shows the 3 nearest open steps when it writes a step, and `npm run check:overlap` shows them again for each step a branch adds or rewords (title, goal or acceptance; a status or PR edit is not a rewording). Read them before going on: a duplicate written in other words is usually among them, though its words differ (F-129, measured 2026-12-07).
@@ -25,10 +23,7 @@ Moved to [upfront feature plans](feature-plans.md): "Optional upfront feature pl
 - Once a step is implemented, its Who cell names who the remaining work waits on (8.16.0): the owner's face while `ownerHours` remain (🧑 when the step names no `ownerKind`; prefer setting it; planned and ready steps keep their faces), 🤖 while agent hours remain or nobody else is owed. The baseline no longer marks agent work then.
 - Optional step fields (`runner`, `areas`, `category`, `marks`, `proposals`, `notBefore`): [step fields](step-fields.md), "Optional step fields" (F-133).
 - Verified and closed steps leave the steps table for a collapsed `Done steps (n)` table below it (8.16.0); the total row still counts every step.
-- An owner step whose prerequisites are not all verified or closed is not the owner's turn yet: it shows ⏳ before its face in the Who cell and the steps it waits on in its Depends on cell (every open prerequisite, in the record or another, linked to its row), and gets its face once it is (8.9.0).
 - Every owner step whose turn it is has a page; `check:work` lists those without, and lists open steps whose turn it is with `ownerHours > 0` and no `ownerKind` so they are classified or split.
 - A waiting step's page is written by the step that makes it runnable, never ahead of the code.
 
 ## Optional explicit tasks and source-owned records
-
-Projects that adopt `workItems.enabled` follow [parallel work](../agents/parallel-work.md): stable parent B-/F- outcomes, one source file per active record, a generated current-status ledger and independently reviewable child tasks. The parent retains status/acceptance ownership; task completion or a claim never clears a human cue, verifies an outcome or grants permission. Non-adopters retain the ordinary ledger/record-aware merge procedure ([pull requests](../agents/pull-requests.md)). Adopters resolve conflicting source records/layout without losing either side, regenerate the ledger/dependencies/queue (the closure recap is a query, not a file), then run their existing checks. From F-154-T02 closing leaves a record and its tasks in place; the frozen year archive never changes. Model suitability requires capability/evaluation evidence, not model-size rankings.

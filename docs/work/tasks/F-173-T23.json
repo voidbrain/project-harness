@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-173-T23",
+  "parent": "F-173",
+  "title": "Each instruction of a procedure page is checked, judged by a named role, or removed",
+  "goal": "No procedure page tells an agent something that nobody checks or judges",
+  "status": "implemented",
+  "acceptance": [
+    "The owner, 2026-12-29: the procedure pages need the same three outcomes as the rules: checked, judged by a person, or removed",
+    "check:rules refuses a paragraph, list item or table row of a procedure page without an answer, an answer that names nobody, and a check that does not exist; a project cannot make a harness check weaker",
+    "38 instructions of the shared pages are removed: notes of old moves, repeated text, rules of versions long gone",
+    "New checks for six: one actor in a step, what an owner step asks, strict types, no NgModule, templates and styles named from the component",
+    "Test: tools/test-procedures.mjs, tools/test-literal-colours.mjs, tools/test-one-actor.mjs",
+    "Not finished by this step: 88 instructions a script could refuse are open and counted (F-173-T26)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/procedures.mjs",
+    "core/tools/check-rules.mjs",
+    "core/tools/rules-enforced.json",
+    "core/tools/work-items.mjs",
+    "angular/tools/check-conventions.mjs",
+    "docs/agents/rule-review.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Built 2026-12-29.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

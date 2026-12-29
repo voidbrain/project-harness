@@ -84,13 +84,16 @@ test('B-218: the adapter refuses an install that lands in the primary checkout w
 
 test('B-218: a worktree, a project without worktrees, another folder and other npm commands stay allowed', (t) => {
   const { dir, lane, call } = shared(t);
-  for (const command of ['npm ci', 'npm install', 'npm run build']) assert.equal(call(command, lane).code, 0, command);
+  // F-173-T25: a build waits its turn, and is still refused in the primary checkout
+  assert.match(call('node tools/heavy.mjs -- npm run build').out, /the primary checkout/);
+  for (const command of ['npm ci', 'npm install', 'node tools/heavy.mjs -- npm run build'])
+    assert.equal(call(command, lane).code, 0, command);
   assert.equal(call(`npm --prefix "${lane}" ci`).code, 0);
   assert.equal(call('npm ci', dirname(dir)).code, 0); // no repository
   for (const command of [
-    'npm test',
+    'node tools/heavy.mjs -- npm test',
     'npm run lint',
-    'npm run build:docs',
+    'node tools/heavy.mjs -- npm run build:docs',
     'npm install -g left-pad',
     'npm view left-pad',
     'echo npm ci',
@@ -148,10 +151,10 @@ test('B-218 review: other package managers, verbs and spellings of an install ar
     'npm install --dry-run',
     'npm install --package-lock-only',
     'yarn --version',
-    'pnpm test',
-    'bun test',
+    'node tools/heavy.mjs -- pnpm test',
+    'node tools/heavy.mjs -- bun test',
     'ng version',
-    'npx ng test',
+    'node tools/heavy.mjs -- npx ng test',
     'npm outdated',
     `if cd "${lane}"; then npm ci; fi`,
     'if cd /tmp/none-1; then npm ci; fi',

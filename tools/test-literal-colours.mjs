@@ -72,16 +72,19 @@ test('styles that use tokens only pass', (t) => {
 test('an NgModule, a template named from the root and types that are not strict are refused', (t) => {
   const page = (body) => ({ 'src/app/a.ts': body, 'src/styles.scss': '' });
   const strict = { 'tsconfig.json': '{ /* invented */ "compilerOptions": { "strict": true } }' };
-  const look = (files) => run(t, { tokenFiles: ['src/styles.scss'] }, files);
+  const look = (files) =>
+    run(t, { tokenFiles: ['src/styles.scss'], noUiLibrary: 'an invented project without a library' }, files);
   assert.equal(look({ ...strict, ...page("@Component({ templateUrl: './a.html' }) class A {}") }).status, 0);
   assert.match(look({ ...strict, ...page('@NgModule({}) class A {}') }).out, /a\.ts:1: use standalone components/);
   assert.match(
     look({ ...strict, ...page("@Component({ templateUrl: '/src/app/a.html' }) class A {}") }).out,
     /a\.ts:1: name the template and the styles from the component's own folder/,
   );
+  // TypeScript 6 is strict by itself: only switching it off is a breach there
+  assert.equal(look({ 'tsconfig.json': '{ "compilerOptions": {} }', ...page('') }).status, 0);
   assert.match(
-    look({ 'tsconfig.json': '{ "compilerOptions": {} }', ...page('') }).out,
-    /tsconfig\.json: "strict": true/,
+    look({ 'tsconfig.json': '{ "compilerOptions": { "strict": false } }', ...page('') }).out,
+    /tsconfig\.json: strict is off/,
   );
   assert.match(
     look({ 'tsconfig.json': '{ "compilerOptions": { "strict": true, "strictNullChecks": false } }', ...page('') }).out,

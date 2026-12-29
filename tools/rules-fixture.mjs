@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ruleId } from '../core/tools/check-rules.mjs';
+import { instructionId, instructionsOf } from '../core/tools/procedures.mjs';
 
 export const tool = fileURLToPath(new URL('../core/tools/check-rules.mjs', import.meta.url));
 export const SAFETY = [
@@ -28,6 +29,13 @@ export const PACKAGE = {
 export const judged = Object.fromEntries(
   SAFETY.map((r) => [ruleId(r), { rule: r.slice(0, 20), by: 'judgement', who: 'the owner' }]),
 );
+/** An answer for every instruction of these pages (path: text), for a test about something else. */
+export const answered = (files) =>
+  Object.fromEntries(
+    Object.values(files)
+      .flatMap(instructionsOf)
+      .map(({ text }) => [instructionId(text), { by: 'judgement', who: 'the owner' }]),
+  );
 export const step = (status) => JSON.stringify({ id: 'F-001-T01', status });
 
 export const gitIn = (dir, ...args) =>
@@ -66,7 +74,7 @@ export function check(t, { rule = 'Names are plain words.', entry, open = 0, fil
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);
   }
-  for (const f of ['check-rules.mjs', 'ci-commands.mjs', 'tighter.mjs'])
+  for (const f of ['check-rules.mjs', 'ci-commands.mjs', 'tighter.mjs', 'procedures.mjs'])
     cpSync(join(dirname(tool), f), join(dir, 'tools', f));
   const r = tooled(dir, args);
   return { code: r.status, out: `${r.stdout}${r.stderr}`, dir };

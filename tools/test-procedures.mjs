@@ -2,7 +2,7 @@
 // instruction at all; an open one is counted and the count only goes down.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { instructionsOf, instructionId, procedureAnswers } from '../core/tools/procedures.mjs';
@@ -81,6 +81,11 @@ test('the harness answers its own pages; a project cannot make a check weaker', 
     shared: good(),
     own: { [ids[1]]: { by: 'judgement', who: 'somebody who looks at it' } },
   });
+});
+test("the harness's own open instructions are counted, and there are never more than on 2026-12-29", () => {
+  const at = JSON.parse(readFileSync(new URL('../core/tools/rules-enforced.json', import.meta.url), 'utf8'));
+  assert.equal(Object.values(at.procedures).filter((e) => e.by === 'open').length, at.openProcedures);
+  assert.ok(at.openProcedures <= 88, 'each gets its check or who judges it; a new one comes with either');
 });
 test('an answer needs what it names: a tool that exists, a person, a reason, a count that holds', () => {
   project((r) => assert.match(r.problems.join(), /its check tools\/check-invented\.mjs does not exist/), {
