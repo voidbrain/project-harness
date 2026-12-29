@@ -2276,6 +2276,21 @@ test('F-095-T01: a step may wait on a step of another repository (repo:STEP-ID):
   refused({ dependsOn: ['api:F-101-T04'], externalMet: ['api:F-101-T05'] }, /Invalid externalMet/);
   refused({ dependsOn: ['F-001-T01'], externalMet: ['F-001-T01'] }, /Invalid externalMet/);
   refused({ dependsOn: ['api:F-101-T04'], externalMet: [] }, /Invalid externalMet/);
+  // F-173-T15: a master never waits on what derives from it. A finished step, a met one and another repository are fine.
+  const master = (derived) => ({ ...planned, derivedRepositories: derived });
+  const waits = { dependsOn: ['api:F-101-T04'] };
+  step('F-001-T02', waits);
+  assert.throws(() => taskCatalog(root, master(['api'])), /F-001-T02 waits on api:F-101-T04, and api derives from this/);
+  assert.throws(() => taskCatalog(root, master('*')), /derives from this/);
+  assert.ok(taskCatalog(root, master(['web'])));
+  step('F-001-T02', { ...waits, externalMet: ['api:F-101-T04'] });
+  assert.ok(taskCatalog(root, master('*')));
+  step('F-001-T02', { ...waits, status: 'closed' });
+  assert.ok(taskCatalog(root, master('*')));
+  for (const bad of ['api', [], ['API'], ['api', 'api'], [1]]) {
+    write(master(bad));
+    assert.throws(() => settings(root), /Invalid workItems\.derivedRepositories/);
+  }
   step('F-001-T02', { dependsOn: ['api:F-101-T04'] });
   write({ ...planned, externalRepositories: { API: 'example/api' } });
   assert.throws(() => settings(root), /Invalid workItems\.externalRepositories/);
