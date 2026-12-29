@@ -184,3 +184,127 @@ test('area notes are read too', (t) => {
   const r = check(t, { entry: names, files: { 'docs/agents/areas/web.md': '# Web\n\n- Pages load fast.\n' } });
   assert.match(r.out, /docs\/agents\/areas\/web\.md: nothing stands behind this rule[\s\S]*Pages load fast/);
 });
+
+// F-173-T03 (owner 2026-12-29: "other dormant settings?"): a check that is there and switched off says so, with a reason.
+const ON = {
+  audit: { dependencies: 'enforce' },
+  sourceSize: { maxLines: 600 },
+  mainWorkflows: [],
+  workItems: { enabled: true, categoryRequired: true },
+  coverage: { summary: 'coverage/x.json', enforce: true },
+  conventions: { pureDirs: [['src/core/', []]] },
+};
+const stamp = (change = {}) => ({
+  '.harness.json': JSON.stringify({
+    stacks: ['core', 'angular'],
+    ...ON,
+    off: { 'check:lost': { reason: 'needs a printer' } },
+    ...change,
+  }),
+  'docs/entities.json': '{"entities":[]}',
+});
+
+test('F-173-T03: with every setting on, or off for a written reason, the project passes', (t) => {
+  let r = check(t, { entry: names, files: stamp() });
+  assert.equal(r.code, 0, r.out);
+  r = check(t, {
+    entry: names,
+    files: stamp({
+      stacks: ['core'],
+      conventions: undefined,
+      coverage: undefined,
+      off: { 'check:lost': { reason: 'x' }, coverage: { reason: 'no code yet', step: 'F-001-T01' } },
+    }),
+  });
+  assert.equal(r.code, 0, r.out);
+});
+
+test('F-173-T03: each dormant setting is refused by its name', (t) => {
+  for (const [key, change] of [
+    ['audit.dependencies', { audit: { dependencies: 'warn' } }],
+    ['sourceSize', { sourceSize: undefined }],
+    ['mainWorkflows', { mainWorkflows: undefined }],
+    ['workItems.categoryRequired', { workItems: { enabled: true } }],
+    ['coverage', { coverage: undefined }],
+    ['coverage.enforce', { coverage: { summary: 'x' } }],
+    ['conventions.pureDirs', { conventions: { pureDirs: [] } }],
+    ['check:lost', { off: {} }],
+  ]) {
+    const r = check(t, { entry: names, files: stamp(change) });
+    assert.equal(r.code, 1, key);
+    assert.ok(r.out.includes(`${key} is switched off, and nothing says why`), `${key}: ${r.out}`);
+  }
+  const r = check(t, { entry: names, files: { ...stamp(), 'docs/entities.json': null } });
+  assert.match(r.out, /docs\/entities\.json is switched off, and nothing says why/);
+});
+
+test('F-173-T03: a reason is written, its step is open, and it goes when the check is on', (t) => {
+  const off = (key, value, change = {}) =>
+    check(t, {
+      entry: names,
+      files: {
+        ...stamp({ ...change, off: { 'check:lost': { reason: 'x' }, [key]: value } }),
+        'docs/work/tasks/F-001-T02.json': step('closed'),
+      },
+    }).out;
+  assert.match(
+    off('sourceSize', { reason: ' ' }, { sourceSize: undefined }),
+    /sourceSize is switched off, and nothing says why/,
+  );
+  assert.match(
+    off('sourceSize', { reason: 'x', step: 'F-001-T02' }, { sourceSize: undefined }),
+    /F-001-T02 is closed, and sourceSize is still off/,
+  );
+  assert.match(
+    off('sourceSize', { reason: 'x', step: 'F-009-T09' }, { sourceSize: undefined }),
+    /F-009-T09 does not exist/,
+  );
+  assert.match(off('sourceSize', { reason: 'x' }), /sourceSize is on: take it out of "off"/);
+  assert.match(off('nonsense', { reason: 'x' }), /"off" names nonsense, which is no check here/);
+});
+
+test('F-173-T03: a safety line that goes or changes is refused', (t) => {
+  const shared = (lines) => ({
+    'tools/rules-enforced.json': JSON.stringify({ version: 1, open: 0, safety: lines.map(ruleId), rules: {} }),
+  });
+  assert.equal(check(t, { entry: names, files: shared(SAFETY) }).code, 0);
+  const r = check(t, { entry: names, files: shared([...SAFETY, 'Never: read a key.']) });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /a line of the harness's safety block is gone or reworded/);
+  const more = check(t, { entry: names, files: shared(SAFETY.slice(1)) });
+  assert.match(more.out, /safety line that is neither the harness's nor marked <!-- project -->/);
+});
+
+// F-173-T04 (promised to the owner 2026-12-29): a repair brings the test that keeps it repaired.
+test('F-173-T04: a bug step is finished only with its test, or why none can show it', (t) => {
+  const { dir } = check(t, { entry: names });
+  const git = (...args) =>
+    spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
+      encoding: 'utf8',
+    });
+  const bug = (id, status, ...acceptance) =>
+    writeFileSync(
+      join(dir, `docs/work/tasks/${id}.json`),
+      JSON.stringify({ id, parent: id.slice(0, 5), status, acceptance }),
+    );
+  bug('B-001-T01', 'implemented', 'Repaired before the rule.');
+  bug('B-002-T01', 'ready', 'It works.');
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-qm', 'before');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const run = () => {
+    const r = spawnSync(process.execPath, [join(dir, 'tools/check-rules.mjs')], { cwd: dir, encoding: 'utf8' });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+  assert.equal(run().code, 0, run().out);
+  bug('B-002-T01', 'implemented', 'It works.');
+  assert.match(run().out, /B-002-T01: a repaired bug names the test that keeps it repaired/);
+  assert.equal(run().code, 1);
+  bug('B-002-T01', 'implemented', 'Failing test first: test/nowhere.test.mjs');
+  assert.equal(run().code, 1, 'a test that does not exist');
+  bug('B-002-T01', 'implemented', 'Failing test first: test/names.test.mjs');
+  assert.equal(run().code, 0, run().out);
+  bug('B-002-T01', 'closed', 'No test: only the printer shows it');
+  assert.equal(run().code, 0, run().out);
+});
