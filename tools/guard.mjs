@@ -24,8 +24,9 @@
 //       a merge and a change of branch (not back to the default one).
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
 // HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge,
-// primary-install, primary-edit), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
-// Settings: .harness.json "defaultBranch" when the remote's default cannot be read.
+// primary-install, primary-edit, fixed-folder), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
+// Settings: .harness.json "defaultBranch" when the remote's default cannot be read; "guard.fixedFolders", folders such as
+// a live install ("~/.app") where no agent edits a file, switches the branch or pulls.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -50,6 +51,8 @@ const RULES = {
     'the primary checkout is shared, so an agent installs and builds in a worktree of its own (AGENTS, "What the agent does on its own, and what it asks first"; parallel work, "Each worktree installs its own dependencies")',
   'primary-edit':
     'the primary checkout stays on the default branch with no edits: work in a git worktree of your own (AGENTS, "What the agent does on its own, and what it asks first")',
+  'fixed-folder':
+    'the project keeps this folder as it is and moves it only by its own update (AGENTS; .harness.json "guard.fixedFolders")',
 };
 const ZERO = /^0+$/;
 const MARK = 'harness guard: node tools/guard.mjs pre-push';
@@ -352,9 +355,16 @@ const harnessCheckout = (dir) => {
   const top = sharedCheckout(dir);
   return top && !real(top).startsWith(`${real(tmpdir())}/`) && existsSync(resolve(top, '.harness.json')) ? top : '';
 };
+/** The folder of guard.fixedFolders that holds `path`, or ''. */
+const fixedFolder = (root, path) => {
+  const at = resolve(root, '.harness.json');
+  const folders = path && existsSync(at) ? (JSON.parse(readFileSync(at, 'utf8')).guard?.fixedFolders ?? []) : [];
+  const full = folders.map((f) => resolve(root, f.replace(/^~(?=\/|$)/, homedir())));
+  return full.find((f) => `${real(path)}/`.startsWith(`${real(f)}/`)) ?? '';
+};
 /** The folder whose branch or files a git or gh command line changes, or null when it changes neither. Going back to the
  * default branch, a fast-forward and the way out of a stopped merge are the repair, not the breach. */
-function gitChanges(w, cwd) {
+function gitChanges(w, cwd, isFixed) {
   let at = startOf(w),
     dir = cwd;
   if (/(^|\/)gh$/.test(w[at] ?? '')) return /^pr checkout\b/.test(w.slice(at + 1).join(' ')) ? { w, dir } : null;
@@ -365,6 +375,11 @@ function gitChanges(w, cwd) {
   const verb = w[at],
     rest = w.slice(at + 1),
     first = rest.find((x) => !x.startsWith('-'));
+  if (
+    isFixed(dir ?? cwd) &&
+    /^(pull|commit|merge|rebase|am|apply|cherry-pick|revert|reset|restore|clean|stash|switch|checkout)$/.test(verb)
+  )
+    return { w, dir: dir ?? cwd };
   if (rest.some((x) => /^(-h|--help|--dry-run|--ff-only|--abort|--quit)$/.test(x))) return null;
   const here = dir ?? cwd;
   const isCommit = (x) => x && gitIn(here)('rev-parse', '-q', '--verify', `${x}^{commit}`) !== null;
@@ -378,7 +393,7 @@ function gitChanges(w, cwd) {
   return changes ? { w, dir } : null;
 }
 /** The commits and changes of branch of a command line, each with the folder a cd before it leads to. */
-function commits(line, cwd, depth = 0) {
+function commits(line, cwd, isFixed, depth = 0) {
   const found = [],
     outer = [];
   let here = cwd;
@@ -390,11 +405,11 @@ function commits(line, cwd, depth = 0) {
         here,
         w.slice(at + 1).find((x) => !/^-\w|^--$/.test(x)),
       );
-    const change = gitChanges(w, here);
+    const change = gitChanges(w, here, isFixed);
     if (change) found.push(change);
     if (depth < 2)
       for (const x of [...subs, ...handedOver(w)])
-        found.push(...commits(x, here, depth + 1).map((c) => ({ ...c, w: [...approval(w), ...c.w] })));
+        found.push(...commits(x, here, isFixed, depth + 1).map((c) => ({ ...c, w: [...approval(w), ...c.w] })));
     if (end === '(' || end === '$(') outer.push(here);
     else if (end === ')' && outer.length) here = outer.pop();
   }
@@ -440,7 +455,11 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
           ),
         );
     }
-    for (const { w, dir } of commits(input.command, cwd)) {
+    for (const { w, dir } of commits(input.command, cwd, (path) => fixedFolder(root, path))) {
+      const fixed = fixedFolder(root, dir);
+      if (fixed && !approves(w)('fixed-folder'))
+        found.push(refusal('fixed-folder', `\`${w.join(' ')}\` would change ${fixed}`));
+      if (fixed) continue;
       const at = approves(w)('primary-edit') ? '' : harnessCheckout(dir);
       if (at) found.push(refusal('primary-edit', `\`${w.join(' ')}\` would change ${at}, the primary checkout`));
     }
@@ -476,17 +495,16 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
       if (target.includes(branch) && !ok('default-branch')) found.push(refusal('default-branch', `\`${w.join(' ')}\``));
     }
   }
-  if (
-    /^(Edit|MultiEdit|Write)$/.test(call.tool_name) &&
-    typeof input.file_path === 'string' &&
-    !allowed('primary-edit', env)
-  ) {
+  if (/^(Edit|MultiEdit|Write)$/.test(call.tool_name) && typeof input.file_path === 'string') {
     const file = resolve(call.cwd ?? root, input.file_path);
+    const fixed = fixedFolder(root, file);
+    if (fixed && !allowed('fixed-folder', env))
+      found.push(refusal('fixed-folder', `this edit of ${file} would change ${fixed}`));
     let dir = dirname(file);
     while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
     const at = harnessCheckout(dir);
     // check-ignore answers null when git does not ignore the file
-    if (at && gitIn(dir)('check-ignore', '-q', file) === null)
+    if (at && !fixed && !allowed('primary-edit', env) && gitIn(dir)('check-ignore', '-q', file) === null)
       found.push(refusal('primary-edit', `this edit of ${file} would change ${at}, the primary checkout`));
   }
   const path = typeof input.file_path === 'string' ? inside(root, resolve(call.cwd ?? root, input.file_path)) : '';

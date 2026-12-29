@@ -244,3 +244,24 @@ test('F-166-T01: no edit and no commit by an agent in a primary checkout that ha
   rmSync(join(dir, '.harness.json'));
   assert.equal(edit(join(dir, 'a.txt')).code, 0, 'a project without the harness has other rules');
 });
+
+test('F-173: a folder the project holds fixed is not edited, switched or pulled by an agent', (t) => {
+  const { dir, lane, call } = shared(t);
+  const live = join(dirname(dir), 'live');
+  git(dir, 'clone', '-q', dir, live);
+  write(dir, { '.harness.json': JSON.stringify({ guard: { fixedFolders: [live] } }) });
+  const edit = (path, extra = {}) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'Edit', cwd: lane, tool_input: { file_path: path } }), extra);
+  const refused = edit(join(live, 'src/new.ts'));
+  assert.equal(refused.code, 2);
+  assert.match(refused.out, /fixedFolders/);
+  assert.equal(edit(join(live, 'a.txt'), { HARNESS_GUARD_ALLOW: 'fixed-folder' }).code, 0);
+  assert.equal(edit(join(`${live}-next`, 'a.txt')).code, 0, 'a folder whose name only starts the same');
+  for (const command of ['git pull', 'git pull --ff-only', 'git switch main', 'git reset --hard', 'git stash'])
+    assert.equal(call(`cd "${live}" && ${command}`, lane).code, 2, command);
+  assert.equal(call(`git -C "${live}" checkout main`, lane).code, 2);
+  assert.equal(call('git pull', live).code, 2);
+  for (const command of ['git status', 'git log -1', 'node src/cli.ts update', 'git fetch'])
+    assert.equal(call(`cd "${live}" && ${command}`, lane).code, 0, command);
+  assert.equal(call(`cd "${live}" && HARNESS_GUARD_ALLOW=fixed-folder git pull`, lane).code, 0);
+});
