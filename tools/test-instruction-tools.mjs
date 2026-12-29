@@ -63,6 +63,10 @@ test('a changed harness file cites its review by somebody else, or why it has no
   assert.match(ask({ changed: tool, stamp: template }), /Review:/);
   assert.equal(ask({ changed: tool, stamp: template, said: 'Review: a second session, two findings repaired' }), '');
   assert.equal(ask({ changed: tool, stamp: template, said: 'No review: only the copies change' }), '');
+  // a review that is still to come is none; `Review: no findings` is one
+  for (const said of ['Review: pending, a second reader', 'Review: not yet done', '**Review:** to do later'])
+    assert.match(ask({ changed: tool, stamp: template, said }), /Review:/, said);
+  assert.equal(ask({ changed: tool, stamp: template, said: 'Review: no findings by a second session' }), '');
   assert.equal(ask({ changed: [{ path: 'core/tools/a.mjs', lines: 4 }], stamp: template }), '');
   assert.equal(ask({ changed: [{ path: 'core/docs/a.md', lines: 40 }], stamp: template }), '');
   assert.match(ask({ changed: [{ path: 'tools/own.mjs', lines: 40 }] }), /Review:/);
