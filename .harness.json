@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "15.0.0",
+  "version": "15.1.0",
   "stacks": [
     "core"
   ],
@@ -94,6 +94,30 @@
   "sourceSize": {
     "maxLines": 600
   },
+  "private": {
+    "places": [
+      {
+        "name": "Colosseum, Rome",
+        "lat": 41.8902,
+        "lng": 12.4922,
+        "km": 1
+      }
+    ],
+    "allow": [
+      {
+        "file": "docs/work/tasks/F-141-T03.json",
+        "kind": "e-mail address",
+        "count": 1,
+        "reason": "The name of a lock file, not an address"
+      },
+      {
+        "file": "tools/test-merge-train.mjs",
+        "kind": "e-mail address",
+        "count": 1,
+        "reason": "The name of a lock file, not an address"
+      }
+    ]
+  },
   "mainWorkflows": [
     "backlog-views.yml",
     "ci.yml",
@@ -101,7 +125,9 @@
   ],
   "coverage": {
     "summary": "coverage/coverage-summary.json",
-    "folders": ["core/tools/"],
+    "folders": [
+      "core/tools/"
+    ],
     "drop": 1,
     "enforce": true
   },

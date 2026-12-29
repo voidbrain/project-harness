@@ -4,15 +4,17 @@
   "parent": "F-173",
   "title": "A scan refuses secrets, personal data and real places in every project",
   "goal": "One check for what is now tested in part in two projects",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first, with test secrets written in pieces",
     "Known key shapes, e-mail and private network addresses, device serials, and coordinates outside a list of public places",
-    "A hit is named by file and line, never printed"
+    "A hit is named by file and line, never printed",
+    "2026-12-29, implemented on coding/f-173-t12-f96da482: #735 brought the scan without device serials; this branch adds them (failing test first), the script check:private, its CI step here and in the Angular and solution templates, and this repository's place and allowances. Tests: tools/test-check-private.mjs. A serial is known by its label, adb -s or an iPhone's shape: a bare one of another make is not seen. Switching it on in each existing project is F-173-T10. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/check-private.mjs"
+    "core/tools/check-private.mjs",
+    "tools/test-check-private.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -26,13 +28,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "4 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
     "reviewed": "2026-12-29",
-    "agentHours": 4
+    "agentHours": 0,
+    "estimateAgentHours": 4
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 735,
+      "note": "the scan, without device serials"
+    }
+  ],
   "areas": [
     "agent-speed"
   ]

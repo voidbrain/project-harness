@@ -11,6 +11,7 @@
     "nerv-mosaico gets the rules check and a workflow",
     "NERV: its forks of check-conventions and check-source-sizes keep it outside F-173-T01 and T08 until they end",
     "The ten outdated rules are updated or removed as F-173 decides (2026-12-29)",
+    "check:private runs in each project's CI with its public places and allowances (F-173-T12 built it), and the harness's answer for the rule on secrets then names it",
     "The live map of the rules in NERV reads each project's own answers and last runs, and is all green before F-173 closes"
   ],
   "dependsOn": [],

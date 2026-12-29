@@ -56,6 +56,12 @@
       "check": "check:pr-record",
       "proof": "tools/test-pr-record.mjs"
     },
+    "ef991f41": {
+      "rule": "Never commit secrets, tokens or personal data. Test data is neutral and invented",
+      "by": "check",
+      "check": "check:private",
+      "proof": "tools/test-check-private.mjs"
+    },
     "0f686193": {
       "rule": "On its own, in this repository: tag and publish the release on `main` after its ",
       "by": "open",

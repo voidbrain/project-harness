@@ -1,5 +1,5 @@
 {
-  "version": "15.0.0",
+  "version": "15.1.0",
   "open": 8,
   "safety": [
     "ee0e8b53",
@@ -136,7 +136,7 @@
     "ef991f41": {
       "rule": "Never commit secrets, tokens or personal data. Test data is neutral and invented",
       "by": "open",
-      "step": "F-173-T12"
+      "step": "F-173-T10"
     },
     "ee0e8b53": {
       "rule": "On its own: branch from `main` in a separate `git worktree` (every task, single ",
