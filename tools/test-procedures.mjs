@@ -31,7 +31,10 @@ const good = () => ({
   [ids[3]]: { by: 'text', why: 'the head of a table' },
   [ids[4]]: { by: 'judgement', who: 'the reviewer, not the builder' },
 });
-function project(fn, { shared = {}, own = good(), open = 0, page = PAGE, tool = true, runs } = {}) {
+function project(
+  fn,
+  { shared = {}, own = good(), open = 0, page = PAGE, tool = true, runs, sharedOpen, version, ...more } = {},
+) {
   const root = mkdtempSync(join(tmpdir(), 'procedures '));
   const put = (path, body) => {
     mkdirSync(join(root, path, '..'), { recursive: true });
@@ -39,10 +42,10 @@ function project(fn, { shared = {}, own = good(), open = 0, page = PAGE, tool = 
   };
   try {
     put('docs/agents/invented.md', page);
-    put('tools/rules-enforced.json', { procedures: shared });
+    put('tools/rules-enforced.json', { version, procedures: shared, openProcedures: sharedOpen });
     put('docs/rules-enforced.json', { procedures: own, openProcedures: open });
     if (tool) put('tools/check-invented.mjs', '');
-    return fn(procedureAnswers(root, ['docs/agents/invented.md'], { runs }));
+    return fn(procedureAnswers(root, ['docs/agents/invented.md'], { runs, ...more }));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -123,4 +126,15 @@ test("only a check replaces the harness's judgement, and a check must run in CI"
     own: { ...good(), [ids[2]]: { by: 'text', why: 'not for this project' } },
   });
   project((r) => assert.match(r.problems.join(), /never runs in CI/), { runs: () => false });
+});
+
+// The second reader of 18.0.0: a new version let the shared count rise unseen.
+test('the shared open count is compared with main in a new version too; only a new shared page may bring some', () => {
+  const shared = { ...good(), [ids[2]]: { by: 'open', why: 'a script could read the pull request' } };
+  const beforeShared = { version: '1.0.0', openProcedures: 0 };
+  const rose = /tools\/rules-enforced\.json: "openProcedures" rose to 1/;
+  const at = { shared, sharedOpen: 1, version: '2.0.0', own: {} };
+  project((r) => assert.match(r.problems.join(), rose), { ...at, beforeShared });
+  project((r) => assert.deepEqual(r.problems, []), { ...at, beforeShared, isNew: () => true });
+  project((r) => assert.deepEqual(r.problems, []), { ...at, beforeShared: { ...beforeShared, openProcedures: 1 } });
 });

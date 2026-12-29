@@ -32,7 +32,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFile
 import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isHeavy } from './heavy.mjs';
+import { isHeavy, skipsLine } from './heavy.mjs';
 import { approval, handedOver, parts, startOf, words, wordsOf } from './shell-words.mjs';
 
 const RULES = {
@@ -471,7 +471,13 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
       const at = approves(w)('primary-edit') ? '' : harnessCheckout(dir);
       if (at) found.push(refusal('primary-edit', `\`${w.join(' ')}\` would change ${at}, the primary checkout`));
     }
-    for (const w of words(input.command)) {
+    const all = words(input.command);
+    const skips = skipsLine(all);
+    if (skips && !approves(skips)('heavy-run'))
+      found.push(
+        refusal('heavy-run', `\`${skips.join(' ')}\` would skip the line of heavy runs: leave the variable out`),
+      );
+    for (const w of all) {
       const ok = approves(w);
       const gh = ghRule(w);
       if (gh && !ok(gh)) found.push(refusal(gh, `\`${w.join(' ')}\``));

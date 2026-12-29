@@ -86,6 +86,23 @@ test('an NgModule, a template named from the root and types that are not strict 
       /a\.ts:1: use inject\(\) instead of constructor injection/,
       parameter,
     );
+  // F-173-T27: only the class the framework builds; an error class or a helper beside it takes what it likes
+  for (const beside of [
+    'class Failed extends Error { constructor(readonly say: string) { super(say); } }',
+    'class Reader { constructor(private x: X) {} }',
+  ])
+    assert.equal(look({ ...strict, ...page(`${beside}\n@Injectable() class A {}`) }).status, 0, beside);
+  assert.match(
+    look({ ...strict, ...page('@Injectable() class A { constructor(x: X) { x.y(); } }') }).out,
+    /a\.ts:1: use inject\(\) instead of constructor injection/,
+  );
+  // JavaScript has no place to write a type: a config of JavaScript files alone may leave the implicit ones
+  const tests = (include) => ({
+    'tsconfig.tests.json': `{ "compilerOptions": { "noImplicitAny": false }, "include": ${include} }`,
+  });
+  assert.equal(look({ ...strict, ...tests('["test/*.mjs", "e2e/**/*.js"]'), ...page('') }).status, 0);
+  assert.match(look({ ...strict, ...tests('["test/*.mjs", "src/**/*.ts"]'), ...page('') }).out, /noImplicitAny is off/);
+  assert.match(look({ ...strict, ...tests('["test"]'), ...page('') }).out, /noImplicitAny is off/);
   assert.match(
     look({ ...strict, 'tsconfig.app.json': '{ "compilerOptions": { "strict": false } }', ...page('') }).out,
     /tsconfig\.app\.json: strict is off/,

@@ -516,6 +516,7 @@ export function checkRules(root) {
   const steps = procedureAnswers(root, lasting, {
     before: onMain(root, 'docs/rules-enforced.json', stamp.defaultBranch),
     beforeShared: onMain(root, 'core/tools/rules-enforced.json', stamp.defaultBranch),
+    isNew: (page) => git(root, 'cat-file', '-e', `origin/${stamp.defaultBranch ?? 'main'}:./${page}`).status !== 0,
     runs,
   });
   unanswered.push(...steps.problems);
