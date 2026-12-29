@@ -274,6 +274,26 @@ const left = async (t, dir, worker, more) => {
   return child;
 };
 
+test('a session that may not run ps says so, and stops waiting at its limit', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log'),
+    bin = join(dir, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'ps'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const child = await left(t, dir, forever);
+  const next = start(dir, node(write(log, 'b')), {
+    ...quick,
+    HARNESS_HEAVY_MINUTES: '0.03',
+    PATH: `${bin}:${process.env.PATH}`,
+  });
+  t.after(() => next.kill('SIGKILL'));
+  assert.equal(await next.ended, 75);
+  assert.match(next.said(), /cannot read ps/);
+  assert.match(next.said(), new RegExp(`group ${child.pid}\\b`), 'it names what is still there');
+  assert.equal(said(log), '', 'it never works beside it');
+  assert.equal(gone(child.pid), false, 'nor ends what may be somebody else’s');
+});
+
 test('a session that may not run ps waits for what is left, and never works beside it', async (t) => {
   const dir = folder(t),
     log = join(dir, 'log'),

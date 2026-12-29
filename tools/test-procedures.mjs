@@ -67,7 +67,7 @@ test('paragraphs, list items and table rows are instructions; code, titles and t
 test('a page with an answer for each instruction passes and is counted', () =>
   project((r) => {
     assert.deepEqual(r.problems, []);
-    assert.deepEqual(r.count, { instructions: 5, check: 1, judgement: 2, open: 0, text: 2 });
+    assert.deepEqual(r.count, { instructions: 5, check: 1, part: 0, judgement: 2, open: 0, text: 2 });
   }));
 test('a new or reworded instruction without an answer is refused, and the old answer is named', () =>
   project(
@@ -83,6 +83,32 @@ test('the harness answers its own pages; a project cannot make a check weaker', 
   project((r) => assert.match(r.problems.join(), /the harness answers "check" for this instruction/), {
     shared: good(),
     own: { [ids[1]]: { by: 'judgement', who: 'somebody who looks at it' } },
+  });
+});
+test('a check that refuses only a part names the rest and who judges it, and is counted by itself', () => {
+  const part = {
+    by: 'check',
+    check: 'tools/check-invented.mjs',
+    rest: 'whether the name is a good one',
+    who: 'the reviewer',
+  };
+  const own = (entry) => ({ own: { ...good(), [ids[1]]: entry } });
+  project((r) => {
+    assert.deepEqual(r.problems, []);
+    assert.deepEqual(r.count, { instructions: 5, check: 0, part: 1, judgement: 2, open: 0, text: 2 });
+  }, own(part));
+  project(
+    (r) => assert.match(r.problems.join(), /names no rest, or nobody who judges it/),
+    own({ ...part, who: undefined }),
+  );
+  project(
+    (r) => assert.match(r.problems.join(), /names no rest, or nobody who judges it/),
+    own({ ...part, rest: 'x' }),
+  );
+  // a project may not turn the harness's whole check into a part of one
+  project((r) => assert.match(r.problems.join(), /the harness checks this instruction in full/), {
+    shared: good(),
+    ...own(part),
   });
 });
 test("the harness's own open instructions are counted, and there are never more than on 2026-12-29", () => {
