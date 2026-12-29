@@ -18,6 +18,7 @@ const env = {
   GIT_COMMITTER_NAME: 'test',
   GIT_COMMITTER_EMAIL: 'test@example.com',
 };
+env.TMPDIR = '/nowhere'; // these repositories stand for real ones: the guard leaves trials in the temp folder alone
 for (const k of ['CI', 'HARNESS_HOME', 'GITHUB_ACTIONS', 'HARNESS_GUARD_ALLOW']) delete env[k];
 
 const git = (cwd, ...args) =>
@@ -736,10 +737,21 @@ test('F-166-T01: no edit and no commit by an agent in a primary checkout that ha
   assert.equal(edit(join(dir, 'notes/a.txt')).code, 0, "what git ignores is nobody's work");
   assert.equal(edit(join(lane, 'a.txt')).code, 0, 'its own worktree');
   assert.equal(edit(join(dir, 'a.txt'), dir, { HARNESS_GUARD_ALLOW: 'primary-edit' }).code, 0);
+  git(dir, 'branch', 'old');
   for (const command of [
     'git commit -am x',
-    'git switch other',
+    'git switch old',
+    'git switch -c other',
+    'git checkout old',
     'git checkout -b other',
+    'git checkout -bother',
+    'git checkout -t origin/x',
+    'git merge old',
+    'git cherry-pick old',
+    'git revert HEAD',
+    'git rebase old',
+    'git reset --hard old',
+    'gh pr checkout 12',
     `git -C "${dir}" commit -m x`,
   ])
     assert.equal(call(command).code, 2, command);
@@ -749,10 +761,17 @@ test('F-166-T01: no edit and no commit by an agent in a primary checkout that ha
     'git fetch',
     'git log --grep commit',
     'git checkout -- a.txt',
+    'git checkout a.txt',
+    'git switch main',
+    'git checkout main',
+    'git merge --ff-only origin/main',
+    'git merge --abort',
     `cd "${lane}" && git commit -am x`,
+    `cd "${lane}" && gh pr checkout 12`,
   ])
     assert.equal(call(command).code, 0, command);
   assert.equal(call('HARNESS_GUARD_ALLOW=primary-edit git commit -am x').code, 0);
+  assert.equal(edit(join(dir, 'a.txt'), dir, { TMPDIR: tmpdir() }).code, 0, 'a clone in the temp folder is a trial');
   rmSync(join(dir, '.harness.json'));
   assert.equal(edit(join(dir, 'a.txt')).code, 0, 'a project without the harness has other rules');
 });

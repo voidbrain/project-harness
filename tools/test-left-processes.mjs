@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { leftProcesses, ofSession, parseLsof } from '../core/tools/left-processes.mjs';
+import { leftProcesses, ofSession, parseLsof, stopAll } from '../core/tools/left-processes.mjs';
 
 const tree = '/work/project.worktrees/job-1';
 
@@ -64,6 +64,7 @@ test('F-173-T11: at the end of a session only what that session started in a wor
     12: 'node lander.mjs',
     13: 'node viewer.js CLAUDE_CODE_SESSION_ID=mine',
     14: 'node x.js CLAUDE_CODE_SESSION_ID=mine2',
+    15: 'tmux CLAUDE_CODE_SESSION_ID=mine',
     20: 'claude CLAUDE_CODE_SESSION_ID=mine',
   };
   const processes = [
@@ -72,6 +73,7 @@ test('F-173-T11: at the end of a session only what that session started in a wor
     { pid: 12, parent: 1, cwd: tree, command: 'node' },
     { pid: 13, parent: 1, cwd: '/work/project', command: 'node' },
     { pid: 14, parent: 1, cwd: tree, command: 'node' },
+    { pid: 15, parent: 1, cwd: tree, command: 'tmux' },
     { pid: 20, parent: 1, cwd: tree, command: 'claude' },
     { pid: 50, parent: 20, cwd: tree, command: 'node' },
   ];
@@ -98,7 +100,7 @@ test(
         stdio: 'ignore',
       });
     const mine = start('end-test-mine'),
-      other = start('end-test-other');
+      other = start('end-test-other', 'CLAUDE_CODE_SESSION_ID=end-test-mine'); // named in its arguments only
     try {
       const ended = new Promise((done) => mine.on('exit', (code, signal) => done(signal)));
       const tool = fileURLToPath(new URL('../core/tools/left-processes.mjs', import.meta.url));
@@ -107,7 +109,7 @@ test(
           encoding: 'utf8',
           input: JSON.stringify({ hook_event_name: 'SessionEnd', session_id: 'end-test-mine', reason }),
         });
-      assert.equal(run('clear').stdout, '', 'the conversation goes on');
+      assert.match(run('clear').stdout, /0 stopped/, 'the conversation goes on');
       assert.equal(mine.exitCode, null);
       assert.match(run('prompt_input_exit').stdout, new RegExp(`stopped ${mine.pid} `));
       assert.equal(await ended, 'SIGTERM');
@@ -120,3 +122,18 @@ test(
     }
   },
 );
+
+test('F-173-T11: a process that ends during the clean-up does not cancel it, and odd input stops nothing', () => {
+  const tried = [];
+  const gone = (pid) => {
+    tried.push(pid);
+    if (pid === 1) throw Object.assign(Error('gone'), { code: 'ESRCH' });
+  };
+  assert.deepEqual(stopAll([{ pid: 1 }, { pid: 2 }], gone), [{ pid: 2 }]);
+  assert.deepEqual(tried, [1, 2]);
+  const tool = fileURLToPath(new URL('../core/tools/left-processes.mjs', import.meta.url));
+  for (const input of ['', 'null', '{', '{"session_id":5}', '{}']) {
+    const r = spawnSync(process.execPath, [tool, '--session-end'], { encoding: 'utf8', input });
+    assert.deepEqual([r.status, r.stdout, r.stderr], [0, 'Session end: 0 stopped.\n', ''], input);
+  }
+});
