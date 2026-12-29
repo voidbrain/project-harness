@@ -1,19 +1,36 @@
 // What a change can't get past: the commands that the workflows run on it and whose failure stops them, and the package
 // scripts they reach (F-173). check-rules.mjs asks this whether a check really runs.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-// a condition that is never met: false in any spelling, or an event GitHub does not send
-const EVENTS =
-  'push|pull_request|pull_request_target|merge_group|schedule|workflow_dispatch|workflow_call|workflow_run|release';
-const NEVER = {
-  test: (text) =>
-    /continue-on-error:\s*(?!false)\S/.test(text) ||
-    /(?:^|\s)if:\s*(?:\$\{\{)?\s*['"]?\s*false\b/.test(text) ||
-    [...text.matchAll(/(?:^|\s)if:\s*[^\n]*?github\.event_name\s*==\s*'([^']*)'/g)].some(
-      ([, name]) => !new RegExp(`^(?:${EVENTS})$`).test(name),
-    ),
-};
+// what a change or its merge sends; the clock and a person's click do not judge it
+const CHANGE = ['push', 'pull_request', 'pull_request_target', 'merge_group', 'workflow_call'];
+/** Whether a condition can hold for one of `events`, as far as its text says: any part of an "or" that may is enough. */
+export function mayRun(condition, events = CHANGE) {
+  const text = condition
+    .trim()
+    .replace(/^(['"])(.*)\1$/, '$2')
+    .replace(/^\$\{\{|\}\}$/g, '')
+    .trim();
+  return text.split('||').some((part) => {
+    if (/(?:^|&&|\()\s*(?:false|0|''|failure\(\)|cancelled\(\))\s*(?:$|&&|\))/i.test(part)) return false;
+    const named = [...part.matchAll(/github\.event_name\s*==\s*["']([^"']*)["']/g)].map(([, name]) => name);
+    return named.every((name) => events.includes(name));
+  });
+}
+const dead = (lines, events) =>
+  lines.some((l) => /^\s*(?:- )?continue-on-error:\s*(?!false)\S/.test(l)) ||
+  lines.some((l, i) => {
+    const m = /^\s*(?:- )?if:\s*(?:([|>])[+-]?\s*$)?(.*)$/.exec(l);
+    if (!m) return false;
+    const more = [];
+    if (m[1])
+      for (const x of lines.slice(i + 1))
+        if (indent(x) > indent(l)) more.push(x.trim());
+        else break;
+    return !mayRun([m[2], ...more].join(' '), events);
+  });
 const indent = (line) => line.length - line.trimStart().length;
 
 /** The parts of a list of lines that start at its smallest indentation where `starts` holds: jobs, or steps. */
@@ -90,30 +107,59 @@ export function triggers(lines) {
     );
 }
 
+const matcher = (glob) =>
+  new RegExp(
+    `^${glob
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\*\*\/?/g, '\0')
+      .replace(/\*/g, '[^/]*')
+      .replaceAll('\0', '.*')}$`,
+  );
+/** Whether an event's filter lets no change through: branches without the default one, or paths no file here has. */
+function narrowed(lines, event, { branch = 'main', files = [] } = {}) {
+  const at = lines.findIndex((l) => new RegExp(`^\\s+["']?${event}["']?:\\s*$`).test(l));
+  if (at < 0) return false;
+  const rest = lines.slice(at + 1);
+  const end = rest.findIndex((l) => l.trim() && indent(l) <= indent(lines[at]));
+  const block = (end < 0 ? rest : rest.slice(0, end)).join('\n');
+  const list = (key) => {
+    const m = new RegExp(`^\\s+${key}:\\s*(?:\\[([^\\]]*)\\]|((?:\\n\\s+- .*)+))`, 'm').exec(block);
+    return (
+      m &&
+      (m[1] ?? m[2])
+        .split(m[1] === undefined ? /\n\s+- / : ',')
+        .map((x) => x.trim().replace(/^["']|["']$/g, ''))
+        .filter(Boolean)
+    );
+  };
+  const branches = list('branches');
+  if (branches && !branches.some((b) => matcher(b).test(branch))) return true;
+  const paths = list('paths')?.filter((p) => !p.startsWith('!'));
+  return Boolean(paths && files.length && !files.some((f) => paths.some((p) => matcher(p).test(f))));
+}
+
 /**
  * The commands of one workflow that can stop a change: its steps' `run:` texts, as far as they may not fail. One that
  * only the clock starts counts when "mainWorkflows" watches it (`watched`); one that only a person starts never does.
  */
-function commands(text, watched) {
+function commands(text, watched, here) {
   const lines = text
     .replaceAll('\r', '')
     .split('\n')
     .filter((l) => !/^\s*#/.test(l));
   const by = triggers(lines);
-  if (
-    !by.some((t) => ['push', 'pull_request', 'pull_request_target', 'merge_group', 'workflow_call'].includes(t)) &&
-    !(watched && by.includes('schedule'))
-  )
-    return [];
+  const events = by.filter((t) => CHANGE.includes(t) && !narrowed(lines, t, here));
+  if (watched && by.includes('schedule')) events.push('schedule');
+  if (!events.length) return [];
   const from = lines.findIndex((l) => /^jobs:/.test(l));
   const jobs = lines.slice(from + 1, from + 1 + [...lines.slice(from + 1), 'x:'].findIndex((l) => /^\S/.test(l)));
   const out = [];
   for (const job of parts(jobs, () => true)) {
     const k = job.findIndex((l) => /^\s*steps:/.test(l));
-    if (k < 0 || NEVER.test(job.slice(0, k).join('\n'))) continue;
+    if (k < 0 || dead(job.slice(0, k), events)) continue;
     const listed = job.slice(0, k).join('\n'); // a matrix names the scripts that `npm run ${{ matrix.x }}` runs
     for (const step of parts(job.slice(k + 1), (l) => /^\s*- /.test(l))) {
-      if (NEVER.test(step.join('\n'))) continue;
+      if (dead(step, events)) continue;
       const at = step.findIndex((l) => /^\s*(?:- )?run:/.test(l));
       if (at < 0) continue;
       const own = indent(step[at].replace('- ', '  '));
@@ -136,8 +182,10 @@ function commands(text, watched) {
 export function reached(root, scripts, stamp = {}) {
   const dir = join(root, '.github/workflows');
   const flows = existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)) : [];
+  const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const here = { branch: stamp.defaultBranch ?? 'main', files: (listed.stdout ?? '').split('\0').filter(Boolean) };
   let run = flows
-    .flatMap((f) => commands(readFileSync(join(dir, f), 'utf8'), stamp.mainWorkflows?.includes(f)))
+    .flatMap((f) => commands(readFileSync(join(dir, f), 'utf8'), stamp.mainWorkflows?.includes(f), here))
     .join('\n');
   const names = new Set();
   for (let more = true; more;) {

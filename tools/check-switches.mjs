@@ -78,6 +78,7 @@ export function hookWorks(root) {
       encoding: 'utf8',
       input: JSON.stringify(input),
       timeout: 20_000,
+      maxBuffer: 16 * 1024 * 1024,
     });
     seen.set(command, event === 'PreToolUse' ? r.status === 2 : /^Session end: /m.test(r.stdout ?? ''));
     return seen.get(command);

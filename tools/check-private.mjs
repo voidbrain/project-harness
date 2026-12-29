@@ -25,10 +25,17 @@ const SECRETS = {
   'Google key': /\bAIza[\w-]{35}\b/g,
   'Slack token': /\bxox[abprs]-[\w-]{20,}/g,
   'Telegram token': /\b\d{8,10}:AA[\w-]{32,33}\b/g,
+  'OpenAI key': /\bsk-(?:proj|svcacct|admin|or-v1)-[\w-]{32,}/g,
+  'Stripe key': /\b[sr]k_live_[A-Za-z0-9]{20,}/g,
+  'npm token': /\bnpm_[A-Za-z0-9]{36}\b/g,
+  'Hugging Face token': /\bhf_[A-Za-z0-9]{30,}\b/g,
+  'Tailscale key': /\btskey-[a-z]+-[\w-]{16,}/g,
+  'signed token': /\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{20,}/g,
 };
 const PERSONAL = {
   'e-mail address': /\b[\w.+-]+@(?:[\w-]+\.)+[a-z]{2,}\b/gi,
-  'private network address': /(?<![\d.])(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\d.])/g,
+  'private network address':
+    /(?<![\d.])(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|100\.(?!64\.0\.)(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?![\d.])/g,
   'tailnet name': /\b[\w-]+\.tail[\w]+\.ts\.net\b/gi,
   // a serial has no shape of its own: a value with four digits or more behind its label or adb -s; an iPhone's has one
   'device serial':
@@ -36,13 +43,16 @@ const PERSONAL = {
 };
 // a placeholder: one character repeated, or the digits or letters in order
 const PLACEHOLDER = /(.)\1{5}|1234567|abcdefg|emulator-/i;
+// 100.64.0.x is how a tailnet address is written in an example
 // addresses nobody receives mail at, and the forms Git and package tools use
 const INVENTED =
   /@(?:[\w-]+\.)*(?:example(?:\.(?:com|org|net))?|test|invalid|localhost|local|noreply\.github\.com|anthropic\.com)$|^(?:git|noreply|no-reply)@/i;
 // a latitude beside a longitude, at four decimals or finer (about ten metres)
 const PLACE =
-  /\blat(?:itude)?\b["']?\s*[:=]\s*(-?\d{1,2}\.\d{4,})[^\n]{0,40}?\b(?:lng|lon|long|longitude)\b["']?\s*[:=]\s*(-?\d{1,3}\.\d{4,})/gi;
+  /\blat(?:itude)?\b["']?\s*[:=]\s*(-?\d{1,2}\.\d{4,})[^\d]{0,40}?\b(?:lng|lon|long|longitude)\b["']?\s*[:=]\s*(-?\d{1,3}\.\d{4,})/gi;
 
+// the same as a bare pair, at five decimals or finer; longitude first is how GeoJSON has it
+const PAIR = /[[(]\s*(-?\d{1,3}\.\d{5,})\s*,\s*(-?\d{1,3}\.\d{5,})\s*[\])]/g;
 const places = cfg.places ?? [];
 const near = (lat, lng) =>
   places.some((p) => {
@@ -54,7 +64,7 @@ const near = (lat, lng) =>
 /** An invented key gives itself away: a few characters repeated, or a run where none comes twice (the alphabet). */
 export function invented(key) {
   const body = key.replace(
-    /^(?:gh[pousr]_|github_pat_|sk-ant-[a-z0-9]+-|AKIA|ASIA|AIza|xox[abprs]-|\d+:AA|-----[^-]+-----)/,
+    /^(?:gh[pousr]_|github_pat_|sk-ant-[a-z0-9]+-|sk-(?:proj|svcacct|admin|or-v1)-|[sr]k_live_|npm_|hf_|tskey-[a-z]+-|AKIA|ASIA|AIza|xox[abprs]-|\d+:AA|-----[^-]+-----)/,
     '',
   );
   const distinct = new Set(body).size;
@@ -73,6 +83,12 @@ export function hits(text) {
       if (!fine) add(kind, m.index);
     }
   for (const m of text.matchAll(PLACE)) if (!near(Number(m[1]), Number(m[2]))) add('real place', m.index);
+  for (const m of text.matchAll(PAIR)) {
+    const line = text.slice(text.lastIndexOf('\n', m.index) + 1, m.index);
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    if (/coord|geo|\blat|\blng|\blon|gps|position|\bhome|\bplace|\bspot|origin/i.test(line))
+      if (Math.abs(a) <= 90 && Math.abs(b) <= 180 && !near(a, b) && !near(b, a)) add('real place', m.index);
+  }
   return out;
 }
 
@@ -86,6 +102,9 @@ for (const file of tracked.split('\0').filter(Boolean)) {
   if (!info.isFile() || info.size > MAX) continue;
   const text = readFileSync(full, 'utf8');
   if (text.includes('\0')) continue;
+  // a file of settings for one machine: its example has another name
+  if (/(?:^|\/)\.env(?:\.(?!example|sample|template)[\w.]+)?$/.test(file) && /^\s*\w+=\S/m.test(text))
+    problems.push(`${file}: a file with a machine's settings: keep it out of Git, and commit .env.example`);
   for (const h of hits(text)) {
     const key = `${file}\n${h.kind}`;
     found.set(key, [...(found.get(key) ?? []), h.line]);

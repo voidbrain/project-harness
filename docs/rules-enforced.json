@@ -2,6 +2,11 @@
   "version": 1,
   "open": 0,
   "rules": {
+    "45422927": {
+      "rule": "an audit covers template text, tools, procedure, the projects that apply it, and",
+      "by": "judgement",
+      "who": "the auditor, and the owner who reads the audit"
+    },
     "ebae4cae": {
       "rule": "**Template files** (`core/`, `angular/`, `solution/`) versus this repository's o",
       "by": "text",
@@ -26,11 +31,6 @@
       "rule": "A removed rule goes from every file that mentions it: no dead template text.",
       "by": "judgement",
       "who": "the independent reviewer of the pull request"
-    },
-    "45422927": {
-      "rule": "an audit covers template text, tools, procedure, the projects that apply it, and",
-      "by": "judgement",
-      "who": "the auditor, and the owner who reads the audit"
     },
     "9da804b6": {
       "rule": "This block is `core/AGENTS.md`'s, word for word, plus the lines marked as this r",
@@ -79,6 +79,163 @@
       "by": "check",
       "check": "check:switches",
       "proof": "tools/test-check-switches.mjs"
+    },
+    "5f980218": {
+      "rule": "`core/`, `angular/` and `solution/` are **template files**: what projects receiv",
+      "by": "text",
+      "why": "It says what the folders are"
+    },
+    "9d197565": {
+      "rule": "The shared `skills/` entry point delegates to APPLY and does not own procedure. ",
+      "by": "text",
+      "why": "It says whose files those are"
+    },
+    "555391af": {
+      "rule": "`core/` must stay true for any project: no stack, product or person in it. A sta",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "c556469a": {
+      "rule": "Every file a project receives is listed in `core/.harness.json` or a stack fragm",
+      "by": "check",
+      "check": "check:template",
+      "proof": "tools/test-rules-enforced.mjs"
+    },
+    "e12ba91d": {
+      "rule": "Placeholders are `{{NAME}}`; instructions to the applying agent are `<!-- harnes",
+      "by": "text",
+      "why": "It explains two marks; APPLY.md, \"Validate\", holds the rule"
+    },
+    "201873d4": {
+      "rule": "Lesson: the first marginalia-wars application found that subagent files and an E",
+      "by": "text",
+      "why": "It tells what happened; APPLY.md holds the rule"
+    },
+    "12cb0cfa": {
+      "rule": "`tools/check-backlog.mjs`, `check-freshness.mjs`, `check-harness.mjs` and `ci-st",
+      "by": "check",
+      "check": "check:template",
+      "proof": "tools/test-rules-enforced.mjs"
+    },
+    "0f14cd35": {
+      "rule": "A copied tool never carries a project setting: settings live in `.harness.json` ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "f0535576": {
+      "rule": "A tool's main-module check compares real paths: `realpathSync(fileURLToPath(impo",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-main-module.mjs"
+    },
+    "100b8643": {
+      "rule": "Optional dependency graphs read active and archived records; active reopened rec",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-backlog-dependencies.mjs"
+    },
+    "a068446b": {
+      "rule": "Copied tools read their settings from the project's `.harness.json`, and work wh",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-new.mjs"
+    },
+    "810b2c8c": {
+      "rule": "`check-harness` reports warnings; `check-freshness` fails required maintenance e",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-tools.mjs"
+    },
+    "a617124b": {
+      "rule": "`check-harness` compares against release **tags** only, after fetching them from",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-tools.mjs"
+    },
+    "5b2ba796": {
+      "rule": "Forked files (`forked` in `.harness.json`) are merged three-way with `git merge-",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-tools.mjs"
+    },
+    "27d17fc3": {
+      "rule": "`tools/test-tools.mjs` proves the copied tools on throwaway git repositories (a ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "79f5ba48": {
+      "rule": "Lesson (B-001): an archiving script that opened the archive for writing before r",
+      "by": "check",
+      "check": "check:backlog",
+      "proof": "tools/test-tools.mjs"
+    },
+    "9dd6a986": {
+      "rule": "Releases are versioned as the CHANGELOG says, regardless of file type: major whe",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "8f9b6836": {
+      "rule": "APPLY.md is followed literally by agents: every step names its command or file, ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "0499bc86": {
+      "rule": "The canonical shared `apply-harness` skill is `skills/apply-harness/SKILL.md` an",
+      "by": "text",
+      "why": "It says where the skill is and whose copies are not ours"
+    },
+    "854a89e7": {
+      "rule": "Lesson (B-001, F-006, B-002): release records waited for \"both projects report i",
+      "by": "text",
+      "why": "It tells what happened; BACKLOG-RULES holds the rule"
+    },
+    "ae0320ef": {
+      "rule": "Lesson (F-095, 2026-11-25): a release chained onto `merge-when-green.mjs` with `",
+      "by": "text",
+      "why": "It tells what happened; AGENTS.md, \"Releasing\", holds the rule"
+    },
+    "9f476c47": {
+      "rule": "Catalogue entries are cached, dated guidance. Stack detection produces candidate",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "b6ca1bcf": {
+      "rule": "Project selections explicitly override matching solution selections; credentials",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "c9c4d747": {
+      "rule": "A coordinator owns integration acceptance; components own implementation. Use re",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "c2da0e6b": {
+      "rule": "Fixture tests own their fake sources and mock registry/GitHub responses. No real",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "7e3ce9a1": {
+      "rule": "`core/tools/reconcile-preview.mjs` is read-only; fixture tests compare source/pr",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-maintenance.mjs"
+    },
+    "bdedafc7": {
+      "rule": "Maintenance enforcement (3.0): check inputs/policy hashes, age and owned outcome",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-maintenance.mjs"
+    },
+    "dc6faf10": {
+      "rule": "Scope-aware audits: core/tools/check-audits.mjs owns area/result validation and ",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-audits.mjs"
+    },
+    "7ed4f7d7": {
+      "rule": "The ownership review checks the Issue, next action and closure, including detail",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
     }
   },
   "without": {

@@ -31,6 +31,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { decision, hiddenCopies, loosened, prose as looseRules } from './tighter.mjs';
 import { reached, triggers } from './ci-commands.mjs';
 
 export const START = '<!-- safety:start -->',
@@ -121,20 +122,21 @@ const onMain = (root, path, branch = 'main') => {
   }
 };
 
+/** The pages that hold a project's rules: AGENTS.md, and docs/agents/areas*.md and areas/. */
+const ruleFiles = (root, agentsPath) => {
+  const pages = (dir, named) =>
+    (existsSync(join(root, dir)) ? readdirSync(join(root, dir)) : [])
+      .filter((f) => named.test(f))
+      .sort()
+      .map((f) => `${dir}/${f}`);
+  return [agentsPath, ...pages('docs/agents', /^areas.*\.md$/), ...pages('docs/agents/areas', /\.md$/)];
+};
+
 /** What stands behind each rule, and what is wrong with the answers. */
 export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   const scripts = json(join(root, 'package.json'))?.scripts ?? {};
   const { run, names } = reached(root, scripts, stamp);
-  const areas = join(root, 'docs/agents/areas');
-  const files = [
-    agentsPath,
-    ...(existsSync(areas)
-      ? readdirSync(areas)
-          .filter((f) => f.endsWith('.md'))
-          .sort()
-          .map((f) => `docs/agents/areas/${f}`)
-      : []),
-  ];
+  const files = ruleFiles(root, agentsPath);
   const given = json(join(root, 'tools/rules-enforced.json')) ?? {};
   const shared = given.rules ?? {};
   const own = json(join(root, 'docs/rules-enforced.json')) ?? {};
@@ -175,6 +177,8 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
       list.push({ id, file, rule, entry });
       if (seen.has(id)) continue;
       seen.add(id);
+      if (own.rules?.[id] && shared[id]?.by === 'check' && !same(shared[id], entry) && entry.by !== 'check')
+        say('the harness has a check for this rule, and the answer here is weaker:');
       if (!entry)
         say('nothing stands behind this rule (docs/rules-enforced.json; node tools/check-rules.mjs --write):');
       else if (entry.by === 'check') {
@@ -264,6 +268,12 @@ export function dormant(root, stamp) {
     'audit.dependencies': stamp.audit?.dependencies === 'enforce',
     sourceSize: !!stamp.sourceSize,
     mainWorkflows: Array.isArray(stamp.mainWorkflows) && !unwatched(root, stamp.mainWorkflows).length,
+    // which repositories derive from this one: [] when none does (a master never waits on them)
+    'workItems.derivedRepositories': !stamp.workItems?.enabled || stamp.workItems.derivedRepositories !== undefined,
+    'audit.enforce': !stamp.audit || stamp.audit.enforce === true,
+    'reviews.token': !!stamp.reviews?.token,
+    'reviews.architecture': !!stamp.reviews?.architecture,
+    'reviews.skills': !!stamp.reviews?.skills,
     'workItems.categoryRequired': !stamp.workItems?.enabled || stamp.workItems.categoryRequired === true,
     coverage: !!coverage,
     ...(coverage && { 'coverage.enforce': stamp.coverage.enforce === true }),
@@ -282,7 +292,11 @@ export function dormant(root, stamp) {
   if (stamp.sourceSize?.maxLines > 1000) on.sourceSize = false; // a budget nothing reaches is none
   for (const [name, command] of Object.entries(scripts))
     // check:harness reads the template's clone, which CI has not; what CI can see of it is changedCopies, below
-    if (name.startsWith('check:') && name !== 'check:harness' && !bundle(command)) on[name] = names.has(name);
+    if (/^(?:check:|lint$|format:check$)/.test(name) && name !== 'check:harness' && !bundle(command))
+      on[name] = names.has(name);
+  // a check that every project of these stacks has, and this one not even as a script
+  for (const name of [...(given?.checks?.core ?? []), ...(stamp.stacks ?? []).flatMap((s) => given?.checks?.[s] ?? [])])
+    if (!(name in scripts)) on[name] = false;
   const off = stamp.off ?? {};
   const problems = [];
   const say = (text) => problems.push(`.harness.json: ${text}`);
@@ -299,9 +313,9 @@ export function dormant(root, stamp) {
       continue;
     }
     if (why.step === undefined) {
-      if (!String(why.decided ?? '').trim())
+      if (!decision(why))
         say(
-          `${key} is off without an end: name the open "step" that switches it on, or who "decided" that it stays off`,
+          `${key} is off without an end: name the open "step" that switches it on, or why in words and who "decided" on which day that it stays off`,
         );
       continue;
     }
@@ -381,11 +395,7 @@ function changedCopies(root, stamp) {
     const known = list.files?.[source];
     if (known && !existsSync(join(root, path)))
       problems.push(`.harness.json: "copied" names ${path}, which is not here`);
-    if (
-      !known ||
-      String(stamp.forked?.[path]?.why ?? stamp.forked?.[path] ?? '').trim() ||
-      !existsSync(join(root, path))
-    )
+    if (!known || words(stamp.forked?.[path]?.why ?? stamp.forked?.[path], 4) || !existsSync(join(root, path)))
       continue;
     if (
       createHash('sha256')
@@ -425,7 +435,7 @@ export function bugsWithoutTest(root, branch = 'main') {
     }
     const text = JSON.stringify(task);
     const tests = text.match(/[\w@./-]+\.[a-z]{2,4}\b/g) ?? [];
-    if (/No test: *[^\s"…<]/.test(text)) continue;
+    if (words(/No test:([^"]*)/.exec(text)?.[1], 4)) continue;
     if (tests.some((p) => TEST_FILE.test(p) && existsSync(join(root, p.replace(/^\.\//, ''))))) continue;
     problems.push(
       `${file}: ${task.id}: a repaired bug names the test that keeps it repaired (its path, in acceptance or evidence), or "No test: why none can show it"`,
@@ -505,7 +515,19 @@ export function checkRules(root) {
       json(join(root, 'tools/rules-enforced.json'))?.safety,
       agentsPath,
     ),
-    ...(existsSync(join(root, '.harness.json')) ? [...dormant(root, stamp), ...changedCopies(root, stamp)] : []),
+    ...(existsSync(join(root, '.harness.json'))
+      ? [
+          ...dormant(root, stamp),
+          ...changedCopies(root, stamp),
+          ...hiddenCopies(root, stamp, Object.keys(json(join(root, 'tools/harness-files.json'))?.files ?? {})),
+          ...loosened(root, stamp),
+        ]
+      : []),
+    ...ruleFiles(root, agentsPath).flatMap((f) =>
+      looseRules(readFileSync(join(root, f), 'utf8'), json(join(root, 'tools/rules-enforced.json'))?.prose ?? []).map(
+        (p) => `${f}: ${p}`,
+      ),
+    ),
     ...withoutJudgement(root),
     ...bugsWithoutTest(root, stamp.defaultBranch),
   );

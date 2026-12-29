@@ -177,5 +177,8 @@
       "by": "judgement",
       "who": "the owner"
     }
-  }
+  },
+  "prose": [
+    "**What the agent does on its own, and what it asks first.** These rules load with this file in every session; the procedures below are read when they apply, never in place of these rules."
+  ]
 }
