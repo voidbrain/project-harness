@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T18",
+  "parent": "F-173",
+  "title": "Coverage of the harness's own tools is measured and may not fall",
+  "goal": "The tools every project trusts are tested as far as is known",
+  "status": "implemented",
+  "acceptance": [
+    "The first measurement is the floor, docs/agents/coverage.json; CI refuses a drop of more than one point. Test: tools/test-coverage-v8.mjs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/coverage-v8.mjs",
+    "package.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 735,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

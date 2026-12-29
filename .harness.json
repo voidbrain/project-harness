@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.16.0",
+  "version": "15.0.0",
   "stacks": [
     "core"
   ],
@@ -42,7 +42,12 @@
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
     "tools/guard.mjs": "core/tools/guard.mjs",
+    "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
+    "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
+    "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
+    "tools/rules-enforced.json": "core/tools/rules-enforced.json",
+    "tools/harness-files.json": "core/tools/harness-files.json",
     "docs/agents/change-impact.md": "core/docs/agents/change-impact.md",
     "tools/behaviour.mjs": "core/tools/behaviour.mjs",
     "tools/browser-coverage.mjs": "core/tools/browser-coverage.mjs",
@@ -86,6 +91,20 @@
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
   },
   "forked": {},
+  "sourceSize": {
+    "maxLines": 600
+  },
+  "mainWorkflows": [
+    "backlog-views.yml",
+    "ci.yml",
+    "maintenance.yml"
+  ],
+  "coverage": {
+    "summary": "coverage/coverage-summary.json",
+    "folders": ["core/tools/"],
+    "drop": 1,
+    "enforce": true
+  },
   "freshness": {
     "auditDays": 7
   },
@@ -351,7 +370,8 @@
   },
   "audit": {
     "days": 7,
-    "enforce": true
+    "enforce": true,
+    "dependencies": "enforce"
   },
   "rules": {
     "agents": "AGENTS.md",
@@ -429,6 +449,7 @@
     ]
   },
   "workItems": {
+    "derivedRepositories": "*",
     "enabled": true,
     "views": "built",
     "layout": "docs/work/layout.json",

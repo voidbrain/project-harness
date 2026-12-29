@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-173-T05",
+  "parent": "F-173",
+  "title": "A copied file changed in a project fails there",
+  "goal": "Projects see offline what they changed; a fork says why",
+  "status": "implemented",
+  "acceptance": [
+    "Test: tools/test-rules-enforced.mjs; tools/harness-files.mjs writes the lists and check:template refuses stale ones"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-rules.mjs",
+    "tools/harness-files.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 735,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "agent-speed"
+  ]
+}

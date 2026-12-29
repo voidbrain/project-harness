@@ -33,3 +33,14 @@ test("F-149-T03: this repository's ledger header names the newest reconciliation
     new RegExp(`^Current work ledger, reviewed .* \`${shas.at(-1)}\`\\. `),
   );
 });
+
+// F-173-T02: an open answer of the harness names a step of this repository that is still open.
+test('F-173-T02: each open rule of the harness has its open step here', () => {
+  const repo = resolve(import.meta.dirname, '..');
+  const { rules } = JSON.parse(readFileSync(join(repo, 'core/tools/rules-enforced.json'), 'utf8'));
+  for (const [id, { by, step }] of Object.entries(rules)) {
+    if (by !== 'open') continue;
+    const { status } = JSON.parse(readFileSync(join(repo, `docs/work/tasks/${step}.json`), 'utf8'));
+    assert.ok(!['implemented', 'verified', 'closed'].includes(status), `${id}: ${step} is ${status}`);
+  }
+});

@@ -224,6 +224,13 @@ for (const p of checkRules(join(root, 'core')).problems) problems.push(`core/${p
   problems.push(...safetyBlockDrift(read('AGENTS.md'), read('core/AGENTS.md')));
 }
 
+// 7c. the lists a project compares itself with are this release's (F-173-T05)
+{
+  const { harnessLists } = await import(new URL('./harness-files.mjs', import.meta.url).href);
+  for (const [path, text] of Object.entries(harnessLists()))
+    if (read(path) !== text) problems.push(`${path} is stale: node tools/harness-files.mjs`);
+}
+
 // 8. every npm script a core procedure names exists where adoption gets it from
 {
   const have = new Set([
