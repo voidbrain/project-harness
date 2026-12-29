@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-173-T28",
+  "parent": "F-173",
+  "title": "Work copies stand in jobs/<project>/<name>, set in one place",
+  "goal": "Every folder an agent works in is in one known place, and nothing loose is lost or forgotten",
+  "status": "planned",
+  "acceptance": [
+    "The owner, 2026-12-29: \"order please. what about a jobs folder (and a folder for each proj) with all this folders you need?\"",
+    "One setting in .harness.json names the folder of work copies (default ../jobs/<project>); new.mjs (worktree, brief, night), worktree-sweep.mjs, guard.mjs and the pages read only that setting",
+    "Copies in the old <project>.worktrees folder are still read, swept and guarded until it is empty; nothing at work is moved",
+    "The logs of a job go into its own folder",
+    "The sweep says for each copy it keeps why, and names loose files in both places",
+    "A check refuses a page or folder put loose in docs/design, and one that no record names; the setting names the subjects",
+    "Failing tests first; macOS, Linux and Windows",
+    "NERV's half is nerv:F-278-T08 and nerv:F-278-T09 (nerv pull request 3068)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/new.mjs",
+    "core/tools/worktree-sweep.mjs",
+    "core/tools/guard.mjs",
+    "core/.harness.json",
+    ".harness.json",
+    "core/docs/agents/parallel-work.md",
+    "core/docs/agents/parallel-work-landing.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "5 h agent",
+    "basis": "Estimated 2026-12-29. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 5,
+    "baselineAgentHours": 5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 750,
+      "note": "planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}
