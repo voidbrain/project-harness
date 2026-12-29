@@ -30,7 +30,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 738,
+      "note": "opened by NERV from coding/f-173-t19-62866caa"
+    }
+  ],
   "areas": [
     "agent-speed"
   ]
