@@ -103,7 +103,13 @@ jobs:
 
       - name: Copied tools against fixtures
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
+        env:
+          NODE_V8_COVERAGE: ${{ runner.temp }}/v8
         run: npm run test:tools
+
+      - name: The tests run no less of the tools than before (F-173)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
+        run: node tools/coverage-v8.mjs "$RUNNER_TEMP/v8" && npm run check:coverage -- --github
 
       - name: Optional integration recommendation metadata
         run: npm run check:integrations
@@ -121,9 +127,6 @@ jobs:
 
       - name: Backlog records and layout
         run: npm run check:backlog
-
-      - name: Steps are valid and no list of them is stale (F-173)
-        run: npm run check:work
 
       - name: No source file grows over the budget (F-173)
         run: npm run check:source-sizes

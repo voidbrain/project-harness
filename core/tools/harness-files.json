@@ -130,7 +130,7 @@
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f",
     "core/tools/check-pr-record.mjs": "6cc4633071fdbf52",
     "core/tools/check-rules.mjs": "b45e2b6f1034b24f",
-    "core/tools/check-source-sizes.mjs": "2d30ec860ec71cbf",
+    "core/tools/check-source-sizes.mjs": "3f7dc5eb6f59a76b",
     "core/tools/check-tooling.mjs": "be37994f5775b5de",
     "core/tools/ci-status.mjs": "48072c8a52b2a813",
     "core/tools/code-map.mjs": "eea8d686de4a9d48",

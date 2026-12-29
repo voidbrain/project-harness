@@ -4,14 +4,15 @@
   "parent": "F-173",
   "title": "Coverage of the harness's own tools is measured and may not fall",
   "goal": "The tools every project trusts are tested as far as is known",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The first measurement is the floor; the coverage check then runs in CI and \"off\" goes"
+    "The first measurement is the floor, docs/agents/coverage.json; CI refuses a drop of more than one point. Test: tools/test-coverage-v8.mjs"
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/coverage-table.mjs",
-    "package.json"
+    "tools/coverage-v8.mjs",
+    "package.json",
+    ".github/workflows/ci.yml"
   ],
   "capabilities": [
     "bounded-edit"

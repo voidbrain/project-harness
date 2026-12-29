@@ -95,11 +95,11 @@
   "mainWorkflows": [
     "maintenance.yml"
   ],
-  "off": {
-    "coverage": {
-      "reason": "Nobody has measured the tools' tests yet",
-      "step": "F-173-T18"
-    }
+  "coverage": {
+    "summary": "coverage/coverage-summary.json",
+    "folders": ["core/tools/"],
+    "drop": 1,
+    "enforce": true
   },
   "freshness": {
     "auditDays": 7

@@ -79,6 +79,7 @@ function main() {
       execFileSync('git', ['show', `origin/${stamp.defaultBranch ?? 'main'}:./${SIZES}`], {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
+        maxBuffer: 256 * 1024 * 1024,
       }),
     );
   } catch {
