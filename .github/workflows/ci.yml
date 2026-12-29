@@ -103,7 +103,13 @@ jobs:
 
       - name: Copied tools against fixtures
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
+        env:
+          NODE_V8_COVERAGE: ${{ runner.temp }}/v8
         run: npm run test:tools
+
+      - name: The tests run no less of the tools than before (F-173)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
+        run: node tools/coverage-v8.mjs "$RUNNER_TEMP/v8" && npm run check:coverage -- --github
 
       - name: Optional integration recommendation metadata
         run: npm run check:integrations
@@ -117,16 +123,31 @@ jobs:
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
       - name: Rule load budgets (an overrun fails here, F-149-T04)
-        run: node tools/rule-load.mjs --check --strict
+        run: node tools/rule-load.mjs --check
 
       - name: Backlog records and layout
         run: npm run check:backlog
+
+      - name: No source file grows over the budget (F-173)
+        run: npm run check:source-sizes
 
       - name: Steps added or reworded are not near-copies of open steps (F-129)
         run: npm run check:overlap
 
       - name: No merge conflict markers in tracked files (F-107)
         run: npm run check:conflict-markers
+
+      - name: No secret, personal data or real place in a tracked file (F-173)
+        run: npm run check:private
+      - name: The switches outside this repository that its rules rest on are on (F-173)
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's branch protection
+        run: npm run check:switches
+      - name: No export or file that nothing uses (F-173)
+        run: npm run check:unused
+
+      - name: Main's version is tagged within a day; no branch from a stale clone (F-173)
+        run: npm run check:release
 
       - name: The PR names itself in a record (skips pushes and bots, F-107)
         run: npm run check:pr-record

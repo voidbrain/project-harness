@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "open": 0,
+  "rules": {
+    "45422927": {
+      "rule": "an audit covers template text, tools, procedure, the projects that apply it, and",
+      "by": "judgement",
+      "who": "the auditor, and the owner who reads the audit"
+    },
+    "ebae4cae": {
+      "rule": "**Template files** (`core/`, `angular/`, `solution/`) versus this repository's o",
+      "by": "text",
+      "why": "It says where things are"
+    },
+    "02ede8c2": {
+      "rule": "Scoped verification, when enabled: [verification selection](docs/agents/verifica",
+      "by": "text",
+      "why": "It says which page applies"
+    },
+    "904f8657": {
+      "rule": "A merge is not a release: the tag is.",
+      "by": "text",
+      "why": "It explains a word"
+    },
+    "e882e1aa": {
+      "rule": "Read [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md) before writing template text or ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "1223aed7": {
+      "rule": "A removed rule goes from every file that mentions it: no dead template text.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "9da804b6": {
+      "rule": "This block is `core/AGENTS.md`'s, word for word, plus the lines marked as this r",
+      "by": "check",
+      "check": "check:template",
+      "proof": "tools/test-rules.mjs"
+    },
+    "c8a2ddf5": {
+      "rule": "A copied tool is verified with this repository's own fixtures and contract check",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-rules-enforced.mjs"
+    },
+    "a489f016": {
+      "rule": "In this repository, \"every project\" means `core/`, `angular/` and `solution/` (a",
+      "by": "check",
+      "check": "check:template",
+      "proof": "tools/test-rules-enforced.mjs"
+    },
+    "3117e5e6": {
+      "rule": "Update affected records in the same PR and run `npm run check:backlog`.",
+      "by": "check",
+      "check": "check:pr-record",
+      "proof": "tools/test-pr-record.mjs"
+    },
+    "ef991f41": {
+      "rule": "Never commit secrets, tokens or personal data. Test data is neutral and invented",
+      "by": "check",
+      "check": "check:private",
+      "proof": "tools/test-check-private.mjs"
+    },
+    "0f686193": {
+      "rule": "On its own, in this repository: tag and publish the release on `main` after its ",
+      "by": "check",
+      "check": "check:release",
+      "proof": "tools/test-check-release.mjs"
+    },
+    "db92201f": {
+      "rule": "the template clone is behind, ahead of or unreachable from GitHub: pull or push ",
+      "by": "check",
+      "check": "check:release",
+      "proof": "tools/test-check-release.mjs"
+    },
+    "c9375ceb": {
+      "rule": "Asks first, in this repository: moving a published tag.",
+      "by": "check",
+      "check": "check:switches",
+      "proof": "tools/test-check-switches.mjs"
+    },
+    "5f980218": {
+      "rule": "`core/`, `angular/` and `solution/` are **template files**: what projects receiv",
+      "by": "text",
+      "why": "It says what the folders are"
+    },
+    "9d197565": {
+      "rule": "The shared `skills/` entry point delegates to APPLY and does not own procedure. ",
+      "by": "text",
+      "why": "It says whose files those are"
+    },
+    "555391af": {
+      "rule": "`core/` must stay true for any project: no stack, product or person in it. A sta",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "c556469a": {
+      "rule": "Every file a project receives is listed in `core/.harness.json` or a stack fragm",
+      "by": "check",
+      "check": "check:template",
+      "proof": "tools/test-rules-enforced.mjs"
+    },
+    "e12ba91d": {
+      "rule": "Placeholders are `{{NAME}}`; instructions to the applying agent are `<!-- harnes",
+      "by": "text",
+      "why": "It explains two marks; APPLY.md, \"Validate\", holds the rule"
+    },
+    "201873d4": {
+      "rule": "Lesson: the first marginalia-wars application found that subagent files and an E",
+      "by": "text",
+      "why": "It tells what happened; APPLY.md holds the rule"
+    },
+    "12cb0cfa": {
+      "rule": "`tools/check-backlog.mjs`, `check-freshness.mjs`, `check-harness.mjs` and `ci-st",
+      "by": "check",
+      "check": "check:template",
+      "proof": "tools/test-rules-enforced.mjs"
+    },
+    "0f14cd35": {
+      "rule": "A copied tool never carries a project setting: settings live in `.harness.json` ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "f0535576": {
+      "rule": "A tool's main-module check compares real paths: `realpathSync(fileURLToPath(impo",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-main-module.mjs"
+    },
+    "100b8643": {
+      "rule": "Optional dependency graphs read active and archived records; active reopened rec",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-backlog-dependencies.mjs"
+    },
+    "a068446b": {
+      "rule": "Copied tools read their settings from the project's `.harness.json`, and work wh",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-new.mjs"
+    },
+    "810b2c8c": {
+      "rule": "`check-harness` reports warnings; `check-freshness` fails required maintenance e",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-tools.mjs"
+    },
+    "a617124b": {
+      "rule": "`check-harness` compares against release **tags** only, after fetching them from",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-tools.mjs"
+    },
+    "5b2ba796": {
+      "rule": "Forked files (`forked` in `.harness.json`) are merged three-way with `git merge-",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-tools.mjs"
+    },
+    "27d17fc3": {
+      "rule": "`tools/test-tools.mjs` proves the copied tools on throwaway git repositories (a ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "79f5ba48": {
+      "rule": "Lesson (B-001): an archiving script that opened the archive for writing before r",
+      "by": "check",
+      "check": "check:backlog",
+      "proof": "tools/test-tools.mjs"
+    },
+    "9dd6a986": {
+      "rule": "Releases are versioned as the CHANGELOG says, regardless of file type: major whe",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "8f9b6836": {
+      "rule": "APPLY.md is followed literally by agents: every step names its command or file, ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "0499bc86": {
+      "rule": "The canonical shared `apply-harness` skill is `skills/apply-harness/SKILL.md` an",
+      "by": "text",
+      "why": "It says where the skill is and whose copies are not ours"
+    },
+    "854a89e7": {
+      "rule": "Lesson (B-001, F-006, B-002): release records waited for \"both projects report i",
+      "by": "text",
+      "why": "It tells what happened; BACKLOG-RULES holds the rule"
+    },
+    "ae0320ef": {
+      "rule": "Lesson (F-095, 2026-11-25): a release chained onto `merge-when-green.mjs` with `",
+      "by": "text",
+      "why": "It tells what happened; AGENTS.md, \"Releasing\", holds the rule"
+    },
+    "9f476c47": {
+      "rule": "Catalogue entries are cached, dated guidance. Stack detection produces candidate",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "b6ca1bcf": {
+      "rule": "Project selections explicitly override matching solution selections; credentials",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "c9c4d747": {
+      "rule": "A coordinator owns integration acceptance; components own implementation. Use re",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "c2da0e6b": {
+      "rule": "Fixture tests own their fake sources and mock registry/GitHub responses. No real",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "7e3ce9a1": {
+      "rule": "`core/tools/reconcile-preview.mjs` is read-only; fixture tests compare source/pr",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-maintenance.mjs"
+    },
+    "bdedafc7": {
+      "rule": "Maintenance enforcement (3.0): check inputs/policy hashes, age and owned outcome",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-maintenance.mjs"
+    },
+    "dc6faf10": {
+      "rule": "Scope-aware audits: core/tools/check-audits.mjs owns area/result validation and ",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-audits.mjs"
+    },
+    "7ed4f7d7": {
+      "rule": "The ownership review checks the Issue, next action and closure, including detail",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    }
+  },
+  "without": {
+    "c63a033c": "This repository has no interface; the rule is for the projects that have one",
+    "31e3ebe1": "This repository has no interface; the rule is for the projects that have one",
+    "ae693b13": "Kept in this repository by its own CI step \"Format, lint and tooling\"; the line is in \"Checks before you finish\" of the template only"
+  },
+  "procedures": {
+    "1b4c9add": {
+      "rule": "The procedure an agent follows. Template root: `~/Projects/project-harness` (`co",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "4a25594b": {
+      "rule": "This file is the index (F-078): each part lives under `docs/apply/`. Read the on",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "1d5521de": {
+      "rule": "| When you | Read |",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "59ec01b9": {
+      "rule": "| decide what an adoption includes (required and optional parts) | [optional-a.m",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "c1303e8b": {
+      "rule": "| apply the harness: steps 0–2, 4 and 5 | [adopt.md](docs/apply/adopt.md) |",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "11722180": {
+      "rule": "| write the instruction and doc files (step 3) | [write-docs.md](docs/apply/writ",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "4878c894": {
+      "rule": "| write the tools, scripts and lint config (step 3) | [write-tools.md](docs/appl",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "d4d35f9b": {
+      "rule": "| write the lint and format config (step 3) | [write-lint.md](docs/apply/write-l",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "2cbde749": {
+      "rule": "| copy the worktree sweep or set up the free-disk guard (step 3) | [write-disk.m",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "7e8dc906": {
+      "rule": "| write CI, impact, coverage, guard and dotfiles (step 3) | [write-ci.md](docs/a",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "5c7471f7": {
+      "rule": "| adopt parallel work, scoped verification, maintenance, task context, audits or",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "d3ee24ab": {
+      "rule": "| adopt built backlog views (stop committing `docs/BACKLOG.md`; the default from",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "78c6e39e": {
+      "rule": "| keep a project-only change, or take a change asked from a project | [overrides",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "12dd8834": {
+      "rule": "Every former heading and step-3 item, with the file it is in now: [where.md](doc",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "59ab4161": {
+      "rule": "Read before you add a rule for every project, a check, a stack add-on, or take a",
+      "by": "text",
+      "why": "It says when this page is read"
+    },
+    "d15f50c0": {
+      "rule": "- **A rule for every project**: in the `core/` file that owns it (AGENTS templat",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "95292c6a": {
+      "rule": "- **A check**: the script in `core/tools/` (copied) reading its settings from `.",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "5bf47a3c": {
+      "rule": "- **A change asked from a project**: decide where it belongs and release before",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "e7fe5a81": {
+      "rule": "- **A stack add-on**: a folder like `angular/` with its AGENTS section, tools, c",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "8e1cc51c": {
+      "rule": "Open every PR against `main`, never on another PR's branch (merging it would not",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "3f148ac5": {
+      "rule": "- A reviewer here may leave out byte copies once `check:template` passes on the",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "967aaf52": {
+      "rule": "Read before you tag or publish a release of this repository. Moved word for word",
+      "by": "text",
+      "why": "It says when this page is read"
+    },
+    "503c30cd": {
+      "rule": "1. **Online first**: `git pull --ff-only --tags` in the primary checkout on `mai",
+      "by": "judgement",
+      "who": "the session that publishes the release"
+    },
+    "4c6fdc3d": {
+      "rule": "2. Change, then `npm run new -- release …` (VERSION, `.harness.json` `version`,",
+      "by": "check",
+      "check": "tools/check-release.mjs"
+    },
+    "e72bf22c": {
+      "rule": "3. `npm run check:template`, `npm run test:tools` and `npm run check:backlog`; P",
+      "by": "check",
+      "check": "tools/check-template.mjs"
+    },
+    "8866af7d": {
+      "rule": "4. After merge, as its own step, never chained onto the merge command: confirm `",
+      "by": "judgement",
+      "who": "the session that publishes the release"
+    },
+    "7a12b8c8": {
+      "rule": "README summarizes capabilities; AGENTS directs repository work, with per-area ru",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "0b5309fd": {
+      "rule": "When changing shared rules, reconcile linked summaries and scoped exceptions in",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "f79d1a86": {
+      "rule": "For **every modification**, including a backlog-only edit, check README, APPLY,",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "8066c5a1": {
+      "rule": "- Keep docs current and free of backlog IDs or \"not yet shipped / planned\" lists",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "add4e1a0": {
+      "rule": "Optional `.harness.json` setting: `\"workQueue\": {\"roadmap\": \"docs/ROADMAP.md\"}`.",
+      "by": "text",
+      "why": "It describes an optional setting"
+    },
+    "00af8e8d": {
+      "rule": "Each backlog owns the work of its own repository and nothing else (single respon",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "a01b0cfc": {
+      "rule": "- **Here.** A record tracks a change made in this repository: template text, too",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "f6046677": {
+      "rule": "- **Downstream: never wait for a project.** A release record closes on its tag.",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "a0bd359a": {
+      "rule": "- **Evidence from projects** may supplement owned fixtures: cite an already comp",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "b9ac7530": {
+      "rule": "- Link a project's record when it matters (the request that started a change, a",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "74dac2ba": {
+      "rule": "- Each item records a reproducible trigger/request, scope, next action and closu",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "e431775a": {
+      "rule": "- Verification records date, method, result and evidence separately from Reviewe",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "0a69bac0": {
+      "rule": "| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
+    "5daf55ea": {
+      "rule": "This is the authoritative update and review procedure for the [Project harness b",
+      "by": "text",
+      "why": "It says what the page is for"
+    }
+  }
+}

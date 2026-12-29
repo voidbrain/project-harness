@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "F-173-T14",
+  "parent": "F-173",
+  "title": "Unused exports and files fail in projects without Angular too",
+  "goal": "Replaced features leave nothing behind",
+  "status": "implemented",
+  "acceptance": [
+    "A failing test first",
+    "2026-12-29, implemented: core/tools/check-unused.mjs, tests tools/test-check-unused.mjs; tried on four projects: one real leftover in nerv (fillRecap), nothing false",
+    "2026-12-29, after #742: the template's lists did not name check-unused, left-processes and literal-colours, so a new project would not get them; they do now, and check:template refuses a tool on no list"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-tooling.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0,
+    "estimateAgentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 742,
+      "note": "built"
+    },
+    {
+      "pr": 743,
+      "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. An unused exported function and a file nothing names are refused. A name exported in a list (export { x }), an exported type or interface, and an export that only its own test uses pass."
+    }
+  ]
+}

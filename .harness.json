@@ -3,7 +3,8 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.15.0",
+  "version": "18.0.1",
+  "protectedTags": "v*",
   "stacks": [
     "core"
   ],
@@ -42,7 +43,19 @@
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
     "tools/guard.mjs": "core/tools/guard.mjs",
+    "tools/shell-words.mjs": "core/tools/shell-words.mjs",
+    "tools/check-private.mjs": "core/tools/check-private.mjs",
+    "tools/check-switches.mjs": "core/tools/check-switches.mjs",
+    "tools/tighter.mjs": "core/tools/tighter.mjs",
+    "tools/heavy.mjs": "core/tools/heavy.mjs",
+    "tools/procedures.mjs": "core/tools/procedures.mjs",
+    "tools/check-unused.mjs": "core/tools/check-unused.mjs",
+    "tools/left-processes.mjs": "core/tools/left-processes.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
+    "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
+    "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
+    "tools/rules-enforced.json": "core/tools/rules-enforced.json",
+    "tools/harness-files.json": "core/tools/harness-files.json",
     "docs/agents/change-impact.md": "core/docs/agents/change-impact.md",
     "tools/behaviour.mjs": "core/tools/behaviour.mjs",
     "tools/browser-coverage.mjs": "core/tools/browser-coverage.mjs",
@@ -86,6 +99,47 @@
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
   },
   "forked": {},
+  "sourceSize": {
+    "maxLines": 600
+  },
+  "private": {
+    "places": [
+      {
+        "name": "Colosseum, Rome",
+        "lat": 41.8902,
+        "lng": 12.4922,
+        "km": 1
+      }
+    ],
+    "allow": [
+      {
+        "file": "docs/work/tasks/F-141-T03.json",
+        "kind": "e-mail address",
+        "count": 1,
+        "reason": "The name of a lock file, not an address"
+      },
+      {
+        "file": "tools/test-merge-train.mjs",
+        "kind": "e-mail address",
+        "count": 1,
+        "reason": "The name of a lock file, not an address"
+      }
+    ]
+  },
+  "mainWorkflows": [
+    "backlog-views.yml",
+    "ci.yml",
+    "release-check.yml",
+    "maintenance.yml"
+  ],
+  "coverage": {
+    "summary": "coverage/coverage-summary.json",
+    "folders": [
+      "core/tools/"
+    ],
+    "drop": 1,
+    "enforce": true
+  },
   "freshness": {
     "auditDays": 7
   },
@@ -351,7 +405,8 @@
   },
   "audit": {
     "days": 7,
-    "enforce": true
+    "enforce": true,
+    "dependencies": "enforce"
   },
   "rules": {
     "agents": "AGENTS.md",
@@ -429,6 +484,7 @@
     ]
   },
   "workItems": {
+    "derivedRepositories": "*",
     "enabled": true,
     "views": "built",
     "layout": "docs/work/layout.json",

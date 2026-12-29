@@ -41,6 +41,16 @@ for (const file of ['core/.harness.json', ...walk('.', (n) => n === '.harness.fr
       if (!existsSync(join(root, source))) problems.push(`${file} names ${source}, which does not exist`);
 }
 
+// 3a. every tool of the template is on a list of copied files: one on none reaches no project, and nothing says so
+const listed = new Set(
+  ['core/.harness.json', ...walk('.', (n) => n === '.harness.fragment.json')].flatMap((f) => {
+    const s = JSON.parse(read(f));
+    return [...Object.values(s.copied ?? {}), ...Object.values(s.adapted ?? {})].flat();
+  }),
+);
+for (const file of ['core/tools', 'angular/tools'].flatMap((dir) => walk(dir, (n) => /\.(mjs|json)$/.test(n))))
+  if (!listed.has(file)) problems.push(`${file} is on no list of copied files: name it in the stack's "copied"`);
+
 // 3b. a page every project receives never links to one that only a stack's fragment copies: a dead link in every
 // project without that stack (B-129); it names such a page as a path instead
 {
@@ -216,12 +226,24 @@ for (const file of docs) {
 
 // 7. the template's AGENTS skeleton keeps its safety block, and its procedure guides add no rule of their own
 const { checkRules } = await import(new URL('../core/tools/check-rules.mjs', import.meta.url).href);
+// F-173-T21: a page of upgrade notes that no index names is never read (16.md was on neither)
+for (const name of readdirSync(join(root, 'docs/apply/upgrades')))
+  for (const index of ['APPLY.md', 'docs/apply/reconcile.md'])
+    if (!read(index).includes(`upgrades/${name})`))
+      problems.push(`${index}: does not link docs/apply/upgrades/${name}`);
 for (const p of checkRules(join(root, 'core')).problems) problems.push(`core/${p}`);
 
 // 7b. this repository's own safety block is core/AGENTS.md's, word for word, plus marked project lines (B-128)
 {
   const { safetyBlockDrift } = await import(new URL('./safety-block.mjs', import.meta.url).href);
   problems.push(...safetyBlockDrift(read('AGENTS.md'), read('core/AGENTS.md')));
+}
+
+// 7c. the lists a project compares itself with are this release's (F-173-T05)
+{
+  const { harnessLists } = await import(new URL('./harness-files.mjs', import.meta.url).href);
+  for (const [path, text] of Object.entries(harnessLists()))
+    if (read(path) !== text) problems.push(`${path} is stale: node tools/harness-files.mjs`);
 }
 
 // 8. every npm script a core procedure names exists where adoption gets it from

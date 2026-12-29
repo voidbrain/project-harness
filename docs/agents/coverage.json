@@ -1,0 +1,14 @@
+{
+ "core/tools/": {
+  "lines": 96.2,
+  "statements": 96.2,
+  "branches": null,
+  "functions": 98.5
+ },
+ "all": {
+  "lines": 96.2,
+  "statements": 96.2,
+  "branches": null,
+  "functions": 98.5
+ }
+}

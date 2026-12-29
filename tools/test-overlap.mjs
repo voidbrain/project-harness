@@ -7,6 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync, copyFileSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 
 const tool = join(process.cwd(), 'core/tools/overlap.mjs');
 const step = (id, title, goal, acceptance, more = {}) => ({
@@ -154,6 +155,63 @@ test('F-129-T01: a duplicate in other words is shown among the nearest steps to 
   git('add', '-A');
   git('commit', '-qm', 'status');
   assert.doesNotMatch(run(root, '--base', 'feature').stdout, /nearest/);
+});
+
+// F-173-T19: the coordinator's live index (a backlog-index sqlite file) holds the other repositories' steps.
+function indexWith(root, rows) {
+  const d = new DatabaseSync(join(root, 'index.db'));
+  d.exec('CREATE TABLE steps (repo, id, parent, title, status)');
+  for (const r of rows)
+    d.prepare('INSERT INTO steps (repo, id, parent, title, status) VALUES (?, ?, ?, ?, ?)').run(
+      r.repo,
+      r.id,
+      r.id.slice(0, 5),
+      r.title,
+      r.status ?? 'planned',
+    );
+  d.close();
+}
+const CLIENT = { solution: { role: 'component', id: 'client' }, overlap: { index: 'index.db' } };
+
+test('F-173-T19: a near-copy of an open step in another repository is found through the coordinator index', (t) => {
+  const root = project(t, [CARD, BACKUP, ...FILLER], CLIENT);
+  indexWith(root, [
+    { repo: 'api', id: 'F-009-T01', title: CARD.title },
+    { repo: 'api', id: 'F-010-T01', title: CARD.title, status: 'closed' },
+    { repo: 'client', id: 'F-011-T01', title: CARD.title },
+  ]);
+  const r = run(root, '--all');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /F-001-T01 and api:F-009-T01 look alike/);
+  assert.doesNotMatch(r.stdout, /F-010-T01/, 'a closed step is history');
+  assert.doesNotMatch(r.stdout, /F-011-T01/, 'this repository is read from its own files');
+});
+
+test('F-173-T19: a project that does not name itself is known by its origin; an unknown one is said, not compared', (t) => {
+  const root = project(t, [CARD, BACKUP, ...FILLER], { overlap: CLIENT.overlap });
+  indexWith(root, [
+    { repo: 'api', id: 'F-009-T01', title: CARD.title },
+    { repo: 'client', id: 'F-011-T01', title: CARD.title },
+  ]);
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  assert.match(run(root, '--all').stdout, /not read: the index does not name this repository/);
+  execFileSync('git', ['remote', 'add', 'origin', 'https://example.test/someone/Client.git'], { cwd: root });
+  const r = run(root, '--all');
+  assert.match(r.stdout, /F-001-T01 and api:F-009-T01 look alike/);
+  assert.doesNotMatch(r.stdout, /F-011-T01/);
+});
+
+test('F-173-T19: without the index the check says the other repositories were not read, and passes', (t) => {
+  const missing = run(project(t, [CARD, ...FILLER], CLIENT), '--all');
+  assert.equal(missing.status, 0, missing.stdout);
+  assert.match(
+    missing.stdout,
+    /other repositories' backlogs are not read: the coordinator's index is not at index\.db/,
+  );
+  const unset = run(project(t, [CARD, ...FILLER], { solution: CLIENT.solution }), '--all');
+  assert.equal(unset.status, 0, unset.stdout);
+  assert.match(unset.stdout, /other repositories' backlogs are not read: overlap\.index in \.harness\.json is not set/);
+  assert.doesNotMatch(run(project(t, [CARD, ...FILLER]), '--all').stdout, /other repositories/, 'no solution, no line');
 });
 
 test('F-129-T01 review: an unreadable base warns and passes; a malformed step file is skipped', (t) => {

@@ -40,7 +40,7 @@ import {
 } from '../core/tools/work-items.mjs';
 import { archiveRecap } from '../core/tools/archive-recap.mjs';
 import { maintenance } from '../core/tools/maintenance.mjs';
-import { transition, claimOperation, parseClaimArgs, readyToClaim } from '../core/tools/task-claims.mjs';
+import { transition, claimOperation, parseClaimArgs, readyToClaim, openPrState } from '../core/tools/task-claims.mjs';
 const sha = 'a'.repeat(40),
   config = {
     enabled: true,
@@ -272,7 +272,7 @@ function gitFixture(t) {
   mkdirSync(join(a, 'docs/archive'), { recursive: true });
   writeFileSync(join(a, 'docs/archive/backlog-2026.md'), 'Published fixture evidence must remain\n');
   mkdirSync(join(a, 'tools'));
-  writeFileSync(join(a, 'tools/guard.mjs'), readFileSync('core/tools/guard.mjs'));
+  for (const f of ['guard', 'shell-words', 'heavy']) cpSync(`core/tools/${f}.mjs`, join(a, `tools/${f}.mjs`));
   git(a, ['add', '.']);
   git(a, ['commit', '-m', 'Fixture']);
   git(a, ['push', 'origin', 'main']);
@@ -2276,6 +2276,24 @@ test('F-095-T01: a step may wait on a step of another repository (repo:STEP-ID):
   refused({ dependsOn: ['api:F-101-T04'], externalMet: ['api:F-101-T05'] }, /Invalid externalMet/);
   refused({ dependsOn: ['F-001-T01'], externalMet: ['F-001-T01'] }, /Invalid externalMet/);
   refused({ dependsOn: ['api:F-101-T04'], externalMet: [] }, /Invalid externalMet/);
+  // F-173-T15: a master never waits on what derives from it. A finished step, a met one and another repository are fine.
+  const master = (derived) => ({ ...planned, derivedRepositories: derived });
+  const waits = { dependsOn: ['api:F-101-T04'] };
+  step('F-001-T02', waits);
+  assert.throws(
+    () => taskCatalog(root, master(['api'])),
+    /F-001-T02 waits on api:F-101-T04, and api derives from this/,
+  );
+  assert.throws(() => taskCatalog(root, master('*')), /derives from this/);
+  for (const others of [['web'], []]) assert.ok(taskCatalog(root, master(others))); // [] says: nobody derives from it
+  step('F-001-T02', { ...waits, externalMet: ['api:F-101-T04'] });
+  assert.ok(taskCatalog(root, master('*')));
+  step('F-001-T02', { ...waits, status: 'closed', effort: undefined });
+  assert.ok(taskCatalog(root, master('*')));
+  for (const bad of ['api', ['API'], ['api', 'api'], [1]]) {
+    write(master(bad));
+    assert.throws(() => settings(root), /Invalid workItems\.derivedRepositories/);
+  }
   step('F-001-T02', { dependsOn: ['api:F-101-T04'] });
   write({ ...planned, externalRepositories: { API: 'example/api' } });
   assert.throws(() => settings(root), /Invalid workItems\.externalRepositories/);
@@ -3782,6 +3800,38 @@ test('F-126-T01: a ready step cannot be claimed before its notBefore date', () =
   assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-15')), true);
   assert.equal(readyToClaim(tasks[2], tasks, at('2026-12-20')), false); // its prerequisite is still open
   assert.equal(readyToClaim({ ...tasks[1], status: 'planned' }, tasks, at('2026-12-20')), false);
+});
+// B-230-T02: the agent that fixes a PR sent back holds a claim others can see, so a started step with an open PR is claimable.
+test('B-230-T02: a planned or implemented step with an open PR can be claimed; without one it is refused', () => {
+  const tasks = [
+    { id: 'F-001-T01', status: 'closed', dependsOn: [] },
+    { id: 'F-001-T02', status: 'implemented', dependsOn: ['F-001-T01'] },
+    { id: 'F-001-T03', status: 'planned', dependsOn: ['F-001-T02'] },
+    { id: 'F-001-T04', status: 'planned', dependsOn: ['F-001-T01'], notBefore: '2026-12-15' },
+    { id: 'F-001-T05', status: 'closed', dependsOn: [] },
+  ];
+  const at = (day) => Date.parse(day + 'T12:00:00Z');
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-20'), 'open'), true);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-20'), 'none'), false);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-20'), 'unknown'), false);
+  assert.equal(readyToClaim(tasks[1], tasks, at('2026-12-20')), false);
+  assert.equal(readyToClaim({ ...tasks[1], status: 'planned' }, tasks, at('2026-12-20'), 'open'), true);
+  // Dependencies and notBefore still hold; a closed step is never claimed.
+  assert.equal(readyToClaim(tasks[2], tasks, at('2026-12-20'), 'open'), false);
+  assert.equal(readyToClaim(tasks[3], tasks, at('2026-12-14'), 'open'), false);
+  assert.equal(readyToClaim(tasks[4], tasks, at('2026-12-20'), 'open'), false);
+});
+test('B-230-T02: the PR state is read from every PR the step names; what cannot be read is not guessed', () => {
+  const states = { 1: 'MERGED', 2: 'OPEN', 3: 'CLOSED' };
+  const gh = (n) => {
+    if (!(n in states)) throw Error('gh could not read the pull request');
+    return states[n];
+  };
+  assert.equal(openPrState([{ pr: 1 }, { pr: 2 }], gh), 'open');
+  assert.equal(openPrState([{ pr: 1 }, { pr: 3 }], gh), 'none');
+  assert.equal(openPrState(undefined, gh), 'none');
+  assert.equal(openPrState([{ pr: 1 }, { pr: 9 }], gh), 'unknown');
+  assert.equal(openPrState([{ pr: 9 }, { pr: 2 }], gh), 'open');
 });
 
 // F-125-T03: a record kept as JSON data plus Markdown prose; status, size, human action and next come from its steps.

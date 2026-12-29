@@ -123,6 +123,15 @@ jobs:
       - name: No merge conflict markers in tracked files
         run: npm run check:conflict-markers
 
+      - name: No secret, personal data or real place in a tracked file (F-173)
+        run: npm run check:private
+      - name: The switches outside this repository that its rules rest on are on (F-173)
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's branch protection
+        run: npm run check:switches
+      - name: No export or file that nothing uses (F-173)
+        run: npm run check:unused
+
       - name: Archive blocks and closure index (F-135, B-160)
         run: npm run check:archive-recap
 

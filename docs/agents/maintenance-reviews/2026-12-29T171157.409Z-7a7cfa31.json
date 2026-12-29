@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T17:11:57.409Z",
+  "inputs": {
+    "AGENTS.md": "060f74c83d033ca90d493fd68a2ccc92a9d89110efe6cef0b9bea75601f5b76e",
+    "APPLY.md": "612c7e21ae5954ee975489a3b10f84fa448554ecdaa25c8e9bd79c5c60caa54b",
+    "core/AGENTS.md": "aa8b3f037d28c41e0e0d7dc0d7f7a66551c9eadc97a741ff873f0bfa77a0e4ac",
+    "core/tools/check-rules.mjs": "1709cc2d48ca107ecbf340df3cff6202f0e5a2d7a9f75a08804a410acdc0c2fe",
+    "docs/apply/reconcile.md": "64f7828a68d2dec62136ab570cec1c6a6ff65069f1c87306d673c2a7763df83a"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "F-173-T20 and T21: shorter where a check holds the rule, script first added, safety block word for word the same (check:template)"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/rule-load.mjs",
+      "evidence": "F-173-T20: over a budget fails in every project, a budget only goes down; tools/test-rule-load.mjs"
+    }
+  ]
+}

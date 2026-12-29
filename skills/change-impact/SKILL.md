@@ -2,6 +2,7 @@
 name: change-impact
 description: Track derived outputs, input dependencies, value couplings, and outside dependencies so changes never leave generated pages, recordings, translations, or guides stale. Works standalone in any repository.
 metadata:
+  judgement: "which outputs a change really touches when no declared input names them"
   version: "1.1.0"
 ---
 

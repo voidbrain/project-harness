@@ -177,6 +177,9 @@ test('CLI joins real git staged, unstaged, deleted and untracked paths with inte
     chmodSync(gh, 0o755);
     const result = await run([], root, {
       ...process.env,
+      // not the event of the CI run that runs this test
+      GITHUB_EVENT_NAME: 'pull_request',
+      GITHUB_EVENT_PATH: '',
       GITHUB_REPOSITORY: 'fixture/project',
       PATH: join(root, 'bin') + ':' + process.env.PATH,
     });
@@ -615,7 +618,7 @@ test('CI: jobs keep running, only the heavy steps wait on the plan, and record c
       .slice(1);
   const ONLY = /if: .*records_only != 'true'/;
   for (const [file, heavy] of Object.entries({
-    '.github/workflows/ci.yml': [/npm run test:tools/],
+    '.github/workflows/ci.yml': [/npm run test:tools/, /coverage-v8\.mjs/],
     'angular/.github/workflows/ci.yml': [
       /npx ng test/,
       /coverage-table\.mjs/,

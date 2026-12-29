@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T15:01:02.483Z",
+  "inputs": {
+    "docs/agents/parallel-work.md": "745382baf07a6cdfe4f2f4fea4e22bb18ff2c4cd1bc344b6208a04f1fbf2910c"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-unused.mjs",
+      "evidence": "F-173-T14: an export or a file nothing uses fails in every stack; on four projects it found one real leftover and nothing false; tools/test-check-unused.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "angular/tools/literal-colours.mjs",
+      "evidence": "F-173-T16: literal colours fail outside the token files; reviewed with it, check-conventions lost two hand-made copies of its own folder walk"
+    },
+    {
+      "kind": "rule",
+      "disposition": "backlog",
+      "target": "F-166",
+      "evidence": "F-173-T11 names the processes a session leaves, but nothing runs it when a session ends: the rule stays open with F-166-T01, the hook that waits for the owner"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-173-T01",
+  "parent": "F-173",
+  "title": "Hand-built interface parts are refused by default",
+  "goal": "No project can leave the comparison with its shared library out unseen",
+  "status": "closed",
+  "acceptance": [
+    "check:conventions finds the library's role map itself; a project without a library says so in conventions.noUiLibrary. Test: tools/test-tools.mjs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular/tools/check-conventions.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 735,
+      "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Holds. In Clay, check:conventions refused a new component with a hand-built dialog, tablist, button or header, and an own empty role map (a narrowed source list failed too, for other entries it left without a file); with an installed library that ships no map it asked for conventions.noUiLibrary. It knows tags and roles only: a dialog built from plain div elements stays for the reviewer."
+    }
+  ]
+}

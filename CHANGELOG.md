@@ -4,6 +4,85 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.0.1, 2026-12-29
+
+- **No false alarm for constructors** (F-173-T27): `check:conventions` refused an error class or a helper that stood in a file with an Angular class. It reads the class now, and also finds an injected parameter without a modifier. `noImplicitAny` may be off in a `tsconfig` that names JavaScript files alone.
+- **Nothing holds the line of heavy runs** (F-173-T27): a run whose dispatcher was killed, and a run or a waiter that was stopped, make way at the limit; `GITHUB_ACTIONS=…` before a heavy command does not skip the line; `bunx` counts as a runner.
+- The shared open count of procedure instructions may not rise in a new version either. Take it with 18.0.0 in one step ([upgrades/18.md](docs/apply/upgrades/18.md), "18.0.0"). Skills to re-read: none. Patch.
+
+## 18.0.0, 2026-12-29
+
+- **Procedure pages answer as the rules do** (F-173-T23): each paragraph, list item and table row is checked, judged by a named role, or gone; `check:rules` refuses a new one without an answer. 38 went. 88 that a script could refuse are open and counted, and the count only goes down (F-173-T26). Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.0.0". Major: a project answers its own instructions. Skills to re-read: apply-harness.
+- **A finding has an outcome and its date** (F-173-T24): fixed, step, declined or nothing; `check:audits` refuses one without. Major.
+- **One heavy run on a machine at a time** (F-173-T25): test suites, builds and browser runs go through the dispatcher `tools/heavy.mjs`, and the guard refuses them otherwise. First come, first served, over all projects and agents; `--list` says who runs and who waits; a run ends after 30 minutes (`HARNESS_HEAVY_MINUTES`) with everything it started. Major for agents, not for scripts or CI.
+- **A step has one actor**, and an owner's step says what it asks: `check:work` fails where it warned. Major.
+- **Angular**: `check:conventions` refuses an NgModule, a template or style named from the root, and strict types switched off.
+
+## 17.0.1, 2026-12-29
+
+- **The guard's folder rules work on Windows** (F-173-T22): `guard.fixedFolders` compared paths with a hand-written `/`, so on Windows it refused nothing. `left-processes.mjs` compares the same way now. A test refuses such a comparison in every copied tool. Take it with 17.0.0 in one step ([upgrades/17.md](docs/apply/upgrades/17.md), "17.0.0"). Skills to re-read: none. Patch.
+
+## 17.0.0, 2026-12-29
+
+- **The reading limit refuses, and script first** (F-173). Upgrade notes: [upgrades/17.md](docs/apply/upgrades/17.md), "17.0.0". Major: a project moves what is over the limit to the page its trigger names. Skills to re-read: apply-harness; every standalone skill has a new line and is to upload again.
+
+- **`check:rule-load` fails over its budgets** in every project; it had only warned there since it exists, while seven of eleven projects were over (F-173-T20). A budget may be lower than the harness's, never higher. Major.
+- **"Script first" is a rule** (F-173-T21): `check:rules` refuses a skill or an agent that does not say what in it needs judgement. Major.
+- **`check:switches`** (F-173-T13, F-166-T01): the rules that rest on GitHub's protection and on Claude Code's hooks have a check that fails when one is off. The guard also refuses an edit, a commit and a new branch in a shared primary checkout, and `left-processes.mjs --session-end` stops what a session left running. No rule of the harness is open any more.
+- **The ways round are shut** (F-173): an independent reader got past 15 of the 17 checks of 15.0.0 to 16.0.1. `check:rules` now compares with `main` and refuses what gets looser (`tools/tighter.mjs`), reads the area pages and rules in paragraphs, reads CI as a pull request meets it, and asks for every script of the stack; `check:private`, `check:unused`, `check:source-sizes` and the literal colours see what they had missed. Major.
+- **A second reader found more, shut too**: a condition or filter of a workflow is worked out, not matched; the base branch is not the change's to choose; numbers (days, lines, points) do not grow; a cited test must exist. What gets stricter, moves or is mended is not refused.
+- **`guard.fixedFolders`**: a folder such as a live install is not edited, switched or pulled by an agent. The guard reads command lines with `shell-words.mjs` (new, copied).
+- **In this repository**: `check:release` looks at every version, not only the newest. `check:template` refuses upgrade notes that no index links; those of 16 were on none.
+- **AGENTS.md is shorter** where a check already holds the rule (F-173-T20); the safety block is unchanged word for word. Minor.
+
+## 16.0.1, 2026-12-29
+
+- **The lists of copied files name every tool of 16.0.0**: `check-unused.mjs`, `left-processes.mjs` and, for Angular, `literal-colours.mjs` were on none, so a new project would not have got them (F-173-T14). Upgrade notes: [upgrades/16.md](docs/apply/upgrades/16.md), "16.0.0": take both in one step. Skills to re-read: none. Patch.
+- **In this repository**: `check:template` refuses a tool that no list names.
+
+## 16.0.0, 2026-12-29
+
+- **Five more rules are refused by a check** (F-173). Upgrade notes: [upgrades/16.md](docs/apply/upgrades/16.md), "16.0.0". Major: a project names its token files, public places and what stays although nothing uses it. Skills to re-read: apply-harness.
+
+- **`check-unused.mjs`** (`check:unused`) refuses an export or a source file nothing uses, in every stack (F-173-T14). Major.
+- **`check:conventions` refuses a literal colour** outside `conventions.tokenFiles`; `conventions.literalColours` lists today's files and only gets shorter (F-173-T16). Major.
+- **`check:overlap` also reads the other repositories' open steps** from the coordinator's index (`overlap.index`), knows this repository by its origin, and says when it could not look (F-173-T19). Minor.
+- **`left-processes.mjs`** names the processes a session leaves in its worktree, never the session itself (F-173-T11). Minor.
+- **In this repository**: `check:release` refuses a version left untagged for a day and a branch from a stale clone (F-173-T17); the test run keeps its temporary folders in one that goes when it ends (B-234-T01).
+
+- **`check-private.mjs` refuses a device serial** behind its label or `adb -s`, and an iPhone's identifier (F-173-T12). Minor.
+- **`check:private` is in the script lists** and in the CI of the Angular and solution templates, and it runs in this repository. Major.
+
+## 15.0.0, 2026-12-29
+
+- **Every rule has something behind it, and every check is on** (F-173). Upgrade notes: [upgrades/15.md](docs/apply/upgrades/15.md), "15.0.0". Major: each project answers for its rules, re-copies its tools and switches its dormant checks on. Skills to re-read: apply-harness.
+
+In short: a rule that nothing enforces, a check that nobody runs, a repaired bug without a test and a changed safety line now stop the pull request, in every project. The owner asked for it on 29 December 2026.
+
+- **`check:rules` wants an answer for each rule** (F-173-T02): the check that refuses a breach and its test, the person who judges, or the open step. Major.
+- **A check that is off says why, or fails** (F-173-T03), also when it is only never run by CI. Major.
+- **Hand-built interface parts are refused by default** (F-173-T01). Major. Before, a project that left `uiRoles` out compared nothing and nobody saw it.
+- **A repaired bug names its test** (F-173-T04), and a done bug or P1 record without its test or review fails instead of warning (F-173-T09). Major.
+- **A copied file changed in a project fails there**, without the network (F-173-T05). Major.
+- **Late reviews fail like late audits**, by days or after 300 landed changes (F-173-T06). Major, where `audit.enforce` is on.
+- **A workflow that runs after a merge or by the clock is watched** (F-173-T03): `mainWorkflows` names each one, so a red `main` is seen. Major.
+- **The tests' coverage of the harness's tools is measured and may not drop** (F-173-T18): 96 % of the lines today. Projects have had this check since F-124; now it is on or says why. `check:coverage` may begin in the pull request that brings its baseline.
+- **A master never waits on what derives from it** (F-173-T15): `workItems.derivedRepositories` names those repositories, or "*". Minor.
+- **`check-private.mjs` refuses secrets, personal data and real places** (F-173-T12), named by file and line and never printed. Minor: a project that switches it on lists its public places and its allowances first.
+- **A source file over the budget fails**, unless it was known and did not grow (F-173-T08). Major.
+- **The sweep removes a finished job's folder without a commit of its own after two days** (F-173-T07). Patch. Such folders stayed for ever and filled the disk.
+
+## 14.16.0, 2026-12-27
+
+- **The sweep keeps an install that another worktree links to, and can clear Chrome's leftovers** (B-235, F-151). Upgrade notes: [upgrades/14-16.md](docs/apply/upgrades/14-16.md), "14.16.0". Re-copy one tool and one page; carry two changed lines of AGENTS.md. Skills to re-read: apply-harness and modern-web-guidance (AGENTS.md changed); no published skill to upload.
+
+In short: the worktree sweep no longer breaks a linked install, and on a Mac it can also clear old, unused leftovers in the temporary folder, once a project turns that on.
+
+- **The sweep keeps a worktree whose install or build output another worktree links to** (B-235-T01, #728). Patch. Before, it freed the install, left the other worktree without one, and stopped there with an error. Now it names the worktree that links to it, and it goes on when a worktree cannot be read. A link from outside the repository's worktrees is not seen: `git worktree lock` keeps what it needs. Take this soon where worktrees share an install.
+- **On a Mac the sweep can remove a fixed list of leftovers** (F-151-T03, #729). Minor, optional, off until a project turns it on. Chrome's socket folders, empty download folders and copies of itself go with `worktreeSweep.chromeLeftovers: true`; a project's own empty test folders with `worktreeSweep.leftovers`. Each goes only when it is this user's, unchanged for 24 hours, used by no process and holding only what the list allows. While Chrome runs, the copies that share its program stay. **For a project that turns Chrome's on**: first a dry run while Chrome is open; the upgrade notes say how to read it.
+- **A rule change, agreed by the owner on 27 December 2026**: "deleting what it did not create" has a second bounded exception, those leftovers, by the sweep alone (AGENTS.md, `parallel-work.md`).
+- **Records**: the npm and Node caches are a step of their own, still to build (F-151-T04).
+
 ## 14.15.0, 2026-12-23
 
 - **Maintenance reviews are files of their own, so parallel PRs stop conflicting there** (B-227). Upgrade notes: [upgrades/14-15.md](docs/apply/upgrades/14-15.md), "14.15.0". Take it before 1 February 2027 (F-167-T01). Re-copy the tools it lists, the first three together. In a solution, 🚦 Coordinator's running service must read both review places first (coordinator:F-065). Skills to re-read: apply-harness, docs-hygiene and modern-web-guidance (AGENTS.md, README.md changed); published skill to upload again: fresh-context-review 1.0.1.
