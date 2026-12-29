@@ -41,5 +41,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A version three days on main without its tag is refused, and so is a branch from v15.0.0. Only the newest version is looked at: when a later one lands within the day, the earlier one is never missed. v16.0.0 has no tag today, and the check passes."
+    }
   ]
 }

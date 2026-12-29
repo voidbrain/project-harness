@@ -45,5 +45,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. An unused exported function and a file nothing names are refused. A name exported in a list (export { x }), an exported type or interface, and an export that only its own test uses pass."
+    }
   ]
 }

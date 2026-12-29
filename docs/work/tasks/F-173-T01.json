@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "Hand-built interface parts are refused by default",
   "goal": "No project can leave the comparison with its shared library out unseen",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check:conventions finds the library's role map itself; a project without a library says so in conventions.noUiLibrary. Test: tools/test-tools.mjs"
   ],
@@ -24,10 +24,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
     "reviewed": "2026-12-29",
-    "agentHours": 1
+    "agentHours": 0,
+    "estimateAgentHours": 1
   },
   "category": "code",
   "prs": [
@@ -38,5 +39,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Holds. In Clay, check:conventions refused a new component with a hand-built dialog, tablist, button or header, and an own empty role map (a narrowed source list failed too, for other entries it left without a file); with an installed library that ships no map it asked for conventions.noUiLibrary. It knows tags and roles only: a dialog built from plain div elements stays for the reviewer."
+    }
   ]
 }

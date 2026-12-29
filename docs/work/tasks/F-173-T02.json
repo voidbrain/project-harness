@@ -39,5 +39,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A rule added as a list item is refused; one added to AGENTS.md as a paragraph or a table row, or as a list item in docs/agents/areas.md, is not seen. A project can also answer a rule that the harness gives a check with \"judgement\", and check:rules passes."
+    }
   ]
 }

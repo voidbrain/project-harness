@@ -42,5 +42,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A #hex colour in a component or a style sheet is refused. The list does not only get shorter: a new file added to conventions.literalColours, or named in conventions.tokenFiles, passes, because nothing compares the lists with main. A line that starts with the selector * is skipped as a comment."
+    }
   ]
 }

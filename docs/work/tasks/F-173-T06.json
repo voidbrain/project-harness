@@ -38,5 +38,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A review late by days, late by landed changes or missing is refused. Taking its entry, or all of \"reviews\", out of .harness.json silences it, and check:rules says nothing; the same for audit.enforce set to false."
+    }
   ]
 }

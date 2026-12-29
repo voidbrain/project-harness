@@ -38,5 +38,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. check:backlog reads the ledger only, and work-items close moves the record from there to the archive in the same change: in gauntlet-protocol a bug (B-024) closed that way without a test line passed every record check, and check:backlog passed a P1 bug (B-022) closed without a review."
+    }
   ]
 }

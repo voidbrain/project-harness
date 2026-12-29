@@ -40,5 +40,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. Coverage 1.5 points lower is refused, also with the floor lowered, the tolerance raised or the folder renamed in the same change. With coverage.baseline pointed at a new, lower file it passes. The whole suite was not run for this check: the numbers were made up from the floor."
+    }
   ]
 }
