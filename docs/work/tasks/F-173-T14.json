@@ -32,7 +32,12 @@
     "estimateAgentHours": 3
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 742,
+      "note": "built"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
