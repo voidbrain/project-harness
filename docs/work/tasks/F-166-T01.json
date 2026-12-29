@@ -37,6 +37,10 @@
     {
       "pr": 692,
       "note": "recorded"
+    },
+    {
+      "pr": 744,
+      "note": "built"
     }
   ],
   "areas": [
@@ -47,5 +51,6 @@
       "date": "2026-12-29",
       "text": "The owner, 2026-12-29: \"a y\", to the question whether the guard may be switched on in Claude Code's settings on their Mac for all their projects. Switched on the same day in ~/.claude/settings.json (a copy of the file before it is beside it); tried: a merge outside the lander was refused in the running session. The hook that stops what a session left running came with it."
     }
-  ]
+  ],
+  "ownerLink": "docs/work/records/F-166.md#notes"
 }
