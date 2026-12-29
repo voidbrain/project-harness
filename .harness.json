@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "15.1.0",
+  "version": "16.0.0",
   "stacks": [
     "core"
   ],
@@ -43,6 +43,8 @@
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
     "tools/guard.mjs": "core/tools/guard.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
+    "tools/check-unused.mjs": "core/tools/check-unused.mjs",
+    "tools/left-processes.mjs": "core/tools/left-processes.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
@@ -121,6 +123,7 @@
   "mainWorkflows": [
     "backlog-views.yml",
     "ci.yml",
+    "release-check.yml",
     "maintenance.yml"
   ],
   "coverage": {

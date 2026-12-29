@@ -6,7 +6,8 @@
   "goal": "The test run removes the temporary folders it makes",
   "status": "implemented",
   "acceptance": [
-    "After the test run the temporary folder holds no new folder of ours, also when a test fails. Decided and written in the step: whether the template ships one preload for every project (one temporary folder for each test file's process, removed when it exits, as nerv:B-596 does in test/fixtures/temp-folder.ts), or each project keeps its own."
+    "After the test run the temporary folder holds no new folder of ours, also when a test fails. Decided and written in the step: whether the template ships one preload for every project (one temporary folder for each test file's process, removed when it exits, as nerv:B-596 does in test/fixtures/temp-folder.ts), or each project keeps its own.",
+    "Test: tools/test-temp-folder.mjs"
   ],
   "dependsOn": [],
   "resources": [

@@ -24,10 +24,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Built 2026-12-29 on branch coding/job-f-173-t11-40060d81: `node tools/guard.mjs processes [worktree]` names the processes whose folder is the worktree; test tools/test-guard-processes.mjs. 0.5 h left for review.",
     "reviewed": "2026-12-29",
-    "agentHours": 0.5
+    "agentHours": 0,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [

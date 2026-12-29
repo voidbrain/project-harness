@@ -187,6 +187,20 @@ test('F-173-T19: a near-copy of an open step in another repository is found thro
   assert.doesNotMatch(r.stdout, /F-011-T01/, 'this repository is read from its own files');
 });
 
+test('F-173-T19: a project that does not name itself is known by its origin; an unknown one is said, not compared', (t) => {
+  const root = project(t, [CARD, BACKUP, ...FILLER], { overlap: CLIENT.overlap });
+  indexWith(root, [
+    { repo: 'api', id: 'F-009-T01', title: CARD.title },
+    { repo: 'client', id: 'F-011-T01', title: CARD.title },
+  ]);
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  assert.match(run(root, '--all').stdout, /not read: the index does not name this repository/);
+  execFileSync('git', ['remote', 'add', 'origin', 'https://example.test/someone/Client.git'], { cwd: root });
+  const r = run(root, '--all');
+  assert.match(r.stdout, /F-001-T01 and api:F-009-T01 look alike/);
+  assert.doesNotMatch(r.stdout, /F-011-T01/);
+});
+
 test('F-173-T19: without the index the check says the other repositories were not read, and passes', (t) => {
   const missing = run(project(t, [CARD, ...FILLER], CLIENT), '--all');
   assert.equal(missing.status, 0, missing.stdout);

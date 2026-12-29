@@ -9,9 +9,6 @@
 //       default branch, a force-push (a remote branch rewound or replaced), a published tag moved or deleted, and a
 //       pushed branch whose archives lost or changed a line that was on the default branch where the branch left it.
 //       Deleting another branch is allowed: merged branches are deleted without asking.
-//   node tools/guard.mjs processes [worktree]
-//       F-173-T11: at the end of a session, names the processes whose folder is the worktree (default: the current
-//       one) or inside it, one "<pid> <command> (<folder>)" per line, to stop by PID. Needs lsof.
 //   node tools/guard.mjs claude
 //       optional Claude Code PreToolUse adapter: reads the hook's JSON on stdin and exits 2 (refused, reason on
 //       stderr) for a git push to the default branch or a forced one, and for an Edit, MultiEdit or Write that removes
@@ -573,26 +570,6 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
   return found;
 }
 
-// ------------------------------------------------------------------------------------------ processes left behind
-
-/** Processes from `lsof -d cwd -Fpcn` output: one { pid, cwd, command } per process. */
-export function parseLsof(text) {
-  const found = [];
-  for (const line of text.split('\n')) {
-    const value = line.slice(1);
-    if (line.startsWith('p')) found.push({ pid: Number(value), cwd: '', command: '' });
-    else if (line.startsWith('c') && found.length) found.at(-1).command = value;
-    else if (line.startsWith('n') && found.length) found.at(-1).cwd = value;
-  }
-  return found;
-}
-
-/** The processes whose folder is the worktree or inside it, never `self`. */
-export function leftProcesses(worktree, processes, self = process.pid) {
-  const base = worktree.replace(/\/+$/, '');
-  return processes.filter((p) => p.pid !== self && (p.cwd === base || p.cwd.startsWith(`${base}/`)));
-}
-
 // ------------------------------------------------------------------------------------------------------- the hook
 
 function hookPath(root) {
@@ -649,16 +626,6 @@ if (direct) {
       const found = checkPush(root, stdin().split('\n'), process.env, process.argv[3]);
       for (const f of found) console.error(f.message);
       process.exitCode = found.length ? 1 : 0;
-    } else if (command === 'processes') {
-      // end of a session: name what still runs in this worktree, to be stopped by PID (never by pattern)
-      const tree = realpathSync(resolve(process.argv[3] ?? process.cwd()));
-      const listed = execFileSync('lsof', ['-d', 'cwd', '-Fpcn'], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      });
-      const left = leftProcesses(tree, parseLsof(listed), process.pid);
-      for (const p of left) console.log(`${p.pid} ${p.command} (${p.cwd})`);
-      console.log(left.length ? `${left.length} process(es) left in ${tree}: stop each by PID.` : 'No process left.');
     } else if (command === 'claude') {
       let call = {};
       try {
@@ -675,7 +642,7 @@ if (direct) {
       const found = checkToolCall(root, call, process.env, checkBrief);
       for (const f of found) console.error(f.message);
       process.exitCode = found.length ? 2 : 0; // 2: Claude Code blocks the call and shows the reason to the agent
-    } else throw Error('Use install, status, pre-push, processes or claude');
+    } else throw Error('Use install, status, pre-push or claude');
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

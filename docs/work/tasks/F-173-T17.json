@@ -4,9 +4,10 @@
   "parent": "F-173",
   "title": "A version on main without its tag fails after a day, and a branch from a stale clone is refused",
   "goal": "The two warnings of check:harness about releases refuse",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test first"
+    "A failing test first",
+    "2026-12-29, implemented: tools/check-release.mjs, tests tools/test-check-release.mjs; in check:fast and the daily maintenance workflow"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
     "reviewed": "2026-12-29",
-    "agentHours": 2
+    "agentHours": 0,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [],

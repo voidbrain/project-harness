@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "open": 3,
+  "open": 1,
   "rules": {
     "ebae4cae": {
       "rule": "**Template files** (`core/`, `angular/`, `solution/`) versus this repository's o",
@@ -64,13 +64,15 @@
     },
     "0f686193": {
       "rule": "On its own, in this repository: tag and publish the release on `main` after its ",
-      "by": "open",
-      "step": "F-173-T17"
+      "by": "check",
+      "check": "check:release",
+      "proof": "tools/test-check-release.mjs"
     },
     "db92201f": {
       "rule": "the template clone is behind, ahead of or unreachable from GitHub: pull or push ",
-      "by": "open",
-      "step": "F-173-T17"
+      "by": "check",
+      "check": "check:release",
+      "proof": "tools/test-check-release.mjs"
     },
     "c9375ceb": {
       "rule": "Asks first, in this repository: moving a published tag.",

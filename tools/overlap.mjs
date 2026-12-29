@@ -7,10 +7,12 @@
 // among its step's neighbours while scoring below the look-alikes a fixed threshold would flag. new.mjs shows the same
 // neighbours when it writes a step (F-129-T02).
 // Across repositories (F-173-T19): in a solution, the open steps of the other repositories are read, by title, from the
-// coordinator's live index (overlap.index in .harness.json: a backlog-index sqlite file), and the check says when it is
+// coordinator's live index (overlap.index in .harness.json: a backlog-index sqlite file, also from `~/`), and the check says when it is
 // not there. The coordinator's cross-project audit also looks (docs/backlog/review.md, "Overlapping plans").
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const NEIGHBOURS = 3;
@@ -57,21 +59,45 @@ export function load(root) {
   };
 }
 
+/** This repository's name in the index: the one its origin ends with; null when the index has none. */
+function ownName(root, repos) {
+  try {
+    const url = execFileSync('git', ['remote', 'get-url', 'origin'], {
+      cwd: fileURLToPath(root),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 1024 * 1024,
+    });
+    const name = url
+      .trim()
+      .replace(/\.git$/, '')
+      .split(/[/:]/)
+      .at(-1)
+      .toLowerCase();
+    return repos.has(name) ? name : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * F-173-T19: the open steps of the solution's other repositories, from the coordinator's live index (a backlog-index
  * sqlite file named by overlap.index). The index holds titles only. A project outside a solution reads nothing and says
  * nothing; inside one, a missing index is said, never a failure.
  */
-async function otherRepositories(root, own, index) {
-  if (!own && !index) return { steps: [] };
+async function otherRepositories(root, named, index) {
+  if (!named && !index) return { steps: [] };
   if (!index) return { steps: [], note: 'overlap.index in .harness.json is not set' };
-  const file = fileURLToPath(new URL(index, root));
+  const file = index.startsWith('~/') ? join(homedir(), index.slice(2)) : fileURLToPath(new URL(index, root));
   if (!existsSync(file)) return { steps: [], note: `the coordinator's index is not at ${index}` };
   try {
     const { DatabaseSync } = await import('node:sqlite');
     const d = new DatabaseSync(file, { readOnly: true });
     try {
       const rows = d.prepare('SELECT repo, id, parent, title, status FROM steps').all();
+      const own = named ?? ownName(root, new Set(rows.map((r) => r.repo)));
+      if (!own)
+        return { steps: [], note: 'the index does not name this repository (set solution.id in .harness.json)' };
       const steps = rows
         .filter((r) => r.repo !== own && !CLOSED.includes(r.status))
         .map((r) => ({ id: `${r.repo}:${r.id}`, parent: `${r.repo}:${r.parent}`, title: r.title, status: r.status }));
