@@ -35,7 +35,12 @@
     "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 748,
+      "note": "built"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

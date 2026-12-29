@@ -34,7 +34,12 @@
     "agentHours": 6
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 748,
+      "note": "planned"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
