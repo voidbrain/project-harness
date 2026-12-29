@@ -46,7 +46,7 @@ export const EXAMPLES = {
         backlog(
           bug({
             status: 'Verified',
-            pr: '[#12](https://example.com/pull/12)',
+            pr: '[#12](https://example.com/pull/12); Test: test/math.test.mjs',
             verification: 'Script · 2026-11-07 · CI run 555 passed',
           }),
         ),

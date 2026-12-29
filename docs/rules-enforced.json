@@ -4,15 +4,18 @@
   "rules": {
     "ebae4cae": {
       "rule": "**Template files** (`core/`, `angular/`, `solution/`) versus this repository's o",
-      "by": "text"
+      "by": "text",
+      "why": "It says where things are"
     },
     "02ede8c2": {
       "rule": "Scoped verification, when enabled: [verification selection](docs/agents/verifica",
-      "by": "text"
+      "by": "text",
+      "why": "It says which page applies"
     },
     "904f8657": {
       "rule": "A merge is not a release: the tag is.",
-      "by": "text"
+      "by": "text",
+      "why": "It explains a word"
     },
     "e882e1aa": {
       "rule": "Read [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md) before writing template text or ",

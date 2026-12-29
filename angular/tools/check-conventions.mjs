@@ -886,11 +886,16 @@ if (ui.roles !== undefined) {
         base.total === sum(base.files));
     if (!valid)
       problems.push(
-        'docs/ui-baseline.json must hold { version: 1, total, files: { <file>: { <role>: count } } }, total the sum of the counts',
+        'docs/ui-baseline.json must hold { version: 2, kinds, total, files: { <file>: { <role>: count } } }, total the sum of the counts',
       );
     else if (writing) {
       const was = base.files ? byRole(base.files) : null;
-      const rose = was ? Object.entries(byRole(flat)).filter(([r, n]) => n > (was[r] ?? 0)) : [];
+      // Version 2 names the kinds it counted. A kind the file never counted enters once, with what stands today (F-173).
+      const measured = (r) =>
+        base.kinds ? base.kinds.includes(r) || !roles.some(({ role }) => role === r) : r in was;
+      const rose = was
+        ? Object.entries(byRole(flat)).filter(([r, n]) => measured(r) && n > (was[r] ?? 0))
+        : [];
       if (rose.length)
         problems.push(
           ...rose.map(
@@ -901,7 +906,7 @@ if (ui.roles !== undefined) {
         mkdirSync(join(root, 'docs'), { recursive: true });
         writeFileSync(
           ledgerFile,
-          `${JSON.stringify({ version: 1, total: sum(flat), files: flat }, null, 2)}\n`,
+          `${JSON.stringify({ version: 2, kinds: roles.map((r) => r.role).sort(), total: sum(flat), files: flat }, null, 2)}\n`,
         );
       }
     } else {

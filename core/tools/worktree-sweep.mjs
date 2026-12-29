@@ -254,7 +254,7 @@ const RESUME_GRACE_MS = 24 * 60 * 60 * 1000;
 // longest limit is a week, then the day above.
 const FAILED_RUN_MS = 8 * 24 * 60 * 60 * 1000;
 // F-173-T07: a finished job that made no commit (a closing check, a review) keeps its folder this long after its last
-// run started; a job that goes on later gets a new folder from its branch.
+// run started. After that nobody can ask that job for a change; a new job starts from the default branch.
 const NO_COMMIT_MS = 2 * 24 * 60 * 60 * 1000;
 /** B-200-T01: a job runner's coding jobs as its database sees them, the contract in parallel-work.md ("Free the lane's
  * disk"): tables queue_jobs(job_id, state) and eva_jobs(id, state, started), a job's runs coding-<id>, then
@@ -268,10 +268,10 @@ function jobStates(path, now) {
   let db;
   const ownRuns = (all, id) => {
     // A job's runs are coding-<id>, then coding-<id>-c<4 hex> (a continuation), -p<4 hex> (a restart after an
-    // install) and -r<4 hex> (a resume).
+    // install), -r<4 hex> (a resume) and -l<4 hex> (going on after a usage limit).
     const run = `coding-${id}`;
     return all.filter(
-      (r) => r.id === run || (r.id.startsWith(run) && /^-[cpr][0-9a-f]{4}$/.test(r.id.slice(run.length))),
+      (r) => r.id === run || (r.id.startsWith(run) && /^-[cprl][0-9a-f]{4}$/.test(r.id.slice(run.length))),
     );
   };
   try {
@@ -299,6 +299,7 @@ function jobStates(path, now) {
           )
         )
           return 'active';
+        if (own.some((r) => r.state === 'running' || r.state === 'uncertain')) return 'active';
         const last = own.at(-1);
         if (!last || ['completed', 'cancelled', 'not_started', 'reconciled'].includes(last.state)) return 'finished';
         const stopped = last.state === 'failed' || last.state === 'timed_out';

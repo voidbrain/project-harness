@@ -137,7 +137,7 @@ test('a check behind a setting is refused where the project lacks the setting', 
   const set = {
     '.harness.json': JSON.stringify({
       ...ON,
-      off: { 'check:lost': { reason: 'x' } },
+      off: { 'check:lost': { reason: 'x', decided: 'the owner' } },
       conventions: { uiRoles: 'a.json' },
     }),
   };
@@ -201,11 +201,12 @@ const ON = {
   coverage: { summary: 'coverage/x.json', enforce: true },
   conventions: { pureDirs: [['src/core/', []]] },
 };
+const WAITS = { reason: 'x', decided: 'the owner' };
 const stamp = (change = {}) => ({
   '.harness.json': JSON.stringify({
     stacks: ['core', 'angular'],
     ...ON,
-    off: { 'check:lost': { reason: 'needs a printer' } },
+    off: { 'check:lost': { reason: 'needs a printer', decided: 'the owner' } },
     ...change,
   }),
   'docs/entities.json': '{"entities":[]}',
@@ -220,7 +221,10 @@ test('F-173-T03: with every setting on, or off for a written reason, the project
       stacks: ['core'],
       conventions: undefined,
       coverage: undefined,
-      off: { 'check:lost': { reason: 'x' }, coverage: { reason: 'no code yet', step: 'F-001-T01' } },
+      off: {
+        'check:lost': { reason: 'x', decided: 'the owner' },
+        coverage: { reason: 'no code yet', step: 'F-001-T01' },
+      },
     }),
   });
   assert.equal(r.code, 0, r.out);
@@ -255,7 +259,7 @@ test('F-173-T03: a reason is written, its step is open, and it goes when the che
     check(t, {
       entry: names,
       files: {
-        ...stamp({ ...change, off: { 'check:lost': { reason: 'x' }, [key]: value } }),
+        ...stamp({ ...change, off: { 'check:lost': { reason: 'x', decided: 'the owner' }, [key]: value } }),
         'docs/work/tasks/F-001-T02.json': step('closed'),
       },
     }).out;
@@ -328,7 +332,12 @@ test('F-173-T05: a copied file changed here is refused, unless it is a fork with
     'tools/harness-files.json': JSON.stringify({ version, files: { 'core/tools/check-names.mjs': hash('same\n') } }),
   });
   const mine = (change) =>
-    stamp({ version: '15.0.0', copied: { 'tools/check-names.mjs': 'core/tools/check-names.mjs' }, ...change });
+    stamp({
+      off: { 'check:lost': WAITS, 'deps:audit': WAITS, 'check:source-sizes': WAITS },
+      version: '15.0.0',
+      copied: { 'tools/check-names.mjs': 'core/tools/check-names.mjs' },
+      ...change,
+    });
   const run = (text, change, version) =>
     check(t, { entry: names, files: { ...mine(change), ...list(version), 'tools/check-names.mjs': text } });
   assert.equal(run('same\n').code, 0, run('same\n').out);
@@ -393,4 +402,125 @@ test('the hashes and the rule lists that projects copy are fresh', async () => {
       text,
       `${path}: node tools/harness-files.mjs`,
     );
+});
+
+// The independent review of 2026-12-29 found each of these passing, or refused in an honest project.
+const flow = (text) => ({ '.github/workflows/ci.yml': text });
+test('F-173 review: a check in a job or a workflow that cannot stop anything does not count', (t) => {
+  for (const text of [
+    CI.replace('  checks:\n', '  checks:\n    if: false\n'),
+    CI.replace('  checks:\n', '  checks:\n    continue-on-error: true\n'),
+    `on:\n  workflow_dispatch:\n${CI}`,
+    CI.replace('- run: npm run check:fast', '- name: npm run check:fast\n        run: ls'),
+    CI.replace('npm run check:fast', 'npm run check:fast || exit 0'),
+    CI.replace('npm run check:fast', 'npm run check:fast; true'),
+  ])
+    assert.match(check(t, { entry: names, files: flow(text) }).out, /check:names never runs in CI/, text);
+});
+
+test('F-173 review: honest shapes of a workflow count', (t) => {
+  for (const text of [
+    `${CI}  later:\n    if: false\n    steps:\n      - run: ls\n`,
+    CI.replace('npm run check:fast', 'npm run --if-present check:fast'),
+    CI.replace(
+      '- run: npm run check:fast',
+      '- name: Fast\n        run: |\n          set -e\n          npm run check:fast',
+    ),
+    CI.replace('    steps:', '    strategy:\n      matrix:\n        script: [check:names, lint]\n    steps:').replace(
+      'npm run check:fast',
+      'npm run ${{ matrix.script }}',
+    ),
+    `on:\n  pull_request:\n  workflow_dispatch:\n${CI}`.replaceAll('\n', '\r\n'),
+  ])
+    assert.equal(
+      check(t, { entry: names, files: flow(text) }).code,
+      0,
+      text + check(t, { entry: names, files: flow(text) }).out,
+    );
+});
+
+test('F-173 review: a rule is not answered away', (t) => {
+  assert.match(check(t, { entry: { by: 'text' } }).out, /"no rule" without a reason/);
+  assert.equal(check(t, { entry: { by: 'text', why: 'a link' } }).code, 0);
+  assert.match(check(t, { entry: { ...names, proof: 'harness' } }).out, /proof of the harness's own answers only/);
+  assert.match(check(t, { entry: { ...names, check: '.github/workflows/ci.yml' } }).out, /a workflow is no check/);
+  const shared = { [ruleId('Names are plain words.')]: { rule: 'N', ...names } };
+  const files = { 'tools/rules-enforced.json': JSON.stringify({ version: 1, open: 0, rules: shared }) };
+  assert.match(check(t, { entry: { by: 'text', why: 'x' }, files }).out, /the harness says this is a rule/);
+});
+
+test("F-173 review: an open step of the harness is not the project's step of the same number", (t) => {
+  const files = {
+    'tools/rules-enforced.json': JSON.stringify({
+      version: 1,
+      open: 1,
+      rules: { [ruleId('Names are plain words.')]: { rule: 'N', by: 'open', step: 'F-001-T01' } },
+    }),
+    'docs/work/tasks/F-001-T01.json': step('closed'),
+  };
+  assert.equal(check(t, { files }).code, 0, check(t, { files }).out);
+});
+
+test('F-173 review: "open" and the known sizes never rise above the default branch; a verified bug needs its test', (t) => {
+  const entry = { by: 'open', step: 'F-001-T01' };
+  const { dir } = check(t, { entry: names });
+  const git = (...args) =>
+    spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args]);
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-qm', 'before');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const run = (env = {}) =>
+    spawnSync(process.execPath, [join(dir, 'tools/check-rules.mjs')], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, ...env },
+    });
+  const rules = { ...judged, [ruleId('Names are plain words.')]: { rule: 'N', ...entry } };
+  writeFileSync(join(dir, 'docs/rules-enforced.json'), JSON.stringify({ version: 1, open: 1, rules }));
+  assert.match(run().stderr, /"open" rose from 0 to 1/);
+  writeFileSync(join(dir, 'docs/work/tasks/B-003-T01.json'), JSON.stringify({ id: 'B-003-T01', status: 'verified' }));
+  assert.match(run().stderr, /B-003-T01: a repaired bug names the test/);
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, 'src/inspector.ts'), '');
+  writeFileSync(
+    join(dir, 'docs/work/tasks/B-003-T01.json'),
+    JSON.stringify({ id: 'B-003-T01', status: 'verified', acceptance: ['see src/inspector.ts'] }),
+  );
+  assert.match(run().stderr, /B-003-T01: a repaired bug names the test/, 'a file with "spec" in its name is no test');
+  git('update-ref', '-d', 'refs/remotes/origin/main');
+  assert.match(run({ GITHUB_ACTIONS: 'true' }).stderr, /fetch-depth: 0/);
+});
+
+test('F-173 review: the list of copied files cannot be left out, nor a file of every project', (t) => {
+  const copied = { copied: { 'tools/check-names.mjs': 'core/tools/check-names.mjs' }, version: '15.0.0' };
+  assert.match(check(t, { entry: names, files: stamp(copied) }).out, /tools\/harness-files\.json is missing/);
+  const list = (core) => ({ 'tools/harness-files.json': JSON.stringify({ version: '15.0.0', core, files: {} }) });
+  const run = (core, change) =>
+    check(t, { entry: names, files: { ...stamp({ ...copied, ...change }), ...list(core) } });
+  assert.match(run(['core/tools/other.mjs']).out, /core\/tools\/other\.mjs is neither in "copied" nor in "forked"/);
+  assert.doesNotMatch(run(['core/tools/other.mjs'], { forked: { 'tools/other.mjs': { why: 'ours' } } }).out, /neither/);
+});
+
+test('F-173 review: a setting without the script that reads it is off, and off has an end or a decision', (t) => {
+  const list = { 'tools/harness-files.json': JSON.stringify({ version: '15.0.0', core: [], files: {} }) };
+  const r = check(t, { entry: names, files: { ...stamp({ version: '15.0.0' }), ...list } });
+  assert.match(r.out, /deps:audit is switched off/);
+  assert.match(r.out, /check:source-sizes is switched off/);
+  assert.match(
+    check(t, { entry: names, files: stamp({ sourceSize: { maxLines: 1e9 } }) }).out,
+    /sourceSize is switched off/,
+  );
+  assert.match(
+    check(t, { entry: names, files: stamp({ off: { 'check:lost': { reason: 'x' } } }) }).out,
+    /check:lost is off without an end/,
+  );
+});
+
+test('F-173 review: --write adds the missing entries and keeps the others', (t) => {
+  const { dir, code } = check(t, { args: ['--write'] });
+  assert.equal(code, 0);
+  const { rules } = JSON.parse(readFileSync(join(dir, 'docs/rules-enforced.json'), 'utf8'));
+  assert.deepEqual(rules[ruleId('Names are plain words.')], { rule: 'Names are plain words.', by: '' });
+  assert.equal(rules[ruleId(SAFETY[0])].who, 'the owner');
 });

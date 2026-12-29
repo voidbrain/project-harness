@@ -8,7 +8,8 @@
   "acceptance": [
     "Each project's docs/rules-enforced.json; its open rules name open steps of that project",
     "NERV's own copies of the harness's tools go back to the harness's, or say why",
-    "nerv-mosaico gets the rules check and a workflow"
+    "nerv-mosaico gets the rules check and a workflow",
+    "NERV: its forks of check-conventions and check-source-sizes keep it outside F-173-T01 and T08 until they end"
   ],
   "dependsOn": [],
   "resources": [

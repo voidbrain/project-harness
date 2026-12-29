@@ -73,7 +73,20 @@ function main() {
         ? `${path}: ${lines} lines, ${allowed[path]} allowed (${SIZES}): split it, it only gets shorter`
         : `${path}: ${lines} lines, over ${maxLines}: split it`,
     );
-  if (grown.length) process.exitCode = 1;
+  let before = null;
+  try {
+    before = JSON.parse(
+      execFileSync('git', ['show', `origin/${stamp.defaultBranch ?? 'main'}:./${SIZES}`], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }),
+    );
+  } catch {
+    // the list is new here, or the default branch is not in this checkout
+  }
+  const raised = before ? Object.keys(allowed).filter((p) => allowed[p] > (before[p] ?? 0)) : [];
+  for (const path of raised) console.error(`${SIZES}: ${path} was raised or added: the list only gets shorter`);
+  if (grown.length || raised.length) process.exitCode = 1;
   else
     console.log(
       `Source sizes: ${long.length ? `${long.length} known file(s) over ${maxLines} lines, none grown` : `every tracked source file is ${maxLines} lines or fewer`}.`,

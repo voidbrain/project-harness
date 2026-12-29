@@ -31,6 +31,8 @@ export function harnessLists() {
     for (const source of Object.values(JSON.parse(read(file)).copied ?? {}))
       for (const s of [source].flat()) sources.add(s);
   sources.delete(HASHES); // it cannot hold its own hash
+  // what every project copies, whatever its stack
+  const core = Object.values(JSON.parse(read('core/.harness.json')).copied).filter((s) => s !== HASHES);
   const answers = JSON.parse(read(ANSWERS));
   const agents = read('core/AGENTS.md');
   const ids = (part) =>
@@ -47,12 +49,16 @@ export function harnessLists() {
   const answered = text(next);
   const hash = (s) =>
     createHash('sha256')
-      .update(s === ANSWERS ? answered : readFileSync(join(root, s)))
+      .update((s === ANSWERS ? answered : read(s)).replaceAll('\r\n', '\n'))
       .digest('hex')
       .slice(0, 16);
   return {
     [ANSWERS]: answered,
-    [HASHES]: text({ version, files: Object.fromEntries([...sources].sort().map((s) => [s, hash(s)])) }),
+    [HASHES]: text({
+      version,
+      core: core.sort(),
+      files: Object.fromEntries([...sources].sort().map((s) => [s, hash(s)])),
+    }),
   };
 }
 

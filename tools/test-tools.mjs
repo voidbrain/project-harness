@@ -3576,6 +3576,17 @@ test('F-173-T01: the first --baseline takes what is there, and from then it only
   assert.match(run(dir, 'check-conventions.mjs').out, /went down to 1 \(baseline 2\)/);
 });
 
+test('F-173-T01: a list from before counts the new kinds once, and the old ones still only go down', (t) => {
+  const dir = tmp(t);
+  uiProject(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button>') });
+  write(dir, { 'docs/ui-baseline.json': { version: 1, total: 0, files: {} } });
+  assert.equal(run(dir, 'check-conventions.mjs').code, 1);
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  write(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button><button></button>') });
+  assert.match(run(dir, 'check-conventions.mjs', ['--baseline']).out, /button rose from 2 to 3/);
+});
+
 test('F-173-T01: a project with components and no shared UI library says so with a reason, never silently', (t) => {
   const dir = tmp(t);
   uiProject(dir, { 'package.json': { dependencies: { '@angular/core': '>=18' } } });
@@ -3604,7 +3615,7 @@ test('F-139-T04: check-conventions holds hand-built UI to docs/ui-baseline.json,
     fileURLToPath(new URL('../angular/tools/check-conventions.mjs', import.meta.url)),
     join(dir, 'tools/check-conventions.mjs'),
   );
-  const baseline = (files, total) => ({ version: 1, total, files });
+  const baseline = (files, total) => ({ version: 2, kinds: ['button', 'tablist'], total, files });
   write(dir, {
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,

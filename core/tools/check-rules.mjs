@@ -11,14 +11,14 @@
 // F-173-T02: and each rule of AGENTS.md and docs/agents/areas/*.md has something behind it, or it fails. There is no
 // setting to switch this on. The answers stand in tools/rules-enforced.json (the harness's rules, a copied file) and
 // docs/rules-enforced.json (the project's own), by the rule's id (its text; a reworded rule is a new one):
-//   { by: "check", check, proof, setting? }  what refuses a breach: a package script, or a test, tool or workflow file,
+//   { by: "check", check, proof, setting? }  what refuses a breach: a package script, or a test or tool file,
 //       that CI reaches (not commented out, `if: false`, `continue-on-error` or `|| true`); proof is the test that breaks
 //       the rule and sees the refusal ("harness" for one kept there); setting is a .harness.json key the check needs
 //   { by: "judgement", who }  no machine can decide it: the reviewer, the owner or the permission block that does
 //   { by: "open", step }      nothing yet: the step that will answer, itself still open. "open" in the project's file is
 //       how many there may be; it only goes down
-//   { by: "text" }            a fact or a link, not a rule
-// `--missing` prints the entries still to write, `--list` every rule with its answer. Test files that a script runs
+//   { by: "text", why }       a fact or a link, not a rule
+// `--write` adds the entries still to fill in to docs/rules-enforced.json and keeps the others, `--list` every rule with its answer. Test files that a script runs
 // without naming them: rules.tests in .harness.json, { "<folder>/": "<script>" }.
 // It warns when AGENTS.md is longer than rules.maxLines (default 200): move procedure detail out, never a rule.
 // Settings: .harness.json "rules": { agents?: "AGENTS.md", procedures?: ["docs/BACKLOG-RULES.md", "docs/backlog/*.md",
@@ -26,7 +26,7 @@
 // maxLines?: 200 }.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -102,34 +102,77 @@ const json = (path) => {
   }
 };
 
+const FINISHED = ['implemented', 'verified', 'closed'];
+const NEVER = /continue-on-error:\s*true|(?:^|\s)if:\s*(?:false|\$\{\{\s*false\s*\}\})/;
+const indent = (line) => line.length - line.trimStart().length;
+
+/** The parts of a list of lines that start at its smallest indentation where `starts` holds: jobs, or steps. */
+function parts(lines, starts) {
+  const out = [];
+  const at = Math.min(...lines.filter((l) => l.trim() && starts(l)).map(indent));
+  for (const line of lines) {
+    if (line.trim() && indent(line) === at && starts(line)) out.push([]);
+    out.at(-1)?.push(line);
+  }
+  return out;
+}
+
+/** The commands of one workflow that can stop a pull request or a push: `run:` texts of steps that may not fail. */
+function commands(text) {
+  const lines = text
+    .replaceAll('\r', '')
+    .split('\n')
+    .filter((l) => !/^\s*#/.test(l));
+  // started by hand only, it guards nothing
+  const head = lines
+    .slice(
+      0,
+      lines.findIndex((l) => /^jobs:/.test(l)),
+    )
+    .join('\n');
+  if (
+    !/\b(?:push|pull_request|pull_request_target|merge_group|workflow_call|schedule)\b/.test(head) &&
+    /^on:/m.test(head)
+  )
+    return [];
+  const from = lines.findIndex((l) => /^jobs:/.test(l));
+  const jobs = lines.slice(from + 1, from + 1 + [...lines.slice(from + 1), 'x:'].findIndex((l) => /^\S/.test(l)));
+  const out = [];
+  for (const job of parts(jobs, () => true)) {
+    const k = job.findIndex((l) => /^\s*steps:/.test(l));
+    if (k < 0 || NEVER.test(job.slice(0, k).join('\n'))) continue;
+    const listed = job.slice(0, k).join('\n'); // a matrix names the scripts that `npm run ${{ matrix.x }}` runs
+    for (const step of parts(job.slice(k + 1), (l) => /^\s*- /.test(l))) {
+      if (NEVER.test(step.join('\n'))) continue;
+      const at = step.findIndex((l) => /^\s*(?:- )?run:/.test(l));
+      if (at < 0) continue;
+      const own = indent(step[at].replace('- ', '  '));
+      const rest = step.slice(at + 1);
+      const end = rest.findIndex((l) => l.trim() && indent(l) <= own);
+      const body = [step[at].replace(/^\s*(?:- )?run:\s*[|>]?[+-]?/, ''), ...(end < 0 ? rest : rest.slice(0, end))];
+      for (const line of body) {
+        if (/(?:\|\||;)\s*(?:true|:|echo|exit 0)\b/.test(line)) continue;
+        out.push(line);
+        if (/npm run \S*\$\{\{\s*matrix\./.test(line))
+          for (const name of listed.match(/[\w:-]+/g) ?? []) out.push(`npm run ${name}`);
+      }
+    }
+  }
+  return out;
+}
+
 /** Everything CI runs: the workflows' live steps, and the package scripts they reach. */
 function reached(root, scripts) {
   const dir = join(root, '.github/workflows');
   const flows = existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)) : [];
-  let run = '';
-  for (const f of flows) {
-    const lines = readFileSync(join(dir, f), 'utf8')
-      .split('\n')
-      .filter((l) => !/^\s*#/.test(l))
-      .join('\n');
-    // a step starts with "- " at its list's own indentation; one that may fail, or never starts, enforces nothing
-    for (const step of lines.split(
-      /\n(?=\s*- (?:name|run|uses|if|id|env|with|shell|working-directory|continue-on-error)\b)/,
-    ))
-      if (!/continue-on-error:\s*true|(?:^|\s)if:\s*(?:false|\$\{\{\s*false\s*\}\})/.test(step)) run += `\n${step}`;
-    run += `\n.github/workflows/${f}\n`;
-  }
-  run = run
-    .split('\n')
-    .filter((l) => !/\|\|\s*(?:true|:|echo)\b/.test(l))
-    .join('\n');
+  let run = flows.flatMap((f) => commands(readFileSync(join(dir, f), 'utf8'))).join('\n');
   const names = new Set();
   for (let more = true; more;) {
     more = false;
     for (const [name, command] of Object.entries(scripts)) {
       const plain = name.replace(/[$.*+?^()[\]{}|\\]/g, '\\$&');
       const called = new RegExp(
-        `npm (?:run(?:-script)? (?:-s |--silent )*${plain}|${name === 'test' ? '(?:-s )?(?:test|t)' : '(?!)'})(?![\\w:-])`,
+        `npm (?:run(?:-script)? (?:-s |--silent |--if-present )*${plain}|${name === 'test' ? '(?:-s )?(?:test|t)' : '(?!)'})(?![\\w:-])`,
       );
       // a step may call the script's command itself: node tools/check-audits.mjs --github
       const direct = /^node \S+/.test(command) && run.split('\n').some((l) => `${l} `.includes(`${command} `));
@@ -141,6 +184,17 @@ function reached(root, scripts) {
   }
   return { run, names };
 }
+
+const git = (root, ...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+/** A JSON file as the default branch has it; null when it is new, or the branch is not here. */
+const onMain = (root, path, branch = 'main') => {
+  const r = git(root, 'show', `origin/${branch}:./${path}`);
+  try {
+    return r.status === 0 ? JSON.parse(r.stdout) : null;
+  } catch {
+    return null;
+  }
+};
 
 /** What stands behind each rule, and what is wrong with the answers. */
 export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
@@ -159,6 +213,7 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   const given = json(join(root, 'tools/rules-enforced.json')) ?? {};
   const shared = given.rules ?? {};
   const own = json(join(root, 'docs/rules-enforced.json')) ?? {};
+  const same = (a, b) => a && a.check === b.check && a.by === b.by;
   const problems = [],
     list = [],
     seen = new Set();
@@ -190,12 +245,15 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
       if (seen.has(id)) continue;
       seen.add(id);
       if (!entry)
-        say('nothing stands behind this rule (docs/rules-enforced.json; node tools/check-rules.mjs --missing):');
+        say('nothing stands behind this rule (docs/rules-enforced.json; node tools/check-rules.mjs --write):');
       else if (entry.by === 'check') {
         const { check = '', proof } = entry;
         if (!(check in scripts) && !(check && existsSync(join(root, check)))) say(`its check ${check} does not exist:`);
         else if (!runs(check)) say(`its check ${check} never runs in CI:`);
+        if (/^\.github\//.test(check)) say('a workflow is no check: name the script it runs:');
         if (!proof) say('no test shows that it refuses a breach (proof):');
+        else if (proof === 'harness' && own.rules?.[id] && !same(shared[id], entry))
+          say('"harness" is the proof of the harness\'s own answers only:');
         else if (proof !== 'harness') {
           if (!existsSync(join(root, proof))) say(`its proof ${proof} does not exist:`);
           else if (!runs(proof)) say(`its proof ${proof} never runs in CI:`);
@@ -204,11 +262,16 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
       } else if (entry.by === 'judgement') {
         if (!String(entry.who ?? '').trim()) say('it names nobody who decides (who):');
       } else if (entry.by === 'open') {
-        const task = json(join(root, `docs/work/tasks/${entry.step}.json`));
+        // the harness's own open steps are the harness's (test:records there looks at them): the same number is another step here
+        const mine = own.rules?.[id] && json(join(root, `docs/work/tasks/${entry.step}.json`));
+        const task = mine || null;
         if (own.rules?.[id] && !task) say(`its step ${entry.step} does not exist:`);
-        else if (task && ['implemented', 'closed'].includes(task.status))
+        else if (task && FINISHED.includes(task.status))
           say(`${entry.step} is ${task.status}, and this rule is still open:`);
-      } else if (entry.by !== 'text') say('by must be check, judgement, open or text:');
+      } else if (entry.by === 'text') {
+        if (shared[id] && shared[id].by !== 'text') say('the harness says this is a rule:');
+        else if (own.rules?.[id] && !String(entry.why ?? '').trim()) say('it says "no rule" without a reason (why):');
+      } else say('by must be check, judgement, open or text:');
     }
   }
   for (const [id, entry] of Object.entries(own.rules ?? {}))
@@ -229,6 +292,11 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
     if (n > allowed) problems.push(`${path}: ${n} open rule(s), ${allowed} allowed: a new rule comes with its check`);
     if (n < allowed) problems.push(`${path}: ${n} open rule(s): lower "open" to ${n}`);
   }
+  const before = onMain(root, 'docs/rules-enforced.json', stamp.defaultBranch);
+  if (before && (own.open ?? 0) > (before.open ?? 0))
+    problems.push(
+      `docs/rules-enforced.json: "open" rose from ${before.open ?? 0} to ${own.open}: it only goes down, a new rule comes with its check`,
+    );
   return {
     problems,
     list,
@@ -251,6 +319,7 @@ const scheduled = (root) => {
 export function dormant(root, stamp) {
   const scripts = json(join(root, 'package.json'))?.scripts ?? {};
   const { names } = reached(root, scripts);
+  const given = json(join(root, 'tools/harness-files.json'));
   const angular = (stamp.stacks ?? []).includes('angular');
   const coverage = stamp.coverage && typeof stamp.coverage === 'object';
   const on = {
@@ -266,7 +335,13 @@ export function dormant(root, stamp) {
     }),
   };
   // a bundle (check:fast) is as good as its parts: each of them has its own line here
-  const bundle = (command) => /^(?:npm run [^&|;]+)(?:&& npm run [^&|;]+)+$/.test(command);
+  const bundle = (command) => /^npm (?:run|test)\b[^&|;]*(?:&& npm (?:run|test)\b[^&|;]*)+$/.test(command);
+  for (const [setting, script] of [
+    ['audit.dependencies', 'deps:audit'],
+    ['sourceSize', 'check:source-sizes'],
+  ])
+    if (on[setting] && given && !names.has(script)) on[script] = false;
+  if (stamp.sourceSize?.maxLines > 1000) on.sourceSize = false; // a budget nothing reaches is none
   for (const [name, command] of Object.entries(scripts))
     // check:harness reads the template's clone, which CI has not; what CI can see of it is changedCopies, below
     if (name.startsWith('check:') && name !== 'check:harness' && !bundle(command)) on[name] = names.has(name);
@@ -285,13 +360,19 @@ export function dormant(root, stamp) {
       );
       continue;
     }
-    if (why.step === undefined) continue;
+    if (why.step === undefined) {
+      if (!String(why.decided ?? '').trim())
+        say(
+          `${key} is off without an end: name the open "step" that switches it on, or who "decided" that it stays off`,
+        );
+      continue;
+    }
     const task = json(join(root, `docs/work/tasks/${why.step}.json`));
     if (!task) say(`${key} is off until ${why.step}, but ${why.step} does not exist`);
-    else if (['implemented', 'closed'].includes(task.status))
-      say(`${why.step} is ${task.status}, and ${key} is still off`);
+    else if (FINISHED.includes(task.status)) say(`${why.step} is ${task.status}, and ${key} is still off`);
   }
-  for (const key of Object.keys(off)) if (!(key in on)) say(`"off" names ${key}, which is no check here`);
+  for (const key of Object.keys(off))
+    if (!(key in on) && !given?.core?.includes(key)) say(`"off" names ${key}, which is no check here`);
   return problems;
 }
 
@@ -318,8 +399,17 @@ function safetyLines(text, safety, agentsPath) {
 /** F-173-T05: a copied file is the harness's own (its hash is in tools/harness-files.json), or a fork with its reason. */
 function changedCopies(root, stamp) {
   const list = json(join(root, 'tools/harness-files.json'));
-  if (!list) return [];
+  if (!list)
+    return stamp.copied && Object.keys(stamp.copied).length
+      ? ['tools/harness-files.json is missing: copy it from the harness, nothing else sees a changed copy']
+      : [];
   const problems = [];
+  const named = JSON.stringify([stamp.copied, stamp.forked]);
+  for (const source of list.core ?? [])
+    if (!named.includes(`"${source}"`) && !stamp.forked?.[source.replace(/^core\//, '')] && !stamp.off?.[source])
+      problems.push(
+        `.harness.json: ${source} is neither in "copied" nor in "forked": copy it, or say why it is not here in "off"`,
+      );
   if (list.version !== stamp.version)
     problems.push(
       `tools/harness-files.json is of ${list.version}, and the project says ${stamp.version} (.harness.json)`,
@@ -334,7 +424,7 @@ function changedCopies(root, stamp) {
       continue;
     if (
       createHash('sha256')
-        .update(readFileSync(join(root, path)))
+        .update(readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n'))
         .digest('hex')
         .slice(0, 16) !== known
     )
@@ -347,20 +437,22 @@ function changedCopies(root, stamp) {
 
 /** F-173-T04: a bug step this branch finishes names a test that exists, or says why none can show the bug. */
 export function bugsWithoutTest(root, branch = 'main') {
-  const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   const base = `origin/${branch}`;
   const folder = 'docs/work/tasks';
-  if (git('rev-parse', '-q', '--verify', `${base}^{commit}`).status !== 0) return [];
-  const done = (t) => ['implemented', 'closed'].includes(t?.status);
+  if (git(root, 'rev-parse', '-q', '--verify', `${base}^{commit}`).status !== 0)
+    return process.env.GITHUB_ACTIONS && existsSync(join(root, folder))
+      ? [`${base} is not in this checkout, so no finished bug can be compared: fetch-depth: 0 in this job's checkout`]
+      : [];
+  const done = (t) => FINISHED.includes(t?.status);
   const changed = [
-    ...git('diff', '--name-only', '--relative', base, '--', folder).stdout.split('\n'),
-    ...git('ls-files', '--others', '--exclude-standard', '--', folder).stdout.split('\n'),
+    ...git(root, 'diff', '--name-only', '--relative', base, '--', folder).stdout.split('\n'),
+    ...git(root, 'ls-files', '--others', '--exclude-standard', '--', folder).stdout.split('\n'),
   ].filter((f) => /\/B-\d+-T\d+\.json$/.test(f));
   const problems = [];
   for (const file of new Set(changed)) {
     const task = json(join(root, file));
     if (!done(task)) continue;
-    const before = git('show', `${base}:./${file}`);
+    const before = git(root, 'show', `${base}:./${file}`);
     try {
       if (before.status === 0 && done(JSON.parse(before.stdout))) continue;
     } catch {
@@ -369,7 +461,14 @@ export function bugsWithoutTest(root, branch = 'main') {
     const text = JSON.stringify(task);
     const tests = text.match(/[\w@./-]+\.[a-z]{2,4}\b/g) ?? [];
     if (/No test: *[^\s"…<]/.test(text)) continue;
-    if (tests.some((p) => /test|spec|e2e/i.test(p) && existsSync(join(root, p.replace(/^\.\//, ''))))) continue;
+    if (
+      tests.some(
+        (p) =>
+          /(?:^|\/)(?:tests?|e2e|specs?|__tests__)\/|[._-](?:test|spec|browser|e2e)\.|(?:^|\/)test-/i.test(p) &&
+          existsSync(join(root, p.replace(/^\.\//, ''))),
+      )
+    )
+      continue;
     problems.push(
       `${file}: ${task.id}: a repaired bug names the test that keeps it repaired (its path, in acceptance or evidence), or "No test: why none can show it"`,
     );
@@ -465,11 +564,13 @@ const direct = (() => {
 if (direct) {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const { problems, unanswered, list, summary, warnings, procedures } = checkRules(root);
-  if (process.argv.includes('--missing')) {
-    const missing = list
-      .filter((l) => !l.entry)
-      .map((l) => [l.id, { rule: l.rule.slice(0, 80), by: '', check: '', proof: '' }]);
-    console.log(JSON.stringify(Object.fromEntries(missing), null, 2));
+  if (process.argv.includes('--write')) {
+    const path = join(root, 'docs/rules-enforced.json');
+    const own = json(path) ?? { version: 1, open: 0, rules: {} };
+    const missing = list.filter((l) => !l.entry);
+    for (const l of missing) own.rules[l.id] = { rule: l.rule.slice(0, 80), by: '' };
+    writeFileSync(path, `${JSON.stringify(own, null, 2)}\n`);
+    console.log(`docs/rules-enforced.json: ${missing.length} entries to fill in.`);
     process.exit(0);
   }
   if (process.argv.includes('--list')) {

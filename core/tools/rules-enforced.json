@@ -1,6 +1,6 @@
 {
   "version": "15.0.0",
-  "open": 8,
+  "open": 9,
   "safety": [
     "ee0e8b53",
     "66f0308a",
@@ -69,9 +69,8 @@
     },
     "bc65caaa": {
       "rule": "Before proposing a new record or step, search the backlogs of the repositories c",
-      "by": "check",
-      "check": "check:overlap",
-      "proof": "harness"
+      "by": "open",
+      "step": "F-173-T19"
     },
     "31e3ebe1": {
       "rule": "**A UI component or view** (a project with UI): first search the solution's shar",
