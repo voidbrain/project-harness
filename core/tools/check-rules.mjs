@@ -8,10 +8,23 @@
 //     cites it ("(AGENTS, …)" or "AGENTS, \"…\""). A procedure's own domain rules ("Never duplicate an ID") are
 //     procedure: a rule about what the agent may do without asking is written with the labels, in AGENTS;
 //   - a link from AGENTS.md to a local document does not resolve (a trigger pointing nowhere loads nothing).
+// F-173-T02: and each rule of AGENTS.md and docs/agents/areas/*.md has something behind it, or it fails. There is no
+// setting to switch this on. The answers stand in tools/rules-enforced.json (the harness's rules, a copied file) and
+// docs/rules-enforced.json (the project's own), by the rule's id (its text; a reworded rule is a new one):
+//   { by: "check", check, proof, setting? }  what refuses a breach: a package script, or a test, tool or workflow file,
+//       that CI reaches (not commented out, `if: false`, `continue-on-error` or `|| true`); proof is the test that breaks
+//       the rule and sees the refusal ("harness" for one kept there); setting is a .harness.json key the check needs
+//   { by: "judgement", who }  no machine can decide it: the reviewer, the owner or the permission block that does
+//   { by: "open", step }      nothing yet: the step that will answer, itself still open. "open" in the project's file is
+//       how many there may be; it only goes down
+//   { by: "text" }            a fact or a link, not a rule
+// `--missing` prints the entries still to write, `--list` every rule with its answer. Test files that a script runs
+// without naming them: rules.tests in .harness.json, { "<folder>/": "<script>" }.
 // It warns when AGENTS.md is longer than rules.maxLines (default 200): move procedure detail out, never a rule.
 // Settings: .harness.json "rules": { agents?: "AGENTS.md", procedures?: ["docs/BACKLOG-RULES.md", "docs/backlog/*.md",
 // "docs/agents/*.md"],
 // maxLines?: 200 }.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,6 +75,159 @@ const glob = (root, pattern) => {
     : [];
 };
 
+/** Each list item of a note, on one line, code blocks left out. */
+export function rulesOf(text) {
+  const out = [];
+  let fence = false;
+  for (const line of text.split('\n')) {
+    if (/^\s*```/.test(line)) fence = !fence;
+    if (fence) continue;
+    if (/^\s*(?:[-*]|\d+\.)\s/.test(line)) out.push(line.trim().replace(/^(?:[-*]|\d+\.)\s+/, ''));
+    else if (out.length && /^\s+\S/.test(line)) out[out.length - 1] += ` ${line.trim()}`;
+  }
+  return out;
+}
+export const ruleId = (rule) =>
+  createHash('sha1')
+    .update(rule.replace(/\s*<!-- project -->\s*/, '').trim())
+    .digest('hex')
+    .slice(0, 8);
+
+const json = (path) => {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
+};
+
+/** Everything CI runs: the workflows' live steps, and the package scripts they reach. */
+function reached(root, scripts) {
+  const dir = join(root, '.github/workflows');
+  const flows = existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)) : [];
+  let run = '';
+  for (const f of flows) {
+    const lines = readFileSync(join(dir, f), 'utf8')
+      .split('\n')
+      .filter((l) => !/^\s*#/.test(l))
+      .join('\n');
+    // a step starts with "- " at its list's own indentation; one that may fail, or never starts, enforces nothing
+    for (const step of lines.split(
+      /\n(?=\s*- (?:name|run|uses|if|id|env|with|shell|working-directory|continue-on-error)\b)/,
+    ))
+      if (!/continue-on-error:\s*true|(?:^|\s)if:\s*(?:false|\$\{\{\s*false\s*\}\})/.test(step)) run += `\n${step}`;
+    run += `\n.github/workflows/${f}\n`;
+  }
+  run = run
+    .split('\n')
+    .filter((l) => !/\|\|\s*(?:true|:|echo)\b/.test(l))
+    .join('\n');
+  const names = new Set();
+  for (let more = true; more;) {
+    more = false;
+    for (const [name, command] of Object.entries(scripts)) {
+      const plain = name.replace(/[$.*+?^()[\]{}|\\]/g, '\\$&');
+      const called = new RegExp(
+        `npm (?:run(?:-script)? (?:-s |--silent )*${plain}|${name === 'test' ? '(?:-s )?(?:test|t)' : '(?!)'})(?![\\w:-])`,
+      );
+      if (names.has(name) || !called.test(run)) continue;
+      names.add(name);
+      run += `\n${command}`;
+      more = true;
+    }
+  }
+  return { run, names };
+}
+
+/** What stands behind each rule, and what is wrong with the answers. */
+export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
+  const scripts = json(join(root, 'package.json'))?.scripts ?? {};
+  const { run, names } = reached(root, scripts);
+  const areas = join(root, 'docs/agents/areas');
+  const files = [
+    agentsPath,
+    ...(existsSync(areas)
+      ? readdirSync(areas)
+          .filter((f) => f.endsWith('.md'))
+          .sort()
+          .map((f) => `docs/agents/areas/${f}`)
+      : []),
+  ];
+  const given = json(join(root, 'tools/rules-enforced.json')) ?? {};
+  const shared = given.rules ?? {};
+  const own = json(join(root, 'docs/rules-enforced.json')) ?? {};
+  const problems = [],
+    list = [],
+    seen = new Set();
+  const runs = (path) => {
+    if (path in scripts) return names.has(path);
+    if (run.includes(path)) return true;
+    const patterns = [...run.matchAll(/[\w./-]*\*[\w./*-]*/g)].map(([p]) => p.replace(/^\.\//, ''));
+    const glob = (p) =>
+      new RegExp(
+        `^${p
+          .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+          .replace(/\*\*\/?/g, '\u0000')
+          .replace(/\*/g, '[^/]*')
+          .replaceAll('\u0000', '.*')}$`,
+      );
+    if (patterns.some((p) => glob(p).test(path))) return true;
+    return Object.entries(stamp.rules?.tests ?? {}).some(
+      ([folder, script]) => path.startsWith(folder) && names.has(script),
+    );
+  };
+  const setting = (key) => key.split('.').reduce((at, k) => at?.[k], stamp) !== undefined;
+  for (const file of files) {
+    if (!existsSync(join(root, file))) continue;
+    for (const rule of rulesOf(readFileSync(join(root, file), 'utf8'))) {
+      const id = ruleId(rule);
+      const entry = own.rules?.[id] ?? shared[id];
+      const say = (text) => problems.push(`${file}: ${text} [${id}] ${rule.slice(0, 110)}`);
+      list.push({ id, file, rule, entry });
+      if (seen.has(id)) continue;
+      seen.add(id);
+      if (!entry)
+        say('nothing stands behind this rule (docs/rules-enforced.json; node tools/check-rules.mjs --missing):');
+      else if (entry.by === 'check') {
+        const { check = '', proof } = entry;
+        if (!(check in scripts) && !(check && existsSync(join(root, check)))) say(`its check ${check} does not exist:`);
+        else if (!runs(check)) say(`its check ${check} never runs in CI:`);
+        if (!proof) say('no test shows that it refuses a breach (proof):');
+        else if (proof !== 'harness') {
+          if (!existsSync(join(root, proof))) say(`its proof ${proof} does not exist:`);
+          else if (!runs(proof)) say(`its proof ${proof} never runs in CI:`);
+        }
+        if (entry.setting && !setting(entry.setting)) say(`its check needs ${entry.setting} in .harness.json:`);
+      } else if (entry.by === 'judgement') {
+        if (!String(entry.who ?? '').trim()) say('it names nobody who decides (who):');
+      } else if (entry.by === 'open') {
+        const task = json(join(root, `docs/work/tasks/${entry.step}.json`));
+        if (own.rules?.[id] && !task) say(`its step ${entry.step} does not exist:`);
+        else if (task && ['implemented', 'closed'].includes(task.status))
+          say(`${entry.step} is ${task.status}, and this rule is still open:`);
+      } else if (entry.by !== 'text') say('by must be check, judgement, open or text:');
+    }
+  }
+  for (const [id, entry] of Object.entries(own.rules ?? {}))
+    if (!seen.has(id))
+      problems.push(`docs/rules-enforced.json: ${id}: its rule is gone or reworded: ${entry.rule ?? ''}`);
+  const count = (by) => new Set(list.filter((l) => l.entry?.by === by).map((l) => l.id)).size;
+  for (const [path, answers] of [
+    ['tools/rules-enforced.json', given],
+    ['docs/rules-enforced.json', own],
+  ]) {
+    const n = Object.values(answers.rules ?? {}).filter((e) => e.by === 'open').length;
+    const allowed = answers.open ?? 0;
+    if (n > allowed) problems.push(`${path}: ${n} open rule(s), ${allowed} allowed: a new rule comes with its check`);
+    if (n < allowed) problems.push(`${path}: ${n} open rule(s): lower "open" to ${n}`);
+  }
+  return {
+    problems,
+    list,
+    summary: `${seen.size} rules: ${count('check')} checked, ${count('judgement')} for judgement, ${count('open')} open${count('text') ? `, ${count('text')} no rule` : ''}`,
+  };
+}
+
 export function checkRules(root) {
   let stamp = {};
   try {
@@ -74,7 +240,8 @@ export function checkRules(root) {
     maxLines = cfg.maxLines ?? 200;
   const problems = [],
     warnings = [];
-  if (!existsSync(join(root, agentsPath))) return { problems: [`${agentsPath} is missing`], warnings, procedures: [] };
+  if (!existsSync(join(root, agentsPath)))
+    return { problems: [`${agentsPath} is missing`], unanswered: [], list: [], summary: '', warnings, procedures: [] };
   const agents = readFileSync(join(root, agentsPath), 'utf8');
   const starts = agents.split(START).length - 1,
     ends = agents.split(END).length - 1;
@@ -125,7 +292,8 @@ export function checkRules(root) {
     warnings.push(
       `${agentsPath} has ${lines} lines (rules.maxLines ${maxLines}): move procedure detail to its document and leave a trigger; never move a rule`,
     );
-  return { problems, warnings, procedures };
+  const { problems: unanswered, list, summary } = enforced(root, stamp, agentsPath);
+  return { problems, unanswered, list, summary, warnings, procedures };
 }
 
 // run as a script (also through a symlinked folder), not imported
@@ -138,13 +306,36 @@ const direct = (() => {
 })();
 if (direct) {
   const root = fileURLToPath(new URL('..', import.meta.url));
-  const { problems, warnings, procedures } = checkRules(root);
+  const { problems, unanswered, list, summary, warnings, procedures } = checkRules(root);
+  if (process.argv.includes('--missing')) {
+    const missing = list
+      .filter((l) => !l.entry)
+      .map((l) => [l.id, { rule: l.rule.slice(0, 80), by: '', check: '', proof: '' }]);
+    console.log(JSON.stringify(Object.fromEntries(missing), null, 2));
+    process.exit(0);
+  }
+  if (process.argv.includes('--list')) {
+    for (const { id, file, rule, entry } of list)
+      console.log(
+        `${id} ${(entry?.by ?? 'NOTHING').padEnd(9)} ${entry?.check ?? entry?.who ?? entry?.step ?? ''} | ${file}: ${rule.slice(0, 90)}`,
+      );
+    process.exit(0);
+  }
   for (const w of warnings) console.log(process.argv.includes('--github') ? `::warning title=Rules::${w}` : `! ${w}`);
   if (problems.length) {
     console.error(problems.join('\n'));
     console.error(`${problems.length} rule placement problem(s); see AGENTS.md, "Procedures: read before the task".`);
-    process.exit(1);
+    process.exitCode = 1;
   }
+  if (unanswered.length) {
+    console.error(unanswered.join('\n'));
+    console.error(
+      `${unanswered.length} problem(s) with what stands behind the rules (docs/agents/rule-review.md, "What stands behind a rule").`,
+    );
+    process.exitCode = 1;
+  }
+  console.log(`${summary}.`);
+  if (process.exitCode) process.exit();
   console.log(
     `Rules: the safety block holds the never and ask-first rules; ${procedures.length} procedure document(s) add none of their own; every AGENTS link resolves.`,
   );

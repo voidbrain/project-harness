@@ -7,6 +7,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ruleId, rulesOf } from '../core/tools/check-rules.mjs';
 
 const core = fileURLToPath(new URL('../core/', import.meta.url));
 const agents = (extra = '') => `## Checks before you finish
@@ -37,6 +38,10 @@ function project(t, files) {
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     writeFileSync(join(dir, p), c);
   }
+  // F-173-T02: every rule needs an answer; these tests are about where a rule stands.
+  const rules = rulesOf(readFileSync(join(dir, 'AGENTS.md'), 'utf8'));
+  const answers = Object.fromEntries(rules.map((rule) => [ruleId(rule), { rule, by: 'judgement', who: 'the owner' }]));
+  writeFileSync(join(dir, 'docs/rules-enforced.json'), JSON.stringify({ version: 1, open: 0, rules: answers }));
   const r = spawnSync(process.execPath, [join(dir, 'tools', 'check-rules.mjs')], { cwd: dir, encoding: 'utf8' });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 }

@@ -3,6 +3,7 @@
 // string, an alias or a same-named identifier can mislead it; the avoid-any and hand-built role rules use the parser.
 // ESLint owns what it can check; a false result here is fixed in this script (a release), never silenced in the code.
 import {
+  mkdirSync,
   existsSync,
   readFileSync,
   readdirSync,
@@ -520,20 +521,147 @@ if (existsSync(registry)) {
   }
 }
 
+// F-173-T01: what a file builds by hand. Refused by default: every element that is not plain text or arrangement, every
+// role, every declaration that gives a look, a global rule for a plain element (it bends each library part that has one
+// inside), and a piece that stands in two files: a style rule of three lines or more, or five elements in a row.
+const PLAIN = new Set(
+  'a abbr b bdi br cite code dd div dl dt em h1 h2 h3 h4 h5 h6 html head body title meta link base script i kbd label li main mark ol p pre q s samp section small span strong sub sup time u ul var wbr ng-container ng-content ng-template router-outlet'.split(
+    ' ',
+  ),
+);
+const LOOK =
+  /^(?:background(?:-color|-image)?|border(?:-(?:block|inline)(?:-(?:start|end))?|-top|-right|-bottom|-left)?(?:-(?:color|style|width|radius))?|border-(?:top|bottom|start|end)-(?:left|right|start|end)-radius|box-shadow|text-shadow|filter|backdrop-filter|font-family)$/;
+const NO_LOOK = /^(?:0|none|transparent|inherit|unset|initial|revert)$/;
+function handBuilt(mapped) {
+  const literals = (code, key) =>
+    [
+      ...code.matchAll(
+        new RegExp(
+          `\\b${key}:\\s*\\[?\\s*(\`(?:[^\`\\\\]|\\\\.)*\`|'(?:[^'\\\\\\n]|\\\\.)*'|"(?:[^"\\\\\\n]|\\\\.)*")`,
+          'g',
+        ),
+      ),
+    ]
+      .map(([, literal]) => literal.slice(1, -1))
+      .join('\n');
+  const found = new Map();
+  const pieces = new Map();
+  const styles = SOURCE_DIRS.flatMap((dir) =>
+    existsSync(join(root, dir))
+      ? readdirSync(join(root, dir), { recursive: true })
+          .map((f) => join(root, dir, String(f)))
+          .filter(
+            (f) =>
+              /\.(css|scss)$/.test(f) &&
+              !/\/(testing|node_modules)\//.test(fromRoot(f)) &&
+              !ignored(f),
+          )
+      : [],
+  );
+  for (const file of new Set([...app.filter((f) => /\.(ts|html)$/.test(f)), ...styles])) {
+    const code = text[file] ?? readFileSync(file, 'utf8');
+    const sheet = /\.(css|scss)$/.test(file);
+    const html = (file.endsWith('.html') ? code : sheet ? '' : literals(code, 'template')).replace(
+      /<!--[\s\S]*?-->/g,
+      '',
+    );
+    const css = (
+      sheet ? code.replace(/(^|\s)\/\/[^\n]*/g, '$1') : literals(code, 'styles')
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    const own = {};
+    const add = (kind) => (own[kind] = (own[kind] ?? 0) + 1);
+    for (const [, tag] of html.matchAll(/<([a-z][a-z0-9-]*)(?=[\s/>])/g))
+      if (!PLAIN.has(tag) && !tag.includes('-') && !mapped.has(tag)) add(tag);
+    for (const [, role] of html.matchAll(/(?:^|[\s"'])role="([a-z]+)"/g))
+      if (WIDGET.has(role) && !mapped.has(`[role=${role}]`)) add(`[role=${role}]`);
+    const rules = [...css.matchAll(/([^{};]*)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
+      selector,
+      lines: body
+        .split(';')
+        .map((l) => l.trim().replace(/\s+/g, ' '))
+        .filter(Boolean),
+    }));
+    const seen = new Set();
+    for (const { selector, lines } of rules) {
+      for (const line of lines) {
+        const [name = '', value = ''] = line.split(/:\s*/, 2);
+        if (LOOK.test(name) && !NO_LOOK.test(value)) add('look');
+      }
+      if (sheet && globalSheet(file))
+        for (const one of selector.split(','))
+          if (
+            /^[a-z][a-z0-9]*(?::[a-z-]+)*$/.test(one.trim()) &&
+            !/^(?:html|body|from|to)$/.test(one.trim())
+          )
+            add('rule for a plain element');
+      if (lines.length >= 3) seen.add(lines.toSorted().join('; '));
+    }
+    const tags = [...html.matchAll(/<([a-z][\w-]*)((?:[^<>"]|"[^"]*")*)>/g)].map(
+      ([, tag, rest]) =>
+        `${tag}.${(/\sclass="([^"]*)"/.exec(rest)?.[1] ?? '').split(/\s+/).sort().join('.')}`,
+    );
+    for (let i = 0; i + 5 <= tags.length; i++) {
+      const five = tags.slice(i, i + 5);
+      if (new Set(five).size >= 3) seen.add(five.join(' '));
+    }
+    const rel = relative(root, file).split(sep).join('/');
+    for (const piece of seen) pieces.set(piece, [...(pieces.get(piece) ?? []), rel]);
+    found.set(rel, own);
+  }
+  for (const at of pieces.values())
+    if (at.length > 1) for (const rel of at) found.get(rel).copy = (found.get(rel).copy ?? 0) + 1;
+  return found;
+}
+// Roles that make a control or a panel; a region, a status or a list says what text is.
+const WIDGET = new Set(
+  'alertdialog button checkbox combobox dialog grid listbox menu menubar menuitem option progressbar radio radiogroup searchbox slider spinbutton switch tab tablist tabpanel textbox toolbar tooltip tree treegrid treeitem'.split(
+    ' ',
+  ),
+);
+// A style file beside its component reaches that component only; any other reaches every page.
+const globalSheet = (file) =>
+  !existsSync(file.replace(/\.(css|scss)$/, '.ts')) &&
+  !existsSync(file.replace(/\.(css|scss)$/, '.html'));
+
 // F-139-T02: reuse the shared UI library. Its role map ships in the library (owner 2026-12-14: "Bricks itself"; in a
 // consumer it is read from the installed package, so CI needs no network); conventions.uiRoles names it, e.g.
 // "node_modules/@voidbrain/bricks/ui-roles.json". Each role gives the library's part and what hand-builds it: a tag
 // ("dialog") or an ARIA role ("[role=tablist]", also set as role: in a host object or [attr.role]). A component that
 // hand-builds a role is reported, unless it is the part itself (its selector, or its component's for a template) or
 // conventions.uiExceptions lists the file and role with a reason; an exception that no longer matches is reported.
-// Not configured: nothing is checked. Lexical path checks only: a linked node_modules may resolve outside the root.
+// F-173-T01 (owner 2026-12-29): no setting switches this on. Without conventions.uiRoles the map is found in the
+// dependency that ships one, and a project with components and no such library says why (conventions.noUiLibrary): a
+// check that is off silently let hand-built headers through for weeks. Lexical path checks only: a linked node_modules
+// may resolve outside the root.
 const badPath = (path) =>
   typeof path !== 'string' ||
   !path ||
   isAbsolute(path) ||
   path.includes('\\') ||
   path.split('/').some((part) => part === '..' || part === '.');
-const ui = { roles: conventions?.uiRoles, exceptions: conventions?.uiExceptions };
+const shipped = () => {
+  let pkg = {};
+  try {
+    pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  } catch {
+    // a project without package.json has no dependencies
+  }
+  return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
+    .map((name) => `node_modules/${name}/ui-roles.json`)
+    .find((path) => existsSync(join(root, path)));
+};
+const ui = {
+  roles: conventions?.uiRoles ?? shipped(),
+  exceptions: conventions?.uiExceptions,
+};
+if (
+  ui.roles === undefined &&
+  !String(conventions?.noUiLibrary ?? '').trim() &&
+  app.some((f) => f.endsWith('.ts') && /@Component\s*\(/.test(text[f]))
+)
+  problems.push(
+    'no shared UI library: this project has components, and no installed dependency ships ui-roles.json. Install it (npm ci), or give the reason in conventions.noUiLibrary in .harness.json',
+  );
 if (ui.exceptions !== undefined && ui.roles === undefined)
   problems.push('conventions.uiExceptions needs conventions.uiRoles');
 if (ui.roles !== undefined) {
@@ -647,6 +775,20 @@ if (ui.roles !== undefined) {
       }
     }
   }
+  // F-173-T01: in a project that uses the library, everything it builds by hand counts, whatever the part. The library
+  // itself (its role map is its own file, not an installed one) builds parts: only the roles above count there.
+  if (roles && String(ui.roles).startsWith('node_modules/'))
+    for (const [rel, own] of handBuilt(new Set(roles.flatMap((r) => r.match))))
+      for (const [kind, n] of Object.entries(own)) {
+        const exception = exceptions.find((e) => e.role === kind && e.file === rel);
+        if (exception) used.add(exception);
+        else if (ledger)
+          (counts[rel] ??= {})[kind] = { n, part: 'the shared UI library, or add it there first' };
+        else
+          problems.push(
+            `${rel}: ${n} hand-built ${kind}: use the shared UI library, or add it there first (what stood before this check: --baseline once)`,
+          );
+      }
   if (roles)
     for (const e of exceptions)
       if (!used.has(e))
@@ -659,7 +801,7 @@ if (ui.roles !== undefined) {
   // a role whose total rose, so hand-built code may move between files but never grow; without a file it writes the
   // first one. B-198-T01: uiTokenMap is a file or a list; an entry ending in / covers every file under that folder.
   if (ledger && roles) {
-    const raw = conventions.uiTokenMap;
+    const raw = conventions?.uiTokenMap;
     const entries = raw === undefined ? [] : [raw].flat();
     const tokenSource = (entry) => {
       if (badPath(entry) || !existsSync(join(root, entry))) return false;
@@ -755,11 +897,13 @@ if (ui.roles !== undefined) {
             ([r, n]) => `--baseline only lowers: hand-built ${r} rose from ${was[r] ?? 0} to ${n}`,
           ),
         );
-      else
+      else {
+        mkdirSync(join(root, 'docs'), { recursive: true });
         writeFileSync(
           ledgerFile,
           `${JSON.stringify({ version: 1, total: sum(flat), files: flat }, null, 2)}\n`,
         );
+      }
     } else {
       const known = tidy(base.files);
       let rose = false;

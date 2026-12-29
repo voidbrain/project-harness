@@ -3375,16 +3375,17 @@ test('F-139-T02: check-conventions reports a hand-built role the shared UI libra
     'package.json': { dependencies: { '@angular/core': '>=18' } },
     'node_modules/typescript/index.js': REAL_TYPESCRIPT,
     'node_modules/@lib/ui/ui-roles.json': roles,
-    'src/app/plan.html': '<div class="tabs" role="tablist">\n  <button role="tab">One</button>\n</div>\n',
+    'src/app/plan.html': '<div class="tabs" role="tablist">\n  <a href="/one">One</a>\n</div>\n',
     'src/app/plan.ts': "@Component({ selector: 'app-plan', templateUrl: './plan.html' })\nclass Plan {}\n",
     'src/app/ask.ts': "@Component({ selector: 'app-ask', template: `<dialog open>Sure?</dialog>` })\nclass Ask {}\n",
     'src/app/uses.html': '<bx-tabs [tabs]="tabs" />\n<bx-dialog />\n',
     // the library's own part may build its role
     'src/lib/tabs.ts': "@Component({ selector: 'bx-tabs', template: `<div role='tablist'></div>` })\nclass Tabs {}\n",
   });
-  // Without the setting nothing new is checked.
+  // F-173-T01 (deliberate, owner 2026-12-29): without the setting and without a library that is a dependency it fails.
   let r = run(dir, 'check-conventions.mjs');
-  assert.equal(r.code, 0, r.out);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /no shared UI library/);
   write(dir, { '.harness.json': { conventions: { uiRoles: 'node_modules/@lib/ui/ui-roles.json' } } });
   r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 1, r.out);
@@ -3490,7 +3491,7 @@ const uiProject = (dir, files = {}) => {
     ...files,
   });
 };
-const page = (name, template, styles = '') =>
+const uiPage = (name, template, styles = '') =>
   `@Component({ selector: 'app-${name}', template: \`${template}\`, styles: \`${styles}\` })\nclass C {}\n`;
 
 test('F-173-T01: without any setting, the first hand-built part, look, global rule or role is refused', (t) => {
@@ -3499,13 +3500,21 @@ test('F-173-T01: without any setting, the first hand-built part, look, global ru
   let r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 0, r.out);
   for (const [what, files, expected] of [
-    ['a footer', { 'src/app/foot.ts': page('foot', '<footer>v1</footer>') }, /src\/app\/foot\.ts: 1 hand-built footer/],
-    ['a button', { 'src/app/foot.ts': page('foot', '<button>Go</button>') }, /1 hand-built button/],
-    ['a role', { 'src/app/foot.ts': page('foot', '<div role="tablist"></div>') }, /1 hand-built \[role=tablist\]/],
-    ['a role of the map', { 'src/app/foot.ts': page('foot', '<dialog></dialog>') }, /hand-built dialog: use bx-dialog/],
+    [
+      'a footer',
+      { 'src/app/foot.ts': uiPage('foot', '<footer>v1</footer>') },
+      /src\/app\/foot\.ts: 1 hand-built footer/,
+    ],
+    ['a button', { 'src/app/foot.ts': uiPage('foot', '<button>Go</button>') }, /1 hand-built button/],
+    ['a role', { 'src/app/foot.ts': uiPage('foot', '<div role="tablist"></div>') }, /1 hand-built \[role=tablist\]/],
+    [
+      'a role of the map',
+      { 'src/app/foot.ts': uiPage('foot', '<dialog></dialog>') },
+      /hand-built dialog: use bx-dialog/,
+    ],
     [
       'a look',
-      { 'src/app/foot.ts': page('foot', '<p></p>', 'p { border: 1px solid red; margin: 0 }') },
+      { 'src/app/foot.ts': uiPage('foot', '<p></p>', 'p { border: 1px solid red; margin: 0 }') },
       /1 hand-built look/,
     ],
     [
@@ -3532,7 +3541,7 @@ test('F-173-T01: without any setting, the first hand-built part, look, global ru
   // Text, arrangement, the library's parts, comments and code that is no template are no parts.
   write(dir, {
     'src/app/foot.ts':
-      page(
+      uiPage(
         'foot',
         '<!-- <button> --><ul><li><a href="/">x</a></li></ul><bx-button />',
         'a { color: inherit; background: none }',
@@ -3545,9 +3554,9 @@ test('F-173-T01: without any setting, the first hand-built part, look, global ru
 test('F-173-T01: a piece that stands in two components counts in both', (t) => {
   const dir = tmp(t);
   const css = '.x { display: flex; gap: 8px; align-items: center }';
-  uiProject(dir, { 'src/app/a.ts': page('a', '<p></p>', css) });
+  uiProject(dir, { 'src/app/a.ts': uiPage('a', '<p></p>', css) });
   assert.equal(run(dir, 'check-conventions.mjs').code, 0);
-  write(dir, { 'src/app/b.ts': page('b', '<p></p>', '.y { gap: 8px; display: flex; align-items: center }') });
+  write(dir, { 'src/app/b.ts': uiPage('b', '<p></p>', '.y { gap: 8px; display: flex; align-items: center }') });
   const r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /src\/app\/b\.ts: 1 hand-built copy/);
@@ -3555,15 +3564,16 @@ test('F-173-T01: a piece that stands in two components counts in both', (t) => {
 
 test('F-173-T01: the first --baseline takes what is there, and from then it only goes down', (t) => {
   const dir = tmp(t);
-  uiProject(dir, { 'src/app/a.ts': page('a', '<button></button><button></button>') });
+  uiProject(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button>') });
   assert.equal(run(dir, 'check-conventions.mjs').code, 1);
-  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
-  let r = run(dir, 'check-conventions.mjs');
+  let r = run(dir, 'check-conventions.mjs', ['--baseline']);
   assert.equal(r.code, 0, r.out);
-  write(dir, { 'src/app/a.ts': page('a', '<button></button><button></button><button></button>') });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  write(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button><button></button>') });
   assert.match(run(dir, 'check-conventions.mjs').out, /3 hand-built button, baseline 2/);
   assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 1);
-  write(dir, { 'src/app/a.ts': page('a', '<button></button>') });
+  write(dir, { 'src/app/a.ts': uiPage('a', '<button></button>') });
   assert.match(run(dir, 'check-conventions.mjs').out, /went down to 1 \(baseline 2\)/);
 });
 
@@ -3580,7 +3590,7 @@ test('F-173-T01: a project with components and no shared UI library says so with
   write(dir, {
     '.harness.json': { conventions: { uiRoles: 'src/ui-roles.json' } },
     'src/ui-roles.json': { version: 1, roles: [{ role: 'dialog', part: 'bx-dialog', match: ['dialog'] }] },
-    'src/app/button.ts': page('button', '<button></button>', 'button { border: 1px solid red }'),
+    'src/app/button.ts': uiPage('button', '<button></button>', 'button { border: 1px solid red }'),
   });
   r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 0, r.out);
