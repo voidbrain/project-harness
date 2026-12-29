@@ -254,10 +254,10 @@ const RESUME_GRACE_MS = 24 * 60 * 60 * 1000;
 // longest limit is a week, then the day above.
 const FAILED_RUN_MS = 8 * 24 * 60 * 60 * 1000;
 // F-173-T07: a finished job that made no commit (a closing check, a review) keeps its folder this long after its last
-// run started. After that nobody can ask that job for a change; a new job starts from the default branch.
+// run ended. After that nobody can ask that job for a change; a new job starts from the default branch.
 const NO_COMMIT_MS = 2 * 24 * 60 * 60 * 1000;
 /** B-200-T01: a job runner's coding jobs as its database sees them, the contract in parallel-work.md ("Free the lane's
- * disk"): tables queue_jobs(job_id, state) and eva_jobs(id, state, started), a job's runs coding-<id>, then
+ * disk"): tables queue_jobs(job_id, state) and eva_jobs(id, state, started, ended?), a job's runs coding-<id>, then
  * coding-<id>-c, -p or -r and 4 hex; queue_jobs may have reset_at. A job id gives 'active' (a queue job running or
  * interrupted, or failed with a reset_at less than a day past (a usage limit: it resumes), or its last run failed or
  * timed out in the last 8 days, or in any state but completed, cancelled, not_started or reconciled), 'finished' or
@@ -284,7 +284,10 @@ function jobStates(path, now) {
     const queue = db.prepare(
       `SELECT state, ${limited ? 'reset_at' : 'NULL'} AS resetAt FROM queue_jobs WHERE job_id = ?`,
     );
-    const runs = db.prepare("SELECT id, state, started FROM eva_jobs WHERE id LIKE 'coding-%' ORDER BY started");
+    const ends = db.prepare("SELECT 1 FROM pragma_table_info('eva_jobs') WHERE name = 'ended'").get();
+    const runs = db.prepare(
+      `SELECT id, state, started, ${ends ? 'ended' : 'NULL'} AS ended FROM eva_jobs WHERE id LIKE 'coding-%' ORDER BY started`,
+    );
     return {
       state(id) {
         const queued = queue.all(id);
@@ -305,10 +308,11 @@ function jobStates(path, now) {
         const stopped = last.state === 'failed' || last.state === 'timed_out';
         return stopped && Date.parse(last.started) + FAILED_RUN_MS <= now ? 'finished' : 'active';
       },
-      /** F-173-T07: finished, and its last run started long enough ago. */
+      /** F-173-T07: finished, and every run of it ended long enough ago (one without an end time: started, and a day more). */
       over(id) {
-        const last = ownRuns(runs.all(), id).at(-1);
-        return this.state(id) === 'finished' && !!last && Date.parse(last.started) + NO_COMMIT_MS <= now;
+        const own = ownRuns(runs.all(), id);
+        const end = (r) => Date.parse(r.ended ?? '') || Date.parse(r.started) + 24 * 60 * 60 * 1000;
+        return this.state(id) === 'finished' && !!own.length && own.every((r) => end(r) + NO_COMMIT_MS <= now);
       },
       close: () => db.close(),
     };

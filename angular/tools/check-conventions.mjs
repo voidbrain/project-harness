@@ -884,17 +884,39 @@ if (ui.roles !== undefined) {
             Object.values(f).every((n) => Number.isInteger(n) && n >= 0),
         ) &&
         base.total === sum(base.files));
+    // Version 2 names the role map's kinds it counted; the check's own (tokens, looks) are always counted. A kind the
+    // list never counted enters once, with what stands today (F-173).
+    const counted = (list, was, r) =>
+      list.kinds ? list.kinds.includes(r) || !roles.some(({ role }) => role === r) : r in was;
+    // The default branch's list holds too: a list emptied or replaced in a change would take today's parts in anew.
+    let main = null;
+    try {
+      main = JSON.parse(
+        execFileSync('git', ['-C', root, 'show', 'origin/main:./docs/ui-baseline.json'], {
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+          maxBuffer: 256 * 1024 * 1024,
+        }),
+      );
+    } catch {
+      // new there, or the default branch is not in this checkout
+    }
+    if (valid && main?.files) {
+      const was = byRole(main.files);
+      for (const [r, n] of Object.entries(byRole(flat)))
+        if (counted(main, was, r) && n > (was[r] ?? 0))
+          problems.push(`hand-built ${r}: ${n}, and main has ${was[r] ?? 0}: use the shared part`);
+    }
     if (!valid)
       problems.push(
         'docs/ui-baseline.json must hold { version: 2, kinds, total, files: { <file>: { <role>: count } } }, total the sum of the counts',
       );
     else if (writing) {
       const was = base.files ? byRole(base.files) : null;
-      // Version 2 names the kinds it counted. A kind the file never counted enters once, with what stands today (F-173).
-      const measured = (r) =>
-        base.kinds ? base.kinds.includes(r) || !roles.some(({ role }) => role === r) : r in was;
       const rose = was
-        ? Object.entries(byRole(flat)).filter(([r, n]) => measured(r) && n > (was[r] ?? 0))
+        ? Object.entries(byRole(flat)).filter(
+            ([r, n]) => counted(base, was, r) && n > (was[r] ?? 0),
+          )
         : [];
       if (rose.length)
         problems.push(

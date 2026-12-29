@@ -15,7 +15,7 @@ const text = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 function stamps(dir = '.', out = []) {
   for (const name of readdirSync(join(root, dir))) {
-    if (name === 'node_modules' || name === '.git') continue;
+    if (['node_modules', '.git', 'docs'].includes(name)) continue;
     const path = join(dir, name);
     if (statSync(join(root, path)).isDirectory()) stamps(path, out);
     else if (name === '.harness.fragment.json') out.push(path);

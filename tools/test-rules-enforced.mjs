@@ -19,7 +19,7 @@ const SAFETY = [
 ];
 const agents = (...rules) =>
   `## Rules\n\n<!-- safety:start -->\n${SAFETY.map((r) => `- ${r}\n`).join('')}<!-- safety:end -->\n\n${rules.map((r) => `- ${r}\n`).join('')}`;
-const CI = 'jobs:\n  checks:\n    steps:\n      - run: npm run check:fast\n      - run: npm test\n';
+const CI = 'on: pull_request\njobs:\n  checks:\n    steps:\n      - run: npm run check:fast\n      - run: npm test\n';
 const PACKAGE = {
   scripts: {
     'check:fast': 'npm run lint && npm run check:names',
@@ -58,7 +58,7 @@ function check(t, { rule = 'Names are plain words.', entry, open = 0, files = {}
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);
   }
-  cpSync(tool, join(dir, 'tools/check-rules.mjs'));
+  for (const f of ['check-rules.mjs', 'ci-commands.mjs']) cpSync(join(dirname(tool), f), join(dir, 'tools', f));
   const r = spawnSync(process.execPath, [join(dir, 'tools/check-rules.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
   return { code: r.status, out: `${r.stdout}${r.stderr}`, dir };
 }
@@ -410,10 +410,19 @@ test('F-173 review: a check in a job or a workflow that cannot stop anything doe
   for (const text of [
     CI.replace('  checks:\n', '  checks:\n    if: false\n'),
     CI.replace('  checks:\n', '  checks:\n    continue-on-error: true\n'),
-    `on:\n  workflow_dispatch:\n${CI}`,
+    CI.replace('on: pull_request', 'on:\n  workflow_dispatch:'),
     CI.replace('- run: npm run check:fast', '- name: npm run check:fast\n        run: ls'),
     CI.replace('npm run check:fast', 'npm run check:fast || exit 0'),
-    CI.replace('npm run check:fast', 'npm run check:fast; true'),
+    CI.replace('npm run check:fast', 'echo npm run check:fast'),
+    CI.replace('npm run check:fast', 'npm run check:fast | cat'),
+    CI.replace('npm run check:fast', 'if npm run check:fast; then ls; fi'),
+    CI.replace('run: npm run check:fast', 'run: |\n          npm run check:fast ||\n            true'),
+    CI.replace('run: npm run check:fast', 'run: |\n          set +e\n          npm run check:fast\n          exit 0'),
+    CI.replace('- run: npm run check:fast', '- if: "false"\n        run: npm run check:fast'),
+    CI.replace('- run: npm run check:fast', "- if: github.event_name == 'never'\n        run: npm run check:fast"),
+    CI.replace('on: pull_request', '"on": workflow_dispatch'),
+    CI.replace('on: pull_request', 'on:\n  schedule:\n    - cron: "1 2 * * *"'),
+    CI.replace('on: pull_request', 'on:\n  workflow_dispatch:\n    inputs:\n      push:\n        type: string'),
   ])
     assert.match(check(t, { entry: names, files: flow(text) }).out, /check:names never runs in CI/, text);
 });
@@ -430,7 +439,18 @@ test('F-173 review: honest shapes of a workflow count', (t) => {
       'npm run check:fast',
       'npm run ${{ matrix.script }}',
     ),
-    `on:\n  pull_request:\n  workflow_dispatch:\n${CI}`.replaceAll('\n', '\r\n'),
+    CI.replace('on: pull_request', 'on:\n  pull_request:\n  workflow_dispatch:').replaceAll('\n', '\r\n'),
+    CI.replace('npm run check:fast', 'npm run check:fast && (gh pr view || true)'),
+    CI.replace('run: npm run check:fast', 'run: >-\n          npm run\n          check:fast'),
+    CI.replace('npm run check:fast', 'npm run check:fast || exit 1'),
+    CI.replace(
+      'run: npm run check:fast',
+      'run: |\n          failed=0\n          npm run check:fast || failed=1\n          exit "$failed"',
+    ),
+    CI.replace(
+      '- run: npm run check:fast',
+      "- if: github.event_name == 'pull_request'\n        run: npm run check:fast",
+    ),
   ])
     assert.equal(
       check(t, { entry: names, files: flow(text) }).code,
@@ -441,7 +461,24 @@ test('F-173 review: honest shapes of a workflow count', (t) => {
 
 test('F-173 review: a rule is not answered away', (t) => {
   assert.match(check(t, { entry: { by: 'text' } }).out, /"no rule" without a reason/);
-  assert.equal(check(t, { entry: { by: 'text', why: 'a link' } }).code, 0);
+  assert.equal(check(t, { entry: { by: 'text', why: 'this is only a link' } }).code, 0);
+  assert.match(check(t, { entry: { by: 'text', why: 'x' } }).out, /"no rule" without a reason/);
+  assert.match(check(t, { entry: { by: 'judgement', who: 'x' } }).out, /names nobody who decides/);
+  assert.match(check(t, { entry: { ...names, proof: 'tools/check-names.mjs' } }).out, /no proof of itself/);
+  const swallowed = {
+    scripts: {
+      ...PACKAGE.scripts,
+      'check:names': 'node tools/check-names.mjs || true',
+      lint: 'npm run check:names; true',
+    },
+  };
+  assert.match(
+    check(t, {
+      entry: { ...names, check: 'tools/check-names.mjs' },
+      files: { 'package.json': JSON.stringify(swallowed) },
+    }).out,
+    /check-names\.mjs never runs in CI/,
+  );
   assert.match(check(t, { entry: { ...names, proof: 'harness' } }).out, /proof of the harness's own answers only/);
   assert.match(check(t, { entry: { ...names, check: '.github/workflows/ci.yml' } }).out, /a workflow is no check/);
   const shared = { [ruleId('Names are plain words.')]: { rule: 'N', ...names } };
@@ -498,6 +535,8 @@ test('F-173 review: the list of copied files cannot be left out, nor a file of e
   const list = (core) => ({ 'tools/harness-files.json': JSON.stringify({ version: '15.0.0', core, files: {} }) });
   const run = (core, change) =>
     check(t, { entry: names, files: { ...stamp({ ...copied, ...change }), ...list(core) } });
+  assert.match(run(['core/tools/other.mjs'], { off: { 'core/tools/other.mjs': 1 } }).out, /neither/);
+  assert.match(run(['core/tools/check-names.mjs']).out, /has no hash of core\/tools\/check-names\.mjs/);
   assert.match(run(['core/tools/other.mjs']).out, /core\/tools\/other\.mjs is neither in "copied" nor in "forked"/);
   assert.doesNotMatch(run(['core/tools/other.mjs'], { forked: { 'tools/other.mjs': { why: 'ours' } } }).out, /neither/);
 });

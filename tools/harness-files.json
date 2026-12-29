@@ -49,6 +49,7 @@
     "core/tools/check-rules.mjs",
     "core/tools/check-source-sizes.mjs",
     "core/tools/check-tooling.mjs",
+    "core/tools/ci-commands.mjs",
     "core/tools/ci-status.mjs",
     "core/tools/code-map.mjs",
     "core/tools/coverage-table.mjs",
@@ -81,7 +82,7 @@
   ],
   "files": {
     "angular/tools/axe-routes.mjs": "d33b7b93b4c76b5c",
-    "angular/tools/check-conventions.mjs": "2ba0e9e816069932",
+    "angular/tools/check-conventions.mjs": "385c39d880039f75",
     "core/.claude/agents/design-reviewer.md": "a1567c0150778bf9",
     "core/.claude/agents/mechanical-reviewer.md": "9eb2bf128ef7f987",
     "core/.github/workflows/maintenance.yml": "9a11736e30b4477d",
@@ -129,12 +130,13 @@
     "core/tools/check-freshness.mjs": "553cd88814c98a6d",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f",
     "core/tools/check-pr-record.mjs": "6cc4633071fdbf52",
-    "core/tools/check-rules.mjs": "b45e2b6f1034b24f",
-    "core/tools/check-source-sizes.mjs": "3f7dc5eb6f59a76b",
+    "core/tools/check-rules.mjs": "baeff0f0008a4a83",
+    "core/tools/check-source-sizes.mjs": "6c9d44f41825e663",
     "core/tools/check-tooling.mjs": "be37994f5775b5de",
+    "core/tools/ci-commands.mjs": "3e2414ba7cb6ff1c",
     "core/tools/ci-status.mjs": "48072c8a52b2a813",
     "core/tools/code-map.mjs": "eea8d686de4a9d48",
-    "core/tools/coverage-table.mjs": "469144d2a9b86aed",
+    "core/tools/coverage-table.mjs": "696cd35972472678",
     "core/tools/dependency-audit.mjs": "1fc56d83d5218dbb",
     "core/tools/friction.mjs": "9fc02400105e8fcc",
     "core/tools/guard.mjs": "934f78cf3d8e8308",
@@ -161,6 +163,6 @@
     "core/tools/verification.mjs": "a86aeae795cd2685",
     "core/tools/work-items.mjs": "fde8effd61f416db",
     "core/tools/work-usage.mjs": "c689eb6489dc8122",
-    "core/tools/worktree-sweep.mjs": "b0790bc76d770798"
+    "core/tools/worktree-sweep.mjs": "729e95da62492383"
   }
 }

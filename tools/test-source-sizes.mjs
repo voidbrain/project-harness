@@ -101,3 +101,44 @@ test('F-173-T08: a tool copied from the harness is split there, so it is not cou
   const stamp = { sourceSize: { maxLines: 10 }, copied: { 'tools/big.mjs': 'core/tools/big.mjs' } };
   assert.equal(project(t, stamp, { 'tools/big.mjs': lines(50) }).status, 0);
 });
+
+test('F-173 review: a listed file may be renamed; it may not be excluded, or called a copy, to let it grow', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'source sizes '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...a) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], {
+      cwd: dir,
+      stdio: 'ignore',
+    });
+  const put = (name, text) => {
+    mkdirSync(join(dir, name, '..'), { recursive: true });
+    writeFileSync(join(dir, name), text);
+  };
+  const check = () => {
+    git('add', '-A');
+    return spawnSync(process.execPath, [tool], { cwd: dir, encoding: 'utf8' });
+  };
+  const settings = (more = {}, exclude = []) =>
+    put('.harness.json', JSON.stringify({ sourceSize: { maxLines: 10, exclude }, ...more }));
+  git('init', '-q', '-b', 'main');
+  settings();
+  put('a.ts', lines(20));
+  put('docs/source-sizes.json', '{ "a.ts": 20 }');
+  assert.equal(check().status, 0);
+  git('commit', '-qm', 'before');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  put('a.ts', lines(40));
+  settings({}, ['a.ts']);
+  assert.match(check().stderr, /a\.ts: 40 lines, excluded in this change/);
+  settings({ copied: { 'a.ts': 'core/none.ts' } });
+  put('tools/harness-files.json', '{ "files": {} }');
+  assert.match(check().stderr, /a\.ts: 40 lines, 20 allowed/);
+  settings();
+  rmSync(join(dir, 'a.ts'));
+  put('b.ts', lines(20));
+  put('docs/source-sizes.json', '{ "b.ts": 20 }');
+  assert.equal(check().status, 0, check().stderr);
+  put('c.ts', lines(20));
+  put('docs/source-sizes.json', '{ "b.ts": 20, "c.ts": 20 }');
+  assert.match(check().stderr, /c\.ts was raised or added/);
+});

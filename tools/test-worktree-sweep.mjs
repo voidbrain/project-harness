@@ -277,16 +277,18 @@ test('B-200-T01: a job worktree that never committed is kept, so the job can res
 // end without a commit of their own; 148 such folders filled the disk. Two days after its last run, a finished one goes.
 test('F-173-T07: a job that finished two days ago without a commit is removed; a later, active or unknown one stays', (t) => {
   const { base, root, job } = jobs(t);
-  const ids = ['old', 'fresh', 'paused', 'unknown', 'touched', 'limited', 'unsure'];
+  const ids = ['old', 'fresh', 'paused', 'unknown', 'touched', 'limited', 'unsure', 'long', 'noend'];
   const wt = Object.fromEntries(ids.map((id) => [id, job(id, { commit: false })]));
   write(wt.touched, { 'src/a.txt': 'edited\n' });
   const db = join(base, 'jobs.sqlite');
   const d = new DatabaseSync(db);
   const ago = (hours) => new Date(Date.now() - hours * 3600_000).toISOString();
   d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);
-    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL, ended TEXT);
     INSERT INTO queue_jobs VALUES ('old', 'ended'), ('paused', 'interrupted');
-    INSERT INTO eva_jobs VALUES ('coding-old', 'completed', '${ago(49)}'), ('coding-fresh', 'completed', '${ago(47)}'),
+    INSERT INTO eva_jobs VALUES ('coding-long', 'completed', '${ago(99)}', '${ago(1)}'),
+      ('coding-old', 'completed', '${ago(60)}', '${ago(49)}');
+    INSERT INTO eva_jobs(id, state, started) VALUES ('coding-noend', 'completed', '${ago(60)}'), ('coding-fresh', 'completed', '${ago(47)}'),
       ('coding-paused', 'completed', '${ago(99)}'), ('coding-touched', 'completed', '${ago(99)}'),
       ('coding-limited', 'failed', '${ago(300)}'), ('coding-limited-l0a1b', 'running', '${ago(60)}'),
       ('coding-unsure', 'uncertain', '${ago(99)}'), ('coding-unsure-c0a1b', 'completed', '${ago(90)}');`);

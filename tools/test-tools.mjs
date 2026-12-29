@@ -3576,6 +3576,27 @@ test('F-173-T01: the first --baseline takes what is there, and from then it only
   assert.match(run(dir, 'check-conventions.mjs').out, /went down to 1 \(baseline 2\)/);
 });
 
+test('F-173 review: a list emptied in a change does not take new parts in: main has its own', (t) => {
+  const dir = tmp(t);
+  uiProject(dir, { 'src/app/a.ts': uiPage('a', '<button></button>') });
+  assert.equal(run(dir, 'check-conventions.mjs', ['--baseline']).code, 0);
+  const git = (...a) =>
+    execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], {
+      stdio: 'ignore',
+    });
+  git('init', '-q', '-b', 'main');
+  git('add', 'docs', 'src');
+  git('commit', '-qm', 'before');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  assert.equal(run(dir, 'check-conventions.mjs').code, 0);
+  write(dir, {
+    'src/app/a.ts': uiPage('a', '<button></button><button></button>'),
+    'docs/ui-baseline.json': { version: 1, total: 0, files: {} },
+  });
+  run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.match(run(dir, 'check-conventions.mjs').out, /hand-built button: 2, and main has 1/);
+});
+
 test('F-173-T01: a list from before counts the new kinds once, and the old ones still only go down', (t) => {
   const dir = tmp(t);
   uiProject(dir, { 'src/app/a.ts': uiPage('a', '<button></button><button></button>') });

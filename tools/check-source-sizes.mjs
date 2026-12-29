@@ -43,6 +43,23 @@ function main() {
   }
   const maxLines = Number.isInteger(setting.maxLines) && setting.maxLines > 0 ? setting.maxLines : DEFAULT_MAX_LINES;
   const exclude = Array.isArray(setting.exclude) ? setting.exclude.filter((p) => typeof p === 'string') : [];
+  // what the default branch has: null when it has no such file, or is not in this checkout
+  const onMain = (path) => {
+    try {
+      return JSON.parse(
+        execFileSync('git', ['show', `origin/${stamp.defaultBranch ?? 'main'}:./${path}`], {
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+          maxBuffer: 256 * 1024 * 1024,
+        }),
+      );
+    } catch {
+      return null;
+    }
+  };
+  const harness = existsSync('tools/harness-files.json')
+    ? JSON.parse(readFileSync('tools/harness-files.json', 'utf8')).files
+    : null;
   const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
     .split('\0')
     .filter(Boolean);
@@ -52,7 +69,7 @@ function main() {
   };
   // the harness's own copied tools are split in the harness, not here
   const long = longSourceFiles(
-    files.filter((f) => !(f in (stamp.copied ?? {}))),
+    files.filter((f) => !(f in (stamp.copied ?? {}) && (!harness || stamp.copied[f] in harness))),
     read,
     { maxLines, exclude },
   );
@@ -73,21 +90,30 @@ function main() {
         ? `${path}: ${lines} lines, ${allowed[path]} allowed (${SIZES}): split it, it only gets shorter`
         : `${path}: ${lines} lines, over ${maxLines}: split it`,
     );
-  let before = null;
-  try {
-    before = JSON.parse(
-      execFileSync('git', ['show', `origin/${stamp.defaultBranch ?? 'main'}:./${SIZES}`], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        maxBuffer: 256 * 1024 * 1024,
-      }),
-    );
-  } catch {
-    // the list is new here, or the default branch is not in this checkout
-  }
-  const raised = before ? Object.keys(allowed).filter((p) => allowed[p] > (before[p] ?? 0)) : [];
+  const before = onMain(SIZES);
+  // a renamed file takes its place in the list along: one that left it for each that came, no shorter
+  const left = before
+    ? Object.keys(before)
+        .filter((p) => !(p in allowed) && !files.includes(p))
+        .map((p) => before[p])
+    : [];
+  const raised = (before ? Object.keys(allowed) : []).filter((p) => {
+    if (p in before) return allowed[p] > before[p];
+    const from = left.findIndex((n) => n >= allowed[p]);
+    if (from >= 0) left.splice(from, 1);
+    return from < 0;
+  });
   for (const path of raised) console.error(`${SIZES}: ${path} was raised or added: the list only gets shorter`);
-  if (grown.length || raised.length) process.exitCode = 1;
+  // a file that was counted is not excluded to let it grow
+  const were = before && onMain('.harness.json')?.sourceSize?.exclude;
+  const hidden = before
+    ? longSourceFiles(files, read, { maxLines, exclude: were ?? [] }).filter(
+        ({ path }) => !long.some((l) => l.path === path) && exclude.some((p) => path.startsWith(normalise(p))),
+      )
+    : [];
+  for (const { path, lines } of hidden)
+    console.error(`${path}: ${lines} lines, excluded in this change (.harness.json sourceSize.exclude): split it`);
+  if (grown.length || raised.length || hidden.length) process.exitCode = 1;
   else
     console.log(
       `Source sizes: ${long.length ? `${long.length} known file(s) over ${maxLines} lines, none grown` : `every tracked source file is ${maxLines} lines or fewer`}.`,
