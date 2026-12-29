@@ -1,5 +1,5 @@
 {
-  "version": "18.0.1",
+  "version": "18.1.0",
   "open": 0,
   "safety": [
     "ee0e8b53",
@@ -181,7 +181,7 @@
   "prose": [
     "**What the agent does on its own, and what it asks first.** These rules load with this file in every session; the procedures below are read when they apply, never in place of these rules."
   ],
-  "openProcedures": 15,
+  "openProcedures": 0,
   "procedures": {
     "10603398": {
       "rule": "This index links authoritative procedures; it does not duplicate or replace them",
@@ -740,8 +740,8 @@
     },
     "d1743e03": {
       "rule": "Every periodic procedure the project runs, its own pages included, is declared t",
-      "by": "open",
-      "why": "core/tools/check-freshness.mjs only warns (exit 0) when a project page under docs/agents/ states a run interval without a reviews.<name>.doc entry, and only warns on missing or stale reviews unless audit.enforce is enabled; a check could fail on undeclared periodic procedure pages."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "062b0c48": {
       "rule": "Read before you edit the project's MCP selections or run the MCP commands. Moved",
@@ -913,11 +913,6 @@
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
-    "d8d7abea": {
-      "rule": "- **At most two PRs in CI.** The one being merged and the next one warming up. O",
-      "by": "open",
-      "why": "core/tools/merge-when-green.mjs caps concurrent branch updates at 2 only inside --one mode (inCI.length >= 2), not across default train mode or parallel agent pushes, and orders PRs by CLI arguments rather than ready timestamps; a workflow concurrency/queue check or lander check could enforce the 2-"
-    },
     "d646e52f": {
       "rule": "- **A real failure goes back.** A failure that is not a known flake takes the PR",
       "by": "judgement",
@@ -1023,11 +1018,6 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "357241d5": {
-      "rule": "- **One agent per queue.** One agent runs a queue at a time; two agents do not w",
-      "by": "open",
-      "why": "`task-claims.mjs` locks individual steps/resources rather than a queue or repository batch; a queue/batch lock or claim check could refuse a second agent starting a batch in a repository with an active batch."
-    },
     "312b1223": {
       "rule": "Read before you adopt task sources, or write or migrate record sources and task",
       "by": "text",
@@ -1070,8 +1060,8 @@
     },
     "bbd3876c": {
       "rule": "Every worktree holds its own install ([landing queue](parallel-work-landing.md))",
-      "by": "open",
-      "why": "check-freshness.mjs only warns on merged worktrees and other worktrees holding installs, and nothing enforces that an agent deletes its worktree's installs/build output after pushing or removes its merged worktree; a check or SessionEnd hook could verify clean pushed worktrees hold no leftover insta"
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "c75db0cb": {
       "rule": "`npm run worktree:sweep` (`tools/worktree-sweep.mjs`, F-147-T02) lists every wor",
@@ -1085,8 +1075,8 @@
     },
     "d2e65c14": {
       "rule": "The lane or lander that closes a queue batch ([queues and handover](parallel-wor",
-      "by": "open",
-      "why": "worktree-sweep.mjs enforces its own fixed-list, 24-hour, unused and content checks when run, but no check verifies that closing a queue batch or a nightly workflow runs worktree-sweep.mjs --apply, nor does guard.mjs refuse an agent deleting temporary leftovers by hand."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "fbbd4686": {
       "rule": "Moved to [landing queue](parallel-work-landing.md): \"Landing queue\" (F-133).",
@@ -1348,11 +1338,6 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
-    "f355fb3c": {
-      "rule": "AGENTS.md says to run `npm run check:freshness` first in every session and do wh",
-      "by": "text",
-      "why": "Page introduction explaining that this document describes how to handle check:freshness findings."
-    },
     "e5bab256": {
       "rule": "**At the start of every session, before other work, run `npm run check:freshness",
       "by": "judgement",
@@ -1360,18 +1345,18 @@
     },
     "e002a937": {
       "rule": "- this checkout is behind `origin/main`: bring it up to date with the command sh",
-      "by": "open",
-      "why": "check-freshness.mjs detects when the checkout is behind origin/main (lag > 0) and only prints a warning; a check or guard could refuse starting a new worktree/branch from a stale local default branch."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "65dcbe7a": {
       "rule": "- the backlog is behind `main`: run `npm run reconcile:draft` (each PR's CI and",
-      "by": "open",
-      "why": "check-freshness.mjs detects when the ledger header is past freshness.backlogPRs/backlogDays or a commit reached main without a PR, but only prints a warning instead of failing; a check could fail when reconciliation is overdue (while reviewing commits/CI and updating records remain agent judgement)."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "ffadc865": {
       "rule": "- with `workItems.views: \"live\"` (F-123) there is no header to move: `check:fres",
-      "by": "open",
-      "why": "In workItems.views: 'live', check-freshness.mjs detects merged PRs with planned/ready steps, unnamed PRs, failed CI, and commits without PRs within freshness.days, but only prints warnings instead of failing; making unreconciled findings fail would enforce reconciliation (reviewing CI/commits remain"
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "8c4f34d3": {
       "rule": "- with built views (F-096; `workItems.views` unset, the default from 13.0.0, or",
@@ -1380,28 +1365,23 @@
     },
     "652b72cc": {
       "rule": "- merged branches are still on GitHub: delete them (and their local branches and",
-      "by": "open",
-      "why": "check-freshness.mjs lists merged remote branches and clean worktrees of merged/deleted branches as warnings only; a check could fail on leftover merged remote branches or clean merged worktrees."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "c00dd73a": {
       "rule": "- the scope-aware audit checker reports missing/stale/blocked areas (7 days by d",
       "by": "check",
       "check": "tools/check-audits.mjs"
     },
-    "f61c32a9": {
-      "rule": "- the README is out of date (F-167-T02; a warning, never a failure): it names an",
-      "by": "open",
-      "why": "check-freshness.mjs checks README.md for mismatched project/harness versions, broken/uncommitted relative links, and staleness (>14 days with >=10 closed feature steps without the checked comment), but only warns and never exits non-zero; making it fail on broken links/wrong versions or overdue READ"
-    },
     "958bc281": {
       "rule": "- a declared evaluation dependency (`.harness.json` `evaluations`) reports pendi",
-      "by": "open",
-      "why": "check-freshness.mjs runs evaluations[].pending and only warns on pending cases without checking that an open backlog record names them; a check could fail when any pending evaluation case is not named in an open record/step (owner approval for real-model runs remains owner judgement)."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "3465ddf3": {
       "rule": "- the harness template has a newer release (`.harness.json` names the one this p",
-      "by": "open",
-      "why": "check-rules.mjs (tighter.mjs changedCopies) refuses editing a copied tool not listed in forked, but check-harness.mjs (run without --strict by check-freshness.mjs) only warns on missing/stale template clones, newer releases, non-empty template backlogs, and safety/privacy releases; a check could ref"
+      "by": "check",
+      "check": "tools/check-harness.mjs"
     },
     "33bc30ea": {
       "rule": "CI prints ordinary freshness findings as warnings; the required maintenance evid",
@@ -1965,8 +1945,8 @@
     },
     "098d9349": {
       "rule": "The verification planner has two levels, set in `verification` in `.harness.json",
-      "by": "open",
-      "why": "`check-freshness.mjs` only warns when `verification` is off without `verification.reason` or on with no workflow running it, and `check-rules.mjs` (`dormant`) does not check `verification`; a check could fail on either."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "8492f2ba": {
       "rule": "A pull request that changes only records skips the heavy CI steps (tests, builds",
@@ -2520,8 +2500,8 @@
     },
     "ec4073f2": {
       "rule": "- **Evaluation dependencies.** A project that pins an evaluation dependency ship",
-      "by": "open",
-      "why": "check-freshness.mjs runs declared evaluations[].pending commands and warns on pending cases, but does not fail or verify that an open backlog record with a human-action cue names every pending case; a script check could enforce that."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "3e70d4b0": {
       "rule": "Read before you plan a feature up front, change an adopted plan or build one wit",
@@ -2955,8 +2935,8 @@
     },
     "750d0198": {
       "rule": "- A step that cannot start before a date names it in `notBefore` (`YYYY-MM-DD`),",
-      "by": "open",
-      "why": "work-items.mjs validates the YYYY-MM-DD format of notBefore and task-claims.mjs refuses claiming before that date, but check-freshness.mjs only warns when notBefore is in the past rather than refusing a stale notBefore on an open step."
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "39ff985b": {
       "rule": "- A step whose acceptance is a later measure, dated after the work (\"measure one",
@@ -3222,6 +3202,21 @@
       "rule": "- One actor per step (8.10.0): a step is agent work (no `ownerKind`), an owner p",
       "by": "check",
       "check": "tools/work-items.mjs"
+    },
+    "ee507840": {
+      "rule": "AGENTS.md says to run `npm run check:freshness` first in every session and do wh",
+      "by": "text",
+      "why": "Page introduction explaining that this document describes how to handle check:freshness findings."
+    },
+    "ba2fb7e6": {
+      "rule": "- the README is out of date (F-167-T02): it names another version of the project",
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
+    },
+    "86f34377": {
+      "rule": "- **At most two PRs in CI** with `--one`: the one being merged and the next. Order",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
     }
   }
 }

@@ -88,7 +88,7 @@ test('the harness answers its own pages; a project cannot make a check weaker', 
 test("the harness's own open instructions are counted, and there are never more than on 2026-12-29", () => {
   const at = JSON.parse(readFileSync(new URL('../core/tools/rules-enforced.json', import.meta.url), 'utf8'));
   assert.equal(Object.values(at.procedures).filter((e) => e.by === 'open').length, at.openProcedures);
-  assert.ok(at.openProcedures <= 88, 'each gets its check or who judges it; a new one comes with either');
+  assert.ok(at.openProcedures === 0, 'each has its check or who judges it; a new one comes with either');
 });
 test('an answer needs what it names: a tool that exists, a person, a reason, a count that holds', () => {
   project((r) => assert.match(r.problems.join(), /its check tools\/check-invented\.mjs does not exist/), {

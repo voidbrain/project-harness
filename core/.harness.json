@@ -16,6 +16,7 @@
     "tools/check-source-sizes.mjs": "core/tools/check-source-sizes.mjs",
     "tools/test-timing-reporter.mjs": "core/tools/test-timing-reporter.mjs",
     "tools/check-freshness.mjs": "core/tools/check-freshness.mjs",
+    "tools/due.mjs": "core/tools/due.mjs",
     "tools/check-tooling.mjs": "core/tools/check-tooling.mjs",
     "tools/dependency-audit.mjs": "core/tools/dependency-audit.mjs",
     ".claude/agents/mechanical-reviewer.md": "core/.claude/agents/mechanical-reviewer.md",

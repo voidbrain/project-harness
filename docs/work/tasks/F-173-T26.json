@@ -4,11 +4,12 @@
   "parent": "F-173",
   "title": "The 88 instructions a script could refuse get their check, or a named role that judges, or go",
   "goal": "openProcedures is 0 in the harness",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The owner, 2026-12-29: \"already exists only as text, any other?\" 88 more, each with the check it needs in its \"why\" (tools/rules-enforced.json, \"procedures\")",
     "First those that already cost something: a step or record that only warns, an audit without its manifest, a rule change without its behaviour run, leftovers of merged branches; then workflows, records and pages",
-    "Each check has a test that breaks the rule; judgement only when no script can tell; the number goes down in every release and never up"
+    "Each check has a test that breaks the rule; judgement only when no script can tell; the number goes down in every release and never up",
+    "The breaking fixtures: tools/test-instructions.mjs, tools/test-instruction-tools.mjs, tools/test-due.mjs, tools/test-heavy.mjs"
   ],
   "dependsOn": [],
   "resources": [

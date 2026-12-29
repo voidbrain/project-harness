@@ -323,12 +323,15 @@ test('session freshness automatically enforces 3.0 maintenance without breaking 
   const root = temp();
   try {
     mkdirSync(join(root, 'tools'));
-    for (const file of ['check-freshness.mjs', 'impact-map.mjs', 'maintenance.mjs', 'friction.mjs'])
+    for (const file of ['check-freshness.mjs', 'due.mjs', 'impact-map.mjs', 'maintenance.mjs', 'friction.mjs'])
       copyFileSync(new URL('./' + file, import.meta.url), join(root, 'tools', file));
     put(root, '.harness.json', JSON.stringify({ version: '3.0.0' }));
-    const run = () => spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs')], { encoding: 'utf8' });
+    const run = () =>
+      spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs')], { cwd: root, encoding: 'utf8' });
     assert.equal(run().status, 1);
-    put(root, '.harness.json', JSON.stringify({ version: '2.2.2' }));
+    // F-173-T26 (deliberate change): a planner that is off without its reason fails, so the fixture has one
+    const verification = { enabled: false, reason: 'Fixture: no CI.' };
+    put(root, '.harness.json', JSON.stringify({ version: '2.2.2', verification }));
     assert.equal(run().status, 0);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -375,7 +378,7 @@ test('B-146: an enforced due audit prints an error naming the due areas and what
   const root = temp();
   try {
     mkdirSync(join(root, 'tools'));
-    for (const file of ['check-freshness.mjs', 'impact-map.mjs', 'check-audits.mjs'])
+    for (const file of ['check-freshness.mjs', 'due.mjs', 'impact-map.mjs', 'check-audits.mjs'])
       copyFileSync(new URL('./' + file, import.meta.url), join(root, 'tools', file));
     // F-164-T01 (deliberate change): the planner is off with its reason, so the three warnings stay the same
     const verification = { enabled: false, reason: 'Fixture: no CI.' };
@@ -394,7 +397,7 @@ test('B-146: an enforced due audit prints an error naming the due areas and what
     // The error counts in the summary (three warnings here, plus the audit), so the summary never reads Fresh beside it.
     assert.match(r.stdout, /^Freshness: 4 finding\(s\) above/m);
     assert.doesNotMatch(r.stdout, /^Fresh:/m);
-    put(root, '.harness.json', JSON.stringify({ version: '2.2.2' }));
+    put(root, '.harness.json', JSON.stringify({ version: '2.2.2', verification }));
     r = run('--github');
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.doesNotMatch(r.stdout + r.stderr, /::error/);

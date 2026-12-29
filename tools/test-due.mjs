@@ -107,12 +107,12 @@ test('a merged pull request that no step names, and a backlog that is behind', (
     dir,
     {
       '.harness.json': { ...STAMP, workItems: undefined },
-      'docs/BACKLOG.md': `# B\n\nreviewed against main \`${sha}\`.\n`,
+      'docs/BACKLOG.md': `# B\n\nCurrent work ledger, reviewed against main \`${sha}\`.\n`,
     },
     'Ledger (#8)',
   );
   git(dir, 'push', '-q', 'origin', 'main');
-  fails(() => run({ FRESHNESS_TODAY: '2027-10-30', ...{} }), /The backlog is behind main/);
+  fails((env) => run({ FRESHNESS_TODAY: '2027-10-30', ...env }), /The backlog is behind main/);
 });
 test('a README that links to nothing', (t) => {
   fails(project(t, {}, { 'README.md': '# A\n\n[b](docs/b.md)\n' }).run, /README\.md links to files that do not exist/);

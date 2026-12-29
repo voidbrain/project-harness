@@ -4,6 +4,13 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.1.0, 2026-12-29
+
+- **No instruction exists only as text** (F-173-T26): the 88 that were open have a check, or are gone. Most are rules of `tools/check-instructions.mjs` (new), which `check:rules` runs; what breaks one today is counted in `docs/instruction-counts.json` and only goes down. Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.1.0". Skills to re-read: none. Minor.
+- **`check:freshness` fails while something is due** at the start of a session; on GitHub it still only says so.
+- **The tools refuse what their pages forbid**: an owner's step in a claim, a claim of the backlog for over 30 minutes, a linked `node_modules`, a heavy run on a full disk, a transcript or a credential store as usage data, a package runner without an exact version, a changed skill without a new version, a rule change without its kind and its review.
+- **The line of heavy runs** waits when it cannot tell whose run is ahead, and ends what is left of a run before the next one starts.
+
 ## 18.0.1, 2026-12-29
 
 - **No false alarm for constructors** (F-173-T27): `check:conventions` refused an error class or a helper that stood in a file with an Angular class. It reads the class now, and also finds an injected parameter without a modifier. `noImplicitAny` may be off in a `tsconfig` that names JavaScript files alone.

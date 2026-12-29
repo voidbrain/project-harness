@@ -2426,11 +2426,11 @@ export async function closeRecord(
     const e = { ...task.effort };
     for (const key of ['agentHours', 'ownerHours', 'days']) if (key in e) e[key] = 0;
     e.estimate = '0 remaining';
-    e.basis = `${e.basis.trim()} Closed ${day}.`.slice(0, 2000);
+    const took = 'actualAgentHours' in e || /No actual:/.test(e.basis) ? '' : ' No actual: not measured.';
+    e.basis = `${e.basis.trim()}${took} Closed ${day}.`.slice(0, 2000);
     const link = ownerLink(task.ownerLink); // undefined stays out of the JSON
     writeFileSync(file, JSON.stringify({ ...task, ownerLink: link, status: 'closed', effort: e }, null, 2) + '\n');
   }
-  // Steps first (a rerun skips closed ones), then the archive, then the active record; the ledger is derived.
   writeFileSync(archiveFile, archive);
   unlinkSync(recordFile);
   if (asJson) unlinkSync(jsonFile);

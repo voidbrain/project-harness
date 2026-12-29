@@ -2847,7 +2847,7 @@ test('F-140-T01: with workItems.views unset, every ledger reader reads a fresh b
   const { views: _views, viewsReason: _reason, ...unset } = config;
   json(join(root, '.harness.json'), { workItems: unset });
   git(root, ['commit', '-qam', 'Default views']);
-  mkdirSync(join(root, 'tools'), { recursive: true });
+  cpSync('core/tools/due.mjs', join(root, 'tools/due.mjs'), { recursive: true });
   for (const tool of [
     'work-items.mjs',
     'check-backlog.mjs',
@@ -3362,7 +3362,7 @@ test('F-096-T04: with built views, every ledger reader reads a fresh build, neve
     'reconcile-draft.mjs',
   ];
   mkdirSync(join(root, 'tools'), { recursive: true });
-  for (const tool of tools) cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  for (const tool of [...tools, 'due.mjs']) cpSync(join('core/tools', tool), join(root, 'tools', tool));
   const fresh = renderLedger(root, settings(root));
   for (const [tool, ...args] of [
     ['check-backlog.mjs'],
