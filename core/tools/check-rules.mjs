@@ -31,7 +31,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decision, hiddenCopies, loosened, prose as looseRules } from './tighter.mjs';
+import { decision, hiddenCopies, loosened, prose as looseRules, changedCopies, putOff } from './tighter.mjs';
 import { reached, triggers } from './ci-commands.mjs';
 
 export const START = '<!-- safety:start -->',
@@ -90,7 +90,14 @@ export function rulesOf(text) {
     if (/^\s*(?:[-*]|\d+\.)\s/.test(line)) out.push(line.trim().replace(/^(?:[-*]|\d+\.)\s+/, ''));
     else if (out.length && /^\s+\S/.test(line)) out[out.length - 1] += ` ${line.trim()}`;
   }
-  return out;
+  // a line that only points to pages rules nothing
+  return out.filter(
+    (r) =>
+      r
+        .replace(/\[[^\]]*\]\([^)]*\)/g, '')
+        .replace(/^[^:]{0,40}:/, '')
+        .match(/\p{L}{2,}/u) || !/\]\(/.test(r),
+  );
 }
 export const ruleId = (rule) =>
   createHash('sha1')
@@ -177,7 +184,13 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
       list.push({ id, file, rule, entry });
       if (seen.has(id)) continue;
       seen.add(id);
-      if (own.rules?.[id] && shared[id]?.by === 'check' && !same(shared[id], entry) && entry.by !== 'check')
+      if (
+        own.rules?.[id] &&
+        shared[id]?.by === 'check' &&
+        scripts[shared[id].check] &&
+        !same(shared[id], entry) &&
+        entry.by !== 'check'
+      )
         say('the harness has a check for this rule, and the answer here is weaker:');
       if (!entry)
         say('nothing stands behind this rule (docs/rules-enforced.json; node tools/check-rules.mjs --write):');
@@ -363,53 +376,6 @@ function withoutJudgement(root) {
     );
 }
 
-function changedCopies(root, stamp) {
-  const list = json(join(root, 'tools/harness-files.json'));
-  if (!list)
-    return stamp.copied && Object.keys(stamp.copied).length
-      ? ['tools/harness-files.json is missing: copy it from the harness, nothing else sees a changed copy']
-      : [];
-  const problems = [];
-  const named = JSON.stringify([stamp.copied, stamp.forked]);
-  for (const source of list.core ?? [])
-    if (
-      !named.includes(`"${source}"`) &&
-      !stamp.forked?.[source.replace(/^core\//, '')] &&
-      !words(stamp.off?.[source]?.reason, 2)
-    )
-      problems.push(
-        `.harness.json: ${source} is neither in "copied" nor in "forked": copy it, or say why it is not here in "off"`,
-      );
-  if (list.version !== stamp.version)
-    problems.push(
-      `tools/harness-files.json is of ${list.version}, and the project says ${stamp.version} (.harness.json)`,
-    );
-  // of one version there is one list
-  const before = onMain(root, 'tools/harness-files.json', stamp.defaultBranch);
-  if (before?.version === list.version && JSON.stringify(before) !== JSON.stringify(list))
-    problems.push(`tools/harness-files.json was changed, and it is still of ${list.version}: copy it from the harness`);
-  for (const source of list.core ?? [])
-    if (!list.files?.[source])
-      problems.push(`tools/harness-files.json has no hash of ${source}: copy it from the harness`);
-  for (const [path, source] of Object.entries(stamp.copied ?? {})) {
-    const known = list.files?.[source];
-    if (known && !existsSync(join(root, path)))
-      problems.push(`.harness.json: "copied" names ${path}, which is not here`);
-    if (!known || words(stamp.forked?.[path]?.why ?? stamp.forked?.[path], 4) || !existsSync(join(root, path)))
-      continue;
-    if (
-      createHash('sha256')
-        .update(readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n'))
-        .digest('hex')
-        .slice(0, 16) !== known
-    )
-      problems.push(
-        `${path} is the harness's, and was changed here: change it in project-harness, or name it in "forked" (.harness.json) with the reason`,
-      );
-  }
-  return problems;
-}
-
 /** F-173-T04: a bug step this branch finishes names a test that exists, or says why none can show the bug. */
 export function bugsWithoutTest(root, branch = 'main') {
   const base = `origin/${branch}`;
@@ -435,7 +401,8 @@ export function bugsWithoutTest(root, branch = 'main') {
     }
     const text = JSON.stringify(task);
     const tests = text.match(/[\w@./-]+\.[a-z]{2,4}\b/g) ?? [];
-    if (words(/No test:([^"]*)/.exec(text)?.[1], 4)) continue;
+    const none = /No test:([^"]*)/.exec(text)?.[1];
+    if (words(none, 4) && !putOff(none)) continue;
     if (tests.some((p) => TEST_FILE.test(p) && existsSync(join(root, p.replace(/^\.\//, ''))))) continue;
     problems.push(
       `${file}: ${task.id}: a repaired bug names the test that keeps it repaired (its path, in acceptance or evidence), or "No test: why none can show it"`,

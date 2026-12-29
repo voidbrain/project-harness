@@ -6,8 +6,17 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { rulesOf } from '../core/tools/check-rules.mjs';
 import { mayRun, reached } from '../core/tools/ci-commands.mjs';
-import { closedWithoutProof, decision, hiddenCopies, looser, prose } from '../core/tools/tighter.mjs';
+import {
+  baseOf,
+  changedCopies,
+  closedWithoutProof,
+  decision,
+  hiddenCopies,
+  looser,
+  prose,
+} from '../core/tools/tighter.mjs';
 
 const stamp = {
   version: '1.0.0',
@@ -114,6 +123,10 @@ test('F-173-T03: a condition that no change meets runs nothing', () => {
     'failure()',
     "github.event_name == 'schedule' || cancelled()",
     "github.event_name == 'pull_request' && false",
+    "github.event_name != 'pull_request' && github.event_name != 'push' && github.event_name != 'pull_request_target' && github.event_name != 'merge_group' && github.event_name != 'workflow_call'",
+    '1 == 2',
+    '!true',
+    '${{ !(true) }}',
   ])
     assert.equal(mayRun(never), false, never);
   for (const may of [
@@ -122,6 +135,8 @@ test('F-173-T03: a condition that no change meets runs nothing', () => {
     "github.event_name == 'schedule' || needs.scope.outputs.full == 'true'",
     "always() && needs.x.result == 'success'",
     '!cancelled()',
+    "!(github.event_name == 'schedule')",
+    "matrix.os == 'linux'",
   ])
     assert.equal(mayRun(may), true, may);
 });
@@ -131,11 +146,9 @@ test('F-173-T03: a workflow for other branches, or for paths no file has, checks
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, '.github/workflows'), { recursive: true });
   writeFileSync(join(dir, 'a.ts'), '');
-  const runs = (on) => {
-    writeFileSync(
-      join(dir, '.github/workflows/ci.yml'),
-      `on:\n${on}\njobs:\n  check:\n    steps:\n      - run: npm run check:names\n`,
-    );
+  writeFileSync(join(dir, 'LICENSE'), '');
+  const runs = (on, jobs = '  check:\n    steps:\n      - run: npm run check:names') => {
+    writeFileSync(join(dir, '.github/workflows/ci.yml'), `on:\n${on}\njobs:\n${jobs}\n`);
     execFileSync('git', ['init', '-q'], { cwd: dir });
     execFileSync('git', ['add', '-A'], { cwd: dir });
     return reached(dir, { 'check:names': 'node names.mjs' }).names.has('check:names');
@@ -147,4 +160,113 @@ test('F-173-T03: a workflow for other branches, or for paths no file has, checks
   assert.equal(runs('  pull_request:\n    branches: [release]'), false);
   assert.equal(runs('  pull_request:\n    paths: ["nothing/**"]'), false);
   assert.equal(runs('  pull_request:\n    paths:\n      - nothing/**\n  push:\n    branches: [main]'), true);
+  assert.equal(runs('  push:\n    branches:\n      - main # the default one'), true);
+  assert.equal(runs('  push:\n    branches: ["[a-z]+"]'), true);
+  for (const never of [
+    '  pull_request:\n    types: [closed]',
+    '  pull_request:\n    branches-ignore: ["**"]',
+    '  pull_request:\n    paths: [LICENSE]',
+    '  push:\n    tags: ["v*"]',
+    '  pull_request: { branches: [release] }',
+  ])
+    assert.equal(runs(never), false, never);
+});
+
+test('F-173-T02: a list line that only points to pages is no rule', () => {
+  const text =
+    '- Editor: [layout](a.md) · [blocks](b.md)\n- [Terrain](t.md)\n- Read [the guide](g.md) first\n- Plain rule\n';
+  assert.deepEqual(rulesOf(text), ['Read [the guide](g.md) first', 'Plain rule']);
+});
+
+test('F-173-T03: a job behind one that never runs, and a command behind the end, check nothing', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'harness-jobs-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  const runs = (jobs) => {
+    writeFileSync(join(dir, '.github/workflows/ci.yml'), `on: [pull_request]\njobs:\n${jobs}\n`);
+    return reached(dir, { 'check:names': 'node names.mjs' }).names.has('check:names');
+  };
+  const first = (condition) => `  first:\n    ${condition}steps:\n      - run: npm ci\n`;
+  const check = (head) => `  check:\n    ${head}\n    steps:\n      - run: npm run check:names`;
+  assert.equal(runs(first('') + check('needs: first')), true);
+  assert.equal(runs(first('if: false\n    ') + check('needs: first')), false);
+  assert.equal(runs(first('if: false\n    ') + check('needs: [first]')), false);
+  assert.equal(runs(first('if: false\n    ') + check('needs: first\n    if: always()')), true);
+  assert.equal(runs('  check:\n    steps:\n      - run: |\n          exit 0\n          npm run check:names'), false);
+});
+
+test('F-173: what gets stricter, moves or is mended is not looser', () => {
+  const audit = (dependencies) => side({ audit: { enforce: true, dependencies } });
+  assert.deepEqual(looser(audit('warn'), audit('enforce')), []);
+  assert.match(looser(audit('enforce'), audit('warn'))[0], /^audit\.dependencies/);
+  const derived = (derivedRepositories) => side({ workItems: { derivedRepositories } });
+  assert.deepEqual(looser(derived(['a']), derived(['a', 'b'])), []);
+  assert.match(looser(derived(['a', 'b']), derived(['a']))[0], /^workItems\.derivedRepositories/);
+  const listed = (name) => side({ conventions: { tokenFiles: [name], literalColours: ['b.ts', 'c.ts'] } });
+  const here = (...gone) => ({ exists: (path) => !gone.includes(path) });
+  assert.deepEqual(looser(listed('a.css'), { ...listed('theme.css'), ...here('a.css') }), [], 'the file moved');
+  assert.match(looser(listed('a.css'), { ...listed('theme.css'), ...here() })[0], /^conventions\.tokenFiles theme/);
+  const off = (name) => side({ off: { [name]: {} } });
+  assert.match(looser(off('lint'), { ...off('check:names'), ...here('lint') })[0], /^off check:names/);
+  assert.deepEqual(looser(side(), side({}, { 'check:words': 'x', lint: 'y' })), [], 'the script has another name');
+});
+
+test('F-173: a grown number, a wider allowance and a default nobody wrote are compared too', () => {
+  assert.match(looser(side(), side({ coverage: { folders: ['src/'], baseline: 'docs/low.json' } }))[0], /baseline/);
+  const plain = side({ coverage: { folders: ['src/'] } });
+  assert.match(looser(plain, side({ coverage: { folders: ['src/'], baseline: 'docs/low.json' } }))[0], /baseline/);
+  assert.match(looser(side(), side({ defaultBranch: 'nothing' }))[0], /^defaultBranch/);
+  const days = (n) => side({ reviews: { token: { days: n }, skills: {} } });
+  assert.match(looser(days(30), days(30000))[0], /^reviews\.token\.days/);
+  assert.match(looser(side(), days(30000))[0], /^reviews\.token\.days/);
+  assert.deepEqual(looser(days(30), days(7)), []);
+  const allow = (count) => side({ private: { allow: [{ file: 'a.md', kind: 'e-mail address', count }] } });
+  assert.match(looser(allow(1), allow(9))[0], /^private\.allow a\.md e-mail address/);
+  assert.deepEqual(looser(allow(9), allow(1)), []);
+  const pure = (may) => side({ conventions: { ...stamp.conventions, pureDirs: [['src/core/', may]] } });
+  assert.match(looser(pure([]), pure(['src/app/']))[0], /^conventions\.pureDirs/);
+});
+
+test('F-173: the changed settings do not choose what they are compared with', () => {
+  const has =
+    (...refs) =>
+    (...args) =>
+      args[0] === 'symbolic-ref'
+        ? { stdout: '' }
+        : { status: refs.includes(args.at(-1).replace('^{commit}', '')) ? 0 : 1 };
+  assert.equal(baseOf(has('origin/main'), 'nothing'), 'origin/main');
+  assert.equal(baseOf(has('origin/main', 'origin/mine'), 'mine'), 'origin/main');
+  assert.equal(baseOf(has('origin/develop'), 'develop'), 'origin/develop');
+  assert.equal(baseOf(has(), 'main'), undefined);
+});
+
+test('F-173-T09: the proof is one that is there, and a mended old record needs none', () => {
+  const record = (cited) =>
+    `### B-024\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔵 | ◻️ P1 | Closed | small |\n\n| PR / evidence | ${cited} |\n`;
+  const exists = (path) => path === 'test/a.test.mjs';
+  const closed = (cited) => closedWithoutProof('', record(cited), exists).length;
+  assert.equal(closed('Test: test/a.test.mjs. Review: fresh context, 2026-12-29'), 0);
+  assert.equal(closed('Test: tools/not-here.mjs. Review: fresh context, 2026-12-29'), 1);
+  assert.equal(closed('Test: test/a.test.mjs. Review: none'), 1);
+  assert.equal(closed('No test: we will do it later maybe. Review: fresh context, 2026-12-29'), 1);
+  assert.deepEqual(closedWithoutProof(record('PR mergd'), record('PR merged'), exists), []);
+});
+
+test('F-173-T02: a bold line that rules is a rule; a fact is none', () => {
+  assert.equal(prose('**Agents must never rename a sketch.**\n', []).length, 1);
+  assert.equal(prose('**What must be there**\n\n**Names**\n\nThis always works offline.\n', []).length, 1);
+  assert.equal(prose('**Names**\n\nThis always works offline.\n', []).length, 0);
+});
+
+test('F-173-T05: "copied" names a file the harness has', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'harness-copied-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, 'tools'));
+  const list = { version: '1.0.0', core: ['core/tools/x.mjs'], files: { 'core/tools/x.mjs': 'e3b0c44298fc1c14' } };
+  writeFileSync(join(dir, 'tools/harness-files.json'), JSON.stringify(list));
+  writeFileSync(join(dir, 'tools/x.mjs'), '');
+  const says = (source) => changedCopies(dir, { version: '1.0.0', copied: { 'tools/x.mjs': source } }).join('\n');
+  assert.equal(says('core/tools/x.mjs'), '');
+  assert.match(says('core/tools/xx.mjs'), /the harness has no such file/);
 });

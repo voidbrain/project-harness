@@ -6,18 +6,70 @@ import { join } from 'node:path';
 
 // what a change or its merge sends; the clock and a person's click do not judge it
 const CHANGE = ['push', 'pull_request', 'pull_request_target', 'merge_group', 'workflow_call'];
-/** Whether a condition can hold for one of `events`, as far as its text says: any part of an "or" that may is enough. */
+/** What a condition is for one event: true, false, or undefined where its text does not say. */
+function valueOf(text, event) {
+  const tokens = text.match(/\|\||&&|==|!=|!|\(|\)|'[^']*'|"[^"]*"|[^\s()&|=!,'"]+(?:\([^()]*\))?|,/g) ?? [];
+  let i = 0;
+  const flip = (v) => (v === undefined ? v : !v);
+  const bare = (t) => {
+    if (/^(?:failure|cancelled)\(\)$/.test(t)) return { is: false };
+    if (t === 'github.event_name') return { is: event };
+    if (/^(?:true|false)$/i.test(t)) return { is: t.toLowerCase() === 'true' };
+    if (/^'.*'$|^".*"$/s.test(t)) return { is: t.slice(1, -1) };
+    if (/^-?\d+(?:\.\d+)?$/.test(t)) return { is: Number(t) };
+    return { is: /^(?:always|success)\(\)$/.test(t) ? true : undefined };
+  };
+  const one = () => {
+    if (tokens[i] === '!') {
+      i++;
+      return { is: flip(truth(one())) };
+    }
+    if (tokens[i] === '(') {
+      i++;
+      const v = { is: or() };
+      i++;
+      return v;
+    }
+    return bare(tokens[i++] ?? '');
+  };
+  const truth = (v) => (v.is === undefined ? undefined : Boolean(v.is));
+  const equal = () => {
+    const left = one();
+    if (tokens[i] !== '==' && tokens[i] !== '!=') return truth(left);
+    const not = tokens[i++] === '!=';
+    const right = one();
+    if (left.is === undefined || right.is === undefined) return undefined;
+    const same = String(left.is).toLowerCase() === String(right.is).toLowerCase();
+    return not ? !same : same;
+  };
+  const and = () => {
+    let v = equal();
+    while (tokens[i] === '&&') {
+      i++;
+      const w = equal();
+      v = v === false || w === false ? false : v === undefined || w === undefined ? undefined : true;
+    }
+    return v;
+  };
+  const or = () => {
+    let v = and();
+    while (tokens[i] === '||') {
+      i++;
+      const w = and();
+      v = v === true || w === true ? true : v === undefined || w === undefined ? undefined : false;
+    }
+    return v;
+  };
+  return or();
+}
+/** Whether a condition can hold for one of `events`, as far as its text says. */
 export function mayRun(condition, events = CHANGE) {
   const text = condition
     .trim()
     .replace(/^(['"])(.*)\1$/, '$2')
     .replace(/^\$\{\{|\}\}$/g, '')
     .trim();
-  return text.split('||').some((part) => {
-    if (/(?:^|&&|\()\s*(?:false|0|''|failure\(\)|cancelled\(\))\s*(?:$|&&|\))/i.test(part)) return false;
-    const named = [...part.matchAll(/github\.event_name\s*==\s*["']([^"']*)["']/g)].map(([, name]) => name);
-    return named.every((name) => events.includes(name));
-  });
+  return events.some((event) => valueOf(text, event) !== false);
 }
 const dead = (lines, events) =>
   lines.some((l) => /^\s*(?:- )?continue-on-error:\s*(?!false)\S/.test(l)) ||
@@ -56,7 +108,8 @@ const COMMAND =
 export function binding(text, strict = true, runs = (command) => COMMAND.test(`${command} `)) {
   if (strict && /(?:^|[\n;])\s*set \+e\b/.test(text)) return [];
   const out = [];
-  for (const line of text
+  const end = strict ? text.search(/^\s*exit\s+0\s*$/m) : -1; // what follows is never reached
+  for (const line of (end < 0 ? text : text.slice(0, end))
     .replace(/\\\n/g, ' ')
     .replace(/(&&|\|\||\|)\s*\n/g, '$1 ')
     .split('\n')) {
@@ -110,32 +163,41 @@ export function triggers(lines) {
 const matcher = (glob) =>
   new RegExp(
     `^${glob
-      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/[.^${}()|\\]/g, '\\$&') // [a-z], + and ? mean here what they mean there
       .replace(/\*\*\/?/g, '\0')
       .replace(/\*/g, '[^/]*')
       .replaceAll('\0', '.*')}$`,
   );
-/** Whether an event's filter lets no change through: branches without the default one, or paths no file here has. */
+const CODE = /\.(?:[cm]?[jt]sx?|html|s?css|py|vue|svelte|go|rs|sh)$/;
+/** Whether an event's filter lets no change through: other branches, tags, a closed PR, or paths that hold no code. */
 function narrowed(lines, event, { branch = 'main', files = [] } = {}) {
-  const at = lines.findIndex((l) => new RegExp(`^\\s+["']?${event}["']?:\\s*$`).test(l));
+  const at = lines.findIndex((l) => new RegExp(`^\\s+["']?${event}["']?:`).test(l));
   if (at < 0) return false;
   const rest = lines.slice(at + 1);
   const end = rest.findIndex((l) => l.trim() && indent(l) <= indent(lines[at]));
-  const block = (end < 0 ? rest : rest.slice(0, end)).join('\n');
+  const inline = /:\s*\{(.*)\}/.exec(lines[at])?.[1].replace(/\],?/g, ']\n').replace(/^|\n/g, '\n  ');
+  const block = (inline ?? (end < 0 ? rest : rest.slice(0, end)).join('\n')).replace(/\s+#.*$/gm, '');
   const list = (key) => {
-    const m = new RegExp(`^\\s+${key}:\\s*(?:\\[([^\\]]*)\\]|((?:\\n\\s+- .*)+))`, 'm').exec(block);
+    const m = new RegExp(
+      `^\\s+${key}:[ \\t]*(?:\\[((?:"[^"]*"|'[^']*'|[^\\]"'])*)\\]|((?:\\n\\s+- .*)+)|(\\S+))`,
+      'm',
+    ).exec(block);
     return (
       m &&
-      (m[1] ?? m[2])
-        .split(m[1] === undefined ? /\n\s+- / : ',')
+      (m[1] ?? m[2] ?? m[3])
+        .split(m[2] === undefined ? ',' : /\n\s+- /)
         .map((x) => x.trim().replace(/^["']|["']$/g, ''))
         .filter(Boolean)
     );
   };
   const branches = list('branches');
   if (branches && !branches.some((b) => matcher(b).test(branch))) return true;
+  if (list('branches-ignore')?.some((b) => matcher(b).test(branch))) return true;
+  if (event === 'push' && !branches && list('tags')) return true;
+  const types = list('types');
+  if (event.startsWith('pull_request') && types && !types.includes('synchronize')) return true;
   const paths = list('paths')?.filter((p) => !p.startsWith('!'));
-  return Boolean(paths && files.length && !files.some((f) => paths.some((p) => matcher(p).test(f))));
+  return Boolean(paths && files.length && !files.some((f) => CODE.test(f) && paths.some((p) => matcher(p).test(f))));
 }
 
 /**
@@ -154,9 +216,30 @@ function commands(text, watched, here) {
   const from = lines.findIndex((l) => /^jobs:/.test(l));
   const jobs = lines.slice(from + 1, from + 1 + [...lines.slice(from + 1), 'x:'].findIndex((l) => /^\S/.test(l)));
   const out = [];
-  for (const job of parts(jobs, () => true)) {
+  const all = parts(jobs, () => true).map((job) => {
     const k = job.findIndex((l) => /^\s*steps:/.test(l));
-    if (k < 0 || dead(job.slice(0, k), events)) continue;
+    const head = job.slice(0, k < 0 ? job.length : k);
+    const needs = /^\s+needs:\s*(?:\[([^\]]*)\]|((?:\n\s+- .*)+)|(\S+))/m.exec(head.join('\n'));
+    return {
+      job,
+      k,
+      name: job[0].trim().replace(/["']|:.*$/g, ''),
+      off: dead(head, events),
+      always: /if:.*always\(\)/.test(head.join('\n')),
+      needs:
+        needs
+          ?.slice(1)
+          .join(' ')
+          .match(/[\w-]+/g) ?? [],
+    };
+  });
+  // a job waits on others: one that never runs takes it along
+  for (let was = -1; was !== all.filter((j) => j.off).length;) {
+    was = all.filter((j) => j.off).length;
+    for (const j of all) j.off ||= !j.always && j.needs.some((n) => all.some((o) => o.name === n && o.off));
+  }
+  for (const { job, k, off } of all) {
+    if (k < 0 || off) continue;
     const listed = job.slice(0, k).join('\n'); // a matrix names the scripts that `npm run ${{ matrix.x }}` runs
     for (const step of parts(job.slice(k + 1), (l) => /^\s*- /.test(l))) {
       if (dead(step, events)) continue;

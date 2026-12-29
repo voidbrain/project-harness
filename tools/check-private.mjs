@@ -26,6 +26,8 @@ const SECRETS = {
   'Slack token': /\bxox[abprs]-[\w-]{20,}/g,
   'Telegram token': /\b\d{8,10}:AA[\w-]{32,33}\b/g,
   'OpenAI key': /\bsk-(?:proj|svcacct|admin|or-v1)-[\w-]{32,}/g,
+  'older OpenAI key': /\bsk-[A-Za-z0-9]{40,}\b/g,
+  'GitLab token': /\bgl(?:pat|dt|rt)-[\w-]{20,}/g,
   'Stripe key': /\b[sr]k_live_[A-Za-z0-9]{20,}/g,
   'npm token': /\bnpm_[A-Za-z0-9]{36}\b/g,
   'Hugging Face token': /\bhf_[A-Za-z0-9]{30,}\b/g,
@@ -51,8 +53,13 @@ const INVENTED =
 const PLACE =
   /\blat(?:itude)?\b["']?\s*[:=]\s*(-?\d{1,2}\.\d{4,})[^\d]{0,40}?\b(?:lng|lon|long|longitude)\b["']?\s*[:=]\s*(-?\d{1,3}\.\d{4,})/gi;
 
-// the same as a bare pair, at five decimals or finer; longitude first is how GeoJSON has it
-const PAIR = /[[(]\s*(-?\d{1,3}\.\d{5,})\s*,\s*(-?\d{1,3}\.\d{5,})\s*[\])]/g;
+const FLIPPED =
+  /\b(?:lng|lon|long|longitude)\b["']?\s*[:=]\s*(-?\d{1,3}\.\d{4,})[^\d]{0,40}?\blat(?:itude)?\b["']?\s*[:=]\s*(-?\d{1,2}\.\d{4,})/gi;
+// a link to a map
+const MAP = /https?:\/\/\S*(?:map|geo)\S*?[@=/](-?\d{1,2}\.\d{4,})(?:,|%2C|\/|&\w+=)(-?\d{1,3}\.\d{4,})/gi;
+
+// the same as a bare pair, at four decimals or finer; longitude first is how GeoJSON has it
+const PAIR = /[[(]\s*(-?\d{1,3}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})\s*[\])]/g;
 const places = cfg.places ?? [];
 const near = (lat, lng) =>
   places.some((p) => {
@@ -61,14 +68,14 @@ const near = (lat, lng) =>
     return Math.hypot(x, y) <= (p.km ?? 1);
   });
 
-/** An invented key gives itself away: a few characters repeated, or a run where none comes twice (the alphabet). */
+/** An invented key gives itself away: a few characters repeated, or the alphabet or the digits in order. */
 export function invented(key) {
   const body = key.replace(
-    /^(?:gh[pousr]_|github_pat_|sk-ant-[a-z0-9]+-|sk-(?:proj|svcacct|admin|or-v1)-|[sr]k_live_|npm_|hf_|tskey-[a-z]+-|AKIA|ASIA|AIza|xox[abprs]-|\d+:AA|-----[^-]+-----)/,
+    /^(?:gh[pousr]_|github_pat_|sk-ant-[a-z0-9]+-|sk-(?:proj|svcacct|admin|or-v1)-|[sr]k_live_|npm_|hf_|gl(?:pat|dt|rt)-|tskey-[a-z]+-|AKIA|ASIA|AIza|xox[abprs]-|\d+:AA|-----[^-]+-----)/,
     '',
   );
   const distinct = new Set(body).size;
-  return distinct === body.length || distinct <= body.length / 4;
+  return /abcdef|123456/i.test(body) || distinct <= body.length / 4;
 }
 
 /** [{ line, kind }] for one file's text. */
@@ -83,10 +90,12 @@ export function hits(text) {
       if (!fine) add(kind, m.index);
     }
   for (const m of text.matchAll(PLACE)) if (!near(Number(m[1]), Number(m[2]))) add('real place', m.index);
+  for (const m of text.matchAll(FLIPPED)) if (!near(Number(m[2]), Number(m[1]))) add('real place', m.index);
+  for (const m of text.matchAll(MAP)) if (!near(Number(m[1]), Number(m[2]))) add('real place', m.index);
   for (const m of text.matchAll(PAIR)) {
     const line = text.slice(text.lastIndexOf('\n', m.index) + 1, m.index);
     const [a, b] = [Number(m[1]), Number(m[2])];
-    if (/coord|geo|\blat|\blng|\blon|gps|position|\bhome|\bplace|\bspot|origin/i.test(line))
+    if (/coord|\bgeo(?!metr)|\blat|\blng|\blon|gps|\bhome|\bplace|\bspot/i.test(line))
       if (Math.abs(a) <= 90 && Math.abs(b) <= 180 && !near(a, b) && !near(b, a)) add('real place', m.index);
   }
   return out;
@@ -103,7 +112,11 @@ for (const file of tracked.split('\0').filter(Boolean)) {
   const text = readFileSync(full, 'utf8');
   if (text.includes('\0')) continue;
   // a file of settings for one machine: its example has another name
-  if (/(?:^|\/)\.env(?:\.(?!example|sample|template)[\w.]+)?$/.test(file) && /^\s*\w+=\S/m.test(text))
+  if (
+    /(?:^|\/)\.env(?:\.[\w.]+)?$/.test(file) &&
+    !/example|sample|template|defaults/.test(file) &&
+    /^\s*(?:export\s+)?\w+=\S/m.test(text)
+  )
     problems.push(`${file}: a file with a machine's settings: keep it out of Git, and commit .env.example`);
   for (const h of hits(text)) {
     const key = `${file}\n${h.kind}`;

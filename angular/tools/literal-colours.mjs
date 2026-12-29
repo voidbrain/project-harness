@@ -27,7 +27,7 @@ export function literalColours(files, conventions) {
     // in a style `* { … }` is a selector: its comments go first, their lines stay
     const read = style ? text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, '')) : text;
     read.split('\n').forEach((line, i) => {
-      if ((style ? /^\s*\/\// : /^\s*(\/\/|\*|\/\*)/).test(line)) return;
+      if ((style ? /^\s*\/\// : /^\s*(\/\/|\*(?!\s*[{,:.>[])|\/\*)/).test(line)) return;
       for (const [colour] of line.matchAll(pattern)) {
         holding.add(path);
         if (!known.includes(path))

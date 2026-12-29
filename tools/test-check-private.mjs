@@ -17,6 +17,8 @@ const SAMPLES = {
   'AWS key': 'AKIA' + 'Q7RZ2QKX4TB7RNZL',
   'Telegram token': '123456789' + ':AA' + RANDOM.slice(0, 33),
   'OpenAI key': 'sk-' + 'proj-' + RANDOM.slice(0, 40),
+  'older OpenAI key': 'sk-' + RANDOM.slice(0, 43),
+  'GitLab token': 'gl' + 'pat-' + RANDOM.slice(0, 24),
   'Stripe key': 'sk_' + 'live_' + RANDOM.slice(8, 40),
   'npm token': 'npm' + '_' + RANDOM.slice(0, 36),
   'Hugging Face token': 'hf' + '_' + RANDOM.slice(0, 34),
@@ -85,7 +87,8 @@ test('F-173-T12: invented addresses, public places and code that only looks alik
     t,
     {
       'a.md': 'me@example.com, 127.0.0.1, 192.0.2.7, a@b.test, git@github.com:o/r.git, x@users.noreply.github.com\n',
-      'map.ts': 'const rome = { lat: 41.890251, lng: 12.492373 };\nconst box = [1.234567, 2.345678];\n',
+      'map.ts': 'const rome = { lat: 41.' + '890251, lng: 12.' + '492373 };\n',
+      'box.ts': 'const box = [1.234567, 2.345678];\n',
       'keys.ts': `'${'ghp' + '_' + 'ab'.repeat(18)}', '${'-----BEGIN ' + 'PRIVATE KEY-----'}'\n`,
       'v.txt': 'version 10.2.3, sha 0123456789abcdef0123456789abcdef01234567\n',
     },
@@ -113,6 +116,9 @@ test('F-173-T12: an exception names its file, its kind and why; one that covers 
 for (const [form, text] of Object.entries({
   'over two lines': '  lat: 45.' + '71234,\n  lng: 11.' + '81234,\n',
   'as a pair': 'const home = [45.' + '71234, 11.' + '81234];\n',
+  'longitude first': 'lng: 11.' + '81234, lat: 45.' + '71234\n',
+  'at four decimals': 'const home = [45.' + '7123, 11.' + '8123];\n',
+  'in a link to a map': 'https://maps.example.com/?q=45.' + '71234,11.' + '81234\n',
   'as GeoJSON': '{ "coordinates": [11.' + '81234, 45.' + '71234] }\n',
 }))
   test(`F-173-T12: a real place ${form} is refused`, (t) => {
@@ -125,9 +131,13 @@ test('F-173-T12: a tailnet address and a committed .env are refused; their examp
   const r = project(t, { 'a.md': '100.' + '87.12.9\n', '.env': 'PORT=1\n' });
   assert.match(r.out, /a\.md:1: private network address/);
   assert.match(r.out, /^\.env: a file with a machine's settings/m);
+  assert.match(project(t, { '.env.local': 'export A=1\n' }).out, /^\.env\.local: /m);
   const fine = project(t, {
     'a.md': '100.64.0.7\n',
     '.env.example': 'PORT=1\n',
+    '.env.defaults': 'PORT=1\n',
+    '.env.test.example': 'PORT=1\n',
+    'mesh.ts': 'const position = [12.34567, 3.45678]; const geometry = [1.23456, 2.34567];\n',
     'b.ts': 'const path = [12.345678, 3.456789];\n',
   });
   assert.equal(fine.code, 0, fine.out);

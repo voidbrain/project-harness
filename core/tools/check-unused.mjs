@@ -74,8 +74,8 @@ export function unused(files, { pkg = {}, skip = [], copied = [], allow = [] } =
         // declared here and named in the list: two words that are no use of it
         if (local && as !== 'default') exported.push([as ?? local, m.index, as ? 1 : 2]);
       }
-    // a helper that only tests name is there for them
-    const helper = ![...text].some(([f, t]) => f !== file && CODE.test(f) && !TEST.test(f) && word.test(t));
+    // a helper of the tests, by its name, is there for them
+    const helper = /fixture|example|helper|mock|fake|stub/i.test(basename(file));
     for (const [symbol, index, own] of exported)
       if ((counts.get(symbol) ?? 0) <= own && !(helper && tested.has(symbol)))
         found.push({
