@@ -213,6 +213,11 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
     if (!seen.has(id))
       problems.push(`docs/rules-enforced.json: ${id}: its rule is gone or reworded: ${entry.rule ?? ''}`);
   const count = (by) => new Set(list.filter((l) => l.entry?.by === by).map((l) => l.id)).size;
+  for (const id of given.expected ?? [])
+    if (!seen.has(id) && !String(own.without?.[id] ?? '').trim())
+      problems.push(
+        `${agentsPath}: a rule of the harness is gone or reworded [${id}] ${shared[id]?.rule ?? ''}: take it back, or say why in "without" (docs/rules-enforced.json)`,
+      );
   for (const [path, answers] of [
     ['tools/rules-enforced.json', given],
     ['docs/rules-enforced.json', own],
@@ -305,6 +310,36 @@ function safetyLines(text, safety, agentsPath) {
           `${agentsPath}: safety line that is neither the harness's nor marked <!-- project -->: ${l.slice(0, 90)}`,
       ),
   ];
+}
+
+/** F-173-T05: a copied file is the harness's own (its hash is in tools/harness-files.json), or a fork with its reason. */
+function changedCopies(root, stamp) {
+  const list = json(join(root, 'tools/harness-files.json'));
+  if (!list) return [];
+  const problems = [];
+  if (list.version !== stamp.version)
+    problems.push(
+      `tools/harness-files.json is of ${list.version}, and the project says ${stamp.version} (.harness.json)`,
+    );
+  for (const [path, source] of Object.entries(stamp.copied ?? {})) {
+    const known = list.files[source];
+    if (
+      !known ||
+      String(stamp.forked?.[path]?.why ?? stamp.forked?.[path] ?? '').trim() ||
+      !existsSync(join(root, path))
+    )
+      continue;
+    if (
+      createHash('sha256')
+        .update(readFileSync(join(root, path)))
+        .digest('hex')
+        .slice(0, 16) !== known
+    )
+      problems.push(
+        `${path} is the harness's, and was changed here: change it in project-harness, or name it in "forked" (.harness.json) with the reason`,
+      );
+  }
+  return problems;
 }
 
 /** F-173-T04: a bug step this branch finishes names a test that exists, or says why none can show the bug. */
@@ -410,7 +445,7 @@ export function checkRules(root) {
       json(join(root, 'tools/rules-enforced.json'))?.safety,
       agentsPath,
     ),
-    ...(existsSync(join(root, '.harness.json')) ? dormant(root, stamp) : []),
+    ...(existsSync(join(root, '.harness.json')) ? [...dormant(root, stamp), ...changedCopies(root, stamp)] : []),
     ...bugsWithoutTest(root, stamp.defaultBranch),
   );
   return { problems, unanswered, list, summary, warnings, procedures };

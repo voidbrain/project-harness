@@ -333,8 +333,8 @@ test('F-173-T05: a copied file changed here is refused, unless it is a fork with
     check(t, { entry: names, files: { ...mine(change), ...list(version), 'tools/check-names.mjs': text } });
   assert.equal(run('same\n').code, 0, run('same\n').out);
   assert.match(run('other\n').out, /tools\/check-names\.mjs is the harness's, and was changed here/);
-  assert.equal(run('other\n', { forked: { 'tools/check-names.mjs': 'ours reads a queue' } }).code, 0);
-  assert.match(run('other\n', { forked: { 'tools/check-names.mjs': '' } }).out, /was changed here/);
+  assert.equal(run('other\n', { forked: { 'tools/check-names.mjs': { why: 'ours reads a queue' } } }).code, 0);
+  assert.match(run('other\n', { forked: { 'tools/check-names.mjs': { why: '' } } }).out, /was changed here/);
   assert.match(run('same\n', {}, '15.1.0').out, /harness-files\.json is of 15\.1\.0, and the project says 15\.0\.0/);
 });
 

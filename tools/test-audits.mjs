@@ -291,3 +291,26 @@ test('F-167-T01: a checked documentation area without a README result is blocked
     });
     assert.equal(auditStatus(root, later).areas.documentation.status, 'fresh');
   }));
+
+// F-173-T06 (owner 2026-12-29: "we have audits and refreshes enforced by time", "do we need to enforce every n steps?"):
+// a periodic review comes due by days or by landed changes, and where the audits are enforced it fails like them.
+test('F-173-T06: an overdue review fails where the audits are enforced, by days or by landed changes', (t) => {
+  const reviews = (token) => ({ audit: { enforce: true }, reviews: { token } });
+  const late = stale(t, reviews({ days: 7 }));
+  rmSync(join(late.root, 'docs/reviews', `${new Date(Date.now() - DAY).toISOString().slice(0, 10)}-token.md`));
+  late.commit('the newer review goes');
+  let r = late.run();
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /✗ Review "token" .* days old \(limit 7/);
+  const f = stale(t, reviews({ days: 30, changes: 3 }));
+  assert.equal(f.run().code, 0, f.run().out);
+  for (let i = 0; i < 4; i++) {
+    f.put('docs/note.md', `change ${i}\n`);
+    f.commit(`change ${i}`);
+  }
+  r = f.run();
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Review "token" .* changes old \(limit 3, reviews\.token\.changes/);
+  const calm = stale(t, { reviews: { token: { days: 7, changes: 1 } } });
+  assert.equal(calm.run().code, 0, 'not enforced: a warning, as before');
+});
