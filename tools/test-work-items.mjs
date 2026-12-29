@@ -2280,12 +2280,15 @@ test('F-095-T01: a step may wait on a step of another repository (repo:STEP-ID):
   const master = (derived) => ({ ...planned, derivedRepositories: derived });
   const waits = { dependsOn: ['api:F-101-T04'] };
   step('F-001-T02', waits);
-  assert.throws(() => taskCatalog(root, master(['api'])), /F-001-T02 waits on api:F-101-T04, and api derives from this/);
+  assert.throws(
+    () => taskCatalog(root, master(['api'])),
+    /F-001-T02 waits on api:F-101-T04, and api derives from this/,
+  );
   assert.throws(() => taskCatalog(root, master('*')), /derives from this/);
   assert.ok(taskCatalog(root, master(['web'])));
   step('F-001-T02', { ...waits, externalMet: ['api:F-101-T04'] });
   assert.ok(taskCatalog(root, master('*')));
-  step('F-001-T02', { ...waits, status: 'closed' });
+  step('F-001-T02', { ...waits, status: 'closed', effort: undefined });
   assert.ok(taskCatalog(root, master('*')));
   for (const bad of ['api', [], ['API'], ['api', 'api'], [1]]) {
     write(master(bad));

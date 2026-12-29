@@ -445,6 +445,7 @@
     ]
   },
   "workItems": {
+    "derivedRepositories": "*",
     "enabled": true,
     "views": "built",
     "layout": "docs/work/layout.json",

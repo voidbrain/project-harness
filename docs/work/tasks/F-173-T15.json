@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "A step that waits on another repository's step from a master fails",
   "goal": "A master never waits on what derives from it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first"
   ],

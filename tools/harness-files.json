@@ -159,7 +159,7 @@
     "core/tools/test-timing-reporter.mjs": "f667f4e7a41c03c5",
     "core/tools/usage-launch.mjs": "f4e77eca2eedddad",
     "core/tools/verification.mjs": "a86aeae795cd2685",
-    "core/tools/work-items.mjs": "74ab425078197569",
+    "core/tools/work-items.mjs": "fde8effd61f416db",
     "core/tools/work-usage.mjs": "c689eb6489dc8122",
     "core/tools/worktree-sweep.mjs": "b0790bc76d770798"
   }
