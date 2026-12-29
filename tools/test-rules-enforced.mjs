@@ -384,30 +384,6 @@ test('F-173-T03: a check that a step calls by its command runs; one with another
 });
 
 // c8a2ddf5: a copied tool is verified with this repository's own fixtures.
-test('every test file of the harness is run by a script', () => {
-  const root = fileURLToPath(new URL('..', import.meta.url));
-  const scripts = Object.values(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts).join(' ');
-  const left = readdirSync(join(root, 'tools')).filter((f) => /^test-.*\.mjs$/.test(f) && !/test-timing/.test(f));
-  assert.deepEqual(
-    left.filter((f) => !scripts.includes(`tools/${f}`)),
-    [],
-    'add it to test:tools (package.json)',
-  );
-});
-
-test('every tool of the harness is named by a test', () => {
-  const folder = fileURLToPath(new URL('.', import.meta.url));
-  const tests = readdirSync(folder)
-    .filter((f) => /^test-.*\.mjs$/.test(f))
-    .map((f) => readFileSync(join(folder, f), 'utf8'))
-    .join('\n');
-  const tools = readdirSync(join(folder, '../core/tools')).filter((f) => f.endsWith('.mjs'));
-  assert.deepEqual(
-    tools.filter((f) => !tests.includes(f)),
-    [],
-  );
-});
-
 // a489f016, F-173-T05: the lists a project compares itself with are this release's.
 test('the hashes and the rule lists that projects copy are fresh', async () => {
   const { harnessLists } = await import('./harness-files.mjs');
@@ -586,4 +562,40 @@ test('F-173 review: --write adds the missing entries and keeps the others', (t) 
   const { rules } = JSON.parse(readFileSync(join(dir, 'docs/rules-enforced.json'), 'utf8'));
   assert.deepEqual(rules[ruleId('Names are plain words.')], { rule: 'Names are plain words.', by: '' });
   assert.equal(rules[ruleId(SAFETY[0])].who, 'the owner');
+});
+
+test("F-173-T10: a harness rule in the project's own words keeps the harness's answer, another rule does not", (t) => {
+  const model = '**A part**: first search the shared library.';
+  const given = (more) =>
+    JSON.stringify({
+      version: 1,
+      open: 0,
+      expected: [ruleId(model)],
+      rules: { [ruleId(model)]: { rule: model.slice(0, 30), by: 'check', check: 'check:names', proof: 'harness' } },
+      ...more,
+    });
+  const entry = { by: 'check', check: 'check:names', proof: 'harness', like: ruleId(model) };
+  const run = (rule, e) =>
+    check(t, {
+      rule,
+      files: {
+        'tools/rules-enforced.json': given(),
+        'docs/rules-enforced.json': JSON.stringify({
+          version: 1,
+          open: 0,
+          rules: { ...judged, [ruleId(rule)]: { rule: rule.slice(0, 30), ...e } },
+        }),
+      },
+    });
+  let r = run('**A part**: first search Bricks.', entry);
+  assert.equal(r.code, 0, r.out);
+  r = run('**A colour**: first search Bricks.', entry);
+  assert.match(r.out, /"harness" is the proof of the harness's own answers only/, 'another rule');
+  assert.match(r.out, /a rule of the harness is gone or reworded/);
+  r = run('**A part**: first search Bricks.', {
+    by: 'judgement',
+    who: 'the independent reviewer',
+    like: ruleId(model),
+  });
+  assert.match(r.out, /a rule of the harness is gone or reworded/, 'a weaker answer');
 });

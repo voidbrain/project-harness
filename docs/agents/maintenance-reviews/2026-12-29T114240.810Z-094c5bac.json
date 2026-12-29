@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T11:42:40.810Z",
+  "inputs": {
+    "core/tools/check-rules.mjs": "faf4bbc6aa0afac5afc944f97ae08cf553b8ed409f0c28ed76bb94693a37bb1e",
+    "docs/agents/rule-review.md": "ad0e7fed046dea4bd2145ee24c121069b978d7a369d4bd23e1d29b0ec2064e98"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/rule-review.md",
+      "evidence": "F-173-T10: the trial rollout in Hobo showed that every project names its shared library in one harness rule; the answer may be kept with \"like\". Case in tools/test-rules-enforced.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/check-rules.mjs",
+      "evidence": "F-173-T10: \"like\" counts only for the same bold name and the same answer; both refusals tested in tools/test-rules-enforced.mjs"
+    }
+  ]
+}

@@ -561,10 +561,10 @@ function handBuilt(mapped) {
   for (const file of new Set([...app.filter((f) => /\.(ts|html)$/.test(f)), ...styles])) {
     const code = text[file] ?? readFileSync(file, 'utf8');
     const sheet = /\.(css|scss)$/.test(file);
-    const html = (file.endsWith('.html') ? code : sheet ? '' : literals(code, 'template')).replace(
-      /<!--[\s\S]*?-->/g,
-      '',
-    );
+    const html = (file.endsWith('.html') ? code : sheet ? '' : literals(code, 'template'))
+      .split('<!--') // without its comments
+      .map((part, i) => (i ? part.split('-->').slice(1).join('-->') : part))
+      .join('');
     const css = (
       sheet ? code.replace(/(^|\s)\/\/[^\n]*/g, '$1') : literals(code, 'styles')
     ).replace(/\/\*[\s\S]*?\*\//g, '');

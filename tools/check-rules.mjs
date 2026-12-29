@@ -137,6 +137,12 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   const shared = given.rules ?? {};
   const own = json(join(root, 'docs/rules-enforced.json')) ?? {};
   const same = (a, b) => a && a.check === b.check && a.by === b.by;
+  // a harness rule in the project's own words (its library's name): the same bold name, and the harness's answer
+  const name = (rule) => String(rule ?? '').match(/^\*\*[^*]+\*\*/)?.[0];
+  const likes = (entry, rule) => {
+    const model = entry?.like && shared[entry.like];
+    return model && name(rule) && name(rule) === name(model.rule) && same(model, entry) ? entry.like : null;
+  };
   const problems = [],
     list = [],
     seen = new Set();
@@ -175,7 +181,7 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
         else if (!runs(check)) say(`its check ${check} never runs in CI:`);
         if (/^\.github\//.test(check)) say('a workflow is no check: name the script it runs:');
         if (!proof) say('no test shows that it refuses a breach (proof):');
-        else if (proof === 'harness' && own.rules?.[id] && !same(shared[id], entry))
+        else if (proof === 'harness' && own.rules?.[id] && !same(shared[id], entry) && !likes(entry, rule))
           say('"harness" is the proof of the harness\'s own answers only:');
         else if (proof !== 'harness') {
           if (!TEST_FILE.test(proof)) say('a check is no proof of itself: name the test that breaks the rule:');
@@ -202,8 +208,9 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
     if (!seen.has(id))
       problems.push(`docs/rules-enforced.json: ${id}: its rule is gone or reworded: ${entry.rule ?? ''}`);
   const count = (by) => new Set(list.filter((l) => l.entry?.by === by).map((l) => l.id)).size;
+  const reworded = new Set(list.map((l) => likes(l.entry, l.rule)));
   for (const id of given.expected ?? [])
-    if (!seen.has(id) && !String(own.without?.[id] ?? '').trim())
+    if (!seen.has(id) && !reworded.has(id) && !String(own.without?.[id] ?? '').trim())
       problems.push(
         `${agentsPath}: a rule of the harness is gone or reworded [${id}] ${shared[id]?.rule ?? ''}: take it back, or say why in "without" (docs/rules-enforced.json)`,
       );

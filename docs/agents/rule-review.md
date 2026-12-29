@@ -6,7 +6,7 @@ Read before you measure friction or consolidate rules; the agent-behaviour check
 
 `check:rules` fails when a list item of AGENTS.md or of `docs/agents/areas/*.md` has no answer (F-173). No setting switches this on or off. A rule nobody checks is not a rule: it is broken, repaired and broken again.
 
-- **A new or reworded rule** gets its answer in `docs/rules-enforced.json` in the same PR; `node tools/check-rules.mjs --write` adds the entries to fill in, `--list` every rule with its answer. The harness's own rules are answered in `tools/rules-enforced.json`, a copied file; a project's entry for the same rule goes first.
+- **A new or reworded rule** gets its answer in `docs/rules-enforced.json` in the same PR; `node tools/check-rules.mjs --write` adds the entries to fill in, `--list` every rule with its answer. The harness's own rules are answered in `tools/rules-enforced.json`, a copied file; a project's entry for the same rule goes first. A harness rule in the project's own words (its library's name) keeps the harness's answer: the same entry with `"like": "<the harness's id>"`.
   - `{ "by": "check", "check": "check:names", "proof": "test/names.test.mjs" }`: what refuses a breach, and the test that breaks the rule and sees the refusal. CI must run both.
   - `{ "by": "judgement", "who": "the independent reviewer" }`: only when no machine can decide it.
   - `{ "by": "open", "step": "F-001-T02" }`: nothing yet, and the open step that will answer. `open` at the top of the file is how many there may be: it only goes down.
