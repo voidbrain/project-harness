@@ -319,3 +319,22 @@ test('the hashes and the rule lists that projects copy are fresh', async () => {
       `${path}: node tools/harness-files.mjs`,
     );
 });
+
+// F-173-T21: script first.
+test('F-173-T21: a skill or an agent says what in it needs judgement, or it is refused', (t) => {
+  const run = (path, text) => check(t, { entry: names, files: { [path]: text } });
+  const head = '---\nname: tidy\ndescription: Tidy the names.\n---\n\n';
+  for (const path of ['skills/tidy/SKILL.md', '.claude/skills/tidy/SKILL.md', '.claude/agents/tidy.md']) {
+    const bare = run(path, head + 'Run the script.\n');
+    assert.equal(bare.code, 1, path);
+    assert.match(bare.out, /tidy.*says nothing that needs judgement: make it a script or a check/);
+    assert.equal(run(path, head + 'Judgement: yes.\n').code, 1, 'a word is no reason');
+    const said = run(path, head + 'Judgement: which of two names a reader understands at once.\n');
+    assert.equal(said.code, 0, said.out);
+    const meta = run(
+      path,
+      head.replace('\n---\n\n', '\nmetadata:\n  judgement: which name a reader understands\n---\n\n'),
+    );
+    assert.equal(meta.code, 0, meta.out);
+  }
+});
