@@ -384,6 +384,17 @@ test('F-173-T03: a check that a step calls by its command runs; one with another
 });
 
 // c8a2ddf5: a copied tool is verified with this repository's own fixtures.
+test('every test file of the harness is run by a script', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const scripts = Object.values(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts).join(' ');
+  const left = readdirSync(join(root, 'tools')).filter((f) => /^test-.*\.mjs$/.test(f) && !/test-timing/.test(f));
+  assert.deepEqual(
+    left.filter((f) => !scripts.includes(`tools/${f}`)),
+    [],
+    'add it to test:tools (package.json)',
+  );
+});
+
 test('every tool of the harness is named by a test', () => {
   const folder = fileURLToPath(new URL('.', import.meta.url));
   const tests = readdirSync(folder)
