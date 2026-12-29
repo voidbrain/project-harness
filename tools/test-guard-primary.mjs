@@ -1,9 +1,11 @@
 // The guard in a main folder that other worktrees share: no install, build, edit or commit there (B-218, F-166).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { git, guard, project, shared, write } from './guard-fixture.mjs';
 
 test('B-212-T02: an install reads -c and an approval the same way', (t) => {
@@ -264,4 +266,16 @@ test('F-173: a folder the project holds fixed is not edited, switched or pulled 
   for (const command of ['git status', 'git log -1', 'node src/cli.ts update', 'git fetch'])
     assert.equal(call(`cd "${live}" && ${command}`, lane).code, 0, command);
   assert.equal(call(`cd "${live}" && HARNESS_GUARD_ALLOW=fixed-folder git pull`, lane).code, 0);
+});
+
+test('F-173-T22: no copied tool compares folders by a hand-written "/", which protects nothing on Windows', () => {
+  const at = fileURLToPath(new URL('..', import.meta.url));
+  const tools = execFileSync('git', ['ls-files', 'core/tools', 'angular/tools'], { cwd: at, encoding: 'utf8' });
+  const found = tools
+    .split('\n')
+    .filter(
+      (f) =>
+        f.endsWith('.mjs') && /(\breal\(|\.cwd\b)[^\n]*startsWith\(`[^`]*\}\/`/.test(readFileSync(join(at, f), 'utf8')),
+    );
+  assert.deepEqual(found, []);
 });
