@@ -33,7 +33,7 @@ Each finding of the newest audit, and of every audit reviewed from 2026-12-30, h
 
 - `{ "by": "fixed", "ref": "#12", "date": "2026-12-30" }`: the pull request, commit or step that repaired it.
 - `{ "by": "step", "ref": "F-001-T02", "date": "…" }`: planned, in this backlog or another (`repo:F-001-T02`).
-- `{ "by": "declined", "why": "…", "date": "…" }` and `{ "by": "nothing", "why": "…", "date": "…" }`: a reader on another model confirms both.
+- `{ "by": "declined", "why": "…", "confirmed": "…", "date": "…" }` and `{ "by": "nothing", … }`: a reader on another model confirms both, and `confirmed` names that reader.
 
 In a new audit it stands in the finding (`"outcome"`). A published manifest is not rewritten: its outcomes go in `docs/audits/outcomes.json`, by manifest and finding: `{ "2026-12-29-full.audit.json": { "A1": { … } } }`.
 

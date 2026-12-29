@@ -2153,11 +2153,6 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "0786e54a": {
-      "rule": "Optional metadata accounting, enabled by `workUsage.enabled` in `.harness.json`.",
-      "by": "text",
-      "why": "Scope and boundary explanation for optional workUsage metadata accounting."
-    },
     "1c87cd24": {
       "rule": "Moved to [usage sources](work-usage-sources.md): \"Subscription allowance snapsho",
       "by": "text",
@@ -3013,11 +3008,6 @@
       "by": "check",
       "check": "tools/work-items.mjs"
     },
-    "246fba22": {
-      "rule": "- One actor per step (8.10.0): a step is agent work (no `ownerKind`), an owner p",
-      "by": "check",
-      "check": "tools/work-items.mjs"
-    },
     "dc1ce3c1": {
       "rule": "- The record summary gains an Agent cell before Procedures and Decisions: 🤖 a pl",
       "by": "text",
@@ -3082,11 +3072,6 @@
       "rule": "| write or change a human-action line or the Issue / Reproduce / Check table | [",
       "by": "text",
       "why": "Trigger-table index row linking to backlog/human-action.md."
-    },
-    "c676262e": {
-      "rule": "| add or start a step | [steps](backlog/steps.md) | Owner steps and the steps ta",
-      "by": "text",
-      "why": "Trigger-table index row linking to backlog/steps.md."
     },
     "8f670125": {
       "rule": "| set a step's runner, areas, category, marks, proposals or notBefore | [step fi",
@@ -3178,11 +3163,6 @@
       "by": "check",
       "check": "tools/check-audits.mjs"
     },
-    "6529978b": {
-      "rule": "- `{ \"by\": \"declined\", \"why\": \"…\", \"date\": \"…\" }` and `{ \"by\": \"nothing\", \"why\":",
-      "by": "check",
-      "check": "tools/check-audits.mjs"
-    },
     "407bf72f": {
       "rule": "In a new audit it stands in the finding (`\"outcome\"`). A published manifest is n",
       "by": "text",
@@ -3222,6 +3202,26 @@
       "rule": "- **One heavy local run per machine.** Run a test suite, a build or a browser ru",
       "by": "check",
       "check": "tools/guard.mjs"
+    },
+    "85fe265e": {
+      "rule": "| add or start a step | [steps](backlog/steps.md) | Overlapping steps, Owner ste",
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "fe6dccbe": {
+      "rule": "- `{ \"by\": \"declined\", \"why\": \"…\", \"confirmed\": \"…\", \"date\": \"…\" }` and `{ \"by\":",
+      "by": "check",
+      "check": "tools/check-audits.mjs"
+    },
+    "848b2e0a": {
+      "rule": "Optional metadata accounting, enabled by `workUsage.enabled` in `.harness.json`.",
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "05374034": {
+      "rule": "- One actor per step (8.10.0): a step is agent work (no `ownerKind`), an owner p",
+      "by": "check",
+      "check": "tools/work-items.mjs"
     }
   }
 }

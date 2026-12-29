@@ -80,6 +80,16 @@ test('an NgModule, a template named from the root and types that are not strict 
     look({ ...strict, ...page("@Component({ templateUrl: '/src/app/a.html' }) class A {}") }).out,
     /a\.ts:1: name the template and the styles from the component's own folder/,
   );
+  for (const parameter of ['private x: X', '@Inject(X) private x: X', '\n    readonly x: X', '@Inject(X) x: X'])
+    assert.match(
+      look({ ...strict, ...page(`@Injectable() class A { constructor(${parameter}) {} }`) }).out,
+      /a\.ts:1: use inject\(\) instead of constructor injection/,
+      parameter,
+    );
+  assert.match(
+    look({ ...strict, 'tsconfig.app.json': '{ "compilerOptions": { "strict": false } }', ...page('') }).out,
+    /tsconfig\.app\.json: strict is off/,
+  );
   // TypeScript 6 is strict by itself: only switching it off is a breach there
   assert.equal(look({ 'tsconfig.json': '{ "compilerOptions": {} }', ...page('') }).status, 0);
   assert.match(

@@ -130,6 +130,14 @@ const onMain = (root, path, branch = 'main') => {
   }
 };
 
+/** Is this page written by a tool of this project? Its first line names the tool, and the tool names the page. */
+const writtenBy = (root, page) => {
+  const tool = readFileSync(join(root, page), 'utf8').match(
+    /^<!--\s*(?:generated|written) by `?([\w./-]+\.m?[jt]s)\b/i,
+  )?.[1];
+  return !!tool && existsSync(join(root, tool)) && readFileSync(join(root, tool), 'utf8').includes(page);
+};
+
 /** The pages that hold a project's rules: AGENTS.md, and docs/agents/areas*.md and areas/. */
 const ruleFiles = (root, agentsPath) => {
   const pages = (dir, named) =>
@@ -251,6 +259,7 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   return {
     problems,
     list,
+    runs,
     summary: `${seen.size} rules: ${count('check')} checked, ${count('judgement')} for judgement, ${count('open')} open${count('text') ? `, ${count('text')} no rule` : ''}`,
   };
 }
@@ -476,7 +485,7 @@ export function checkRules(root) {
     warnings.push(
       `${agentsPath} has ${lines} lines (rules.maxLines ${maxLines}): move procedure detail to its document and leave a trigger; never move a rule`,
     );
-  const { problems: unanswered, list, summary } = enforced(root, stamp, agentsPath);
+  const { problems: unanswered, list, summary, runs } = enforced(root, stamp, agentsPath);
   unanswered.push(
     ...safetyLines(
       readFileSync(join(root, agentsPath), 'utf8'),
@@ -499,16 +508,15 @@ export function checkRules(root) {
     ...withoutJudgement(root),
     ...bugsWithoutTest(root, stamp.defaultBranch),
   );
-  // the rule pages have answers of their own; a generated page and the notes of one release hold no lasting instruction
+  // the rule pages have answers of their own; a page its tool writes and the notes of one release hold no lasting instruction
   const rulePages = ruleFiles(root, agentsPath);
   const lasting = procedures.filter(
-    (f) =>
-      !rulePages.includes(f) &&
-      !f.startsWith('docs/apply/') &&
-      !/^<!--\s*(?:generated|written) by\b/i.test(readFileSync(join(root, f), 'utf8').slice(0, 600)),
+    (f) => !rulePages.includes(f) && !f.startsWith('docs/apply/') && !writtenBy(root, f),
   );
   const steps = procedureAnswers(root, lasting, {
     before: onMain(root, 'docs/rules-enforced.json', stamp.defaultBranch),
+    beforeShared: onMain(root, 'core/tools/rules-enforced.json', stamp.defaultBranch),
+    runs,
   });
   unanswered.push(...steps.problems);
   return { problems, unanswered, list, summary, warnings, procedures, steps };

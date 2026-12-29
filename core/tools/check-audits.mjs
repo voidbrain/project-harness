@@ -128,7 +128,7 @@ export function auditStatus(root, now = Date.now()) {
   };
 }
 // F-173-T24: a finding ends with an outcome and its date: fixed (the pull request, commit or step), a step (its number,
-// `repo:` before another project's), declined or nothing (why). A published manifest is not rewritten: outcomes.json
+// `repo:` before another project's), declined or nothing (why, and the second reader who confirmed it). A published manifest is not rewritten: outcomes.json
 // answers it, by manifest and finding.
 const OUTCOMES_FROM = '2026-12-30';
 export function findingOutcomes(root) {
@@ -171,7 +171,10 @@ export function findingOutcomes(root) {
       } else if (o.by === 'fixed') {
         if (!/#\d+|\b[0-9a-f]{7,40}\b|[BF]-\d{3}/.test(o.ref ?? ''))
           say('ref must be a pull request, a commit or a step');
-      } else if (!words(o.why, 3)) say(`${o.by} needs its reason in words (why)`);
+      } else {
+        if (!words(o.why, 3)) say(`${o.by} needs its reason in words (why)`);
+        if (!words(o.confirmed, 2)) say(`${o.by} names no second reader (confirmed)`);
+      }
     }
   });
   for (const [name, answers] of Object.entries(later))

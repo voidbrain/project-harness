@@ -1,17 +1,37 @@
 #!/usr/bin/env node
-// F-173-T25: one heavy run on a machine at a time: a test suite, a build, a browser run, also those of other projects
-// and of other agents. Copied from the project harness `core/tools/`.
-//   node tools/heavy.mjs -- npm run test:tools
-// It waits its turn, says who holds the place, and runs the command behind everything the person at the machine does.
-// The guard refuses such a command without it. In CI, and inside a run that has the place, it runs the command at once.
+// F-173-T25: the dispatcher of heavy runs on a machine: test suites, builds and browser runs of every project and every
+// agent wait in one line, first come first served, and one runs at a time. Copied from the project harness `core/tools/`.
+//   node tools/heavy.mjs -- npm run test:tools     waits its turn and runs it behind what the person at the machine does
+//   node tools/heavy.mjs --list                    who runs, since when, and who waits (--json for a program)
+// A run ends after 30 minutes (HARNESS_HEAVY_MINUTES), with everything it started. The guard refuses such a command
+// without this tool. In CI, and inside a run that has the place, the command runs at once.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { constants, tmpdir, userInfo } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { QUEUE, startOf } from './shell-words.mjs';
 
 const SCRIPT = /^(?:test|build|e2e|coverage|evals?)(?::|$)|^check:(?:fast|all)$/;
+const MANAGER = /^(npm|pnpm|yarn|bun)$/;
+// their options that take a value of their own
+const VALUED = {
+  npm: /^(--prefix|-C|-w|--workspace)$/,
+  pnpm: /^(--filter|-F|-C|--dir)$/,
+  yarn: /^--cwd$/,
+  bun: /^--(cwd|filter)$/,
+  node: /^(--import|-r|--require|--loader|--experimental-loader|--test-reporter|--test-reporter-destination|--test-name-pattern|--test-skip-pattern|--env-file|-C|--conditions)$/,
+};
+const TEST_RUNNER = /^(ng|playwright|vitest|jest)$/;
 
 /** Is this simple command (its words) a heavy run? One test file is not. */
 export function isHeavy(w) {
@@ -20,33 +40,36 @@ export function isHeavy(w) {
   const tool = w[at]?.split('/').pop(),
     rest = w.slice(at + 1).map((x) => x.replace(/^\d*[<>].*$/, ''));
   if (rest.some((x) => /^(--help|-h|--version)$/.test(x))) return false;
-  const plain = rest.filter((x) => x && !x.startsWith('-'));
-  if (/^(npm|pnpm|yarn|bun)$/.test(tool)) {
+  const plain = rest.filter((x, i) => x && !x.startsWith('-') && !VALUED[tool]?.test(rest[i - 1]));
+  if (MANAGER.test(tool)) {
+    if (tool === 'yarn' && plain[0] === 'workspace') plain.splice(0, 2);
     const [verb, script] = plain;
+    // what it hands to another program: npm exec vitest, pnpm exec playwright test, yarn vitest
+    if (/^(exec|x|dlx)$/.test(verb)) return isHeavy(plain.slice(1));
+    if (tool !== 'npm' && TEST_RUNNER.test(verb)) return isHeavy(plain);
     return (
       /^(t|test|tst)$/.test(verb) ||
       SCRIPT.test(/^run(-script)?$/.test(verb) ? (script ?? '') : tool === 'npm' ? '' : (verb ?? ''))
     );
   }
   if (tool === 'ng') return /^(build|test|e2e)$/.test(plain[0]);
-  if (/^(playwright|vitest|jest)$/.test(tool)) return tool !== 'playwright' || plain[0] === 'test';
+  if (TEST_RUNNER.test(tool)) return tool !== 'playwright' || plain[0] === 'test';
   if (tool !== 'node' || !rest.includes('--test')) return false;
-  const files = plain.filter((x) => /[*{]|\.(test|spec)\.|(^|\/)test-[^/]*\.m?[jt]s$/.test(x));
-  return files.length !== 1 || /[*{]/.test(files[0]);
+  return plain.length !== 1 || /[*{]/.test(plain[0]) || !/\.[cm]?[jt]sx?$/.test(plain[0]);
 }
 
-// one place for every project and session of this person; the shared folder, since a sandbox changes TMPDIR
+// one line for every project and session of this person; the shared folder, since a sandbox changes TMPDIR
 const place = () =>
   process.env.HARNESS_HEAVY_LOCK ||
   (process.platform === 'win32' ? join(tmpdir(), 'harness-heavy') : `/tmp/harness-heavy-${userInfo().uid}`);
-const holder = (lock) => {
+const read = (path) => {
   try {
-    return JSON.parse(readFileSync(join(lock, 'holder.json'), 'utf8'));
+    return JSON.parse(readFileSync(path, 'utf8'));
   } catch {
     return null;
   }
 };
-const runs = (pid) => {
+const alive = (pid) => {
   try {
     process.kill(pid, 0);
     return true;
@@ -54,44 +77,125 @@ const runs = (pid) => {
     return e.code === 'EPERM';
   }
 };
-/** Takes the place: true; false while another holds it; null where this session may not write there. */
-function take(lock, command) {
-  try {
-    mkdirSync(lock);
-    writeFileSync(
-      join(lock, 'holder.json'),
-      JSON.stringify({ pid: process.pid, command, since: new Date().toISOString() }),
-    );
-    return true;
-  } catch (e) {
-    if (e.code !== 'EEXIST') return null;
+/** Does this run still work: it, or what it started (its process group) after it was killed, until its time is over? */
+const works = (run) =>
+  alive(run.pid) || (!!run.group && process.platform !== 'win32' && Date.now() < run.until && alive(-run.group));
+
+/** The runs in line, the first come first; a ticket whose session ended is taken away. */
+function line(root) {
+  const out = [];
+  for (const name of readdirSync(join(root, 'line'))
+    .filter((f) => /^\d+-\d+\.json$/.test(f))
+    .sort()) {
+    const path = join(root, 'line', name);
+    const ticket = read(path);
+    if (ticket ? alive(ticket.pid) : Date.now() - (statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0) < 10_000)
+      out.push({ name, ...ticket });
+    else rmSync(path, { force: true });
   }
-  const now = holder(lock);
-  // left by a run that ended; without a name only once its folder is old, as it may just have been made
-  const left = now
-    ? !runs(now.pid)
-    : Date.now() - (statSync(lock, { throwIfNoEntry: false })?.mtimeMs ?? Date.now()) > 10_000;
-  if (left) rmSync(lock, { recursive: true, force: true });
-  return false;
+  return out;
+}
+/** Who has the machine now, or null. */
+function running(root) {
+  const now = join(root, 'now'),
+    run = read(join(now, 'run.json'));
+  if (run) return works(run) ? run : null;
+  // a place without a name was made a moment ago
+  const made = statSync(now, { throwIfNoEntry: false })?.mtimeMs;
+  return made && Date.now() - made < 10_000 ? { command: 'starting' } : null;
+}
+/** Takes the machine for the first in line; the folder is made at once or not at all, so two never have it. */
+function take(root, run) {
+  if (running(root)) return false;
+  const now = join(root, 'now');
+  try {
+    rmSync(now, { recursive: true, force: true });
+    mkdirSync(now);
+  } catch (e) {
+    if (e.code === 'EEXIST') return false;
+    throw e;
+  }
+  writeFileSync(join(now, 'run.json'), JSON.stringify(run));
+  return read(join(now, 'run.json'))?.pid === run.pid;
+}
+function open(root) {
+  mkdirSync(join(root, 'line'), { recursive: true, mode: 0o700 });
+  if (process.platform === 'win32') return;
+  if (statSync(root).uid !== userInfo().uid) throw Error(`${root} belongs to somebody else`);
+  chmodSync(root, 0o700);
+}
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const text = (r) => `${r.command} (${r.project ?? '?'}, process ${r.pid ?? '?'}, since ${r.since ?? '?'})`;
+
+function list(root, json) {
+  let now = null,
+    waiting = [];
+  try {
+    now = running(root);
+    waiting = line(root).filter((r) => r.pid !== now?.pid);
+  } catch {
+    /* no run was ever started here */
+  }
+  if (json) return console.log(JSON.stringify({ running: now, waiting }));
+  console.log(now ? `Runs: ${text(now)}` : 'No heavy run.');
+  for (const [i, r] of waiting.entries()) console.log(`${i + 1}. waits: ${text(r)}`);
 }
 
 async function main(argv) {
+  const root = place();
+  if (argv[0] === '--list') return list(root, argv.includes('--json'));
   const command = argv[0] === '--' ? argv.slice(1) : argv;
   if (!command.length) throw Error('node tools/heavy.mjs -- <command>');
-  const free = process.env.CI || process.env.HARNESS_HEAVY,
-    lock = place();
-  let mine = free ? null : take(lock, command.join(' ').slice(0, 200)),
-    said = '';
-  while (mine === false) {
-    const now = holder(lock);
-    if (now && said !== String(now.pid)) {
-      said = String(now.pid);
-      console.error(`Waiting: another heavy run has this machine (process ${now.pid}: ${now.command}).`);
+  const minutes = Number(process.env.HARNESS_HEAVY_MINUTES || 30);
+  if (!(minutes > 0)) throw Error('HARNESS_HEAVY_MINUTES must be a number of minutes');
+  // CI has the machine to itself. CI=1 before a command on a person's machine changes how its tests run, not its turn.
+  let free =
+    !!process.env.GITHUB_ACTIONS || (process.env.HARNESS_HEAVY && running(root)?.key === process.env.HARNESS_HEAVY);
+  const me = {
+    pid: process.pid,
+    key: `${process.pid}-${Date.now()}`,
+    command: command.join(' ').slice(0, 200),
+    project: basename(process.cwd()),
+    since: new Date().toISOString(),
+  };
+  const ticket = `${Date.now()}-${process.pid}.json`;
+  const leave = () => rmSync(join(root, 'line', ticket), { force: true });
+  let mine = false;
+  const release = () => {
+    if (mine && read(join(root, 'now', 'run.json'))?.key === me.key)
+      rmSync(join(root, 'now'), { recursive: true, force: true });
+    mine = false;
+  };
+  if (!free)
+    try {
+      open(root);
+      writeFileSync(join(root, 'line', ticket), JSON.stringify(me));
+    } catch (e) {
+      free = true;
+      console.error(`Not in line, as this session cannot write to ${root} (${e.code ?? e.message}): running at once.`);
     }
-    await new Promise((done) => setTimeout(done, 250));
-    mine = take(lock, command.join(' ').slice(0, 200));
+  if (!free) {
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
+      process.on(signal, () => {
+        if (mine) return;
+        leave();
+        process.exit(128 + constants.signals[signal]);
+      });
+    for (let said = ''; ; await wait(250)) {
+      const before = line(root).findIndex((r) => r.name === ticket);
+      const run = { ...me, since: new Date().toISOString(), until: Date.now() + minutes * 60_000 };
+      if (before <= 0 && take(root, run)) {
+        mine = true;
+        break;
+      }
+      const now = running(root),
+        say = `${now?.pid} ${before}`;
+      if (say !== said)
+        console.error(`Waiting, ${before} before this one. Running: ${now ? text(now) : 'the next one starts'}.`);
+      said = say;
+    }
+    leave();
   }
-  const release = () => mine && holder(lock)?.pid === process.pid && rmSync(lock, { recursive: true, force: true });
   // behind what the person does: the lowest place in the queue for the processor, and on a Mac also for the disk
   const low =
     free || process.platform === 'win32'
@@ -100,11 +204,14 @@ async function main(argv) {
   const [program, ...args] = [...low, ...command];
   const child = spawn(program, args, {
     stdio: 'inherit',
-    env: { ...process.env, HARNESS_HEAVY: '1' },
+    env: { ...process.env, ...(mine ? { HARNESS_HEAVY: me.key } : {}) },
     detached: process.platform !== 'win32',
     shell: process.platform === 'win32',
   });
+  const now = join(root, 'now', 'run.json');
+  if (mine && child.pid) writeFileSync(now, JSON.stringify({ ...read(now), group: child.pid }));
   const stop = (signal) => {
+    if (!child.pid) return;
     if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/t', '/f']);
     else
       try {
@@ -113,15 +220,35 @@ async function main(argv) {
         /* it has ended */
       }
   };
+  /** What the command left running in the background would work on beside the next run. */
+  const clear = async () => {
+    if (process.platform === 'win32' || !child.pid || !alive(-child.pid)) return;
+    stop('SIGTERM');
+    for (let i = 0; i < 20 && alive(-child.pid); i++) await wait(100);
+    if (alive(-child.pid)) stop('SIGKILL');
+  };
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => stop(signal));
+  let late = false;
+  const limit = mine
+    ? setTimeout(() => {
+        late = true;
+        console.error(
+          `Stopped after ${minutes} minutes: others wait for this machine. Run a part of it, or leave the whole to CI.`,
+        );
+        void clear();
+      }, minutes * 60_000)
+    : undefined;
   child.on('error', (e) => {
+    clearTimeout(limit);
     release();
     console.error(e.message);
     process.exit(127);
   });
-  child.on('exit', (code, signal) => {
+  child.on('exit', async (code, signal) => {
+    clearTimeout(limit);
+    if (mine) await clear();
     release();
-    process.exit(code ?? 128 + (constants.signals[signal] ?? 0));
+    process.exit(late ? 124 : (code ?? 128 + (constants.signals[signal] ?? 0)));
   });
 }
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)))

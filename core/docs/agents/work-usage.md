@@ -1,6 +1,6 @@
 # Development job usage
 
-Optional metadata accounting, enabled by `workUsage.enabled` in `.harness.json`. The shared rule is "In short" below; AGENTS routes here. It applies to any agent that has actually loaded repository instructions and can run local tools. It does not configure a client, expose hidden counters or replace execution permissions. API/model identity, task owner and client name are separate fields; owner assignment before launch is optional unless task suitability requires it.
+Optional metadata accounting, enabled by `workUsage.enabled` in `.harness.json`. AGENTS routes here. It applies to any agent that has actually loaded repository instructions and can run local tools. It does not configure a client, expose hidden counters or replace execution permissions. API/model identity, task owner and client name are separate fields; owner assignment before launch is optional unless task suitability requires it.
 
 Moved to [usage sources](work-usage-sources.md): "Subscription allowance snapshots", "Save a private report", "Selected native metadata adapters", "Import actual counters".
 

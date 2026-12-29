@@ -8,7 +8,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 - **Procedure pages answer as the rules do** (F-173-T23): each paragraph, list item and table row is checked, judged by a named role, or gone; `check:rules` refuses a new one without an answer. 38 went. 88 that a script could refuse are open and counted, and the count only goes down (F-173-T26). Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.0.0". Major: a project answers its own instructions. Skills to re-read: apply-harness.
 - **A finding has an outcome and its date** (F-173-T24): fixed, step, declined or nothing; `check:audits` refuses one without. Major.
-- **One heavy run on a machine at a time** (F-173-T25): test suites, builds and browser runs go through `tools/heavy.mjs`, and the guard refuses them otherwise. Major for agents, not for scripts or CI.
+- **One heavy run on a machine at a time** (F-173-T25): test suites, builds and browser runs go through the dispatcher `tools/heavy.mjs`, and the guard refuses them otherwise. First come, first served, over all projects and agents; `--list` says who runs and who waits; a run ends after 30 minutes (`HARNESS_HEAVY_MINUTES`) with everything it started. Major for agents, not for scripts or CI.
 - **A step has one actor**, and an owner's step says what it asks: `check:work` fails where it warned. Major.
 - **Angular**: `check:conventions` refuses an NgModule, a template or style named from the root, and strict types switched off.
 

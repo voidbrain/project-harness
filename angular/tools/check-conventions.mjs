@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { anyTypes, frameworkImports, looseTypes } from './convention-imports.mjs';
+import { frameworkImports, looseTypes, shapes } from './convention-imports.mjs';
 import { literalColours } from './literal-colours.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -190,12 +190,8 @@ for (const [dir] of PURE_DIRS)
 for (const file of app) {
   for (const [pattern, message] of RULES)
     for (const m of text[file].matchAll(pattern)) report(file, m.index, message);
-  for (const index of anyTypes(ts, file, text[file])) report(file, index, 'avoid any; use unknown');
+  for (const [index, message] of shapes(ts, file, text[file])) report(file, index, message);
   framework(file);
-  // injectable classes use inject(); plain classes (tool controllers, renderers) may take constructor parameters
-  if (/@(Component|Directive|Injectable|Service|Pipe)\(/.test(text[file]))
-    for (const m of text[file].matchAll(/constructor\((private|public|protected|readonly)\s/g))
-      report(file, m.index, 'use inject() instead of constructor injection');
 }
 
 // F-173-T16: styles use tokens only (literal-colours.mjs).

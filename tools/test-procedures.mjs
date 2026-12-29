@@ -31,7 +31,7 @@ const good = () => ({
   [ids[3]]: { by: 'text', why: 'the head of a table' },
   [ids[4]]: { by: 'judgement', who: 'the reviewer, not the builder' },
 });
-function project(fn, { shared = {}, own = good(), open = 0, page = PAGE, tool = true } = {}) {
+function project(fn, { shared = {}, own = good(), open = 0, page = PAGE, tool = true, runs } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'procedures '));
   const put = (path, body) => {
     mkdirSync(join(root, path, '..'), { recursive: true });
@@ -42,7 +42,7 @@ function project(fn, { shared = {}, own = good(), open = 0, page = PAGE, tool = 
     put('tools/rules-enforced.json', { procedures: shared });
     put('docs/rules-enforced.json', { procedures: own, openProcedures: open });
     if (tool) put('tools/check-invented.mjs', '');
-    return fn(procedureAnswers(root, ['docs/agents/invented.md']));
+    return fn(procedureAnswers(root, ['docs/agents/invented.md'], { runs }));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -77,7 +77,7 @@ test('a new or reworded instruction without an answer is refused, and the old an
   ));
 test('the harness answers its own pages; a project cannot make a check weaker', () => {
   project((r) => assert.deepEqual(r.problems, []), { shared: good(), own: {} });
-  project((r) => assert.match(r.problems.join(), /the harness has a check for this instruction/), {
+  project((r) => assert.match(r.problems.join(), /the harness answers "check" for this instruction/), {
     shared: good(),
     own: { [ids[1]]: { by: 'judgement', who: 'somebody who looks at it' } },
   });
@@ -103,4 +103,24 @@ test('an answer needs what it names: a tool that exists, a person, a reason, a c
     own: wrong({ by: 'open', why: 'a script could read the pull request' }),
   });
   project((r) => assert.match(r.problems.join(), /lower "openProcedures" to 0/), { open: 2 });
+});
+
+// Found by the reader of 18.0.0: places where an instruction could stand unseen, and answers that say less than they seem.
+test('an instruction in a comment or a heading counts, and a code block that never ends is named', () => {
+  const more = (text) => instructionsOf(text).map((i) => i.text);
+  assert.deepEqual(more('<!-- Always ask the owner before\n you delete a file. -->\n'), [
+    '<!-- Always ask the owner before you delete a file. -->',
+  ]);
+  assert.deepEqual(more('<!-- totals:start -->\n<!-- harness: name the docs this project has, and why -->\n'), []);
+  assert.deepEqual(more('## Never delete a file of another person before you have asked for it twice\n').length, 1);
+  assert.deepEqual(more('## Before you delete\n'), []);
+  assert.deepEqual(more('```sh\nnpm test\n\nNever do this.\n'), ['a code block that never ends']);
+});
+test("only a check replaces the harness's judgement, and a check must run in CI", () => {
+  const shared = { [ids[2]]: { by: 'judgement', who: 'the closing reviewer' } };
+  project((r) => assert.match(r.problems.join(), /only a check may replace that/), {
+    shared,
+    own: { ...good(), [ids[2]]: { by: 'text', why: 'not for this project' } },
+  });
+  project((r) => assert.match(r.problems.join(), /never runs in CI/), { runs: () => false });
 });

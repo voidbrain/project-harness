@@ -475,9 +475,10 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
       const ok = approves(w);
       const gh = ghRule(w);
       if (gh && !ok(gh)) found.push(refusal(gh, `\`${w.join(' ')}\``));
-      if (isHeavy(w) && !ok('heavy-run') && !env.CI) {
-        const run = w.slice(startOf(w)).join(' ');
-        found.push(refusal('heavy-run', `\`${run}\` would not wait its turn: node tools/heavy.mjs -- ${run}`));
+      if (isHeavy(w) && !ok('heavy-run') && !env.GITHUB_ACTIONS) {
+        const run = w.slice(w.findIndex((x) => !/^(do|then|else|if|elif|while|until|!|\{)$/.test(x))).join(' ');
+        const line = `node tools/heavy.mjs -- ${/^\w+=/.test(run) ? 'env ' : ''}${run}`;
+        found.push(refusal('heavy-run', `\`${run}\` would not wait its turn: ${line}`));
       }
       const at = w.findIndex((x, i) => x === 'push' && w.slice(0, i).some((g) => /(^|\/)git$/.test(g)));
       if (at < 0) continue;

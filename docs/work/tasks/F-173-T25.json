@@ -7,6 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "The owner, 2026-12-29: \"dozens of parallel tests. this happens often. a rule ?\" The rule stood in parallel-work-landing.md, and nothing refused a breach; the load was 35 on 12 cores",
+    "Read by a second model on 2026-12-29: a killed run left its command working beside the next one, CI=1 skipped the line, and common spellings were not seen. Repaired, one test each: first come first served, a time limit, --list, nothing left running",
     "tools/heavy.mjs gives test suites, builds and browser runs of every project and agent one place per machine, behind what the person does; the guard refuses such a command without it and names the one that passes; the standard brief says it",
     "Test: tools/test-heavy.mjs"
   ],

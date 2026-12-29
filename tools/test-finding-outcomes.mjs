@@ -27,8 +27,8 @@ function look(manifests, { later, step = true } = {}) {
 const ok = [
   finding('a', { by: 'fixed', ref: '#12', date: '2026-12-30' }),
   finding('b', { by: 'step', ref: 'B-001-T01', date: '2026-12-30' }),
-  finding('c', { by: 'declined', why: 'costs more than it gives', date: '2026-12-31' }),
-  finding('d', { by: 'nothing', why: 'a note for the reader only', date: '2026-12-30' }),
+  finding('c', { by: 'declined', why: 'costs more than it gives', confirmed: 'a second reader', date: '2026-12-31' }),
+  finding('d', { by: 'nothing', why: 'a note for the reader only', confirmed: 'a second reader', date: '2026-12-30' }),
 ];
 
 test('fixed, a step, declined and nothing to do are outcomes, each with its date', () => {
@@ -53,6 +53,7 @@ test('an outcome needs what it names', () => {
   assert.equal(one({ by: 'step', ref: 'other:B-001-T01', date: '2026-12-30' }, { step: false }), '');
   assert.match(one({ by: 'fixed', ref: 'yes', date: '2026-12-30' }), /ref/);
   assert.match(one({ by: 'declined', why: 'no', date: '2026-12-30' }), /why/);
+  assert.match(one({ by: 'nothing', why: 'only a remark there', date: '2026-12-30' }), /second reader/);
   assert.match(one({ by: 'fixed', ref: '#1' }), /date/);
   assert.match(one({ by: 'fixed', ref: '#1', date: '2026-12-29' }), /before the audit/);
   assert.match(one({ by: 'later', date: '2026-12-30' }), /by must be/);
