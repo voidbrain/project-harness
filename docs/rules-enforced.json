@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "open": 3,
+  "open": 1,
   "rules": {
     "ebae4cae": {
       "rule": "**Template files** (`core/`, `angular/`, `solution/`) versus this repository's o",
@@ -56,15 +56,23 @@
       "check": "check:pr-record",
       "proof": "tools/test-pr-record.mjs"
     },
+    "ef991f41": {
+      "rule": "Never commit secrets, tokens or personal data. Test data is neutral and invented",
+      "by": "check",
+      "check": "check:private",
+      "proof": "tools/test-check-private.mjs"
+    },
     "0f686193": {
       "rule": "On its own, in this repository: tag and publish the release on `main` after its ",
-      "by": "open",
-      "step": "F-173-T17"
+      "by": "check",
+      "check": "check:release",
+      "proof": "tools/test-check-release.mjs"
     },
     "db92201f": {
       "rule": "the template clone is behind, ahead of or unreachable from GitHub: pull or push ",
-      "by": "open",
-      "step": "F-173-T17"
+      "by": "check",
+      "check": "check:release",
+      "proof": "tools/test-check-release.mjs"
     },
     "c9375ceb": {
       "rule": "Asks first, in this repository: moving a published tag.",

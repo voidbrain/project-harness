@@ -4,9 +4,9 @@
   "parent": "F-173",
   "title": "Literal colours fail outside the token files",
   "goal": "Styles use tokens only, in every project with an interface",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test first; a list of today's cases that only gets shorter"
+    "A failing test first; a list of today's cases that only gets shorter. Test: tools/test-literal-colours.mjs; conventions.tokenFiles and conventions.literalColours (angular.md)"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +30,16 @@
     "agentHours": 3
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 739,
+      "note": "opened by NERV from coding/f-173-t16-063d39da"
+    },
+    {
+      "pr": 742,
+      "note": "built"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
