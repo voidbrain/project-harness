@@ -126,21 +126,22 @@ const startedAt = (pid) => (process.platform === 'win32' ? '' : ps('-o', 'lstart
 const works = (run, silent = false) =>
   (alive(run.pid) && !(silent && run.until && Date.now() >= run.until)) ||
   (!!run.group && process.platform !== 'win32' && Date.now() < run.until && alive(-run.group));
+const CLOCK = 3000; // `ps` cuts the start to a second, and Linux works it out from the boot time: a second more
 /** Whose is the process group of a run over its time: 'ours', 'other' (the number was given again), or 'unknown'. */
 function whose(run) {
   if (!startedAt(process.pid)) return 'unknown'; // this session may not run ps
   const at = (text) => Date.parse(`${text} UTC`);
   const leader = startedAt(run.group);
   // 18.0.0 wrote no start: its group began in the seconds after the run did
-  const near = (text) => Math.abs(at(text) - Date.parse(run.since)) < 10_000;
-  if (leader) return (run.started ? leader === run.started : near(leader)) ? 'ours' : 'other';
+  const near = run.started ? [at(run.started), CLOCK] : [Date.parse(run.since), 10_000];
+  if (leader) return Math.abs(at(leader) - near[0]) <= near[1] ? 'ours' : 'other';
   // the leader has gone, and its number stays taken while a worker of the group lives: one that began in the run's time
   const workers = ps('-A', '-o', 'pgid=,lstart=')
     .split('\n')
     .map((l) => /^\s*(\d+)\s+(.+)$/.exec(l))
     .filter((m) => Number(m?.[1]) === run.group);
-  const from = Math.floor(Date.parse(run.since) / 1000) * 1000;
-  return workers.some(([, , began]) => at(began) >= from && at(began) <= run.until + 1000) ? 'ours' : 'other';
+  const [from, to] = [Date.parse(run.since) - CLOCK, run.until + CLOCK];
+  return workers.some(([, , began]) => at(began) >= from && at(began) <= to) ? 'ours' : 'other';
 }
 /** Ends what a run over its time left working; false when it goes on and nobody can say whose it is: then we wait. */
 async function end(run) {

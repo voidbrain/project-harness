@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -343,10 +343,21 @@ test('a length without a unit is a number, not a string that has one', () => {
   );
 });
 
-test('check:rules runs it in a project, and the command says what is refused', () => {
-  const root = new URL('..', import.meta.url);
-  const r = spawnSync(process.execPath, ['tools/check-instructions.mjs'], { cwd: root, encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stderr);
+test('check:rules runs it in a project, and the command says what is refused', (t) => {
+  // an invented project: this repository's own records are read by check:rules in CI, not by a test
+  const run = (files) => {
+    const dir = broken(t, [['change', files]]);
+    cpSync(new URL('../core/tools', import.meta.url), join(dir, 'tools'), {
+      recursive: true,
+      filter: (path) => !/behaviour\.mjs$/.test(path), // the invented project has its own
+    });
+    return spawnSync(process.execPath, ['tools/check-instructions.mjs'], { cwd: dir, encoding: 'utf8' });
+  };
+  const good = run({ 'src/a.txt': 'x\n' });
+  assert.equal(good.status, 0, good.stderr);
+  const bad = run({ [`${R}/F-001.json`]: null, [`${R}/F-001.md`]: null });
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout + bad.stderr, /\[record-kept\]/);
   assert.ok(existsSync(new URL(`../${COUNTS}`, import.meta.url)));
   assert.match(
     readFileSync(new URL('../core/tools/check-rules.mjs', import.meta.url), 'utf8'),
