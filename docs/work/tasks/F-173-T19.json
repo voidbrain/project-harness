@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "The search for a near-copy also reads the backlogs of the other repositories",
   "goal": "A duplicate in another repository is found before it is opened",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first; the other backlogs come from the coordinator's index where it is there, and the check says when it is not"
   ],
@@ -30,7 +30,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 738,
+      "note": "opened by NERV from coding/f-173-t19-62866caa"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

@@ -152,7 +152,7 @@
     "core/tools/merge-backlog.mjs": "5d7e179852e788c2",
     "core/tools/merge-when-green.mjs": "f07e9de06200765d",
     "core/tools/new.mjs": "711fa0efaf1bbba4",
-    "core/tools/overlap.mjs": "58c40d2373e80f67",
+    "core/tools/overlap.mjs": "d362f604bb08f07a",
     "core/tools/passed-tree.mjs": "47fd6a8491a91e2c",
     "core/tools/quiet-reporter.mjs": "71cdf4eaa2601795",
     "core/tools/reconcile-draft.mjs": "06cf21d827e0c391",
