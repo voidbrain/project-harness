@@ -130,6 +130,8 @@ test('F-173 review: a listed file may be renamed; it may not be excluded, or cal
   put('a.ts', lines(40));
   settings({}, ['a.ts']);
   assert.match(check().stderr, /a\.ts: 40 lines, excluded in this change/);
+  put('.harness.json', JSON.stringify({ sourceSize: { maxLines: 50 } }));
+  assert.match(check().stderr, /maxLines rose to 50/);
   settings({ copied: { 'a.ts': 'core/none.ts' } });
   put('tools/harness-files.json', '{ "files": {} }');
   assert.match(check().stderr, /a\.ts: 40 lines, 20 allowed/);

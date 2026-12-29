@@ -164,6 +164,21 @@ if (args.includes('--check')) {
   ].join('\n');
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${tables}\n`);
   else console.log(tables);
+  // the change that is measured does not widen its own tolerance
+  let drop = DROP;
+  if (enforce)
+    try {
+      const main = JSON.parse(
+        execFileSync('git', ['-C', root, 'show', `origin/${stamp.defaultBranch ?? 'main'}:./.harness.json`], {
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+          maxBuffer: 256 * 1024 * 1024,
+        }),
+      ).coverage;
+      if (main) drop = Math.min(DROP, main.drop ?? 2);
+    } catch {
+      // no settings there: this change begins
+    }
   if (!base) say(`No coverage baseline (${relative(root, fileURLToPath(BASELINE))}): write one with --write.`);
   else {
     // A PR cannot hide a regressed baseline folder by dropping its display row.
@@ -199,9 +214,9 @@ if (args.includes('--check')) {
           if (was === null && r[k] === null) continue; // this run measures no such thing, before and now
           if (enforce && (typeof was !== 'number' || typeof r[k] !== 'number'))
             say(`${run.label}${r.folder}: comparable ${k} coverage missing.`);
-          if (typeof was === 'number' && typeof r[k] === 'number' && was - r[k] > DROP)
+          if (typeof was === 'number' && typeof r[k] === 'number' && was - r[k] > drop)
             say(
-              `${run.label}${r.folder === 'all' ? 'all code' : r.folder}: ${k} ${pct(was)} → ${pct(r[k])} (more than ${DROP} points down).`.replace(
+              `${run.label}${r.folder === 'all' ? 'all code' : r.folder}: ${k} ${pct(was)} → ${pct(r[k])} (more than ${drop} points down).`.replace(
                 /^all code/,
                 'All code',
               ),

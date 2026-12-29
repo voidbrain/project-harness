@@ -36,7 +36,7 @@ const COMMAND =
  * followed by `|| <anything that goes on>` can't stop anything. `strict` is bash -e, as a workflow step has it; without
  * it, as in a package script, `a; b` answers for b only.
  */
-export function binding(text, strict = true) {
+export function binding(text, strict = true, runs = (command) => COMMAND.test(`${command} `)) {
   if (strict && /(?:^|[\n;])\s*set \+e\b/.test(text)) return [];
   const out = [];
   for (const line of text
@@ -64,7 +64,7 @@ export function binding(text, strict = true) {
           ));
       if (!stops || /[^&>]&\s*$/.test(tried)) return;
       for (const command of tried.split('&&').map((c) => c.trim().replace(RUNNERS, '')))
-        if (!/(?:^|[^>])\|/.test(command) && COMMAND.test(`${command} `)) out.push(command);
+        if (!/(?:^|[^>])\|/.test(command) && runs(command)) out.push(command);
     });
   }
   return out;
@@ -150,8 +150,11 @@ export function reached(root, scripts, stamp = {}) {
       // a step may call the script's command itself: node tools/check-audits.mjs --github
       const direct = /^node \S+/.test(command) && run.split('\n').some((l) => `${l} `.includes(`${command} `));
       if (names.has(name) || !(called.test(run) || direct)) continue;
+      // a script that swallows its failure, or only says something, checks nothing
+      const live = binding(command, false, (c) => !!c && !/^(?:echo|printf|true|exit|:)(?:\s|$)/.test(c));
+      if (!live.length) continue;
       names.add(name);
-      run += `\n${binding(command, false).join('\n')}`;
+      run += `\n${live.join('\n')}`;
       more = true;
     }
   }

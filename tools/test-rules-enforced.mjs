@@ -480,6 +480,15 @@ test('F-173 review: a rule is not answered away', (t) => {
   assert.match(check(t, { entry: { by: 'text', why: 'x' } }).out, /"no rule" without a reason/);
   assert.match(check(t, { entry: { by: 'judgement', who: 'x' } }).out, /names nobody who decides/);
   assert.match(check(t, { entry: { ...names, proof: 'tools/check-names.mjs' } }).out, /no proof of itself/);
+  for (const command of ['node tools/check-names.mjs || true', 'echo ok', 'node tools/check-names.mjs; exit 0'])
+    assert.match(
+      check(t, {
+        entry: names,
+        files: { 'package.json': JSON.stringify({ scripts: { ...PACKAGE.scripts, 'check:names': command } }) },
+      }).out,
+      /check:names never runs in CI/,
+      command,
+    );
   const swallowed = {
     scripts: {
       ...PACKAGE.scripts,

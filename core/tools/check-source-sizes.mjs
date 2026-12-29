@@ -104,6 +104,12 @@ function main() {
     return from < 0;
   });
   for (const path of raised) console.error(`${SIZES}: ${path} was raised or added: the list only gets shorter`);
+  const budget = before && onMain('.harness.json')?.sourceSize;
+  const wider = budget && maxLines > (budget.maxLines ?? DEFAULT_MAX_LINES);
+  if (wider)
+    console.error(
+      `.harness.json: sourceSize.maxLines rose to ${maxLines}: the budget only gets smaller, split the file`,
+    );
   // a file that was counted is not excluded to let it grow
   const were = before && onMain('.harness.json')?.sourceSize?.exclude;
   const hidden = before
@@ -113,7 +119,7 @@ function main() {
     : [];
   for (const { path, lines } of hidden)
     console.error(`${path}: ${lines} lines, excluded in this change (.harness.json sourceSize.exclude): split it`);
-  if (grown.length || raised.length || hidden.length) process.exitCode = 1;
+  if (grown.length || raised.length || hidden.length || wider) process.exitCode = 1;
   else
     console.log(
       `Source sizes: ${long.length ? `${long.length} known file(s) over ${maxLines} lines, none grown` : `every tracked source file is ${maxLines} lines or fewer`}.`,
