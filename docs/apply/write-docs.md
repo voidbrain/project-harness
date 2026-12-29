@@ -8,7 +8,7 @@ For each template file, adapt it to the project; do not copy it unchanged.
 
 - **CLAUDE.md**: as the template. If one exists with more content, move that content into AGENTS.md or the area notes.
 
-- **AGENTS.md**: the project sections of `core/AGENTS.md`. Stack rules load by trigger (8.12.0): for Angular, `docs/agents/angular.md` from `angular/docs/agents/angular.md`, minus rules that do not fit the project's framework version, with a procedures-table row "change Angular code" linking it. Fill each section from what the project really does. Delete a section that has nothing true to say rather than padding it. Keep it under ~200 lines; detail goes to `docs/agents/areas.md`.
+- **AGENTS.md**: the project sections of `core/AGENTS.md`. Stack rules load by trigger (8.12.0): for Angular, `docs/agents/angular.md` from `angular/docs/agents/angular.md`, minus rules that do not fit the project's framework version, with a procedures-table row "change Angular code" linking it; its second page, `angular-checks.md`, has the row "share code between pages, or fix a `check:conventions` finding". Fill each section from what the project really does. Delete a section that has nothing true to say rather than padding it. Keep it under ~200 lines; detail goes to `docs/agents/areas.md`.
 
 - **docs/agents/areas.md**: one section per area of the code that has its own rules or lessons. Existing subagent definitions (`.claude/agents/*.md`) map naturally to areas. Keep the subagents and make them point to AGENTS.md and their area section instead of repeating rules, and fix any of their rules that contradict AGENTS.
 

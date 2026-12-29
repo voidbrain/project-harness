@@ -9,6 +9,7 @@
     "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs"
   },
   "adapted": {
+    "docs/agents/angular-checks.md": "angular/docs/agents/angular-checks.md",
     "docs/agents/angular.md": "angular/docs/agents/angular.md",
     "eslint.config.mjs": "angular/eslint.config.mjs",
     ".github/workflows/ci.yml": "angular/.github/workflows/ci.yml",

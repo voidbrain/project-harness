@@ -4,6 +4,19 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 17.0.0, 2026-12-29
+
+- **The reading limit refuses, and script first** (F-173). Upgrade notes: [upgrades/17.md](docs/apply/upgrades/17.md), "17.0.0". Major: a project moves what is over the limit to the page its trigger names. Skills to re-read: apply-harness; every standalone skill has a new line and is to upload again.
+
+- **`check:rule-load` fails over its budgets** in every project; it had only warned there since it exists, while seven of eleven projects were over (F-173-T20). A budget may be lower than the harness's, never higher. Major.
+- **"Script first" is a rule** (F-173-T21): `check:rules` refuses a skill or an agent that does not say what in it needs judgement. Major.
+- **`check:switches`** (F-173-T13, F-166-T01): the rules that rest on GitHub's protection and on Claude Code's hooks have a check that fails when one is off. The guard also refuses an edit, a commit and a new branch in a shared primary checkout, and `left-processes.mjs --session-end` stops what a session left running. No rule of the harness is open any more.
+- **The ways round are shut** (F-173): an independent reader got past 15 of the 17 checks of 15.0.0 to 16.0.1. `check:rules` now compares with `main` and refuses what gets looser (`tools/tighter.mjs`), reads the area pages and rules in paragraphs, reads CI as a pull request meets it, and asks for every script of the stack; `check:private`, `check:unused`, `check:source-sizes` and the literal colours see what they had missed. Major.
+- **A second reader found more, shut too**: a condition or filter of a workflow is worked out, not matched; the base branch is not the change's to choose; numbers (days, lines, points) do not grow; a cited test must exist. What gets stricter, moves or is mended is not refused.
+- **`guard.fixedFolders`**: a folder such as a live install is not edited, switched or pulled by an agent. The guard reads command lines with `shell-words.mjs` (new, copied).
+- **In this repository**: `check:release` looks at every version, not only the newest. `check:template` refuses upgrade notes that no index links; those of 16 were on none.
+- **AGENTS.md is shorter** where a check already holds the rule (F-173-T20); the safety block is unchanged word for word. Minor.
+
 ## 16.0.1, 2026-12-29
 
 - **The lists of copied files name every tool of 16.0.0**: `check-unused.mjs`, `left-processes.mjs` and, for Angular, `literal-colours.mjs` were on none, so a new project would not have got them (F-173-T14). Upgrade notes: [upgrades/16.md](docs/apply/upgrades/16.md), "16.0.0": take both in one step. Skills to re-read: none. Patch.

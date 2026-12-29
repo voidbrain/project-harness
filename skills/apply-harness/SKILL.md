@@ -2,6 +2,7 @@
 name: apply-harness
 description: Apply or reconcile the project harness, or prepare a harness template release. Use when explicitly asked to adopt or update the harness, or to resolve a reported template conflict.
 metadata:
+  judgement: "which project text says the same as the template in other words, and what the project keeps on purpose"
   distribution: repo-only
 ---
 

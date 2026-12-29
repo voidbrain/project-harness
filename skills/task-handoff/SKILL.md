@@ -2,6 +2,7 @@
 name: task-handoff
 description: Manage agent context boundaries cleanly across independent tasks, preserving repository state, active claims, running jobs, approvals, and privacy limits in concise handoffs. Works standalone in any repository.
 metadata:
+  judgement: "what the next agent needs to know and what it can read for itself"
   version: "1.0.0"
 ---
 

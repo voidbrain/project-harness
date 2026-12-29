@@ -66,7 +66,8 @@ export function check(t, { rule = 'Names are plain words.', entry, open = 0, fil
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);
   }
-  for (const f of ['check-rules.mjs', 'ci-commands.mjs']) cpSync(join(dirname(tool), f), join(dir, 'tools', f));
+  for (const f of ['check-rules.mjs', 'ci-commands.mjs', 'tighter.mjs'])
+    cpSync(join(dirname(tool), f), join(dir, 'tools', f));
   const r = tooled(dir, args);
   return { code: r.status, out: `${r.stdout}${r.stderr}`, dir };
 }
@@ -74,19 +75,20 @@ export const names = { by: 'check', check: 'check:names', proof: 'test/names.tes
 
 // every setting on, one check off for its reason
 export const ON = {
-  audit: { dependencies: 'enforce' },
+  audit: { dependencies: 'enforce', enforce: true },
+  reviews: { token: {}, architecture: {}, skills: {} },
   sourceSize: { maxLines: 600 },
   mainWorkflows: [],
-  workItems: { enabled: true, categoryRequired: true },
+  workItems: { enabled: true, categoryRequired: true, derivedRepositories: [] },
   coverage: { summary: 'coverage/x.json', enforce: true },
   conventions: { pureDirs: [['src/core/', []]] },
 };
-export const WAITS = { reason: 'x', decided: 'the owner' };
+export const WAITS = { reason: 'an invented reason in words', decided: '2026-01-02, the owner' };
 export const stamp = (change = {}) => ({
   '.harness.json': JSON.stringify({
     stacks: ['core', 'angular'],
     ...ON,
-    off: { 'check:lost': { reason: 'needs a printer', decided: 'the owner' } },
+    off: { 'check:lost': WAITS },
     ...change,
   }),
   'docs/entities.json': '{"entities":[]}',

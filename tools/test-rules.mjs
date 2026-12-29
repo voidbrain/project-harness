@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ruleId, rulesOf } from '../core/tools/check-rules.mjs';
+import { ON } from './rules-fixture.mjs';
 
 const core = fileURLToPath(new URL('../core/', import.meta.url));
 const agents = (extra = '') => `## Checks before you finish
@@ -29,7 +30,8 @@ function project(t, files) {
   const dir = mkdtempSync(join(tmpdir(), 'harness rules '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, 'tools'));
-  for (const f of ['check-rules.mjs', 'ci-commands.mjs']) cpSync(join(core, 'tools', f), join(dir, 'tools', f));
+  for (const f of ['check-rules.mjs', 'ci-commands.mjs', 'tighter.mjs'])
+    cpSync(join(core, 'tools', f), join(dir, 'tools', f));
   for (const [p, c] of Object.entries({
     'AGENTS.md': agents(),
     'docs/BACKLOG-RULES.md': '# Rules\n\nClose a record once its checks pass.\n',
@@ -45,7 +47,7 @@ function project(t, files) {
   // F-173-T03: and every setting is on; these tests are about "rules".
   const stamp = join(dir, '.harness.json');
   if (existsSync(stamp)) {
-    const all = { audit: { dependencies: 'enforce' }, sourceSize: {}, mainWorkflows: [], coverage: { enforce: true } };
+    const all = ON;
     writeFileSync(stamp, JSON.stringify({ ...all, ...JSON.parse(readFileSync(stamp, 'utf8')) }));
   }
   const r = spawnSync(process.execPath, [join(dir, 'tools', 'check-rules.mjs')], { cwd: dir, encoding: 'utf8' });
