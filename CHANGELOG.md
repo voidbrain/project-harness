@@ -12,7 +12,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 - **`check:conventions` refuses a literal colour** outside `conventions.tokenFiles`; `conventions.literalColours` lists today's files and only gets shorter (F-173-T16). Major.
 - **`check:overlap` also reads the other repositories' open steps** from the coordinator's index (`overlap.index`), knows this repository by its origin, and says when it could not look (F-173-T19). Minor.
 - **`left-processes.mjs`** names the processes a session leaves in its worktree, never the session itself (F-173-T11). Minor.
-- **In this repository**: `check:release` refuses a version left untagged for a day and a branch from a stale clone (F-173-T17); the test run keeps its temporary folders in one that goes when it ends (B-234-T01).
+- **In this repository**: `check:template` refuses a tool that no list of copied files names, so a new project gets every tool; `check:release` refuses a version left untagged for a day and a branch from a stale clone (F-173-T17); the test run keeps its temporary folders in one that goes when it ends (B-234-T01).
 
 - **`check-private.mjs` refuses a device serial** behind its label or `adb -s`, and an iPhone's identifier (F-173-T12). Minor.
 - **`check:private` is in the script lists** and in the CI of the Angular and solution templates, and it runs in this repository. Major.

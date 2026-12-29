@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A failing test first",
-    "2026-12-29, implemented: core/tools/check-unused.mjs, tests tools/test-check-unused.mjs; tried on four projects: one real leftover in nerv (fillRecap), nothing false"
+    "2026-12-29, implemented: core/tools/check-unused.mjs, tests tools/test-check-unused.mjs; tried on four projects: one real leftover in nerv (fillRecap), nothing false",
+    "2026-12-29, after #742: the template's lists did not name check-unused, left-processes and literal-colours, so a new project would not get them; they do now, and check:template refuses a tool on no list"
   ],
   "dependsOn": [],
   "resources": [
