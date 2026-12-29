@@ -6,7 +6,8 @@
   "goal": "Second weekly audit within the rule-load budgets",
   "status": "planned",
   "acceptance": [
-    "The next weekly full audit (due 2026-12-29) records check:rule-load within budgets, as the 2026-12-22 one did: with it, F-149-T04's success measure, two consecutive weekly audits, holds and F-149 closes. If a file is over budget, open a B- record that reopens the work (F-152)"
+    "The next weekly full audit (due 2026-12-29) records check:rule-load within budgets, as the 2026-12-22 one did: with it, F-149-T04's success measure, two consecutive weekly audits, holds and F-149 closes. If a file is over budget, open a B- record that reopens the work (F-152)",
+    "2026-12-29 (branch coding/f-149-t05-2d4e3ebe): npm run check:rule-load reports \"Rule load: within budgets.\" on main 903d7b71, so no B- record is needed. With the 2026-12-22 audit this is the second consecutive weekly pass; F-149-T04's success measure holds. Open: the 2026-12-29 full audit has to carry this line in its own file before F-149 closes; 0 h of agent work remain here."
   ],
   "dependsOn": [
     "F-149-T04"
@@ -32,7 +33,12 @@
     "agentHours": 0.25
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 734,
+      "note": "opened by NERV from coding/f-149-t05-2d4e3ebe"
+    }
+  ],
   "areas": [
     "later-checks"
   ]
