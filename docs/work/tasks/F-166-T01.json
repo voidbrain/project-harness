@@ -4,7 +4,7 @@
   "parent": "F-166",
   "title": "Owner decides: switch on the guard's Claude Code adapter, starting with NERV only",
   "goal": "Owner decides: switch on the guard's Claude Code adapter, starting with NERV only",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The question: may Claude Code check each agent command against the guard's rules before it runs, first in the NERV folder on the owner's Mac? The commands, what gets refused and the undo are in F-166's Notes. Yes, later or no; an agent changes no settings file without that yes",
     "The answer is written here with its date and words; after a yes, the test and the undo in the Notes have been tried once, and the other projects are a new question"
@@ -42,5 +42,10 @@
   "areas": [
     "templates-and-rules"
   ],
-  "ownerLink": "docs/work/records/F-166.md#notes"
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "The owner, 2026-12-29: \"a y\", to the question whether the guard may be switched on in Claude Code's settings on their Mac for all their projects. Switched on the same day in ~/.claude/settings.json (a copy of the file before it is beside it); tried: a merge outside the lander was refused in the running session. The hook that stops what a session left running came with it."
+    }
+  ]
 }

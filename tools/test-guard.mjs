@@ -723,3 +723,36 @@ test('check-harness: reports an adopted guard that is not installed, and an inst
   rmSync(join(dir, '.git/hooks/pre-push'));
   assert.doesNotMatch(check(), /push guard/, 'not adopted: nothing to report');
 });
+
+test('F-166-T01: no edit and no commit by an agent in a primary checkout that has other worktrees', (t) => {
+  const { dir, lane, call } = shared(t);
+  const edit = (path, cwd = dir, extra = {}) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'Edit', cwd, tool_input: { file_path: path } }), extra);
+  write(dir, { '.harness.json': '{}', '.gitignore': 'notes/\n', 'notes/a.txt': 'x', 'a.txt': 'x' });
+  const r = edit(join(dir, 'a.txt'));
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /primary checkout/);
+  assert.equal(edit(join(dir, 'new/file.txt'), lane).code, 2, 'a file and a folder still to come');
+  assert.equal(edit(join(dir, 'notes/a.txt')).code, 0, "what git ignores is nobody's work");
+  assert.equal(edit(join(lane, 'a.txt')).code, 0, 'its own worktree');
+  assert.equal(edit(join(dir, 'a.txt'), dir, { HARNESS_GUARD_ALLOW: 'primary-edit' }).code, 0);
+  for (const command of [
+    'git commit -am x',
+    'git switch other',
+    'git checkout -b other',
+    `git -C "${dir}" commit -m x`,
+  ])
+    assert.equal(call(command).code, 2, command);
+  assert.equal(call(`cd "${dir}" && git commit -am x`, lane).code, 2);
+  for (const command of [
+    'git status',
+    'git fetch',
+    'git log --grep commit',
+    'git checkout -- a.txt',
+    `cd "${lane}" && git commit -am x`,
+  ])
+    assert.equal(call(command).code, 0, command);
+  assert.equal(call('HARNESS_GUARD_ALLOW=primary-edit git commit -am x').code, 0);
+  rmSync(join(dir, '.harness.json'));
+  assert.equal(edit(join(dir, 'a.txt')).code, 0, 'a project without the harness has other rules');
+});

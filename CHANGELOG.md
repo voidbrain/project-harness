@@ -4,6 +4,16 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 17.0.0, 2026-12-29
+
+- **The reading limit refuses, and script first** (F-173). Upgrade notes: [upgrades/17.md](docs/apply/upgrades/17.md), "17.0.0". Major: a project moves what is over the limit to the page its trigger names. Skills to re-read: apply-harness; every standalone skill has a new line and is to upload again.
+
+- **`check:rule-load` fails over its budgets** in every project; it had only warned there since it exists, while seven of eleven projects were over (F-173-T20). A budget may be lower than the harness's, never higher. Major.
+- **"Script first" is a rule** (F-173-T21): `check:rules` refuses a skill or an agent that does not say what in it needs judgement. Major.
+- **`check:switches`** (F-173-T13, F-166-T01): the rules that rest on GitHub's protection and on Claude Code's hooks have a check that fails when one is off. The guard also refuses an edit, a commit and a new branch in a shared primary checkout, and `left-processes.mjs --session-end` stops what a session left running. No rule of the harness is open any more.
+- **In this repository**: `check:template` refuses upgrade notes that no index links; those of 16 were on none.
+- **AGENTS.md is shorter** where a check already holds the rule (F-173-T20); the safety block is unchanged word for word. Minor.
+
 ## 16.0.1, 2026-12-29
 
 - **The lists of copied files name every tool of 16.0.0**: `check-unused.mjs`, `left-processes.mjs` and, for Angular, `literal-colours.mjs` were on none, so a new project would not have got them (F-173-T14). Upgrade notes: [upgrades/16.md](docs/apply/upgrades/16.md), "16.0.0": take both in one step. Skills to re-read: none. Patch.

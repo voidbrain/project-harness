@@ -20,9 +20,10 @@
 //       too) in a primary checkout that has other worktrees,
 //       also where the command gets there only when a cd or the clone before it fails. It sees agents' commands only:
 //       a person's own shell runs no adapter.
+//       F-166-T01: in such a checkout it also refuses an edit of a file git does not ignore, a commit and a new branch.
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
 // HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge,
-// primary-install), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
+// primary-install, primary-edit), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
 // Settings: .harness.json "defaultBranch" when the remote's default cannot be read.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -45,6 +46,8 @@ const RULES = {
     'only the lander merges: `node tools/merge-when-green.mjs <PR>…` (AGENTS, "What the agent does on its own, and what it asks first"; parallel work, "One lander")',
   'primary-install':
     'the primary checkout is shared, so an agent installs and builds in a worktree of its own (AGENTS, "What the agent does on its own, and what it asks first"; parallel work, "Each worktree installs its own dependencies")',
+  'primary-edit':
+    'the primary checkout stays on the default branch with no edits: work in a git worktree of your own (AGENTS, "What the agent does on its own, and what it asks first")',
 };
 const ZERO = /^0+$/;
 const MARK = 'harness guard: node tools/guard.mjs pre-push';
@@ -477,6 +480,50 @@ function sharedCheckout(dir) {
   return top && others.length && real(top) === real(primary) ? top : '';
 }
 
+/** That folder when the checkout follows the harness, or ''. */
+const harnessCheckout = (dir) => {
+  const top = sharedCheckout(dir);
+  return top && existsSync(resolve(top, '.harness.json')) ? top : '';
+};
+/** The folder a git command line commits or starts a branch in, or null when it does neither. */
+function gitChanges(w, cwd) {
+  let at = startOf(w),
+    dir = cwd;
+  if (!/(^|\/)git$/.test(w[at] ?? '')) return null;
+  for (at++; w[at]?.startsWith('-'); at++)
+    if (w[at] === '-C') dir = folder(dir, w[++at]);
+    else if (/^(-c|--git-dir|--work-tree|--namespace)$/.test(w[at])) at++;
+  const rest = w.slice(at + 1);
+  const changes =
+    w[at] === 'commit' ||
+    w[at] === 'switch' ||
+    (w[at] === 'checkout' && rest.some((x) => /^-[bB]$|^--orphan$/.test(x)));
+  return changes && !rest.some((x) => /^(-h|--help|--dry-run)$/.test(x)) ? { w, dir } : null;
+}
+/** The commits and new branches of a command line, each with the folder a cd before it leads to. */
+function commits(line, cwd, depth = 0) {
+  const found = [],
+    outer = [];
+  let here = cwd;
+  for (const { text, end, subs } of parts(line)) {
+    const w = text ? wordsOf(text) : [],
+      at = startOf(w);
+    if (w[at] === 'cd' || w[at] === 'pushd')
+      here = folder(
+        here,
+        w.slice(at + 1).find((x) => !/^-\w|^--$/.test(x)),
+      );
+    const change = gitChanges(w, here);
+    if (change) found.push(change);
+    if (depth < 2)
+      for (const x of [...subs, ...handedOver(w)])
+        found.push(...commits(x, here, depth + 1).map((c) => ({ ...c, w: [...approval(w), ...c.w] })));
+    if (end === '(' || end === '$(') outer.push(here);
+    else if (end === ')' && outer.length) here = outer.pop();
+  }
+  return found;
+}
+
 /** The refusals for one Claude Code tool call (PreToolUse input: { tool_name, tool_input, cwd }); checkBrief is
  * new.mjs's, needed for an Agent call. */
 export function checkToolCall(root, call, env = process.env, checkBrief = null) {
@@ -516,6 +563,10 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
           ),
         );
     }
+    for (const { w, dir } of commits(input.command, cwd)) {
+      const at = approves(w)('primary-edit') ? '' : harnessCheckout(dir);
+      if (at) found.push(refusal('primary-edit', `\`${w.join(' ')}\` would change ${at}, the primary checkout`));
+    }
     for (const w of words(input.command)) {
       const ok = approves(w);
       const gh = ghRule(w);
@@ -547,6 +598,19 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
       );
       if (target.includes(branch) && !ok('default-branch')) found.push(refusal('default-branch', `\`${w.join(' ')}\``));
     }
+  }
+  if (
+    /^(Edit|MultiEdit|Write)$/.test(call.tool_name) &&
+    typeof input.file_path === 'string' &&
+    !allowed('primary-edit', env)
+  ) {
+    const file = resolve(call.cwd ?? root, input.file_path);
+    let dir = dirname(file);
+    while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
+    const at = harnessCheckout(dir);
+    // check-ignore answers null when git does not ignore the file
+    if (at && gitIn(dir)('check-ignore', '-q', file) === null)
+      found.push(refusal('primary-edit', `this edit of ${file} would change ${at}, the primary checkout`));
   }
   const path = typeof input.file_path === 'string' ? inside(root, resolve(call.cwd ?? root, input.file_path)) : '';
   if (isArchive(path) && !allowed('archive', env)) {

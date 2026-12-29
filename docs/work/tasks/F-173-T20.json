@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs",
   "goal": "Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Owner 2026-12-29: \"all harness rules, on all projects, all checks, trim rules, enforcing, clear division of resp and rules btwn roles, tokens. dry, scripts and skills before, with discovery\"",
     "Every rule names the role that holds it (harness, project, shared library, coordinator, keeper, coding agent, reviewer, owner); one held by two is one rule with one owner",
@@ -12,9 +12,7 @@
     "What only some steps need moves behind its trigger; AGENTS.md and each trigger's reading are smaller than on 2026-12-29 (3,300 to 4,300 tokens always loaded), and the budget in rule-load is set down to it so that it can't grow back",
     "No safety line is lost or reworded; an independent review reads old against new"
   ],
-  "dependsOn": [
-    "F-173-T10"
-  ],
+  "dependsOn": [],
   "resources": [
     "core/tools/overlap.mjs"
   ],
@@ -30,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-29. Not a measurement.",
+    "estimate": "2 h agent",
+    "basis": "What is left: the rollout of 17 with each project within its limits.",
     "reviewed": "2026-12-29",
-    "agentHours": 4
+    "agentHours": 2
   },
   "category": "code",
   "prs": [
@@ -44,5 +42,11 @@
   ],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Shared part done in 17.0.0: the limits refuse; the shared text is shorter where a check holds the rule, the safety block unchanged. Measured: about 100 tokens less; the shared text was lean, the weight is the projects' own recipes, which move to the page their trigger names in the rollout of 17."
+    }
   ]
 }

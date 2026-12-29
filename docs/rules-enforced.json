@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "open": 1,
+  "open": 0,
   "rules": {
     "ebae4cae": {
       "rule": "**Template files** (`core/`, `angular/`, `solution/`) versus this repository's o",
@@ -76,8 +76,9 @@
     },
     "c9375ceb": {
       "rule": "Asks first, in this repository: moving a published tag.",
-      "by": "open",
-      "step": "F-173-T13"
+      "by": "check",
+      "check": "check:switches",
+      "proof": "tools/test-check-switches.mjs"
     }
   },
   "without": {

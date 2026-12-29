@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "main and release tags are protected in every project, and check:rules sees it",
   "goal": "No project can merge red or move a tag",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Repository settings are the owner's: asked once, for all projects together"
   ],
@@ -33,5 +33,11 @@
   "prs": [],
   "areas": [
     "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "The owner, 2026-12-29: \"b y\". main is protected in FPVBuddy (check) and gauntlet-protocol (validate) as in the other projects, and tags v* here can be neither moved nor deleted. check:switches asks GitHub in every project's CI. Test: tools/test-check-switches.mjs"
+    }
   ]
 }

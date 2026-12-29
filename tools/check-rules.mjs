@@ -20,6 +20,8 @@
 //   { by: "text", why }       a fact or a link, not a rule
 // `--write` adds the entries still to fill in to docs/rules-enforced.json and keeps the others, `--list` every rule with its answer. Test files that a script runs
 // without naming them: rules.tests in .harness.json, { "<folder>/": "<script>" }.
+// F-173-T21: a skill (skills/, .claude/skills/) or an agent (.claude/agents/) says what in it needs judgement, in a line
+// `Judgement: …` or its `metadata.judgement`; without it, it is a script or a check.
 // It warns when AGENTS.md is longer than rules.maxLines (default 200): move procedure detail out, never a rule.
 // Settings: .harness.json "rules": { agents?: "AGENTS.md", procedures?: ["docs/BACKLOG-RULES.md", "docs/backlog/*.md",
 // "docs/agents/*.md"],
@@ -333,6 +335,20 @@ function safetyLines(text, safety, agentsPath) {
 }
 
 /** F-173-T05: a copied file is the harness's own (its hash is in tools/harness-files.json), or a fork with its reason. */
+// F-173-T21: script first
+function withoutJudgement(root) {
+  const skills = ['skills', '.claude/skills'].flatMap((dir) =>
+    existsSync(join(root, dir)) ? readdirSync(join(root, dir)).map((name) => `${dir}/${name}/SKILL.md`) : [],
+  );
+  return [...skills, ...glob(root, '.claude/agents/*.md')]
+    .filter((file) => existsSync(join(root, file)))
+    .filter((file) => !/^\s*["*_]*judgement["*_]*:["*_\s]*\S.{14,}/im.test(readFileSync(join(root, file), 'utf8')))
+    .map(
+      (file) =>
+        `${file} says nothing that needs judgement: make it a script or a check, or write "Judgement: …" (AGENTS, "Script first")`,
+    );
+}
+
 function changedCopies(root, stamp) {
   const list = json(join(root, 'tools/harness-files.json'));
   if (!list)
@@ -490,6 +506,7 @@ export function checkRules(root) {
       agentsPath,
     ),
     ...(existsSync(join(root, '.harness.json')) ? [...dormant(root, stamp), ...changedCopies(root, stamp)] : []),
+    ...withoutJudgement(root),
     ...bugsWithoutTest(root, stamp.defaultBranch),
   );
   return { problems, unanswered, list, summary, warnings, procedures };

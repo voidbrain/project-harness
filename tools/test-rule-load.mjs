@@ -175,7 +175,7 @@ test('the command line runs through a symlink and with --tokenizer', () => {
   assert.equal(json.method, 'tokenizer command: wc -c');
 });
 
-test('budgets: warnings name what is over, and --check never fails', () => {
+test('budgets: warnings name what is over, and --check fails', () => {
   const { root } = project();
   writeFileSync(
     join(root, '.harness.json'),
@@ -276,7 +276,7 @@ test('F-169-T01: a named path of pages is added up once per page and held to its
   assert.equal(run('--check', '--strict').status, 0, 'at its budget');
   settings(total - 1);
   const warned = run('--check');
-  assert.equal(warned.status, 0);
+  assert.equal(warned.status, 1);
   assert.match(warned.stdout, /the path "a coding job" reads \d+ tokens in 3 pages, over its \d+ budget/);
   assert.equal(run('--check', '--strict').status, 1);
   settings(total, ['AGENTS.md', 'docs/agents/gone.md']);

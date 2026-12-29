@@ -2,6 +2,7 @@
 name: failing-test-first
 description: Enforce bug-fix discipline by reproducing the defect with a committed failing test before writing the fix, preserving the test unchanged, or documenting a justified manual check when automation cannot reach it. Works standalone in any repository.
 metadata:
+  judgement: "which test shows the reported fault itself and not one beside it"
   version: "1.0.0"
 ---
 
