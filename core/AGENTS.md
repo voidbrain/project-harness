@@ -59,9 +59,10 @@ npm run code:map -- <path> # exports with line ranges: read those lines, not the
 
 ### Changing a harness file
 
-Before editing a file listed in `.harness.json`, or that file, decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule. Unsure: ask the user before editing, never decide silently. (`check:freshness` lists the harness files a branch changes; `check:rules` refuses an edited copied tool.)
+Before editing a file listed in `.harness.json`, or that file, decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule. (`check:freshness` lists the harness files a branch changes; `check:rules` refuses an edited copied tool.)
 - **This project only**: content or a setting; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
 - **Every project**: the template first, then reconcile the harness here (APPLY.md, "Changing the harness from a project").
+- **Unsure**: ask the user before editing. Never decide silently.
 
 ### Procedures: read before the task
 

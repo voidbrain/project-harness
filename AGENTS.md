@@ -54,9 +54,10 @@ npm run check:tooling     # both of the above exist and run in CI
 
 ### Changing a harness file
 
-Before editing a file listed in `.harness.json`, or that file, decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule. Unsure: ask the user before editing, never decide silently. (`check:freshness` lists the harness files a branch changes; `check:rules` refuses an edited copied tool.)
+Before editing a file listed in `.harness.json`, or that file, decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule. (`check:freshness` lists the harness files a branch changes; `check:rules` refuses an edited copied tool.)
 - **This project only**: content or a setting; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
 - **Every project**: the template first, then reconcile the harness here (APPLY.md, "Changing the harness from a project").
+- **Unsure**: ask the user before editing. Never decide silently.
 - In this repository, "every project" means `core/`, `angular/` and `solution/` (a release); a root file that `.harness.json` maps to a template source (this file, `CLAUDE.md`, the copied tools) changes in the template first, and the root files it does not list are this repository only. <!-- project -->
 
 ### Procedures: read before the task

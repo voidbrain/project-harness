@@ -20,14 +20,15 @@
 //       too) in a primary checkout that has other worktrees,
 //       also where the command gets there only when a cd or the clone before it fails. It sees agents' commands only:
 //       a person's own shell runs no adapter.
-//       F-166-T01: in such a checkout it also refuses an edit of a file git does not ignore, a commit and a new branch.
+//       F-166-T01: in such a checkout it also refuses an edit of a file git does not ignore, a commit,
+//       a merge and a change of branch (not back to the default one).
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
 // HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge,
 // primary-install, primary-edit), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
 // Settings: .harness.json "defaultBranch" when the remote's default cannot be read.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -480,27 +481,37 @@ function sharedCheckout(dir) {
   return top && others.length && real(top) === real(primary) ? top : '';
 }
 
-/** That folder when the checkout follows the harness, or ''. */
+/** That folder when the checkout follows the harness and is no trial in the temp folder, or ''. */
 const harnessCheckout = (dir) => {
   const top = sharedCheckout(dir);
-  return top && existsSync(resolve(top, '.harness.json')) ? top : '';
+  return top && !real(top).startsWith(`${real(tmpdir())}/`) && existsSync(resolve(top, '.harness.json')) ? top : '';
 };
-/** The folder a git command line commits or starts a branch in, or null when it does neither. */
+/** The folder whose branch or files a git or gh command line changes, or null when it changes neither. Going back to the
+ * default branch, a fast-forward and the way out of a stopped merge are the repair, not the breach. */
 function gitChanges(w, cwd) {
   let at = startOf(w),
     dir = cwd;
+  if (/(^|\/)gh$/.test(w[at] ?? '')) return /^pr checkout\b/.test(w.slice(at + 1).join(' ')) ? { w, dir } : null;
   if (!/(^|\/)git$/.test(w[at] ?? '')) return null;
   for (at++; w[at]?.startsWith('-'); at++)
     if (w[at] === '-C') dir = folder(dir, w[++at]);
     else if (/^(-c|--git-dir|--work-tree|--namespace)$/.test(w[at])) at++;
-  const rest = w.slice(at + 1);
+  const verb = w[at],
+    rest = w.slice(at + 1),
+    first = rest.find((x) => !x.startsWith('-'));
+  if (rest.some((x) => /^(-h|--help|--dry-run|--ff-only|--abort|--quit)$/.test(x))) return null;
+  const here = dir ?? cwd;
+  const isCommit = (x) => x && gitIn(here)('rev-parse', '-q', '--verify', `${x}^{commit}`) !== null;
+  const leaves = () =>
+    rest.some((x) => /^-[bBcCt]|^--(orphan|track|create|force-create|detach)/.test(x)) ||
+    (first !== defaultBranch(here) && (verb === 'switch' || (!rest.includes('--') && isCommit(first))));
   const changes =
-    w[at] === 'commit' ||
-    w[at] === 'switch' ||
-    (w[at] === 'checkout' && rest.some((x) => /^-[bB]$|^--orphan$/.test(x)));
-  return changes && !rest.some((x) => /^(-h|--help|--dry-run)$/.test(x)) ? { w, dir } : null;
+    /^(commit|merge|cherry-pick|revert|rebase|am)$/.test(verb) ||
+    (/^(switch|checkout)$/.test(verb) && leaves()) ||
+    (verb === 'reset' && rest.includes('--hard'));
+  return changes ? { w, dir } : null;
 }
-/** The commits and new branches of a command line, each with the folder a cd before it leads to. */
+/** The commits and changes of branch of a command line, each with the folder a cd before it leads to. */
 function commits(line, cwd, depth = 0) {
   const found = [],
     outer = [];

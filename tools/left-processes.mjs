@@ -40,7 +40,22 @@ export function ofSession(processes, { id, envOf, inWorktree, self = process.pid
   const parents = new Map(processes.map((p) => [p.pid, p.parent]));
   const session = new Set();
   for (let pid = self; pid > 0 && !session.has(pid); pid = parents.get(pid) ?? 0) session.add(pid);
-  return processes.filter((p) => !session.has(p.pid) && inWorktree(p.cwd) && mine.test(envOf(p.pid)));
+  // a terminal multiplexer keeps the environment of whoever started it, and holds other people's work
+  return processes.filter(
+    (p) => !session.has(p.pid) && !/^(tmux|screen)/i.test(p.command) && inWorktree(p.cwd) && mine.test(envOf(p.pid)),
+  );
+}
+
+/** Stop each one; one that ended meanwhile, or that is not ours to stop, never keeps the others running. */
+export function stopAll(processes, kill = (pid) => process.kill(pid, 'SIGTERM')) {
+  return processes.filter((p) => {
+    try {
+      kill(p.pid);
+      return true;
+    } catch {
+      return false;
+    }
+  });
 }
 
 // a linked worktree has a file named .git, a primary checkout a folder
@@ -52,11 +67,13 @@ function linkedWorktree(folder) {
   }
   return false;
 }
+const ps = (...args) => execFileSync('ps', args, { encoding: 'utf8', stdio: 'pipe' }).trim();
 const environment = (pid) => {
   try {
-    return process.platform === 'linux'
-      ? readFileSync(`/proc/${pid}/environ`, 'utf8').replaceAll('\0', ' ')
-      : execFileSync('ps', ['-Eww', '-o', 'command=', '-p', String(pid)], { encoding: 'utf8', stdio: 'pipe' });
+    if (process.platform === 'linux') return readFileSync(`/proc/${pid}/environ`, 'utf8').replaceAll('\0', ' ');
+    // -E puts the environment after the arguments: what only the arguments say is not the environment
+    const args = ps('-ww', '-o', 'command=', '-p', String(pid));
+    return ps('-Eww', '-o', 'command=', '-p', String(pid)).slice(args.length);
   } catch {
     return ''; // gone, or another user's
   }
@@ -81,13 +98,20 @@ const isMain = () => {
     return false;
   }
 };
+function endedSession() {
+  try {
+    const { session_id: id, reason } = JSON.parse(readFileSync(0, 'utf8')) ?? {};
+    return typeof id === 'string' && !['clear', 'resume'].includes(reason) ? id : '';
+  } catch {
+    return '';
+  }
+}
 if (isMain() && process.argv.includes('--session-end')) {
-  const { session_id: id = '', reason = '' } = JSON.parse(readFileSync(0, 'utf8') || '{}');
-  if (!['clear', 'resume'].includes(reason))
-    for (const p of ofSession(parseLsof(lsof()), { id, envOf: environment, inWorktree: linkedWorktree })) {
-      process.kill(p.pid, 'SIGTERM');
-      console.log(`stopped ${p.pid} ${p.command} (${p.cwd})`);
-    }
+  const id = endedSession();
+  const left = id && ofSession(parseLsof(lsof()), { id, envOf: environment, inWorktree: linkedWorktree });
+  const stopped = stopAll(left || []);
+  for (const p of stopped) console.log(`stopped ${p.pid} ${p.command} (${p.cwd})`);
+  console.log(`Session end: ${stopped.length} stopped.`);
 } else if (isMain()) {
   const tree = realpathSync(resolve(process.argv[2] ?? process.cwd()));
   const left = leftProcesses(tree, parseLsof(lsof()));
