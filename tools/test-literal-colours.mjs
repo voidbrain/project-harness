@@ -1,0 +1,69 @@
+// F-173-T16: a literal colour outside the token files fails check-conventions; today's cases are a list that only gets
+// shorter. Run with: npm run test:tools.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+const run = (t, conventions, files) => {
+  const dir = mkdtempSync(join(tmpdir(), 'harness colours '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const all = {
+    '.harness.json': JSON.stringify({ conventions }),
+    'package.json': '{ "dependencies": { "@angular/core": "^22.3.0" } }',
+    ...files,
+  };
+  for (const [path, text] of Object.entries(all)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  }
+  cpSync(join(root, 'angular/tools'), join(dir, 'tools'), { recursive: true });
+  symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'));
+  const r = spawnSync(process.execPath, [join(dir, 'tools/check-conventions.mjs')], {
+    cwd: dir,
+    encoding: 'utf8',
+  });
+  return { status: r.status, out: r.stdout + r.stderr };
+};
+
+test('a literal colour fails outside the token files; a listed case passes; a listed case that is gone fails', (t) => {
+  const { status, out } = run(
+    t,
+    {
+      tokenFiles: ['src/styles.scss'],
+      literalColours: ['src/app/old.scss', 'src/app/fixed.scss'],
+    },
+    {
+      'src/styles.scss': ':root {\n  --accent: #336699;\n}\n',
+      'src/app/new.scss': '.a {\n  color: #ff0000;\n}\n',
+      'src/app/page.html': '<p style="background: rgb(1, 2, 3)">x</p>\n<a href="#top">up</a>\n',
+      'src/app/old.scss': '.b {\n  color: hsl(10, 20%, 30%);\n}\n',
+      'src/app/fixed.scss': '.c {\n  color: var(--accent);\n}\n',
+      'src/app/token.scss': '.d {\n  color: var(--accent);\n}\n',
+    },
+  );
+  assert.equal(status, 1, out);
+  assert.match(out, /src\/app\/new\.scss:2: literal colour/);
+  assert.match(out, /src\/app\/page\.html:1: literal colour/);
+  assert.doesNotMatch(out, /page\.html:2/);
+  assert.doesNotMatch(out, /styles\.scss/);
+  assert.doesNotMatch(out, /old\.scss/);
+  assert.match(out, /src\/app\/fixed\.scss: listed in conventions\.literalColours but holds no literal colour/);
+});
+
+test('styles that use tokens only pass', (t) => {
+  const { status, out } = run(
+    t,
+    { tokenFiles: ['src/styles.scss'] },
+    {
+      'src/styles.scss': ':root {\n  --accent: #336699;\n}\n',
+      'src/app/ok.scss': '.a {\n  color: var(--accent);\n}\n',
+    },
+  );
+  assert.equal(status, 0, out);
+});
