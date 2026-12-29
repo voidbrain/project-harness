@@ -79,6 +79,9 @@ export function prFromEvent(event) {
 }
 
 const RULE_PAGE = /^(?:core\/)?(?:AGENTS\.md|CLAUDE\.md|docs\/BACKLOG-RULES\.md|docs\/backlog\/.+\.md)$/;
+// a review that is still to come is none
+const REVIEWED =
+  /\bNo review:[\s*_]*\S+ \S+|(?<!No )\bReview:(?![\s*_]*(?:pending|not (?:yet|done)|to (?:do|come)|todo|later|waiting|none)\b)[\s*_]*\S+ \S+/i;
 /**
  * F-173-T26: what a pull request says about itself. `said`: its body, its commit messages and what its records say, so
  * a push repairs a missing line. `changed`: [{ path, lines }]; `reconciles`: it moves the project to another release.
@@ -108,7 +111,7 @@ export function pullProblems({ pull, stamp, changed, said, reconciles }) {
       : Object.hasOwn(stamp.forked ?? {}, c.path),
   );
   // a few lines need none (docs/agents/pull-requests.md, "Independent review")
-  if (ours.reduce((n, c) => n + c.lines, 0) > 10 && !/\b(?:No review|Review):[\s*_]*\S+ \S+/i.test(text))
+  if (ours.reduce((n, c) => n + c.lines, 0) > 10 && !REVIEWED.test(text))
     problems.push(
       `It changes ${ours[0].path}, which every project gets: name the review by somebody who did not write it ("Review: …"), or why it has none ("No review: …").`,
     );

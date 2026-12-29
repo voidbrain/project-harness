@@ -190,7 +190,7 @@
     "core/tools/check-freshness.mjs": "46f9082a2a387e04",
     "core/tools/check-harness.mjs": "ddb66b41c8593112",
     "core/tools/check-instructions.mjs": "90650722f60c4227",
-    "core/tools/check-pr-record.mjs": "ca713f058374a491",
+    "core/tools/check-pr-record.mjs": "eb9a14c40f46f552",
     "core/tools/check-private.mjs": "299b7fe496a3cb4d",
     "core/tools/check-rules.mjs": "9485e8ed25511e9a",
     "core/tools/check-source-sizes.mjs": "7877c602ea9cee54",
