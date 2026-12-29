@@ -294,10 +294,14 @@ test('a session that may not run ps waits for what is left, and never works besi
 test('a worker whose group leader has gone is ended before the next run', async (t) => {
   const dir = folder(t),
     worker = join(dir, 'worker');
-  const parent = (path) =>
-    node(
-      `const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});const f=require('fs');f.writeFileSync(${JSON.stringify(worker)},String(c.pid));f.writeFileSync(${JSON.stringify(path)},String(process.pid));setInterval(()=>{},1000)`,
-    );
+  // the two files come in as arguments, not inside the code
+  const parent = (path) => [
+    ...node(
+      `const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});const f=require('fs');f.writeFileSync(process.argv[1],String(c.pid));f.writeFileSync(process.argv[2],String(process.pid));setInterval(()=>{},1000)`,
+    ),
+    worker,
+    path,
+  ];
   const child = await left(t, dir, parent);
   child.kill('SIGKILL');
   await new Promise((done) => ((child.exitCode ?? child.signalCode) ? done() : child.on('exit', done)));

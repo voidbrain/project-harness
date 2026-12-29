@@ -5,6 +5,7 @@
   "copied": {
     "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
     "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs",
+    "tools/library-styles.mjs": "angular/tools/library-styles.mjs",
     "tools/literal-colours.mjs": "angular/tools/literal-colours.mjs",
     "tools/instruction-angular.mjs": "angular/tools/instruction-angular.mjs",
     "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs"

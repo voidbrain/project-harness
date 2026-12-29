@@ -239,7 +239,9 @@ export const PAGES = [
         .flatMap((f) => {
           const text = here
             .read(f)
-            .replace(/<!--[\s\S]*?-->/g, '')
+            .split('<!--')
+            .map((part, i) => (i ? part.split('-->').slice(1).join('-->') : part))
+            .join('')
             .replace(/```[\s\S]*?```/g, '');
           return [
             ...(text.match(ID) ?? []).map((id) => [
