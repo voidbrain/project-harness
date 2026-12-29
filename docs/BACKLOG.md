@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 92.5 h agent + 1 h owner across 55 open steps of 11 features and 10 other records. Generated from the task files.
+**Remaining effort:** 79.5 h agent + 1 h owner across 55 open steps of 11 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 50 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 37 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-173-T01 — Hand-built interface parts are refused by default (Implemented; verification pending).
 
@@ -42,18 +42,18 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t08"></a>F-173-T08 — A source file over the budget fails unless it was known and did not grow | — | 0 h | 1 h | Implemented; verification pending | — | — | rules-enforced | PR #735 built |
 | 🟢 Small | <a id="f-173-t09"></a>F-173-T09 — A done bug or P1 record without its test or review fails | — | 0 h | 1 h | Implemented; verification pending | — | — | rules-enforced | PR #735 built |
 | 🟣 Very large | <a id="f-173-t10"></a>F-173-T10 — Each project answers for its own rules, with its checks on | — | 0 h | 12 h | Planned | — | [F-173-T20](#f-173-t20) | rules-enforced | — |
-| 🟡 Medium | <a id="f-173-t11"></a>F-173-T11 — A session that ends names the processes it leaves | — | 0 h | 2 h | Planned | — | — | rules-enforced | — |
-| 🟡 Medium | <a id="f-173-t12"></a>F-173-T12 — A scan refuses secrets, personal data and real places in every project | — | 0 h | 4 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t11"></a>F-173-T11 — A session that ends names the processes it leaves | 2 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built |
+| 🟢 Small | <a id="f-173-t12"></a>F-173-T12 — A scan refuses secrets, personal data and real places in every project | 4 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built |
 | 🟡 Medium | <a id="f-173-t13"></a>F-173-T13 — main and release tags are protected in every project, and check:rules sees it | — | 0 h | 2 h | Planned | — | — | rules-enforced | — |
-| 🟡 Medium | <a id="f-173-t14"></a>F-173-T14 — Unused exports and files fail in projects without Angular too | — | 0 h | 3 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t14"></a>F-173-T14 — Unused exports and files fail in projects without Angular too | 3 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #742 built |
 | 🟡 Medium | <a id="f-173-t15"></a>F-173-T15 — A step that waits on another repository's step from a master fails | — | 0 h | 2 h | Implemented; verification pending | — | — | rules-enforced | PR #735 built |
-| 🟡 Medium | <a id="f-173-t16"></a>F-173-T16 — Literal colours fail outside the token files | — | 0 h | 3 h | Planned | — | — | rules-enforced | — |
-| 🟡 Medium | <a id="f-173-t17"></a>F-173-T17 — A version on main without its tag fails after a day, and a branch from a stale clone is refused | — | 0 h | 2 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t16"></a>F-173-T16 — Literal colours fail outside the token files | — | 0 h | 3 h | Implemented; verification pending | — | — | rules-enforced | PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built |
+| 🟢 Small | <a id="f-173-t17"></a>F-173-T17 — A version on main without its tag fails after a day, and a branch from a stale clone is refused | 2 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #742 built |
 | 🟡 Medium | <a id="f-173-t18"></a>F-173-T18 — Coverage of the harness's own tools is measured and may not fall | — | 0 h | 2 h | Implemented; verification pending | — | — | rules-enforced | PR #735 built |
-| 🟡 Medium | <a id="f-173-t19"></a>F-173-T19 — The search for a near-copy also reads the backlogs of the other repositories | — | 0 h | 2 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t19"></a>F-173-T19 — The search for a near-copy also reads the backlogs of the other repositories | 2 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built |
 | 🟡 Medium | <a id="f-173-t20"></a>F-173-T20 — Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs | — | 0 h | 4 h | Planned | [F-173-T10](#f-173-t10) | [F-173-T21](#f-173-t21) | rules-enforced | PR #740 step planned |
 | 🟡 Medium | <a id="f-173-t21"></a>F-173-T21 — Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists | — | 0 h | 3 h | Planned | [F-173-T20](#f-173-t20) | — | rules-enforced | PR #740 step planned |
-| 🟣 Very large | **Total** | — | 0 h (0 of 21 steps recorded) | 50 h | 0 of 21 completed | | | | |
+| 🟣 Very large | **Total** | 13 h (5 of 21 steps) | 0 h (0 of 21 steps recorded) | 37 h | 0 of 21 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -62,7 +62,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built · F-173-T02: PR #735 built · F-173-T03: PR #735 built · F-173-T04: PR #735 built · F-173-T05: PR #735 built · F-173-T06: PR #735 built · F-173-T07: PR #735 built · F-173-T08: PR #735 built · F-173-T09: PR #735 built · F-173-T15: PR #735 built · F-173-T18: PR #735 built · F-173-T20: PR #740 step planned · F-173-T21: PR #740 step planned. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built · F-173-T02: PR #735 built · F-173-T03: PR #735 built · F-173-T04: PR #735 built · F-173-T05: PR #735 built · F-173-T06: PR #735 built · F-173-T07: PR #735 built · F-173-T08: PR #735 built · F-173-T09: PR #735 built · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built · F-173-T14: PR #742 built · F-173-T15: PR #735 built · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built · F-173-T17: PR #742 built · F-173-T18: PR #735 built · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built · F-173-T20: PR #740 step planned · F-173-T21: PR #740 step planned. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
@@ -1282,9 +1282,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-234-T01 — The test run removes the temporary folders it makes (Planned).
+💻 **→** Next: B-234-T01 — The test run removes the temporary folders it makes (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1296,7 +1296,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-234-t01"></a>B-234-T01 — The test run removes the temporary folders it makes | — | 0 h | 1 h | Planned | later-checks | PR #721 recorded |
+| 🟢 Small | <a id="b-234-t01"></a>B-234-T01 — The test run removes the temporary folders it makes | — | 0 h | 1 h | Implemented; verification pending | later-checks | PR #721 recorded; PR #733 opened by NERV from coding/b-234-t01-e0601329; PR #742 built |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -1306,7 +1306,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-234-T01: PR #721 recorded. — |
+| PR / evidence | Steps: B-234-T01: PR #721 recorded; PR #733 opened by NERV from coding/b-234-t01-e0601329; PR #742 built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
@@ -1337,7 +1337,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-149-t05"></a>F-149-T05 — Second weekly audit within the rule-load budgets | — | 0 h | 0.25 h | Planned | later-checks | 🤖 | — |
+| 🟢 Small | <a id="f-149-t05"></a>F-149-T05 — Second weekly audit within the rule-load budgets | — | 0 h | 0.25 h | Planned | later-checks | 🤖 | PR #734 opened by NERV from coding/f-149-t05-2d4e3ebe; PR #742 built |
 | 🟢 Small | **Total** | — | 0 h (0 of 5 steps recorded) | 0.25 h | 4 of 5 completed | | | |
 
 <details><summary>Done steps (4)</summary>
@@ -1358,7 +1358,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 · F-149-T03: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 · F-149-T04: PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17. — |
+| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 · F-149-T03: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 · F-149-T04: PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17 · F-149-T05: PR #734 opened by NERV from coding/f-149-t05-2d4e3ebe; PR #742 built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |

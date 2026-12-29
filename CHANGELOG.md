@@ -4,6 +4,19 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 16.0.0, 2026-12-29
+
+- **Five more rules are refused by a check** (F-173). Upgrade notes: [upgrades/16.md](docs/apply/upgrades/16.md), "16.0.0". Major: a project names its token files, public places and what stays although nothing uses it. Skills to re-read: apply-harness.
+
+- **`check-unused.mjs`** (`check:unused`) refuses an export or a source file nothing uses, in every stack (F-173-T14). Major.
+- **`check:conventions` refuses a literal colour** outside `conventions.tokenFiles`; `conventions.literalColours` lists today's files and only gets shorter (F-173-T16). Major.
+- **`check:overlap` also reads the other repositories' open steps** from the coordinator's index (`overlap.index`), knows this repository by its origin, and says when it could not look (F-173-T19). Minor.
+- **`left-processes.mjs`** names the processes a session leaves in its worktree, never the session itself (F-173-T11). Minor.
+- **In this repository**: `check:release` refuses a version left untagged for a day and a branch from a stale clone (F-173-T17); the test run keeps its temporary folders in one that goes when it ends (B-234-T01).
+
+- **`check-private.mjs` refuses a device serial** behind its label or `adb -s`, and an iPhone's identifier (F-173-T12). Minor.
+- **`check:private` is in the script lists** and in the CI of the Angular and solution templates, and it runs in this repository. Major.
+
 ## 15.0.0, 2026-12-29
 
 - **Every rule has something behind it, and every check is on** (F-173). Upgrade notes: [upgrades/15.md](docs/apply/upgrades/15.md), "15.0.0". Major: each project answers for its rules, re-copies its tools and switches its dormant checks on. Skills to re-read: apply-harness.

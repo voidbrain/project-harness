@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "15.0.0",
+  "version": "16.0.0",
   "stacks": [
     "core"
   ],
@@ -43,6 +43,8 @@
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
     "tools/guard.mjs": "core/tools/guard.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
+    "tools/check-unused.mjs": "core/tools/check-unused.mjs",
+    "tools/left-processes.mjs": "core/tools/left-processes.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
@@ -94,14 +96,41 @@
   "sourceSize": {
     "maxLines": 600
   },
+  "private": {
+    "places": [
+      {
+        "name": "Colosseum, Rome",
+        "lat": 41.8902,
+        "lng": 12.4922,
+        "km": 1
+      }
+    ],
+    "allow": [
+      {
+        "file": "docs/work/tasks/F-141-T03.json",
+        "kind": "e-mail address",
+        "count": 1,
+        "reason": "The name of a lock file, not an address"
+      },
+      {
+        "file": "tools/test-merge-train.mjs",
+        "kind": "e-mail address",
+        "count": 1,
+        "reason": "The name of a lock file, not an address"
+      }
+    ]
+  },
   "mainWorkflows": [
     "backlog-views.yml",
     "ci.yml",
+    "release-check.yml",
     "maintenance.yml"
   ],
   "coverage": {
     "summary": "coverage/coverage-summary.json",
-    "folders": ["core/tools/"],
+    "folders": [
+      "core/tools/"
+    ],
     "drop": 1,
     "enforce": true
   },

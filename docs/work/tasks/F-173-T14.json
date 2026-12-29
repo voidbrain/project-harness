@@ -4,9 +4,10 @@
   "parent": "F-173",
   "title": "Unused exports and files fail in projects without Angular too",
   "goal": "Replaced features leave nothing behind",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test first"
+    "A failing test first",
+    "2026-12-29, implemented: core/tools/check-unused.mjs, tests tools/test-check-unused.mjs; tried on four projects: one real leftover in nerv (fillRecap), nothing false"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,13 +25,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
     "reviewed": "2026-12-29",
-    "agentHours": 3
+    "agentHours": 0,
+    "estimateAgentHours": 3
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 742,
+      "note": "built"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

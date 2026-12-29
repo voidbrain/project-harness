@@ -4,9 +4,10 @@
   "parent": "B-234",
   "title": "The test run removes the temporary folders it makes",
   "goal": "The test run removes the temporary folders it makes",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "After the test run the temporary folder holds no new folder of ours, also when a test fails. Decided and written in the step: whether the template ships one preload for every project (one temporary folder for each test file's process, removed when it exits, as nerv:B-596 does in test/fixtures/temp-folder.ts), or each project keeps its own."
+    "After the test run the temporary folder holds no new folder of ours, also when a test fails. Decided and written in the step: whether the template ships one preload for every project (one temporary folder for each test file's process, removed when it exits, as nerv:B-596 does in test/fixtures/temp-folder.ts), or each project keeps its own.",
+    "Test: tools/test-temp-folder.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,14 @@
     {
       "pr": 721,
       "note": "recorded"
+    },
+    {
+      "pr": 733,
+      "note": "opened by NERV from coding/b-234-t01-e0601329"
+    },
+    {
+      "pr": 742,
+      "note": "built"
     }
   ],
   "areas": [
