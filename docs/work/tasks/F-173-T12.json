@@ -39,6 +39,10 @@
     {
       "pr": 735,
       "note": "the scan, without device serials"
+    },
+    {
+      "pr": 736,
+      "note": "opened by NERV from coding/f-173-t12-f96da482"
     }
   ],
   "areas": [
