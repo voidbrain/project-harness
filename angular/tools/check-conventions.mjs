@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { anyTypes, frameworkImports } from './convention-imports.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 // Framework-free folders (relative to the repo root) and the @angular/core names each may import, from .harness.json
@@ -163,38 +164,33 @@ const RULES = [
     'read signals before an optional-chained call in effect()',
   ],
 ];
-// B-204: where the TypeScript parser finds the type any; the word in a string, a comment or a template's markup is none.
-const anyTypes = (file) => {
-  if (file.endsWith('.html') || !/\bany\b/.test(text[file])) return [];
-  const source = ts.createSourceFile(file, text[file], ts.ScriptTarget.Latest, true);
-  const found = [];
-  const visit = (node) => {
-    if (node.kind === ts.SyntaxKind.AnyKeyword) found.push(node.getStart());
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return found;
+// A folder that is there at the root is meant from the root: src/ is not web/src/. Else a folder of that name anywhere.
+const inPure = (file, dir) =>
+  existsSync(join(root, dir))
+    ? fromRoot(file).startsWith(`/${dir}`)
+    : fromRoot(file).includes(`/${dir}`);
+const framework = (file) => {
+  for (const [dir, allowed] of PURE_DIRS)
+    if (inPure(file, dir))
+      for (const index of frameworkImports(text[file], allowed))
+        report(
+          file,
+          index,
+          `${dir} stays plain TypeScript${allowed.length ? ` (only ${allowed.join(' / ')} from @angular/core)` : ' (no Angular imports)'}`,
+        );
 };
+// a framework-free folder outside sourceDirs (a shared package) is held too, for this rule only
+for (const [dir] of PURE_DIRS)
+  for (const file of existsSync(join(root, dir)) ? walk(join(root, dir)) : [])
+    if (!app.includes(file)) {
+      text[file] ??= readFileSync(file, 'utf8');
+      framework(file);
+    }
 for (const file of app) {
   for (const [pattern, message] of RULES)
     for (const m of text[file].matchAll(pattern)) report(file, m.index, message);
-  for (const index of anyTypes(file)) report(file, index, 'avoid any; use unknown');
-  for (const [dir, allowed] of PURE_DIRS)
-    if (fromRoot(file).includes(`/${dir}`))
-      for (const m of text[file].matchAll(/import\s+([^;]*?)\s+from '@angular\/([^']+)'/g))
-        if (
-          m[2] !== 'core' ||
-          !/^\{[^}]*\}$/.test(m[1]) ||
-          m[1]
-            .slice(1, -1)
-            .split(',')
-            .some((n) => !allowed.includes(n.trim()))
-        )
-          report(
-            file,
-            m.index,
-            `${dir} stays plain TypeScript${allowed.length ? ` (only ${allowed.join(' / ')} from @angular/core)` : ' (no Angular imports)'}`,
-          );
+  for (const index of anyTypes(ts, file, text[file])) report(file, index, 'avoid any; use unknown');
+  framework(file);
   // injectable classes use inject(); plain classes (tool controllers, renderers) may take constructor parameters
   if (/@(Component|Directive|Injectable|Service|Pipe)\(/.test(text[file]))
     for (const m of text[file].matchAll(/constructor\((private|public|protected|readonly)\s/g))
