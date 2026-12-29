@@ -127,6 +127,12 @@ for (const [form, text] of Object.entries({
     assert.match(r.out, /a\.ts:1: real place/);
   });
 
+test('F-173-T12: a list of points counts each place once', (t) => {
+  const point = (n) => `{ "lat": 45.${'7123' + n}, "lon": 11.${'8123' + n} }`;
+  const r = project(t, { 'a.json': `[${point(1)}, ${point(2)}, ${point(3)}]\n` });
+  assert.equal(r.out.match(/real place/g).length, 3, r.out);
+});
+
 test('F-173-T12: a tailnet address and a committed .env are refused; their examples pass', (t) => {
   const r = project(t, { 'a.md': '100.' + '87.12.9\n', '.env': 'PORT=1\n' });
   assert.match(r.out, /a\.md:1: private network address/);

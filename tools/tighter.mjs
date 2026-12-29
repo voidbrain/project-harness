@@ -240,8 +240,10 @@ export function loosened(root, stamp) {
   const archives = existsSync(dir) ? readdirSync(dir).filter((f) => /^backlog-.*\.md$/.test(f)) : [];
   const all = (read) => archives.map((f) => read(`docs/archive/${f}`)).join('\n');
   out.push(...closedWithoutProof(all(main), all(here), exists));
-  // a new version of the harness brings its own files and answers
-  return before.stamp.version === stamp.version ? out : out.filter((p) => !/: (?:copied|rule) /.test(p));
+  // a new version of the harness brings its own files and answers, and its checks see more than the last ones did
+  return before.stamp.version === stamp.version
+    ? out
+    : out.filter((p) => !/: (?:copied|rule|unused\.allow|private\.(?:allow|places)) /.test(p));
 }
 
 /** The harness's files here are the harness's, byte for byte, or a named fork. */

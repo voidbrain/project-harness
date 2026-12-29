@@ -51,10 +51,10 @@ const INVENTED =
   /@(?:[\w-]+\.)*(?:example(?:\.(?:com|org|net))?|test|invalid|localhost|local|noreply\.github\.com|anthropic\.com)$|^(?:git|noreply|no-reply)@/i;
 // a latitude beside a longitude, at four decimals or finer (about ten metres)
 const PLACE =
-  /\blat(?:itude)?\b["']?\s*[:=]\s*(-?\d{1,2}\.\d{4,})[^\d]{0,40}?\b(?:lng|lon|long|longitude)\b["']?\s*[:=]\s*(-?\d{1,3}\.\d{4,})/gi;
+  /\blat(?:itude)?\b["']?\s*[:=]\s*(-?\d{1,2}\.\d{4,})[^\d{}]{0,40}?\b(?:lng|lon|long|longitude)\b["']?\s*[:=]\s*(-?\d{1,3}\.\d{4,})/gi;
 
 const FLIPPED =
-  /\b(?:lng|lon|long|longitude)\b["']?\s*[:=]\s*(-?\d{1,3}\.\d{4,})[^\d]{0,40}?\blat(?:itude)?\b["']?\s*[:=]\s*(-?\d{1,2}\.\d{4,})/gi;
+  /\b(?:lng|lon|long|longitude)\b["']?\s*[:=]\s*(-?\d{1,3}\.\d{4,})[^\d{}]{0,40}?\blat(?:itude)?\b["']?\s*[:=]\s*(-?\d{1,2}\.\d{4,})/gi;
 // a link to a map
 const MAP = /https?:\/\/\S*(?:map|geo)\S*?[@=/](-?\d{1,2}\.\d{4,})(?:,|%2C|\/|&\w+=)(-?\d{1,3}\.\d{4,})/gi;
 
