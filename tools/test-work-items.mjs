@@ -1361,6 +1361,13 @@ test('F-073: the summary has an Agent cell, and check:work lists steps with more
   writeFileSync(join(root, 'docs/BACKLOG.md'), out);
   const report = checkWorkItems(root);
   assert.deepEqual(report.mixedSteps, ['F-003-T02']);
+  // F-173-T23: it warned until 17; one actor per step is refused now
+  const run = spawnSync(process.execPath, [resolve('core/tools/work-items.mjs'), 'check'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /✗ 1 open step\(s\) have more than one actor.*F-003-T02/);
 });
 
 test('B-028: an implemented step the agent still verifies makes the Agent cell 🤖', (t) => {
