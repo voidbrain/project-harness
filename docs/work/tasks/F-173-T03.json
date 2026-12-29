@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-173-T03",
+  "parent": "F-173",
+  "title": "A check that is off says why, or fails",
+  "goal": "No setting or check stays dormant unseen",
+  "status": "implemented",
+  "acceptance": [
+    "Test: tools/test-rules-enforced.mjs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-rules.mjs",
+    "tools/test-rules-enforced.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}

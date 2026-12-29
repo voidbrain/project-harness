@@ -122,6 +122,12 @@ jobs:
       - name: Backlog records and layout
         run: npm run check:backlog
 
+      - name: Steps are valid and no list of them is stale (F-173)
+        run: npm run check:work
+
+      - name: No source file grows over the budget (F-173)
+        run: npm run check:source-sizes
+
       - name: Steps added or reworded are not near-copies of open steps (F-129)
         run: npm run check:overlap
 

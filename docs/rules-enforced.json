@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "open": 3,
+  "rules": {
+    "ebae4cae": {
+      "rule": "**Template files** (`core/`, `angular/`, `solution/`) versus this repository's o",
+      "by": "text"
+    },
+    "02ede8c2": {
+      "rule": "Scoped verification, when enabled: [verification selection](docs/agents/verifica",
+      "by": "text"
+    },
+    "904f8657": {
+      "rule": "A merge is not a release: the tag is.",
+      "by": "text"
+    },
+    "e882e1aa": {
+      "rule": "Read [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md) before writing template text or ",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "1223aed7": {
+      "rule": "A removed rule goes from every file that mentions it: no dead template text.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "45422927": {
+      "rule": "an audit covers template text, tools, procedure, the projects that apply it, and",
+      "by": "judgement",
+      "who": "the auditor, and the owner who reads the audit"
+    },
+    "9da804b6": {
+      "rule": "This block is `core/AGENTS.md`'s, word for word, plus the lines marked as this r",
+      "by": "check",
+      "check": "check:template",
+      "proof": "tools/test-rules.mjs"
+    },
+    "c8a2ddf5": {
+      "rule": "A copied tool is verified with this repository's own fixtures and contract check",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-rules-enforced.mjs"
+    },
+    "a489f016": {
+      "rule": "In this repository, \"every project\" means `core/`, `angular/` and `solution/` (a",
+      "by": "check",
+      "check": "check:template",
+      "proof": "tools/test-rules-enforced.mjs"
+    },
+    "3117e5e6": {
+      "rule": "Update affected records in the same PR and run `npm run check:backlog`.",
+      "by": "check",
+      "check": "check:pr-record",
+      "proof": "tools/test-pr-record.mjs"
+    },
+    "0f686193": {
+      "rule": "On its own, in this repository: tag and publish the release on `main` after its ",
+      "by": "open",
+      "step": "F-173-T17"
+    },
+    "db92201f": {
+      "rule": "the template clone is behind, ahead of or unreachable from GitHub: pull or push ",
+      "by": "open",
+      "step": "F-173-T17"
+    },
+    "c9375ceb": {
+      "rule": "Asks first, in this repository: moving a published tag.",
+      "by": "open",
+      "step": "F-173-T13"
+    }
+  },
+  "without": {
+    "c63a033c": "This repository has no interface; the rule is for the projects that have one",
+    "31e3ebe1": "This repository has no interface; the rule is for the projects that have one",
+    "ae693b13": "Kept in this repository by its own CI step \"Format, lint and tooling\"; the line is in \"Checks before you finish\" of the template only"
+  }
+}

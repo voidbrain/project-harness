@@ -131,7 +131,9 @@ function reached(root, scripts) {
       const called = new RegExp(
         `npm (?:run(?:-script)? (?:-s |--silent )*${plain}|${name === 'test' ? '(?:-s )?(?:test|t)' : '(?!)'})(?![\\w:-])`,
       );
-      if (names.has(name) || !called.test(run)) continue;
+      // a step may call the script's command itself: node tools/check-audits.mjs --github
+      const direct = /^node \S+/.test(command) && run.split('\n').some((l) => `${l} `.includes(`${command} `));
+      if (names.has(name) || !(called.test(run) || direct)) continue;
       names.add(name);
       run += `\n${command}`;
       more = true;
@@ -266,7 +268,8 @@ export function dormant(root, stamp) {
   // a bundle (check:fast) is as good as its parts: each of them has its own line here
   const bundle = (command) => /^(?:npm run [^&|;]+)(?:&& npm run [^&|;]+)+$/.test(command);
   for (const [name, command] of Object.entries(scripts))
-    if (name.startsWith('check:') && !bundle(command)) on[name] = names.has(name);
+    // check:harness reads the template's clone, which CI has not; what CI can see of it is changedCopies, below
+    if (name.startsWith('check:') && name !== 'check:harness' && !bundle(command)) on[name] = names.has(name);
   const off = stamp.off ?? {};
   const problems = [];
   const say = (text) => problems.push(`.harness.json: ${text}`);

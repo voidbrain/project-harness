@@ -2830,7 +2830,7 @@ test('check-backlog: every record has visible recap and estimates, with long act
     assert.notEqual(check(bad).code, 0);
 });
 
-test('check-backlog: a bug or P1 record made done here names its failing-first test or review; both only warn', (t) => {
+test('check-backlog: a bug or P1 record made done here names its failing-first test or review, or it fails (F-173-T09)', (t) => {
   const dir = tmp(t);
   cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
   const record = (id, priority, evidence) =>
@@ -2840,10 +2840,12 @@ test('check-backlog: a bug or P1 record made done here names its failing-first t
     return run(dir, 'check-backlog.mjs');
   };
   let r = check(record('B-001', '🔶 P2', ''), record('F-002', '🔺 P1', ''), record('F-003', '🔶 P2', ''));
-  assert.equal(r.code, 0);
-  assert.match(r.out, /! B-001: a done bug names its failing-first test/);
-  assert.match(r.out, /! F-002: a done P1 record cites its independent review/);
-  assert.doesNotMatch(r.out, /F-003/);
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /B-001: a done bug names its failing-first test/);
+  r = check(record('F-002', '🔺 P1', ''));
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /F-002: a done P1 record cites its independent review/);
+  assert.equal(check(record('F-003', '🔶 P2', '')).code, 0);
   r = check(
     record('B-001', '🔺 P1', '; Test: tools/test-x.mjs; Review: code-review skill, two findings fixed'),
     record('B-004', '🔶 P2', '; No test: device-only, checked by hand'),
@@ -2853,17 +2855,14 @@ test('check-backlog: a bug or P1 record made done here names its failing-first t
   assert.doesNotMatch(r.out, /^! /m);
   // the bold label form counts; a placeholder does not, nor a mention outside the evidence cells (the Next action above)
   assert.doesNotMatch(check(record('B-001', '🔶 P2', '; **Test:** tools/test-x.mjs')).out, /^! /m);
-  assert.match(
-    check(record('B-001', '🔶 P2', '; Test: …'), record('F-002', '🔺 P1', '; Review: <how>')).out,
-    /! B-001[\s\S]*! F-002/,
-  );
+  assert.match(check(record('B-001', '🔶 P2', '; Test: …')).out, /B-001: a done bug/);
+  assert.match(check(record('F-002', '🔺 P1', '; Review: <how>')).out, /F-002: a done P1/);
   write(dir, { 'docs/BACKLOG.md': '# Backlog\n\n' + record('B-001', '🔶 P2', '') });
-  assert.match(run(dir, 'check-backlog.mjs', [], { GITHUB_ACTIONS: 'true' }).out, /::warning title=Backlog::B-001/);
   // a record already done on the default branch was finished under older rules: not flagged
   git(dir, 'init', '-q', '-b', 'main');
   commitAll(dir, 'done before the rule');
   publish(t, dir);
-  assert.doesNotMatch(run(dir, 'check-backlog.mjs').out, /^! /m);
+  assert.equal(run(dir, 'check-backlog.mjs').code, 0);
 });
 
 test('check-backlog: an empty ledger passes; a table row of the wrong width fails', (t) => {

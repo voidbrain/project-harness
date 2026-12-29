@@ -1,14 +1,17 @@
 // F-108-T04 (ported from nerv): lists tracked source files over a line budget, so a file that keeps growing is seen
-// before it is hard to change. Warn only: it never fails the build. Off unless .harness.json has `sourceSize`:
+// before it is hard to change. Off unless .harness.json has `sourceSize`:
 //   maxLines  the budget (default 600)
 //   exclude   path prefixes to skip, e.g. generated code (`./` and backslashes are normalised)
+// F-173-T08: a file over the budget fails, unless docs/source-sizes.json ({ "<path>": lines }) had it when the check
+// began here, and then it fails when it grows. `--write` makes that list once, and later only lowers it.
 // It scans every tracked file with a source extension of the common stacks; files over 2 MB are skipped as generated.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|css|scss|html|py|go|rs|java|kt|swift|cs|rb|php)$/;
 export const DEFAULT_MAX_LINES = 600;
+export const SIZES = 'docs/source-sizes.json';
 
 const normalise = (prefix) => prefix.replace(/\\/g, '/').replace(/^\.\//, '');
 // A file this large is generated or bundled, not written: count it without reading it whole.
@@ -47,20 +50,42 @@ function main() {
     if (statSync(path).size > MAX_BYTES) throw new Error('too large'); // skipped like a deleted file
     return readFileSync(path, 'utf8');
   };
-  const long = longSourceFiles(files, read, { maxLines, exclude });
-  if (!long.length) {
-    console.log(`Source sizes: every tracked source file is ${maxLines} lines or fewer.`);
-    return;
+  // the harness's own copied tools are split in the harness, not here
+  const long = longSourceFiles(
+    files.filter((f) => !(f in (stamp.copied ?? {}))),
+    read,
+    { maxLines, exclude },
+  );
+  const known = existsSync(SIZES) ? JSON.parse(readFileSync(SIZES, 'utf8')) : null;
+  if (process.argv.includes('--write')) {
+    const kept = long.filter(({ path }) => !known || path in known);
+    const next = kept.map(({ path, lines }) => [path, known ? Math.min(lines, known[path]) : lines]);
+    writeFileSync(
+      SIZES,
+      `${JSON.stringify(Object.fromEntries(next.sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`,
+    );
   }
-  console.log(`! ${long.length} source file(s) over ${maxLines} lines (warn only):`);
-  for (const file of long) console.log(`  - ${file.path}: ${file.lines} lines`);
+  const allowed = existsSync(SIZES) ? JSON.parse(readFileSync(SIZES, 'utf8')) : {};
+  const grown = long.filter(({ path, lines }) => lines > (allowed[path] ?? maxLines));
+  for (const { path, lines } of grown)
+    console.error(
+      path in allowed
+        ? `${path}: ${lines} lines, ${allowed[path]} allowed (${SIZES}): split it, it only gets shorter`
+        : `${path}: ${lines} lines, over ${maxLines}: split it`,
+    );
+  if (grown.length) process.exitCode = 1;
+  else
+    console.log(
+      `Source sizes: ${long.length ? `${long.length} known file(s) over ${maxLines} lines, none grown` : `every tracked source file is ${maxLines} lines or fewer`}.`,
+    );
 }
 
 function safely() {
   try {
     main();
   } catch (e) {
-    console.log(`! Source sizes could not run (warn only): ${e.message.split('\n')[0]}`);
+    console.error(`Source sizes could not run: ${e.message.split('\n')[0]}`);
+    process.exitCode = 1;
   }
 }
 

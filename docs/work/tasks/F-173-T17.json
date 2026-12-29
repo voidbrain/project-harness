@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-173-T17",
+  "parent": "F-173",
+  "title": "A version on main without its tag fails after a day, and a branch from a stale clone is refused",
+  "goal": "The two warnings of check:harness about releases refuse",
+  "status": "planned",
+  "acceptance": [
+    "A failing test first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-harness.mjs",
+    "core/tools/guard.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "agent-speed"
+  ]
+}

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -358,4 +358,39 @@ test('F-173-T05: a rule of the harness that is gone or reworded says why', (t) =
     rules: { ...judged, [ruleId('Names are plain words.')]: { rule: 'N', ...names } },
   });
   assert.equal(check(t, { entry: names, files: { ...files, 'docs/rules-enforced.json': own } }).code, 0);
+});
+
+test('F-173-T03: a check that a step calls by its command runs; one with another ending does not', (t) => {
+  const at = (command) =>
+    check(t, {
+      entry: { ...names, check: 'check:lost' },
+      files: { '.github/workflows/ci.yml': `${CI}      - run: ${command}\n` },
+    }).out;
+  assert.doesNotMatch(at('node tools/check-lost.mjs --github'), /check:lost never runs/);
+  assert.match(at('node tools/check-lost.mjsx'), /check:lost never runs/);
+});
+
+// c8a2ddf5: a copied tool is verified with this repository's own fixtures.
+test('every tool of the harness is named by a test', () => {
+  const folder = fileURLToPath(new URL('.', import.meta.url));
+  const tests = readdirSync(folder)
+    .filter((f) => /^test-.*\.mjs$/.test(f))
+    .map((f) => readFileSync(join(folder, f), 'utf8'))
+    .join('\n');
+  const tools = readdirSync(join(folder, '../core/tools')).filter((f) => f.endsWith('.mjs'));
+  assert.deepEqual(
+    tools.filter((f) => !tests.includes(f)),
+    [],
+  );
+});
+
+// a489f016, F-173-T05: the lists a project compares itself with are this release's.
+test('the hashes and the rule lists that projects copy are fresh', async () => {
+  const { harnessLists } = await import('./harness-files.mjs');
+  for (const [path, text] of Object.entries(harnessLists()))
+    assert.equal(
+      readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
+      text,
+      `${path}: node tools/harness-files.mjs`,
+    );
 });
