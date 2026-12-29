@@ -83,7 +83,7 @@
   ],
   "files": {
     "angular/tools/axe-routes.mjs": "d33b7b93b4c76b5c",
-    "angular/tools/check-conventions.mjs": "e9e8b71744d1f34f",
+    "angular/tools/check-conventions.mjs": "781128dc2d52dd98",
     "angular/tools/convention-imports.mjs": "c4def696b9db3e97",
     "core/.claude/agents/design-reviewer.md": "a1567c0150778bf9",
     "core/.claude/agents/mechanical-reviewer.md": "9eb2bf128ef7f987",
