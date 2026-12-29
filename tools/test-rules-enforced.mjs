@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -318,4 +319,43 @@ test('F-173-T04: a bug step is finished only with its test, or why none can show
   assert.equal(run().code, 0, run().out);
   bug('B-002-T01', 'closed', 'No test: only the printer shows it');
   assert.equal(run().code, 0, run().out);
+});
+
+// F-173-T05: the harness's files and rules are changed in the harness, not in one project.
+test('F-173-T05: a copied file changed here is refused, unless it is a fork with its reason', (t) => {
+  const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+  const list = (version = '15.0.0') => ({
+    'tools/harness-files.json': JSON.stringify({ version, files: { 'core/tools/check-names.mjs': hash('same\n') } }),
+  });
+  const mine = (change) =>
+    stamp({ version: '15.0.0', copied: { 'tools/check-names.mjs': 'core/tools/check-names.mjs' }, ...change });
+  const run = (text, change, version) =>
+    check(t, { entry: names, files: { ...mine(change), ...list(version), 'tools/check-names.mjs': text } });
+  assert.equal(run('same\n').code, 0, run('same\n').out);
+  assert.match(run('other\n').out, /tools\/check-names\.mjs is the harness's, and was changed here/);
+  assert.equal(run('other\n', { forked: { 'tools/check-names.mjs': 'ours reads a queue' } }).code, 0);
+  assert.match(run('other\n', { forked: { 'tools/check-names.mjs': '' } }).out, /was changed here/);
+  assert.match(run('same\n', {}, '15.1.0').out, /harness-files\.json is of 15\.1\.0, and the project says 15\.0\.0/);
+});
+
+test('F-173-T05: a rule of the harness that is gone or reworded says why', (t) => {
+  const gone = 'Every bug has a test.';
+  const files = {
+    'tools/rules-enforced.json': JSON.stringify({
+      version: 1,
+      open: 0,
+      expected: [ruleId(gone), ruleId(SAFETY[0])],
+      rules: {},
+    }),
+  };
+  const r = check(t, { entry: names, files });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /a rule of the harness is gone or reworded/);
+  const own = JSON.stringify({
+    version: 1,
+    open: 0,
+    without: { [ruleId(gone)]: 'there is no code here' },
+    rules: { ...judged, [ruleId('Names are plain words.')]: { rule: 'N', ...names } },
+  });
+  assert.equal(check(t, { entry: names, files: { ...files, 'docs/rules-enforced.json': own } }).code, 0);
 });
