@@ -3217,6 +3217,11 @@
       "rule": "- **At most two PRs in CI** with `--one`: the one being merged and the next. Order",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
+    },
+    "23264d9a": {
+      "rule": "`tools/check-instructions.mjs` holds most of these checks; `--write` counts once",
+      "by": "text",
+      "why": "it says where the checks are; check:rules refuses a new breach by itself"
     }
   }
 }

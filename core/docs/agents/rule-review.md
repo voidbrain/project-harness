@@ -25,7 +25,7 @@ Read before you measure friction or consolidate rules; the agent-behaviour check
 - `{ "by": "text", "why": "it explains a word" }`: not an instruction.
 - An instruction that nobody checks and nobody judges is removed. `{ "by": "open", "why": "…" }` is counted by `openProcedures`, which only goes down.
 
-Most checks of these pages are the rules in `tools/check-instructions.mjs`, which `check:rules` runs. A rule reads what a branch changes, or counts what breaks it today in `docs/instruction-counts.json`; `node tools/check-instructions.mjs --write` takes in a new rule once, and after that a count only goes down.
+`tools/check-instructions.mjs` holds most of these checks; `--write` counts once what breaks a new one (`docs/instruction-counts.json`).
 
 Generated pages and the upgrade notes of a release are not read.
 

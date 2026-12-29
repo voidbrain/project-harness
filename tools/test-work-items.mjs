@@ -2423,7 +2423,7 @@ test('F-091: close archives the record under its day, closes its steps and rebui
   assert.ok(archive.startsWith('# Closed backlog — 2026\n\nClosed records.\n\n## Closed 2026-11-23'), 'old lines kept');
   const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
   assert.equal(step.status, 'closed');
-  assert.equal(step.effort.agentHours, 0);
+  assert.match(`${step.effort.agentHours} ${step.effort.basis}`, /^0 .*No actual: not measured\. Closed 2026-11-24\.$/);
   assert.doesNotMatch(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), /### .*F-001/);
   assert.equal(checkWorkItems(root).enabled, true);
 });
