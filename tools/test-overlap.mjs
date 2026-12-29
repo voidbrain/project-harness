@@ -182,7 +182,7 @@ test('F-173-T19: a near-copy of an open step in another repository is found thro
   ]);
   const r = run(root, '--all');
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stdout, /api:F-009-T01 and F-001-T01 look alike/);
+  assert.match(r.stdout, /F-001-T01 and api:F-009-T01 look alike/);
   assert.doesNotMatch(r.stdout, /F-010-T01/, 'a closed step is history');
   assert.doesNotMatch(r.stdout, /F-011-T01/, 'this repository is read from its own files');
 });
