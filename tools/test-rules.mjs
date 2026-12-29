@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ruleId, rulesOf } from '../core/tools/check-rules.mjs';
-import { ON } from './rules-fixture.mjs';
+import { answered, ON } from './rules-fixture.mjs';
 
 const core = fileURLToPath(new URL('../core/', import.meta.url));
 const agents = (extra = '') => `## Checks before you finish
@@ -30,25 +30,33 @@ function project(t, files) {
   const dir = mkdtempSync(join(tmpdir(), 'harness rules '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, 'tools'));
-  for (const f of ['check-rules.mjs', 'ci-commands.mjs', 'tighter.mjs'])
+  for (const f of ['check-rules.mjs', 'ci-commands.mjs', 'tighter.mjs', 'procedures.mjs'])
     cpSync(join(core, 'tools', f), join(dir, 'tools', f));
-  for (const [p, c] of Object.entries({
+  const all = {
     'AGENTS.md': agents(),
     'docs/BACKLOG-RULES.md': '# Rules\n\nClose a record once its checks pass.\n',
     ...files,
-  })) {
+  };
+  for (const [p, c] of Object.entries(all)) {
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     writeFileSync(join(dir, p), c);
   }
   // F-173-T02: every rule needs an answer; these tests are about where a rule stands.
   const rules = rulesOf(readFileSync(join(dir, 'AGENTS.md'), 'utf8'));
   const answers = Object.fromEntries(rules.map((rule) => [ruleId(rule), { rule, by: 'judgement', who: 'the owner' }]));
-  writeFileSync(join(dir, 'docs/rules-enforced.json'), JSON.stringify({ version: 1, open: 0, rules: answers }));
+  // F-173-T23: and so does every instruction of the pages this project reads as procedures
+  const read = (JSON.parse(all['.harness.json'] ?? '{}').rules?.procedures ?? ['docs/']).map((p) => p.split('*')[0]);
+  const pages = Object.entries(all).filter(
+    ([p]) => p.endsWith('.md') && p !== 'AGENTS.md' && read.some((start) => p.startsWith(start)),
+  );
+  writeFileSync(
+    join(dir, 'docs/rules-enforced.json'),
+    JSON.stringify({ version: 1, open: 0, rules: answers, procedures: answered(Object.fromEntries(pages)) }),
+  );
   // F-173-T03: and every setting is on; these tests are about "rules".
   const stamp = join(dir, '.harness.json');
   if (existsSync(stamp)) {
-    const all = ON;
-    writeFileSync(stamp, JSON.stringify({ ...all, ...JSON.parse(readFileSync(stamp, 'utf8')) }));
+    writeFileSync(stamp, JSON.stringify({ ...ON, ...JSON.parse(readFileSync(stamp, 'utf8')) }));
   }
   const r = spawnSync(process.execPath, [join(dir, 'tools', 'check-rules.mjs')], { cwd: dir, encoding: 'utf8' });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };

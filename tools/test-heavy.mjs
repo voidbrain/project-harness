@@ -1,0 +1,234 @@
+// F-173-T25: one heavy run on a machine at a time. Run with: npm run test:tools.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { isHeavy } from '../core/tools/heavy.mjs';
+import { checkToolCall } from '../core/tools/guard.mjs';
+
+const tool = resolve('core/tools/heavy.mjs');
+const folder = (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'harness heavy '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+};
+const env = (dir) => ({
+  ...process.env,
+  HARNESS_HEAVY_LOCK: join(dir, 'lock'),
+  HARNESS_HEAVY: '',
+  CI: '',
+  GITHUB_ACTIONS: '',
+});
+
+test('what is heavy: a suite, a build, a browser run; not one test file, nor a look at the options', () => {
+  for (const line of [
+    'npm test',
+    'npm run build',
+    'npm run -s check:fast',
+    'npm run test:tools',
+    'nice -n 10 npm run test:browser',
+    'node --test',
+    'node --test test/*.test.ts',
+    'node --import ./a.mjs --test test/a.test.ts test/b.test.ts',
+    'node_modules/.bin/ng build',
+    'ng test bricks --watch=false',
+    'node_modules/.bin/playwright test e2e/a.spec.ts',
+    // found by the reader of 18.0.0
+    'npm --prefix app test',
+    'npm -w web run build',
+    'pnpm --filter web test',
+    'yarn workspace web test',
+    'yarn vitest',
+    'pnpm exec playwright test',
+    'npm exec vitest',
+    'npx playwright test',
+    'env CI=1 ng test',
+    'node --test test',
+  ])
+    assert.equal(isHeavy(line.split(' ')), true, line);
+  for (const line of [
+    'node --test test/a.test.ts',
+    'node --test --test-timeout=60000 test/a.test.ts',
+    'node --test --test-name-pattern a test/a.test.ts',
+    'node --test test/a.mjs',
+    'node --import ./a.mjs --test test/a.mjs',
+    'npm --prefix test run lint',
+    'npm run lint',
+    'npm run build --help',
+    'ng version',
+    'playwright --version',
+    'node tools/heavy.mjs -- npm test',
+    'git commit -m test',
+  ])
+    assert.equal(isHeavy(line.split(' ')), false, line);
+});
+
+test('the guard refuses a heavy run outside the queue and names the command that passes', () => {
+  const call = (command) =>
+    checkToolCall(resolve('.'), { tool_name: 'Bash', tool_input: { command }, cwd: resolve('.') }, {}).filter(
+      (f) => f.rule === 'heavy-run',
+    );
+  assert.match(call('cd /x && npm run test:tools')[0].message, /node tools\/heavy\.mjs -- npm run test:tools/);
+  assert.equal(call("bash -c 'npm test'").length, 1);
+  // the command it names is one that runs: npx and an assignment stay in it
+  assert.match(call('npx playwright test')[0].message, /heavy\.mjs -- npx playwright test/);
+  assert.match(call('CI=1 ng test')[0].message, /heavy\.mjs -- env CI=1 ng test/);
+  assert.deepEqual(call('node tools/heavy.mjs -- npm run test:tools'), []);
+  assert.deepEqual(call('HARNESS_GUARD_ALLOW=heavy-run npm test'), []);
+});
+
+test('two heavy runs never overlap, and each gives its own exit code', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log');
+  const work = (name, code) =>
+    `const f=require('fs');f.appendFileSync(${JSON.stringify(log)},'+${name}');setTimeout(()=>{f.appendFileSync(${JSON.stringify(log)},'-${name}');process.exit(${code})},400)`;
+  const run = (name, code) =>
+    new Promise((done) =>
+      spawn(process.execPath, [tool, '--', process.execPath, '-e', work(name, code)], { env: env(dir) }).on(
+        'exit',
+        done,
+      ),
+    );
+  assert.deepEqual(await Promise.all([run('a', 0), run('b', 3)]), [0, 3]);
+  assert.match(readFileSync(log, 'utf8'), /^(\+a-a\+b-b|\+b-b\+a-a)$/);
+  assert.equal(existsSync(join(dir, 'lock', 'now')), false);
+});
+
+const node = (code) => [process.execPath, '-e', code];
+const start = (dir, command, more = {}) => {
+  const child = spawn(process.execPath, [tool, '--', ...command], { env: { ...env(dir), ...more } });
+  let said = '';
+  child.stderr.on('data', (d) => (said += d));
+  child.ended = new Promise((done) => child.on('exit', done));
+  child.said = () => said;
+  return child;
+};
+const until = async (what, ms = 15_000) => {
+  for (const end = Date.now() + ms; Date.now() < end; await new Promise((d) => setTimeout(d, 50))) if (what()) return;
+  assert.fail(`did not happen: ${what}`);
+};
+const write = (path, text) => `require('fs').appendFileSync(${JSON.stringify(path)},${JSON.stringify(text)});`;
+const said = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
+
+test('a place left by a run that ended is taken over; what runs inside a run, and CI, do not wait', async (t) => {
+  const dir = folder(t),
+    now = join(dir, 'lock', 'now');
+  mkdirSync(now, { recursive: true });
+  writeFileSync(join(now, 'run.json'), JSON.stringify({ pid: 2 ** 30, command: 'gone', key: 'k' }));
+  assert.equal(await start(dir, node('')).ended, 0);
+  mkdirSync(now);
+  writeFileSync(join(now, 'run.json'), JSON.stringify({ pid: process.pid, command: 'this test', key: 'k' }));
+  assert.equal(await start(dir, node(''), { HARNESS_HEAVY: 'k' }).ended, 0);
+  assert.equal(await start(dir, node(''), { GITHUB_ACTIONS: 'true' }).ended, 0);
+  assert.equal(existsSync(now), true);
+});
+
+test('CI=1 or a made-up HARNESS_HEAVY does not skip the line', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log');
+  const first = start(dir, node(`${write(log, 'a')}setTimeout(()=>{${write(log, 'A')}},800)`));
+  await until(() => said(log) === 'a');
+  await Promise.all([
+    start(dir, node(write(log, 'b')), { CI: '1' }).ended,
+    start(dir, node(write(log, 'b')), { HARNESS_HEAVY: '1' }).ended,
+    first.ended,
+  ]);
+  assert.equal(said(log), 'aAbb');
+});
+
+test('first come, first served; --list says who runs and who waits', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log'),
+    go = join(dir, 'go');
+  const list = () =>
+    JSON.parse(spawnSync(process.execPath, [tool, '--list', '--json'], { env: env(dir), encoding: 'utf8' }).stdout);
+  assert.deepEqual(list(), { running: null, waiting: [] });
+  const all = [
+    start(dir, node(`setInterval(()=>{if(require('fs').existsSync(${JSON.stringify(go)}))process.exit()},50)`)),
+  ];
+  await until(() => list().running?.group);
+  for (const name of ['1', '2', '3']) {
+    all.push(start(dir, node(write(log, name))));
+    await until(() => list().waiting.length === Number(name));
+  }
+  assert.match(all[2].said(), /1 before this one/);
+  writeFileSync(go, '');
+  await Promise.all(all.map((c) => c.ended));
+  assert.equal(said(log), '123');
+  assert.deepEqual(list(), { running: null, waiting: [] });
+});
+
+test('a killed dispatcher keeps its place while what it started still works', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log');
+  const first = start(dir, node(`${write(log, 'a')}setTimeout(()=>{${write(log, 'A')}},1500)`));
+  await until(() => said(log) === 'a');
+  first.kill('SIGKILL');
+  await first.ended;
+  assert.equal(await start(dir, node(write(log, 'b'))).ended, 0);
+  assert.equal(said(log), 'aAb');
+});
+
+test('a waiting run that is stopped leaves the line', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log');
+  const first = start(dir, node(`${write(log, 'a')}setTimeout(()=>{},1200)`));
+  await until(() => said(log) === 'a');
+  const second = start(dir, node(write(log, 'b')));
+  await until(() => /Waiting/.test(second.said()));
+  second.kill('SIGTERM');
+  assert.equal(await second.ended, 143);
+  await first.ended;
+  assert.equal(said(log), 'a');
+  assert.deepEqual(readdirSync(join(dir, 'lock', 'line')), []);
+});
+
+test('what a run leaves in the background ends with it, and a run over its time is stopped', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log');
+  const background = `const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});c.unref();require('fs').writeFileSync(${JSON.stringify(log)},String(c.pid))`;
+  assert.equal(await start(dir, node(background)).ended, 0);
+  assert.throws(() => process.kill(Number(said(log)), 0));
+  const late = start(dir, node('setInterval(()=>{},1000)'), { HARNESS_HEAVY_MINUTES: '0.01' });
+  assert.equal(await late.ended, 124);
+  assert.match(late.said(), /Stopped after 0\.01 minutes/);
+});
+
+test('where it cannot write it runs at once and says so; it deletes nothing it did not make', async (t) => {
+  const dir = folder(t),
+    file = join(dir, 'file'),
+    old = join(dir, 'old');
+  writeFileSync(file, '');
+  const run = start(dir, node(''), { HARNESS_HEAVY_LOCK: join(file, 'lock') });
+  assert.equal(await run.ended, 0);
+  assert.match(run.said(), /Not in line/);
+  mkdirSync(old);
+  writeFileSync(join(old, 'mine'), 'x');
+  assert.equal(await start(dir, node(''), { HARNESS_HEAVY_LOCK: old }).ended, 0);
+  assert.equal(said(join(old, 'mine')), 'x');
+});
+
+test('stopping the run stops what it runs', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log');
+  const child = spawn(
+    process.execPath,
+    [
+      tool,
+      '--',
+      process.execPath,
+      '-e',
+      `require('fs').writeFileSync(${JSON.stringify(log)},String(process.pid));setInterval(()=>{},1000)`,
+    ],
+    { env: env(dir) },
+  );
+  for (let i = 0; i < 100 && !(existsSync(log) && readFileSync(log, 'utf8')); i++)
+    await new Promise((d) => setTimeout(d, 100));
+  const pid = Number(readFileSync(log, 'utf8'));
+  child.kill('SIGTERM');
+  await new Promise((done) => child.on('exit', done));
+  assert.throws(() => process.kill(pid, 0), 'what it ran has ended');
+  assert.equal(existsSync(join(dir, 'lock', 'now')), false);
+});

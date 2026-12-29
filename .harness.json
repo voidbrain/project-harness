@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "17.0.1",
+  "version": "18.0.0",
   "protectedTags": "v*",
   "stacks": [
     "core"
@@ -47,6 +47,8 @@
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/check-switches.mjs": "core/tools/check-switches.mjs",
     "tools/tighter.mjs": "core/tools/tighter.mjs",
+    "tools/heavy.mjs": "core/tools/heavy.mjs",
+    "tools/procedures.mjs": "core/tools/procedures.mjs",
     "tools/check-unused.mjs": "core/tools/check-unused.mjs",
     "tools/left-processes.mjs": "core/tools/left-processes.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
