@@ -30,15 +30,30 @@ export const frameworkImports = (text, allowed) =>
     )
     .map((m) => m.index);
 
-/** Where an injectable class takes what it needs in its constructor; a plain class (a renderer, a tool) may. */
-const injectedByConstructor = (text) =>
-  /@(Component|Directive|Injectable|Service|Pipe)\(/.test(text)
-    ? [
-        ...text.matchAll(
-          /constructor\([^{]*?(?:\b(?:private|public|protected|readonly)\s|@Inject\()/g,
-        ),
-      ].map((m) => m.index)
-    : [];
+const BUILT = /^(Component|Directive|Injectable|Service|Pipe)$/;
+/** Where a class the framework builds takes something in its constructor; a plain class beside it may (F-173-T27). */
+function injectedByConstructor(ts, file, text) {
+  if (!/constructor\s*\(\s*[^)\s]/.test(text) || file.endsWith('.html')) return [];
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const found = [];
+  const built = (node) =>
+    (ts.canHaveDecorators(node) ? (ts.getDecorators(node) ?? []) : []).some(
+      ({ expression: e }) => ts.isCallExpression(e) && BUILT.test(e.expression.getText()),
+    );
+  const visit = (node) => {
+    if (ts.isClassLike(node) && built(node))
+      for (const m of node.members)
+        if (ts.isConstructorDeclaration(m) && m.parameters.length) found.push(m.getStart());
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+/** A config that names JavaScript files alone: there is no place to write a type in them. */
+const javascriptOnly = (config) => {
+  const files = /"include":\s*\[([^\]]*)\]/.exec(config)?.[1].match(/"[^"]+"/g) ?? [];
+  return files.length > 0 && files.every((f) => /\.[mc]?js"$/.test(f));
+};
 const tsconfigs = (root, dir) =>
   (existsSync(join(root, dir)) ? readdirSync(join(root, dir)) : [])
     .filter((f) => /^tsconfig.*\.json$/.test(f))
@@ -55,7 +70,7 @@ export function looseTypes(root, typescriptMajor) {
     )
       out.push(`${f}: "strict": true is needed`);
     for (const [, off] of config.matchAll(/"(strict\w*|noImplicitAny)":\s*false/g))
-      out.push(`${f}: ${off} is off`);
+      if (off !== 'noImplicitAny' || !javascriptOnly(config)) out.push(`${f}: ${off} is off`);
   }
   return out;
 }
@@ -63,7 +78,7 @@ export function looseTypes(root, typescriptMajor) {
 /** What only the shape of a file tells: each place with what is wrong there. */
 export const shapes = (ts, file, text) => [
   ...anyTypes(ts, file, text).map((index) => [index, 'avoid any; use unknown']),
-  ...injectedByConstructor(text).map((index) => [
+  ...injectedByConstructor(ts, file, text).map((index) => [
     index,
     'use inject() instead of constructor injection',
   ]),

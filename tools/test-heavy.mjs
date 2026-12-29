@@ -46,6 +46,11 @@ test('what is heavy: a suite, a build, a browser run; not one test file, nor a l
     'npx playwright test',
     'env CI=1 ng test',
     'node --test test',
+    'bunx vitest',
+    'bunx --bun vitest run',
+    'pnpx playwright test',
+    'bun x vitest',
+    'npx --yes vitest',
   ])
     assert.equal(isHeavy(line.split(' ')), true, line);
   for (const line of [
@@ -77,6 +82,32 @@ test('the guard refuses a heavy run outside the queue and names the command that
   assert.match(call('CI=1 ng test')[0].message, /heavy\.mjs -- env CI=1 ng test/);
   assert.deepEqual(call('node tools/heavy.mjs -- npm run test:tools'), []);
   assert.deepEqual(call('HARNESS_GUARD_ALLOW=heavy-run npm test'), []);
+});
+
+test('the guard refuses a variable that skips the line, before the command or exported ahead of it', () => {
+  const rules = (command) =>
+    checkToolCall(resolve('.'), { tool_name: 'Bash', tool_input: { command }, cwd: resolve('.') }, {}).map(
+      (f) => f.rule,
+    );
+  const run = 'node tools/heavy.mjs -- npm test';
+  for (const line of [
+    `GITHUB_ACTIONS=true ${run}`,
+    `env HARNESS_HEAVY=1-2 ${run}`,
+    `HARNESS_HEAVY_LOCK=/tmp/mine ${run}`,
+    `export GITHUB_ACTIONS=1 && ${run}`,
+    `export HARNESS_HEAVY="1-2"; cd /x; ${run}`,
+    `bash -c 'GITHUB_ACTIONS=1 ${run}'`,
+    `GITHUB_ACTIONS=1; export GITHUB_ACTIONS; ${run}`,
+    'GITHUB_ACTIONS=1 npm test',
+  ])
+    assert.ok(rules(line).includes('heavy-run'), line);
+  for (const line of [
+    `GITHUB_ACTIONS= ${run}`,
+    `HARNESS_HEAVY_MINUTES=10 ${run}`,
+    'GITHUB_ACTIONS=true node --test test/a.test.ts',
+    `git commit -m "GITHUB_ACTIONS=1 is refused" && ${run}`,
+  ])
+    assert.deepEqual(rules(line), [], line);
 });
 
 test('two heavy runs never overlap, and each gives its own exit code', async (t) => {
@@ -153,7 +184,7 @@ test('first come, first served; --list says who runs and who waits', async (t) =
     all.push(start(dir, node(write(log, name))));
     await until(() => list().waiting.length === Number(name));
   }
-  assert.match(all[2].said(), /1 before this one/);
+  await until(() => /1 before this one/.test(all[2].said()));
   writeFileSync(go, '');
   await Promise.all(all.map((c) => c.ended));
   assert.equal(said(log), '123');
@@ -169,6 +200,90 @@ test('a killed dispatcher keeps its place while what it started still works', as
   await first.ended;
   assert.equal(await start(dir, node(write(log, 'b'))).ended, 0);
   assert.equal(said(log), 'aAb');
+});
+
+// F-173-T26, the leftovers of the second reader of 18.0.0. SECONDS is how long a run may be silent.
+const quick = { HARNESS_HEAVY_SILENT_SECONDS: '1' };
+const forever = (path) =>
+  node(`require('fs').writeFileSync(${JSON.stringify(path)},String(process.pid));setInterval(()=>{},1000)`);
+// one that ended under a parent that stands still is still listed, as a zombie
+const gone = (pid) =>
+  /^(Z.*)?$/.test(spawnSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' }).stdout.trim());
+/** Ends a dispatcher and what it started, also when the test fails. The number is read while its file is there. */
+const killed = (t, child, path) => {
+  let pid = 0;
+  const look = setInterval(() => (pid ||= Number(said(path))), 50);
+  t.after(() => {
+    clearInterval(look);
+    child.kill('SIGKILL');
+    try {
+      if (pid > 1) process.kill(-pid, 'SIGKILL'); // -0 would be this test's own group
+    } catch {
+      /* it has ended */
+    }
+  });
+};
+
+test('what a killed dispatcher started is stopped by the next in line once its time is over', async (t) => {
+  const dir = folder(t),
+    pid = join(dir, 'pid');
+  const first = start(dir, forever(pid), { HARNESS_HEAVY_MINUTES: '0.05' });
+  killed(t, first, pid);
+  await until(() => said(pid) && JSON.parse(said(join(dir, 'lock', 'now', 'run.json')) || '{}').group);
+  first.kill('SIGKILL');
+  assert.equal(await start(dir, node(''), quick).ended, 0);
+  assert.equal(gone(Number(said(pid))), true);
+});
+
+test('a process group whose number was given to somebody else is left alone', async (t) => {
+  const dir = folder(t),
+    pid = join(dir, 'pid'),
+    now = join(dir, 'lock', 'now');
+  const other = spawn(process.execPath, forever(pid).slice(1), { detached: true, stdio: 'ignore' });
+  killed(t, other, pid);
+  await until(() => said(pid));
+  mkdirSync(now, { recursive: true });
+  const old = { pid: 2 ** 30, command: 'gone', key: 'k', until: Date.now() - 1000, group: other.pid };
+  for (const started of ['Mon Jan  5 10:00:00 2026', undefined]) {
+    mkdirSync(now, { recursive: true });
+    writeFileSync(join(now, 'run.json'), JSON.stringify({ ...old, started }));
+    assert.equal(await start(dir, node(''), quick).ended, 0);
+    assert.equal(gone(other.pid), false);
+  }
+});
+
+test('a dispatcher that stands still (SIGSTOP) does not hold the line after its time', async (t) => {
+  const dir = folder(t),
+    pid = join(dir, 'pid');
+  const first = start(dir, forever(pid), { HARNESS_HEAVY_MINUTES: '0.05' });
+  killed(t, first, pid);
+  await until(() => said(pid) && JSON.parse(said(join(dir, 'lock', 'now', 'run.json')) || '{}').group);
+  first.kill('SIGSTOP');
+  assert.equal(await start(dir, node(''), quick).ended, 0);
+  assert.equal(gone(Number(said(pid))), true);
+});
+
+test('a waiter that stands still is passed, and has its turn when it goes on', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log'),
+    go = join(dir, 'go');
+  const first = start(
+    dir,
+    node(`setInterval(()=>{if(require('fs').existsSync(${JSON.stringify(go)}))process.exit()},50)`),
+  );
+  await until(() => existsSync(join(dir, 'lock', 'now', 'run.json')));
+  const second = start(dir, node(write(log, '2')), quick);
+  t.after(() => second.kill('SIGKILL'));
+  await until(() => /Waiting/.test(second.said()));
+  second.kill('SIGSTOP');
+  const third = start(dir, node(write(log, '3')), quick);
+  await until(() => /Waiting/.test(third.said()));
+  writeFileSync(go, '');
+  await first.ended;
+  assert.equal(await third.ended, 0);
+  second.kill('SIGCONT');
+  assert.equal(await second.ended, 0);
+  assert.equal(said(log), '32');
 });
 
 test('a waiting run that is stopped leaves the line', async (t) => {
