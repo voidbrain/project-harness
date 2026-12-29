@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T22",
+  "parent": "F-173",
+  "title": "The guard protects a fixed folder on Windows too",
+  "goal": "A folder named in guard.fixedFolders is refused on every system",
+  "status": "implemented",
+  "acceptance": [
+    "Found by NERV's Windows tests on 2026-12-29: the guard let an edit of the install folder through, because it compared paths with a hand-written \"/\"",
+    "Test: tools/test-guard-primary.mjs refuses such a comparison in every copied tool; NERV's Windows job tries the rule itself"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/guard.mjs",
+    "core/tools/left-processes.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h agent",
+    "basis": "Built 2026-12-29.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 746,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}
