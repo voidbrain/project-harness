@@ -1,11 +1,9 @@
-// F-173-T02 (owner 2026-12-29: "what's the point of making rules if then nothing enforces them", "we must check that
-// rules are enforced and applied, and we must enforce that", "i dont want to go back to this next month again"):
-// check-rules refuses a rule that nothing stands behind, and a check that never runs. Run with: npm run test:tools.
+// F-173-T02: check-rules refuses a rule that nothing stands behind, and a check that never runs. npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
