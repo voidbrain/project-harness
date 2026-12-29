@@ -8,7 +8,8 @@
   "acceptance": [
     "A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both.",
     "2026-12-26, implemented in angular/tools/check-conventions.mjs, test first (tools/test-tools.mjs), on branch coding/job-b-215-t01-fd898248; the new test could not run in the job sandbox (git init is refused there), so CI is its first run.",
-    "2026-12-28, review in a fresh context, repaired with a failing test first: a barrel that cannot be followed was also named for its own functions and constants, and export type * from was still skipped. Tried on copies of six projects: only NERV gets new lines, five types behind one barrel, on a registry check it has not adopted yet (nerv:F-245-T01)"
+    "2026-12-28, review in a fresh context, repaired with a failing test first: a barrel that cannot be followed was also named for its own functions and constants, and export type * from was still skipped. Tried on copies of six projects: only NERV gets new lines, five types behind one barrel, on a registry check it has not adopted yet (nerv:F-245-T01)",
+    "2026-12-29, verified on main: angular/tools/check-conventions.mjs:465-480 follows export [type] * from through nested barrels and cycles (seen set) and names a barrel it cannot follow; tools/test-tools.mjs:4255 (nested, cyclic, unfollowable) and :4292 (no false names, export type *) cover both. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
