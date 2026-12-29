@@ -1,5 +1,5 @@
 {
-  "version": "16.0.0",
+  "version": "16.0.1",
   "core": [
     "core/.claude/agents/design-reviewer.md",
     "core/.claude/agents/mechanical-reviewer.md",
@@ -163,7 +163,7 @@
     "core/tools/reconcile-draft.mjs": "06cf21d827e0c391",
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
     "core/tools/rule-load.mjs": "4902f11d3d585330",
-    "core/tools/rules-enforced.json": "5e0cd5c0ab4afe4a",
+    "core/tools/rules-enforced.json": "fd543a673afe9dd1",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "96900bca83d0975d",
     "core/tools/test-timing-reporter.mjs": "f667f4e7a41c03c5",
