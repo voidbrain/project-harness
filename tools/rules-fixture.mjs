@@ -31,7 +31,9 @@ export const judged = Object.fromEntries(
 export const step = (status) => JSON.stringify({ id: 'F-001-T01', status });
 
 export const gitIn = (dir, ...args) =>
-  spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args]);
+  spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
+    maxBuffer: 256 * 1024 * 1024,
+  });
 // no main branch to compare with: a run on GitHub looks like one here
 export const tooled = (dir, args = [], env = {}) =>
   spawnSync(process.execPath, [join(dir, 'tools/check-rules.mjs'), ...args], {
