@@ -15,7 +15,7 @@ Part of the [harness procedure](../../APPLY.md). Read when you copy the tools an
 - **Checks added in 11.1.0** (F-107, F-108; copy each tool, add its script, run the CI ones in CI):
   - `check:conflict-markers`: fails on a tracked `<<<<<<<` / `=======` / `>>>>>>>` block; skips binary files and a Markdown fence whose info string has `conflict-example`. CI.
   - `check:pr-record`: fails a pull request whose number no record, task `prs`, authored `docs/BACKLOG.md` or `docs/archive/*.md` names. Only a bare `#N` or a link to this repository's `/pull/N` (from `GITHUB_REPOSITORY`) counts; `other#N` does not, but a bare `#N` after a word and a space ("coordinator #42") still does. Skips pushes, runs with no pull request and bot authors. Never run it on `pull_request_target`: the checkout is the base branch, so the record is not there. CI.
-  - `check:source-sizes`: lists tracked source files over `sourceSize.maxLines` (default 600), skipping `sourceSize.exclude` prefixes; warn only, off without `sourceSize`. Local.
+  - `check:source-sizes`: fails on a tracked source file over `sourceSize.maxLines` (default 600), unless `docs/source-sizes.json` had it and it did not grow (`--write` makes that list, then only lowers it); it skips `sourceSize.exclude` prefixes and copied tools. In CI.
   - `deps:install`: `npm ci` in a worktree, refusing a linked `node_modules`. Local.
   - `tools/test-timing-reporter.mjs`: an optional `node --test` reporter writing per-file timing and unfinished tests (format in its header).
   - `check:tooling` also fails on a workflow action not pinned to a commit SHA (since 12.0.0); `tooling.pins: "warn"` only warns, as 11.1.0 did. Pin each action as [reconcile.md](reconcile.md), "Updating GitHub Actions pins", says.
