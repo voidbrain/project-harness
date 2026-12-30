@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "One check of every page of every app: narrow, long words, keyboard, colours, words for people",
   "goal": "What the owner sees at once is seen by a check first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 38 times all checks were green and the page was wrong; 73 layouts were cut or covered, 25 colours, 11 lost keyboard or focus, 16 showed names of the code",
     "One browser check, shared by all projects with an interface: every route, in each language, at 390, 768 and 1440 px, light and dark, with long words: nothing wider than the page, nothing cut or covered",
@@ -13,12 +13,19 @@
     "No number of a record and no name of the code in a text for the owner",
     "Its pictures go to the reviewer of the look (nerv F-256-T20), who judges what no check can: does it look like the approved picture",
     "One tool with settings for each project, no copy written by hand; a page left out has its reason",
-    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "2026-12-30, built on coding/f-173-t48-b4e42d0a as 18.4.0: angular/tools/page-check.mjs with page-probes.mjs and page-settings.mjs, the settings `pages` in .harness.json, the rule pages-checked (a route left out has its reason), the CI artifact page-pictures with index.json for the reviewer of the look, and the section \"Every page\" of angular-checks.md. Test: tools/test-page-check.mjs. Still to do: an independent reader approves the tool and its rule (nobody has read it yet); the first run in a real browser, because the tests use jsdom, which draws nothing, and this repository has no browser suite; nerv F-256-T20 takes the pictures from the artifact."
   ],
   "dependsOn": [],
   "resources": [
-    "angular/tools/check-conventions.mjs",
-    "core/docs/agents/behaviour-checks.md"
+    "angular/tools/page-check.mjs",
+    "angular/tools/page-probes.mjs",
+    "angular/tools/page-settings.mjs",
+    "angular/tools/instruction-angular.mjs",
+    "angular/docs/agents/angular-checks.md",
+    "angular/docs/agents/angular.md",
+    "angular/.github/workflows/ci.yml",
+    "tools/test-page-check.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -32,16 +39,21 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "8 h agent",
-    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "estimate": "1 h agent remaining",
+    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement. Remaining: the independent reading and what the first run in a real browser shows.",
     "reviewed": "2026-12-30",
-    "agentHours": 8
+    "agentHours": 1,
+    "baselineAgentHours": 8
   },
   "category": "code",
   "prs": [
     {
       "pr": 776,
       "note": "recorded"
+    },
+    {
+      "pr": 788,
+      "note": "opened by NERV from coding/f-173-t48-b4e42d0a"
     }
   ],
   "areas": [

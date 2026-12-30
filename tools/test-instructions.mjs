@@ -13,6 +13,7 @@ import {
   FLOW,
   HOME,
   R,
+  STAMP,
   REVIEW,
   SCENES,
   T,
@@ -155,6 +156,11 @@ const CASES = {
   'length-unit': [{ 'src/app/a.ts': 'const t = `<i [style.width]="wide()"></i>`;\nclass A { wide = signal(3); }\n' }],
   'axe-per-route': [
     { 'src/app/app.routes.ts': "export const routes = [\n  { path: 'shop' },\n  { path: 'bank' },\n];\n" },
+    { 'e2e/a.spec.ts': 'nothing\n' },
+  ],
+  'pages-checked': [
+    { '.harness.json': json({ ...STAMP, pages: undefined }) },
+    { '.harness.json': json({ ...STAMP, pages: { ...STAMP.pages, routes: [] } }) },
     { 'e2e/a.spec.ts': 'nothing\n' },
   ],
 };
