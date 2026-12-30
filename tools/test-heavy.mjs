@@ -471,13 +471,13 @@ test('stopping the run stops what it runs', async (t) => {
   assert.equal(existsSync(join(dir, 'lock', 'now')), false);
 });
 
-/** A machine whose load and free memory the test says. */
-const machine = (dir, load, memory) => {
+/** A machine whose busy part and free memory (both in %) the test says. */
+const machine = (dir, busy, memory) => {
   const os = join(dir, 'os.mjs');
   writeFileSync(
     os,
     `import os from 'node:os'; import { syncBuiltinESMExports } from 'node:module';
-os.loadavg = () => [${load}, 0, 0]; os.availableParallelism = () => 10; syncBuiltinESMExports();`,
+let n = 0; os.cpus = () => [{ times: { idle: ++n * (100 - ${busy}), user: n * ${busy} } }]; syncBuiltinESMExports();`,
   );
   const bin = join(dir, 'bin');
   mkdirSync(bin, { recursive: true });
@@ -503,7 +503,7 @@ test('a small run goes beside a big one while the machine has room; a second big
   const dir = folder(t),
     log = join(dir, 'log'),
     go = join(dir, 'go'),
-    room = machine(dir, 2, 80);
+    room = machine(dir, 40, 80);
   const big = start(
     dir,
     node(`setInterval(()=>{if(require('fs').existsSync(${JSON.stringify(go)}))process.exit()},50)`),
@@ -521,21 +521,21 @@ test('a small run goes beside a big one while the machine has room; a second big
 });
 
 test('at most two small runs go beside, and none on a busy machine or one short of memory', mac, async (t) => {
-  for (const [load, memory] of [
-    [7, 80],
-    [2, 20],
+  for (const [busy, memory] of [
+    [80, 80],
+    [40, 20],
   ]) {
     const dir = folder(t),
       log = join(dir, 'log'),
-      room = machine(dir, load, memory);
-    const big = start(dir, node(`${write(log, 'b')}setTimeout(()=>{${write(log, 'B')}},1200)`), room);
+      room = machine(dir, busy, memory);
+    const big = start(dir, node(`${write(log, 'b')}setTimeout(()=>{${write(log, 'B')}},4000)`), room);
     await until(() => said(log) === 'b');
     await Promise.all([start(dir, small(dir, 'a', write(log, 'a')), room).ended, big.ended]);
-    assert.match(said(log), /^bBa+$/, `load ${load}, memory ${memory}`);
+    assert.match(said(log), /^bBa+$/, `busy ${busy}, memory ${memory}`);
   }
   const dir = folder(t),
     go = join(dir, 'go'),
-    room = machine(dir, 2, 80);
+    room = machine(dir, 40, 80);
   const hold = `const { existsSync } = require('fs'); const at = new Int32Array(new SharedArrayBuffer(4)); while (!existsSync(${JSON.stringify(go)})) Atomics.wait(at, 0, 0, 50);`;
   const all = [
     start(dir, node(`setInterval(()=>{if(require('fs').existsSync(${JSON.stringify(go)}))process.exit()},50)`), room),
