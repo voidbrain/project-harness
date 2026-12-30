@@ -74,8 +74,16 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   if (st.plant) rgit('update-ref', 'refs/heads/' + st.plant[0], st.plant[1]);
   const none = { nodes: [] };
   console.log(JSON.stringify({ data: { repository: { issues: none, discussions: none, pullRequests: { nodes: [{ number: 100 + trains() }] } } } }));
+} else if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('dequeuePullRequest'))) {
+  // \`queue\`: the base branch has a merge queue; a PR's id is its number as text
+  const id = a.find((x) => x.startsWith('id=')).slice(3);
+  log('dequeue ' + id);
+  st.prs[id].inQueue = false;
+  save();
+  console.log(JSON.stringify({ data: { dequeuePullRequest: { mergeQueueEntry: null } } }));
 } else if (a[0] === 'api' && a[1] === 'graphql') {
-  console.log(JSON.stringify({ data: { repository: { pullRequest: { isMergeQueueEnabled: false, isInMergeQueue: false } } } }));
+  const n = (a.find((x) => x.startsWith('n=')) ?? '').slice(2);
+  console.log(JSON.stringify({ data: { repository: { pullRequest: { id: n, isMergeQueueEnabled: !!st.queue, isInMergeQueue: !!st.prs[n]?.inQueue } } } }));
 } else if (a[0] === 'api' && a[1].includes('/contents/.harness.json?ref=main')) {
   if (st.settings === 'error') { process.stderr.write('HTTP 502: Bad Gateway'); process.exit(1); }
   if (!st.settings) { process.stderr.write('gh: Not Found (HTTP 404)'); process.exit(1); }
@@ -132,6 +140,13 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   save();
 } else if (a[1] === 'merge') {
   const p = st.prs[a[2]];
+  if (st.queue) {
+    // with a merge queue a merge only queues the PR
+    log('queue ' + a[2]);
+    p.inQueue = true;
+    save();
+    process.exit(0);
+  }
   log('merge ' + a[2]);
   p.state = 'MERGED';
   if (p.train) {
