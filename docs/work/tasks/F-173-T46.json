@@ -2,17 +2,21 @@
   "version": 1,
   "id": "F-173-T46",
   "parent": "F-173",
-  "title": "A repair is closed only when the same fault was looked for everywhere, and it says of which kind it is",
+  "title": "A repair ends only after the whole loop: cause, repair, looked for everywhere, and something that keeps it away",
   "goal": "A repaired fault does not come back in another place or another project",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 40 of 45 kinds of the solution's core and 28 records of the other projects came back, mostly because the repair and its test cover only the place that broke",
+    "Owner 2026-12-30: \"see there is a problem -> find cause -> solve -> check if already / other projects -> think if needs / can apply a permanent solution: a check, script, a rule, a procedure ... this is what i think continous improvement\". These five are the loop, in this order, for every trouble and not only for a bug record: a repair made in passing, a finding of a role, a queue that stood, a word of the owner that something is wrong",
+    "Each repair answers five short lines: Trouble; Cause, as measured and not guessed, or \"not known\" with who looks further; Repair; Looked for elsewhere; Kept away by. The last one names the first of these that can do it: a check that refuses it, a script or skill that does it right, a role that sees it, a rule or a procedure with who judges; or \"nothing\", with the reason. The tool `npm run new` asks for them",
+    "The pull request of a repair is refused by check:rules without these lines or a record that has them; a change that repairs nothing says so in one word. What the check cannot judge, whether the cause is the real one, the second model that reads the pull request answers",
     "A bug record names its kind from one shared list of causes; a kind that is missing is added there. `npm run new -- record` proposes it and shows the earlier records of that kind with their repairs",
     "It closes only with \"Looked for elsewhere\": the search that was made, the projects it covers, what was found, and the shared check that refuses the kind, or why no machine can and who judges. check:rules refuses the closing without it",
     "A second record of a kind that has a check reopens that check: its test must show why it did not see it",
     "The kinds and their returns are counted in the live index, for nerv F-256-T51",
     "The owner ordered it on 29 December (\"a repair closes the door\"); this is what enforces the \"everywhere\"",
-    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "Tried on the repairs of 2026-12-30: ten drafts that stopped the queues, eight installs that failed after the approval, a press answered with \"Not applied\", a rule that refused what NERV itself told its jobs to write. Each has its five lines"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +37,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "6 h agent",
+    "estimate": "8 h agent",
     "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 6
+    "agentHours": 8
   },
   "category": "code",
   "prs": [
