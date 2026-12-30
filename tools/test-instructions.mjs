@@ -117,6 +117,11 @@ const CASES = {
   'doc-length': [{ 'README.md': 'line\n'.repeat(201) }],
   'doc-shipped-only': [{ 'README.md': '# Invented\n\nSoon (F-001-T02).\n' }],
   'own-folder-path': [{ 'docs/a.md': `see ${HOME}x\n` }],
+  'page-names-exist': [
+    { 'README.md': '# Invented\n\nRun `node tools/gone.mjs` first.\n' },
+    { 'docs/agents/shop.md': 'Then\n\n`npm run gone`.\n' },
+    { 'AGENTS.md': '# Rules\n\nRead [the guide](docs/gone.md).\n' },
+  ],
   'skill-source': [
     { '.claude/skills/apply-harness/SKILL.md': '---\nname: apply-harness\n---\n' },
     { '.claude/skills/shop/SKILL.md': '---\nname: shop\nsource: https://example.com/shop\n---\n' },
