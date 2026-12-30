@@ -321,7 +321,7 @@ test('an app whose routes are not found is told so, never counted as 0; the file
     "import { provideRouter } from '@angular/router';\nexport const routes = [\n  { path: 'shop', component: Shop },\n];\n";
   const files = { ...E2E, 'web/src/app.ts': app, 'web/src/main.ts': 'bootstrapApplication(App);\n' };
   const none = looked('routes-read', files, only('/shop'));
-  assert.match(none.said, /no routes file is found.*pageCheck\.routesIn/);
+  assert.match(none.said, /no routes file is found.*pageCheck\.routesIn.*, together with the page check/);
   for (const rule of ['pages-checked', 'axe-per-route'])
     assert.match(looked(rule, files, only('/shop')).idle, /no routes file is found/, rule);
   const named = { pageCheck: { ...SETTINGS, routes: ['/shop'], routesIn: 'web/src/app.ts' } };

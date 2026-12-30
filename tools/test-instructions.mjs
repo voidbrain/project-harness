@@ -19,6 +19,7 @@ import {
   T,
   broken,
   effort,
+  git,
   json,
   names,
   problems,
@@ -238,6 +239,29 @@ test('what stood before is counted, only goes down, and a new rule is taken in o
   assert.match(warnings.join(), /has 1 now, 2 listed: node tools\/check-instructions\.mjs --write/);
   put(dir, { 'docs/a.md': `${HOME}x\n`.repeat(3) });
   assert.match(instructionProblems(dir, undefined, { write: true }).join(), /\(3, 2 allowed\) \[own-folder-path\]/);
+});
+
+test('routes that are not found are counted once and left; their file is named together with the page check', (t) => {
+  const app =
+    "import { provideRouter } from '@angular/router';\nexport const routes = [\n  { path: 'shop' },\n];\nprovideRouter(routes);\n";
+  const checked = BASE['e2e/a.spec.ts'];
+  const stamp = (pageCheck) => ({ '.harness.json': json({ ...STAMP, pageCheck, verification: { fullJob: 'full' } }) });
+  // the project after its upgrade: the finding stands in the list, and the two other rules have found nothing
+  const known = { 'routes-read': { 'web/src/app.ts': 1 }, 'pages-checked': {}, 'axe-per-route': {} };
+  const main = { 'src/app/app.routes.ts': 'export {};\n', 'web/src/app.ts': app, [COUNTS]: json(known) };
+  const said = (change, e2e) => {
+    const dir = broken(t, [], { ...main, ...stamp(undefined), 'e2e/a.spec.ts': 'nothing\n' });
+    put(dir, { 'src/app/app.routes.ts': null });
+    git(dir, 'add', '-A');
+    git(dir, 'commit', '-qm', 'main');
+    git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    put(dir, { ...change, ...(e2e ? { 'e2e/a.spec.ts': e2e } : {}) });
+    return instructionProblems(dir, undefined, { write: true });
+  };
+  assert.deepEqual(said({ 'docs/a.md': 'More.\n' }), [], 'left in the list');
+  const named = { ...STAMP.pageCheck, routesIn: 'web/src/app.ts' };
+  assert.deepEqual(names(said(stamp({ routesIn: 'web/src/app.ts' }))), ['axe-per-route', 'pages-checked']);
+  assert.deepEqual(said(stamp(named), checked), []);
 });
 
 test('an effect reads its signals before a guard', () => {
