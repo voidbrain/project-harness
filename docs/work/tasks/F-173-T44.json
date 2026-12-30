@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-173-T44",
+  "parent": "F-173",
+  "title": "A document or drawing outside the project is refused when it is saved, and when an answer points the owner to it",
+  "goal": "What the owner is given to read or see always stands in NERV or in its project",
+  "status": "planned",
+  "acceptance": [
+    "saving a document, drawing or picture outside every repository of the solution and outside the folder the project names for private notes is refused, and the refusal names the right place: docs/design/<record>/, docs/decisions/, the record, or the private folder. Test: tools/test-inside-only.mjs",
+    "an answer to the owner that names such a file by its path is stopped before it ends, once, with what to do; after the file is moved the answer goes out. Test: tools/test-inside-only.mjs",
+    "throwaway files of a job stay allowed in the temporary folder as long as no answer points to them; a file the owner put or named there is no finding. Test: tools/test-inside-only.mjs",
+    "the guard says it cannot tell, and lets the work go on, when it cannot read the answer or the settings; it never stops an answer twice for the same file. Test: tools/test-inside-only.mjs",
+    "the folder for private notes and the repositories of the solution are project settings; without them the rule covers the project alone. Test: tools/test-inside-only.mjs",
+    "Test: tools/test-inside-only.mjs, committed failing first",
+    "Owner 2026-12-30: \"still using out of nerv folders\", then \"alert and stop if outside?\" A decision row and a daily look existed or were planned; an agent had still shown the owner a picture from a temporary folder an hour after agreeing not to.",
+    "The daily look of nerv:F-256-T47 finds what passes here. NERV's own private folder is ~/.nerv/private-notes, never in Git."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/guard.mjs",
+    "tools/guard.mjs",
+    "tools/test-inside-only.mjs",
+    "core/docs/agents/skills.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
