@@ -4,9 +4,10 @@
   "parent": "F-173",
   "title": "A rule with nothing behind it fails",
   "goal": "Each rule names its check, the person who judges it, or the open step that will answer",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Test: tools/test-rules-enforced.mjs"
+    "Test: tools/test-rules-enforced.mjs",
+    "2026-12-30, read by a reader who did not build it, closed: the gaps of 2026-12-29 are gone. Tried in a copy of a core project with this release: a rule as a paragraph, as a table row and in docs/agents/areas.md is refused, and so is a \"judgement\" where the harness has a check (tools/tighter.mjs; tools/test-tighter.mjs, tools/test-rules-review.mjs). Draft #747 would have reopened it"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

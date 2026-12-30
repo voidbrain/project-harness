@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.3.0, 2026-12-30
+
+- **A new project can start green** (F-173-T32, T34, T35): `core/.github/workflows/ci.yml` is the CI of a project without Angular, and `check:template` keeps its checks and the Angular one's alike. `check:switches` runs in a job of its own, which becomes a required check once `main` is protected; both workflows run `check:source-sizes`, which they left out. `core/.harness.json` lists every file a project receives and switches its checks on. A test takes the template into an empty repository and runs each command of its first pull request.
+- **A line that says a step is closed goes with its status** (B-236): `check:rules` refuses a branch that writes "closed as …", "superseded" or "Nothing is left to check." in a step that was implemented already and leaves it so.
+- **Two instructions that were only judged have a check** (F-173-T26): where a pull request goes, and the method and result of a verification. A reader keeps the rest.
+- `npm run new -- record` and `step` name the scripts, tools, skills and agents that may do it already (F-173-T21). A review dated one day ahead of UTC counts (F-173-T36). `worktree:sweep` says when jobs leave folders and no job database is there (F-173-T07). The join checklist names a job as GitHub does, and the primary checkout when it runs in a worktree (F-173-T33).
+- Upgrade notes: [upgrades/18-3.md](docs/apply/upgrades/18-3.md). Skills to re-read: apply-harness. Minor.
+
 ## 18.2.0, 2026-12-30
 
 - **The lander asks before it merges** (F-173-T31, asked by NERV): with `landing.mergeCheck` set to a local service, `merge-when-green.mjs` asks it of every pull request just before each merge. A no, or no answer, keeps that one out with its reason (exit 6), and the others land. The base branch's setting counts, wherever the lander starts; settings it cannot read stop it. Unset, it says so once and merges as before.

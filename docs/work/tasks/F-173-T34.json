@@ -4,10 +4,11 @@
   "parent": "F-173",
   "title": "The template's own list of copied files is complete",
   "goal": "A new project passes check:rules with the .harness.json it was given",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen 2026-12-30: core/.harness.json does not list .github/workflows/backlog-views.yml and .github/dependabot.yml under copied, and holds defaults that check:rules refuses in a new project",
-    "A test compares the list with the files of core/ that a project receives, and runs check:rules on a project made of the template alone"
+    "A test compares the list with the files of core/ that a project receives, and runs check:rules on a project made of the template alone",
+    "2026-12-30, built from draft #759: the list is complete, its checks are on, and `check:rules` takes `.github/dependabot.yml` as `adapted` and asks for `backlog-views.yml` only where views are built. Test: tools/test-core-stamp.mjs, tools/test-rules-review.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
   "prs": [
