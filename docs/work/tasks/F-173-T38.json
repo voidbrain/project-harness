@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T38",
+  "parent": "F-173",
+  "title": "One form of acceptance line that a script can close by, written by new.mjs and asked by check:work",
+  "goal": "Every new code step can be closed by proof, and each line says who or what checks it",
+  "status": "planned",
+  "acceptance": [
+    "Each acceptance line of a new code step has one of three forms. (a) `<what is true>. Test: <test file>`, as F-173-T27 has it, where what is true is, word for word, the name of a test in that file: `An empty row is dropped. Test: test/table.test.mjs`. (b) `Test: <test file>`, beside at least one line of form a. (c) `Read by the owner: <what>` or `Read by an independent reader: <what>`",
+    "new.mjs step writes form a from --proves \"<what is true>\" --test <test file> and form c from --read-by; new.mjs accept writes `<date>, implemented: <test file>`. Free text for a new code step is refused, with the three forms in the message",
+    "check:work refuses a code step that this branch adds in another form, and one it sets to implemented while a line of form a names no test that plainly runs: a literal name followed by its function, no skip in any form, not inside an if. Steps on main keep their text",
+    "The reader of test names is one file for both ends: testNames of coordinator:B-056 (src/closing-proof.mjs) moves into the copied tools, and the coordinator then imports the copy",
+    "A test file is what check:rules takes for one (TEST_FILE), so this repository's tools/test-*.mjs count too; one without named tests cannot carry form a and says so",
+    "The bug rule (F-173-T04) accepts form a and b as the test it asks for; step-fields.md and the upgrade note show the three forms",
+    "Test: tools/test-closing-form.mjs, committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/**",
+    "tools/**",
+    "core/docs/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
