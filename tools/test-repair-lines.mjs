@@ -78,3 +78,29 @@ test('kept away by names a check, script, skill, role, rule or procedure, or "no
     [],
   );
 });
+
+test('"nothing" needs who judges beside the reason', () => {
+  const r = readRepairLines(page({ 'Kept away by': 'nothing, because no machine can see a wrong price.' }));
+  assert.match(r.problems.join('\n'), /Kept away by.*who judges/);
+});
+
+test('a line that goes on below its label is read whole', () => {
+  const text = page({
+    'Who handles it': 'the cart owner role;\n  the release lead role takes over when it does not move in two days.',
+    Cause: '\n  Measured: the basket sums its rows twice.',
+  });
+  const r = readRepairLines(text);
+  assert.deepEqual(r.problems, []);
+  assert.match(r.lines.Cause, /^Measured/);
+  // the next paragraph is none of it
+  assert.match(
+    readRepairLines(`${page({ 'Kept away by': '' })}\n\nOther text.`).problems.join(),
+    /Kept away by: line empty/,
+  );
+});
+
+test('a form that nobody filled in is empty: a comment, dots, a dash, a word that puts it off', () => {
+  for (const none of ['<!-- what went wrong -->', '…', '...', '-', 'TODO', 'TBD.', 'tbd', '?', 'n/a'])
+    assert.match(readRepairLines(page({ Trouble: none })).problems.join('\n'), /Trouble: line empty/, none);
+  assert.equal(readRepairLines(`<!--\n${page()}\n-->`).problems.length, 8);
+});

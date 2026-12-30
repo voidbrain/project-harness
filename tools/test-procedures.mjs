@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { instructionsOf, instructionId, procedureAnswers } from '../core/tools/procedures.mjs';
 
 const PAGE = `# Invented page
@@ -174,4 +175,22 @@ test('the shared open count is compared with main in a new version too; only a n
   project((r) => assert.match(r.problems.join(), rose), { ...at, beforeShared });
   project((r) => assert.deepEqual(r.problems, []), { ...at, beforeShared, isNew: () => true });
   project((r) => assert.deepEqual(r.problems, []), { ...at, beforeShared: { ...beforeShared, openProcedures: 1 } });
+});
+
+test('every instruction on a page that projects copy has its answer in the file they copy with it', () => {
+  const given = JSON.parse(readFileSync(new URL('../core/tools/rules-enforced.json', import.meta.url), 'utf8'));
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const missing = ['core', 'angular', 'solution'].flatMap((stack) => {
+    const { copied = {} } = JSON.parse(
+      readFileSync(join(root, stack, stack === 'core' ? '.harness.json' : '.harness.fragment.json'), 'utf8'),
+    );
+    return Object.values(copied)
+      .filter((f) => /\/docs\/(?:agents|backlog)\/[^/]+\.md$|\/BACKLOG-RULES\.md$/.test(f))
+      .flatMap((f) =>
+        instructionsOf(readFileSync(join(root, f), 'utf8'))
+          .filter(({ text }) => !(instructionId(text) in given.procedures))
+          .map(({ text }) => `${f}: ${text.slice(0, 60)}`),
+      );
+  });
+  assert.deepEqual(missing, []);
 });
