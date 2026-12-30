@@ -25,6 +25,10 @@ export function lostErrors(text) {
     if (/^\s*(?:\/\/|\/?\*)/.test(text.slice(text.lastIndexOf('\n', m.index) + 1))) continue;
     const beside = text.slice(m.index + m[0].length).split('\n', 1)[0];
     if ((`${body}\n${beside}`.match(COMMENT) ?? []).join(' ').match(/\p{L}{2,}/gu)?.length >= REASON) continue;
+    // a promise that is let go has its reason on the comment line above, too
+    const above = text.slice(0, m.index).split('\n').at(-2) ?? '';
+    if (m[0].startsWith('.') && /^\s*(?:\/\/|\/?\*)/.test(above) && above.match(/\p{L}{2,}/gu)?.length >= REASON)
+      continue;
     n++;
   }
   return n;

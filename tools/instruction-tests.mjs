@@ -5,6 +5,9 @@ import { isOwn } from './instruction-code.mjs';
 
 const TEST =
   /(?:^|\/)(?:tests?|e2e|__tests__|cypress|playwright)\/.*\.[cm]?[jt]sx?$|(?:^|\/)test-[^/]*\.[cm]?[jt]s$|[.-](?:spec|test|e2e|cy|fixtures?)\.[cm]?[jt]sx?$/;
+// a program that stands in for a slow one is slow on purpose; a test of it is a test
+const STANDS_IN = /(?:^|\/)(?:fake|stub|mock)-[^/]*$/;
+const ITS_TEST = /\.(?:spec|test|e2e|cy)\.[cm]?[jt]sx?$/;
 const SOME = String.raw`(?!0\s*[,)])`; // no time at all is a turn of the event loop
 const TIMER = String.raw`(?:\w+\.)?setTimeout\(\s*(?:\w+|\(\)\s*=>\s*\w+\(\))\s*,\s*`;
 const PAUSE = String.raw`new Promise(?:<[^>]*>)?\(\s*(?:function\s*)?\(?\s*\w+\s*\)?\s*(?:=>)?\s*\{?\s*(?:return\s+)?${TIMER}`;
@@ -65,6 +68,14 @@ function polls(lines, at, column) {
   }
   return false;
 }
+/** Whether a place on a line stands in a text that began on that line. */
+function quoted(line, column) {
+  let open = '';
+  for (let i = 0; i < column; i++)
+    if (line[i] === '\\') i++;
+    else if (open ? line[i] === open : /['"`]/.test(line[i])) open = open ? '' : line[i];
+  return open !== '';
+}
 /** The fixed waits of a test file: each one's line. */
 export function fixedWaits(source) {
   const text = source.replace(/^[ \t]*(?:\/\/.*|\/\*[\s\S]*?\*\/)/gm, '');
@@ -74,7 +85,7 @@ export function fixedWaits(source) {
       const before = text.slice(0, m.index).split('\n');
       return { line: before.length - 1, column: before.at(-1).length };
     })
-    .filter(({ line, column }) => !polls(lines, line, column))
+    .filter(({ line, column }) => !quoted(lines[line], column) && !polls(lines, line, column))
     .map(({ line }) => lines[line].trim());
 }
 
@@ -85,7 +96,7 @@ export const TESTS = [
     counted: true,
     find: (here) =>
       here.files
-        .filter((f) => TEST.test(f))
+        .filter((f) => TEST.test(f) && !(STANDS_IN.test(f) && !ITS_TEST.test(f)))
         .filter(isOwn(here))
         .flatMap((f) =>
           fixedWaits(here.read(f)).map((line) => [
