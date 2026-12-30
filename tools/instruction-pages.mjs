@@ -111,6 +111,7 @@ function rewritten(was, is) {
 const TELLS =
   /^(?:(?:AGENTS|CLAUDE|README)\.md|docs\/(?:[A-Z][A-Z-]*\.md|agents\/.+\.md|guides\/.+\.md|backlog\/[^/]+\.md))$/;
 const TOPS = ['tools', 'docs', 'core', 'src', 'e2e', '.github', '.claude'];
+const STACKS = ['core', 'angular', 'solution'];
 /** What a line of a page names that can be gone: [name, kind]. A name is in code (`…`, or any line of a fence) or a link. */
 function named(line, fenced, base) {
   const out = [];
@@ -144,9 +145,14 @@ export const PAGES = [
       }
       const own = here.stamp.template?.path === '.'; // a copied page is repaired in the harness, not in a project
       const tops = new Set([...TOPS, ...here.files.map((f) => f.split('/')[0])]);
-      const there = (p) => here.files.includes(p) || here.files.some((f) => f.startsWith(`${p}/`));
+      const has = (p) => here.files.includes(p) || here.files.some((f) => f.startsWith(`${p}/`));
+      // a page of core/ only some projects get, such as solution-refresh.md, has no copy in the harness: it is read there,
+      // as if it stood in a project. The pages of angular/ and solution/ name files a project makes.
+      const placed = (f) => (own ? f.replace(/^core\//, '') : f);
+      const there = (p, file) => has(p) || (placed(file) !== file && STACKS.some((s) => has(`${s}/${p}`)));
       return here.files
-        .filter((f) => TELLS.test(f) && (own || !(f in (here.stamp.copied ?? {}))))
+        .filter((f) => TELLS.test(placed(f)) && (placed(f) === f || !here.files.includes(placed(f))))
+        .filter((f) => own || !(f in (here.stamp.copied ?? {})))
         .flatMap((file) => {
           let fenced = false;
           return here
@@ -157,8 +163,10 @@ export const PAGES = [
                 fenced = !fenced;
                 return [];
               }
-              return named(line, fenced, dirname(file))
-                .filter(([name, kind]) => (kind === 'script' ? scripts && !(name in scripts) : !there(normalize(name))))
+              return named(line, fenced, dirname(placed(file)))
+                .filter(([name, kind]) =>
+                  kind === 'script' ? scripts && !(name in scripts) : !there(normalize(name), file),
+                )
                 .filter(([name, kind]) => kind !== 'path' || tops.has(normalize(name).split('/')[0]))
                 .map(([, kind, shown]) => [
                   file,

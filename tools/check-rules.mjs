@@ -42,7 +42,7 @@ import {
   putOff,
   stopsLanders,
 } from './tighter.mjs';
-import { reached, triggers } from './ci-commands.mjs';
+import { pythonTests, reached, triggers } from './ci-commands.mjs';
 
 export const START = '<!-- safety:start -->',
   END = '<!-- safety:end -->';
@@ -179,14 +179,14 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   const runs = (path) => {
     if (path in scripts) return names.has(path);
     if (run.includes(path)) return true;
-    // a pytest or unittest command that names a folder above the file, or no path at all
+    // a run of pytest or unittest, by a step or a package script, that names a folder above the file, or no path at all
     if (/\.py$/.test(path))
-      for (const line of run.split('\n')) {
-        if (!/\b(?:pytest|py\.test|unittest)\b/.test(line)) continue;
-        const paths = line.replace(/^.*?\b(?:pytest|py\.test|unittest)\b/, '').match(/(?<![\w./-])[\w./]+/g) ?? [];
-        if (!paths.length || paths.some((a) => a === '.' || path.startsWith(`${a.replace(/^\.\/|\/$/g, '')}/`)))
+      for (const paths of run.split('\n').map(pythonTests))
+        if (
+          paths &&
+          (!paths.length || paths.some((a) => a === '.' || path.startsWith(`${a.replace(/^\.\/|\/$/g, '')}/`)))
+        )
           return true;
-      }
     const patterns = [...run.matchAll(/[\w./-]*\*[\w./*-]*/g)].map(([p]) => p.replace(/^\.\//, ''));
     const glob = (p) =>
       new RegExp(
