@@ -12,7 +12,8 @@
     "The template's pages and this repository's copies say the same; it is a rule change, so the PR says so and docs/agents/behaviour-checks.md (\"When a run is required\") is followed",
     "2026-12-23, implemented: the rule in audit.md, what the result holds in audit-outputs.md, and a readme field that npm run new -- audit writes. check:audits counts a checked documentation area reviewed from 2027-01-01 with neither that field nor a limit saying that the README was not compared as blocked; earlier reports stay valid. No behaviour run: AGENTS.md, CLAUDE.md, BACKLOG-RULES and docs/backlog/ are unchanged.",
     "2026-12-23, start date moved to 2027-02-01 in release 14.15.0 (coordinator session): 1 January was too short for every project to take the release over the holidays. The condition below holds for the new date",
-    "Condition for the start date (review of 2026-12-23): every project enforces its audits, so an audit done the old way after the start turns CI red when the project takes the release. The release must be out and taken by every project before 2027-01-01; otherwise it carries a later date. Whoever cuts the release checks README_RESULT_FROM in tools/check-audits.mjs and the same date in docs/agents/audit-outputs.md"
+    "Condition for the start date (review of 2026-12-23): every project enforces its audits, so an audit done the old way after the start turns CI red when the project takes the release. The release must be out and taken by every project before 2027-01-01; otherwise it carries a later date. Whoever cuts the release checks README_RESULT_FROM in tools/check-audits.mjs and the same date in docs/agents/audit-outputs.md",
+    "2026-12-30, verified on main, 0 h remain: the rule is in audit.md:24 and audit-outputs.md:12-16 (template and copy alike), the readme field is written by tools/new.mjs:951, check:audits enforces it from README_RESULT_FROM = 2027-02-01 (tools/check-audits.mjs:9, :93-100) and audit-outputs.md names the same date, with tests in tools/test-audits.mjs and tools/test-new.mjs. Still open and outside this repository: that every project has taken release 14.15.0 before 2027-02-01."
   ],
   "dependsOn": [],
   "resources": [
@@ -51,6 +52,10 @@
     {
       "pr": 722,
       "note": "release 14.15.0"
+    },
+    {
+      "pr": 790,
+      "note": "opened by NERV from coding/f-167-t01-da086d1c"
     }
   ],
   "areas": [
