@@ -57,6 +57,45 @@ test('a cited approved picture is a file of the repository', () => {
   assert.deepEqual(mistakes(step({}, at('docs/mocks/m.png'))), []);
 });
 
+const FORMS = {
+  backticks: '`docs/mocks/m.png`',
+  'round brackets': '(docs/mocks/m.png)',
+  'square brackets': '[docs/mocks/m.png]',
+  'angle brackets': '<docs/mocks/m.png>',
+  'double quotes': '"docs/mocks/m.png"',
+  'single quotes': "'docs/mocks/m.png'",
+  'curly quotes': '\u201cdocs/mocks/m.png\u201d',
+  'a link': '[the picture](docs/mocks/m.png)',
+  'a link with a file name as its text': '[m.png](docs/mocks/m.png)',
+  'a link with a title': '[the picture](docs/mocks/m.png "Orders")',
+  'an image': '![m.png](docs/mocks/m.png)',
+  'a link in backticks and brackets': '([`m.png`](docs/mocks/m.png)).',
+};
+for (const [form, written] of Object.entries(FORMS))
+  test(`the path of an approved picture is read without what stands round it: ${form}`, () => {
+    const asked = [];
+    const line = `2026-12-30, built. Approved mock: ${written}`;
+    const found = (there) => mistakes(step({}, line), { exists: (p) => (asked.push(p), there) });
+    assert.deepEqual(found(true), []);
+    assert.match(found(false).join('\n'), /the approved picture docs\/mocks\/m\.png is not a file/);
+    assert.deepEqual([...new Set(asked)], ['docs/mocks/m.png']);
+    const outside = line.replace('docs/mocks/m.png', '/Users/x/m.png');
+    assert.match(mistakes(step({}, outside)).join('\n'), /the approved picture \/Users\/x\/m\.png is not/);
+  });
+
+test('"Left: none" and "Left: CI and merge" are no work left', () => {
+  for (const none of [
+    'Left: none',
+    'Left: None.',
+    'Left: CI and merge',
+    'Left: green CI and the merge.',
+    'Open: merge',
+  ])
+    assert.deepEqual(mistakes(step({}, `2026-12-30, built. ${none}`)), [], none);
+  for (const some of ['Left: none of the pages is read', 'Left: CI and the docs page', 'Left: merge the two pages'])
+    assert.match(mistakes(step({}, `2026-12-30, built. ${some}`)).join('\n'), /Left/, some);
+});
+
 test('an open step whose parent record is archived is refused', () => {
   assert.match(
     mistakes(step({ status: 'ready' }, '2026-12-30: planned.'), { parentArchived: true }).join('\n'),
