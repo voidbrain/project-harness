@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T96",
+  "parent": "F-173",
+  "title": "Three small faults that NERV met when it took 18.4.0",
+  "goal": "The next project takes the release without asking",
+  "status": "planned",
+  "acceptance": [
+    "docs/apply/upgrades/18-3.md: guard.repositories [\"..\"] starts at the folder of the guard file, so from a worktree or an install folder it names the wrong place; the page shows a path from the home folder instead",
+    "core/tools/finished-steps.mjs reads \"left:\" in small letters too; its refusal of an implemented step with hours says what to do when only somebody else's check is left (hours 0) and when a builder has work (planned), and docs/backlog/review.md says the same",
+    "page-names-exist does not call a page gone that is built and never committed: one that .gitignore names, or that the project's settings name as built",
+    "Tests failing first, in the files that hold these rules' cases"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/apply/upgrades/18-3.md",
+    "core/tools/finished-steps.mjs",
+    "tools/finished-steps.mjs",
+    "docs/backlog/review.md",
+    "tools/test-finished-step-mistakes.mjs",
+    "tools/test-page-names.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
