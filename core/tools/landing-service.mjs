@@ -19,10 +19,12 @@
 // base branch the owner merges the repair by hand on GitHub.
 //
 // F-173-T45: this file also says which PRs a train takes before their own checks have passed (joiner, nextTrain below):
-// those that change only steps, records and new notes, and nothing the owner said or decides (isPlain), approved where the project asks for a review (GitHub's review decision, mergeCheck).
+// those that change only what STEP and RECORD below allow in a step or a record that exists, and add notes, approved
+// where the project asks for a review (GitHub's review decision, mergeCheck). Everything else waits for its own checks.
 // The train's run is their check, and nothing merges before it is green. One such PR alone makes no train: it waits for
 // its own checks, and so does one that a failed train leaves alone.
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 
 const NAMES = ['waitService', 'mergeCheck'];
 const BY_HAND =
@@ -65,11 +67,11 @@ const own = () => {
   }
   return landingOf(text, '.harness.json');
 };
+const decoded = (file) => Buffer.from(JSON.parse(file).content, 'base64').toString('utf8');
 /** Reads a branch's .harness.json as GitHub has it, null when it has none; throws when GitHub does not answer. */
 export const settingsOn = (contents) => (base) => {
   try {
-    const file = contents(`.harness.json?ref=${encodeURIComponent(base)}`);
-    return Buffer.from(JSON.parse(file).content, 'base64').toString('utf8');
+    return decoded(contents(`.harness.json?ref=${encodeURIComponent(base)}`));
   } catch (e) {
     if (/HTTP 404\b/.test(String(e.stderr))) return null;
     throw e;
@@ -91,36 +93,104 @@ export const recordsReader = (list) => (pr) => {
     files.every((f) => [f.filename, f.previous_filename ?? f.filename].every((path) => RECORDS_ONLY.test(path)))
   );
 };
-// What joins a train before its own checks have passed is narrower than RECORDS_ONLY, where rule pages, decisions, counts
-// and the answers of docs/rules-enforced.json stand too: steps, records and new notes, in the template's own folders.
-const PLAIN = /^docs\/work\/(?:(?:tasks|records)\/[\w-]+\.json|(notes)\/[\w-]+\/[\w-]+\.md)$/;
-// the owner's words, order and limits; a new step brings its limits, and the generator's sentence about the owner
-const OWNERS = /owner|human|priority/i;
-const LIMITS = /"(?:privacy|capabilities|escalation|runner|notBefore|marks)"/;
-const GENERATED = /^\+\s*"Material scope growth or effort increase goes to the owner before adoption",?$/;
-/** Whether a file of a PR, as GitHub lists it, is a record that changes nothing the owner said or decides. */
-const isPlain = (f) => {
-  const note = PLAIN.exec(f.filename ?? '')?.[1];
-  if (!PLAIN.test(f.filename ?? '') || f.previous_filename || typeof f.patch !== 'string') return false;
-  if (f.status !== 'added' && (f.status !== 'modified' || note)) return false;
-  const lines = f.patch.split('\n').filter((l) => /^[+-]/.test(l));
-  // GitHub leaves out what is too long: only a whole patch can be judged
-  if (['+', '-'].some((c, i) => lines.filter((l) => l[0] === c).length !== [f.additions, f.deletions][i])) return false;
-  return lines.every(
-    (l) => (f.status === 'added' && GENERATED.test(l)) || !(OWNERS.test(l) || (f.status !== 'added' && LIMITS.test(l))),
+// What joins a train before its own checks have passed is narrower than RECORDS_ONLY: a list of what may change, and
+// everything else waits. A step and a record are compared field by field, as they were and as they are.
+const NOTE = /^docs\/work\/notes\/[\w-]+\/[\w-]+\.md$/;
+const TASK = /^docs\/work\/tasks\/[\w-]+\.json$/;
+const PLAN = /^docs\/work\/records\/[\w-]+\.json$/;
+// a quotation, or words about the owner: what somebody said is never taken unchecked (an apostrophe in a word is none)
+const SAID = /["“”„‟«»‹›「」『』＂]|(?<![\p{L}\p{N}])['‘’‚‛]|['‘’‛](?![\p{L}\p{N}])|owner|human|priority/iu;
+const words = (v) => typeof v === 'string' && !SAID.test(v);
+const day = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const number = (v) => Number.isSafeInteger(v) && v > 0;
+const dated = (v) => words(v) && /^\d{4}-\d{2}-\d{2}(?!\d)/.test(v);
+/** Two objects that differ only in fields of `allowed`, each by its own rule. */
+const only = (allowed) => (was, is) =>
+  section(was) &&
+  section(is) &&
+  [...new Set([...Object.keys(was), ...Object.keys(is)])].every(
+    (k) => isDeepStrictEqual(was[k], is[k]) || (Object.hasOwn(allowed, k) && allowed[k](was[k], is[k])),
   );
+/** What a list gained at its end, or null when anything else of it changed. */
+const gained = (was = [], is = []) =>
+  Array.isArray(was) && Array.isArray(is) && isDeepStrictEqual(is.slice(0, was.length), was)
+    ? is.slice(was.length)
+    : null;
+const grows = (one) => (was, is) => gained(was, is)?.every(one) === true;
+const entry = (kinds) =>
+  grows((e) => section(e) && Object.entries(e).every(([k, v]) => Object.hasOwn(kinds, k) && kinds[k](v)));
+/** All that may change in a step: its status, landing entries added, dated lines added, and hours that go to 0. */
+const STEP = only({
+  status: (was, is) => words(was) && words(is),
+  prs: entry({ pr: number, note: words }),
+  history: entry({ date: day, text: words, pr: number, train: number, commit: words }),
+  acceptance: grows(dated),
+  effort: only({
+    agentHours: (was, is) => typeof was === 'number' && is === 0,
+    estimate: (was, is) => words(was) && is === '0 h left',
+  }),
+});
+/** All that may change in a record. */
+const RECORD = only({ reviewed: (was, is) => day(was) && day(is) });
+/** A file's text before its patch, from the text after it; throws when they do not fit. */
+const undone = (text, patch) => {
+  const is = text.split('\n'),
+    was = [];
+  let at = 0;
+  for (const line of patch.split('\n')) {
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
+    if (hunk) {
+      const start = Number(hunk[1]) - (hunk[2] === '0' ? 0 : 1);
+      if (start < at) throw Error('its hunks are not in order');
+      was.push(...is.slice(at, start));
+      at = start;
+    } else if (line[0] === '-') was.push(line.slice(1));
+    else if (line[0] !== '\\') {
+      if (is[at] !== line.slice(1) || !/^[ +]/.test(line)) throw Error('its patch does not fit its text');
+      if (line[0] === ' ') was.push(is[at]);
+      at++;
+    }
+  }
+  return [...was, ...is.slice(at)].join('\n');
 };
-/** Whether a PR changes only such records and names itself in one, which check:pr-record asks of it and not of a train;
- *  throws on doubt. */
-export const plainRecords = (list) => (pr) => {
+/** The object a JSON text says; throws when it says a field twice or writes one in a way only a reader would see. */
+const said = (text) => {
+  const value = JSON.parse(text);
+  const bare = (t) => t.replace(/\s/g, '');
+  if (bare(JSON.stringify(value)) !== bare(text)) throw Error('its text is not what it says');
+  return value;
+};
+/** Whether a PR changes only that and names itself in it, where check:pr-record looks, which is asked of the PR and not
+ *  of a train; throws on doubt. `contents` gives a file at a commit as GitHub's contents API does. */
+export const plainRecords = (list, contents) => (pr, head) => {
   const files = [];
   for (let page = 1; files.length === (page - 1) * 100; page++) files.push(...list(pr, page));
-  // where that check looks: a step's `prs` or `history`, and a note
-  const step = new RegExp(`^\\+.*"(?:pr|train)": ${pr}(?!\\d)`, 'm');
-  const note = new RegExp(`^\\+.*(?<![\\w/#.-])#${pr}(?!\\d)`, 'm');
-  const named = (f) =>
-    f.filename.endsWith('.md') ? note.test(f.patch) : f.filename.startsWith('docs/work/tasks/') && step.test(f.patch);
-  return files.length > 0 && files.every(isPlain) && files.some(named);
+  let named = false;
+  const isPlain = (f) => {
+    const path = f.filename ?? '';
+    if (f.previous_filename || typeof f.patch !== 'string') return false;
+    // GitHub leaves out what is too long: only a whole patch can be judged
+    const count = (c) => f.patch.split('\n').filter((l) => l[0] === c).length;
+    if (count('+') !== f.additions || count('-') !== f.deletions) return false;
+    if (NOTE.test(path)) {
+      named ||= new RegExp(`^\\+.*(?<![\\w/#.-])#${pr}(?!\\d)`, 'm').test(f.patch);
+      return f.status === 'added' && f.patch.split('\n').every((l) => l[0] !== '+' || words(l.slice(1)));
+    }
+    if (f.status !== 'modified' || !(TASK.test(path) || PLAN.test(path))) return false;
+    const text = decoded(contents(`${path}?ref=${head}`));
+    let was, is;
+    try {
+      [was, is] = [said(undone(text, f.patch)), said(text)];
+    } catch {
+      return false; // no JSON, or not the text of this patch: it waits for its own checks
+    }
+    if (PLAN.test(path)) return RECORD(was, is);
+    if (!STEP(was, is)) return false;
+    const entries = [...gained(was.prs, is.prs), ...gained(was.history, is.history)];
+    named ||= entries.some((e) => [e.pr, e.train].includes(Number(pr)));
+    return true;
+  };
+  return files.length > 0 && files.every(isPlain) && named;
 };
 /** What is wrong with a member that joined unchecked, seen again before its train merges, or ''. */
 export const uncheckedProblem = ({ reviewDecision, statusCheckRollup }, outcome) => {
@@ -128,14 +198,14 @@ export const uncheckedProblem = ({ reviewDecision, statusCheckRollup }, outcome)
   return (statusCheckRollup ?? []).some((c) => outcome(c) === 'fail') ? 'a check of its own failed' : '';
 };
 /** Whether an open PR may go on a train (never a fork's) as records alone, read once per head; doubt is a no. */
-export const joiner = (list) => {
+export const joiner = (list, contents) => {
   const once = (reads) => {
     const read = new Map();
     return (p) => {
       if (p.isCrossRepository !== false) return false;
       const key = `${p.n} ${p.headRefOid}`;
       try {
-        if (!read.has(key)) read.set(key, reads(p.n));
+        if (!read.has(key)) read.set(key, reads(p.n, p.headRefOid));
         return read.get(key);
       } catch {
         return false; // GitHub did not answer: it waits for its own checks
@@ -143,7 +213,7 @@ export const joiner = (list) => {
     };
   };
   const records = once(recordsReader(list)),
-    plain = once(plainRecords(list));
+    plain = once(plainRecords(list, contents));
   /** Before its own checks have passed: no review is missing on GitHub either. The caller has seen no failed check. */
   const unchecked = (p) => p.mergeable === 'MERGEABLE' && ['', 'APPROVED'].includes(p.reviewDecision) && plain(p);
   return { records, unchecked };

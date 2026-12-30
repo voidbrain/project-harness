@@ -107,9 +107,8 @@
 //
 // F-159-T01: in a checkout, each round's ready PRs are split by kind before trains are built: records-only PRs (every
 // changed path matches RECORDS_ONLY; a rename counts its old and new path) land as their own train first, then
-// the code PRs as theirs, so a records PR, whose CI can skip the tests, never waits for or fails with a code train.
-// The two kinds are never mixed; a PR whose changed files cannot be read counts as code. --one is unchanged.
-// F-173-T45: steps, records and notes join their train before their own checks have passed (landing-service.mjs).
+// the code PRs as theirs, never mixed: a records PR never waits for or fails with a code train. A PR whose changed files
+// cannot be read counts as code. F-173-T45: what landing-service.mjs lists joins before its own checks have passed.
 //
 // F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
 // lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
@@ -587,7 +586,7 @@ const dependantsOf = (run, gateName) => {
   try {
     const { path, head_sha: sha } = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/actions/runs/${run}`));
     if (!path || !sha) return new Set();
-    const { content } = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/contents/${path}?ref=${sha}`));
+    const { content } = JSON.parse(contents(`${path}?ref=${sha}`));
     const jobs = workflowNeeds(Buffer.from(content, 'base64').toString('utf8'));
     // two jobs with one display name: a check's name cannot tell them apart, so none is a dependant
     if (!jobs || new Set([...jobs.values()].map((j) => j.name)).size !== jobs.size) return new Set();
@@ -815,7 +814,8 @@ const NEEDS_FULL_RUN = 11;
 /** Review of #678: a train is a branch of this repository, so its CI would run a fork's code with this repository's
  *  rights; a PR whose fork field is missing counts as one (as in B-199). */
 const FORK = 'from a fork (or its origin is not known), so it is never put on a train branch';
-const baseSettings = settingsOn((path) => gh('api', `repos/${repoOwner}/${repoName}/contents/${path}`));
+const contents = (path) => gh('api', `repos/${repoOwner}/${repoName}/contents/${path}`);
+const baseSettings = settingsOn(contents);
 /** B-206: whether the base branch's planner lets a PR run a selection of the tests, and its full job; throws on doubt. */
 const selection = (base) => {
   const { verification: v } = JSON.parse(baseSettings(base) ?? '{}');
@@ -823,7 +823,7 @@ const selection = (base) => {
 };
 const filesOf = (pr, page) =>
   JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/pulls/${pr}/files?per_page=100&page=${page}`));
-const { records, unchecked } = joiner(filesOf);
+const { records, unchecked } = joiner(filesOf, contents);
 /** B-206: why a green PR may not merge on its own run, or '' when it may. */
 const needsFullRun = (pr, { baseRefName, statusCheckRollup }, behindForTrain) => {
   try {

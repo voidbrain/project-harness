@@ -933,7 +933,7 @@
       "by": "text",
       "why": "Navigation note stating when to read the page and where it was moved from."
     },
-    "79aa7f0a": {
+    "720e137c": {
       "rule": "Agents build in parallel; they land one at a time. Landing several PRs at once m",
       "by": "text",
       "why": "Rationale and historical incident explaining why parallel PRs land sequentially instead of simultaneously."
@@ -1116,7 +1116,7 @@
       "rest": "whether the installs of a pushed worktree are deleted",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "8eded850": {
+    "0bf226fc": {
       "rule": "`npm run worktree:sweep` (`tools/worktree-sweep.mjs`) lists every worktree of th",
       "by": "text",
       "why": "Explains what npm run worktree:sweep (tools/worktree-sweep.mjs) lists, frees, removes and keeps, its job-database contract, and its external-link limitation."
@@ -3333,7 +3333,7 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "ab98e944": {
+    "66247c9f": {
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
