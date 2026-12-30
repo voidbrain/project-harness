@@ -3358,7 +3358,7 @@
       "by": "text",
       "why": "Explains the settings that tools/page-check.mjs itself refuses when they are wrong, and what it cannot see."
     },
-    "8763da28": {
+    "4f58a53e": {
       "rule": "A test never waits a fixed time (`waitForTimeout(500)`, `await sleep(100)`): on ",
       "by": "check",
       "check": "tools/check-instructions.mjs",

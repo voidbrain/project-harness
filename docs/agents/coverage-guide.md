@@ -6,7 +6,7 @@ How this project reads and maintains its coverage page, and the optional browser
 
 ## No fixed waits in a test
 
-A test never waits a fixed time (`waitForTimeout(500)`, `await sleep(100)`): on a busy machine it is too short, and the test fails without a fault. Wait for what the test needs, with a limit: an expectation that repeats, an event, a loop that looks and pauses; where time itself is tested, use the runner's fake timers. `check:rules` refuses a new one; those that stand are counted per file in `docs/instruction-counts.json` and only become fewer: after you remove one, `node tools/check-instructions.mjs --write` lowers its number.
+A test never waits a fixed time (`waitForTimeout(500)`, `await sleep(100)`): on a busy machine it is too short, and the test fails without a fault. Wait for what the test needs, with a limit: an expectation that repeats, an event, a loop that looks and pauses; where time itself is tested, use the runner's fake timers. `check:rules` refuses a new one in JavaScript and TypeScript; those that stand are counted per file in `docs/instruction-counts.json` and only become fewer: after you remove one, `node tools/check-instructions.mjs --write` lowers its number.
 
 ## Browser and combined coverage (optional)
 

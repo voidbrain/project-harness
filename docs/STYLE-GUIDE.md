@@ -22,7 +22,7 @@ How this repository's template text and documents are written. It has no UI; the
 
 ## Errors in code
 
-- A tool says what it could not do. Never catch an error and drop it: answer it (show it, return it, throw it on) or leave a comment beside it that says why nothing is done. `check:instructions` refuses a new one and counts those that stand ([instruction-counts.json](instruction-counts.json)); the list only gets shorter.
+- A tool says what it could not do. Never catch an error and drop it: answer it (show it, return it, throw it on) or leave a comment beside it that says why nothing is done. `check:rules` refuses a new one in JavaScript and TypeScript and counts those that stand ([instruction-counts.json](instruction-counts.json)); the list only gets shorter.
 
 ## Keeping it in step
 

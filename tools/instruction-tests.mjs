@@ -1,6 +1,7 @@
 // F-173-T47: what the page about tests asks (docs/agents/coverage-guide.md) and a script can see. Copied from the project
 // harness `core/tools/`; check-instructions.mjs runs these rules and says what `counted` is. Text patterns on formatted
 // code: a loop is found by its indentation, and a wait behind a name of its own (`await settle(50)`) is left to the reader.
+import { isOwn } from './instruction-code.mjs';
 
 const TEST =
   /(?:^|\/)(?:tests?|e2e|__tests__|cypress|playwright)\/.*\.[cm]?[jt]sx?$|(?:^|\/)test-[^/]*\.[cm]?[jt]s$|[.-](?:spec|test|e2e|cy|fixtures?)\.[cm]?[jt]sx?$/;
@@ -80,11 +81,12 @@ export function fixedWaits(source) {
 export const TESTS = [
   {
     name: 'fixed-wait',
-    asks: ['8763da28'],
+    asks: ['4f58a53e'],
     counted: true,
     find: (here) =>
       here.files
         .filter((f) => TEST.test(f))
+        .filter(isOwn(here))
         .flatMap((f) =>
           fixedWaits(here.read(f)).map((line) => [
             f,
