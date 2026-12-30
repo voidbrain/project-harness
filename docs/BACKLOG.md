@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 88.75 h across 49 open steps of 11 features and 9 other records. Generated from the task files.
+**Remaining effort:** 91.25 h across 50 open steps of 11 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 48 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 50.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-173-T02 — A rule with nothing behind it fails (Implemented; verification pending).
 
@@ -52,8 +52,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟡 Medium | <a id="f-173-t40"></a>F-173-T40 — Whoever closes the last open step of a record decides on the record in the same change | — | 0 h | 2 h | Planned | — | — | rules-enforced | PR #754 recorded |
 | 🟢 Small | <a id="f-173-t41"></a>F-173-T41 — work:close asks at once for the test and the review that check:rules asks for later, and a title with "test:" is not taken for them | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #754 recorded |
 | 🟢 Small | <a id="f-173-t42"></a>F-173-T42 — The merge check is asked again when GitHub's merge queue merges | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t44"></a>F-173-T44 — A document or drawing outside the project is refused when it is saved, and when an answer points the owner to it | — | 0 h | 2.5 h | Planned | — | — | rules-enforced | PR #771 recorded |
 | 🟡 Medium | <a id="f-173-t29"></a>F-173-T29 — The guard sees the remaining forms of a heavy run, a linked install and an empty review line | 4 h | 0 h | 4 h | Planned | [F-173-T26](#f-173-t26) | — | rules-enforced | PR #750 planned |
-| 🟣 Very large | **Total** | 25 h (9 of 42 steps) | 0 h (0 of 42 steps recorded) | 48 h | 21 of 42 completed | | | | |
+| 🟣 Very large | **Total** | 25 h (9 of 43 steps) | 0 h (0 of 43 steps recorded) | 50.5 h | 21 of 43 completed | | | | |
 
 <details><summary>Done steps (21)</summary>
 
@@ -90,7 +91,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned · F-173-T29: PR #750 planned · F-173-T30: PR #750 built · F-173-T31: PR #751 · F-173-T32: PR #753 planned · F-173-T33: PR #753 planned · F-173-T34: PR #753 planned · F-173-T35: PR #753 planned · F-173-T36: PR #753 planned · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned · F-173-T29: PR #750 planned · F-173-T30: PR #750 built · F-173-T31: PR #751 · F-173-T32: PR #753 planned · F-173-T33: PR #753 planned · F-173-T34: PR #753 planned · F-173-T35: PR #753 planned · F-173-T36: PR #753 planned · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded · F-173-T44: PR #771 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
