@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T64",
+  "parent": "F-173",
+  "title": "A job that failed only on its time runs again alone, once; a failed test never does",
+  "goal": "A train is not thrown away for a slow machine",
+  "status": "planned",
+  "acceptance": [
+    "a job that failed only on its time, with every test passed, runs again alone once; it does not split or restart the train. A second time-out names the job as a finding and the train is split as today. Test: tools/test-one-train.mjs",
+    "a test that failed is never run again to make it green; the train is split as today. Test: tools/test-one-train.mjs",
+    "The page for landing says it; an independent reader approves it",
+    "Not at the same time as F-173-T45, F-173-T62 and F-173-T63: they change the same tool and the same test file. The order between them is free"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/merge-when-green.mjs",
+    "tools/merge-when-green.mjs",
+    "core/docs/agents/parallel-work-landing.md",
+    "docs/agents/parallel-work-landing.md",
+    "tools/test-one-train.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.25 h agent",
+    "basis": "Split from F-173-T45 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.25
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

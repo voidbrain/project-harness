@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-173-T65",
+  "parent": "F-173",
+  "title": "The lists of guarded files, devices and outside needs stand in every project, and the first weekly look has run",
+  "goal": "What F-173-T52 built works on real projects",
+  "status": "planned",
+  "acceptance": [
+    "The first run of outside.yml on GitHub has ended and somebody read it: what changed or stopped is a finding, a wrong alarm is a case in tools/test-named-risks.mjs",
+    "Each project has its own lists when it takes the release that carries F-173-T52, tried against its real files; a project without a real device says so",
+    "Not for a job in a sandbox: it needs GitHub and the folders of the other projects. The session that brings the release to the projects does it"
+  ],
+  "dependsOn": [
+    "F-173-T52"
+  ],
+  "resources": [
+    "docs/work/notes/F-173/**",
+    "tools/test-named-risks.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-30: the branch of F-173-T52 leaves this. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

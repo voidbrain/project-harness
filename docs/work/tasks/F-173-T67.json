@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-173-T67",
+  "parent": "F-173",
+  "title": "Every CI job has a time limit, and a test near its limit is a finding",
+  "goal": "Nothing fails on its time without a warning before",
+  "status": "planned",
+  "acceptance": [
+    "A test or a group near its time limit is a finding before it fails; every CI job has a time limit",
+    "Today one job of the template has a limit (angular/.github/workflows/ci.yml:202); the time of each test file is already printed (core/tools/test-timing-reporter.mjs)",
+    "Test: tools/test-time-limits.mjs, committed failing first, with invented projects",
+    "docs/agents/verification-main.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [
+    "F-173-T64"
+  ],
+  "resources": [
+    "core/tools/check-tooling.mjs",
+    "tools/check-tooling.mjs",
+    "core/tools/test-timing-reporter.mjs",
+    "tools/test-timing-reporter.mjs",
+    "core/.github/workflows/ci.yml",
+    "angular/.github/workflows/ci.yml",
+    "solution/.github/workflows/ci.yml",
+    "core/docs/agents/verification-main.md",
+    "docs/agents/verification-main.md",
+    "tools/test-time-limits.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T47 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

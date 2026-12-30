@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T71",
+  "parent": "F-173",
+  "title": "One command writes down right work that a check refused",
+  "goal": "A check that stands in the way is repaired",
+  "status": "planned",
+  "acceptance": [
+    "When work that was right is refused, one command writes it down; twice the same is a finding of the harness",
+    "Test: tools/test-refused-work.mjs, committed failing first, with invented projects",
+    "docs/agents/rule-review.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/refused-work.mjs",
+    "tools/refused-work.mjs",
+    "core/package-scripts.json",
+    "core/docs/agents/rule-review.md",
+    "docs/agents/rule-review.md",
+    "tools/test-refused-work.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T50 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

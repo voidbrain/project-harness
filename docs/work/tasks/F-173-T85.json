@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-173-T85",
+  "parent": "F-173",
+  "title": "The steps that the reader of 93 found are repaired in their projects",
+  "goal": "No project keeps a mistake that is known",
+  "status": "planned",
+  "acceptance": [
+    "The steps that F-173-T39 names (nerv:F-164-T31, nerv:F-216-T15, nerv:F-174-T31, clay F-023, grover F-116, openbando F-100) are corrected in their own backlog, or stand there with their reason, when the project takes the release",
+    "Not for a job in a sandbox: they stand in other repositories. The session that brings the release to the projects does it"
+  ],
+  "dependsOn": [
+    "F-173-T39"
+  ],
+  "resources": [
+    "docs/work/notes/F-173/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-30: what #768 leaves of F-173-T39. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

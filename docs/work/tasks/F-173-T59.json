@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-173-T59",
+  "parent": "F-173",
+  "title": "A second fault of a kind that has a check reopens that check",
+  "goal": "A check that missed a fault is repaired too",
+  "status": "planned",
+  "acceptance": [
+    "A second record of a kind that has a check reopens that check: its test must show why it did not see it",
+    "Test: tools/test-kind-again.mjs, committed failing first, with invented projects",
+    "docs/BACKLOG-RULES.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [
+    "F-173-T56"
+  ],
+  "resources": [
+    "core/tools/fault-returns.mjs",
+    "tools/fault-returns.mjs",
+    "core/tools/check-rules.mjs",
+    "tools/check-rules.mjs",
+    "core/docs/BACKLOG-RULES.md",
+    "docs/BACKLOG-RULES.md",
+    "tools/test-kind-again.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
