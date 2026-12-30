@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 142 h across 91 open steps of 10 features and 8 other records. Generated from the task files.
+**Remaining effort:** 142 h across 90 open steps of 10 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -270,13 +270,13 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-167-t01"></a>F-167-T01 — The audit's documentation row is checked only with a README result | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #710 recorded; PR #722 release 14.15.0 |
-| 🟢 Small | <a id="f-167-t02"></a>F-167-T02 — check:freshness warns when the README goes out of date | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #710 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0 h | 1 of 3 completed | | |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0 h | 2 of 3 completed | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
+| — | <a id="f-167-t02"></a>F-167-T02 — check:freshness warns when the README goes out of date | — | 0 h | Completed | PR #710 recorded; PR #793 opened by NERV from coding/f-167-t02-0c1f3d3e |
 | — | <a id="f-167-t03"></a>F-167-T03 — The template's pages say areas, not roadmap | — | 0 h | Completed | PR #724 recorded; PR #755 read on main |
 
 </details>
@@ -284,11 +284,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-167.md)
+[Full notes & evidence](work/records/F-167.md) · [Notes](work/notes/F-167/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-167-T01: PR #710 recorded; PR #722 release 14.15.0 · F-167-T02: PR #710 recorded · F-167-T03: PR #724 recorded; PR #755 read on main. — |
+| PR / evidence | Steps: F-167-T01: PR #710 recorded; PR #722 release 14.15.0 · F-167-T02: PR #710 recorded; PR #793 opened by NERV from coding/f-167-t02-0c1f3d3e · F-167-T03: PR #724 recorded; PR #755 read on main. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
