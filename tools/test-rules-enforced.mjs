@@ -314,13 +314,37 @@ test('F-173-T03: a check that a step calls by its command runs; one with another
 // c8a2ddf5: a copied tool is verified with this repository's own fixtures.
 // a489f016, F-173-T05: the lists a project compares itself with are this release's.
 test('the hashes and the rule lists that projects copy are fresh', async () => {
-  const { harnessLists } = await import('./harness-files.mjs');
-  for (const [path, text] of Object.entries(harnessLists()))
-    assert.equal(
-      readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
-      text,
+  const { harnessLists, isCurrent } = await import('./harness-files.mjs');
+  const lists = Object.entries(harnessLists());
+  for (const [path, text] of lists)
+    assert.ok(
+      isCurrent(path, readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'), text),
       `${path}: node tools/harness-files.mjs`,
     );
+  // a moved pin may wait for the release; a workflow without its hash may not
+  const [path, text] = lists.find(([p]) => /harness-files/.test(p));
+  const flow = Object.keys(JSON.parse(text).pinned)[0];
+  const changed = (change) => {
+    const list = JSON.parse(text);
+    change(list.files);
+    return isCurrent(path, JSON.stringify(list, null, 2), text);
+  };
+  assert.equal(
+    changed((files) => (files[flow] = 'a'.repeat(16))),
+    true,
+  );
+  assert.equal(
+    changed((files) => delete files[flow]),
+    false,
+  );
+  assert.equal(
+    changed((files) => (files[flow] = '')),
+    false,
+  );
+  assert.equal(
+    changed((files) => (files['core/tools/new.mjs'] = 'a'.repeat(16))),
+    false,
+  );
 });
 
 // F-173-T21: script first.

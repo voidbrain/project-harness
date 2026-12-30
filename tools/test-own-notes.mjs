@@ -119,6 +119,8 @@ test('a shell command that writes a note is judged the same way', (t) => {
     `node make.mjs > ${at}/a.md`,
     `bash -c "echo closed > ${at}/a.md"`,
     `echo '- Shop closes' >> ${at}/MEMORY.md`,
+    `echo closed > ${at}/a.md # docs/decisions/prices.md`,
+    `> ${at}/a.md echo closed`,
   ])
     refused(bash(command));
   for (const command of [
