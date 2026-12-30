@@ -4,17 +4,24 @@
   "parent": "F-173",
   "title": "The 88 instructions a script could refuse get their check, or a named role that judges, or go",
   "goal": "openProcedures is 0 in the harness",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The owner, 2026-12-29: \"already exists only as text, any other?\" 88 more, each with the check it needs in its \"why\" (tools/rules-enforced.json, \"procedures\")",
     "First those that already cost something: a step or record that only warns, an audit without its manifest, a rule change without its behaviour run, leftovers of merged branches; then workflows, records and pages",
-    "Each check has a test that breaks the rule; judgement only when no script can tell; the number goes down in every release and never up"
+    "Each check has a test that breaks the rule; judgement only when no script can tell; the number goes down in every release and never up",
+    "The breaking fixtures: tools/test-instructions.mjs, tools/test-instruction-tools.mjs, tools/test-due.mjs, tools/test-heavy.mjs",
+    "A check for a part has `rest`, what is left to judge, and `who` judges it; check:rules counts it apart. Of the 88: 43 checked in full, 42 in part, 2 judged by the reviewer, 1 removed",
+    "NERV first (owner, 2026-12-30): an assistant's own note links to the decision; the guard refuses one that does not (tools/own-notes.mjs; tools/test-own-notes.mjs). A private fact stays in the note and goes into no repository",
+    "What becomes true without a change in the branch turns no branch, pull request or push red: tools/test-due.mjs, tools/test-audits.mjs, tools/test-enforcement.mjs, tools/test-check-release.mjs, tools/test-instruction-parts.mjs"
   ],
   "dependsOn": [],
   "resources": [
     "core/tools/rules-enforced.json",
     "core/tools/**",
-    "tools/**"
+    "tools/**",
+    "contract:agents-md",
+    "AGENTS.md",
+    "core/AGENTS.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -38,6 +45,10 @@
     {
       "pr": 748,
       "note": "planned"
+    },
+    {
+      "pr": 750,
+      "note": "built"
     }
   ],
   "areas": [

@@ -1,0 +1,25 @@
+{
+  "audit-baseline": {
+    "docs/audits/2026-11-22-full-harness.audit.json": 1
+  },
+  "bounded-tests": {},
+  "broad-claim": {},
+  "doc-length": {},
+  "doc-shipped-only": {
+    "README.md": 1
+  },
+  "full-marker": {},
+  "impact-page": {},
+  "mock-named": {},
+  "mock-owner-check": {},
+  "one-run-per-head": {},
+  "outside-skill-command": {},
+  "own-folder-path": {},
+  "page-after-code": {},
+  "planner-step": {},
+  "printed-token": {},
+  "record-links": {},
+  "record-size": {},
+  "skill-source": {},
+  "step-area": {}
+}

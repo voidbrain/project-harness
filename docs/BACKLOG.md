@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 78.75 h agent + 0.75 h owner across 46 open steps of 11 features and 8 other records. Generated from the task files.
+**Remaining effort:** 87.75 h agent + 0.75 h owner across 49 open steps of 11 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 38 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 47 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-173-T02 — A rule with nothing behind it fails (Implemented; verification pending).
 
@@ -30,25 +30,28 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-173-t02"></a>F-173-T02 — A rule with nothing behind it fails | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #735 built; PR #745 checked |
-| 🟢 Small | <a id="f-173-t07"></a>F-173-T07 — A finished job without a commit gives its folder back after two days | — | 0 h | 0.5 h | Planned | rules-enforced | PR #735 built; PR #745 checked; PR #755 read on main |
-| 🟣 Very large | <a id="f-173-t10"></a>F-173-T10 — Each project answers for its own rules, with its checks on | — | 0 h | 12 h | Planned | rules-enforced | — |
-| 🟡 Medium | <a id="f-173-t20"></a>F-173-T20 — Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs | — | 0 h | 2 h | Ready | rules-enforced | PR #740 step planned; PR #744 built |
-| 🟢 Small | <a id="f-173-t21"></a>F-173-T21 — Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists | — | 0 h | 1 h | Planned | rules-enforced | PR #740 step planned; PR #744 built; PR #755 read on main |
-| 🔴 Large | <a id="f-173-t26"></a>F-173-T26 — The 88 instructions a script could refuse get their check, or a named role that judges, or go | — | 0 h | 6 h | Planned | rules-enforced | PR #748 planned |
-| 🟡 Medium | <a id="f-173-t32"></a>F-173-T32 — The first pull request of a new project can be green | — | 0 h | 1.5 h | Planned | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t33"></a>F-173-T33 — The join checklist names the checks as GitHub does | — | 0 h | 0.5 h | Planned | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | — | 0 h | 1 h | Planned | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t35"></a>F-173-T35 — A CI workflow for a project of the core stack | — | 0 h | 1 h | Planned | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t36"></a>F-173-T36 — A review dated with the local day is not lost after midnight | — | 0 h | 0.5 h | Planned | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t37"></a>F-173-T37 — check:rules knows Python tests | — | 0 h | 1 h | Planned | rules-enforced | PR #753 planned |
-| 🟡 Medium | <a id="f-173-t38"></a>F-173-T38 — One form of acceptance line that a script can close by, written by new.mjs and asked by check:work | — | 0 h | 3 h | Planned | rules-enforced | — |
-| 🟡 Medium | <a id="f-173-t39"></a>F-173-T39 — check:work refuses the mistakes a reader found in 93 finished steps | — | 0 h | 4 h | Planned | rules-enforced | — |
-| 🟡 Medium | <a id="f-173-t40"></a>F-173-T40 — Whoever closes the last open step of a record decides on the record in the same change | — | 0 h | 2 h | Planned | rules-enforced | PR #754 recorded |
-| 🟢 Small | <a id="f-173-t41"></a>F-173-T41 — work:close asks at once for the test and the review that check:rules asks for later, and a title with "test:" is not taken for them | — | 0 h | 1 h | Planned | rules-enforced | PR #754 recorded |
-| 🟣 Very large | **Total** | 14 h (6 of 37 steps) | 0 h (0 of 37 steps recorded) | 38 h | 21 of 37 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-173-t02"></a>F-173-T02 — A rule with nothing behind it fails | — | 0 h | 1 h | Implemented; verification pending | — | — | rules-enforced | PR #735 built; PR #745 checked |
+| 🟢 Small | <a id="f-173-t07"></a>F-173-T07 — A finished job without a commit gives its folder back after two days | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | PR #735 built; PR #745 checked; PR #755 read on main |
+| 🟣 Very large | <a id="f-173-t10"></a>F-173-T10 — Each project answers for its own rules, with its checks on | — | 0 h | 12 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t20"></a>F-173-T20 — Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs | — | 0 h | 2 h | Ready | — | — | rules-enforced | PR #740 step planned; PR #744 built |
+| 🟢 Small | <a id="f-173-t21"></a>F-173-T21 — Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #740 step planned; PR #744 built; PR #755 read on main |
+| 🔴 Large | <a id="f-173-t26"></a>F-173-T26 — The 88 instructions a script could refuse get their check, or a named role that judges, or go | — | 0 h | 6 h | Implemented; verification pending | — | [F-173-T29](#f-173-t29) | rules-enforced | PR #748 planned; PR #750 built |
+| 🔴 Large | <a id="f-173-t28"></a>F-173-T28 — Work copies stand in jobs/&lt;project&gt;/&lt;name&gt;, set in one place | 5 h | 0 h | 5 h | Planned | — | — | rules-enforced | PR #750 planned |
+| 🟢 Small | <a id="f-173-t30"></a>F-173-T30 — Small runs go beside the big one while the machine has room | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #750 built |
+| 🟡 Medium | <a id="f-173-t32"></a>F-173-T32 — The first pull request of a new project can be green | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t33"></a>F-173-T33 — The join checklist names the checks as GitHub does | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t35"></a>F-173-T35 — A CI workflow for a project of the core stack | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t36"></a>F-173-T36 — A review dated with the local day is not lost after midnight | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t37"></a>F-173-T37 — check:rules knows Python tests | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #753 planned |
+| 🟡 Medium | <a id="f-173-t38"></a>F-173-T38 — One form of acceptance line that a script can close by, written by new.mjs and asked by check:work | — | 0 h | 3 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t39"></a>F-173-T39 — check:work refuses the mistakes a reader found in 93 finished steps | — | 0 h | 4 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t40"></a>F-173-T40 — Whoever closes the last open step of a record decides on the record in the same change | — | 0 h | 2 h | Planned | — | — | rules-enforced | PR #754 recorded |
+| 🟢 Small | <a id="f-173-t41"></a>F-173-T41 — work:close asks at once for the test and the review that check:rules asks for later, and a title with "test:" is not taken for them | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #754 recorded |
+| 🟡 Medium | <a id="f-173-t29"></a>F-173-T29 — The guard sees the remaining forms of a heavy run, a linked install and an empty review line | 4 h | 0 h | 4 h | Planned | [F-173-T26](#f-173-t26) | — | rules-enforced | PR #750 planned |
+| 🟣 Very large | **Total** | 23 h (8 of 40 steps) | 0 h (0 of 40 steps recorded) | 47 h | 21 of 40 completed | | | | |
 
 <details><summary>Done steps (21)</summary>
 
@@ -85,7 +88,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned · F-173-T27: PR #749 built; PR #755 read on main · F-173-T32: PR #753 planned · F-173-T33: PR #753 planned · F-173-T34: PR #753 planned · F-173-T35: PR #753 planned · F-173-T36: PR #753 planned · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned · F-173-T29: PR #750 planned · F-173-T30: PR #750 built · F-173-T32: PR #753 planned · F-173-T33: PR #753 planned · F-173-T34: PR #753 planned · F-173-T35: PR #753 planned · F-173-T36: PR #753 planned · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |

@@ -66,7 +66,7 @@ const run = (dir, tool, args = [], extra = {}) => {
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 };
 const conventionsTool = (dir) => {
-  for (const f of ['check-conventions.mjs', 'convention-imports.mjs', 'literal-colours.mjs'])
+  for (const f of ['check-conventions.mjs', 'convention-imports.mjs', 'library-styles.mjs', 'literal-colours.mjs'])
     cpSync(fileURLToPath(new URL(`../angular/tools/${f}`, import.meta.url)), join(dir, 'tools', f));
 };
 const commitAll = (dir, message) => {
@@ -382,11 +382,11 @@ test('check-harness: an unreachable, stale or dirty template clone is reported (
 // -------------------------------------------------------------------------------------------------- check-freshness
 
 // A project whose backlog was reconciled at its first commit, published to a bare origin.
+const FRESH = ['check-freshness.mjs', 'due.mjs', 'impact-map.mjs'];
 function freshProject(t, { branch = 'main', stamp = {}, audit = '2026-10-29' } = {}) {
   const dir = tmp(t);
   git(dir, 'init', '-q', '-b', branch);
-  cpSync(join(core, 'check-freshness.mjs'), join(dir, 'tools', 'check-freshness.mjs'));
-  cpSync(join(core, 'impact-map.mjs'), join(dir, 'tools', 'impact-map.mjs'));
+  for (const f of FRESH) cpSync(join(core, f), join(dir, 'tools', f));
   write(dir, {
     'src/app.txt': 'v1\n',
     [`docs/audits/${audit}.md`]: '# audit\n',
@@ -419,7 +419,7 @@ const land = (dir, { branch = 'main', pr, files, squash = false }) => {
 const freshness = (dir, extra = {}) =>
   run(dir, 'check-freshness.mjs', [], {
     FRESHNESS_TODAY: '2026-10-30',
-    HARNESS_HOME: join(dir, 'no-template'),
+    ...{ GITHUB_ACTIONS: 'true', HARNESS_HOME: join(dir, 'no-template') }, // what is due only warns there
     ...extra,
   });
 
@@ -587,7 +587,8 @@ test('F-167-T02: a checkout behind main reads the published README and its links
 // stamped version is recorded, the total matches the baseline, and it is below the previous one (or zero, or the
 // owner accepted a reason).
 test('F-139-T04: check-freshness refuses a reconcile that does not lower hand-built UI', (t) => {
-  const reconciled = (uiReconciled) => ({ version: '2.0.0', conventions: { uiReconciled } });
+  const verification = { enabled: false, reason: 'Fixture: no CI.' };
+  const reconciled = (uiReconciled) => ({ version: '2.0.0', verification, conventions: { uiReconciled } });
   const dir = freshProject(t, { stamp: reconciled(undefined) });
   write(dir, { 'docs/ui-baseline.json': { version: 1, total: 3, files: { 'src/a.html': { button: 3 } } } });
   let r = freshness(dir);
@@ -694,7 +695,7 @@ if (a[0] === 'pr' && a[1] === 'list') {
     FRESHNESS_TODAY: new Date().toISOString().slice(0, 10),
     PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
   }).out;
-  assert.match(out, /^! Merged #2 names open step F-001-T01: mark it implemented, or record why it stays open\.$/m);
+  assert.match(out, /^! Merged #2 names open step F-001-T01: mark it implemented, or say why it stays open in its/m);
   assert.match(out, /^! Merged #3 is named by no step or record: name it in the step it implements\.$/m);
   assert.match(
     out,
@@ -718,7 +719,7 @@ if (a[0] === 'pr' && a[1] === 'list') {
   const shallow = join(tmp(t), 'shallow');
   execFileSync('git', ['clone', '-q', '--depth', '1', `file://${git(dir, 'remote', 'get-url', 'origin')}`, shallow]);
   mkdirSync(join(shallow, 'tools'), { recursive: true });
-  for (const f of ['check-freshness.mjs', 'impact-map.mjs']) cpSync(join(core, f), join(shallow, 'tools', f));
+  for (const f of FRESH) cpSync(join(core, f), join(shallow, 'tools', f));
   const thin = freshness(shallow, { FRESHNESS_TODAY: new Date().toISOString().slice(0, 10) }).out;
   assert.match(
     thin,
@@ -1547,7 +1548,6 @@ test('check-freshness: declared evaluation dependencies report pending cases and
     });
     return dir;
   };
-  // Nothing pending: still fresh.
   assert.match(freshness(project([{ name: 'packs', pending: pending(0) }])).out, /^Fresh:/);
   // Pending cases are listed, with the rule.
   const two = freshness(project([{ name: 'packs', pending: pending(1, 'smoke/a', 'expanded/b') }]));
