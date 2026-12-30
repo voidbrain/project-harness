@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-173-T95",
+  "parent": "F-173",
+  "title": "A Python test counts as proof of a rule only when the command really runs it",
+  "goal": "A Python test counts as proof of a rule only when the command really runs it",
+  "status": "planned",
+  "acceptance": [
+    "From the independent reading of 18.4.0: the reading of a Python test command tells its options from its paths and follows the folder it is run in; the forms are in the owner's private notes",
+    "A command that runs the named test is accepted, also through a runner with a folder of its own; one that leaves it out, only lists it or runs elsewhere is not",
+    "No rule names a Python test before this step is done; no project does today",
+    "Test: tools/test-rules-enforced.mjs, failing first in its own commit"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/ci-commands.mjs",
+    "tools/test-rules-enforced.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
