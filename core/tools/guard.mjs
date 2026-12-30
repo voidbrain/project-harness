@@ -19,6 +19,9 @@
 //       too) in a primary checkout that has other worktrees, also where a failed cd or clone leads there.
 //       F-166-T01: there it also refuses an edit of a file git does not ignore, a commit, a merge and a change of
 //       branch (not back to the default one). F-173-T43: with other worktrees, a stash without a name.
+//       F-173-T44: it also refuses to save a document, drawing or picture outside the project, the solution's
+//       repositories and the private folder. `node tools/guard.mjs claude-stop` is its Stop hook: an answer that points
+//       to such a file is stopped once (inside-only.mjs; .harness.json "guard.repositories", "guard.privateFolder").
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
 // HARNESS_GUARD_ALLOW naming the rule (the keys of RULES), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads
 // it before the command. Settings: .harness.json "defaultBranch" when the remote's default cannot be read;
@@ -29,6 +32,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isHeavy, skipsLine } from './heavy.mjs';
+import { badDocuments, stoppedAnswer, stopMessage } from './inside-only.mjs';
 import { badNotes } from './own-notes.mjs';
 import { approval, blindStash, handedOver, parts, startOf, words, wordsOf } from './shell-words.mjs';
 
@@ -55,6 +59,8 @@ const RULES = {
     'test suites, builds and browser runs go one at a time on a machine (parallel work, "One heavy local run per machine")',
   'own-notes':
     'a fact about a person, a home, a machine or a habit stays here, with the line "Private: stays in this note": no private fact in a repository. A decision, a rule or a plan is written in NERV docs/decisions/standing-decisions.md, or the project\'s docs/decisions, and your note links to it (AGENTS, "Work tracking")',
+  'inside-only':
+    'what the owner is given to read or see stands in NERV or in its project: a document, a drawing or a picture is saved in this project, in a repository of the solution or in the private folder, never in a temporary or stray folder (.harness.json "guard.repositories", "guard.privateFolder"; F-173-T44)',
   'shared-stash':
     'all worktrees of the repository share one stash, so its newest entry may be the work of another agent. Make a temporary commit on your own branch, or name the entry (`git stash push -m "<your task>"`) and take it by its commit from `git stash list --format="%H %gs"` (parallel work, "One stash for all worktrees")',
   'fixed-folder':
@@ -380,7 +386,12 @@ const harnessCheckout = (dir) => {
 /** The folder of guard.fixedFolders that holds `path`, or ''. */
 const fixedFolder = (root, path) => {
   const at = resolve(root, '.harness.json');
-  const folders = path && existsSync(at) ? (JSON.parse(readFileSync(at, 'utf8')).guard?.fixedFolders ?? []) : [];
+  let folders = [];
+  try {
+    if (path && existsSync(at)) folders = JSON.parse(readFileSync(at, 'utf8')).guard?.fixedFolders ?? [];
+  } catch {
+    /* settings the guard cannot read: no fixed folder is known (inside-only.mjs says so) */
+  }
   const full = folders.map((f) => resolve(root, f.replace(/^~(?=\/|$)/, homedir())));
   return full.find((f) => holds(f, path)) ?? '';
 };
@@ -440,7 +451,7 @@ function commits(line, cwd, isFixed, depth = 0) {
 
 /** The refusals for one Claude Code tool call (PreToolUse input: { tool_name, tool_input, cwd }); checkBrief is
  * new.mjs's, needed for an Agent call. */
-export function checkToolCall(root, call, env = process.env, checkBrief = null) {
+export function checkToolCall(root, call, env = process.env, checkBrief = null, notes = []) {
   const input = call.tool_input ?? {},
     found = [];
   if (isAgentCall(call) && !READ_ONLY_AGENTS.has(input.subagent_type) && !allowed('agent-brief', env)) {
@@ -548,6 +559,14 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
     call.tool_name === 'Bash' && words(String(input.command)).some((w) => approval(w).some((x) => /own-notes/.test(x)));
   if (!mayNote && !allowed('own-notes', env))
     for (const [file, why] of badNotes(root, call, env)) found.push(refusal('own-notes', `the note ${file}: ${why}`));
+  const mayDocument =
+    call.tool_name === 'Bash' &&
+    words(String(input.command)).some((w) => approval(w).some((x) => /inside-only/.test(x)));
+  if (!mayDocument && !allowed('inside-only', env)) {
+    const { bad, tell } = badDocuments(root, call, env);
+    if (tell) notes.push(`harness guard cannot tell where documents may be saved: ${tell}. The work goes on.`);
+    for (const [, why] of bad) found.push(refusal('inside-only', why));
+  }
   const path = typeof input.file_path === 'string' ? inside(root, resolve(call.cwd ?? root, input.file_path)) : '';
   if (isArchive(path) && !allowed('archive', env)) {
     const current = existsSync(resolve(root, path)) ? readFileSync(resolve(root, path), 'utf8') : '';
@@ -639,10 +658,25 @@ if (direct) {
           (m) => m.checkBrief,
           () => null,
         );
-      const found = checkToolCall(root, call, process.env, checkBrief);
+      const notes = [];
+      const found = checkToolCall(root, call, process.env, checkBrief, notes);
+      for (const n of notes) console.error(n);
       for (const f of found) console.error(f.message);
       process.exitCode = found.length ? 2 : 0; // 2: Claude Code blocks the call and shows the reason to the agent
-    } else throw Error('Use install, status, pre-push or claude');
+    } else if (command === 'claude-stop') {
+      // the Stop hook (F-173-T44): an answer that points to a document outside is stopped once, with what to do
+      let input = {};
+      try {
+        input = JSON.parse(stdin() || '{}');
+      } catch {
+        /* not a hook call: nothing to stop */
+      }
+      const { files, tell, private: folder } = allowed('inside-only') ? { files: [] } : stoppedAnswer(root, input);
+      if (tell)
+        console.error(`harness guard cannot tell whether the answer points outside: ${tell}. The answer goes out.`);
+      for (const f of files) console.error(stopMessage(f, folder));
+      process.exitCode = files.length ? 2 : 0;
+    } else throw Error('Use install, status, pre-push, claude or claude-stop');
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

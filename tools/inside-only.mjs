@@ -1,0 +1,170 @@
+// F-173-T44 (owner, 2026-12-30): what the owner is given to read or see stands in NERV or in its project, never in a
+// temporary or stray folder. guard.mjs asks this for each write from a session (badDocuments) and for the end of each
+// answer (stoppedAnswer, the Stop hook). A document, a drawing or a picture is "inside" when it lies in this project
+// (and its worktrees), in a repository of the solution, or in the folder for private notes; both are settings of
+// .harness.json: "guard.repositories" and "guard.privateFolder" (paths from the project, "~" allowed). Without them the
+// rule covers the project alone. A throwaway file in the temporary folder is allowed until an answer points to it,
+// unless the owner put or named it there. Where the guard cannot read the settings or the answer, it says so and lets
+// the work go on.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { writes } from './own-notes.mjs';
+
+const EXT = '(?:md|markdown|txt|html?|svg|png|jpe?g|gif|webp|pdf|drawio|excalidraw|mmd)';
+const DOC = new RegExp(`\\.${EXT}$`, 'i');
+/** The mark of this guard's message to an answer: a later answer is never stopped again for a file named after it. */
+export const MARK = 'harness guard stop:';
+
+/** The real path of a file that may not exist yet: its nearest existing folder, resolved, plus the rest. */
+function real(path) {
+  const rest = [];
+  let dir = resolve(path);
+  while (!existsSync(dir) && dirname(dir) !== dir) {
+    rest.unshift(dir.slice(dirname(dir).length + 1));
+    dir = dirname(dir);
+  }
+  try {
+    return join(realpathSync(dir), ...rest);
+  } catch {
+    return resolve(path);
+  }
+}
+const holds = (folder, file) => file === folder || file.startsWith(folder.endsWith('/') ? folder : `${folder}/`);
+
+/** The folders that count as inside, or { tell } when the settings cannot be read. */
+function folders(root, home) {
+  let guard = {};
+  const at = join(root, '.harness.json');
+  if (existsSync(at))
+    try {
+      guard = JSON.parse(readFileSync(at, 'utf8')).guard ?? {};
+    } catch (e) {
+      return { tell: `.harness.json cannot be read (${e.message})` };
+    }
+  const own = [root];
+  try {
+    const list = execFileSync('git', ['-C', root, 'worktree', 'list', '--porcelain'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    for (const l of list.split('\n')) if (l.startsWith('worktree ')) own.push(l.slice(9));
+  } catch {
+    /* not a git repository: this folder alone */
+  }
+  const named = [...(guard.repositories ?? []), ...(guard.privateFolder ? [guard.privateFolder] : [])].map((f) =>
+    isAbsolute(f.replace(/^~(?=\/|$)/, home)) ? f.replace(/^~(?=\/|$)/, home) : resolve(root, f),
+  );
+  return {
+    all: [...own, ...named].map(real),
+    private: guard.privateFolder ? real(resolve(root, String(guard.privateFolder).replace(/^~(?=\/|$)/, home))) : '',
+  };
+}
+const place = (private_) =>
+  `Save it in docs/design/<record>/ (a mock, a drawing, a picture), in docs/decisions/ (a decision), in the record (a plan), or in the private folder${private_ ? ` ${private_}` : ' the project names (.harness.json "guard.privateFolder")'} (a private note), and name that path`;
+
+/** The documents a tool call would save outside, and what the guard could not tell: { bad: [[file, why]], tell }. */
+export function badDocuments(root, call, env = process.env) {
+  const input = call.tool_input ?? {},
+    cwd = call.cwd ?? root,
+    home = env.HOME || homedir();
+  let files = [];
+  if (call.tool_name === 'Bash' && typeof input.command === 'string') {
+    if (!new RegExp(`\\.${EXT}\\b`, 'i').test(input.command)) return { bad: [] };
+    files = writes(input.command, cwd, home).map((w) => w.file);
+  } else if (/^(Edit|MultiEdit|Write)$/.test(call.tool_name) && typeof input.file_path === 'string')
+    files = [resolve(cwd, input.file_path)];
+  files = files.filter((f) => DOC.test(f)).map(real);
+  if (!files.length) return { bad: [] };
+  const inside = folders(root, home);
+  if (inside.tell) return { bad: [], tell: inside.tell };
+  const temp = real(env.TMPDIR || tmpdir()),
+    config = real(env.CLAUDE_CONFIG_DIR || join(home, '.claude'));
+  const bad = files
+    .filter((f) => ![...inside.all, temp, config].some((d) => holds(d, f)))
+    .map((f) => [
+      f,
+      `the document ${f} is outside this project, the repositories of the solution and the private folder. ${place(inside.private)}`,
+    ]);
+  return { bad };
+}
+
+/** The text of an entry of a transcript, and whether the owner said it. */
+function said(entry) {
+  const content = entry?.message?.content;
+  const parts = typeof content === 'string' ? [content] : Array.isArray(content) ? content : [];
+  const text = parts.map((p) => (typeof p === 'string' ? p : p?.type === 'text' ? p.text : '')).join('\n');
+  return {
+    text,
+    owner: entry?.message?.role === 'user' || entry?.type === 'user',
+    assistant: entry?.type === 'assistant',
+  };
+}
+/** The existing documents a text points to by path: each start of a path, the shortest prefix that exists. */
+function pointedTo(text, home) {
+  const found = new Set();
+  for (const line of text.split('\n'))
+    for (const m of line.matchAll(/(?<![\w.:~/-])(~\/|\/)(?=[\w.~-])/g)) {
+      const rest = line.slice(m.index);
+      const stop = rest.search(/[`"'<>]/);
+      const span = stop < 0 ? rest : rest.slice(0, stop);
+      for (const e of span.matchAll(new RegExp(`\\.${EXT}(?![\\w])`, 'gi'))) {
+        const path = span.slice(0, e.index + e[0].length).replace(/^~(?=\/)/, home);
+        if (existsSync(path)) {
+          found.add(real(path));
+          break;
+        }
+      }
+    }
+  return [...found];
+}
+
+/** What stops the end of an answer: the files outside it points to, or what the guard could not tell. */
+export function stoppedAnswer(root, input, env = process.env) {
+  if (input.stop_hook_active) return { files: [] };
+  const home = env.HOME || homedir();
+  let raw;
+  try {
+    raw = readFileSync(String(input.transcript_path), 'utf8').split('\n').filter(Boolean);
+  } catch (e) {
+    return { files: [], tell: `the transcript cannot be read (${e.code ?? e.message})` };
+  }
+  const entries = [];
+  for (const l of raw)
+    try {
+      entries.push(JSON.parse(l));
+    } catch {
+      /* a line that is not an entry */
+    }
+  if (!entries.length) return { files: [], tell: 'the transcript holds no entry the guard can read' };
+  // the answer: the text of the assistant after the owner's last message (a tool result is not the owner's)
+  const turns = entries.map(said);
+  const isOwner = (t, e) =>
+    t.owner && !(Array.isArray(e.message?.content) && e.message.content.some((p) => p?.type === 'tool_result'));
+  let from = turns.length;
+  while (from > 0 && !isOwner(turns[from - 1], entries[from - 1])) from--;
+  const answer = turns
+    .slice(from)
+    .filter((t) => t.assistant)
+    .map((t) => t.text)
+    .join('\n');
+  const folder = folders(root, home);
+  if (folder.tell) return { files: [], tell: folder.tell };
+  const temp = real(env.TMPDIR || tmpdir());
+  const ownerText = turns
+    .filter((t, i) => isOwner(t, entries[i]) && !t.text.includes(MARK))
+    .map((t) => t.text)
+    .join('\n');
+  const named = new Set(pointedTo(ownerText, home));
+  const files = pointedTo(answer, home).filter(
+    (f) =>
+      DOC.test(f) &&
+      !named.has(f) &&
+      (holds(temp, f) || !folder.all.some((d) => holds(d, f))) &&
+      !raw.some((l) => l.includes(MARK) && l.includes(f)),
+  );
+  return { files, private: folder.private };
+}
+export const stopMessage = (file, private_) =>
+  `${MARK} the answer points to ${file}, a document outside this project and the solution. ${place(private_)}, then answer again; this answer is stopped once for that file.`;

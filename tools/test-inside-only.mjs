@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { core, env, guard, write } from './guard-fixture.mjs';
 
 /** An invented home: the project Shop, its solution sibling Other, a private folder, a folder outside, a temp folder. */
-function home(t, settings = { guard: { repositories: ['../Other'], privateFolder: '../private' } }) {
+function home(t, settings = { guard: { repositories: ['../Other'], privateFolder: '../../private' } }) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'harness inside ')));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const shop = join(dir, 'Projects/Shop'),
@@ -81,12 +81,12 @@ test('without the settings the rule covers the project alone', (t) => {
 test('a throwaway file stays allowed in the temporary folder', (t) => {
   const { temp, save, say } = home(t);
   assert.equal(save(join(temp, 'trial.png')).code, 0);
-  assert.equal(say('Bash', { command: `printf x > ${join(temp, 'trial.md')}` }).code, 0);
+  assert.equal(say('Bash', { command: `printf x > "${join(temp, 'trial.md')}"` }).code, 0);
 });
 
 test('a command that saves a document outside is refused too', (t) => {
   const { dir, say } = home(t);
-  const r = say('Bash', { command: `cp trial.png ${join(dir, 'Elsewhere/shot.png')}` });
+  const r = say('Bash', { command: `cp trial.png "${join(dir, 'Elsewhere/shot.png')}"` });
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /inside-only|docs\/design/);
 });
