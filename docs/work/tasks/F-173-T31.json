@@ -33,7 +33,11 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 751
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
