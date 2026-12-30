@@ -113,12 +113,19 @@ test('the check reads the change and what its commits and records say', (t) => {
   git('add', '-A');
   git('commit', '-qm', 'docs: a rule');
   const event = join(dir, 'event.json');
-  writeFileSync(
-    event,
-    JSON.stringify({ pull_request: { number: 42, body: null, base, head: { ref: 'x' }, user: {} } }),
-  );
+  const says = (head) =>
+    writeFileSync(event, JSON.stringify({ pull_request: { number: 42, body: null, base, head, user: {} } }));
+  says({ ref: 'x' });
   const run = () => node(dir, [resolve('core/tools/check-pr-record.mjs')], { GITHUB_EVENT_PATH: event });
   assert.match(run().stderr, /Kind of change/);
+  // main moved on after the event: CI reads a merge of both, and what another pull request says is not this one's
+  git('switch', '-qc', 'work');
+  git('switch', '-q', 'main');
+  git('commit', '-q', '--allow-empty', '-m', 'docs: another\n\nKind of change: wording fix');
+  git('merge', '-q', '--no-ff', '-m', 'the merge that CI reads', 'work');
+  says({ ref: 'x', sha: git('rev-parse', 'work').trim() });
+  assert.match(run().stderr, /Kind of change/);
+  git('switch', '-q', 'work');
   git('commit', '-q', '--allow-empty', '-m', 'docs: say it\n\nKind of change: wording fix');
   assert.equal(run().status, 0, run().stderr);
 });
