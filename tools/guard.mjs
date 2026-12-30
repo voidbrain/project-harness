@@ -13,20 +13,16 @@
 //       optional Claude Code PreToolUse adapter: reads the hook's JSON on stdin and exits 2 (refused, reason on
 //       stderr) for a git push to the default branch or a forced one, and for an Edit, MultiEdit or Write that removes
 //       or changes a line of an archive. It reads commands, not a shell: the pre-push hook is the full check.
-//       B-179: it also refuses an Agent call whose prompt lacks the standard brief (npm run new -- brief; read-only
-//       agent types are exempt), a PR branch update from its base (gh pr update-branch, gh api PUT …/update-branch)
-//       and a merge outside the lander (gh pr merge, gh api PUT …/merge).
+//       B-179: it also refuses an Agent call without the standard brief (npm run new -- brief; read-only agent types
+//       are exempt), a PR branch update from its base and a merge outside the lander (gh pr or gh api).
 //       B-218: it also refuses an install or a build (npm ci, npm install, npm run build; pnpm, yarn, bun and ng build
-//       too) in a primary checkout that has other worktrees,
-//       also where the command gets there only when a cd or the clone before it fails. It sees agents' commands only:
-//       a person's own shell runs no adapter.
-//       F-166-T01: in such a checkout it also refuses an edit of a file git does not ignore, a commit,
-//       a merge and a change of branch (not back to the default one).
+//       too) in a primary checkout that has other worktrees, also where a failed cd or clone leads there.
+//       F-166-T01: there it also refuses an edit of a file git does not ignore, a commit, a merge and a change of
+//       branch (not back to the default one). F-173-T43: with other worktrees, a stash without a name.
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
-// HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge,
-// primary-install, primary-edit, linked-install, heavy-run, fixed-folder, own-notes), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
-// Settings: .harness.json "defaultBranch" when the remote's default cannot be read; "guard.fixedFolders", folders such as
-// a live install ("~/.app") where no agent edits a file, switches the branch or pulls.
+// HARNESS_GUARD_ALLOW naming the rule (the keys of RULES), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads
+// it before the command. Settings: .harness.json "defaultBranch" when the remote's default cannot be read;
+// "guard.fixedFolders", such as a live install ("~/.app"), where no agent edits a file, switches the branch or pulls.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -34,7 +30,7 @@ import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isHeavy, skipsLine } from './heavy.mjs';
 import { badNotes } from './own-notes.mjs';
-import { approval, handedOver, parts, startOf, words, wordsOf } from './shell-words.mjs';
+import { approval, blindStash, handedOver, parts, startOf, words, wordsOf } from './shell-words.mjs';
 
 const RULES = {
   'default-branch':
@@ -59,6 +55,8 @@ const RULES = {
     'test suites, builds and browser runs go one at a time on a machine (parallel work, "One heavy local run per machine")',
   'own-notes':
     'a fact about a person, a home, a machine or a habit stays here, with the line "Private: stays in this note": no private fact in a repository. A decision, a rule or a plan is written in NERV docs/decisions/standing-decisions.md, or the project\'s docs/decisions, and your note links to it (AGENTS, "Work tracking")',
+  'shared-stash':
+    'all worktrees of the repository share one stash, so its newest entry may be the work of another agent. Make a temporary commit on your own branch, or name the entry (`git stash push -m "<your task>"`) and take it by its commit from `git stash list --format="%H %gs"` (parallel work, "One stash for all worktrees")',
   'fixed-folder':
     'the project keeps this folder as it is and moves it only by its own update (AGENTS; .harness.json "guard.fixedFolders")',
 };
@@ -359,16 +357,18 @@ function installs(line, cwd, depth = 0) {
   }
   return found;
 }
+/** The worktrees of dir's repository, the primary checkout first. */
+const worktrees = (dir) =>
+  (gitIn(dir)('worktree', 'list', '--porcelain') ?? '')
+    .trim()
+    .split('\n\n')
+    .filter((x) => x && !/^prunable/m.test(x))
+    .map((x) => x.split('\n')[0].slice('worktree '.length));
 /** Whether dir is in the primary checkout of a repository that has other worktrees: that checkout's folder, or ''. */
 function sharedCheckout(dir) {
   if (!dir || !existsSync(dir)) return '';
-  const git = gitIn(dir);
-  const [primary, ...others] = (git('worktree', 'list', '--porcelain') ?? '')
-    .trim()
-    .split('\n\n')
-    .filter((x) => !/^prunable/m.test(x))
-    .map((x) => x.split('\n')[0].slice('worktree '.length));
-  const top = git('rev-parse', '--show-toplevel')?.trim();
+  const [primary, ...others] = worktrees(dir);
+  const top = gitIn(dir)('rev-parse', '--show-toplevel')?.trim();
   return top && others.length && real(top) === real(primary) ? top : '';
 }
 
@@ -384,9 +384,8 @@ const fixedFolder = (root, path) => {
   const full = folders.map((f) => resolve(root, f.replace(/^~(?=\/|$)/, homedir())));
   return full.find((f) => holds(f, path)) ?? '';
 };
-/** The folder whose branch or files a git or gh command line changes, or null when it changes neither. Going back to the
- * default branch, a fast-forward and the way out of a stopped merge are the repair, not the breach. */
-function gitChanges(w, cwd, isFixed) {
+/** The folder whose branch, files or stash a command line changes, or null; going back to main is the repair. */
+function gitChanges(w, cwd, isFixed, goes) {
   let at = startOf(w),
     dir = cwd;
   if (/(^|\/)gh$/.test(w[at] ?? '')) return /^pr checkout\b/.test(w.slice(at + 1).join(' ')) ? { w, dir } : null;
@@ -402,6 +401,7 @@ function gitChanges(w, cwd, isFixed) {
     /^(pull|commit|merge|rebase|am|apply|cherry-pick|revert|reset|restore|clean|stash|switch|checkout)$/.test(verb)
   )
     return { w, dir: dir ?? cwd };
+  if (verb === 'stash') return blindStash(rest, goes) ? { w, dir: dir ?? cwd, stash: true } : null;
   if (rest.some((x) => /^(-h|--help|--dry-run|--ff-only|--abort|--quit)$/.test(x))) return null;
   const here = dir ?? cwd;
   const isCommit = (x) => x && gitIn(here)('rev-parse', '-q', '--verify', `${x}^{commit}`) !== null;
@@ -427,7 +427,7 @@ function commits(line, cwd, isFixed, depth = 0) {
         here,
         w.slice(at + 1).find((x) => !/^-\w|^--$/.test(x)),
       );
-    const change = gitChanges(w, here, isFixed);
+    const change = gitChanges(w, here, isFixed, end === '$(' && !/[<>]&?$/.test(text));
     if (change) found.push(change);
     if (depth < 2)
       for (const x of [...subs, ...handedOver(w)])
@@ -477,11 +477,14 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
           ),
         );
     }
-    for (const { w, dir } of commits(input.command, cwd, (path) => fixedFolder(root, path))) {
+    for (const { w, dir, stash } of commits(input.command, cwd, (path) => fixedFolder(root, path))) {
       const fixed = fixedFolder(root, dir);
       if (fixed && !approves(w)('fixed-folder'))
         found.push(refusal('fixed-folder', `\`${w.join(' ')}\` would change ${fixed}`));
-      if (fixed) continue;
+      // an unknown folder counts as this one
+      if (stash && !approves(w)('shared-stash') && worktrees(existsSync(dir ?? '') ? dir : cwd).length > 1)
+        found.push(refusal('shared-stash', `\`${w.join(' ')}\``));
+      if (fixed || stash) continue;
       const at = approves(w)('primary-edit') ? '' : harnessCheckout(dir);
       if (at) found.push(refusal('primary-edit', `\`${w.join(' ')}\` would change ${at}, the primary checkout`));
     }

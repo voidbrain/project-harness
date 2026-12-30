@@ -256,3 +256,14 @@ test('each kind of finding is one that check:freshness still says', () => {
   for (const { says } of DUE) assert.ok(said.includes(says), says);
   assert.deepEqual(due(['Something else.'], {}), []);
 });
+
+// F-173-T36: a review dated with the local day is ahead of UTC for the hours after midnight; two days ahead is a mistake.
+test('a review dated one day ahead of UTC counts, two days ahead is ignored (F-173-T36)', (t) => {
+  const reviews = { token: { days: 30 } };
+  const said = (day) =>
+    project(t, { reviews }, { [`docs/reviews/token/${day}.md`]: '# Review\n' }).run({
+      FRESHNESS_TODAY: '2026-10-30T23:30:00Z',
+    }).out;
+  assert.doesNotMatch(said('2026-10-31'), /Review "token"/);
+  assert.match(said('2026-11-01'), /Review "token"[^\n]*future date \(2026-11-01\)/);
+});

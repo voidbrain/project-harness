@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
+import { existingTools } from '../core/tools/overlap.mjs';
 
 const tool = join(process.cwd(), 'core/tools/overlap.mjs');
 const step = (id, title, goal, acceptance, more = {}) => ({
@@ -228,4 +229,32 @@ test('F-129-T01 review: an unreadable base warns and passes; a malformed step fi
   assert.equal(all.status, 1, all.stderr);
   assert.match(all.stdout, /F-001-T01 and F-002-T01 look alike/);
   assert.match(all.stdout, /F-009-T01\.json is not valid JSON; skipped \(check:work reports it\)/);
+});
+
+// F-173-T21: a new step or record shows the scripts and skills that may already do it, before another is written.
+test('new.mjs names the existing scripts, skills and agents a new step may repeat (F-173-T21)', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'existing-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'tools'));
+  mkdirSync(join(root, '.claude/skills/tidy'), { recursive: true });
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ scripts: { 'check:names': 'node tools/names.mjs' } }));
+  writeFileSync(join(root, 'tools/names.mjs'), '// Rename every invented widget to its sorted name.\n');
+  writeFileSync(join(root, 'tools/test-names.mjs'), '// Rename widget tests.\n');
+  writeFileSync(
+    join(root, '.claude/skills/tidy/SKILL.md'),
+    '---\nname: tidy\ndescription: Rename invented widget files by hand.\n---\n',
+  );
+  mkdirSync(join(root, '.claude/agents'), { recursive: true });
+  writeFileSync(
+    join(root, '.claude/agents/reader.md'),
+    '---\nname: reader\ndescription: Reads a printed letter.\n---\n',
+  );
+  const names = (text) => existingTools(root, text).map((x) => x.name);
+  assert.deepEqual(names('Rename the invented widget names').sort(), [
+    '.claude/skills/tidy/SKILL.md',
+    'tools/names.mjs',
+  ]);
+  assert.deepEqual(names('A letter that is printed'), ['.claude/agents/reader.md']);
+  assert.deepEqual(names('Publish the release notes'), [], 'nothing here does that');
+  assert.deepEqual(names('Rename the release notes on the public page of the shop'), [], 'one shared word is no match');
 });
