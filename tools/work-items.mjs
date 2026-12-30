@@ -15,6 +15,8 @@ import { resolve, join, relative, isAbsolute, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
+import { refuseMistakes } from './finished-steps.mjs';
+export { finishedStepMistakes } from './finished-steps.mjs';
 export const TASK = /^[BF]-\d{3}-T\d{2}$/;
 /** F-127-T01: the kinds of work a step can be (nerv docs/decisions/workshop-v2.md §1). */
 export const TASK_CATEGORIES = Object.freeze([
@@ -2099,69 +2101,6 @@ export function buildView(root = process.cwd()) {
   writeFileSync(join(root, 'docs/BACKLOG.md'), ledger);
   return true;
 }
-// F-173-T39: the mistakes a reader found in finished steps. The newest dated acceptance line is the step's evidence.
-// ctx.exists(path): is it a file of the repository; ctx.parentArchived: the record is closed into docs/archive.
-const LEFT_WORK = /\b(?:Left|Open): *(?!(?:(?:merge on )?(?:green )?CI|nothing)\.?(?:$|\s*\d{4}-))(\S.*)/;
-const PICTURE = /\b(?:approved|mock)\b[^\n]*?(\S+\.(?:png|jpe?g|webp|gif|svg))/i;
-export function finishedStepMistakes(t, ctx = {}) {
-  const found = [];
-  const lines = (t.acceptance ?? []).filter((a) => /^\d{4}-\d{2}-\d{2}\b/.test(a));
-  const newest = lines.length ? lines.reduce((a, b) => (b.slice(0, 10) >= a.slice(0, 10) ? b : a)) : '';
-  const settledStep = ['verified', 'closed'].includes(t.status);
-  if (ctx.parentArchived && !settledStep)
-    found.push(`${t.id}: open, and ${t.parent} is archived: reopen the record or open a new one`);
-  if (t.status !== 'implemented' && !settledStep) return found;
-  const left = LEFT_WORK.test(newest);
-  if (t.status === 'implemented' && newest) {
-    if (left)
-      found.push(
-        `${t.id}: implemented, and its newest dated line still says "Left:" or "Open:" with work after it: do it, or keep the step open`,
-      );
-    const hours = t.effort?.agentHours ?? 0;
-    if (hours > 0 && !left)
-      found.push(`${t.id}: implemented with ${hours} agent hours and nothing left: set the hours to 0`);
-    if (hours === 0 && left && !(t.effort?.ownerHours > 0))
-      found.push(`${t.id}: implemented with 0 agent hours and work left: set the hours, or finish the work`);
-  }
-  for (const line of lines) {
-    if (!t.effort?.ownerKind && !t.ownerLink && /\bowner\b/i.test(line) && /\?/.test(line))
-      found.push(
-        `${t.id}: asks the owner a question in prose: give the step effort.ownerKind and ownerLink, or a step of its own`,
-      );
-    if (/\bonce [^.;"]+? (?:ships|is shipped)\b/i.test(line) && !waitsOn(t).length && !(t.dependsOn ?? []).length)
-      found.push(`${t.id}: says it uses something once that ships, and no step waits on it in dependsOn`);
-    const picture = PICTURE.exec(line)?.[1];
-    if (picture && (/^(?:[a-z]+:|\/|~|\.\.)/i.test(picture) || !(ctx.exists ?? (() => true))(picture)))
-      found.push(
-        `${t.id}: the approved picture ${picture} is not a file of the repository: commit it and cite its path`,
-      );
-  }
-  return found;
-}
-// The steps this branch adds or changes, against the merge base; every step when there is no base to compare.
-function changedSteps(root, config, tasks) {
-  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' });
-  const base = git('merge-base', 'HEAD', 'origin/main');
-  if (base.status !== 0 || !base.stdout.trim()) return tasks;
-  return tasks.filter((t) => {
-    const path = `${config.tasks}/${t.id}.json`;
-    const was = git('show', `${base.stdout.trim()}:${path}`);
-    return was.status !== 0 || was.stdout !== readFileSync(join(root, path), 'utf8');
-  });
-}
-function finishedStepErrors(root, config, tasks) {
-  const archiveDir = join(root, 'docs/archive');
-  const archives = (existsSync(archiveDir) ? readdirSync(archiveDir) : [])
-    .filter((f) => /^backlog-\d{4}\.md$/.test(f))
-    .map((f) => readFileSync(join(archiveDir, f), 'utf8'));
-  const archived = (id) =>
-    !existsSync(join(root, config.records, `${id}.json`)) &&
-    !existsSync(join(root, config.records, `${id}.md`)) &&
-    archives.some((text) => new RegExp(`^#{2,4} .*\\b${id}(?![\\w-])`, 'm').test(text));
-  return changedSteps(root, config, tasks).flatMap((t) =>
-    finishedStepMistakes(t, { parentArchived: archived(t.parent), exists: (p) => existsSync(join(root, p)) }),
-  );
-}
 export function checkWorkItems(root = process.cwd()) {
   const config = settings(root);
   if (!config) return { enabled: false };
@@ -2210,20 +2149,7 @@ export function checkWorkItems(root = process.cwd()) {
     throw Error('Backlog differs from record sources; run work-items build');
   assertNewIdsFree(root, config);
   const catalog = taskCatalog(root, config);
-  // B-043: a verified or closed step has no remaining work; hours left on it keep counting in the totals.
-  const doneWithHours = catalog.tasks
-    .filter(
-      (t) =>
-        ['verified', 'closed'].includes(t.status) &&
-        ((t.effort?.agentHours ?? 0) > 0 || (t.effort?.ownerHours ?? 0) > 0 || (t.effort?.days ?? 0) > 0),
-    )
-    .map((t) => t.id);
-  if (doneWithHours.length)
-    throw Error(
-      `${doneWithHours.join(', ')}: verified or closed with remaining effort; set agentHours, ownerHours and days to 0 and record the actual (BACKLOG-RULES, estimates)`,
-    );
-  const finished = finishedStepErrors(root, config, catalog.tasks);
-  if (finished.length) throw Error(finished.join('\n'));
+  refuseMistakes(root, config, catalog.tasks);
   // Open steps without a day estimate leave the totals incomplete: reported, not an error.
   const withoutDays = config.featurePlans
     ? catalog.tasks.filter((t) => t.status !== 'closed' && !remainingKnown(t.effort)).map((t) => t.id)

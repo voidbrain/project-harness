@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { writes } from './own-notes.mjs';
 
 const EXT = '(?:md|markdown|txt|html?|svg|png|jpe?g|gif|webp|pdf|drawio|excalidraw|mmd)';
@@ -18,7 +18,7 @@ const DOC = new RegExp(`\\.${EXT}$`, 'i');
 export const MARK = 'harness guard stop:';
 
 /** The real path of a file that may not exist yet: its nearest existing folder, resolved, plus the rest. */
-function real(path) {
+export function real(path) {
   const rest = [];
   let dir = resolve(path);
   while (!existsSync(dir) && dirname(dir) !== dir) {
@@ -31,7 +31,25 @@ function real(path) {
     return resolve(path);
   }
 }
-const holds = (folder, file) => file === folder || file.startsWith(folder.endsWith('/') ? folder : `${folder}/`);
+/** A path from `root`, compared through real paths (a symlinked checkout, /var and /private/var on macOS). */
+export const inside = (root, path) => relative(real(root), real(path)).split('\\').join('/');
+/** `path` is `folder` or in it, on every system (Windows writes its paths with \\). */
+export const holds = (folder, path) => {
+  const at = inside(folder, path);
+  return !isAbsolute(at) && !/^\.\.(\/|$)/.test(at);
+};
+/** The folder of guard.fixedFolders that holds `path`, or ''. */
+export const fixedFolder = (root, path) => {
+  const at = resolve(root, '.harness.json');
+  let folders = [];
+  try {
+    if (path && existsSync(at)) folders = JSON.parse(readFileSync(at, 'utf8')).guard?.fixedFolders ?? [];
+  } catch {
+    /* settings the guard cannot read: no fixed folder is known, and badDocuments says so */
+  }
+  const full = folders.map((f) => resolve(root, f.replace(/^~(?=\/|$)/, homedir())));
+  return full.find((f) => holds(f, path)) ?? '';
+};
 
 /** The folders that count as inside, or { tell } when the settings cannot be read. */
 function folders(root, home) {
@@ -121,7 +139,7 @@ function pointedTo(text, home) {
 }
 
 /** What stops the end of an answer: the files outside it points to, or what the guard could not tell. */
-export function stoppedAnswer(root, input, env = process.env) {
+function stoppedAnswer(root, input, env = process.env) {
   if (input.stop_hook_active) return { files: [] };
   const home = env.HOME || homedir();
   let raw;
@@ -166,5 +184,20 @@ export function stoppedAnswer(root, input, env = process.env) {
   );
   return { files, private: folder.private };
 }
-export const stopMessage = (file, private_) =>
+const stopMessage = (file, private_) =>
   `${MARK} the answer points to ${file}, a document outside this project and the solution. ${place(private_)}, then answer again; this answer is stopped once for that file.`;
+
+/** The Stop hook (F-173-T44): what stops the answer of this hook call, and what the guard could not tell. */
+export function stopFor(root, text) {
+  let input = {};
+  try {
+    input = JSON.parse(text || '{}');
+  } catch {
+    /* not a hook call: nothing to stop */
+  }
+  const { files, tell, private: folder } = stoppedAnswer(root, input);
+  return {
+    stops: files.map((f) => stopMessage(f, folder)),
+    tell: tell && `harness guard cannot tell whether the answer points outside: ${tell}. The answer goes out.`,
+  };
+}

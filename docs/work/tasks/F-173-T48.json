@@ -14,7 +14,8 @@
     "Its pictures go to the reviewer of the look (nerv F-256-T20), who judges what no check can: does it look like the approved picture",
     "One tool with settings for each project, no copy written by hand; a page left out has its reason",
     "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
-    "2026-12-30, built on coding/f-173-t48-b4e42d0a as 18.4.0: angular/tools/page-check.mjs with page-probes.mjs and page-settings.mjs, the settings `pages` in .harness.json, the rule pages-checked (a route left out has its reason), the CI artifact page-pictures with index.json for the reviewer of the look, and the section \"Every page\" of angular-checks.md. Test: tools/test-page-check.mjs. Still to do: an independent reader approves the tool and its rule (nobody has read it yet); the first run in a real browser, because the tests use jsdom, which draws nothing, and this repository has no browser suite; nerv F-256-T20 takes the pictures from the artifact."
+    "2026-12-30, built on coding/f-173-t48-b4e42d0a as 18.4.0: angular/tools/page-check.mjs with page-probes.mjs and page-settings.mjs, the settings `pages` in .harness.json, the rule pages-checked (a route left out has its reason), the CI artifact page-pictures with index.json for the reviewer of the look, and the section \"Every page\" of angular-checks.md. Test: tools/test-page-check.mjs. Still to do: an independent reader approves the tool and its rule (nobody has read it yet); the first run in a real browser, because the tests use jsdom, which draws nothing, and this repository has no browser suite; nerv F-256-T20 takes the pictures from the artifact.",
+    "2026-12-30, joined in 18.4.0: the hour this step kept for the first run in a real browser is the step F-173-T73"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,10 +40,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1 h agent remaining",
+    "estimate": "0 h left",
     "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement. Remaining: the independent reading and what the first run in a real browser shows.",
     "reviewed": "2026-12-30",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 8
   },
   "category": "code",

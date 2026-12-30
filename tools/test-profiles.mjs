@@ -768,7 +768,7 @@ test('F-096-T05: without a publication the coordinator rebuilds the view with it
     /component: built views: no publication of [0-9a-f]{40} on backlog-views and no tools\/work-items\.mjs/,
   );
   assert.equal(r.json.repositories[1].available, false);
-  cpSync(join(source, 'work-items.mjs'), join(home, 'tools/work-items.mjs'));
+  for (const f of ['finished-steps.mjs', 'work-items.mjs']) cpSync(join(source, f), join(home, 'tools', f));
   r = readJson(home);
   assert.equal(r.code, 0, r.err);
   assert.equal(recordOf(r.json, 'component', 'F-001').title, 'Rebuilt title');
@@ -817,7 +817,7 @@ test('B-194-T01: a live-views component is rebuilt from its sources, never read 
   git(component, 'commit', '-qm', `Backlog views for ${sha}\n\nBuilt by work-items publish from ${sha}.`);
   git(component, 'update-ref', 'refs/remotes/origin/backlog-views', git(component, 'rev-parse', 'HEAD'));
   git(component, 'checkout', '-q', 'main');
-  cpSync(join(source, 'work-items.mjs'), join(home, 'tools/work-items.mjs'));
+  for (const f of ['finished-steps.mjs', 'work-items.mjs']) cpSync(join(source, f), join(home, 'tools', f));
   const r = readJson(home);
   assert.equal(r.code, 0, r.err);
   assert.equal(recordOf(r.json, 'component', 'F-001').title, 'Rebuilt title');
@@ -845,7 +845,7 @@ test('B-194-T01: a coordinator with live views is read from its own sources', (t
   write(join(home, '.gitignore'), 'docs/BACKLOG.md\n');
   git(home, 'rm', '-q', '--cached', 'docs/BACKLOG.md');
   rmSync(join(home, 'docs/BACKLOG.md'));
-  cpSync(join(source, 'work-items.mjs'), join(home, 'tools/work-items.mjs'));
+  for (const f of ['finished-steps.mjs', 'work-items.mjs']) cpSync(join(source, f), join(home, 'tools', f));
   commit(home);
   const r = readJson(home);
   assert.equal(r.code, 0, r.err);
@@ -913,7 +913,7 @@ test('F-096-T05 review: a forged local publication is not trusted; an invalid st
   git(component, 'commit', '-qm', `Backlog views for ${sha}`);
   git(component, 'update-ref', 'refs/remotes/origin/backlog-views', git(component, 'rev-parse', 'HEAD'));
   git(component, 'checkout', '-q', '-f', 'main');
-  cpSync(join(source, 'work-items.mjs'), join(home, 'tools/work-items.mjs'));
+  for (const f of ['finished-steps.mjs', 'work-items.mjs']) cpSync(join(source, f), join(home, 'tools', f));
   let r = readJson(home);
   assert.equal(r.code, 0, r.err);
   assert.equal(recordOf(r.json, 'component', 'F-001').title, 'Rebuilt title');

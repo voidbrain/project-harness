@@ -32,7 +32,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isHeavy, skipsLine } from './heavy.mjs';
-import { badDocuments, stoppedAnswer, stopMessage } from './inside-only.mjs';
+import { badDocuments, fixedFolder, holds, inside, real, stopFor } from './inside-only.mjs';
 import { badNotes } from './own-notes.mjs';
 import { approval, blindStash, handedOver, parts, startOf, words, wordsOf } from './shell-words.mjs';
 
@@ -226,23 +226,6 @@ export function checkPush(root, lines, env = process.env, remote = 'origin') {
 
 // --------------------------------------------------------------------------------------------- Claude Code adapter
 
-// a path relative to the repository, compared through real paths (a symlinked checkout, /var and /private/var on macOS)
-const real = (path) => {
-  let p = path,
-    rest = [];
-  while (!existsSync(p) && dirname(p) !== p) {
-    rest.unshift(p.slice(dirname(p).length + 1));
-    p = dirname(p);
-  }
-  return resolve(realpathSync(p), ...rest);
-};
-const inside = (root, path) => relative(real(root), real(path)).split('\\').join('/');
-/** `path` is `folder` or in it, on every system (Windows writes its paths with \\). */
-const holds = (folder, path) => {
-  const at = inside(folder, path);
-  return !isAbsolute(at) && !/^\.\.(\/|$)/.test(at);
-};
-
 // agent types that only read, search or review: they do no work a brief governs
 const READ_ONLY_AGENTS = new Set([
   'Explore',
@@ -382,18 +365,6 @@ function sharedCheckout(dir) {
 const harnessCheckout = (dir) => {
   const top = sharedCheckout(dir);
   return top && !holds(tmpdir(), top) && existsSync(resolve(top, '.harness.json')) ? top : '';
-};
-/** The folder of guard.fixedFolders that holds `path`, or ''. */
-const fixedFolder = (root, path) => {
-  const at = resolve(root, '.harness.json');
-  let folders = [];
-  try {
-    if (path && existsSync(at)) folders = JSON.parse(readFileSync(at, 'utf8')).guard?.fixedFolders ?? [];
-  } catch {
-    /* settings the guard cannot read: no fixed folder is known (inside-only.mjs says so) */
-  }
-  const full = folders.map((f) => resolve(root, f.replace(/^~(?=\/|$)/, homedir())));
-  return full.find((f) => holds(f, path)) ?? '';
 };
 /** The folder whose branch, files or stash a command line changes, or null; going back to main is the repair. */
 function gitChanges(w, cwd, isFixed, goes) {
@@ -664,18 +635,9 @@ if (direct) {
       for (const f of found) console.error(f.message);
       process.exitCode = found.length ? 2 : 0; // 2: Claude Code blocks the call and shows the reason to the agent
     } else if (command === 'claude-stop') {
-      // the Stop hook (F-173-T44): an answer that points to a document outside is stopped once, with what to do
-      let input = {};
-      try {
-        input = JSON.parse(stdin() || '{}');
-      } catch {
-        /* not a hook call: nothing to stop */
-      }
-      const { files, tell, private: folder } = allowed('inside-only') ? { files: [] } : stoppedAnswer(root, input);
-      if (tell)
-        console.error(`harness guard cannot tell whether the answer points outside: ${tell}. The answer goes out.`);
-      for (const f of files) console.error(stopMessage(f, folder));
-      process.exitCode = files.length ? 2 : 0;
+      const found = allowed('inside-only') ? { stops: [] } : stopFor(root, stdin());
+      for (const line of [found.tell ?? [], found.stops].flat()) console.error(line);
+      process.exitCode = found.stops.length ? 2 : 0;
     } else throw Error('Use install, status, pre-push, claude or claude-stop');
   } catch (e) {
     console.error(e.message);

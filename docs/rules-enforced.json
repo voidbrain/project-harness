@@ -389,11 +389,6 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "8066c5a1": {
-      "rule": "- Keep docs current and free of backlog IDs or \"not yet shipped / planned\" lists",
-      "by": "judgement",
-      "who": "the reviewer of the pull request, who did not build it"
-    },
     "add4e1a0": {
       "rule": "Optional `.harness.json` setting: `\"workQueue\": {\"roadmap\": \"docs/ROADMAP.md\"}`.",
       "by": "text",

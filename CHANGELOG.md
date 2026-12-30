@@ -6,8 +6,16 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.4.0, 2026-12-30
 
-- **One check of every page** (F-173-T48), for Angular projects: `tools/page-check.mjs` opens each route in each language at 390, 768 and 1440 px, light and dark, also with long words, and fails on a part that is wider than the page, cut or covered, on a lost keyboard or focus, on a colour token nobody declares, on a pair of the theme without its contrast, and on the number of a record or a name of the code in a text. Its settings are `pages` in `.harness.json`; a route left out has its reason, and `check:rules` names one that has none. Its pictures are the CI artifact `page-pictures`. It was tested on invented pages in jsdom, not yet in a real browser.
-- Upgrade notes: [upgrades/18-3.md](docs/apply/upgrades/18-3.md), "18.4.0". Skills to re-read: none. Minor.
+Every project copies the changed files and three new ones, and runs `node tools/check-instructions.mjs --write` once. A Claude Code session also needs the new Stop hook. Angular projects set `pages` and write one browser test.
+
+- **One check of every page** (F-173-T48), for Angular projects: `tools/page-check.mjs` opens each route in each language at 390, 768 and 1440 px, light and dark, also with long words, and fails on a part that is wider than the page, cut or covered, on a lost keyboard or focus, on a colour token nobody declares, on a pair of the theme without its contrast, and on the number of a record or a name of the code in a text. Its settings are `pages` in `.harness.json`; a route left out has its reason, and `check:rules` names one that has none. Its pictures are the CI artifact `page-pictures`. It was tested on invented pages in jsdom, not yet in a real browser (F-173-T73).
+- **A document, a drawing or a picture stays in the project** (F-173-T44): the guard refuses to save one outside the project, the repositories in `guard.repositories` and the folder in `guard.privateFolder`. With the Stop hook, an answer that points the owner to such a file is stopped once, with the place where it belongs. The temporary folder stays free for trials.
+- **`check:work` refuses six mistakes in finished steps** (F-173-T39), only in steps that the branch adds or changes: work left under "Left:" or "Open:", hours that do not fit what is left, a question to the owner in prose, a wait that no step names, an approved picture that is no file of the repository, and an open step under an archived record.
+- **A page that names a path, a link or an `npm run` script that is gone is found** (F-173-T49): `check:rules` names the page and the line (`page-names-exist`); what stands today is counted in `docs/instruction-counts.json` and only goes down.
+- **The lander asks again while GitHub's merge queue waits** (F-173-T42): a no from `landing.mergeCheck` takes the pull request out of the queue (exit 6), with the reason. Tried against a stand-in for GitHub, not a real queue.
+- **`check:rules` takes a Python test as proof** (F-173-T37): a `test_*.py` or `*_test.py` that a pytest or unittest command in CI reaches.
+- **The last pages that said roadmap name the areas** (F-167-T04): `docs/backlog/feature-plans.md` points to `docs/areas.json`, as `check:freshness` does.
+- Upgrade notes: [upgrades/18-3.md](docs/apply/upgrades/18-3.md), "18.4.0". Skills to re-read: apply-harness. Minor.
 
 ## 18.3.0, 2026-12-30
 
@@ -16,7 +24,6 @@ Versioning: **major** when a project must change its own files to keep passing (
 - **Where a pull request goes has a check** (F-173-T26), where it was only judged; a reader keeps the rest.
 - **A `landing` section that would stop every lander is refused before it is on `main`** (F-173-T31), and the lander says the way out for one that is there: the owner merges the repair by hand. Taking `landing.mergeCheck` away needs a decision.
 - **The guard refuses a stash without a name** (F-173-T43): all worktrees of a repository share one stash, and two agents took each other's work from it. `git stash list`, `show`, `apply <sha>` and a named entry stay allowed. No rule of the guard takes a redirection or a comment for an argument any more.
-- **A page that names a path, a link or an `npm run` script that is gone is found** (F-173-T49): `check:rules` names the page and the line (`page-names-exist`); what stands today is counted in `docs/instruction-counts.json` and only goes down.
 - A pin that Dependabot moved in a copied workflow passes when GitHub says that the commit is the version beside it (F-173-T34).
 - `npm run new -- record` and `step` name the scripts, tools, skills and agents that may do it already (F-173-T21). A review dated one day ahead of UTC counts (F-173-T36). `worktree:sweep` says when jobs leave folders and no job database is there (F-173-T07). The join checklist names a job as GitHub does, and the primary checkout when it runs in a worktree (F-173-T33).
 - Upgrade notes: [upgrades/18-3.md](docs/apply/upgrades/18-3.md). Skills to re-read: apply-harness. Minor.

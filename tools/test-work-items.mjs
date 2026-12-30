@@ -41,6 +41,18 @@ import {
 import { archiveRecap } from '../core/tools/archive-recap.mjs';
 import { maintenance } from '../core/tools/maintenance.mjs';
 import { transition, claimOperation, parseClaimArgs, readyToClaim, openPrState } from '../core/tools/task-claims.mjs';
+// the tools a fixture copies to check a ledger, with what they import; and every tool that reads one
+const LEDGER_CHECKS = [
+  'finished-steps.mjs',
+  'work-items.mjs',
+  'check-backlog.mjs',
+  'backlog-dependencies.mjs',
+  'backlog-queue.mjs',
+];
+const LEDGER_READERS = [
+  ...LEDGER_CHECKS,
+  ...['check-freshness.mjs', 'impact-map.mjs', 'maintenance.mjs', 'friction.mjs', 'reconcile-draft.mjs'],
+];
 const sha = 'a'.repeat(40),
   config = {
     enabled: true,
@@ -2848,18 +2860,7 @@ test('F-140-T01: with workItems.views unset, every ledger reader reads a fresh b
   json(join(root, '.harness.json'), { workItems: unset });
   git(root, ['commit', '-qam', 'Default views']);
   cpSync('core/tools/due.mjs', join(root, 'tools/due.mjs'), { recursive: true });
-  for (const tool of [
-    'work-items.mjs',
-    'check-backlog.mjs',
-    'check-freshness.mjs',
-    'impact-map.mjs',
-    'backlog-dependencies.mjs',
-    'backlog-queue.mjs',
-    'maintenance.mjs',
-    'friction.mjs',
-    'reconcile-draft.mjs',
-  ])
-    cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  for (const tool of LEDGER_READERS) cpSync(join('core/tools', tool), join(root, 'tools', tool));
   const fresh = renderLedger(root, settings(root));
   for (const [tool, ...args] of [
     ['work-items.mjs', 'check'],
@@ -3255,14 +3256,7 @@ test('F-123-T02: with live views, the ledger readers check a fresh local build',
   const root = builtRepo(t);
   json(join(root, '.harness.json'), { workItems: { ...config, views: 'live' } });
   mkdirSync(join(root, 'tools'), { recursive: true });
-  for (const tool of [
-    'work-items.mjs',
-    'check-backlog.mjs',
-    'backlog-dependencies.mjs',
-    'backlog-queue.mjs',
-    'maintenance.mjs',
-    'friction.mjs',
-  ])
+  for (const tool of [...LEDGER_CHECKS, 'maintenance.mjs', 'friction.mjs'])
     cpSync(join('core/tools', tool), join(root, 'tools', tool));
   const fresh = renderLedger(root, settings(root));
   for (const [tool, ...args] of [
@@ -3300,8 +3294,7 @@ test('F-123-T02: with live views, check-backlog finds "this PR" in the step sour
     });
   step(['Observable result']);
   mkdirSync(join(root, 'tools'), { recursive: true });
-  for (const tool of ['work-items.mjs', 'check-backlog.mjs', 'backlog-dependencies.mjs', 'backlog-queue.mjs'])
-    cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  for (const tool of LEDGER_CHECKS) cpSync(join('core/tools', tool), join(root, 'tools', tool));
   writeFileSync(join(root, '.gitignore'), 'docs/BACKLOG.md\n');
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'add', '.']);
@@ -3350,19 +3343,8 @@ test('F-123-T02: with live views, check-backlog finds "this PR" in the step sour
 });
 test('F-096-T04: with built views, every ledger reader reads a fresh build, never a stale view', (t) => {
   const root = builtRepo(t);
-  const tools = [
-    'work-items.mjs',
-    'check-backlog.mjs',
-    'check-freshness.mjs',
-    'impact-map.mjs',
-    'backlog-dependencies.mjs',
-    'backlog-queue.mjs',
-    'maintenance.mjs',
-    'friction.mjs',
-    'reconcile-draft.mjs',
-  ];
   mkdirSync(join(root, 'tools'), { recursive: true });
-  for (const tool of [...tools, 'due.mjs']) cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  for (const tool of [...LEDGER_READERS, 'due.mjs']) cpSync(join('core/tools', tool), join(root, 'tools', tool));
   const fresh = renderLedger(root, settings(root));
   for (const [tool, ...args] of [
     ['check-backlog.mjs'],
@@ -3394,8 +3376,7 @@ test('F-096-T04: with built views, every ledger reader reads a fresh build, neve
 test('B-188-T01: check-backlog compares with a published ledger larger than 1 MiB', (t) => {
   const root = builtRepo(t);
   mkdirSync(join(root, 'tools'), { recursive: true });
-  for (const tool of ['work-items.mjs', 'check-backlog.mjs', 'backlog-dependencies.mjs', 'backlog-queue.mjs'])
-    cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  for (const tool of LEDGER_CHECKS) cpSync(join('core/tools', tool), join(root, 'tools', tool));
   rmSync(join(root, config.records, 'B-001.md'));
   json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
   writeFileSync(

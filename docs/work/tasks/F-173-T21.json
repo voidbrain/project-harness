@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists",
   "goal": "Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-29: \"all harness rules, on all projects, all checks, trim rules, enforcing, clear division of resp and rules btwn roles, tokens. dry, scripts and skills before, with discovery\"; and of the same day: \"what can be done by a script / skill instead of manually was already a rule\"",
     "No such rule stood in the harness: the request of 2026-12-21 gave two scripts and no check. It becomes one line in core/AGENTS.md with its reason, and what stands behind it is named in tools/rules-enforced.json",
@@ -29,8 +29,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Built 2026-12-29. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-29. 2026-12-30: what is left, estimated at agent speed. Not a measurement. No actual: built inside #744 and #767 with other steps, not measured apart.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1

@@ -153,7 +153,7 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { landingServices, settingsOn } from './landing-service.mjs';
+import { landingServices, mergeQueue, settingsOn } from './landing-service.mjs';
 
 const args = process.argv.slice(2);
 // B-208: the options, each with what its value must look like (none: it takes no value)
@@ -649,28 +649,7 @@ const queued = new Set(),
   leftQueue = new Set();
 // a train's watch: its members' PR numbers and the heads merged into it (set by its lander alone; review of #453)
 const trainHeads = isWatch ? Object.entries(JSON.parse(process.env.MERGE_WHEN_GREEN_TRAIN || '{}')) : [];
-const queueQuery =
-  'query($owner:String!,$repo:String!,$n:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$n){id isMergeQueueEnabled isInMergeQueue}}}';
-const dequeueMutation = 'mutation($id:ID!){dequeuePullRequest(input:{id:$id}){mergeQueueEntry{id}}}';
-/** Whether the PR's base branch has a merge queue and whether the PR is in it; throws when GitHub does not answer. */
-const queueOf = (pr) => {
-  const q = JSON.parse(
-    gh(
-      'api',
-      'graphql',
-      '-f',
-      `query=${queueQuery}`,
-      '-F',
-      `owner=${repoOwner}`,
-      '-F',
-      `repo=${repoName}`,
-      '-F',
-      `n=${pr}`,
-    ),
-  )?.data?.repository?.pullRequest;
-  if (typeof q?.isMergeQueueEnabled !== 'boolean') throw Error('no merge queue answer');
-  return q;
-};
+const { queueOf, takeOut } = mergeQueue({ gh, owner: repoOwner, name: repoName });
 /** How many commits of the base branch the inspected head lacks, and the base branch's head it compared with; throws
  *  when GitHub does not answer. */
 const behindBy = (base, head) => {
@@ -1527,13 +1506,7 @@ for (;;) {
         // F-173-T42: GitHub merges it without asking again, so the merge check is asked while it waits in the queue
         const [, why] = [...(await refusals([{ pr, head: p.headRefOid, base: p.baseRefName }]))][0] ?? [];
         if (why) {
-          let out = 'taken out of the merge queue';
-          try {
-            gh('api', 'graphql', '-f', `query=${dequeueMutation}`, '-f', `id=${q.id}`);
-          } catch (e) {
-            out = `still in the merge queue (taking it out failed: ${String(e.stderr || e.message).trim()})`;
-          }
-          console.log(`#${pr}: ${out}: ${why}${notLanded()}`);
+          console.log(`#${pr}: ${takeOut(q)}: ${why}${notLanded()}`);
           process.exit(6);
         }
       } else if (leftQueue.has(pr)) {
