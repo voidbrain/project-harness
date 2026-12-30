@@ -2910,6 +2910,7 @@ test('merge-when-green: with a merge queue it queues without a strategy, waits f
   write(dir, {
     'bin/gh': `#!/bin/sh
 d="${dir}"
+case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac
 if [ "$1" = api ]; then cat "$d/queue.json"; exit 0; fi
 if [ "$2" = merge ]; then printf '%s\\n' "$@" > "$d/merge-args"; cp "$d/queued.json" "$d/queue.json"; [ -f "$d/after.json" ] && cp "$d/after.json" "$d/pr.json"; exit 0; fi
 cat "$d/pr.json"
@@ -2956,6 +2957,7 @@ cat "$d/pr.json"
     'queue.json': q(true),
     'bin/gh': `#!/bin/sh
 d="${dir}"
+case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac
 if [ "$1" = api ]; then cat "$d/queue.json"; exit 0; fi
 if [ "$2" = merge ]; then printf '%s\\n' "$@" > "$d/merge-args"; exit 0; fi
 if [ -f "$d/seen" ]; then printf '%s' '{"state":"MERGED"}'; else touch "$d/seen"; cat "$d/pr.json"; fi

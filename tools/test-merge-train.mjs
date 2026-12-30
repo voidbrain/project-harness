@@ -1166,9 +1166,8 @@ test('merge-when-green: a single PR whose run was only a selection lands through
   assert.deepEqual(lands(null), train);
   assert.deepEqual(lands('SKIPPED'), train);
   assert.equal(f.saved().prs[7].state, 'MERGED');
-  // doubt is a full run: settings or files GitHub does not give, settings that cannot be read, no full job named
-  assert.deepEqual(lands(null, { settings: 'error' }), train);
-  assert.deepEqual(lands(null, { settings: '{' }), train);
+  // doubt is a full run: files GitHub does not give, no full job named (settings it does not give stop the lander since
+  // 18.2.0: test-merge-check.mjs)
   assert.deepEqual(lands('SUCCESS', { settings: { verification: { enabled: true } } }), train);
   assert.deepEqual(lands(null, { files: {} }), train);
   // a renamed file counts with its old path
