@@ -297,6 +297,14 @@ test('F-173-T43: a stash without a name is refused where the repository has othe
     'git stash apply',
     'git stash drop',
     'git stash clear',
+    'git stash pop refs/stash',
+    'git stash apply "refs/stash@{0}"',
+    'git stash drop "stash@{00}"',
+    'git stash apply stash^0',
+    'git stash push -m ""',
+    'git stash push -u -m',
+    'git stash push --message=',
+    'git stash save ""',
     'git stash branch mine',
     `git -C "${dir}" stash`,
     `cd "${dir}" && git stash pop`,
@@ -320,12 +328,29 @@ test('F-173-T43: a stash without a name is refused where the repository has othe
     'git stash push -u -m "clean-up: half a repair"',
     'git stash push --message="half a repair"',
     'git stash save "half a repair"',
+    // what the refusal advises, as people type it
+    'git stash push -m clean-up',
+    'git stash push -um clean-up',
+    'git stash list --format="%H %gs"',
+    'git stash list --format=%H',
+    'git stash apply $(git stash list --format=%H --grep-reflog=clean-up)',
+    'git stash apply "$(git stash list --format=%H --grep-reflog=clean-up)"',
+    'git stash apply `git stash list --format=%H --grep-reflog=clean-up`',
+    'git stash push -m "`date`"',
+    'git commit -m "wip"',
     'git stash --help',
     'git log --grep stash',
     'echo "git stash"',
     'HARNESS_GUARD_ALLOW=shared-stash git stash',
   ])
     assert.equal(call(command, lane).code, 0, `${command}\n${call(command, lane).out}`);
+  const alone = join(dirname(dir), 'alone');
+  git(dirname(dir), 'clone', '-q', join(dirname(dir), 'remote.git'), alone);
+  for (const command of ['git stash', 'git stash pop']) {
+    assert.equal(call(command, alone).code, 0, 'another repository, with one checkout');
+    assert.equal(call(`git -C "${alone}" ${command.slice(4)}`).code, 0, command);
+    assert.equal(call(`cd "${alone}" && ${command}`).code, 0, command);
+  }
   git(dir, 'worktree', 'remove', '--force', lane);
   assert.equal(call('git stash').code, 0, 'one checkout has its stash for itself');
 });

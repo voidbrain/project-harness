@@ -93,8 +93,28 @@ function firstPull(t) {
   rmSync(join(dir, 'outcomes.json'));
   git('add', '-A');
   git('commit', '-qm', 'harness');
-  return dir;
+  /** The event GitHub sends for this pull request, number 1, with that description. */
+  const event = (body) => {
+    const sha = (ref) => git('rev-parse', ref).toString().trim();
+    const pull_request = {
+      number: 1,
+      user: { login: 'a-person', type: 'User' },
+      body,
+      base: { ref: 'main', sha: sha('origin/main') },
+      head: { ref: 'harness/agent-harness', sha: sha('HEAD') },
+    };
+    writeFileSync(join(dir, '.git/event.json'), JSON.stringify({ pull_request }));
+    return join(dir, '.git/event.json');
+  };
+  const name = () => {
+    const at = join(dir, 'docs/BACKLOG.md');
+    writeFileSync(at, readFileSync(at, 'utf8').replace(/^(\| PR \/ evidence \|).*$/m, '$1 #1 |'));
+    git('commit', '-qam', 'the record names the pull request');
+  };
+  return { dir, event, name };
 }
+/** What docs/apply/adopt.md says the description of this pull request holds. */
+const DESCRIPTION = read('docs/apply/adopt.md').match(/```text\n(Kind of change: [\s\S]*?)```/)?.[1];
 
 // they need the packages or the network, and nothing of the harness's own decides them
 const OUTSIDE = [
@@ -106,7 +126,7 @@ const OUTSIDE = [
   'Formatter check, and that formatter and linter are enforced',
 ];
 test('F-173-T32: no check of the first pull request of a new project is red', (t) => {
-  const dir = firstPull(t);
+  const { dir, event, name } = firstPull(t);
   const workflow = read('core/.github/workflows/ci.yml');
   const all = steps(workflow.slice(0, workflow.indexOf('\n  switches:\n')));
   for (const name of OUTSIDE) assert.ok(all.delete(name), `${name} is no step any more`);
@@ -123,13 +143,24 @@ test('F-173-T32: no check of the first pull request of a new project is red', (t
     GITHUB_EVENT_NAME: 'pull_request',
     HOME: join(dir, '.git'),
   };
-  const red = [];
-  for (const [name, text] of all) {
-    if (/^ +continue-on-error: true$/m.test(text) || /if: github\.event_name == 'push'/.test(text)) continue;
-    const [, one] = /^\s+(?:- )?run: (?!\|)(.+)$/m.exec(text) ?? [];
-    const command = one ?? text.split(/run: \|\n/)[1];
-    const r = spawnSync('bash', ['-e', '-c', command], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 });
-    if (r.status !== 0) red.push(`${name}: ${(r.stderr || r.stdout).slice(0, 1500)}`);
-  }
-  assert.deepEqual(red, []);
+  const run = () => {
+    const red = [];
+    for (const [step, text] of all) {
+      if (/^ +continue-on-error: true$/m.test(text) || /if: github\.event_name == 'push'/.test(text)) continue;
+      const [, one] = /^\s+(?:- )?run: (?!\|)(.+)$/m.exec(text) ?? [];
+      const command = one ?? text.split(/run: \|\n/)[1];
+      const r = spawnSync('bash', ['-e', '-c', command], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 });
+      if (r.status !== 0) red.push(`${step}: ${(r.stderr || r.stdout).slice(0, 1500)}`);
+    }
+    return red;
+  };
+  // the check reads the event: with nothing said and no record that names it, it is the one that is red
+  env.GITHUB_EVENT_PATH = event('');
+  const [said, ...others] = run();
+  assert.match(said ?? '', /Kind of change/);
+  assert.deepEqual(others, []);
+  assert.ok(DESCRIPTION, 'docs/apply/adopt.md gives the description of the first pull request');
+  name();
+  env.GITHUB_EVENT_PATH = event(DESCRIPTION);
+  assert.deepEqual(run(), []);
 });

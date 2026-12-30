@@ -324,6 +324,10 @@ test('B-236-T01: a new line says an implemented step is closed, and its status s
     says('2026-01-05, read on main: closed as superseded. Nothing is left to check.'),
     says('2026-01-05, verified on main: the old name still works. Nothing is left to check.'),
     says('2026-01-05, closed: the test passes.'),
+    says('2026-01-05, closed: the old link still works.'),
+    says('2026-01-05, read on main: the button works. Closed.'),
+    says('2026-01-05, read on main. Nothing remains to check.'),
+    says('2026-01-05, read on main. Nothing left to check.'),
     { evidence: [{ date: '2026-01-05', text: 'Superseded by F-002-T01.' }] },
     { history: [{ date: '2026-01-05', text: 'The step is closed.' }] },
   ]) {
@@ -335,6 +339,10 @@ test('B-236-T01: a new line says an implemented step is closed, and its status s
     '2026-01-05, kept implemented: F-002-T01 closed, but the registry is not on main.',
     '2026-01-05, only the word of the owner is missing: with the app closed, does one notification come?',
     '2026-01-05, ran the suite.',
+    'The dialog closed as soon as the save was done.',
+    '2026-01-05, #155 was closed as a duplicate; this one goes on.',
+    '2026-01-05, Nothing is left to build; a reader who did not build it closes the step.',
+    '2026-01-05, read on main. Nothing is left to check but the look on a phone.',
     '2026-01-05, read on main: all is there but the look on a phone; the step stays implemented for it. Nothing else is left.',
   ])
     assert.equal(said('implemented', says(line)), '', line);
