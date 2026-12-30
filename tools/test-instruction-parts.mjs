@@ -335,6 +335,7 @@ test('B-236-T01: a new line says an implemented step is closed, and its status s
     '2026-01-05, kept implemented: F-002-T01 closed, but the registry is not on main.',
     '2026-01-05, only the word of the owner is missing: with the app closed, does one notification come?',
     '2026-01-05, ran the suite.',
+    '2026-01-05, read on main: all is there but the look on a phone; the step stays implemented for it. Nothing else is left.',
   ])
     assert.equal(said('implemented', says(line)), '', line);
   assert.equal(said('implemented', { title: 'Reworded' }), '', 'a line that main has is not new');

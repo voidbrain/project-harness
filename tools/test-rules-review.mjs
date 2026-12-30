@@ -168,6 +168,24 @@ test('F-173-T34: Dependabot settings a project extended are its own; built views
   assert.deepEqual(missing({ workItems: { enabled: true }, adapted }), [views, tool], 'no other file is adapted away');
 });
 
+test('F-173-T31: a landing section that would stop every lander is refused before it is on main', (t) => {
+  const said = (text) =>
+    check(t, { entry: names, files: { '.harness.json': text } })
+      .out.split('\n')
+      .filter((l) => /^\.harness\.json/.test(l) && /landing|JSON/.test(l))
+      .join('\n');
+  const landing = (value) => said(JSON.stringify({ landing: value }));
+  const url = 'http://127.0.0.1:9/may-merge';
+  assert.match(landing({ mergeCheck: url, note: 'why' }), /landing\.note is not known/);
+  assert.match(landing({ mergeCheck: null }), /landing\.mergeCheck must be a local http URL/);
+  assert.match(landing({ waitService: 'http://example.com/' }), /landing\.waitService must be a local http URL/);
+  assert.match(landing([url]), /landing must be an object/);
+  assert.match(said(`{ "landing": { "mergeCheck": "${url}" }, }`), /cannot be read .*JSON/);
+  assert.match(said('[]'), /not a JSON object/);
+  assert.equal(landing({ mergeCheck: url, waitService: 'http://localhost:9/' }), '');
+  assert.equal(said('{}'), '');
+});
+
 test('F-173 review: a setting without the script that reads it is off, and off has an end or a decision', (t) => {
   const list = { 'tools/harness-files.json': JSON.stringify({ version: '15.0.0', core: [], files: {} }) };
   const r = check(t, { entry: names, files: { ...stamp({ version: '15.0.0' }), ...list } });
