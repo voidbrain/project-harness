@@ -212,7 +212,8 @@ export const BAD = [process.env.INVENTED_TOKEN ?? 'no token'];
 });
 
 test('a warning of Node, which holds the number of its process, is no change', (t) => {
-  const warns = "process.emitWarning('an old call');\n";
+  // written at once, as Node does at its start: process.emitWarning comes after the tool has ended
+  const warns = "console.error('(node:' + process.pid + ') Warning: an old call');\n";
   const words = { 'core/tools/words.mjs': `${warns}export const BAD = ['awful', 'never here'];\n` };
   const had = { 'tools/words.mjs': `${warns}export const BAD = ['awful'];\n` };
   const { run } = world(t, { changes: words, projects: { calm: project('all good', {}, had) } });
