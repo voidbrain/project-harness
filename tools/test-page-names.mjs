@@ -62,3 +62,20 @@ test('a link is read from the page that holds it', () => {
     ['docs/agents/c.md', 'line 1 names ../gone.md, which is gone'],
   ]);
 });
+
+test('a page of the template that the harness has no copy of is judged where it stands', () => {
+  const page =
+    '`tools/a.mjs`, `tools/s.mjs`, `docs/agents/b.md`, [b](b.md), [s](solution-profile.md), `tools/gone.mjs`\n';
+  const files = {
+    ...BASE,
+    'core/docs/agents/refresh.md': page,
+    'core/docs/agents/b.md': '`tools/gone.mjs`\n', // its copy is judged, once
+    'solution/docs/agents/solution-profile.md': 'x\n',
+    'solution/tools/s.mjs': 'x\n',
+  };
+  assert.deepEqual(find(files, undefined, { template: { path: '.' } }), [
+    ['core/docs/agents/refresh.md', 'line 1 names tools/gone.mjs, which is gone'],
+  ]);
+  // a project has no template of its own: a folder core/ is its code
+  assert.deepEqual(find(files, undefined, { template: { path: '~/Projects/project-harness' } }), []);
+});

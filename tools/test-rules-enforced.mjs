@@ -98,6 +98,40 @@ test('a pytest file is a proof when a package script CI runs reaches it, and not
   );
 });
 
+test('a pytest or unittest command in a CI step is a proof too; naming pytest without a run of tests is not', (t) => {
+  const proof = 'api/tests/test_names.py';
+  const entry = { ...names, proof };
+  const step = (run) => ({ [proof]: '', '.github/workflows/ci.yml': `${CI}      - run: ${run}\n` });
+  const script = (run) => ({
+    ...step('npm run test:py'),
+    'package.json': JSON.stringify({ scripts: { ...PACKAGE.scripts, 'test:py': run } }),
+  });
+  for (const run of [
+    'pytest',
+    'pytest api',
+    `pytest -q ${proof}`,
+    'python -m pytest api',
+    'python3 -m unittest api/tests/test_names.py',
+    '.venv/bin/pytest api',
+    'uv run pytest api',
+    'poetry run python -m pytest api',
+    'coverage run -m pytest api',
+  ])
+    for (const files of [step(run), script(run)]) assert.equal(check(t, { entry, files }).code, 0, run);
+  for (const run of [
+    'pip install pytest',
+    'python -m pip install pytest',
+    'uv pip install pytest',
+    'uv add pytest',
+    'pytest --version',
+    'pytest --collect-only api',
+    'pytest other',
+    'pytest api || true',
+  ])
+    for (const files of [step(run), script(run)])
+      assert.match(check(t, { entry, files }).out, /test_names\.py never runs in CI/, run);
+});
+
 test('a check behind a setting is refused where the project lacks the setting', (t) => {
   const entry = { ...names, setting: 'conventions.uiRoles' };
   assert.match(check(t, { entry }).out, /needs conventions\.uiRoles in \.harness\.json/);
