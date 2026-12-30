@@ -61,6 +61,10 @@
     {
       "date": "2026-12-29",
       "text": "Done in 17.0.0: the line in core/AGENTS.md; check:rules refuses a skill or an agent that does not say what in it needs judgement. Test: tools/test-rules-enforced.mjs. The search of existing scripts and skills is the rule's own words; the overlap check already compares steps."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Read on main, each item: the rule's line core/AGENTS.md:56 and its check tools/rules-enforced.json:165; npm run new calls showExisting (core/tools/new.mjs:488), which names at most three scripts, skills or agents by rare shared words (core/tools/overlap.mjs:166-208), tested in tools/test-overlap.mjs:252; the count of work done by hand is the project keeper's (nerv), outside this repository. 0 h left. Nothing is left to check."
     }
   ]
 }
