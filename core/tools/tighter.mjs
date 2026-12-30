@@ -256,8 +256,16 @@ export function changedCopies(root, stamp) {
       : [];
   const problems = [];
   const named = JSON.stringify([stamp.copied, stamp.forked]);
+  // F-173-T34: a project adds its own packages to these settings (docs/apply/write-tools.md); and only built views are
+  // published. No other file of the harness is the project's to change or to leave out.
+  const extended = Object.values(stamp.adapted ?? {}).flat();
+  const elsewhere = (source) =>
+    (source === 'core/.github/dependabot.yml' && extended.includes(source)) ||
+    (source === 'core/.github/workflows/backlog-views.yml' &&
+      !(stamp.workItems?.enabled && (stamp.workItems.views ?? 'built') === 'built'));
   for (const source of list.core ?? [])
     if (
+      !elsewhere(source) &&
       !named.includes(`"${source}"`) &&
       !stamp.forked?.[source.replace(/^core\//, '')] &&
       !words(stamp.off?.[source]?.reason, 2)

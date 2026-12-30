@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { unlikeSteps } from './stack-workflows.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -148,6 +149,7 @@ for (const file of [
   '.github/workflows/ci.yml',
   '.github/workflows/maintenance.yml',
   'core/.github/workflows/maintenance.yml',
+  'core/.github/workflows/ci.yml',
   'angular/.github/workflows/ci.yml',
   'solution/.github/workflows/ci.yml',
   'core/.github/workflows/backlog-views.yml',
@@ -187,6 +189,7 @@ const CONCURRENCY = `\nconcurrency:
   cancel-in-progress: \${{ github.event_name == 'pull_request' }}\n`;
 for (const file of [
   '.github/workflows/ci.yml',
+  'core/.github/workflows/ci.yml',
   'angular/.github/workflows/ci.yml',
   'solution/.github/workflows/ci.yml',
 ]) {
@@ -202,6 +205,8 @@ for (const file of [
   if (workflow.includes('The PR names itself in a record') && !workflow.includes(CONCURRENCY))
     problems.push(`${file}: cancel a PR's superseded run, and only a PR's (F-149-T02):\n${CONCURRENCY}`);
 }
+// F-173-T35: a check added to the workflow of one stack is added to the other
+problems.push(...unlikeSteps(read('core/.github/workflows/ci.yml'), read('angular/.github/workflows/ci.yml')));
 
 // 6. the root docs: no placeholders or agent notes, and every local link resolves (template files under core/ and
 // angular/ are exempt: their placeholders are deliberate and their links are relative to an applied project)

@@ -640,12 +640,12 @@ if (stamp.reviews !== undefined) {
           warn(`Review "${name}" (${path}) has an invalid date (${dateStr}); ignored.`);
           return;
         }
-        const age = Math.floor((today - parsed) / 86400000);
-        if (age < 0) {
+        const age = Math.floor((today - parsed) / 86400000); // -1: past midnight here, not yet in UTC
+        if (age < -1) {
           warn(`Review "${name}" (${path}) has a future date (${dateStr}); ignored.`);
           return;
         }
-        candidates.push({ date: dateStr, path, age });
+        candidates.push({ date: dateStr, path, age: Math.max(age, 0) });
       };
       if (existsSync(subDir)) {
         for (const entry of readdirSync(subDir, { withFileTypes: true })) {

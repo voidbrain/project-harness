@@ -9,6 +9,12 @@ const byBot = (t) =>
   /derived closing|closed by NERV \(closing sweep\)/i.test(`${t.effort?.basis} ${(t.acceptance ?? []).join(' ')}`);
 // the failing test comes first: its commit says so with its prefix, or in these words
 const FIRST = /^test(?:\([^)]*\))?!?:|\bfailing first\b/i;
+const METHOD = /^(?:Human|Unit\/integration|Browser\/accessibility|Real-device|Documentation)\b/;
+// a line that says a step is done; one that also names what is left is another thing, unless it ends with the sentence
+const NOTHING_LEFT = /(?:^|[.:;)] )Nothing (?:else )?is left(?: to check)?\.?$/;
+const SAYS_CLOSED =
+  /\bclosed as\b|\b(?:as|is|was) superseded\b|\bsuperseded by\b|\b(?:the|this) step is closed\b|^(?:20\d\d-\d\d-\d\d,? )?closed\b|\bnothing (?:else )?is left\b/i;
+const NAMES_REST = /\b(?:still|remains?|missing|kept implemented|waits? for|left:)/i;
 const day = (text) => /\b20\d\d-\d\d-\d\d\b/.test(text);
 /** Each step file this branch adds or changes: as it was (null for a new one) and as it is. */
 const steps = (here) =>
@@ -182,6 +188,51 @@ export const RECORDS = [
           ]);
         return out;
       }),
+  },
+  {
+    // B-236: it stays in the list of steps that wait for a check, though the check was made
+    name: 'closed-in-words',
+    asks: ['12706376'],
+    find: (here) => {
+      const lines = (t) =>
+        [t.acceptance, t.evidence, t.history]
+          .flatMap((list) => (Array.isArray(list) ? list : []))
+          .map((e) => String(e?.text ?? e));
+      return steps(here)
+        .filter(({ was, is }) => was?.status === 'implemented' && is.status === 'implemented')
+        .map(({ file, was, is }) => {
+          const old = new Set(lines(was));
+          const fresh = lines(is).filter((l) => !old.has(l));
+          return [file, fresh.find((l) => NOTHING_LEFT.test(l) || (SAYS_CLOSED.test(l) && !NAMES_REST.test(l)))];
+        })
+        .filter(([, said]) => said)
+        .map(([file, said]) => [
+          file,
+          `"${said.slice(0, 60)}" says it is done, and its status stays implemented: close the step, or write what is left and who does it`,
+        ]);
+    },
+  },
+  {
+    name: 'verification-method',
+    asks: ['edce509b'],
+    find: (here) =>
+      [...here.is('A', /\.json$/), ...here.is('M', /\.json$/)]
+        .filter((f) => f.startsWith(`${here.recordsDir}/`))
+        .map((f) => [f, here.parse(here.read(f))?.verification])
+        .filter(([, v]) => v)
+        .flatMap(([f, { method, result }]) => [
+          ...(METHOD.test(method)
+            ? []
+            : [
+                [
+                  f,
+                  `verification.method "${method}": Human, Unit/integration, Browser/accessibility, Real-device or Documentation`,
+                ],
+              ]),
+          ...(/\bpending\b/i.test(result) && /\bpassed\b/i.test(result)
+            ? [[f, 'verification.result says pending and passed: it is the newest result of one check']]
+            : []),
+        ]),
   },
   {
     name: 'bug-test-first',

@@ -1,5 +1,5 @@
 {
-  "version": "18.2.0",
+  "version": "18.3.0",
   "open": 0,
   "safety": [
     "ee0e8b53",
@@ -195,6 +195,13 @@
       "by": "text",
       "why": "Introductory explanation of the procedure discovery index's role and its relationship to AGENTS.md and authoritative procedures."
     },
+    "12706376": {
+      "rule": "4. Choose the supported state using the lifecycle legend. Implemented means requ",
+      "by": "check",
+      "check": "tools/check-instructions.mjs",
+      "rest": "whether the state is the one that the evidence supports",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
     "18348359": {
       "rule": "For each material choice record:",
       "by": "text",
@@ -249,6 +256,11 @@
       "rule": "- **A check that is off** (a setting, or a `check:` script that CI never runs) i",
       "by": "check",
       "check": "tools/check-rules.mjs"
+    },
+    "86970968": {
+      "rule": "Every periodic procedure the project runs, its own pages included, is declared t",
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "89372324": {
       "rule": "3. Compare acceptance requirements, status, next action and verification evidenc",
@@ -771,11 +783,6 @@
       "by": "check",
       "check": "tools/coverage-table.mjs"
     },
-    "d1743e03": {
-      "rule": "Every periodic procedure the project runs, its own pages included, is declared t",
-      "by": "check",
-      "check": "tools/check-freshness.mjs"
-    },
     "062b0c48": {
       "rule": "Read before you edit the project's MCP selections or run the MCP commands. Moved",
       "by": "text",
@@ -1280,7 +1287,9 @@
     },
     "21f8d7aa": {
       "rule": "Open every PR against `main`, never on another PR's branch (merging it would not",
-      "by": "judgement",
+      "by": "check",
+      "check": "tools/check-pr-record.mjs",
+      "rest": "whether its title and its text are as this page says, and whether a conflict kept both sides",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "57e8baeb": {
@@ -2843,7 +2852,9 @@
     },
     "edce509b": {
       "rule": "- Verification records date, method, result and evidence separately from Reviewe",
-      "by": "judgement",
+      "by": "check",
+      "check": "tools/check-instructions.mjs",
+      "rest": "whether the check that is named proves what the record claims",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "a66403e4": {
@@ -2952,11 +2963,6 @@
     },
     "bdb5b0ce": {
       "rule": "2. Check the actual PR target, merged state, commit and CI jobs (`npm run ci:sta",
-      "by": "judgement",
-      "who": "the agent that does the work, and the reviewer after it"
-    },
-    "705b635e": {
-      "rule": "4. Choose the supported state using the lifecycle legend. Implemented means requ",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
