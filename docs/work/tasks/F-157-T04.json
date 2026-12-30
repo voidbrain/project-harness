@@ -4,10 +4,11 @@
   "parent": "F-157",
   "title": "Owner decides: may the registry check start from today's gaps instead of listing every one",
   "goal": "Owner decides: may the registry check start from today's gaps instead of listing every one",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The question, from 2026-12-22: on 2026-12-19 you approved that every shared type is listed, or allowed with a reason. NERV has 387 that are not. May a project save today's gaps once, in a list that can only get shorter, while every new shared type must be listed? Yes: F-157-T03 is built (2 h) and NERV needs about 3 h. No: NERV lists or allows all 387 first (about 8 h more) and F-157-T03 is dropped",
-    "The owner's answer is written here with its date and words, then this step closes"
+    "The owner's answer is written here with its date and words, then this step closes",
+    "2026-12-30, answered by the owner in chat: \"groups 1 and 2 ok\" (question 5 of https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md: \"May the list of shared code parts start with today's 387 gaps, if it can only get shorter?\"; recommended: yes). F-157-T03 may start."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   "effort": {
     "size": "small",
     "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-22: one yes/no answer. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "basis": "Estimated 2026-12-22: one yes/no answer. Not a measurement. No actual: the owner's answer in chat, no agent work.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
