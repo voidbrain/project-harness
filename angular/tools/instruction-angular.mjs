@@ -305,13 +305,14 @@ export const ANGULAR = [
   },
   {
     name: 'pages-checked',
-    asks: ['4c8c823a', '73195192'],
+    asks: ['1e2fe08b', '88380c10'],
     counted: true,
     find: (here) => {
       const routed = scripts(here).filter((f) => /(?:^|\/)app\.routes\.ts$/.test(f));
       if (!routed.length) return [];
-      const { pages } = here.stamp;
-      if (!pages) return [[routed[0], 'no "pages" in .harness.json: no check looks at the pages']];
+      const pages = here.stamp.pageCheck;
+      if (!pages)
+        return [[routed[0], 'no "pageCheck" in .harness.json: no check looks at the pages']];
       const wrong = settingsProblems(pages);
       if (wrong.length) return wrong.map((w) => ['.harness.json', w]);
       const out = [];
@@ -329,7 +330,7 @@ export const ANGULAR = [
         for (const path of unlisted(routePaths(ts, f, here.read, exists), pages))
           out.push([
             f,
-            `the page check leaves out ${path} (list it in pages.routes, or in pages.leftOut with its reason)`,
+            `the page check leaves out ${path} (list it in pageCheck.routes, or in pageCheck.leftOut with its reason)`,
           ]);
       return out;
     },

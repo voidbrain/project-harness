@@ -1,4 +1,4 @@
-// F-173-T48: the settings of tools/page-check.mjs (`pages` in .harness.json), and the routes of the app they are compared
+// F-173-T48: the settings of tools/page-check.mjs (`pageCheck` in .harness.json), and the routes of the app they are compared
 // with. Copied from the project harness `angular/tools/`.
 import { posix } from 'node:path';
 
@@ -10,29 +10,29 @@ const said = (value) => typeof value === 'string' && value.trim() !== '';
 export function settingsProblems(pages) {
   const out = Object.keys(pages)
     .filter((k) => !KEYS.includes(k))
-    .map((k) => `pages.${k} is no setting of the page check`);
+    .map((k) => `pageCheck.${k} is no setting of the page check`);
   const list = (key) => (Array.isArray(pages[key]) ? pages[key] : []);
   for (const key of ['routes', 'languages'])
     if (!list(key).length || !list(key).every(said))
-      out.push(`pages.${key} lists at least one text`);
+      out.push(`pageCheck.${key} lists at least one text`);
   if (!Array.isArray(pages.pairs))
-    out.push('pages.pairs is a list ([] when the app has no colours of its own)');
+    out.push('pageCheck.pairs is a list ([] when the app has no colours of its own)');
   for (const p of list('pairs'))
     if (!/^--/.test(p?.text) || !/^--/.test(p?.on) || !(p.least === undefined || p.least > 1))
       out.push(
-        `pages.pairs: ${JSON.stringify(p)} needs a token in text and in on; least is a number above 1`,
+        `pageCheck.pairs: ${JSON.stringify(p)} needs a token in text and in on; least is a number above 1`,
       );
   for (const { route, reason } of list('leftOut')) {
     if (!said(route) || !said(reason))
-      out.push(`pages.leftOut: ${route} needs a route and a reason`);
-    if (list('routes').includes(route)) out.push(`pages: ${route} is in routes and in leftOut`);
+      out.push(`pageCheck.leftOut: ${route} needs a route and a reason`);
+    if (list('routes').includes(route)) out.push(`pageCheck: ${route} is in routes and in leftOut`);
   }
   for (const e of list('except')) {
     if (!FAULTS.includes(e?.fault))
-      out.push(`pages.except: fault is one of ${FAULTS.join(', ')}: ${JSON.stringify(e)}`);
-    if (!said(e?.reason)) out.push(`pages.except: ${JSON.stringify(e)} needs a reason`);
+      out.push(`pageCheck.except: fault is one of ${FAULTS.join(', ')}: ${JSON.stringify(e)}`);
+    if (!said(e?.reason)) out.push(`pageCheck.except: ${JSON.stringify(e)} needs a reason`);
     if (e?.fault !== 'view' && !said(e?.selector))
-      out.push(`pages.except: ${JSON.stringify(e)} needs a selector`);
+      out.push(`pageCheck.except: ${JSON.stringify(e)} needs a selector`);
   }
   return out;
 }

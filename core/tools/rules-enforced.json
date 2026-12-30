@@ -247,11 +247,6 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "73195192": {
-      "rule": "The settings are `pages` in `.harness.json`, never a changed copy; `check:rules`",
-      "by": "check",
-      "check": "tools/check-instructions.mjs"
-    },
     "74724294": {
       "rule": "**modern-web-guidance** ([skill](https://github.com/voidbrain/project-harness/bl",
       "by": "text",
@@ -281,6 +276,11 @@
       "rule": "Read whenever you change a record (its effort is reassessed when scope, dependen",
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
+    },
+    "88380c10": {
+      "rule": "The settings are `pageCheck` in `.harness.json`, never a changed copy; `check:rules`",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "563e21ca": {
       "rule": "- **One heavy local run per machine.** Run a test suite, a build or a browser ru",
@@ -3343,7 +3343,7 @@
       "by": "check",
       "check": "tools/guard.mjs"
     },
-    "4c8c823a": {
+    "1e2fe08b": {
       "rule": "- Every page passes the page check, `tools/page-check.mjs` (F-173-T48), in the b",
       "by": "check",
       "check": "tools/check-instructions.mjs"

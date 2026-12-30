@@ -1,8 +1,8 @@
 // F-173-T48: one check of every page of an app: each route in each language at 390, 768 and 1440 px, light and dark, also
 // with long words; then the keyboard. Copied from the project harness `angular/tools/`; what differs per project is
-// `pages` in .harness.json (docs/agents/angular-checks.md). The project passes its own browser driver. Playwright:
+// `pageCheck` in .harness.json (docs/agents/angular-checks.md). The project passes its own browser driver. Playwright:
 //
-//   const report = await checkPages(JSON.parse(readFileSync('.harness.json', 'utf8')).pages, {
+//   const report = await checkPages(JSON.parse(readFileSync('.harness.json', 'utf8')).pageCheck, {
 //     open: async (route, { width, height, theme, language }) => {
 //       await page.setViewportSize({ width, height });
 //       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
@@ -147,7 +147,7 @@ export async function checkPages(
   }
   settings.except.forEach((e, i) => {
     if (!used.has(i))
-      add('pages.except', 'all', [
+      add('pageCheck.except', 'all', [
         {
           fault: e.fault,
           text: `the exception for ${e.fault}${e.selector ? ` at ${e.selector}` : ''} is old: nothing needs it`,

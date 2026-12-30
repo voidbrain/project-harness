@@ -305,7 +305,7 @@ export function probes(settings) {
   };
   function pair({ text, on, least = 4.5 }) {
     const gone = [text, on].filter((token) => !valueOf(document.body, token));
-    if (gone.length) return `${gone.join(' and ')} is in pages.pairs and not declared`;
+    if (gone.length) return `${gone.join(' and ')} is in pageCheck.pairs and not declared`;
     const [ink, paper] = [painted(text), painted(on)];
     if (!ink || !paper) return `${text} on ${on}: the browser cannot say what they paint`;
     if (paper[3] < 1)
