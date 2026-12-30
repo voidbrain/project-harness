@@ -66,6 +66,7 @@ function folders(root, home) {
     const list = execFileSync('git', ['-C', root, 'worktree', 'list', '--porcelain'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
     });
     for (const l of list.split('\n')) if (l.startsWith('worktree ')) own.push(l.slice(9));
   } catch {

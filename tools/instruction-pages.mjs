@@ -142,10 +142,11 @@ export const PAGES = [
       } catch {
         // no package.json to name scripts from
       }
+      const own = here.stamp.template?.path === '.'; // a copied page is repaired in the harness, not in a project
       const tops = new Set([...TOPS, ...here.files.map((f) => f.split('/')[0])]);
       const there = (p) => here.files.includes(p) || here.files.some((f) => f.startsWith(`${p}/`));
       return here.files
-        .filter((f) => TELLS.test(f))
+        .filter((f) => TELLS.test(f) && (own || !(f in (here.stamp.copied ?? {}))))
         .flatMap((file) => {
           let fenced = false;
           return here
