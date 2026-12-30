@@ -4,10 +4,11 @@
   "parent": "F-173",
   "title": "A version on main without its tag fails after a day, and a branch from a stale clone is refused",
   "goal": "The two warnings of check:harness about releases refuse",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first",
-    "2026-12-29, implemented: tools/check-release.mjs, tests tools/test-check-release.mjs; in check:fast and the daily maintenance workflow"
+    "2026-12-29, implemented: tools/check-release.mjs, tests tools/test-check-release.mjs; in check:fast and the daily maintenance workflow",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-check-release.mjs:10-31 (a version that a later one followed within the day is missed too), run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files; v16.0.0 has its tag"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,8 +28,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "estimateAgentHours": 2
   },
@@ -41,6 +42,10 @@
     {
       "pr": 745,
       "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [

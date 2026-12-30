@@ -4,9 +4,10 @@
   "parent": "F-173",
   "title": "Literal colours fail outside the token files",
   "goal": "Styles use tokens only, in every project with an interface",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A failing test first; a list of today's cases that only gets shorter. Test: tools/test-literal-colours.mjs; conventions.tokenFiles and conventions.literalColours (angular.md)"
+    "A failing test first; a list of today's cases that only gets shorter. Test: tools/test-literal-colours.mjs; conventions.tokenFiles and conventions.literalColours (angular.md)",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-literal-colours.mjs:34-72 and tools/test-tighter.mjs:39 (a new exception is refused), run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. The gap an earlier reader found at 16.0.1 is shut since 17.0.0: tried by this reader, a colour in a rule for * is refused"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 3
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -42,6 +43,10 @@
     {
       "pr": 745,
       "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [

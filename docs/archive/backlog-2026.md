@@ -11,6 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 0 | 1 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
@@ -10344,6 +10345,45 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-28"></a>
+## Closed 2026-12-30
+
+### B-234
+
+**The tool tests leave their temporary folders on the Mac**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: tools/test-temp-folder.mjs. B-234-T01: tools/test-temp-folder.mjs, also after a failing run, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. Decided in B-234's notes: the template ships no preload, each project keeps its own.
+
+| | |
+|---|---|
+| **Issue** | `tools/test-rule-load.mjs` (lines 16, 219 and 238) makes a folder per test and leaves it behind. On 2026-12-23 the owner's Mac held 1,294 `rule-load-` folders older than two days, among about 148,000 from the tests of seven projects. |
+| **Reproduce** | Count `rule-load-*` in the temporary folder, run the test file, count again. |
+| **Check** | After the test run the temporary folder holds no new folder of ours, also when a test fails. Decided and written in the step: whether the template ships one preload for every project (one temporary folder for each test file's process, removed when it exits, as nerv:B-596 does in test/fixtures/temp-folder.ts), or each project keeps its own. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: tools/test-temp-folder.mjs. B-234-T01: tools/test-temp-folder.mjs, also after a failing run, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. Decided in B-234's notes: the template ships no preload, each project keeps its own. 2026-12-23: opened; first step B-234-T01. 2026-12-28: B-234-T01 implemented on branch coding/job-b-234-t01-e0601329. Decided: the template ships no preload; each project keeps its own (the runner and the folders a test makes differ per stack). Here `tools/temp-folder.mjs` (loaded by `test:tools` and `test:records`) makes one folder, points TMPDIR at it and removes it on exit, also after a failing test; `tools/test-temp-folder.mjs` checks it. Not yet checked: the count of `rule-load-*` folders after a CI run.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 

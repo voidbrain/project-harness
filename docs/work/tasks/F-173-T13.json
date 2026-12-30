@@ -4,9 +4,10 @@
   "parent": "F-173",
   "title": "main and release tags are protected in every project, and check:rules sees it",
   "goal": "No project can merge red or move a tag",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Repository settings are the owner's: asked once, for all projects together"
+    "Repository settings are the owner's: asked once, for all projects together",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-check-switches.mjs:12-82, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files; the owner answered on 2026-12-29 (\"b y\"). check:switches, run by this reader, passes in nine projects"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,16 +25,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 2
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 744,
       "note": "built"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [
