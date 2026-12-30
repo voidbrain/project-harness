@@ -1,0 +1,193 @@
+name: CI
+
+# A project without a stack add-on: every harness check, on every pull request and on every push to main, then its own
+# tests and build.
+# tools/ci-status.mjs reads this workflow by its name (CI); keep it.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to a PR cancels its older run (F-149-T02); a push to main, a tag or a release run gets a group of its
+# own (its run id), so it is never cancelled nor left pending behind another.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # check:freshness compares the backlog's commit with main and lists merged branches
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # F-164-T01: before any step that writes a file. An empty output (main, a train, a plan that fails) runs every step.
+      # main's copy decides, so a change to the planner cannot skip its own tests.
+      - name: Records only, or everything?
+        id: plan
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
+        continue-on-error: true
+        run: |
+          git show origin/main:tools/verification.mjs > "$RUNNER_TEMP/verification.mjs"
+          node "$RUNNER_TEMP/verification.mjs" --github-output
+
+      # F-165-T01: main skips the heavy steps when its pull request or train passed this very tree in full.
+      - name: Did this tree already pass?
+        id: tree
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's runs; without an answer every step runs
+        # the copy main had before this merge, so a change to the tool never decides to skip its own tests
+        run: git show HEAD^1:tools/passed-tree.mjs > "$RUNNER_TEMP/passed-tree.mjs" && node "$RUNNER_TEMP/passed-tree.mjs"
+
+      - run: npm ci
+
+      # Known vulnerabilities in production dependencies: warn by default, `audit.dependencies` in .harness.json (F-106).
+      - run: npm run deps:audit
+
+      # SBOM for every stack: docs/apply/write-ci.md, "SBOM" (F-108-T06).
+      - name: Generate CycloneDX SBOM
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+
+      - name: Upload CycloneDX SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-sbom
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Optional integration recommendation metadata
+        run: npm run check:integrations
+
+      - name: Optional source-owned records and explicit tasks
+        # B-167: gh lists the open PRs, so a record or step ID another open PR adds is refused (public repositories; a
+        # private one needs pull-requests: read, else the comparison is skipped)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Before every step that reads docs/BACKLOG.md: with built views (unset or "built") it writes the fresh ledger (F-096, F-140).
+        run: |
+          if test -f tools/work-items.mjs; then
+            node tools/work-items.mjs check
+          fi
+
+      - name: Which backlog views
+        id: views
+        run: echo "built=$(node -p "const w = require('./.harness.json').workItems; Boolean(w?.enabled && (w.views ?? 'built') === 'built')")" >> "$GITHUB_OUTPUT"
+
+      - name: Built backlog views, attached to the run (F-096)
+        if: steps.views.outputs.built == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backlog-views
+          path: docs/BACKLOG.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Required maintenance evidence
+        run: node tools/maintenance.mjs check
+
+      - name: Scope-aware audit evidence
+        run: node tools/check-audits.mjs --github
+
+      - name: Safety rules in AGENTS, procedures on demand
+        run: npm run check:rules
+      - name: Rule load budgets
+        run: npm run check:rule-load
+
+      - name: Backlog records and layout
+        run: npm run check:backlog
+
+      - name: Steps added or reworded are not near-copies of open steps (F-129)
+        run: npm run check:overlap
+
+      - name: The PR names itself in a record (skips pushes and bots)
+        run: npm run check:pr-record
+
+      - name: No merge conflict markers in tracked files
+        run: npm run check:conflict-markers
+
+      - name: No secret, personal data or real place in a tracked file (F-173)
+        run: npm run check:private
+      - name: No export or file that nothing uses (F-173)
+        run: npm run check:unused
+      - name: No source file grows past its size (F-152)
+        run: npm run check:source-sizes
+
+      - name: Archive blocks and closure index (F-135, B-160)
+        run: npm run check:archive-recap
+
+      - name: Harness template, for the release check below
+        # check-harness compares this project with the template's release tags; the template is public, so no token.
+        run: |
+          repo=$(node -p "require('./.harness.json').template?.repo ?? ''")
+          if [ -n "$repo" ]; then
+            git clone --quiet "$repo" "$RUNNER_TEMP/project-harness" ||
+              echo "::warning title=Harness template::Could not clone $repo: template release check skipped."
+          fi
+
+      - name: Impact map page matches the rows
+        run: node tools/impact-map.mjs && git diff --exit-code -- docs/agents/impact-map.md
+
+      - name: Freshness, template release and required review evidence
+        env:
+          HARNESS_HOME: ${{ runner.temp }}/project-harness
+        run: npm run check:freshness -- --github
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatter check, and that formatter and linter are enforced
+        run: npm run format:check && npm run check:tooling
+
+      # The project's own tests and build: `--if-present` skips a script the project does not have. A project that
+      # measures coverage adds its `test:coverage` and `coverage-table --check` steps here (docs/apply/write-ci.md).
+      - name: Test
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
+        run: npm test --if-present
+
+      - name: Build
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
+        run: npm run build --if-present
+
+      - name: Optional backlog dependency validation
+        run: |
+          if test -f tools/backlog-dependencies.mjs; then
+            node tools/backlog-dependencies.mjs --check
+          fi
+
+      - name: Optional backlog work-queue validation
+        run: |
+          if test -f tools/backlog-queue.mjs; then
+            node tools/backlog-queue.mjs --check
+          fi
+
+  # F-173-T32: a job of its own, so that every other check of the first pull request can be green: it fails until the
+  # owner has protected main, and GitHub offers a check for that only once it has run. After that it is a required check
+  # too. Never `continue-on-error`: check:rules refuses it. The tool needs no packages.
+  switches:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: The switches outside this repository that its rules rest on are on (F-173)
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's branch protection
+        run: npm run check:switches

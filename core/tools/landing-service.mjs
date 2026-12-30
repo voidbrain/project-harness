@@ -15,34 +15,41 @@
 // tries, or none in three minutes, nothing does. The setting is the base branch's, as GitHub has it, so it holds wherever the lander starts; one
 // in the checkout counts where the base branch has none. The lander reads it once and hands it to its watches. Unset,
 // nothing is asked, and the run says so. Settings that cannot be read, and a key of `landing` that is not one of the two
-// here, stop the lander (exit 1).
+// here, stop the lander (exit 1), and check:rules refuses them in the pull request that brings them. Once they are on the
+// base branch the owner merges the repair by hand on GitHub.
 import { readFileSync } from 'node:fs';
 
 const NAMES = ['waitService', 'mergeCheck'];
+const BY_HAND =
+  '. This stops every lander, for the pull request that repairs it too: the owner merges the repair by hand on GitHub';
 const stopFor = (why) => {
   console.log(`${why}; nothing merged`);
   process.exit(1);
 };
-/** The `landing` section of a .harness.json text (null: no such file), each service in it a local URL. */
-const landingOf = (text, where) => {
+const section = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** What stops every lander in a .harness.json text (null: no such file), or null. check:rules refuses it too. */
+export const landingProblem = (text) => {
   let settings;
   try {
     settings = text === null ? {} : JSON.parse(text);
   } catch (e) {
-    stopFor(`${where} cannot be read (${e.message})`);
+    return `cannot be read (${e.message}): it is no JSON`;
   }
-  const section = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  if (!section(settings)) stopFor(`${where} is not a JSON object`);
+  if (!section(settings)) return 'is not a JSON object';
   const { landing = {} } = settings;
-  if (!section(landing)) stopFor(`${where}: landing must be an object with ${NAMES.join(' or ')}`);
+  if (!section(landing)) return `landing must be an object with ${NAMES.join(' or ')}`;
   for (const [name, url] of Object.entries(landing)) {
-    if (!NAMES.includes(name)) stopFor(`${where}: landing.${name} is not known (${NAMES.join(', ')})`);
+    if (!NAMES.includes(name)) return `landing.${name} is not known (${NAMES.join(', ')})`;
     if (typeof url !== 'string' || !/^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/.test(url))
-      stopFor(
-        `${where} landing.${name} must be a local http URL (http://127.0.0.1:<port>/…), not ${JSON.stringify(url)}`,
-      );
+      return `landing.${name} must be a local http URL (http://127.0.0.1:<port>/…), not ${JSON.stringify(url)}`;
   }
-  return landing;
+  return null;
+};
+/** The `landing` section of that text; one that says something else stops the lander. */
+const landingOf = (text, where, wayOut = '') => {
+  const problem = landingProblem(text);
+  if (problem) stopFor(`${where}: ${problem}${wayOut}`);
+  return (text === null ? {} : JSON.parse(text)).landing ?? {};
 };
 const own = () => {
   let text = null;
@@ -81,7 +88,7 @@ export const landingServices = ({ repo, every, settings, handed }) => {
     } catch (e) {
       stopFor(`.harness.json of ${base} cannot be read: ${e.message}`);
     }
-    const url = landingOf(text, `.harness.json of ${base}`).mergeCheck ?? here ?? null;
+    const url = landingOf(text, `.harness.json of ${base}`, BY_HAND).mergeCheck ?? here ?? null;
     if (!url) console.log(`landing.mergeCheck is not set on ${base}: nothing is asked before a merge`);
     checks.set(base, url);
     return url;

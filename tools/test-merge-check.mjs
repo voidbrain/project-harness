@@ -226,6 +226,8 @@ test('merge-when-green: settings that cannot be read, or a landing section it do
         const r = f.run(args);
         assert.equal(r.code, 1, `${JSON.stringify(settings)}\n${r.out}`);
         assert.match(r.out, /\.harness\.json/);
+        // no lander can merge the pull request that repairs them, so it says who can
+        (put === onMain ? assert.match : assert.doesNotMatch)(r.out, /the owner merges the repair by hand on GitHub/);
         assert.deepEqual(f.log(), []);
       }
   // GitHub does not say what the base branch sets

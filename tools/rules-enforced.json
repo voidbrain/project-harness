@@ -1,5 +1,5 @@
 {
-  "version": "18.2.0",
+  "version": "18.3.0",
   "open": 0,
   "safety": [
     "ee0e8b53",
@@ -195,6 +195,13 @@
       "by": "text",
       "why": "Introductory explanation of the procedure discovery index's role and its relationship to AGENTS.md and authoritative procedures."
     },
+    "12706376": {
+      "rule": "4. Choose the supported state using the lifecycle legend. Implemented means requ",
+      "by": "check",
+      "check": "tools/check-instructions.mjs",
+      "rest": "whether the state is the one that the evidence supports",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
     "18348359": {
       "rule": "For each material choice record:",
       "by": "text",
@@ -214,6 +221,11 @@
       "rule": "Moved to [queues and handover](parallel-work-queues.md): \"Batches\" (F-133).",
       "by": "text",
       "why": "Redirect pointer to where the Batches section moved."
+    },
+    "42585098": {
+      "rule": "- **Waiting on a service (optional, F-160).** A project with a local service th",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
     },
     "44585382": {
       "rule": "| Continue the same task near a context limit | Use supported compaction after p",
@@ -249,6 +261,11 @@
       "rule": "- **A check that is off** (a setting, or a `check:` script that CI never runs) i",
       "by": "check",
       "check": "tools/check-rules.mjs"
+    },
+    "86970968": {
+      "rule": "Every periodic procedure the project runs, its own pages included, is declared t",
+      "by": "check",
+      "check": "tools/check-freshness.mjs"
     },
     "89372324": {
       "rule": "3. Compare acceptance requirements, status, next action and verification evidenc",
@@ -771,11 +788,6 @@
       "by": "check",
       "check": "tools/coverage-table.mjs"
     },
-    "d1743e03": {
-      "rule": "Every periodic procedure the project runs, its own pages included, is declared t",
-      "by": "check",
-      "check": "tools/check-freshness.mjs"
-    },
     "062b0c48": {
       "rule": "Read before you edit the project's MCP selections or run the MCP commands. Moved",
       "by": "text",
@@ -933,19 +945,14 @@
       "rest": "whether a waiting pull request is left to the lander, and whether the fast checks ran before the push",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "d7d7d84a": {
+    "e8f0e199": {
       "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
       "by": "check",
       "check": "tools/merge-when-green.mjs",
       "rest": "whether one lander works at a time, and whether a conflict in a view was resolved from its sources",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "8c6cef5c": {
-      "rule": "- **Waiting on a service (optional, F-160).** A project with a local service th",
-      "by": "check",
-      "check": "tools/merge-when-green.mjs"
-    },
-    "560cf9d8": {
+    "12467f07": {
       "rule": "- **Asking before a merge (optional).** With `landing.mergeCheck` set, it asks tha",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
@@ -1109,14 +1116,14 @@
       "by": "text",
       "why": "Explains what npm run worktree:sweep (tools/worktree-sweep.mjs) lists, frees, removes and keeps, its job-database contract, and its external-link limitation."
     },
-    "3988c3e2": {
+    "218d8c47": {
       "rule": "The install (`npm run deps:install`) refuses to start below `disk.minFreeGB` of",
       "by": "check",
       "check": "tools/heavy.mjs",
       "rest": "whether heavy work goes through the dispatcher",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "d2e65c14": {
+    "c85ef901": {
       "rule": "The lane or lander that closes a queue batch ([queues and handover](parallel-wor",
       "by": "check",
       "check": "tools/check-freshness.mjs",
@@ -1280,7 +1287,9 @@
     },
     "21f8d7aa": {
       "rule": "Open every PR against `main`, never on another PR's branch (merging it would not",
-      "by": "judgement",
+      "by": "check",
+      "check": "tools/check-pr-record.mjs",
+      "rest": "whether its title and its text are as this page says, and whether a conflict kept both sides",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "57e8baeb": {
@@ -2955,11 +2964,6 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "705b635e": {
-      "rule": "4. Choose the supported state using the lifecycle legend. Implemented means requ",
-      "by": "judgement",
-      "who": "the agent that does the work, and the reviewer after it"
-    },
     "79c1c34c": {
       "rule": "5. Reassess Human action required and blockers. The cue names the kind of human",
       "by": "judgement",
@@ -3323,6 +3327,11 @@
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
+    },
+    "fb204a46": {
+      "rule": "All worktrees of a repository share one `git stash`: its newest entry may be ano",
+      "by": "check",
+      "check": "tools/guard.mjs"
     }
   }
 }

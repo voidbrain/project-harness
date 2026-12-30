@@ -113,23 +113,23 @@ function writes(command, cwd, home, vars = new Map(), depth = 0) {
   let piped = null;
   for (const { text, end, subs } of parts(command)) {
     if (!text) continue;
-    const w = wordsOf(text);
+    const w = wordsOf(text, true); // where the output goes is what it asks
     for (const x of w) {
       const set = /^(\w+)=(.*)$/.exec(x);
       if (!set) break;
       vars.set(set[1], at(set[2].replace(/^["']|["']$/g, '')));
     }
-    const rest = w.slice(startOf(w)).filter((x) => x !== '<<');
-    const [name = '', ...args] = rest;
-    const tool = basename(name);
-    if (tool === 'cd') here = at(args.find((x) => !x.startsWith('-')) ?? '~');
     const targets = [];
-    const plain = [];
-    for (let i = 0; i < args.length; i++) {
-      const to = /^\d*(>>?)\|?(.*)$/.exec(args[i]);
-      if (to) targets.push({ word: to[2] || args[++i], adds: to[1] === '>>' });
-      else plain.push(args[i]);
+    const rest = [];
+    const all = w.filter((x) => x !== '<<');
+    for (let i = 0; i < all.length; i++) {
+      const to = /^(?:\d*|&)(>>?)\|?(.*)$/.exec(all[i]);
+      if (to) targets.push({ word: to[2] || all[++i], adds: to[1] === '>>' });
+      else rest.push(all[i]);
     }
+    const [name = '', ...plain] = rest.slice(startOf(rest));
+    const tool = basename(name);
+    if (tool === 'cd') here = at(plain.find((x) => !x.startsWith('-')) ?? '~');
     const files = plain.filter((x) => !x.startsWith('-'));
     // what the command says: its heredoc, its words, the files it prints, or what is piped into it
     const body = bodies.find(

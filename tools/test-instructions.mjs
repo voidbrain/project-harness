@@ -50,6 +50,15 @@ const CASES = {
       [`${T}/F-001-T02.json`]: step('F-001-T02', { areas: ['shop'] }),
     },
   ],
+  'closed-in-words': [
+    {
+      [`${T}/B-001-T09.json`]: step('B-001-T09', {
+        areas: ['shop'],
+        status: 'implemented',
+        acceptance: ['Closed as done.'],
+      }),
+    },
+  ],
   'bug-test-first': [
     {
       [`${T}/B-001-T01.json`]: step('B-001-T01', {

@@ -4,11 +4,12 @@
   "parent": "B-236",
   "title": "check:backlog refuses a branch that says a step is closed and leaves its status",
   "goal": "What a step's evidence says and its status agree before the merge",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "A failing test first: a step implemented on the base gets a dated line with \"closed\", \"superseded\" or \"nothing is left\" and keeps its status; the check names the step and says to close it or to write what is left and who does it",
     "Not refused: a step that becomes implemented in the same branch, a line that names what is left, and lines that were on the base already",
-    "The page that tells a job how to verify a step names the status field beside the evidence"
+    "The page that tells a job how to verify a step names the status field beside the evidence",
+    "2026-12-30, built from draft #758: the check is `closed-in-words` in tools/instruction-records.mjs, which `check:rules` runs: check-backlog.mjs may not grow. It reads new lines of acceptance, evidence and history; the draft read evidence alone, and the four steps had it in acceptance. Test: tools/test-instruction-parts.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,13 +29,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
   "areas": [
     "rules-enforced"
+  ],
+  "prs": [
+    {
+      "pr": 767,
+      "note": "built"
+    }
   ]
 }

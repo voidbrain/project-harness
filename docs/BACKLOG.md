@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 96.25 h across 51 open steps of 11 features and 9 other records. Generated from the task files.
+**Remaining effort:** 82.25 h across 50 open steps of 11 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,9 +18,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 55.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 42.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-173-T02 — A rule with nothing behind it fails (Implemented; verification pending).
+💻 **→** Next: F-173-T07 — A finished job without a commit gives its folder back after two days (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -32,36 +32,37 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-173-t02"></a>F-173-T02 — A rule with nothing behind it fails | — | 0 h | 1 h | Implemented; verification pending | — | — | rules-enforced | PR #735 built; PR #745 checked |
-| 🟢 Small | <a id="f-173-t07"></a>F-173-T07 — A finished job without a commit gives its folder back after two days | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | PR #735 built; PR #745 checked; PR #755 read on main |
+| 🟢 Small | <a id="f-173-t07"></a>F-173-T07 — A finished job without a commit gives its folder back after two days | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #735 built; PR #745 checked; PR #755 read on main; PR #767 built |
 | 🟣 Very large | <a id="f-173-t10"></a>F-173-T10 — Each project answers for its own rules, with its checks on | — | 0 h | 12 h | Planned | — | — | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t20"></a>F-173-T20 — Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs | — | 0 h | 2 h | Ready | — | — | rules-enforced | PR #740 step planned; PR #744 built |
-| 🟢 Small | <a id="f-173-t21"></a>F-173-T21 — Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #740 step planned; PR #744 built; PR #755 read on main |
-| 🔴 Large | <a id="f-173-t26"></a>F-173-T26 — The 88 instructions a script could refuse get their check, or a named role that judges, or go | — | 0 h | 6 h | Implemented; verification pending | — | [F-173-T29](#f-173-t29) | rules-enforced | PR #748 planned; PR #750 built |
+| 🟢 Small | <a id="f-173-t21"></a>F-173-T21 — Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #740 step planned; PR #744 built; PR #755 read on main; PR #767 built |
+| 🟢 Small | <a id="f-173-t26"></a>F-173-T26 — The 88 instructions a script could refuse get their check, or a named role that judges, or go | 6 h | 0 h | 0 h | Implemented; verification pending | — | [F-173-T29](#f-173-t29) | rules-enforced | PR #748 planned; PR #750 built; PR #767 one judged answer has a check |
 | 🔴 Large | <a id="f-173-t28"></a>F-173-T28 — Work copies stand in jobs/&lt;project&gt;/&lt;name&gt;, set in one place | 5 h | 0 h | 5 h | Planned | — | — | rules-enforced | PR #750 planned |
 | 🟢 Small | <a id="f-173-t30"></a>F-173-T30 — Small runs go beside the big one while the machine has room | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #750 built |
-| 🟢 Small | <a id="f-173-t31"></a>F-173-T31 — 18.2.0: a lander asks its merge check just before each merge, and closes its own train when it is stopped | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-173-T45](#f-173-t45) | rules-enforced | PR #751 |
-| 🟡 Medium | <a id="f-173-t32"></a>F-173-T32 — The first pull request of a new project can be green | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t33"></a>F-173-T33 — The join checklist names the checks as GitHub does | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t35"></a>F-173-T35 — A CI workflow for a project of the core stack | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #753 planned |
-| 🟢 Small | <a id="f-173-t36"></a>F-173-T36 — A review dated with the local day is not lost after midnight | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t31"></a>F-173-T31 — 18.2.0: a lander asks its merge check just before each merge, and closes its own train when it is stopped | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-173-T45](#f-173-t45) | rules-enforced | PR #751; PR #767 a bad landing section is refused |
+| 🟢 Small | <a id="f-173-t32"></a>F-173-T32 — The first pull request of a new project can be green | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
+| 🟢 Small | <a id="f-173-t33"></a>F-173-T33 — The join checklist names the checks as GitHub does | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
+| 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
+| 🟢 Small | <a id="f-173-t35"></a>F-173-T35 — A CI workflow for a project of the core stack | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
+| 🟢 Small | <a id="f-173-t36"></a>F-173-T36 — A review dated with the local day is not lost after midnight | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
 | 🟢 Small | <a id="f-173-t37"></a>F-173-T37 — check:rules knows Python tests | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #753 planned |
 | 🟡 Medium | <a id="f-173-t38"></a>F-173-T38 — One form of acceptance line that a script can close by, written by new.mjs and asked by check:work | — | 0 h | 3 h | Planned | — | — | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t39"></a>F-173-T39 — check:work refuses the mistakes a reader found in 93 finished steps | — | 0 h | 4 h | Planned | — | — | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t40"></a>F-173-T40 — Whoever closes the last open step of a record decides on the record in the same change | — | 0 h | 2 h | Planned | — | — | rules-enforced | PR #754 recorded |
 | 🟢 Small | <a id="f-173-t41"></a>F-173-T41 — work:close asks at once for the test and the review that check:rules asks for later, and a title with "test:" is not taken for them | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #754 recorded |
 | 🟢 Small | <a id="f-173-t42"></a>F-173-T42 — The merge check is asked again when GitHub's merge queue merges | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t43"></a>F-173-T43 — The guard refuses a stash without a name where worktrees share it | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #767 built |
 | 🟡 Medium | <a id="f-173-t44"></a>F-173-T44 — A document or drawing outside the project is refused when it is saved, and when an answer points the owner to it | — | 0 h | 2.5 h | Planned | — | — | rules-enforced | PR #771 recorded |
 | 🟡 Medium | <a id="f-173-t29"></a>F-173-T29 — The guard sees the remaining forms of a heavy run, a linked install and an empty review line | 4 h | 0 h | 4 h | Planned | [F-173-T26](#f-173-t26) | — | rules-enforced | PR #750 planned |
 | 🔴 Large | <a id="f-173-t45"></a>F-173-T45 — The lander checks many changes once: records join a train without a round of their own, a time-out runs again alone | — | 0 h | 5 h | Planned | [F-173-T31](#f-173-t31) | — | rules-enforced | PR #772 recorded |
-| 🟣 Very large | **Total** | 25 h (9 of 44 steps) | 0 h (0 of 44 steps recorded) | 55.5 h | 21 of 44 completed | | | | |
+| 🟣 Very large | **Total** | 37.5 h (18 of 45 steps) | 0 h (0 of 45 steps recorded) | 42.5 h | 22 of 45 completed | | | | |
 
-<details><summary>Done steps (21)</summary>
+<details><summary>Done steps (22)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-173-t01"></a>F-173-T01 — Hand-built interface parts are refused by default | 1 h | 0 h | Completed | PR #735 built; PR #745 checked |
+| — | <a id="f-173-t02"></a>F-173-T02 — A rule with nothing behind it fails | — | 0 h | Completed | PR #735 built; PR #745 checked; PR #767 closed with its proof |
 | — | <a id="f-173-t03"></a>F-173-T03 — A check that is off says why, or fails | — | 0 h | Completed | PR #735 built; PR #745 checked; PR #755 read on main |
 | — | <a id="f-173-t04"></a>F-173-T04 — A repaired bug names its test | — | 0 h | Completed | PR #735 built; PR #745 checked; PR #755 read on main |
 | — | <a id="f-173-t05"></a>F-173-T05 — A copied file changed in a project fails there | — | 0 h | Completed | PR #735 built; PR #745 checked; PR #755 read on main |
@@ -92,7 +93,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned · F-173-T29: PR #750 planned · F-173-T30: PR #750 built · F-173-T31: PR #751 · F-173-T32: PR #753 planned · F-173-T33: PR #753 planned · F-173-T34: PR #753 planned · F-173-T35: PR #753 planned · F-173-T36: PR #753 planned · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded · F-173-T44: PR #771 recorded · F-173-T45: PR #772 recorded. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked; PR #767 closed with its proof · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main; PR #767 built · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main; PR #767 built · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built; PR #767 one judged answer has a check · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned · F-173-T29: PR #750 planned · F-173-T30: PR #750 built · F-173-T31: PR #751; PR #767 a bad landing section is refused · F-173-T32: PR #753 planned; PR #767 built · F-173-T33: PR #753 planned; PR #767 built · F-173-T34: PR #753 planned; PR #767 built · F-173-T35: PR #753 planned; PR #767 built · F-173-T36: PR #753 planned; PR #767 built · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded · F-173-T43: PR #767 built · F-173-T44: PR #771 recorded · F-173-T45: PR #772 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
@@ -158,9 +159,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-236-T01 — check:backlog refuses a branch that says a step is closed and leaves its status (Ready).
+💻 **→** Next: B-236-T01 — check:backlog refuses a branch that says a step is closed and leaves its status (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -170,10 +171,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-236-t01"></a>B-236-T01 — check:backlog refuses a branch that says a step is closed and leaves its status | — | 0 h | 1 h | Ready | rules-enforced |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-236-t01"></a>B-236-T01 — check:backlog refuses a branch that says a step is closed and leaves its status | 1 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #767 built |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -182,7 +183,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-236-T01: PR #767 built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-30 |
@@ -489,63 +490,13 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-215"></a>[🐞 B-215](#top)
-
-**check:conventions' entity registry misses a shared type imported through an export * barrel**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | [F-157-T03](#f-157-t03) | 🤖 | — | — |
-
-💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). F-157-T01 asks that a type re-exported through a barrel is followed to its declaration or named in a message, never skipped silently. declared() in angular/tools/check-conventions.mjs follows 'export { X } from' only (F-157-T02); a name that comes through 'export * from' finds no declaration and is dropped. |
-| **Reproduce** | A fixture with src/core/steps.ts (export interface Step), src/core/index.ts and two pages importing Step from ../core/index, and a registry that lists nothing: with 'export type { Step } from' the check names Step (exit 1); with 'export * from' it says 4 files follow the conventions (exit 0). |
-| **Check** | A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 0 h | Implemented; verification pending | — | [B-215-T03](#b-215-t03), [F-157-T03](#f-157-t03) | templates-and-rules | PR #677 recorded; PR #726 implemented |
-| 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 1 h | Planned | [B-215-T01](#b-215-t01) | — | templates-and-rules | — |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-215-t02"></a>B-215-T02 — Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first) | — | 0 h | Completed | PR #684 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-215.md) · [Notes](work/notes/B-215/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-215-T01: PR #677 recorded; PR #726 implemented · B-215-T02: PR #684 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
 ### <a id="f-157"></a>[✨ F-157](#top)
 
 **check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | [B-215-T01](#b-215-t01) | — | ⏳ | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) (Planned).
 
@@ -557,10 +508,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-157-t03"></a>F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) | — | 0 h | 2 h | Planned | [B-215-T01](#b-215-t01) | — | templates-and-rules | ⏳ 🤖 | PR #687 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 2 h | 3 of 4 completed | | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-157-t03"></a>F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | 🤖 | PR #687 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 2 h | 3 of 4 completed | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -779,6 +730,56 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### <a id="b-215"></a>[🐞 B-215](#top)
+
+**check:conventions' entity registry misses a shared type imported through an export * barrel**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-215-T03 — Follow the other barrel forms to the declaration (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). F-157-T01 asks that a type re-exported through a barrel is followed to its declaration or named in a message, never skipped silently. declared() in angular/tools/check-conventions.mjs follows 'export { X } from' only (F-157-T02); a name that comes through 'export * from' finds no declaration and is dropped. |
+| **Reproduce** | A fixture with src/core/steps.ts (export interface Step), src/core/index.ts and two pages importing Step from ../core/index, and a registry that lists nothing: with 'export type { Step } from' the check names Step (exit 1); with 'export * from' it says 4 files follow the conventions (exit 0). |
+| **Check** | A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | — |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1 h | 2 of 3 completed | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | Completed | PR #677 recorded; PR #726 implemented; PR #767 closed with its proof |
+| — | <a id="b-215-t02"></a>B-215-T02 — Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first) | — | 0 h | Completed | PR #684 recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-215.md) · [Notes](work/notes/B-215/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-215-T01: PR #677 recorded; PR #726 implemented; PR #767 closed with its proof · B-215-T02: PR #684 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

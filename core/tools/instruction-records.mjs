@@ -9,6 +9,24 @@ const byBot = (t) =>
   /derived closing|closed by NERV \(closing sweep\)/i.test(`${t.effort?.basis} ${(t.acceptance ?? []).join(' ')}`);
 // the failing test comes first: its commit says so with its prefix, or in these words
 const FIRST = /^test(?:\([^)]*\))?!?:|\bfailing first\b/i;
+// a line that says its step is done. What it says of something else (another pull request, a dialog) is no closing, and
+// neither is a line that also names what is left; the first three forms leave nothing to name
+const REASON =
+  '(?:superseded|done|built|completed?|fixed|verified|resolved|met|(?:an? )?duplicate|obsolete|cancelled|replaced|no longer needed|not needed)';
+const DONE_LINE = [
+  /(?:^|[.:;)] )Nothing (?:remains|(?:is )?left)(?: to (?:check|verify|do))?\.?$/,
+  /^(?:20\d\d-\d\d-\d\d,? )?closed(?:[:.;]|$)/i,
+  /[.;] Closed\.?$/,
+];
+const SAYS_CLOSED = new RegExp(
+  `(?:^|[.:;,)] |^20\\d\\d-\\d\\d-\\d\\d )(?:closed as ${REASON}|superseded by)\\b|(?<!\\b(?:after|before|once|when|until|if) )\\b(?:the|this) step (?:is|was) (?:closed|superseded)\\b|\\bnothing (?:else |more )?(?:remains|(?:is )?left)(?: to (?:check|verify|do))?(?=[.;]|$)|\\b(?:the|this) step can be closed(?=[.;]|$)`,
+  'i',
+);
+const NAMES_REST = /\b(?:still|remains?|missing|(?:kept|stays) (?:implemented|open)|waits? for|left:)/i;
+// "no test is missing" and "nothing remains" name nothing that is left
+const NOTHING = /\b(?:no|nothing|none)\b[^.;:,]{0,40}?\b(?:remains?|missing)\b/gi;
+const saysDone = (l) =>
+  DONE_LINE.some((re) => re.test(l)) || (SAYS_CLOSED.test(l) && !NAMES_REST.test(l.replace(NOTHING, '')));
 const day = (text) => /\b20\d\d-\d\d-\d\d\b/.test(text);
 /** Each step file this branch adds or changes: as it was (null for a new one) and as it is. */
 const steps = (here) =>
@@ -182,6 +200,29 @@ export const RECORDS = [
           ]);
         return out;
       }),
+  },
+  {
+    // B-236: it stays in the list of steps that wait for a check, though the check was made
+    name: 'closed-in-words',
+    asks: ['12706376'],
+    find: (here) => {
+      const lines = (t) =>
+        [t.acceptance, t.evidence, t.history]
+          .flatMap((list) => (Array.isArray(list) ? list : []))
+          .map((e) => String(e?.text ?? e));
+      return steps(here)
+        .filter(({ was, is }) => was?.status === 'implemented' && is.status === 'implemented')
+        .map(({ file, was, is }) => {
+          const old = new Set(lines(was));
+          const fresh = lines(is).filter((l) => !old.has(l));
+          return [file, fresh.find(saysDone)];
+        })
+        .filter(([, said]) => said)
+        .map(([file, said]) => [
+          file,
+          `"${said.slice(0, 60)}" says it is done, and its status stays implemented: close the step, or write what is left and who does it`,
+        ]);
+    },
   },
   {
     name: 'bug-test-first',
