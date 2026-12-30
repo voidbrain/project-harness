@@ -46,6 +46,10 @@
   "prs": [
     {
       "pr": 751
+    },
+    {
+      "pr": 767,
+      "note": "a bad landing section is refused"
     }
   ],
   "areas": [

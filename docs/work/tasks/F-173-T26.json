@@ -52,6 +52,10 @@
     {
       "pr": 750,
       "note": "built"
+    },
+    {
+      "pr": 767,
+      "note": "two judged answers have a check"
     }
   ],
   "areas": [
