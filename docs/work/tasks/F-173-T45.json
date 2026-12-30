@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-173-T45",
+  "parent": "F-173",
+  "title": "The lander checks many changes once: records join a train without a round of their own, a time-out runs again alone",
+  "goal": "A change is checked once, in full, and a busy GitHub gets fewer rounds instead of more",
+  "status": "planned",
+  "acceptance": [
+    "a pull request of records alone, approved where the project asks for a review, joins the next train without waiting for its own checks; the train's full round is its check, and nothing merges before that is green. Test: tools/test-one-train.mjs",
+    "a pull request that waits in a train starts no round of its own, and one it had not begun is withdrawn; a code change keeps its own checks until its reader has approved it, then joins too. Test: tools/test-one-train.mjs",
+    "when GitHub's queue is over the project's limit, a train takes every change that is ready, not only a few; the limit is a setting. Test: tools/test-one-train.mjs",
+    "a job that failed only on its time, with every test passed, runs again alone once; it does not split or restart the train. A second time-out names the job as a finding and the train is split as today. Test: tools/test-one-train.mjs",
+    "a test that failed is never run again to make it green; the train is split as today. Test: tools/test-one-train.mjs",
+    "the lander says in one line for each change where it stands: waits, in which train, merged, or back to its owner with the reason. Test: tools/test-one-train.mjs",
+    "Test: tools/test-one-train.mjs, committed failing first",
+    "The page for landing says it, and the safety rule 'never merge with a failing or pending check' stays word for word: the check is the train's. An independent reader approves it before it is merged.",
+    "Owner 2026-12-30: \"this is handled by... lander?\" and, to what it should do, \"What it should do. what will do.\" That day twelve ready NERV changes waited for a round each, 57 checks stood in GitHub's queue, four queues stood still, and a train was thrown away because one group took 172 of its 150 seconds with every test passed. They were joined by hand (nerv #3138).",
+    "F-159-T01 already keeps records and code in separate trains; that stays unless the queue is over the limit. nerv F-270-T01 asked whether a pull request may run less: this is the answer."
+  ],
+  "dependsOn": [
+    "F-173-T31"
+  ],
+  "resources": [
+    "core/tools/merge-when-green.mjs",
+    "tools/merge-when-green.mjs",
+    "tools/test-one-train.mjs",
+    "core/docs/agents/parallel-work.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "5 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 772,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}
