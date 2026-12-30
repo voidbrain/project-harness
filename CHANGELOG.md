@@ -4,6 +4,23 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.5.0, 2026-12-30
+
+Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.
+
+- **A repair is written in eight lines** (F-173-T46): trouble, who handles it and who takes over, cause as measured, repair, if it fails, proof, looked for elsewhere, kept away by. `docs/agents/repairs.md` (new) says what each holds; `tools/repair-lines.mjs` reads them and names a line that is missing, empty or not filled in. No check asks for them yet (F-173-T55, T57, T58).
+- **Records join a train before their own checks have passed** (F-173-T45) when all they do is on a short list: add notes; in a step change the status, add entries to `prs` or `history`, add dated lines at the end of the acceptance, set the hours to 0; in a record change the review date. What they add quotes nobody and does not speak of the owner, they name their pull request, no check of theirs has failed, no review is missing, and another pull request of records is in the train. The train's full run is their check, and nothing merges before it is green; a check of their own that fails meanwhile, or a review that asks for changes, stops it. Everything else waits for its own checks, as before.
+- **Work copies stand in one folder** (F-173-T28): `jobFolder` in `.harness.json`, by default `../jobs/<project>`, for the night script and `worktree:sweep`. The sweep still knows the jobs in `<repo>.worktrees`, and asks the job database about every copy named `job-<id>` before it removes one, wherever it stands. Settings that cannot be read stop both; they were taken for the defaults.
+- **An error that is dropped without a word is found** (F-173-T51), in JavaScript and TypeScript: an empty `catch` with no reason beside it. What stands is counted (`lost-error`) and only goes down.
+- **A test that waits a fixed time is found** (F-173-T47), in the same way (`fixed-wait`): wait for what the test needs, with a limit.
+- **An app whose routes are not found is a finding, never 0** (F-173-T93): `pageCheck.routesIn` names the file when it is not `app.routes.ts`, and a route that is not written out in its list is named with its line (`routes-read`).
+- **A project can say that a check of the harness does not run there yet** (F-173-T97): the answer `open`, with an unfinished step, over the shared `check`. `openProcedures` rises by exactly those. A shared answer whose tool the project does not have is counted as "not here", never as checked (F-173-T98); `procedureAnswers` marks it in its list (`away`), and a reader in another folder passes `has`, which says what tools there are.
+- **`check:rules` reads a Python test command as it runs** (F-173-T95): its options, its paths and its folder, `working-directory` too.
+- **Three faults of 18.4.0** (F-173-T96): "left:" in small letters is read, and the refusal says what to do; a page that is built and never committed is not called gone; the upgrade notes showed a path for `guard.repositories` that a worktree reads as another place.
+- **For the harness itself**: `npm run try:release` tries a release on a copy of every project before it is tagged (F-173-T50). Tried for this one (F-173-T72): all 12 projects were read. `check:rules`, `check:maintenance` and `check:freshness` fail on all 12 as long as the upgrade is not finished. With the upgrade pages followed in a copy, `check:rules` passes in 11; one project that is four releases behind was not taken through its upgrade. Two changed tools (`merge-when-green.mjs`, `repair-lines.mjs`) are started by no check and were not tried.
+- **What the trial saw refused although it was right** (F-173-T72) passes now: a wait inside a text; a program named `fake-…`, `stub-…` or `mock-…` that is slow on purpose; a reason in the comment line above a promise that is let go; `npm run -s <script>`; `tools/list` and `tools/call`, which are methods of MCP; a path below an inner folder, when the project has no such folder at its top.
+- Upgrade notes: [upgrades/18-5.md](docs/apply/upgrades/18-5.md). Skills to re-read: apply-harness. Minor.
+
 ## 18.4.0, 2026-12-30
 
 Every project copies the changed files and three new ones, and runs `node tools/check-instructions.mjs --write` once. A Claude Code session also needs the new Stop hook. Angular projects set `pageCheck` and write one browser test.

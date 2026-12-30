@@ -16,7 +16,7 @@ test('the sweep says that job folders have no database, and only then', (t) => {
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = join(base, 'app');
   const home = join(base, 'home');
-  for (const dir of [root, join(home, '.nerv'), join(base, 'app.worktrees')]) mkdirSync(dir, { recursive: true });
+  for (const dir of [root, join(home, '.nerv'), join(base, 'jobs', 'app')]) mkdirSync(dir, { recursive: true });
   const git = (...args) =>
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: root, stdio: 'pipe' });
   git('init', '-q', '-b', 'main');
@@ -26,9 +26,9 @@ test('the sweep says that job folders have no database, and only then', (t) => {
     assert.equal(r.status, 0, r.stderr);
     return r.stdout;
   };
-  git('worktree', 'add', '-q', '-b', 'lane', join(base, 'app.worktrees', 'lane'));
+  git('worktree', 'add', '-q', '-b', 'lane', join(base, 'jobs', 'app', 'lane'));
   assert.doesNotMatch(out(), /jobsDatabase/, 'a worktree of a person');
-  git('worktree', 'add', '-q', '-b', 'coding/zero', join(base, 'app.worktrees', 'job-zero'));
+  git('worktree', 'add', '-q', '-b', 'coding/zero', join(base, 'jobs', 'app', 'job-zero'));
   assert.match(out(), /worktreeSweep\.jobsDatabase/);
   const database = (path) => {
     const d = new DatabaseSync(path);

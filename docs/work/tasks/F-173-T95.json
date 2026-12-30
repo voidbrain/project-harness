@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "A Python test counts as proof of a rule only when the command really runs it",
   "goal": "A Python test counts as proof of a rule only when the command really runs it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "From the independent reading of 18.4.0: the reading of a Python test command tells its options from its paths and follows the folder it is run in; the forms are in the owner's private notes",
     "A command that runs the named test is accepted, also through a runner with a folder of its own; one that leaves it out, only lists it or runs elsewhere is not",
     "No rule names a Python test before this step is done; no project does today",
-    "Test: tools/test-rules-enforced.mjs, failing first in its own commit"
+    "Test: tools/test-rules-enforced.mjs, failing first in its own commit",
+    "2026-12-30, built in 18.5.0. Test: tools/test-rules-enforced.mjs. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,13 +29,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 807,
+      "note": "built in 18.5.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

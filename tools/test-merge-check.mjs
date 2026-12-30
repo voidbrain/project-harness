@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { setup, until, write } from './merge-train-fixture.mjs';
+import { listed, note, setup, until, write } from './merge-train-fixture.mjs';
 
 // F-173-T31 (NERV:F-191-T26): with .harness.json landing.mergeCheck set, the lander asks that local service of every PR just
 // before it merges it. A no, or no answer, keeps the PR out (exit 6) and the others land. `no` maps a PR to its reason,
@@ -115,6 +115,18 @@ test('merge-when-green: an approval that ends while the train runs keeps that PR
     'create 102 train/7-9 Merge train: #7, #9',
     'merge 102',
   ]);
+});
+
+test('merge-when-green: records whose approval is missing wait for their own checks; approved ones do not (F-173-T45)', async (t) => {
+  const branches = { 7: note(7), 8: note(8), 9: note(9) };
+  const f = setup(t, branches);
+  const waiting = { statusCheckRollup: [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }] };
+  const files = listed(branches);
+  f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting), 9: f.pr(9, waiting) }, [], [], { files });
+  await mergeCheck(t, f, { no: { 8: 'no review yet' } });
+  f.run(['7', '8', '9'], f.dir, 15000); // stopped: it goes on waiting for #8
+  assert.deepEqual(f.log(), ['create 101 train/7-9 Merge train: #7, #9', 'merge 101']);
+  assert.equal(f.saved().prs[8].state, 'OPEN');
 });
 
 test('merge-when-green: landing.mergeCheck holds for --one and a PR that lands alone too', async (t) => {

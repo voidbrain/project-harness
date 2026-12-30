@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ruleId } from '../core/tools/check-rules.mjs';
+import { runsPython } from '../core/tools/ci-commands.mjs';
 import { CI, ON, SAFETY, WAITS, agents, check, judged, names, stamp, step, PACKAGE } from './rules-fixture.mjs';
 
 test('a rule with a check that CI runs, and a test that shows the refusal, passes', (t) => {
@@ -130,6 +131,74 @@ test('a pytest or unittest command in a CI step is a proof too; naming pytest wi
   ])
     for (const files of [step(run), script(run)])
       assert.match(check(t, { entry, files }).out, /test_names\.py never runs in CI/, run);
+});
+
+// F-173-T95: the options of a Python test command are told from its paths, and the folder it runs in counts.
+test('a Python test command is read with its options, its paths and its folder', () => {
+  const file = 'api/tests/test_names.py';
+  for (const run of [
+    'pytest --cov=src',
+    'pytest --cov src',
+    'pytest -m unit',
+    "pytest -m 'unit and not slow' api",
+    'pytest -n 4 --maxfail=2 -p no:cacheprovider ./api/tests/',
+    'pytest api --ignore=api/old',
+    'pytest api/tests/test_names.py::test_one',
+    'pytest api # all of them',
+    'pytest api > out.txt',
+    'cd api && pytest',
+    'cd api && pytest tests',
+    'cd ./api/tests && python -m pytest test_names.py',
+    'uv run --directory api --locked pytest',
+    'uv run --locked --extra dev python -m pytest api',
+    'poetry -C api run pytest tests',
+    'python -W error -m pytest api',
+    'coverage run --source=api -m pytest',
+    'python -m unittest discover -s api/tests -p "test_*.py"',
+  ])
+    assert.equal(runsPython(run, file), true, run);
+  for (const run of [
+    'pytest other --cov=api',
+    'pytest other --cov api',
+    'pytest --ignore=api/tests',
+    `pytest --ignore ${file}`,
+    'pytest api --ignore-glob=api/tests/*',
+    'pytest other --rootdir=api',
+    'pytest other # api',
+    'cd other && pytest',
+    'cd other && pytest api',
+    'cd api && cd ../other && pytest',
+    'cd "$PLACE" && pytest',
+    'cd .. && pytest',
+    'pytest --fixtures api',
+    'pytest --markers',
+    'pytest --setup-plan api',
+    'pytest -k other',
+    `pytest --deselect ${file}`,
+    'uv run --directory other pytest',
+    'uv run --directory other pytest api',
+    'pytest --strict-markers other',
+  ])
+    assert.equal(runsPython(run, file), false, run);
+  for (const run of ['pip install pytest', 'node tools/pytest.mjs', 'ruff check api'])
+    assert.equal(runsPython(run, file), null, run);
+});
+test('a workflow step or a package script that changes the folder is followed, and a listed test file is not a run', (t) => {
+  const proof = 'api/tests/test_names.py';
+  const entry = { ...names, proof };
+  const flow = (text) => check(t, { entry, files: { [proof]: '', '.github/workflows/ci.yml': CI + text } });
+  for (const good of [
+    '      - run: pytest\n        working-directory: api\n',
+    '      - run: |\n          cd api\n          pytest tests\n',
+  ])
+    assert.equal(flow(good).code, 0, good);
+  for (const bad of [
+    '      - run: pytest\n        working-directory: other\n',
+    '      - run: |\n          cd other\n          pytest\n',
+    `      - run: pytest --ignore=${proof}\n`,
+    `      - run: pytest other # ${proof}\n`,
+  ])
+    assert.match(flow(bad).out, /test_names\.py never runs in CI/, bad);
 });
 
 test('a check behind a setting is refused where the project lacks the setting', (t) => {
