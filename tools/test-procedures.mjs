@@ -34,7 +34,18 @@ const good = () => ({
 });
 function project(
   fn,
-  { shared = {}, own = good(), open = 0, page = PAGE, tool = true, runs, sharedOpen, version, ...more } = {},
+  {
+    shared = {},
+    own = good(),
+    open = 0,
+    page = PAGE,
+    tool = true,
+    runs,
+    sharedOpen,
+    version,
+    files = {},
+    ...more
+  } = {},
 ) {
   const root = mkdtempSync(join(tmpdir(), 'procedures '));
   const put = (path, body) => {
@@ -45,6 +56,7 @@ function project(
     put('docs/agents/invented.md', page);
     put('tools/rules-enforced.json', { version, procedures: shared, openProcedures: sharedOpen });
     put('docs/rules-enforced.json', { procedures: own, openProcedures: open });
+    for (const [path, body] of Object.entries(files)) put(path, body);
     if (tool) put('tools/check-invented.mjs', '');
     return fn(procedureAnswers(root, ['docs/agents/invented.md'], { runs, ...more }));
   } finally {
@@ -175,6 +187,76 @@ test('the shared open count is compared with main in a new version too; only a n
   project((r) => assert.match(r.problems.join(), rose), { ...at, beforeShared });
   project((r) => assert.deepEqual(r.problems, []), { ...at, beforeShared, isNew: () => true });
   project((r) => assert.deepEqual(r.problems, []), { ...at, beforeShared: { ...beforeShared, openProcedures: 1 } });
+});
+
+// F-173-T97, from the reading of a project's upgrade: it had to call "checked" what nothing runs there yet.
+const STEP = 'docs/work/tasks/F-001-T02.json';
+const waits = { by: 'open', step: 'F-001-T02', why: 'the page check has no browser test here yet' };
+const later = (more = {}) => ({
+  shared: good(),
+  own: { [ids[1]]: waits },
+  open: 1,
+  runs: () => false,
+  before: { openProcedures: 0, procedures: {} },
+  files: { [STEP]: { id: 'F-001-T02', status: 'planned' } },
+  ...more,
+});
+test('a project may call a shared check open while it does not run there, with the step that brings it', () => {
+  project((r) => {
+    assert.deepEqual(r.problems, []);
+    assert.equal(r.count.open, 1);
+    assert.equal(r.count.check, 0);
+  }, later());
+  // the tool runs, and the rule in it says that it does not look here
+  const idle = new Map([[ids[1], 'no routes file is found']]);
+  project((r) => assert.deepEqual(r.problems, []), later({ runs: () => true, idle }));
+  // the tool is not here
+  project((r) => assert.deepEqual(r.problems, []), later({ runs: () => true, tool: false }));
+});
+test('it may not where the check runs, without an open step, or for more than that', () => {
+  const refused = (more, says) => project((r) => assert.match(r.problems.join('\n'), says), later(more));
+  refused({ runs: () => true }, /its check runs here: take this answer out/);
+  refused({ runs: () => true, idle: new Map([[ids[1], '']]) }, /its check runs here/);
+  refused({ files: {} }, /its step F-001-T02 does not exist/);
+  for (const status of ['implemented', 'verified', 'closed'])
+    refused({ files: { [STEP]: { status } } }, new RegExp(`F-001-T02 is ${status}, and this is still open`));
+  refused({ own: { [ids[1]]: { by: 'open', why: waits.why } } }, /its step .*does not exist/);
+  refused({ own: { [ids[1]]: { ...waits, why: '-' } } }, /without a word about the check/);
+  refused(
+    { own: { [ids[1]]: { by: 'judgement', who: 'somebody who looks at it' } }, open: 0 },
+    /only a check may replace/,
+  );
+  // the shared judgement and the shared text stay what they are
+  refused({ own: { [ids[2]]: waits } }, /the harness answers "judgement"/);
+});
+test('the number of open ones rises by exactly those, and falls when one goes', () => {
+  const said = (more, fn) => project((r) => fn(r.problems.join('\n')), later(more));
+  said({ open: 2 }, (p) => assert.match(p, /lower "openProcedures" to 1/));
+  said({ open: 0 }, (p) => assert.match(p, /1 open instruction\(s\), 0 allowed/));
+  // one that stood on main already pays for no second one
+  const stood = { openProcedures: 1, procedures: { [ids[1]]: waits } };
+  said({ before: stood }, (p) => assert.equal(p, ''));
+  const mine = { by: 'open', why: 'a script could read the title' };
+  const page = `${PAGE}\n- One more thing to do.\n`;
+  const id = instructionId('- One more thing to do.');
+  said({ before: stood, page, open: 2, own: { [ids[1]]: waits, [id]: mine } }, (p) =>
+    assert.match(p, /"openProcedures" rose to 2/),
+  );
+  said({ page, open: 2, own: { [ids[1]]: waits, [id]: mine } }, (p) => assert.match(p, /"openProcedures" rose to 2/));
+  said({ own: {}, open: 0, runs: () => true, before: stood }, (p) => assert.equal(p, ''));
+});
+// F-173-T98: the count called an answer checked whose tool the project does not have.
+test('a shared answer whose tool is not in the project is counted as not here, never as checked', () => {
+  const missing = { shared: good(), own: {}, tool: false };
+  project((r) => {
+    assert.deepEqual(r.problems, []);
+    assert.deepEqual(r.count, { instructions: 5, check: 0, part: 0, judgement: 2, open: 0, text: 2, away: 1 });
+  }, missing);
+  const part = { by: 'check', check: 'tools/gone.mjs', rest: 'whether the name is good', who: 'the reviewer' };
+  project((r) => assert.deepEqual([r.count.part, r.count.away], [0, 1]), {
+    shared: { ...good(), [ids[1]]: part },
+    own: {},
+  });
 });
 
 test('every instruction on a page that projects copy has its answer in the file they copy with it', () => {

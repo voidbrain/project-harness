@@ -164,6 +164,9 @@ const CASES = {
     { 'src/app/app.routes.ts': "export const routes = [\n  { path: 'shop' },\n  { path: 'bank' },\n];\n" },
     { 'e2e/a.spec.ts': 'nothing\n' },
   ],
+  'routes-read': [
+    { 'src/app/app.routes.ts': null, 'web/src/app.ts': "import '@angular/router';\nprovideRouter(routes);\n" },
+  ],
   'pages-checked': [
     { '.harness.json': json({ ...STAMP, pageCheck: undefined }) },
     { '.harness.json': json({ ...STAMP, pageCheck: { ...STAMP.pageCheck, routes: [] } }) },
