@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 79.25 h agent + 0.75 h owner across 56 open steps of 10 features and 8 other records. Generated from the task files.
+**Remaining effort:** 84.75 h agent + 0.75 h owner across 62 open steps of 10 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 38 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 43.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-173-T02 — A rule with nothing behind it fails (Implemented; verification pending).
 
@@ -57,7 +57,13 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t25"></a>F-173-T25 — One heavy run on a machine at a time, refused otherwise | — | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #748 built |
 | 🔴 Large | <a id="f-173-t26"></a>F-173-T26 — The 88 instructions a script could refuse get their check, or a named role that judges, or go | — | 0 h | 6 h | Planned | rules-enforced | PR #748 planned |
 | 🟢 Small | <a id="f-173-t27"></a>F-173-T27 — 18.0.1: no false alarm for constructors, and a line of heavy runs that a stopped run cannot hold | — | 0 h | 1 h | Implemented; verification pending | rules-enforced | PR #749 built |
-| 🟣 Very large | **Total** | 14 h (6 of 27 steps) | 0 h (0 of 27 steps recorded) | 38 h | 2 of 27 completed | | |
+| 🟡 Medium | <a id="f-173-t32"></a>F-173-T32 — The first pull request of a new project can be green | — | 0 h | 1.5 h | Planned | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t33"></a>F-173-T33 — The join checklist names the checks as GitHub does | — | 0 h | 0.5 h | Planned | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | — | 0 h | 1 h | Planned | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t35"></a>F-173-T35 — A CI workflow for a project of the core stack | — | 0 h | 1 h | Planned | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t36"></a>F-173-T36 — A review dated with the local day is not lost after midnight | — | 0 h | 0.5 h | Planned | rules-enforced | PR #753 planned |
+| 🟢 Small | <a id="f-173-t37"></a>F-173-T37 — check:rules knows Python tests | — | 0 h | 1 h | Planned | rules-enforced | PR #753 planned |
+| 🟣 Very large | **Total** | 14 h (6 of 33 steps) | 0 h (0 of 33 steps recorded) | 43.5 h | 2 of 33 completed | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -75,7 +81,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked · F-173-T04: PR #735 built; PR #745 checked · F-173-T05: PR #735 built; PR #745 checked · F-173-T06: PR #735 built; PR #745 checked · F-173-T07: PR #735 built; PR #745 checked · F-173-T08: PR #735 built; PR #745 checked · F-173-T09: PR #735 built; PR #745 checked · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked · F-173-T13: PR #744 built · F-173-T14: PR #742 built; PR #743 built; PR #745 checked · F-173-T15: PR #735 built; PR #745 checked · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked · F-173-T17: PR #742 built; PR #745 checked · F-173-T18: PR #735 built; PR #745 checked · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built · F-173-T22: PR #746 built · F-173-T23: PR #748 built · F-173-T24: PR #748 built · F-173-T25: PR #748 built · F-173-T26: PR #748 planned · F-173-T27: PR #749 built. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked · F-173-T04: PR #735 built; PR #745 checked · F-173-T05: PR #735 built; PR #745 checked · F-173-T06: PR #735 built; PR #745 checked · F-173-T07: PR #735 built; PR #745 checked · F-173-T08: PR #735 built; PR #745 checked · F-173-T09: PR #735 built; PR #745 checked · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked · F-173-T13: PR #744 built · F-173-T14: PR #742 built; PR #743 built; PR #745 checked · F-173-T15: PR #735 built; PR #745 checked · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked · F-173-T17: PR #742 built; PR #745 checked · F-173-T18: PR #735 built; PR #745 checked · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built · F-173-T22: PR #746 built · F-173-T23: PR #748 built · F-173-T24: PR #748 built · F-173-T25: PR #748 built · F-173-T26: PR #748 planned · F-173-T27: PR #749 built · F-173-T32: PR #753 planned · F-173-T33: PR #753 planned · F-173-T34: PR #753 planned · F-173-T35: PR #753 planned · F-173-T36: PR #753 planned · F-173-T37: PR #753 planned. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
