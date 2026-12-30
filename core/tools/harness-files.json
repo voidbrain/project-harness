@@ -226,6 +226,6 @@
     "core/tools/verification.mjs": "a86aeae795cd2685",
     "core/tools/work-items.mjs": "0f4d8fd46d90012f",
     "core/tools/work-usage.mjs": "c689eb6489dc8122",
-    "core/tools/worktree-sweep.mjs": "7fbecda6c9056815"
+    "core/tools/worktree-sweep.mjs": "4eab4839beea7dc5"
   }
 }

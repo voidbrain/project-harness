@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "A finished job without a commit gives its folder back after two days",
   "goal": "The automatic clean-up frees what finished jobs hold",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Test: tools/test-worktree-sweep.mjs",
     "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a check that says when a project with job folders has no worktreeSweep.jobsDatabase. The sweep works (tools/test-worktree-sweep.mjs:278), but only NERV sets it, so in the other eleven projects a finished job keeps its folder"
@@ -52,6 +52,10 @@
     {
       "date": "2026-12-29",
       "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. With worktreeSweep.jobsDatabase set, a job folder without a commit goes after two days, and recent, unpushed or edited ones stay (tried with --apply on an invented repository). Without the setting the same folder stays. Clay, Blueprints, FPVBuddy, hobo, Grover, gauntlet-protocol, coordinator and bricks do not set it, and no check says so."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Implemented on branch coding/f-173-t07-7c055876: worktree-sweep prints a notice when job folders exist and no job database is set or found (tools/test-worktree-sweep.mjs, test committed first). The test could not run in the job sandbox (git init refused); CI runs it. Open until that run is green."
     }
   ]
 }

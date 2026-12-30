@@ -993,6 +993,12 @@ if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.
     );
   }
   console.log(`${rows.length} worktree(s), ${human(total)} of installs and build output.`);
+  // F-173-T07: without the job runner's database a finished job that never committed keeps its folder.
+  const primary = rows.find((w) => w.primary)?.path;
+  if (!db && primary && rows.some((w) => jobId(primary, w)))
+    console.log(
+      "Job folders found but no job database: set worktreeSweep.jobsDatabase in .harness.json to the job runner's SQLite file, or a finished job that never committed keeps its folder.",
+    );
   if (!apply && rows.some((w) => w.action.startsWith('would')))
     console.log('Dry run: nothing changed. Run again with --apply to act.');
   sweepLeftovers({ entries, apply, say: console.log });

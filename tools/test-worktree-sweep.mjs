@@ -307,7 +307,11 @@ test('F-173-T07: job folders without worktreeSweep.jobsDatabase are named; with 
   const home = join(base, 'home');
   mkdirSync(home);
   const run = () => {
-    const r = spawnSync(process.execPath, [tool, '--idle', '0'], { cwd: root, env: { ...env, HOME: home }, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [tool, '--idle', '0'], {
+      cwd: root,
+      env: { ...env, HOME: home },
+      encoding: 'utf8',
+    });
     return r.stdout + r.stderr;
   };
   assert.doesNotMatch(run(), /jobsDatabase/);
