@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T90",
+  "parent": "F-173",
+  "title": "The map of the rules in NERV is all green",
+  "goal": "F-173 can close",
+  "status": "planned",
+  "acceptance": [
+    "Each project's docs/rules-enforced.json; its open rules name open steps of that project",
+    "check:private runs in each project's CI with its public places and allowances (F-173-T12 built it), and the harness's answer for the rule on secrets then names it",
+    "The live map of the rules in NERV reads each project's own answers and last runs, and is all green before F-173 closes",
+    "Read on 2026-12-30: the first two are met in every project but the private project, and the map is built (nerv F-256-T14). The line of the private project in it comes with coordinator:F-067-T18; all green waits for that",
+    "Not for a job in a sandbox: it reads the live page of NERV. A session does it"
+  ],
+  "dependsOn": [
+    "F-173-T10",
+    "F-173-T88",
+    "F-173-T89"
+  ],
+  "resources": [
+    "docs/work/records/F-173.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T10 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

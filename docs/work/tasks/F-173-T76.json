@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T76",
+  "parent": "F-173",
+  "title": "A route, a tool or a part that nothing calls is named",
+  "goal": "Nothing is built and never reached",
+  "status": "planned",
+  "acceptance": [
+    "A route, a tool or a part that nothing calls is named",
+    "Exports and files that nobody names are already refused (core/tools/check-unused.mjs, F-173-T14); left are the route no page or program calls, the tool no list offers and the part no page shows",
+    "Test: tools/test-never-reached.mjs, committed failing first, with invented projects",
+    "docs/agents/change-impact.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-unused.mjs",
+    "tools/check-unused.mjs",
+    "core/docs/agents/change-impact.md",
+    "docs/agents/change-impact.md",
+    "tools/test-never-reached.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
