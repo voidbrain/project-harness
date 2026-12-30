@@ -325,12 +325,21 @@ function jobStates(path, now) {
 // A reflog message of a commit made there.
 const AUTHORED = /^commit(?: \((?:amend|merge)\))?:/;
 
-// B-200-T01: a coding job's worktree, `<repo>.worktrees/job-<id>` as a job runner makes it: its id; null for any other
+// F-173-T28: the folder of work copies: jobFolder in .harness.json, `<project>` the repository's folder name, a relative
+// path from the repository; default ../jobs/<project>. (new.mjs reads the same setting the same way.)
+function jobFolder(root) {
+  const setting = readStamp(root).jobFolder ?? '../jobs/<project>';
+  if (typeof setting !== 'string' || !setting)
+    throw Error(`jobFolder in .harness.json is a folder path; found ${JSON.stringify(setting)}`);
+  return resolve(root, setting.replaceAll('<project>', basename(root)));
+}
+
+// B-200-T01: a coding job's worktree, `<jobFolder>/job-<id>` as a job runner makes it: its id; null for any other
 // worktree.
 function jobId(root, w) {
   const name = basename(w.path);
   if (!name.startsWith('job-') || name.length === 4) return null;
-  return dirname(w.path) === join(dirname(root), `${basename(root)}.worktrees`) ? name.slice(4) : null;
+  return dirname(w.path) === jobFolder(root) ? name.slice(4) : null;
 }
 
 // B-200-T01: why a detached coding job's worktree is not merged; null when it is. A job runner points a job's HEAD at

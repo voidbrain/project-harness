@@ -1,7 +1,7 @@
 // One generator for the documents the rules used to describe in prose (F-119): `node tools/new.mjs <kind> [options]`.
 // Each kind is one template below; the checks (check:work, check:backlog) still enforce every format.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, realpathSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
@@ -1047,6 +1047,21 @@ export function release(root, args, date = today(), time = utcTime()) {
 // Printed: save it outside the session's scratch space and start it in a terminal that outlives the session.
 const sh = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+// F-173-T28: the folder of work copies: jobFolder in .harness.json, `<project>` the repository's folder name, a relative
+// path from the repository; default ../jobs/<project>. (worktree-sweep.mjs reads the same setting the same way.)
+function jobFolder(repo) {
+  const root = resolve(repo);
+  let setting;
+  try {
+    setting = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')).jobFolder;
+  } catch {
+    // no stamp: the default
+  }
+  setting ??= '../jobs/<project>';
+  if (typeof setting !== 'string' || !setting)
+    throw Error(`jobFolder in .harness.json is a folder path; found ${JSON.stringify(setting)}`);
+  return resolve(root, setting.replaceAll('<project>', basename(root)));
+}
 export function checkNight(text) {
   const problems = [];
   if (!/caffeinate/.test(text)) problems.push('no caffeinate (keeps the machine awake until the deadline)');
@@ -1095,7 +1110,8 @@ export function night(args) {
     '# Cleanup',
     `{ ${one(o, 'cleanup').trim()}; } >> "$LOG" 2>&1`,
     `REPO=${sh(one(o, 'repo'))}`,
-    `WORK="$REPO.worktrees/night-${name}-$(date +%Y%m%d-%H%M)"`,
+    `WORK="${jobFolder(one(o, 'repo')).replace(/(["$`\\])/g, '\\$1')}/night-${name}-$(date +%Y%m%d-%H%M)"`,
+    'mkdir -p "$(dirname "$WORK")"',
     'test ! -e "$WORK" && git -C "$REPO" fetch -q origin && git -C "$REPO" worktree add -q --detach "$WORK" origin/main && cd "$WORK" || {',
     '  log "stop: no fresh worktree at $WORK"',
     '  exit 1',

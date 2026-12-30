@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "Work copies stand in jobs/<project>/<name>: one setting, read by new.mjs and the pages",
   "goal": "Every folder an agent works in is in one known place, and nothing loose is lost or forgotten",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The owner, 2026-12-29: \"order please. what about a jobs folder (and a folder for each proj) with all this folders you need?\"",
     "One setting in .harness.json names the folder of work copies (default ../jobs/<project>); new.mjs (worktree, brief, night), worktree-sweep.mjs, guard.mjs and the pages read only that setting",
@@ -12,7 +12,8 @@
     "Failing tests first; macOS, Linux and Windows",
     "NERV's half is nerv:F-278-T08 and nerv:F-278-T09 (nerv pull request 3068)",
     "Read on 2026-12-30: guard.mjs takes the folders from Git and names none, and new.mjs has no kind \"worktree\"; the folder is written in the night script (core/tools/new.mjs, `$REPO.worktrees`)",
-    "Test: tools/test-job-folder-setting.mjs"
+    "Test: tools/test-job-folder-setting.mjs",
+    "2026-12-30, job coding/job-f-173-t28-deb54e7f: jobFolder (default ../jobs/<project>) is read by new.mjs night and worktree-sweep.mjs; docs/agents/parallel-work.md names it. Left: the job's logs in its own folder and the pages (not found in this repository); NERV's half is nerv:F-278-T08/T09. The git-based tests could not run in the job's sandbox (git init refused); CI runs them."
   ],
   "dependsOn": [],
   "resources": [
@@ -43,7 +44,7 @@
     "estimate": "2 h agent",
     "basis": "Split on 2026-12-30: 5 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 2,
+    "agentHours": 0.5,
     "baselineAgentHours": 5,
     "estimateAgentHours": 2
   },
@@ -52,6 +53,10 @@
     {
       "pr": 750,
       "note": "planned"
+    },
+    {
+      "pr": 794,
+      "note": "opened by NERV from coding/f-173-t28-deb54e7f"
     }
   ],
   "areas": [

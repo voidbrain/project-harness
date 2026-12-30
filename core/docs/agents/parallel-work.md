@@ -16,6 +16,8 @@ Every worktree holds its own install ([landing queue](parallel-work-landing.md))
 
 The install (`npm run deps:install`) refuses to start below `disk.minFreeGB` of free disk (`.harness.json`, default 10 GB), and a project runs `node tools/worktree-sweep.mjs --check-disk` before other heavy work; `check:freshness` lists the other worktrees holding installs (F-147-T03).
 
+Work copies of coding jobs and night runs stand in one folder, `jobFolder` in `.harness.json` (default `../jobs/<project>`, `<project>` the repository's folder name, a relative path from the repository); `tools/new.mjs night` and `tools/worktree-sweep.mjs` read only that setting (F-173-T28).
+
 The lane or lander that closes a queue batch ([queues and handover](parallel-work-queues.md), "Batches") then runs `node tools/worktree-sweep.mjs --apply` in each repository the batch touched, and a nightly run does the same in every repository of the solution, one after another. This is the first of two bounded exceptions to "deleting what it did not create" (AGENTS.md): the sweep may remove a worktree another session created, only under the conditions above. The second (F-151-T03): on a Mac the sweep, never an agent by hand on this rule, may remove leftovers of our own tools from the user's temporary folder: only those on its fixed list (the tool's header; Chrome's are off until `.harness.json` turns them on), unchanged for 24 hours, unused and holding only what their entry allows.
 
 ## One stash for all worktrees
