@@ -169,7 +169,7 @@
     "core/docs/agents/parallel-work-plans.md": "49557bb1b2338158",
     "core/docs/agents/parallel-work-queues.md": "8bc66cee0415bc5f",
     "core/docs/agents/parallel-work-tasks.md": "9bff1adee32ccc10",
-    "core/docs/agents/parallel-work.md": "20cf2512c240bf46",
+    "core/docs/agents/parallel-work.md": "9395a0296c8ecd3c",
     "core/docs/agents/procedures.md": "988289866b65ac79",
     "core/docs/agents/prompt-caching.md": "3b8962bd4f2f713d",
     "core/docs/agents/rule-review.md": "f4d686fe7c38ab97",
@@ -227,7 +227,7 @@
     "core/tools/mcp.mjs": "43e13e195648a3bf",
     "core/tools/merge-backlog.mjs": "5d7e179852e788c2",
     "core/tools/merge-when-green.mjs": "fff2e155926eaf16",
-    "core/tools/new.mjs": "17e2e14862a95379",
+    "core/tools/new.mjs": "0d50e81be83e2b15",
     "core/tools/overlap.mjs": "b2d01fd18b197b57",
     "core/tools/own-notes.mjs": "515e1ad045fb5ade",
     "core/tools/passed-tree.mjs": "47fd6a8491a91e2c",
@@ -246,7 +246,7 @@
     "core/tools/verification.mjs": "a86aeae795cd2685",
     "core/tools/work-items.mjs": "1a3dabf1efaa0b94",
     "core/tools/work-usage.mjs": "af7b04ac96c464a4",
-    "core/tools/worktree-sweep.mjs": "dcf2931cea78046b"
+    "core/tools/worktree-sweep.mjs": "3f79f034ff1479a6"
   },
   "pinned": {
     "core/.github/workflows/backlog-views.yml": "3cf1410ef06e862a",
