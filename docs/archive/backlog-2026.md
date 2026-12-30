@@ -10829,7 +10829,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: PR #767 merged with green CI (18.3.0); the check closed-in-words read on main by another job, and it refused five real steps on 2026-12-30 (PR #782).
+💻 **→ Human action required: No**<br />Closed 2026-12-30: PR #767 merged with green CI (18.3.0); the check closed-in-words read on main by another job, and it refused five real steps on 2026-12-30 (PR #782). Test: tools/test-instruction-parts.mjs.
 
 | | |
 |---|---|
