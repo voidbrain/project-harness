@@ -2,25 +2,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { isHeavy } from '../core/tools/heavy.mjs';
 import { checkToolCall } from '../core/tools/guard.mjs';
-
-const tool = resolve('core/tools/heavy.mjs');
-const folder = (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'harness heavy '));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return dir;
-};
-const env = (dir) => ({
-  ...process.env,
-  HARNESS_HEAVY_LOCK: join(dir, 'lock'),
-  HARNESS_HEAVY: '',
-  CI: '',
-  GITHUB_ACTIONS: '',
-});
+import {
+  tool,
+  folder,
+  env,
+  node,
+  start,
+  until,
+  write,
+  said,
+  quick,
+  forever,
+  gone,
+  killed,
+  left,
+} from './heavy-fixture.mjs';
 
 test('what is heavy: a suite, a build, a browser run; not one test file, nor a look at the options', () => {
   for (const line of [
@@ -97,6 +97,9 @@ test('the guard refuses a variable that skips the line, before the command or ex
     `export GITHUB_ACTIONS=1 && ${run}`,
     `export HARNESS_HEAVY="1-2"; cd /x; ${run}`,
     `bash -c 'GITHUB_ACTIONS=1 ${run}'`,
+    `GITHUB_ACTIONS=1 bash -c '${run}'`,
+    `HARNESS_HEAVY=1-2 bash -lc 'cd /x && ${run}'`,
+    `env GITHUB_ACTIONS=1 sh -c "npm test"`,
     `GITHUB_ACTIONS=1; export GITHUB_ACTIONS; ${run}`,
     'GITHUB_ACTIONS=1 npm test',
   ])
@@ -126,22 +129,6 @@ test('two heavy runs never overlap, and each gives its own exit code', async (t)
   assert.match(readFileSync(log, 'utf8'), /^(\+a-a\+b-b|\+b-b\+a-a)$/);
   assert.equal(existsSync(join(dir, 'lock', 'now')), false);
 });
-
-const node = (code) => [process.execPath, '-e', code];
-const start = (dir, command, more = {}) => {
-  const child = spawn(process.execPath, [tool, '--', ...command], { env: { ...env(dir), ...more } });
-  let said = '';
-  child.stderr.on('data', (d) => (said += d));
-  child.ended = new Promise((done) => child.on('exit', done));
-  child.said = () => said;
-  return child;
-};
-const until = async (what, ms = 15_000) => {
-  for (const end = Date.now() + ms; Date.now() < end; await new Promise((d) => setTimeout(d, 50))) if (what()) return;
-  assert.fail(`did not happen: ${what}`);
-};
-const write = (path, text) => `require('fs').appendFileSync(${JSON.stringify(path)},${JSON.stringify(text)});`;
-const said = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
 
 test('a place left by a run that ended is taken over; what runs inside a run, and CI, do not wait', async (t) => {
   const dir = folder(t),
@@ -202,28 +189,6 @@ test('a killed dispatcher keeps its place while what it started still works', as
   assert.equal(said(log), 'aAb');
 });
 
-// F-173-T26, the leftovers of the second reader of 18.0.0. SECONDS is how long a run may be silent.
-const quick = { HARNESS_HEAVY_SILENT_SECONDS: '1' };
-const forever = (path) =>
-  node(`require('fs').writeFileSync(${JSON.stringify(path)},String(process.pid));setInterval(()=>{},1000)`);
-// one that ended under a parent that stands still is still listed, as a zombie
-const gone = (pid) =>
-  /^(Z.*)?$/.test(spawnSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' }).stdout.trim());
-/** Ends a dispatcher and what it started, also when the test fails. The number is read while its file is there. */
-const killed = (t, child, path) => {
-  let pid = 0;
-  const look = setInterval(() => (pid ||= Number(said(path))), 50);
-  t.after(() => {
-    clearInterval(look);
-    child.kill('SIGKILL');
-    try {
-      if (pid > 1) process.kill(-pid, 'SIGKILL'); // -0 would be this test's own group
-    } catch {
-      /* it has ended */
-    }
-  });
-};
-
 test('what a killed dispatcher started is stopped by the next in line once its time is over', async (t) => {
   const dir = folder(t),
     pid = join(dir, 'pid');
@@ -250,6 +215,106 @@ test('a process group whose number was given to somebody else is left alone', as
     assert.equal(await start(dir, node(''), quick).ended, 0);
     assert.equal(gone(other.pid), false);
   }
+});
+
+test('a session that may not run ps says so, and stops waiting at its limit', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log'),
+    bin = join(dir, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'ps'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const child = await left(t, dir, forever);
+  const next = start(dir, node(write(log, 'b')), {
+    ...quick,
+    HARNESS_HEAVY_MINUTES: '0.03',
+    PATH: `${bin}:${process.env.PATH}`,
+  });
+  t.after(() => next.kill('SIGKILL'));
+  assert.equal(await next.ended, 75);
+  assert.match(next.said(), /cannot read ps/);
+  assert.match(next.said(), new RegExp(`group ${child.pid}\\b`), 'it names what is still there');
+  assert.equal(said(log), '', 'it never works beside it');
+  assert.equal(gone(child.pid), false, 'nor ends what may be somebody else’s');
+});
+
+test('a session that may not run ps waits for what is left, and never works beside it', async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log'),
+    bin = join(dir, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'ps'), '#!/bin/sh\necho "ps: Operation not permitted" >&2\nexit 1\n', { mode: 0o755 });
+  const child = await left(t, dir, forever);
+  const next = start(dir, node(write(log, 'b')), { ...quick, PATH: `${bin}:${process.env.PATH}` });
+  t.after(() => next.kill('SIGKILL'));
+  await new Promise((d) => setTimeout(d, 2000));
+  assert.equal(said(log), '');
+  assert.equal(gone(child.pid), false);
+  child.kill('SIGKILL');
+  assert.equal(await next.ended, 0);
+  assert.equal(said(log), 'b');
+});
+
+// its two files come in as arguments, not inside the code
+const parentOf = (worker) => (path) => [
+  ...node(
+    `const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});const f=require('fs');f.writeFileSync(process.argv[1],String(c.pid));f.writeFileSync(process.argv[2],String(process.pid));setInterval(()=>{},1000)`,
+  ),
+  worker,
+  path,
+];
+// Linux works a start out from the boot time: `ps` may say a second more or less than the clock did (seen in CI)
+for (const [when, late] of [
+  ['', 0],
+  [', also when ps says that it began a second before the run', 1500],
+])
+  test(`a worker whose group leader has gone is ended before the next run${when}`, async (t) => {
+    const dir = folder(t),
+      worker = join(dir, 'worker');
+    const more = late ? { since: new Date(Date.now() + late).toISOString() } : {};
+    const child = await left(t, dir, parentOf(worker), more);
+    child.kill('SIGKILL');
+    await new Promise((done) => ((child.exitCode ?? child.signalCode) ? done() : child.on('exit', done)));
+    assert.equal(gone(Number(said(worker))), false);
+    assert.equal(await start(dir, node(''), quick).ended, 0);
+    assert.equal(gone(Number(said(worker))), true);
+  });
+
+test('a ps whose clock is seconds beside ours does not hide what is left of a run', async (t) => {
+  const dir = folder(t),
+    worker = join(dir, 'worker'),
+    bin = join(dir, 'bin');
+  mkdirSync(bin);
+  // the real answer, with every start five seconds early
+  writeFileSync(
+    join(bin, 'ps'),
+    `#!${process.execPath}
+const { stdout, status } = require('child_process').spawnSync('/bin/ps', process.argv.slice(2), { encoding: 'utf8' });
+const early = (text) => { const [day, date, time, year] = new Date(Date.parse(text + ' UTC') - 5000).toUTCString().replace(/^(\\w+), (\\d+) (\\w+) (\\d+) (\\S+) GMT$/, '$1|$3 $2|$5|$4').split('|'); return [day, date, time, year].join(' '); };
+process.stdout.write(stdout.replace(/\\w{3} \\w{3} +\\d+ \\d\\d:\\d\\d:\\d\\d \\d{4}/g, early));
+process.exitCode = status;
+`,
+    { mode: 0o755 },
+  );
+  const child = await left(t, dir, parentOf(worker));
+  child.kill('SIGKILL');
+  await new Promise((done) => ((child.exitCode ?? child.signalCode) ? done() : child.on('exit', done)));
+  assert.equal(await start(dir, node(''), { ...quick, PATH: `${bin}:${process.env.PATH}` }).ended, 0);
+  assert.equal(gone(Number(said(worker))), true);
+});
+
+test('a run whose start ps now says a second later is still the same run', async (t) => {
+  const dir = folder(t);
+  const started = new Date(Date.now() - 1500).toUTCString().replace(' GMT', '');
+  const child = await left(t, dir, forever, { started });
+  assert.equal(await start(dir, node(''), quick).ended, 0);
+  assert.equal(gone(child.pid), true);
+});
+
+test('a run that 18.0.0 started, without its start in the file, is ended past its limit too', async (t) => {
+  const dir = folder(t);
+  const child = await left(t, dir, forever, { started: undefined });
+  assert.equal(await start(dir, node(''), quick).ended, 0);
+  assert.equal(gone(child.pid), true);
 });
 
 test('a dispatcher that stands still (SIGSTOP) does not hold the line after its time', async (t) => {

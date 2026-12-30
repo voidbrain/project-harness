@@ -160,7 +160,7 @@ function stale(t, stamp = {}) {
   };
   mkdirSync(join(root, 'docs/audits'), { recursive: true });
   git(root, 'init', '-q', '-b', 'main');
-  for (const f of ['check-freshness.mjs', 'check-audits.mjs', 'impact-map.mjs'])
+  for (const f of ['check-freshness.mjs', 'due.mjs', 'check-audits.mjs', 'impact-map.mjs'])
     cpSync(new URL(`../core/tools/${f}`, import.meta.url), join(root, 'tools', f));
   put('.harness.json', JSON.stringify({ verification: { enabled: false, reason: 'Fixture: no CI.' }, ...stamp }));
   put('docs/areas.json', JSON.stringify({ areas: [{ id: 'core', title: 'Core' }] }));
@@ -179,10 +179,10 @@ function stale(t, stamp = {}) {
   git(root, 'clone', '-q', '--bare', root, origin);
   git(root, 'remote', 'add', 'origin', origin);
   git(root, 'fetch', '-q', 'origin');
-  const run = () => {
+  const run = (more = {}) => {
     const r = spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs')], {
       cwd: root,
-      env: { ...env, HARNESS_HOME: join(base, 'no-template') },
+      env: { ...env, HARNESS_HOME: join(base, 'no-template'), GITHUB_ACTIONS: 'true', ...more },
       encoding: 'utf8',
     });
     return { code: r.status, out: r.stdout + r.stderr };
@@ -208,6 +208,16 @@ test('B-207-T01: what is due on origin too is still named from a checkout behind
   const r = f.run();
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /Audit areas due .*-new\.md/);
+  assert.equal(f.run({ GITHUB_EVENT_NAME: 'pull_request' }).code, 0, 'the clock turns no pull request red');
+  const audits = (GITHUB_EVENT_NAME) =>
+    spawnSync(process.execPath, ['tools/check-audits.mjs', '--github'], {
+      cwd: f.root,
+      env: { ...env, GITHUB_EVENT_NAME },
+      encoding: 'utf8',
+    });
+  assert.equal(audits('schedule').status, 1);
+  assert.equal(audits('pull_request').status, 0);
+  assert.match(audits('push').stdout, /Audit review due/);
 });
 
 test('B-207-T01: a branch with commits of its own is judged as it stands', (t) => {
@@ -302,6 +312,13 @@ test('F-173-T06: an overdue review fails where the audits are enforced, by days 
   let r = late.run();
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /✗ Review "token" .* days old \(limit 7/);
+  // the clock turns no pull request and no push to main red; the session and the daily run ask for the review
+  for (const GITHUB_EVENT_NAME of ['pull_request', 'push']) {
+    r = late.run({ GITHUB_EVENT_NAME });
+    assert.match(r.out, /Review "token" .* days old/);
+    assert.equal(r.code, 0, r.out);
+  }
+  assert.equal(late.run({ GITHUB_EVENT_NAME: 'schedule' }).code, 1);
   const f = stale(t, reviews({ days: 30, changes: 6 }));
   assert.equal(f.run().code, 0, f.run().out);
   for (let i = 0; i < 4; i++) {

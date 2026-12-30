@@ -103,6 +103,27 @@ test('an NgModule, a template named from the root and types that are not strict 
   assert.equal(look({ ...strict, ...tests('["test/*.mjs", "e2e/**/*.js"]'), ...page('') }).status, 0);
   assert.match(look({ ...strict, ...tests('["test/*.mjs", "src/**/*.ts"]'), ...page('') }).out, /noImplicitAny is off/);
   assert.match(look({ ...strict, ...tests('["test"]'), ...page('') }).out, /noImplicitAny is off/);
+  // the second reader of 18.0.1: another config takes it over, `files` names TypeScript, or the include is a comment
+  const js = '"compilerOptions": { "noImplicitAny": false }, "include": ["test/*.mjs"]';
+  for (const [name, files] of Object.entries({
+    extended: { 'tsconfig.tests.json': `{ ${js} }`, 'tsconfig.lib.json': '{ "extends": "./tsconfig.tests.json" }' },
+    'extended without its ending': {
+      'tsconfig.tests.json': `{ ${js} }`,
+      'web/tsconfig.json': '{ "extends": ["../tsconfig.tests"], "compilerOptions": { "strict": true } }',
+    },
+    files: { 'tsconfig.tests.json': `{ ${js}, "files": ["src/a.ts"] }` },
+    comment: {
+      'tsconfig.tests.json': '{ "compilerOptions": { "noImplicitAny": false }\n // "include": ["test/*.mjs"]\n }',
+    },
+  }))
+    assert.match(look({ ...strict, ...files, ...page('') }).out, /noImplicitAny is off/, name);
+  assert.match(
+    look({
+      ...strict,
+      ...page("import * as ng from '@angular/core';\n @ng.Component({}) class A { constructor(x: X) {} }"),
+    }).out,
+    /a\.ts:2: use inject\(\)/,
+  );
   assert.match(
     look({ ...strict, 'tsconfig.app.json': '{ "compilerOptions": { "strict": false } }', ...page('') }).out,
     /tsconfig\.app\.json: strict is off/,

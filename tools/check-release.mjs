@@ -31,6 +31,12 @@ export function releaseProblems({ main, tags, now, holds }) {
   return problems;
 }
 
+/** Whether these problems fail here: a late tag turns no pull request and no push of somebody else red. */
+export const fails = (problems, env = process.env) =>
+  problems.some(
+    (p) => !/without its tag/.test(p) || !/^(?:pull_request|push|merge_group)/.test(env.GITHUB_EVENT_NAME ?? ''),
+  );
+
 /** `git ls-remote --tags` output as { version: commit }; an annotated tag's commit is on its ^{} line. */
 export function readTags(text) {
   const tags = {};
@@ -94,6 +100,7 @@ if (isMain()) {
   const { problems = [], note } = run(dirname(dirname(fileURLToPath(import.meta.url))));
   if (note) console.log(note);
   for (const p of problems) console.error(p);
-  if (problems.length) process.exitCode = 1;
-  else if (!note) console.log('The version on main is tagged or new today, and this branch holds the newest release.');
+  if (fails(problems)) process.exitCode = 1;
+  else if (!note && !problems.length)
+    console.log('The version on main is tagged or new today, and this branch holds the newest release.');
 }
