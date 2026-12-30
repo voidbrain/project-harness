@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // F-173-T25: the dispatcher of heavy runs on a machine: test suites, builds and browser runs of every project and every
-// agent wait in one line, first come first served, and one runs at a time. Copied from the project harness `core/tools/`.
+// agent wait in one line, first come first served, and one runs at a time; while the machine has room, up to two small
+// ones (F-173-T30: a type check, the quick checks, a few test files) go beside it. Copied from the project harness `core/tools/`.
 //   node tools/heavy.mjs -- npm run test:tools     waits its turn and runs it behind what the person at the machine does
 //   node tools/heavy.mjs --list                    who runs, since when, and who waits (--json for a program)
 // A run ends after 30 minutes (HARNESS_HEAVY_MINUTES), with everything it started; when its dispatcher was killed or
@@ -19,7 +20,7 @@ import {
   utimesSync,
   writeFileSync,
 } from 'node:fs';
-import { constants, tmpdir, userInfo } from 'node:os';
+import { constants, cpus, tmpdir, userInfo } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handedOver, QUEUE, startOf } from './shell-words.mjs';
@@ -60,6 +61,41 @@ export function isHeavy(w) {
   if (TEST_RUNNER.test(tool)) return tool !== 'playwright' || plain[0] === 'test';
   if (tool !== 'node' || !rest.includes('--test')) return false;
   return plain.length !== 1 || /[*{]/.test(plain[0]) || !/\.[cm]?[jt]sx?$/.test(plain[0]);
+}
+
+/** May this run go beside another: a type check, the quick checks or a few named test files, never a browser or a build? */
+export function isSmall(w) {
+  const at = startOf(w),
+    tool = w[at]?.split('/').pop(),
+    rest = w.slice(at + 1);
+  if (tool === 'tsc') return true;
+  if (tool === 'npm') return /^run (-s |--silent )?check:fast$/.test(rest.join(' '));
+  if (tool !== 'node' || !rest.includes('--test')) return false;
+  const files = rest.filter((x, i) => !x.startsWith('-') && !VALUED.node.test(rest[i - 1]));
+  return (
+    files.length > 0 && files.length <= 12 && files.every((x) => /\.[cm]?[jt]s$/.test(x) && !/[*{]|browser/.test(x))
+  );
+}
+const BESIDE = ['beside-1', 'beside-2']; // the places for small runs; `now` is the one for every run
+/** The time of all processors so far: [idle, all]. */
+const spent = () =>
+  cpus().reduce(
+    ([idle, all], { times }) => [idle + times.idle, all + Object.values(times).reduce((a, b) => a + b, 0)],
+    [0, 0],
+  );
+/** Has the machine room for one more: over two seconds at most 65 % busy, and 40 % of its memory free? Only a Mac says
+ * the second, so elsewhere one runs at a time. */
+async function room(root) {
+  if (process.platform !== 'darwin') return false;
+  // a run needs its processors only after a while, so the next one waits
+  const pause = Number(process.env.HARNESS_HEAVY_PAUSE_SECONDS || 20) * 1000;
+  if (BESIDE.some((p) => Date.now() - Date.parse(read(join(root, p, 'run.json'))?.since ?? 0) < pause)) return false;
+  const free = spawnSync('sysctl', ['-n', 'kern.memorystatus_level'], { encoding: 'utf8' }).stdout;
+  if (!(Number(free) >= 40)) return false;
+  const [idle, all] = spent();
+  await wait(2000);
+  const [idle2, all2] = spent();
+  return idle2 - idle >= (all2 - all) * 0.35;
 }
 
 const SKIPS = /^(?:GITHUB_ACTIONS|HARNESS_HEAVY(?:_LOCK)?)=["']?[^"']/;
@@ -178,9 +214,9 @@ function line(root) {
   }
   return out;
 }
-/** Who has the machine now, or null. */
-function running(root, silent) {
-  const now = join(root, 'now'),
+/** Who has the machine now, or null; `at`: another place than the one for every run. */
+function running(root, silent, at = 'now') {
+  const now = join(root, at),
     run = read(join(now, 'run.json'));
   if (run) return works(run, silent) ? run : null;
   // a place without a name was made a moment ago
@@ -189,9 +225,9 @@ function running(root, silent) {
 }
 /** Takes the machine for the first in line. One at a time decides, and the folder is made at once or not at all, so two
  * never have it. */
-async function take(root, run, silent) {
-  if (running(root, silent)) return false;
-  const now = join(root, 'now'),
+async function take(root, run, silent, at = 'now') {
+  if (running(root, silent, at)) return false;
+  const now = join(root, at),
     door = join(root, 'door');
   // a door left by a run that was killed in it
   if (Date.now() - (statSync(door, { throwIfNoEntry: false })?.mtimeMs ?? Infinity) > 30_000)
@@ -203,7 +239,7 @@ async function take(root, run, silent) {
     throw e;
   }
   try {
-    if (running(root, silent)) return false; // somebody took it since
+    if (running(root, silent, at)) return false; // somebody took it since
     if (!(await end(read(join(now, 'run.json'))))) return false;
     rmSync(now, { recursive: true, force: true });
     mkdirSync(now);
@@ -223,15 +259,18 @@ const text = (r) => `${r.command} (${r.project ?? '?'}, process ${r.pid ?? '?'},
 
 function list(root, json) {
   let now = null,
+    beside = [],
     waiting = [];
   try {
     now = running(root);
-    waiting = line(root).filter((r) => r.pid !== now?.pid);
+    beside = BESIDE.map((p) => running(root, false, p)).filter(Boolean);
+    waiting = line(root).filter((r) => ![now, ...beside].some((x) => x?.pid === r.pid));
   } catch {
     /* no run was ever started here */
   }
-  if (json) return console.log(JSON.stringify({ running: now, waiting }));
+  if (json) return console.log(JSON.stringify({ running: now, ...(beside.length ? { beside } : {}), waiting }));
   console.log(now ? `Runs: ${text(now)}` : 'No heavy run.');
+  for (const r of beside) console.log(`Beside it: ${text(r)}`);
   for (const [i, r] of waiting.entries()) console.log(`${i + 1}. waits: ${text(r)}`);
 }
 
@@ -244,20 +283,24 @@ async function main(argv) {
   if (!(minutes > 0)) throw Error('HARNESS_HEAVY_MINUTES must be a number of minutes');
   // CI has the machine to itself. CI=1 before a command on a person's machine changes how its tests run, not its turn.
   let free =
-    !!process.env.GITHUB_ACTIONS || (process.env.HARNESS_HEAVY && running(root)?.key === process.env.HARNESS_HEAVY);
+    !!process.env.GITHUB_ACTIONS ||
+    (process.env.HARNESS_HEAVY &&
+      ['now', ...BESIDE].some((p) => running(root, false, p)?.key === process.env.HARNESS_HEAVY));
   const me = {
     pid: process.pid,
     key: `${process.pid}-${Date.now()}`,
     command: command.join(' ').slice(0, 200),
     project: basename(process.cwd()),
     since: new Date().toISOString(),
+    ...(isSmall(command) ? { small: true } : {}),
   };
+  let at = 'now'; // the place it has
   const ticket = `${Date.now()}-${process.pid}.json`;
   const leave = () => rmSync(join(root, 'line', ticket), { force: true });
   let mine = false;
   const release = () => {
-    if (mine && read(join(root, 'now', 'run.json'))?.key === me.key)
-      rmSync(join(root, 'now'), { recursive: true, force: true });
+    if (mine && read(join(root, at, 'run.json'))?.key === me.key)
+      rmSync(join(root, at), { recursive: true, force: true });
     mine = false;
   };
   if (!free)
@@ -280,14 +323,19 @@ async function main(argv) {
     for (let said = ''; ; await wait(TURN)) {
       touch(join(root, 'line', ticket));
       // one that stands still is passed; it has its place again when it goes on
-      const before = line(root)
-        .filter((r) => r.name === ticket || !still(join(root, 'line', r.name)))
-        .findIndex((r) => r.name === ticket);
+      const waiting = line(root).filter((r) => r.name === ticket || !still(join(root, 'line', r.name)));
+      const before = waiting.findIndex((r) => r.name === ticket);
       const silent = still(join(root, 'now', 'run.json'));
       const run = { ...me, since: new Date().toISOString(), until: Date.now() + minutes * 60_000 };
       if (before <= 0 && (await take(root, run, silent))) {
         mine = true;
         break;
+      }
+      // the first of the small ones, beside a run that has the machine
+      if (me.small && waiting.find((r) => r.small)?.name === ticket && running(root) && (await room(root))) {
+        for (const p of BESIDE)
+          if (!mine && (await take(root, run, still(join(root, p, 'run.json')), p))) [at, mine] = [p, true];
+        if (mine) break;
       }
       if (blind && !since) {
         since = Date.now();
@@ -331,7 +379,7 @@ async function main(argv) {
     detached: process.platform !== 'win32',
     shell: process.platform === 'win32',
   });
-  const now = join(root, 'now', 'run.json');
+  const now = join(root, at, 'run.json');
   if (mine && child.pid)
     writeFileSync(now, JSON.stringify({ ...read(now), group: child.pid, started: startedAt(child.pid) }));
   if (mine) setInterval(() => read(now)?.key === me.key && touch(now), 1000).unref();
