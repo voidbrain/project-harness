@@ -217,7 +217,7 @@ function routesOf(here) {
   const onePage = !code.some((f) => /['"]@angular\/router['"]/.test(here.read(f)));
   const why = onePage
     ? ''
-    : 'no routes file is found, so no page was looked at: name it in pageCheck.routesIn (.harness.json)';
+    : 'no routes file is found, so no page was looked at: name it in pageCheck.routesIn (.harness.json), together with the page check';
   return { files, gone, app, onePage, why };
 }
 const runsPageCheck = (here) =>
