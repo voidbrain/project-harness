@@ -1,0 +1,1 @@
+release 18.4.0 prepared (VERSION, CHANGELOG). It joins the drafts of the queues: #732, #768, #770, #773, #774, #783, #784, #785, #787, #788, #789, #790. F-173-T52 stays out: it is a major release of its own.

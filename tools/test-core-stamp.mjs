@@ -92,6 +92,9 @@ function firstPull(t) {
   execFileSync(process.execPath, ['tools/maintenance.mjs', 'review', '--outcomes=outcomes.json'], { cwd: dir });
   rmSync(join(dir, 'outcomes.json'));
   git('add', '-A');
+  // what the template's pages name and a new project does not have yet (docs/apply/adopt.md, 4a)
+  execFileSync(process.execPath, ['tools/check-instructions.mjs', '--write'], { cwd: dir });
+  git('add', '-A');
   git('commit', '-qm', 'harness');
   /** The event GitHub sends for this pull request, number 1, with that description. */
   const event = (body) => {

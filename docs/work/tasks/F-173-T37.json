@@ -4,10 +4,11 @@
   "parent": "F-173",
   "title": "check:rules knows Python tests",
   "goal": "A rule of a Python part can name the test that breaks it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen 2026-12-30: a pytest file cannot stand as proof or check of a rule, so rules held by Python code name a Node test beside it, or stay for judgement",
-    "A test_*.py that CI runs through a script of package.json counts as proof; one that nothing runs does not; a test for both"
+    "A test_*.py that CI runs through a script of package.json counts as proof; one that nothing runs does not; a test for both",
+    "2026-12-30, built: a test_*.py or *_test.py is a proof when a pytest or unittest command CI reaches names its folder or no path. Test: tools/test-rules-enforced.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,16 +26,24 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
   "prs": [
     {
-      "pr": 753,
-      "note": "planned"
+      "pr": 753
+    },
+    {
+      "pr": 770,
+      "note": "opened by NERV from coding/f-173-t37-3869fc6d"
+    },
+    {
+      "pr": 792,
+      "note": "recorded"
     }
   ],
   "areas": [

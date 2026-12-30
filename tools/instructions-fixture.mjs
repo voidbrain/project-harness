@@ -15,7 +15,12 @@ export const record = (id, more = {}) =>
   json({ version: 1, id, title: id, opened: '2026-01-02', status: 'Ready', ...more });
 export const R = 'docs/work/records';
 export const T = 'docs/work/tasks';
-export const STAMP = { version: '1.0.0', defaultBranch: 'main', behaviour: { heldOut: ['one'] } };
+export const STAMP = {
+  version: '1.0.0',
+  defaultBranch: 'main',
+  behaviour: { heldOut: ['one'] },
+  pageCheck: { routes: ['/shop'], languages: ['en'], pairs: [] },
+};
 export const SCENES =
   "export const S = [\n  {\n    id: 'one',\n    ask: 'a',\n  },\n  {\n    id: 'two',\n    ask: 'b',\n  },\n];\n";
 export const FLOW = `on:
@@ -79,7 +84,7 @@ export const BASE = {
   [`${T}/B-001-T01.json`]: step('B-001-T01', { areas: ['shop'], effort: { basis: 'x', agentHours: 1 } }),
   'AGENTS.md': '# Rules\n',
   'src/app/app.routes.ts': "export const routes = [\n  { path: 'shop' },\n];\n",
-  'e2e/a.spec.ts': "// tools/axe-routes.mjs\ntest('@axe', () => go('/shop'));\n",
+  'e2e/a.spec.ts': "// tools/axe-routes.mjs, tools/page-check.mjs\ntest('@axe', () => go('/shop'));\n",
   [COUNTS]: '{}\n',
 };
 export const git = (dir, ...args) =>

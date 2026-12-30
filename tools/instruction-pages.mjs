@@ -2,6 +2,7 @@
 // documentation.md) and a script can see. Copied from the project harness `core/tools/`; check-instructions.mjs runs
 // these rules and says what `counted` is. `asks` are the instructions a rule answers.
 import { spawnSync } from 'node:child_process';
+import { dirname, join, normalize } from 'node:path';
 import { triggers } from './ci-commands.mjs';
 
 const REPORT = /^docs\/reviews\/(architecture|token|skills)\/\d{4}-\d{2}-\d{2}\.md$/;
@@ -106,7 +107,75 @@ function rewritten(was, is) {
   return lines(was).find((l) => !now.has(l));
 }
 
+// F-173-T49: the pages that tell a project of its code, and the folders a name on them may start with
+const TELLS =
+  /^(?:(?:AGENTS|CLAUDE|README)\.md|docs\/(?:[A-Z][A-Z-]*\.md|agents\/.+\.md|guides\/.+\.md|backlog\/[^/]+\.md))$/;
+const TOPS = ['tools', 'docs', 'core', 'src', 'e2e', '.github', '.claude'];
+const STACKS = ['core', 'angular', 'solution'];
+/** What a line of a page names that can be gone: [name, kind]. A name is in code (`…`, or any line of a fence) or a link. */
+function named(line, fenced, base) {
+  const out = [];
+  const code = fenced ? [line] : [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  for (const c of code) {
+    for (const m of c.matchAll(/\bnpm run ([\w:.-]+)/g)) out.push([m[1], 'script', `npm run ${m[1]}`]);
+    for (const w of c.split(/\s+/)) {
+      const p = w.replace(/^[("'=]+|[)"',;.]+$/g, '').replace(/:\d+(?::\d+)?$/, '');
+      if (p.includes('/') && !/[<>{}*$|\\]|\.\.\.|:\/\//.test(p) && TOPS.includes(p.split('/')[0]))
+        out.push([p.replace(/\/$/, ''), 'path', p]);
+    }
+  }
+  for (const m of line.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const to = m[1].replace(/#.*$/, '');
+    if (to && !/^(?:[a-z][a-z0-9+.-]*:|\/|\$)|[<>{}*$]/i.test(to)) out.push([join(base, to), 'link', to]);
+  }
+  return out;
+}
+
 export const PAGES = [
+  {
+    name: 'page-names-exist',
+    asks: ['568c622d'],
+    counted: true,
+    find: (here) => {
+      let scripts;
+      try {
+        scripts = JSON.parse(here.read('package.json')).scripts;
+      } catch {
+        // no package.json to name scripts from
+      }
+      const own = here.stamp.template?.path === '.'; // a copied page is repaired in the harness, not in a project
+      const tops = new Set([...TOPS, ...here.files.map((f) => f.split('/')[0])]);
+      const has = (p) => here.files.includes(p) || here.files.some((f) => f.startsWith(`${p}/`));
+      // a page of core/ only some projects get, such as solution-refresh.md, has no copy in the harness: it is read there,
+      // as if it stood in a project. The pages of angular/ and solution/ name files a project makes.
+      const placed = (f) => (own ? f.replace(/^core\//, '') : f);
+      const there = (p, file) => has(p) || (placed(file) !== file && STACKS.some((s) => has(`${s}/${p}`)));
+      return here.files
+        .filter((f) => TELLS.test(placed(f)) && (placed(f) === f || !here.files.includes(placed(f))))
+        .filter((f) => own || !(f in (here.stamp.copied ?? {})))
+        .flatMap((file) => {
+          let fenced = false;
+          return here
+            .read(file)
+            .split('\n')
+            .flatMap((line, i) => {
+              if (/^\s*(?:```|~~~)/.test(line)) {
+                fenced = !fenced;
+                return [];
+              }
+              return named(line, fenced, dirname(placed(file)))
+                .filter(([name, kind]) =>
+                  kind === 'script' ? scripts && !(name in scripts) : !there(normalize(name), file),
+                )
+                .filter(([name, kind]) => kind !== 'path' || tops.has(normalize(name).split('/')[0]))
+                .map(([, kind, shown]) => [
+                  file,
+                  `line ${i + 1} names ${shown}, which ${kind === 'script' ? 'package.json lacks' : 'is gone'}`,
+                ]);
+            });
+        });
+    },
+  },
   {
     name: 'decision-page',
     asks: ['f7974b97'],

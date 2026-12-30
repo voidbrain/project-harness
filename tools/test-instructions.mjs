@@ -13,6 +13,7 @@ import {
   FLOW,
   HOME,
   R,
+  STAMP,
   REVIEW,
   SCENES,
   T,
@@ -117,6 +118,11 @@ const CASES = {
   'doc-length': [{ 'README.md': 'line\n'.repeat(201) }],
   'doc-shipped-only': [{ 'README.md': '# Invented\n\nSoon (F-001-T02).\n' }],
   'own-folder-path': [{ 'docs/a.md': `see ${HOME}x\n` }],
+  'page-names-exist': [
+    { 'README.md': '# Invented\n\nRun `node tools/gone.mjs` first.\n' },
+    { 'docs/agents/shop.md': 'Then\n\n`npm run gone`.\n' },
+    { 'AGENTS.md': '# Rules\n\nRead [the guide](docs/gone.md).\n' },
+  ],
   'skill-source': [
     { '.claude/skills/apply-harness/SKILL.md': '---\nname: apply-harness\n---\n' },
     { '.claude/skills/shop/SKILL.md': '---\nname: shop\nsource: https://example.com/shop\n---\n' },
@@ -155,6 +161,11 @@ const CASES = {
   'length-unit': [{ 'src/app/a.ts': 'const t = `<i [style.width]="wide()"></i>`;\nclass A { wide = signal(3); }\n' }],
   'axe-per-route': [
     { 'src/app/app.routes.ts': "export const routes = [\n  { path: 'shop' },\n  { path: 'bank' },\n];\n" },
+    { 'e2e/a.spec.ts': 'nothing\n' },
+  ],
+  'pages-checked': [
+    { '.harness.json': json({ ...STAMP, pageCheck: undefined }) },
+    { '.harness.json': json({ ...STAMP, pageCheck: { ...STAMP.pageCheck, routes: [] } }) },
     { 'e2e/a.spec.ts': 'nothing\n' },
   ],
 };

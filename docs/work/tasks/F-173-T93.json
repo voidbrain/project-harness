@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-173-T93",
+  "parent": "F-173",
+  "title": "The page check says which routes of a list it could not read",
+  "goal": "No page is left out of the page check without a word",
+  "status": "planned",
+  "acceptance": [
+    "A list of routes that holds something other than a route written out (a spread of another list, a path kept in a constant, a call) is named by pages-checked with the file and the line, instead of being passed over in silence",
+    "Test: tools/test-page-check.mjs, with an invented routes file for each form, failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular/tools/page-settings.mjs",
+    "angular/tools/instruction-angular.mjs",
+    "tools/test-page-check.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-30, after the first independent reading of #792. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

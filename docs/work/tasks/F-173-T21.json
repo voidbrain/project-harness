@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists",
   "goal": "Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-29: \"all harness rules, on all projects, all checks, trim rules, enforcing, clear division of resp and rules btwn roles, tokens. dry, scripts and skills before, with discovery\"; and of the same day: \"what can be done by a script / skill instead of manually was already a rule\"",
     "No such rule stood in the harness: the request of 2026-12-21 gave two scripts and no check. It becomes one line in core/AGENTS.md with its reason, and what stands behind it is named in tools/rules-enforced.json",
@@ -29,8 +29,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Built 2026-12-29. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-29. 2026-12-30: what is left, estimated at agent speed. Not a measurement. No actual: built inside #744 and #767 with other steps, not measured apart.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
@@ -52,6 +52,14 @@
     {
       "pr": 767,
       "note": "built"
+    },
+    {
+      "pr": 784,
+      "note": "opened by NERV from coding/f-173-t21-30dd3efb"
+    },
+    {
+      "pr": 792,
+      "note": "joined in 18.4.0"
     }
   ],
   "areas": [
@@ -61,6 +69,10 @@
     {
       "date": "2026-12-29",
       "text": "Done in 17.0.0: the line in core/AGENTS.md; check:rules refuses a skill or an agent that does not say what in it needs judgement. Test: tools/test-rules-enforced.mjs. The search of existing scripts and skills is the rule's own words; the overlap check already compares steps."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Read on main, each item: the rule's line core/AGENTS.md:56 and its check tools/rules-enforced.json:165; npm run new calls showExisting (core/tools/new.mjs:488), which names at most three scripts, skills or agents by rare shared words (core/tools/overlap.mjs:166-208), tested in tools/test-overlap.mjs:252; the count of work done by hand is the project keeper's (nerv), outside this repository. 0 h left. Nothing is left to check."
     }
   ]
 }

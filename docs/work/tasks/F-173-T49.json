@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "What a page or README says of the code is checked",
   "goal": "Nobody works from the project of weeks ago",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 28 and 22 pages told an older state, in all projects",
     "Every path, command, setting and script that AGENTS, README, area notes, style guide and guides name exists; one that is gone is named with the page and the line",
     "A change of a tool, a route or a setting that a page names asks for that page in the same pull request",
-    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "2026-12-30, built: the rule page-names-exist (core/tools/instruction-pages.mjs, counted) names each path, link and npm run script that AGENTS, README, the capital-letter pages of docs/, docs/agents, docs/guides and docs/backlog name and that is gone, with the page and the line; what stands today (36 names on 17 pages) is in docs/instruction-counts.json and only goes down; docs/backlog/documentation.md asks a changed tool, route or script for its page in the same PR. Test: tools/test-page-names.mjs, tools/test-instructions.mjs. Not done here: the doubles of one fact (F-173-T20), a route or a setting named in prose, and the independent reader's approval of the rule's page, which a person gives"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,15 +29,24 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "5 h agent",
+    "estimate": "0 h left",
     "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 5
+    "agentHours": 0,
+    "baselineAgentHours": 5
   },
   "category": "code",
   "prs": [
     {
       "pr": 776,
+      "note": "recorded"
+    },
+    {
+      "pr": 783,
+      "note": "opened by NERV from coding/f-173-t49-cbf44207"
+    },
+    {
+      "pr": 792,
       "note": "recorded"
     }
   ],

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-167-T04",
+  "parent": "F-167",
+  "title": "The last pages that send readers to a roadmap name the areas",
+  "goal": "A project plans by area (docs/areas.json); the pages that still said roadmap as the place to look say so too",
+  "status": "implemented",
+  "acceptance": [
+    "docs/backlog/feature-plans.md and its core copy say what check:freshness asks by default: no open record and no area in docs/areas.json; docs/backlog/documentation.md points to docs/areas.json; docs/apply/optional-b.md no longer lists a roadmap check, which the template does not have; the legacy workQueue.roadmap setting stays described in ordering.md",
+    "2026-12-28, Written by Antigravity, checked against core/tools/check-freshness.mjs by the reviewing agent; the owner agreed to the wording in chat on 2026-12-28"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/backlog/feature-plans.md",
+    "docs/backlog/feature-plans.md",
+    "docs/backlog/documentation.md",
+    "docs/apply/optional-b.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 732,
+      "note": "implemented"
+    },
+    {
+      "pr": 792,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

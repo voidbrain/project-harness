@@ -48,7 +48,7 @@ Read [MCP guidance](../../core/docs/agents/mcp.md) before choosing recommendatio
 
 ## 4a. The first pull request
 
-`check:pr-record` reads the pull request itself. Its description holds these lines; one with own rules in `AGENTS.md` that were not measured says so in the second:
+Commit what `node tools/check-instructions.mjs --write` counts in `docs/instruction-counts.json`: the names on the template's pages that your project does not have yet. `check:pr-record` reads the pull request itself. Its description holds these lines; one with own rules in `AGENTS.md` that were not measured says so in the second:
 
 ```text
 Kind of change: rule change

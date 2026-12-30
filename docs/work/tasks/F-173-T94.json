@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-173-T94",
+  "parent": "F-173",
+  "title": "The Stop hook stays quick on a long session",
+  "goal": "The end of an answer never waits for the guard",
+  "status": "planned",
+  "acceptance": [
+    "The time of the Stop hook is measured on invented transcripts of 1, 50 and 200 MB, and the numbers stand here",
+    "Where it takes more than a second, it reads less for the same answer; the tests of tools/test-inside-only.mjs pass unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/inside-only.mjs",
+    "tools/test-inside-only.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-30, after the first independent reading of #792. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

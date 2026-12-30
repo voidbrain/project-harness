@@ -14,7 +14,7 @@ import { setup, until, write } from './merge-train-fixture.mjs';
 const mergeCheck = async (
   t,
   f,
-  { no = {}, after = {}, status = 200, raw = null, silent = false, here = false } = {},
+  { no = {}, after = {}, from = 2, status = 200, raw = null, silent = false, here = false } = {},
 ) => {
   const asked = join(f.root, 'asked');
   writeFileSync(asked, '');
@@ -22,7 +22,7 @@ const mergeCheck = async (
     process.execPath,
     [
       '-e',
-      `const fs = require('fs'), [asked, set] = process.argv.slice(1), { no, after, status, raw, silent } = JSON.parse(set), seen = {};
+      `const fs = require('fs'), [asked, set] = process.argv.slice(1), { no, after, from, status, raw, silent } = JSON.parse(set), seen = {};
 require('http').createServer((q, s) => {
   let b = '';
   q.on('data', (d) => (b += d)).on('end', () => {
@@ -30,7 +30,7 @@ require('http').createServer((q, s) => {
     if (silent) return;
     const prs = JSON.parse(b).prs.map(({ pr, head }) => {
       seen[pr] = (seen[pr] ?? 0) + 1;
-      const why = no[pr] ?? (seen[pr] > 1 ? after[pr] : undefined) ?? null;
+      const why = no[pr] ?? (seen[pr] >= from ? after[pr] : undefined) ?? null;
       return { pr, head, ok: why === null, why };
     });
     s.statusCode = status;
@@ -38,7 +38,7 @@ require('http').createServer((q, s) => {
   });
 }).listen(0, '127.0.0.1', function () { console.log(this.address().port); });`,
       asked,
-      JSON.stringify({ no, after, status, raw, silent }),
+      JSON.stringify({ no, after, from, status, raw, silent }),
     ],
     { stdio: ['ignore', 'pipe', 'inherit'] },
   );
@@ -58,6 +58,30 @@ require('http').createServer((q, s) => {
 const onMain = (f, settings) => write(f.root, { 'state.json': { ...f.saved(), settings } });
 const seven = { 7: { 'a.txt': 'seven\n' } };
 const three = { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' }, 9: { 'c.txt': 'nine\n' } };
+
+test('merge-when-green: with a merge queue, a PR whose approval ends while it waits there is taken out of the queue', async (t) => {
+  const f = setup(t, seven);
+  f.state({ 7: f.pr(7) }, [], [], { queue: true });
+  // asked by the lander, by its watch, then while the PR waits in the queue: the third answer is a no
+  const asked = await mergeCheck(t, f, { after: { 7: 'changes requested' }, from: 3 });
+  const r = f.run(['7'], f.dir, 20000);
+  assert.equal(r.code, 6, r.out);
+  assert.match(r.out, /#7: queued/);
+  assert.match(r.out, /#7: taken out of the merge queue: changes requested/);
+  assert.deepEqual(f.log(), ['queue 7', 'dequeue 7']);
+  assert.equal(f.saved().prs[7].inQueue, false);
+  assert.deepEqual(asked().at(-1).prs, [{ pr: 7, head: f.heads[7] }]);
+});
+
+test('merge-when-green: with a merge queue, a PR that stays approved is asked again and stays queued until it merges', async (t) => {
+  const f = setup(t, seven);
+  f.state({ 7: f.pr(7) }, [], [], { queue: true, turn: { 7: [4, { state: 'MERGED' }] } });
+  const asked = await mergeCheck(t, f);
+  const r = f.run(['7'], f.dir, 20000);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(f.log(), ['queue 7']);
+  assert.ok(asked().length >= 2, 'asked once when queuing and again while it waits');
+});
 
 test('merge-when-green: landing.mergeCheck is asked of each PR with its head; a no keeps that PR out and the others land', async (t) => {
   const f = setup(t, three);

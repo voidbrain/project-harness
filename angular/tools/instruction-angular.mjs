@@ -3,6 +3,7 @@
 // in docs/instruction-counts.json. The effect rule reads the parsed code; the others are text patterns.
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { routePaths, settingsProblems, unlisted } from './page-settings.mjs';
 
 const source = (here) => {
   const dirs = here.stamp.conventions?.sourceDirs ?? ['src'];
@@ -24,6 +25,15 @@ const major = (here) => {
     .map((p) => ({ ...p.devDependencies, ...p.dependencies })['@angular/core'])
     .find(Boolean);
   return Number(/\d+/.exec(said ?? inside ?? '')?.[0] ?? 0);
+};
+// before an install there is no parser; CI has one, and there it counts
+const NO_PARSER = ['package.json', 'no TypeScript to read the code: npm ci comes first'];
+const parser = (here) => {
+  try {
+    return createRequire(join(here.root, 'package.json'))('typescript');
+  } catch {
+    return null;
+  }
 };
 
 const SIGNAL =
@@ -254,15 +264,8 @@ export const ANGULAR = [
     find: (here) => {
       const files = scripts(here).filter((f) => /\beffect\(/.test(here.read(f)));
       if (!files.length) return [];
-      let ts;
-      try {
-        ts = createRequire(join(here.root, 'package.json'))('typescript');
-      } catch {
-        // before an install there is no parser; CI has one, and there it counts
-        return process.env.GITHUB_ACTIONS
-          ? [['package.json', 'no TypeScript to read the effects: npm ci comes first']]
-          : null;
-      }
+      const ts = parser(here);
+      if (!ts) return process.env.GITHUB_ACTIONS ? [NO_PARSER] : null;
       return files.flatMap((f) =>
         untrackedReads(ts, f, here.read(f)).map(({ signal, line }) => [
           f,
@@ -297,6 +300,38 @@ export const ANGULAR = [
         ))
           if (!new RegExp(`['"\`/#]${path}(?:['"\`/?#]|$)`, 'm').test(said))
             out.push([f, `the axe pass leaves out /${path}`]);
+      return out;
+    },
+  },
+  {
+    name: 'pages-checked',
+    asks: ['1e2fe08b', '88380c10'],
+    counted: true,
+    find: (here) => {
+      const routed = scripts(here).filter((f) => /(?:^|\/)app\.routes\.ts$/.test(f));
+      if (!routed.length) return [];
+      const pages = here.stamp.pageCheck;
+      if (!pages)
+        return [[routed[0], 'no "pageCheck" in .harness.json: no check looks at the pages']];
+      const wrong = settingsProblems(pages);
+      if (wrong.length) return wrong.map((w) => ['.harness.json', w]);
+      const out = [];
+      const runs = (f) =>
+        /\.[cm]?[jt]s$/.test(f) && !/^tools\//.test(f) && /\bpage-check\.mjs/.test(here.read(f));
+      if (!here.files.some(runs))
+        out.push([routed[0], 'no browser test runs tools/page-check.mjs']);
+      const ts = parser(here);
+      if (!ts)
+        if (process.env.GITHUB_ACTIONS && /"typescript"/.test(here.read('package.json')))
+          out.push(NO_PARSER);
+      if (!ts) return out.length ? out : null;
+      const exists = (f) => here.files.includes(f);
+      for (const f of routed)
+        for (const path of unlisted(routePaths(ts, f, here.read, exists), pages))
+          out.push([
+            f,
+            `the page check leaves out ${path} (list it in pageCheck.routes, or in pageCheck.leftOut with its reason)`,
+          ]);
       return out;
     },
   },
