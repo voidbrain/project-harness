@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.4.0, 2026-12-30
+
+- **An error that is dropped without a word is refused in new code**. check:rules counts each catch block or promise catch that holds no code and no reason beside it (docs/instruction-counts.json, rule lost-error) and refuses a new one; the style guide says so under Errors in code (F-173-T51). Skills to re-read: none. Minor.
+
 ## 18.3.0, 2026-12-30
 
 - **A new project can start green** (F-173-T32, T34, T35): `core/.github/workflows/ci.yml` is the CI of a project without Angular, and `check:template` keeps its checks and the Angular one's alike. `check:switches` runs in a job of its own, which becomes a required check once `main` is protected; both workflows run `check:source-sizes`, which they left out. `core/.harness.json` lists every file a project receives and switches its checks on. A test takes the template into an empty repository and runs each command of its first pull request.
