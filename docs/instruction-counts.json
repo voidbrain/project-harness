@@ -8,6 +8,15 @@
   "doc-shipped-only": {
     "README.md": 1
   },
+  "fixed-wait": {
+    "tools/merge-train-fixture.mjs": 1,
+    "tools/test-heavy-small.mjs": 1,
+    "tools/test-heavy.mjs": 1,
+    "tools/test-merge-train.mjs": 1,
+    "tools/test-test-timing.mjs": 2,
+    "tools/test-verification.mjs": 1,
+    "tools/test-work-usage.mjs": 2
+  },
   "full-marker": {},
   "impact-page": {},
   "mock-named": {},

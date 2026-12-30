@@ -1,5 +1,5 @@
 {
-  "version": "18.3.0",
+  "version": "18.5.0",
   "open": 0,
   "safety": [
     "ee0e8b53",
@@ -3332,6 +3332,13 @@
       "rule": "All worktrees of a repository share one `git stash`: its newest entry may be ano",
       "by": "check",
       "check": "tools/guard.mjs"
+    },
+    "8763da28": {
+      "rule": "A test never waits a fixed time (`waitForTimeout(500)`, `await sleep(100)`): on ",
+      "by": "check",
+      "check": "tools/check-instructions.mjs",
+      "rest": "whether a wait behind a name of its own, or in another form, is a fixed one",
+      "who": "the agent that writes the test, and the reviewer after it"
     }
   }
 }

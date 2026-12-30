@@ -4,6 +4,11 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.5.0, 2026-12-30
+
+- **A new fixed wait in a test is refused** (F-173-T47): on a busy machine it is too short, and the test fails without a fault. `check:rules` counts those that stand per file in `docs/instruction-counts.json`; one more is refused, and `node tools/check-instructions.mjs --write` lowers a number. The pause in a loop that looks for something, a limit and a turn of the event loop are none. The rule is in the coverage guide, which a job reads before it changes a test, and its check in `tools/instruction-tests.mjs` (new, copied).
+- Upgrade notes: [upgrades/18-3.md](docs/apply/upgrades/18-3.md), "18.5.0". Skills to re-read: apply-harness. Minor.
+
 ## 18.3.0, 2026-12-30
 
 - **A new project can start green** (F-173-T32, T34, T35): `core/.github/workflows/ci.yml` is the CI of a project without Angular, and `check:template` keeps its checks and the Angular one's alike. `check:switches` runs in a job of its own, which becomes a required check once `main` is protected; both workflows run `check:source-sizes`, which they left out. `core/.harness.json` lists every file a project receives and switches its checks on. A test takes the template into an empty repository and runs each command of its first pull request.
