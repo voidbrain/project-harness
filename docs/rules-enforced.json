@@ -244,6 +244,11 @@
     "ae693b13": "Kept in this repository by its own CI step \"Format, lint and tooling\"; the line is in \"Checks before you finish\" of the template only"
   },
   "procedures": {
+    "11722180": {
+      "rule": "| write the instruction and doc files (step 3) | [write-docs.md](docs/apply/writ",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
     "1b4c9add": {
       "rule": "The procedure an agent follows. Template root: `~/Projects/project-harness` (`co",
       "by": "text",
@@ -266,11 +271,6 @@
     },
     "c1303e8b": {
       "rule": "| apply the harness: steps 0–2, 4 and 5 | [adopt.md](docs/apply/adopt.md) |",
-      "by": "text",
-      "why": "It says which page to read, and for what"
-    },
-    "11722180": {
-      "rule": "| write the instruction and doc files (step 3) | [write-docs.md](docs/apply/writ",
       "by": "text",
       "why": "It says which page to read, and for what"
     },
@@ -438,6 +438,16 @@
       "rule": "This is the authoritative update and review procedure for the [Project harness b",
       "by": "text",
       "why": "It says what the page is for"
+    },
+    "9f9c1a9e": {
+      "rule": "**Try it on every project first** (F-173-T50), when a tool changed: `npm run try",
+      "by": "judgement",
+      "who": "the independent reviewer of the release's pull request"
+    },
+    "b0ec8b4d": {
+      "rule": "Read each new refusal. Right work that is refused is a fault of the tool: repair",
+      "by": "judgement",
+      "who": "the independent reviewer of the release's pull request"
     }
   }
 }

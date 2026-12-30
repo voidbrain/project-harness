@@ -4,18 +4,20 @@
   "parent": "F-173",
   "title": "Before a release each changed tool is tried on every project, read only",
   "goal": "A new check helps and does not stand in the way",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 44 checks never ran or proved less than they said, 35 refused right work, 29 shared scripts stopped on a valid case",
     "Before a release each changed tool runs on all projects of the live index, read only; what changes for each is in the release notes",
     "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
-    "The run changes nothing in a project: its files, its Git state and its installs are the same afterwards, and a project that cannot be read is named and never counted as fine. Test: tools/test-try-release.mjs"
+    "The run changes nothing in a project: its files, its Git state and its installs are the same afterwards, and a project that cannot be read is named and never counted as fine. Test: tools/test-try-release.mjs",
+    "2026-12-30, built on coding/f-173-t50-65e5608f: tools/try-release.mjs (npm run try:release) reads the projects from the live index, copies origin/main of each into a temporary folder and runs the check scripts that a changed tool reaches, before and after the release. The copy has no network, no home folder and no secret of the session; every file of the project is compared afterwards. docs/agents/releasing.md says it. Changed tools that no check script starts (the lander, the guard) are named as not tried, because they act. Test: tools/test-try-release.mjs. Not done here: the first run on the real projects, by whoever makes the next release, because a job reads neither the live index nor the other checkouts; and the approval of docs/agents/releasing.md by an independent reader"
   ],
   "dependsOn": [],
   "resources": [
     "tools/try-release.mjs",
     "tools/test-try-release.mjs",
-    "docs/agents/releasing.md"
+    "docs/agents/releasing.md",
+    "package.json"
   ],
   "capabilities": [
     "bounded-edit"
@@ -29,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Split on 2026-12-30: 5 h were estimated for the whole step, 1.5 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 5,
     "estimateAgentHours": 1.5
   },

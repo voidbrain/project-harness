@@ -38,6 +38,7 @@
     "check:private": "node tools/check-private.mjs",
     "check:switches": "node tools/check-switches.mjs",
     "check:unused": "node tools/check-unused.mjs",
+    "try:release": "node tools/try-release.mjs",
     "check:release": "node tools/check-release.mjs",
     "check:tooling": "node tools/check-tooling.mjs",
     "format": "prettier --write .",
