@@ -31,7 +31,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it.",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it. No actual: the job's own time was not recorded when it was built.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
@@ -48,6 +48,10 @@
     {
       "pr": 777,
       "note": "opened by NERV from coding/b-236-t01-5a2722db"
+    },
+    {
+      "pr": 782,
+      "note": "read on main"
     }
   ]
 }
