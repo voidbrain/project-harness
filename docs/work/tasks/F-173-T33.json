@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "The join checklist names the checks as GitHub does",
   "goal": "The owner protects main with the right check's name",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen 2026-12-30: for a job without a name of its own the checklist takes the first name below it, a step's artifact (\"dependency-sbom\"), and leaves out the job's id, \"check\"",
     "Started from a worktree, the checklist writes the path of the primary checkout, not of the worktree",
@@ -28,9 +28,9 @@
   "effort": {
     "size": "small",
     "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "basis": "Built 2026-12-30 on the job branch coding/job-f-173-t33-0da35520; the new tests could not run in the job sandbox (git init is refused there), so CI is their first run.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

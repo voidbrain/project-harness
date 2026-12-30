@@ -5,7 +5,7 @@
 // to the ecosystem, each item with its owner. It writes nothing, in the target or anywhere else.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 
 const target = resolve(process.argv[2] ?? '.');
 const git = (...a) => {
@@ -26,6 +26,9 @@ if (!slug) {
   console.error(`No GitHub origin remote in ${target}: add one, then run this again.`);
   process.exit(2);
 }
+// Started from a worktree, the entries name the primary checkout (the folder holding the common .git), not the worktree.
+const commonDir = git('rev-parse', '--path-format=absolute', '--git-common-dir');
+const primary = commonDir && basename(commonDir) === '.git' ? dirname(commonDir) : target;
 const name = slug.split('/')[1];
 const id = name
   .toLowerCase()
@@ -55,8 +58,11 @@ for (const f of existsSync(workflows)
   const indent = jobs.match(/^( +)[\w-]+:/m)?.[1] ?? '';
   const found = [...jobs.matchAll(new RegExp(`^${indent}([\\w-]+):\\s*\\n((?:(?:${indent} +.*)?\\n)*)`, 'gm'))];
   if (!indent || !found.length) unread.push(f);
-  for (const [, job, body] of found)
-    checks.push(body.match(new RegExp(`^${indent} +name:\\s*['"]?(.+?)['"]?\\s*$`, 'm'))?.[1] ?? job);
+  for (const [, job, body] of found) {
+    // GitHub names a job by its own `name:` (a key one level below the id), never by one deeper in its steps.
+    const keyIndent = body.match(/^( +)\S/m)?.[1] ?? '';
+    checks.push(body.match(new RegExp(`^${keyIndent}name:\\s*['"]?(.+?)['"]?\\s*$`, 'm'))?.[1] ?? job);
+  }
 }
 const required = [...checks.map((c) => `\`${c}\``), ...unread.map((f) => `the jobs of ${f} (not read: check by hand)`)];
 
@@ -101,7 +107,7 @@ const bricksVersion = existsSync(join(ngDir ?? target, 'package.json'))
 const entry = {
   id,
   repository: slug,
-  path: `../${basename(target)}`,
+  path: `../${basename(primary)}`,
   ref: branch,
   backlog: 'docs/BACKLOG.md',
   archives: [],
@@ -149,7 +155,7 @@ lines.push(
   `- [ ] 𖣂 NERV (owner, on the machine that runs the coding agents): add to \`codingRepos\` in \`~/.nerv/config.json\`:`,
   '',
   '```json',
-  JSON.stringify({ id, localPath: target, defaultBranch: branch }),
+  JSON.stringify({ id, localPath: primary, defaultBranch: branch }),
   '```',
   '',
   `- [ ] Owner (repository settings, ask-first): protect \`${branch}\` on ${slug}: pull requests only, no force-push, required checks: ${
