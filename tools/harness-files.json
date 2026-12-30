@@ -189,7 +189,7 @@
     "core/tools/check-audits.mjs": "20857dce1eab5826",
     "core/tools/check-backlog.mjs": "aeb3f5b5f1ce52c8",
     "core/tools/check-conflict-markers.mjs": "2917028e4505f28e",
-    "core/tools/check-freshness.mjs": "13315023f806a9ca",
+    "core/tools/check-freshness.mjs": "fb5bbe48aab0129c",
     "core/tools/check-harness.mjs": "ddb66b41c8593112",
     "core/tools/check-instructions.mjs": "942039ca792600d6",
     "core/tools/check-pr-record.mjs": "98dc5f5ed88f6d7b",

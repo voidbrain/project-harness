@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "A review dated with the local day is not lost after midnight",
   "goal": "A review made between midnight here and midnight UTC counts",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen 2026-12-30 at 00:30 local time: a review file dated with the local day is in the future for the tools, which work in UTC, and check:freshness ignores it with a warning",
     "A date at most one day ahead counts, or the tool that writes the file gives it the day; a date further ahead still fails; a failing test first"
@@ -27,15 +27,15 @@
   "effort": {
     "size": "small",
     "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "basis": "Built 2026-12-30 on job branch coding/job-f-173-t36-43c502f7: check:freshness counts a review dated one day ahead of UTC and still ignores one two days ahead; the fixture test could not run in the job sandbox (git init refused), CI runs it.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 753,
-      "note": "planned"
+      "note": "built"
     }
   ],
   "areas": [
