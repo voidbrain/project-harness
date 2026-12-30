@@ -19,11 +19,14 @@ const DONE_LINE = [
   /[.;] Closed\.?$/,
 ];
 const SAYS_CLOSED = new RegExp(
-  `(?:^|[.:;,)] |^20\\d\\d-\\d\\d-\\d\\d )(?:closed as ${REASON}|superseded by)\\b|(?<!\\b(?:after|before|once|when|until|if) )\\b(?:the|this) step (?:is|was) (?:closed|superseded)\\b|\\bnothing (?:else )?is left(?=[.;]|$)`,
+  `(?:^|[.:;,)] |^20\\d\\d-\\d\\d-\\d\\d )(?:closed as ${REASON}|superseded by)\\b|(?<!\\b(?:after|before|once|when|until|if) )\\b(?:the|this) step (?:is|was) (?:closed|superseded)\\b|\\bnothing (?:else |more )?(?:remains|(?:is )?left)(?: to (?:check|verify|do))?(?=[.;]|$)|\\b(?:the|this) step can be closed(?=[.;]|$)`,
   'i',
 );
 const NAMES_REST = /\b(?:still|remains?|missing|(?:kept|stays) (?:implemented|open)|waits? for|left:)/i;
-const saysDone = (l) => DONE_LINE.some((re) => re.test(l)) || (SAYS_CLOSED.test(l) && !NAMES_REST.test(l));
+// "no test is missing" and "nothing remains" name nothing that is left
+const NOTHING = /\b(?:no|nothing|none)\b[^.;:,]{0,40}?\b(?:remains?|missing)\b/gi;
+const saysDone = (l) =>
+  DONE_LINE.some((re) => re.test(l)) || (SAYS_CLOSED.test(l) && !NAMES_REST.test(l.replace(NOTHING, '')));
 const day = (text) => /\b20\d\d-\d\d-\d\d\b/.test(text);
 /** Each step file this branch adds or changes: as it was (null for a new one) and as it is. */
 const steps = (here) =>

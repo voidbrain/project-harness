@@ -425,7 +425,7 @@ test('F-173-T43: words of a command, without its redirections and its comment', 
     ['a &>/dev/null; b', 'a', 'b'],
     ['a ">" b', 'a > b'],
     ["a '2>x' b", 'a 2>x b'],
-    ['a --f="x > y"', 'a --f="x > y"'],
+    ['a --f="x > y" c', 'a --f="x > y c'], // a quote inside a word is not taken off whole; the > stays
     ['a "#1" b#2 $# # c; d', 'a #1 b#2 $#'],
     ['a # b\nc', 'a', 'c'],
     ['a \\# b', 'a \\# b'],

@@ -87,7 +87,9 @@ export function isCurrent(path, now, should) {
     for (const s of Object.keys(d.pinned ?? {})) delete d.files[s];
     return JSON.stringify(d);
   };
-  return plain(now) === plain(should);
+  const { pinned = {} } = JSON.parse(should);
+  const { files = {} } = JSON.parse(now);
+  return plain(now) === plain(should) && Object.keys(pinned).every((s) => /^[0-9a-f]{16}$/.test(files[s]));
 }
 
 if (realpathSync(process.argv[1] ?? '') === realpathSync(fileURLToPath(import.meta.url)))
