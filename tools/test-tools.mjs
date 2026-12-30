@@ -21,6 +21,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { copyLander } from './merge-train-fixture.mjs';
 
 const core = fileURLToPath(new URL('../core/tools/', import.meta.url));
 // B-204: a check-conventions fixture whose result depends on the parsed code uses this repository's TypeScript.
@@ -2063,7 +2064,7 @@ test('check-backlog: a line already on the default branch may not still say "thi
 
 test('merge-when-green: merges only when every check passed and it can merge; stops on a failure or a conflict', (t) => {
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh: `pr view` prints pr.json, `pr merge` is logged
   write(dir, {
     'bin/gh': `#!/bin/sh\ncase "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\ncat "${join(dir, 'pr.json')}"\n`,
@@ -2131,11 +2132,10 @@ test('merge-when-green: merges only when every check passed and it can merge; st
 });
 
 // F-160-T01: with .harness.json landing.waitService set, the lander waits on the service's PR events between rounds
-// (a POST of { repo, prs, timeoutSeconds } answered when one of them changes or at the timeout), polling GitHub only
-// when the service does not answer, and says so; unset, it polls as before; a value that is not a local http URL is refused.
+// (a POST answered when a PR changes or at the timeout); it polls when the service is down, or unset; only a local URL.
 test('merge-when-green: landing.waitService wakes the lander on PR events, falls back to polling when it is down', async (t) => {
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh: `pr view` shows the check running until the file "event" exists (the service writes it when asked, as
   // a check finishing would), or until the view count reaches the file "limit"
   const at = (f) => join(dir, f);
@@ -2225,7 +2225,7 @@ test('merge-when-green: landing.waitService wakes the lander on PR events, falls
 // B-134: a job GitHub cancelled before any runner took it (no step, no runner) is rerun once; anything else stops.
 test('merge-when-green: a job cancelled before any runner took it is rerun once; a second time, or a job that ran, stops', (t) => {
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh: each `pr view` prints the next of views/<n>.json (the last one repeats); a job is jobs/<id>.json;
   // `run rerun` and `pr merge` are logged
   write(dir, {
@@ -2589,7 +2589,7 @@ esac
 
 test('merge-when-green: checks pending for ten rounds read GitHub status and name an Actions outage (F-121-T01)', (t) => {
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh: checks stay pending for 14 views, then the PR reads merged by someone else; never `pr merge`
   write(dir, {
     'bin/gh': `#!/bin/sh\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$1" = pr ] && [ "$2" = merge ]; then echo "merge $3" >> "${join(dir, 'log')}"; exit 0; fi\nn=$(cat "${join(dir, 'n')}" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "${join(dir, 'n')}"\nif [ $n -gt 14 ]; then echo '{"state":"MERGED"}'; else cat "${join(dir, 'pr.json')}"; fi\n`,
@@ -2629,7 +2629,7 @@ test('merge-when-green: runs gh outside any checkout with --repo so no local bra
   const dir = tmp(t);
   git(dir, 'init', '-q', '-b', 'main');
   git(dir, 'remote', 'add', 'origin', 'https://github.com/octocat/hello-world.git');
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools', 'merge-when-green.mjs'));
+  copyLander(dir);
   write(dir, {
     'bin/gh': `#!/bin/sh\ncase "$2" in repos/octocat/hello-world/contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac\necho "$PWD|$*" >> "${join(dir, 'calls')}"\nif [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi\nif [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi\nif [ "$2" = merge ]; then exit 0; fi\ncat "${join(dir, 'pr.json')}"\n`,
     'pr.json': {
@@ -2904,7 +2904,7 @@ test('check-backlog: ## Other changes stays concise (at most 2 paragraphs and 10
 
 test('merge-when-green: with a merge queue it queues without a strategy, waits for the merge, and stops if the PR leaves the queue', (t) => {
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh: `api graphql` prints queue.json, `pr merge` logs its arguments and flips the PR into the queue,
   // `pr view` prints pr.json; after.json (if present) replaces pr.json once the PR is queued
   write(dir, {
@@ -2970,7 +2970,7 @@ if [ -f "$d/seen" ]; then printf '%s' '{"state":"MERGED"}'; else touch "$d/seen"
 test('merge-when-green: a green PR behind its base is updated from it and merged only once the new checks pass', (t) => {
   // B-125: green checks that ran against an older main merged and broke main (nerv#767). Never merge on them.
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh in node: `api graphql` answers no merge queue; `api repos/…/compare/<base>...<head>` answers behind_by
   // from behind.json (per head commit; 'fail' answers an error); `api -X PUT …/update-branch` logs its arguments and
   // moves the PR to a new head with a pending check, which passes on the next view; `pr merge` is logged
@@ -3057,7 +3057,7 @@ test('merge-when-green: at most two PRs are in CI; a third behind PR is updated 
   // B-148: given 27 behind PRs, it updated all 27 at once, so 27 CI runs queued together (parallel-work.md, Landing
   // queue: at most two PRs in CI)
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh: pr-<n>.json per PR; an update moves that PR to head b<n> with a pending check that passes on its next
   // view; compare answers behind 1 for a<n> and 0 for b<n>; a merge marks the PR merged
   write(dir, {
@@ -3122,7 +3122,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 test('merge-when-green: only PRs in CI hold a behind PR back; drafts ahead do not, and a held PR names what it waits for', (t) => {
   // review of #441: counting every open PR ahead held #9 behind two drafts forever, saying they were in CI
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh: #7 and #8 are green drafts that someone merges by hand after 20 views; #9 is green and behind until
   // updated (head b9, pending once, then green)
   write(dir, {
@@ -3176,7 +3176,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 
 test('merge-when-green: an update GitHub refuses stops with exit 5; one that never moves the head is asked again', (t) => {
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  copyLander(dir);
   // a fake gh: always behind; update-branch answers from update.txt ('refuse' is HTTP 422) and never moves the head
   write(dir, {
     'bin/gh': `#!${process.execPath}
@@ -3222,7 +3222,7 @@ if (a[0] === 'api' && a[1] === 'graphql') {
 
 test('merge-when-green binds the merge to the inspected head commit', (t) => {
   const dir = tmp(t);
-  cpSync(join(core, 'merge-when-green.mjs'), join(dir, 'tools/merge-when-green.mjs'));
+  copyLander(dir);
   write(dir, {
     'bin/gh': `#!/bin/sh
 case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac
