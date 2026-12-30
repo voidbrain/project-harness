@@ -4,9 +4,10 @@
   "parent": "F-173",
   "title": "A check that is off says why, or fails",
   "goal": "No setting or check stays dormant unseen",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Test: tools/test-rules-enforced.mjs"
+    "Test: tools/test-rules-enforced.mjs",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-rules-enforced.mjs:140-211 and :304, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. The gap an earlier reader found at 16.0.1 is shut since 17.0.0: tools/test-tighter.mjs:54 (a check that is gone), :117, :144 and :181 (conditions that never hold)"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -39,6 +40,10 @@
     {
       "pr": 745,
       "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [

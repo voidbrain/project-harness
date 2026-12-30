@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "A scan refuses secrets, personal data and real places in every project",
   "goal": "One check for what is now tested in part in two projects",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first, with test secrets written in pieces",
     "Known key shapes, e-mail and private network addresses, device serials, and coordinates outside a list of public places",
     "A hit is named by file and line, never printed",
-    "2026-12-29, implemented on coding/f-173-t12-f96da482: #735 brought the scan without device serials; this branch adds them (failing test first), the script check:private, its CI step here and in the Angular and solution templates, and this repository's place and allowances. Tests: tools/test-check-private.mjs. A serial is known by its label, adb -s or an iPhone's shape: a bare one of another make is not seen. Switching it on in each existing project is F-173-T10. Nothing is left to check."
+    "2026-12-29, implemented on coding/f-173-t12-f96da482: #735 brought the scan without device serials; this branch adds them (failing test first), the script check:private, its CI step here and in the Angular and solution templates, and this repository's place and allowances. Tests: tools/test-check-private.mjs. A serial is known by its label, adb -s or an iPhone's shape: a bare one of another make is not seen. Switching it on in each existing project is F-173-T10. Nothing is left to check.",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-check-private.mjs:54-136, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files: twelve more key shapes and six ways to write a place are seen now, never printed"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,8 +30,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "estimateAgentHours": 4
   },
@@ -51,6 +52,10 @@
     {
       "pr": 745,
       "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "Each finding of an audit has an outcome with its date",
   "goal": "A finding is repaired, planned, declined or nothing, and nobody hands it to the owner undecided",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The owner, 2026-12-29: findings are dated, have a history, and are looked up before the owner is asked",
     "check:audits refuses a finding without an outcome in the newest audit and in every audit from 2026-12-30; a published manifest keeps its text and its outcomes stand in docs/audits/outcomes.json",
     "The nine findings of this repository of 2026-12-29 have theirs",
-    "Test: tools/test-finding-outcomes.mjs"
+    "Test: tools/test-finding-outcomes.mjs",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-finding-outcomes.mjs:34-50, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files; check:audits passes on main today"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,9 +30,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Built 2026-12-29.",
-    "reviewed": "2026-12-29",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-29. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -39,6 +40,10 @@
     {
       "pr": 748,
       "note": "built"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [
