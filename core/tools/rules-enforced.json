@@ -1116,14 +1116,14 @@
       "by": "text",
       "why": "Explains what npm run worktree:sweep (tools/worktree-sweep.mjs) lists, frees, removes and keeps, its job-database contract, and its external-link limitation."
     },
-    "3988c3e2": {
+    "218d8c47": {
       "rule": "The install (`npm run deps:install`) refuses to start below `disk.minFreeGB` of",
       "by": "check",
       "check": "tools/heavy.mjs",
       "rest": "whether heavy work goes through the dispatcher",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "d2e65c14": {
+    "c85ef901": {
       "rule": "The lane or lander that closes a queue batch ([queues and handover](parallel-wor",
       "by": "check",
       "check": "tools/check-freshness.mjs",
@@ -3329,6 +3329,11 @@
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
+    },
+    "fb204a46": {
+      "rule": "All worktrees of a repository share one `git stash`: its newest entry may be ano",
+      "by": "check",
+      "check": "tools/guard.mjs"
     }
   }
 }

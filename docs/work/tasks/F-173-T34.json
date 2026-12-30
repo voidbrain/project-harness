@@ -8,7 +8,8 @@
   "acceptance": [
     "Seen 2026-12-30: core/.harness.json does not list .github/workflows/backlog-views.yml and .github/dependabot.yml under copied, and holds defaults that check:rules refuses in a new project",
     "A test compares the list with the files of core/ that a project receives, and runs check:rules on a project made of the template alone",
-    "2026-12-30, built from draft #759: the list is complete, its checks are on, and `check:rules` takes `.github/dependabot.yml` as `adapted` and asks for `backlog-views.yml` only where views are built. Test: tools/test-core-stamp.mjs, tools/test-rules-review.mjs"
+    "2026-12-30, built from draft #759: the list is complete, its checks are on, and `check:rules` takes `.github/dependabot.yml` as `adapted` and asks for `backlog-views.yml` only where views are built. Test: tools/test-core-stamp.mjs, tools/test-rules-review.mjs",
+    "2026-12-30, with the two files in the list a newer pin of an action, which Dependabot moves in each project, would have counted as a changed copy (maintenance.yml had that already). The hash leaves the pinned commit out; another action, a tag or any other line still counts. Test: tools/test-rules-review.mjs, tools/test-new.mjs (B-153)"
   ],
   "dependsOn": [],
   "resources": [

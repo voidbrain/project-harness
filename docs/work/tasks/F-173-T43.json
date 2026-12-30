@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-173-T43",
+  "parent": "F-173",
+  "title": "The guard refuses a stash without a name where worktrees share it",
+  "goal": "No agent takes another agent's work from the stash",
+  "status": "implemented",
+  "acceptance": [
+    "Seen 2026-12-30: two agents ran git stash and git stash pop in two worktrees of one repository, and each took the other's work",
+    "The guard's Claude adapter refuses a git stash that saves without a name, or takes or removes the newest entry, where the repository has more than one worktree, and says what to do instead; list, show and apply <sha> stay allowed. Test: tools/test-guard-primary.mjs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/guard.mjs",
+    "core/tools/shell-words.mjs",
+    "docs/agents/parallel-work.md",
+    "tools/test-guard-primary.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

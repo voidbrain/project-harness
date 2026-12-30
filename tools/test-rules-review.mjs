@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ruleId } from '../core/tools/check-rules.mjs';
+import { hashOf } from '../core/tools/tighter.mjs';
 import { CI, PACKAGE, SAFETY, check, gitIn, judged, names, stamp, step, tooled } from './rules-fixture.mjs';
 
 // The independent review of 2026-12-29 found each of these passing, or refused in an honest project.
@@ -184,6 +185,24 @@ test('F-173-T31: a landing section that would stop every lander is refused befor
   assert.match(said('[]'), /not a JSON object/);
   assert.equal(landing({ mergeCheck: url, waitService: 'http://localhost:9/' }), '');
   assert.equal(said('{}'), '');
+});
+
+test("F-173-T34: Dependabot's newer pin of an action is no change of a copied workflow, all else is", (t) => {
+  const flow = `on: push\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@${'a'.repeat(40)} # v4.1.0\n      - run: ls\n`;
+  const source = 'core/.github/workflows/maintenance.yml';
+  const changed = (text) => {
+    const files = {
+      '.harness.json': JSON.stringify({ version: '1.0.0', copied: { '.github/workflows/maintenance.yml': source } }),
+      'tools/harness-files.json': JSON.stringify({ version: '1.0.0', core: [], files: { [source]: hashOf(flow) } }),
+      '.github/workflows/maintenance.yml': text,
+    };
+    return /maintenance\.yml is the harness's, and was changed here/.test(check(t, { entry: names, files }).out);
+  };
+  assert.equal(changed(flow), false);
+  assert.equal(changed(flow.replace(/@a+ # v4.1.0/, `@${'b'.repeat(40)} # v5`)), false);
+  assert.equal(changed(flow.replace(/@a+ # v4.1.0/, '@v5')), true, 'a tag is no pin');
+  assert.equal(changed(flow.replace('actions/checkout', 'evil/checkout')), true);
+  assert.equal(changed(flow.replace('run: ls', 'run: ls -a')), true);
 });
 
 test('F-173 review: a setting without the script that reads it is off, and off has an end or a decision', (t) => {

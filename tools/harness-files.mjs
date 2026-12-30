@@ -1,12 +1,11 @@
 // F-173-T05: writes the two lists that let a project see offline what it changed: core/tools/harness-files.json (the
 // hash of every file a stamp copies) and, in core/tools/rules-enforced.json, `version`, `safety` and `expected` (the
 // rules of core/AGENTS.md). check:template fails when either is stale: node tools/harness-files.mjs
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { END, START, ruleId, rulesOf } from '../core/tools/check-rules.mjs';
-import { prose } from '../core/tools/tighter.mjs';
+import { hashOf, prose } from '../core/tools/tighter.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const HASHES = 'core/tools/harness-files.json';
@@ -53,11 +52,7 @@ export function harnessLists() {
       .map((l) => l.trim()),
   };
   const answered = text(next);
-  const hash = (s) =>
-    createHash('sha256')
-      .update((s === ANSWERS ? answered : read(s)).replaceAll('\r\n', '\n'))
-      .digest('hex')
-      .slice(0, 16);
+  const hash = (s) => hashOf(s === ANSWERS ? answered : read(s));
   return {
     [ANSWERS]: answered,
     [HASHES]: text({

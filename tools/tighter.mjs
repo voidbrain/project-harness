@@ -253,6 +253,12 @@ export function stopsLanders(root) {
   return problem ? [`.harness.json: ${problem}: on main it stops every lander`] : [];
 }
 
+const PIN = /(\buses: [\w.-]+\/[\w./-]+@)[0-9a-f]{40}(?: # v[\d.]+)?$/gm;
+/** What says that a copied file is unchanged. The commit an action is pinned to is left out: Dependabot moves it in each
+ * project (B-153 says the same of the template). */
+export const hashOf = (text) =>
+  createHash('sha256').update(text.replaceAll('\r\n', '\n').replace(PIN, '$1<commit>')).digest('hex').slice(0, 16);
+
 /** The harness's files here are the harness's, byte for byte, or a named fork. */
 export function changedCopies(root, stamp) {
   const read = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : '');
@@ -300,12 +306,7 @@ export function changedCopies(root, stamp) {
       problems.push(`.harness.json: "copied" names ${path}, which is not here`);
     if (!known || words(stamp.forked?.[path]?.why ?? stamp.forked?.[path], 4) || !existsSync(join(root, path)))
       continue;
-    if (
-      createHash('sha256')
-        .update(readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n'))
-        .digest('hex')
-        .slice(0, 16) !== known
-    )
+    if (hashOf(readFileSync(join(root, path), 'utf8')) !== known)
       problems.push(
         `${path} is the harness's, and was changed here: change it in project-harness, or name it in "forked" (.harness.json) with the reason`,
       );

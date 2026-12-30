@@ -139,3 +139,16 @@ export const words = (command, depth = 0) =>
     const handed = handedOver(w).flatMap((x) => words(x, depth + 1).map((v) => [...approval(w), ...v]));
     return [w, ...handed, ...subs.flatMap((x) => words(x, depth + 1))];
   });
+
+/** F-173-T43: whether `git stash` with these words saves without a name, or takes or removes the newest entry, which is
+ * whoever's came last: all worktrees of a repository share one stash. Reading it, and a named entry, are fine. */
+export function blindStash(rest) {
+  if (rest.some((x) => /^(-h|--help)$/.test(x))) return false;
+  const verb = /^-/.test(rest[0] ?? '-') ? 'push' : rest[0];
+  const args = rest.filter((x, i) => !(i === 0 && x === verb) && !x.startsWith('-'));
+  if (verb === 'push' || verb === 'save')
+    return !rest.some((x) => /^-[a-z]*m|^--message/.test(x)) && !(verb === 'save' && args.length);
+  if (verb === 'clear') return true;
+  const entry = verb === 'branch' ? args[1] : args[0];
+  return /^(pop|apply|drop|branch)$/.test(verb) && (!entry || /^(0|stash|stash@\{0\})$/.test(entry));
+}
