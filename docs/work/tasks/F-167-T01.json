@@ -52,6 +52,10 @@
     {
       "pr": 722,
       "note": "release 14.15.0"
+    },
+    {
+      "pr": 790,
+      "note": "opened by NERV from coding/f-167-t01-da086d1c"
     }
   ],
   "areas": [
