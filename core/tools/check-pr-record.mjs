@@ -81,9 +81,9 @@ export function prFromEvent(event) {
 const RULE_PAGE = /^(?:core\/)?(?:AGENTS\.md|CLAUDE\.md|docs\/BACKLOG-RULES\.md|docs\/backlog\/.+\.md)$/;
 // a rule change waits for its run (docs/agents/behaviour-checks.md): made, or before the release; never left out
 const RAN = /Behaviour run:(?![\s*_]*(?:none|no|not|skipped|pending|later|todo)\b)[\s*_]*\S+ \S+/i;
-// a review that is still to come is none
+// a review that is still to come, or that says "not ready", is none
 const REVIEWED =
-  /\bNo review:[\s*_]*\S+ \S+|(?<!No )\bReview:(?![\s*_]*(?:pending|(?:still )?open|not (?:yet|done)|to (?:do|come)|todo|later|waiting|none)\b)[\s*_]*\S+ \S+/i;
+  /\bNo review:[\s*_]*\S+ \S+|(?<!No )\bReview:(?![\s*_]*(?:pending|(?:still )?open|not (?:yet|done)|to (?:do|come)|todo|later|waiting|none)\b)(?!.*\bnot (?:yet )?ready\b)[\s*_]*\S+ \S+/i;
 /**
  * F-173-T26: what a pull request says about itself. `said`: its body, its commit messages and what its records say, so
  * a push repairs a missing line. `changed`: [{ path, lines }]; `reconciles`: it moves the project to another release.
