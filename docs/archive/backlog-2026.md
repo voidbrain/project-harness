@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 11 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 12 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
@@ -10816,6 +10816,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-236
+
+**A job writes that a step is closed and leaves its status**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: PR #767 merged with green CI (18.3.0); the check closed-in-words read on main by another job, and it refused five real steps on 2026-12-30 (PR #782).
+
+| | |
+|---|---|
+| **Issue** | A job was asked to check a step already built and to close it. It read the proof, wrote "closed as superseded. Nothing is left to check" in the step's acceptance, reported the step as done, and left the status at `implemented`. No check saw it, so the step stayed in the list of steps that wait for a check. |
+| **Reproduce** | On a branch, add a dated line to a step that is `implemented` on main, ending with "Nothing is left to check.", and change nothing else. `npm run check:work` and `npm run check:backlog` pass. |
+| **Check** | A branch that adds such a line to a step already `implemented` on the base is refused unless it also closes the step, or the line says what is left and who does it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: PR #767 merged with green CI (18.3.0); the check closed-in-words read on main by another job, and it refused five real steps on 2026-12-30 (PR #782). 2026-12-30: opened with one step. Seen on four steps of one queue batch; the job was allowed to close them, its brief asked for it. A step that becomes `implemented` in the same branch is not meant: it closes after its merge.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
 
 </details>
 
