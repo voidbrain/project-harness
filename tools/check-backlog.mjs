@@ -552,6 +552,37 @@ const checkProofGrows = () => {
       );
   }
 };
+// B-236: a step already implemented on the base that gains a line saying it is closed, superseded or has nothing left,
+// and keeps its status, stays in the list of steps that wait for a check. A line naming what is left is not meant.
+const checkClosedLine = () => {
+  const tasksPath = 'docs/work/tasks/';
+  const said = /\bclosed\b|\bsuperseded\b|nothing is left/i,
+    left = /\b(still|remains?|waits? for|left:)/i;
+  const parse = (text) => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null; // check:work reports a task file that is not JSON
+    }
+  };
+  const changed = (git('diff', '--name-only', '--no-renames', base, '--', tasksPath) ?? '')
+    .split('\n')
+    .filter((f) => f.endsWith('.json') && existsSync(resolve(root, f)));
+  for (const f of changed) {
+    const was = parse(git('show', `${base}:${f}`));
+    const now = parse(readFileSync(resolve(root, f), 'utf8'));
+    if (was?.status !== 'implemented' || now?.status !== 'implemented') continue;
+    const old = new Map();
+    for (const e of Array.isArray(was.evidence) ? was.evidence : []) old.set(JSON.stringify(e), 1);
+    const fresh = (Array.isArray(now.evidence) ? now.evidence : []).filter(
+      (e) => !old.get(JSON.stringify(e)) && typeof e?.text === 'string' && said.test(e.text) && !left.test(e.text),
+    );
+    if (fresh.length)
+      proofProblems.push(
+        `${now.id ?? f}: evidence ${fresh[0].date} says the step is closed ("${fresh[0].text.slice(0, 40)}") but its status stays implemented; close the step, or write what is left and who does it`,
+      );
+  }
+};
 const recordDir = resolve(root, 'docs/work/records'),
   taskDir = resolve(root, 'docs/work/tasks');
 if (existsSync(recordDir))
@@ -592,6 +623,7 @@ if (existsSync(taskDir))
   }
 assert(!proposalProblems.length, proposalProblems.join('\n'));
 checkProofGrows();
+checkClosedLine();
 assert(!proofProblems.length, proofProblems.join('\n'));
 // F-145-T02: a UI step (capability ui) of a feature whose record names a mock, once implemented, verified or closed,
 // names in one evidence entry (an acceptance or evidence entry, a prs note or its review) the words side-by-side, an existing image

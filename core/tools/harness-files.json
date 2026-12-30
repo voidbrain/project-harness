@@ -180,7 +180,7 @@
     "core/tools/behaviour.mjs": "9fd895a6bf4f61f5",
     "core/tools/browser-coverage.mjs": "bb2f7502bdbc5cde",
     "core/tools/check-audits.mjs": "00e9a9413b98b478",
-    "core/tools/check-backlog.mjs": "aeb3f5b5f1ce52c8",
+    "core/tools/check-backlog.mjs": "e59f5490a9c9d99b",
     "core/tools/check-conflict-markers.mjs": "2917028e4505f28e",
     "core/tools/check-freshness.mjs": "553cd88814c98a6d",
     "core/tools/check-harness.mjs": "661f6c0d2ce1205f",

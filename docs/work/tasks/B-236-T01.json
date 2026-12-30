@@ -4,7 +4,13 @@
   "parent": "B-236",
   "title": "check:backlog refuses a branch that says a step is closed and leaves its status",
   "goal": "What a step's evidence says and its status agree before the merge",
-  "status": "ready",
+  "status": "implemented",
+  "evidence": [
+    {
+      "date": "2026-12-30",
+      "text": "check:backlog refuses a step implemented on the base that gains a closed, superseded or nothing-is-left line and keeps its status (core and copied tool); the test was committed first; review.md names the status field beside the evidence. The fixture test could not run in the job sandbox (git init is refused there): CI runs it."
+    }
+  ],
   "acceptance": [
     "A failing test first: a step implemented on the base gets a dated line with \"closed\", \"superseded\" or \"nothing is left\" and keeps its status; the check names the step and says to close it or to write what is left and who does it",
     "Not refused: a step that becomes implemented in the same branch, a line that names what is left, and lines that were on the base already",
