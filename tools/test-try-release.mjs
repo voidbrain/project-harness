@@ -211,6 +211,16 @@ export const BAD = [process.env.INVENTED_TOKEN ?? 'no token'];
   assert.deepEqual(snapshot(at), before);
 });
 
+test('a warning of Node, which holds the number of its process, is no change', (t) => {
+  const warns = "process.emitWarning('an old call');\n";
+  const words = { 'core/tools/words.mjs': `${warns}export const BAD = ['awful', 'never here'];\n` };
+  const had = { 'tools/words.mjs': `${warns}export const BAD = ['awful'];\n` };
+  const { run } = world(t, { changes: words, projects: { calm: project('all good', {}, had) } });
+  const r = run();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^- calm: no change/m);
+});
+
 test('a tool that asks the network through fetch gets no answer', (t) => {
   const { run } = world(t, {
     changes: {
