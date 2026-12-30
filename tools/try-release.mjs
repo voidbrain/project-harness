@@ -59,6 +59,7 @@ const ALONE = {
   HTTPS_PROXY: 'http://127.0.0.1:9',
   HTTP_PROXY: 'http://127.0.0.1:9',
   NODE_USE_ENV_PROXY: '1', // Node's own fetch reads the two above only then
+  NODE_OPTIONS: '--disable-warning=UNDICI-EHPA', // what an older Node says about that
 };
 const git = (cwd, ...a) =>
   execFileSync('git', a, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 ** 2 });
@@ -194,7 +195,7 @@ function runOne(copy, command) {
   return new Promise((done) => {
     execFile(process.execPath, command, options, (error, stdout, stderr) => {
       rmSync(home, { recursive: true, force: true });
-      const text = `${stdout}\n${stderr}`.replaceAll(home, '<home>');
+      const text = `${stdout}\n${stderr}`.replaceAll(home, '<home>').replace(/\(node:\d+\)/g, '(node)');
       let why = /Cannot find (?:package|module) '[^']+'/.exec(text)?.[0];
       if (error?.killed) why = `stopped after ${MINUTES} minutes or too much output`;
       else if (error && typeof error.code !== 'number')
