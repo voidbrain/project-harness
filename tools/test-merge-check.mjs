@@ -245,10 +245,16 @@ test('merge-when-green: a run that asks nobody says so once', (t) => {
 });
 
 test('merge-when-green: the merge check is asked of the PR that merges, whatever the environment says', async (t) => {
-  for (const args of [['--one', '7'], ['7']]) {
+  for (const args of [
+    ['--one', '7'],
+    ['--no-join', '7'],
+  ]) {
     const f = setup(t, three);
     f.state({ 7: f.pr(7), 9: f.pr(9) });
-    const asked = await mergeCheck(t, f, { after: { 7: 'its review is running' }, no: args[1] ? { 7: 'no' } : {} });
+    const asked = await mergeCheck(t, f, {
+      after: { 7: 'its review is running' },
+      no: args[0] === '--one' ? { 7: 'no' } : {},
+    });
     const r = f.run(args, f.dir, undefined, { MERGE_WHEN_GREEN_TRAIN: JSON.stringify({ 9: f.heads[9] }) });
     assert.equal(r.code, 6, r.out);
     assert.deepEqual([...new Set(asked().flatMap((q) => q.prs.map((p) => p.pr)))], [7]);

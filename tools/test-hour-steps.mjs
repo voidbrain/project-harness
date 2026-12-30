@@ -95,6 +95,10 @@ test('hours that add up to a whole number are that number: totals, the size of a
   }
   const planned = { ...config, featurePlans: true };
   const { root, put, step } = project(t, planned);
+  put(
+    'docs/work/records/F-001.md',
+    '### F-001\n\nFeature\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n<details>\n<summary>Evidence</summary>\n\nx\n\n</details>\n\n---\n\n',
+  );
   // sixty steps of 0.1 h and forty of 0.05 h are 8 h: Large, not more
   for (let n = 1; n <= 99; n += 1) step(n, { agentHours: n <= 60 ? 0.1 : n === 99 ? 0.1 : 0.05 });
   assert.match(renderLedger(root, planned), /\| 🔴 Large \| \*\*Total\*\* \|/);
