@@ -7,7 +7,7 @@
   "status": "planned",
   "acceptance": [
     "The rule for documents and pictures of the owner (they stay in the folders of the solution) holds for the commands that take a picture of the screen, fetch a file and convert a picture, as it does for the other saves",
-    "The forms stay out of the public text: whoever builds it gets them from the coordinator",
+    "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
     "Test: tools/test-inside-only.mjs, failing first in its own commit"
   ],
   "dependsOn": [],
