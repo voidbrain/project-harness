@@ -9,7 +9,7 @@
 // created or renamed, made in this worktree, and its head is on the default branch; it stays, with the reason, when it
 // holds ignored files that no command rebuilds, a change hidden with git update-index, or (B-224) the only name of a
 // commit made there with HEAD detached. A detached worktree is never
-// removed, except (B-200-T01) a coding job's as a job runner makes it (`<repo>.worktrees/job-<id>`, detached, its
+// removed, except (B-200-T01) a coding job's as a job runner makes it (`job-<id>` in tools/job-folder.mjs's folders, detached, its
 // branch coding/<id>) whose branch has a commit the job made there, all its commits on the default branch, and which
 // the job runner's database (worktreeSweep.jobsDatabase in .harness.json, a SQLite file opened read only; optional)
 // does not show running, interrupted or able to resume; a job with no commits of its own may still resume, so it
@@ -44,6 +44,7 @@ import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { basename, dirname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { jobFolders, readStamp } from './job-folder.mjs';
 
 const INSTALLS = ['node_modules', 'dist', join('.angular', 'cache')];
 const git = (cwd, ...args) => {
@@ -325,21 +326,11 @@ function jobStates(path, now) {
 // A reflog message of a commit made there.
 const AUTHORED = /^commit(?: \((?:amend|merge)\))?:/;
 
-// F-173-T28: the folder of work copies: jobFolder in .harness.json, `<project>` the repository's folder name, a relative
-// path from the repository; default ../jobs/<project>. (new.mjs reads the same setting the same way.)
-function jobFolder(root) {
-  const setting = readStamp(root).jobFolder ?? '../jobs/<project>';
-  if (typeof setting !== 'string' || !setting)
-    throw Error(`jobFolder in .harness.json is a folder path; found ${JSON.stringify(setting)}`);
-  return resolve(root, setting.replaceAll('<project>', basename(root)));
-}
-
-// B-200-T01: a coding job's worktree, `<jobFolder>/job-<id>` as a job runner makes it: its id; null for any other
-// worktree.
+// B-200-T01: a coding job's worktree, `job-<id>` in a job folder (job-folder.mjs): its id; null for any other.
 function jobId(root, w) {
   const name = basename(w.path);
   if (!name.startsWith('job-') || name.length === 4) return null;
-  return dirname(w.path) === jobFolder(root) ? name.slice(4) : null;
+  return jobFolders(root).includes(dirname(w.path)) ? name.slice(4) : null;
 }
 
 // B-200-T01: why a detached coding job's worktree is not merged; null when it is. A job runner points a job's HEAD at
@@ -634,14 +625,6 @@ function jobsDatabase(root) {
       `worktreeSweep.jobsDatabase in .harness.json is the path of the job runner's database; found ${JSON.stringify(path)}`,
     );
   return path.startsWith('~/') ? join(homedir(), path.slice(2)) : resolve(root, path);
-}
-
-function readStamp(root) {
-  try {
-    return JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
-  } catch {
-    return {}; // no stamp: the defaults
-  }
 }
 
 const HOUR_MS = 3_600_000;

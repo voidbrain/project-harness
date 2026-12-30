@@ -231,7 +231,7 @@ export const setup = (t, branches, { views = false, files = {} } = {}) => {
     remote = join(root, 'remote.git');
   mkdirSync(dir);
   copyLander(dir);
-  cpSync(join(core, 'worktree-sweep.mjs'), join(dir, 'tools/worktree-sweep.mjs')); // its in-use test (B-209)
+  for (const f of ['worktree-sweep.mjs', 'job-folder.mjs']) cpSync(join(core, f), join(dir, 'tools', f)); // its in-use test (B-209)
   write(dir, { 'README.md': 'neutral fixture\n', 'docs/BACKLOG.md': 'built from: \n', ...files });
   if (views)
     write(dir, {

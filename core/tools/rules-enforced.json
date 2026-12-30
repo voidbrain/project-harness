@@ -1116,7 +1116,7 @@
       "rest": "whether the installs of a pushed worktree are deleted",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "c75db0cb": {
+    "e8b65fc9": {
       "rule": "`npm run worktree:sweep` (`tools/worktree-sweep.mjs`, F-147-T02) lists every wor",
       "by": "text",
       "why": "Explains what npm run worktree:sweep (tools/worktree-sweep.mjs) lists, frees, removes and keeps, its job-database contract, and its external-link limitation."
@@ -3414,6 +3414,11 @@
       "rule": "In a public repository say how many projects were searched, never the names of pr",
       "by": "judgement",
       "who": "the independent reviewer of the pull request"
+    },
+    "48e5f6a6": {
+      "rule": "Work copies of coding jobs and night runs stand in one folder, `jobFolder` in `",
+      "by": "text",
+      "why": "Explains where the tools put work copies and which folders the sweep knows; tools/job-folder.mjs reads the setting."
     }
   }
 }
