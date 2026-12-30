@@ -494,6 +494,42 @@ function showNeighbours(id) {
   for (const { step: s, score } of near) console.log(`  ${s.id}  ${score.toFixed(2)}  ${s.title}`);
 }
 
+// F-173-T21 (AGENTS, "Script first"): the package scripts, tools and skills that may already do what a new step or
+// record asks, to read before writing another; matched on words of four letters or more (two shared at least).
+const wordsOf = (s) => new Set(s.toLowerCase().match(/[a-z]{4,}/g) ?? []);
+export function existingTools(root, text) {
+  const wanted = wordsOf(text);
+  const found = [];
+  const add = (name, about) => found.push({ name, about: about.trim().replace(/\s+/g, ' ').slice(0, 100) });
+  try {
+    for (const [n, cmd] of Object.entries(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}))
+      add(`npm run ${n}`, cmd);
+  } catch {
+    /* no package.json: no scripts to name */
+  }
+  const list = (dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)) : []);
+  for (const f of list('tools').filter((f) => f.endsWith('.mjs') && !f.startsWith('test-')))
+    add(`tools/${f}`, /^\/\/ (.+)/m.exec(readFileSync(join(root, 'tools', f), 'utf8'))?.[1] ?? '');
+  for (const dir of ['skills', '.claude/skills'])
+    for (const f of list(dir)) {
+      const file = join(root, dir, f, 'SKILL.md');
+      if (!existsSync(file)) continue;
+      const about = /^description:\s*(.+)$/m.exec(readFileSync(file, 'utf8'))?.[1] ?? '';
+      add(`${dir}/${f}/SKILL.md`, about);
+    }
+  return found
+    .map((x) => ({ ...x, score: [...wordsOf(`${x.name} ${x.about}`)].filter((w) => wanted.has(w)).length }))
+    .filter((x) => x.score >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+}
+function showExisting(text) {
+  const near = existingTools(process.cwd(), text);
+  if (!near.length) return;
+  console.log('Scripts and skills that may already do this (read them before you write another):');
+  for (const { name, about } of near) console.log(`  ${name}  ${about}`);
+}
+
 // A record and its first step (every record has a T01 step); its next action reads "from tasks".
 export function record(root, kind, args, date = today()) {
   if (!['B', 'F'].includes(kind)) throw Error('record takes B (bug) or F (feature)');
@@ -1215,6 +1251,7 @@ if (isMain()) {
       const r = record(process.cwd(), target, rest);
       console.log(`Wrote ${r.id} and ${r.step}.`);
       showNeighbours(r.step);
+      showExisting(rest.join(' '));
     } else if (kind === 'brief') {
       process.stdout.write(brief([target, ...rest]));
     } else if (kind === 'pr') {
@@ -1247,6 +1284,7 @@ if (isMain()) {
       const made = step(process.cwd(), target, rest);
       console.log(`Wrote ${made.id}.`);
       showNeighbours(made.id);
+      showExisting(rest.join(' '));
     } else {
       console.log(USAGE);
       process.exitCode = kind ? 1 : 0;

@@ -816,6 +816,28 @@ test('new.mjs step shows the nearest open steps it may repeat', (t) => {
   );
 });
 
+// F-173-T21: a new step or record shows the scripts and skills that may already do it, before another is written.
+test('new.mjs names the existing scripts and skills a new step may repeat', async (t) => {
+  const { existingTools } = await import('./new.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'existing-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'tools'));
+  mkdirSync(join(root, '.claude/skills/tidy'), { recursive: true });
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ scripts: { 'check:names': 'node tools/names.mjs' } }));
+  writeFileSync(join(root, 'tools/names.mjs'), '// Rename every invented widget to its sorted name.\n');
+  writeFileSync(join(root, 'tools/test-names.mjs'), '// Rename widget tests.\n');
+  writeFileSync(
+    join(root, '.claude/skills/tidy/SKILL.md'),
+    '---\nname: tidy\ndescription: Rename invented widget files by hand.\n---\n',
+  );
+  const names = (text) => existingTools(root, text).map((x) => x.name);
+  assert.deepEqual(names('Rename the invented widget names').sort(), [
+    '.claude/skills/tidy/SKILL.md',
+    'tools/names.mjs',
+  ]);
+  assert.deepEqual(names('Publish the release notes'), [], 'one shared word is no match');
+});
+
 // B-153-T01: the reviewed backlog-views publisher allows a pinned action's commit to change (a Dependabot bump), and
 // still refuses any other change to its text; the immutable-action check still wants a full commit.
 test('B-153: check-template accepts a pinned action bump in the publisher, not another change', (t) => {
