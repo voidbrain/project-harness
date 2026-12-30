@@ -24,7 +24,7 @@
 //       a merge and a change of branch (not back to the default one).
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
 // HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge,
-// primary-install, primary-edit, linked-install, heavy-run, fixed-folder), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
+// primary-install, primary-edit, linked-install, heavy-run, fixed-folder, own-notes), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
 // Settings: .harness.json "defaultBranch" when the remote's default cannot be read; "guard.fixedFolders", folders such as
 // a live install ("~/.app") where no agent edits a file, switches the branch or pulls.
 import { execFileSync } from 'node:child_process';
@@ -33,6 +33,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isHeavy, skipsLine } from './heavy.mjs';
+import { badNotes } from './own-notes.mjs';
 import { approval, handedOver, parts, startOf, words, wordsOf } from './shell-words.mjs';
 
 const RULES = {
@@ -56,6 +57,8 @@ const RULES = {
     'each worktree has a node_modules of its own: npm run deps:install (parallel work, "Each worktree installs its own dependencies")',
   'heavy-run':
     'test suites, builds and browser runs go one at a time on a machine (parallel work, "One heavy local run per machine")',
+  'own-notes':
+    'what is decided is written in NERV docs/decisions/standing-decisions.md, or the project\'s docs/decisions, and your own note links to it; a habit that names no project has the line "Own way of working: names no project" (AGENTS, "Work tracking")',
   'fixed-folder':
     'the project keeps this folder as it is and moves it only by its own update (AGENTS; .harness.json "guard.fixedFolders")',
 };
@@ -538,6 +541,10 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
     if (at && !fixed && !allowed('primary-edit', env) && gitIn(dir)('check-ignore', '-q', file) === null)
       found.push(refusal('primary-edit', `this edit of ${file} would change ${at}, the primary checkout`));
   }
+  const mayNote =
+    call.tool_name === 'Bash' && words(String(input.command)).some((w) => approval(w).some((x) => /own-notes/.test(x)));
+  if (!mayNote && !allowed('own-notes', env))
+    for (const [file, why] of badNotes(root, call, env)) found.push(refusal('own-notes', `the note ${file}: ${why}`));
   const path = typeof input.file_path === 'string' ? inside(root, resolve(call.cwd ?? root, input.file_path)) : '';
   if (isArchive(path) && !allowed('archive', env)) {
     const current = existsSync(resolve(root, path)) ? readFileSync(resolve(root, path), 'utf8') : '';

@@ -259,7 +259,18 @@ test('the claim itself is refused for a step that waits for the owner', (t) => {
         },
       },
       'docs/work/profiles.json': { version: 1, profiles: [] },
-      'docs/work/layout.json': { version: 1 },
+      'docs/work/layout.json': { version: 1, segments: [{ records: 'all' }] },
+      'docs/work/records/F-001.md':
+        '# F-001\n\n## Issue\n\nInvented.\n\n## Reproduce\n\nInvented.\n\n## Check\n\nInvented.\n',
+      'docs/work/records/F-001.json': {
+        version: 1,
+        id: 'F-001',
+        kind: 'feature',
+        title: 'Invented',
+        priority: 'P1',
+        opened: '2026-01-02',
+        reviewed: '2026-01-02',
+      },
       'docs/work/tasks/F-001-T01.json': task(more),
     });
     return node(dir, [resolve('core/tools/task-claims.mjs'), 'acquire', '--task', 'F-001-T01', '--owner', 'a']).stderr;

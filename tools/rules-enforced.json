@@ -33,6 +33,7 @@
     "5ebb0938",
     "6d9940fb",
     "bc65caaa",
+    "078a56d3",
     "b2f31896",
     "8edd63a7"
   ],
@@ -176,6 +177,12 @@
       "rule": "**Unsure**: ask the user before editing. Never decide silently.",
       "by": "judgement",
       "who": "the owner"
+    },
+    "078a56d3": {
+      "rule": "NERV first: a decision, rule, document or plan is written in NERV, or in the one",
+      "by": "check",
+      "check": "check:switches",
+      "proof": "harness"
     }
   },
   "prose": [
@@ -1292,16 +1299,6 @@
       "rest": "what the review looked at and whether its findings were answered; an adapted page is not asked",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "e23d46b7": {
-      "rule": "Read before you measure friction or consolidate rules; the agent-behaviour check",
-      "by": "text",
-      "why": "Page scope note explaining when to read rule-review.md and pointing to core/docs/agents/behaviour-checks.md."
-    },
-    "d2dba803": {
-      "rule": "`check:rules` fails when a list item of AGENTS.md or of `docs/agents/areas/*.md`",
-      "by": "check",
-      "check": "tools/check-rules.mjs"
-    },
     "fa99bce3": {
       "rule": "- **A new or reworded rule** gets its answer in `docs/rules-enforced.json` in th",
       "by": "check",
@@ -1349,11 +1346,6 @@
     },
     "551dd7c8": {
       "rule": "The numbers above are examples, not a baseline. Omitted counters are unknown, ne",
-      "by": "judgement",
-      "who": "the agent that does the work, and the reviewer after it"
-    },
-    "45608dba": {
-      "rule": "`.harness/friction.jsonl` is append-only local data, ignored by default. It live",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
@@ -3223,11 +3215,6 @@
       "by": "text",
       "why": "It says where the answer stands, or what is not read"
     },
-    "50a8cb83": {
-      "rule": "`check:rules` fails too when a paragraph, list item or table row of a procedure",
-      "by": "check",
-      "check": "tools/check-rules.mjs"
-    },
     "06e5b699": {
       "rule": "- `{ \"by\": \"judgement\", \"who\": \"the reviewer of the pull request\" }`: a named ro",
       "by": "check",
@@ -3235,11 +3222,6 @@
     },
     "e9478d55": {
       "rule": "- `{ \"by\": \"text\", \"why\": \"it explains a word\" }`: not an instruction.",
-      "by": "check",
-      "check": "tools/check-rules.mjs"
-    },
-    "5c63ea92": {
-      "rule": "- An instruction that nobody checks and nobody judges is removed. `{ \"by\": \"open",
       "by": "check",
       "check": "tools/check-rules.mjs"
     },
@@ -3305,6 +3287,31 @@
       "by": "check",
       "check": "tools/check-freshness.mjs",
       "rest": "a linked worktree or a branch at work: there it only warns, and whose the branch is",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
+    "7bbbe5a4": {
+      "rule": "Read before you measure friction or consolidate rules; the agent-behaviour check",
+      "by": "text",
+      "why": "Page scope note explaining when to read rule-review.md and pointing to core/docs/agents/behaviour-checks.md."
+    },
+    "dccc5b5f": {
+      "rule": "`check:rules` fails too when a paragraph, list item or table row of a procedure",
+      "by": "check",
+      "check": "tools/check-rules.mjs"
+    },
+    "7f10e9f9": {
+      "rule": "`check:rules` fails when a list item of AGENTS.md or of `docs/agents/areas/*.md`",
+      "by": "check",
+      "check": "tools/check-rules.mjs"
+    },
+    "79a6346b": {
+      "rule": "- An instruction that nobody checks or judges is removed. `{ \"by\": \"open\", \"why\":",
+      "by": "check",
+      "check": "tools/check-rules.mjs"
+    },
+    "676fe309": {
+      "rule": "`.harness/friction.jsonl` is append-only local data, ignored by default. It live",
+      "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     }
   }

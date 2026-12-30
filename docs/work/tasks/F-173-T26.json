@@ -9,13 +9,18 @@
     "The owner, 2026-12-29: \"already exists only as text, any other?\" 88 more, each with the check it needs in its \"why\" (tools/rules-enforced.json, \"procedures\")",
     "First those that already cost something: a step or record that only warns, an audit without its manifest, a rule change without its behaviour run, leftovers of merged branches; then workflows, records and pages",
     "Each check has a test that breaks the rule; judgement only when no script can tell; the number goes down in every release and never up",
-    "The breaking fixtures: tools/test-instructions.mjs, tools/test-instruction-tools.mjs, tools/test-due.mjs, tools/test-heavy.mjs"
+    "The breaking fixtures: tools/test-instructions.mjs, tools/test-instruction-tools.mjs, tools/test-due.mjs, tools/test-heavy.mjs",
+    "A check that sees only a part says so: `rest` and `who` stand beside it, and check:rules counts it apart. Of the 88: 43 checked in full, 42 in part, 2 judged by the reviewer, 1 removed",
+    "NERV first (owner, 2026-12-30): an assistant's own note links to the decision; the guard refuses one that does not (tools/own-notes.mjs; tools/test-own-notes.mjs)"
   ],
   "dependsOn": [],
   "resources": [
     "core/tools/rules-enforced.json",
     "core/tools/**",
-    "tools/**"
+    "tools/**",
+    "contract:agents-md",
+    "AGENTS.md",
+    "core/AGENTS.md"
   ],
   "capabilities": [
     "bounded-edit"
