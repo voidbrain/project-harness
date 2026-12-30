@@ -1,5 +1,5 @@
 {
-  "version": "18.3.0",
+  "version": "18.4.0",
   "core": [
     "core/.claude/agents/design-reviewer.md",
     "core/.claude/agents/mechanical-reviewer.md",
@@ -85,6 +85,7 @@
     "core/tools/quiet-reporter.mjs",
     "core/tools/reconcile-draft.mjs",
     "core/tools/reconcile-preview.mjs",
+    "core/tools/repair-lines.mjs",
     "core/tools/rule-load.mjs",
     "core/tools/rules-enforced.json",
     "core/tools/shell-words.mjs",
@@ -235,8 +236,9 @@
     "core/tools/quiet-reporter.mjs": "71cdf4eaa2601795",
     "core/tools/reconcile-draft.mjs": "06cf21d827e0c391",
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
+    "core/tools/repair-lines.mjs": "6927bc16f2701788",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "69d4f50d003b7332",
+    "core/tools/rules-enforced.json": "465bc91e5dbec607",
     "core/tools/shell-words.mjs": "2c1d9521d3023134",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",

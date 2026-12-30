@@ -10,7 +10,8 @@ const good = {
   Cause: 'Measured: the basket sums its rows and then the discount rows again (cart.total, line 40).',
   Repair: 'The total sums rows once; the test covers a basket of one, two and none.',
   'If it fails': 'Revert the commit; stop after 2 tries; the release lead role is told.',
-  Proof: 'In the pull request: the cart owner role runs the real basket by Friday; the record closes with what was seen.',
+  Proof:
+    'In the pull request: the cart owner role runs the real basket by Friday; the record closes with what was seen.',
   'Looked for elsewhere': 'Searched the orders and invoices code for the same sum: 3 places found, all repaired here.',
   'Kept away by': 'a check: check-totals refuses a sum that counts a row twice.',
 };

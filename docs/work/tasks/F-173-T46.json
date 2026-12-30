@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "The eight lines of a repair: cause, repair, looked for everywhere, kept away by, in one page with one reader",
   "goal": "A repaired fault does not come back in another place or another project",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 40 of 45 kinds of the solution's core and 28 records of the other projects came back, mostly because the repair and its test cover only the place that broke",
     "Owner 2026-12-30: \"see there is a problem -> find cause -> solve -> check if already / other projects -> think if needs / can apply a permanent solution: a check, script, a rule, a procedure ... this is what i think continous improvement\". These are the loop, the order of the answers and not of the commits (the failing test still comes first), for every trouble and not only for a bug record: a repair made in passing, a finding of a role, a queue that stood, a word of the owner that something is wrong",
@@ -12,7 +12,8 @@
     "Owner 2026-12-30: \"my ci loop must also ask who handles it, what in case of fail, etc\". A trouble without a name is a hole and red in the table of roles (nerv F-256-T51).",
     "The owner ordered it on 29 December (\"a repair closes the door\"); this is what enforces the \"everywhere\"",
     "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
-    "The eight lines are read by one reader, core/tools/repair-lines.mjs, which the checks of F-173-T55, F-173-T57 and F-173-T58 use: it names each line that is missing, empty or without what it asks. Test: tools/test-repair-lines.mjs"
+    "The eight lines are read by one reader, core/tools/repair-lines.mjs, which the checks of F-173-T55, F-173-T57 and F-173-T58 use: it names each line that is missing, empty or without what it asks. Test: tools/test-repair-lines.mjs",
+    "2026-12-30, Implemented: reader core/tools/repair-lines.mjs with tools/test-repair-lines.mjs (failing test committed first), rule in pull-requests.md, Proof wording in review.md. Left: an independent reader approves the rule; the checks of F-173-T55, T57, T58 use the reader."
   ],
   "dependsOn": [],
   "resources": [
