@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join, posix, sep } from 'node:path';
 import { architectureProblems, architectureTouched, couplingsTouched, describe, plan } from './impact-map.mjs';
-import { due, unnamed } from './due.mjs';
+import { due, elsewhere, unnamed, unsettled } from './due.mjs';
 
 const github = process.argv.includes('--github');
 // Quiet by default: findings, then one line for the maintenance evidence; --verbose prints its full JSON.
@@ -207,10 +207,10 @@ else if (live) {
     if (evidenceOnly(hash, '|work/')) continue;
     merged.push(pr);
     const naming = steps.filter((t) => (t.prs ?? []).some((p) => String(p.pr) === pr));
-    const open = naming.filter((t) => ['planned', 'ready'].includes(t.status)).map((t) => t.id);
+    const open = unsettled(naming, pr);
     if (open.length)
       warn(
-        `Merged #${pr} names open step ${open.join(', ')}: mark ${open.length > 1 ? 'each' : 'it'} implemented, or record why it stays open.`,
+        `Merged #${pr} names open step ${open.join(', ')}: mark ${open.length > 1 ? 'each' : 'it'} implemented, or say why it stays open in its history ({ date, text, pr: ${pr} }).`,
       );
     else if (!naming.length && !history.some((e) => String(e?.train) === pr) && !names(recordText, pr))
       warn(`Merged #${pr} is named by no step or record: name it in the step it implements.`);
@@ -309,7 +309,7 @@ const merged =
     .filter((b) => b && b !== `origin/${branch}` && !/^origin\/HEAD\b/.test(b)) ?? [];
 if (merged.length)
   warn(
-    `Merged branches are still on the remote (${merged.join(', ')}): delete them (git push origin --delete <branch>) and their local branches and worktrees.`,
+    `Merged branches are still on the remote (${merged.join(', ')}): delete only those you made (git push origin --delete <branch>) with their local branches and worktrees; ask about the others.`,
   );
 // B-163: worktrees (never the primary one) with nothing uncommitted whose branch is merged into the default branch,
 // not on its first-parent line (a fresh worktree from main is), or whose upstream is gone from origin. Removing a
@@ -330,7 +330,7 @@ const leftTrees = (git('worktree', 'list', '--porcelain') ?? '')
   });
 if (leftTrees.length)
   warn(
-    `Worktrees of merged or deleted branches, with nothing uncommitted: ${leftTrees.map((w) => `${w.worktree} (${w.branch.replace(/^refs\/heads\//, '')})`).join(', ')}: remove them (git worktree remove <path>, then git branch -d <branch>; ignored files such as node_modules go with the worktree).`,
+    `Worktrees of merged or deleted branches, with nothing uncommitted: ${leftTrees.map((w) => `${w.worktree} (${w.branch.replace(/^refs\/heads\//, '')})`).join(', ')}: remove only those you made, ask about the others (git worktree remove <path>, then git branch -d <branch>; ignored files such as node_modules go with the worktree).`,
   );
 
 // 3. what this branch changes, against the default branch (committed or not): harness files and the impact map
@@ -954,7 +954,7 @@ if (!notes.length && !infos.length && !errors.length)
       : `Fresh: backlog reconciled against current ${branch}; last audit ${last} (${days} day(s) ago).`,
   );
 for (const n of notes) console.log(github ? `::warning title=Backlog freshness::${n}` : `! ${n}`);
-if (due(notes).length) process.exitCode = 1;
+if (due(notes, process.env, { linked: elsewhere(git, branch) }).length) process.exitCode = 1;
 if ((notes.length || errors.length) && !verbose)
   console.log(
     `Freshness: ${notes.length + errors.length} finding(s) above; act on each (--verbose also prints the maintenance JSON).`,

@@ -695,7 +695,7 @@ if (a[0] === 'pr' && a[1] === 'list') {
     FRESHNESS_TODAY: new Date().toISOString().slice(0, 10),
     PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
   }).out;
-  assert.match(out, /^! Merged #2 names open step F-001-T01: mark it implemented, or record why it stays open\.$/m);
+  assert.match(out, /^! Merged #2 names open step F-001-T01: mark it implemented, or say why it stays open in its/m);
   assert.match(out, /^! Merged #3 is named by no step or record: name it in the step it implements\.$/m);
   assert.match(
     out,

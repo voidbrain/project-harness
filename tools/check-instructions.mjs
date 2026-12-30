@@ -3,7 +3,8 @@
 // workflows) and instruction-records.mjs (records and steps). Offline: it reads the files and one comparison with the
 // default branch. A rule is one of two kinds:
 //   change   refuses what this branch does: nothing that was there before is judged
-//   counted  what stands today is in docs/instruction-counts.json ({ "<rule>": { "<file>": n } }) and only goes down
+//   counted  what stands today is in docs/instruction-counts.json ({ "<rule>": { "<file>": n } }). No file's count goes
+//            up; one that went down is a warning, so finishing work never needs that list
 //     node tools/check-instructions.mjs [--write]   --write takes in a rule the list does not have yet, else only lowers
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -42,6 +43,12 @@ export function project(root, stamp = parse(readFileSync(join(root, '.harness.js
     const status = lines('diff', '--name-status', '--no-renames', '--relative', '-z', base);
     for (let i = 0; i + 1 < status.length; i += 2) changed.set(status[i + 1], status[i][0]);
     for (const f of lines('ls-files', '-z', '--others', '--exclude-standard')) changed.set(f, 'A');
+  }
+  // where a file that moved came from, so that its count goes with it
+  const moved = new Map();
+  if (base) {
+    const list = lines('diff', '--name-status', '--find-renames', '--diff-filter=R', '--relative', '-z', base);
+    for (let i = 0; i + 2 < list.length; i += 3) moved.set(list[i + 2], list[i + 1]);
   }
   // every changed file as it was, in one git process
   const before = new Map();
@@ -90,6 +97,7 @@ export function project(root, stamp = parse(readFileSync(join(root, '.harness.js
     base,
     files,
     changed,
+    moved,
     read,
     was,
     parse,
@@ -108,16 +116,19 @@ export function project(root, stamp = parse(readFileSync(join(root, '.harness.js
   };
 }
 
-/** What the rules find: refused at once, and counted per rule and file. A finding is [file, what is wrong, n = 1]. */
+/** What the rules find: refused at once, and counted per rule and file. A finding is [file, what is wrong, n = 1]; the
+ * third is 'warn' for one that this branch may leave to somebody else. */
 export function findings(here, rules = RULES) {
   const refused = [],
+    warned = [],
     counts = {},
     says = {};
   for (const { name, counted, find } of rules) {
     if (!counted && !here.base) continue; // nothing to compare with: check:rules says so in CI
     const found = find(here);
     if (!found) continue; // it could not look here; in CI it says so
-    if (!counted) refused.push(...found.map(([file, what]) => `${file}: ${what} [${name}]`));
+    if (!counted)
+      for (const [file, what, how] of found) (how === 'warn' ? warned : refused).push(`${file}: ${what} [${name}]`);
     else {
       counts[name] = {};
       for (const [file, what, n = 1] of found) {
@@ -126,48 +137,58 @@ export function findings(here, rules = RULES) {
       }
     }
   }
-  return { refused, counts, says };
+  return { refused, warned, counts, says };
 }
 
-const sum = (files) => Object.values(files ?? {}).reduce((a, n) => a + n, 0);
-/** Counts against the list here and the default branch's: more than listed, less than listed, and a list that rose. */
-export function settle(root, counts, says, onMain, { write = false, command = 'check-instructions.mjs' } = {}) {
+const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
+/** Counts against the list here and the default branch's, file by file, so a new breach never hides behind a repaired
+ * one: more than listed, and a list that rose. Less than listed goes to `warn`. `moved`: new path to old path. */
+export function settle(root, counts, says, onMain, { write = false, warn = () => {}, moved = new Map() } = {}) {
   const path = join(root, COUNTS);
   const listed = existsSync(path) ? (parse(readFileSync(path, 'utf8')) ?? {}) : {};
   const problems = [];
   for (const [rule, files] of Object.entries(counts)) {
     const known = listed[rule];
-    if (write && known && sum(files) > sum(known))
-      problems.push(`${rule}: ${sum(files)} here, ${sum(known)} listed: --write only lowers, repair what is new`);
-    else if (write) listed[rule] = Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1)));
-    const may = listed[rule] ?? {};
+    const may = (list, file) => list[file] ?? list[moved.get(file)] ?? 0;
+    if (write)
+      listed[rule] = sorted(
+        Object.fromEntries(
+          Object.entries(files)
+            .map(([file, n]) => [file, known ? Math.min(n, may(known, file)) : n])
+            .filter(([, n]) => n > 0),
+        ),
+      );
+    const list = listed[rule] ?? {};
     for (const [file, n] of Object.entries(files))
-      if (n > (may[file] ?? 0))
+      if (n > may(list, file))
         problems.push(
-          `${file}: ${[...new Set(says[`${rule} ${file}`])].slice(0, 3).join('; ')}${may[file] ? ` (${n}, ${may[file]} allowed)` : ''} [${rule}]`,
+          `${file}: ${[...new Set(says[`${rule} ${file}`])].slice(0, 3).join('; ')}${may(list, file) ? ` (${n}, ${may(list, file)} allowed)` : ''} [${rule}]`,
         );
-    for (const [file, n] of Object.entries(may))
-      if (n > (files[file] ?? 0))
+    const to = new Map([...moved].map(([now, was]) => [was, now]));
+    for (const [file, n] of Object.entries(list)) {
+      const now = files[file] ?? files[to.get(file)] ?? 0;
+      if (n > now)
+        warn(`${COUNTS}: ${rule}: ${file} has ${now} now, ${n} listed: node tools/check-instructions.mjs --write`);
+      if (onMain?.[rule] && n > may(onMain[rule], file))
         problems.push(
-          `${COUNTS}: ${rule}: ${file} has ${files[file] ?? 0} now, ${n} listed: node tools/${command} --write`,
+          `${COUNTS}: ${rule}: ${file} rose from ${may(onMain[rule], file)} to ${n}: a count only goes down`,
         );
-    if (onMain?.[rule] && sum(may) > sum(onMain[rule]))
-      problems.push(`${COUNTS}: ${rule} rose from ${sum(onMain[rule])} to ${sum(may)}: it only goes down`);
+    }
   }
-  if (write)
-    writeFileSync(
-      path,
-      `${JSON.stringify(Object.fromEntries(Object.entries(listed).sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)}\n`,
-    );
+  if (write) {
+    for (const rule of Object.keys(listed)) if (!RULES.some((r) => r.name === rule && r.counted)) delete listed[rule];
+    writeFileSync(path, `${JSON.stringify(sorted(listed), null, 2)}\n`);
+  }
   return problems;
 }
 
-/** All of it for one project: what check:rules prints. */
-export function instructionProblems(root, stamp, options) {
+/** All of it for one project: what check:rules refuses; `warn` gets what it only says. */
+export function instructionProblems(root, stamp, options = {}) {
   const here = project(root, stamp);
-  const { refused, counts, says } = findings(here);
+  const { refused, warned, counts, says } = findings(here);
+  for (const w of warned) options.warn?.(w);
   const onMain = here.base ? parse(here.was(COUNTS) ?? '') : null;
-  return [...refused, ...settle(root, counts, says, onMain, options)];
+  return [...refused, ...settle(root, counts, says, onMain, { ...options, moved: here.moved })];
 }
 
 const direct = (() => {
@@ -179,7 +200,10 @@ const direct = (() => {
 })();
 if (direct) {
   const root = fileURLToPath(new URL('..', import.meta.url));
-  const problems = instructionProblems(root, undefined, { write: process.argv.includes('--write') });
+  const problems = instructionProblems(root, undefined, {
+    write: process.argv.includes('--write'),
+    warn: (w) => console.log(`! ${w}`),
+  });
   if (problems.length) {
     console.error(problems.join('\n'));
     console.error(`${problems.length} instruction(s) not followed (docs/agents/rule-review.md).`);

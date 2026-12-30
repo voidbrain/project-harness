@@ -3,7 +3,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pullProblems } from '../core/tools/check-pr-record.mjs';
@@ -250,6 +259,7 @@ test('the claim itself is refused for a step that waits for the owner', (t) => {
         },
       },
       'docs/work/profiles.json': { version: 1, profiles: [] },
+      'docs/work/layout.json': { version: 1 },
       'docs/work/tasks/F-001-T01.json': task(more),
     });
     return node(dir, [resolve('core/tools/task-claims.mjs'), 'acquire', '--task', 'F-001-T01', '--owner', 'a']).stderr;
@@ -298,4 +308,13 @@ test('check:rules runs the instructions, refuses a breach and prints a warning',
   r = tooled(dir);
   assert.match(r.stderr, /2026-01-05\.md: the report lacks .*\[review-report\]/);
   assert.equal(r.status, 1);
+});
+
+test('the maintenance workflow runs the Node version of the project that copied it', (t) => {
+  const text = readFileSync('core/.github/workflows/maintenance.yml', 'utf8');
+  assert.doesNotMatch(text, /node-version: *['"]?\d/);
+  const [, script] = /node -p "(.*?)"\)/.exec(text);
+  const version = (pkg) => node(folder(t, { 'package.json': pkg }), ['-p', script]).stdout.trim();
+  assert.equal(version({ engines: { node: '>=24' } }), '>=24');
+  assert.equal(version({}), '22');
 });

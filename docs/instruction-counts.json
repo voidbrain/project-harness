@@ -9,7 +9,6 @@
     "README.md": 1
   },
   "full-marker": {},
-  "human-line-link": {},
   "impact-page": {},
   "mock-named": {},
   "mock-owner-check": {},
@@ -20,19 +19,7 @@
   "planner-step": {},
   "printed-token": {},
   "record-links": {},
-  "record-of-closed-steps": {
-    "docs/work/records/B-220.json": 1,
-    "docs/work/records/B-223.json": 1,
-    "docs/work/records/B-227.json": 1,
-    "docs/work/records/B-228.json": 1,
-    "docs/work/records/B-231.json": 1,
-    "docs/work/records/B-232.json": 1,
-    "docs/work/records/B-233.json": 1,
-    "docs/work/records/B-235.json": 1,
-    "docs/work/records/F-169.json": 1
-  },
   "record-size": {},
   "skill-source": {},
-  "step-area": {},
-  "verification-method": {}
+  "step-area": {}
 }

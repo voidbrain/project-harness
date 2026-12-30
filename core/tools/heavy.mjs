@@ -146,10 +146,12 @@ function whose(run) {
   const [from, to] = [Date.parse(run.since) - CLOCK, run.until + CLOCK];
   return workers.some(([, , began]) => at(began) >= from && at(began) <= to) ? 'ours' : 'other';
 }
+let blind = 0; // the group of a run over its time, when nobody can say whose it is
 /** Ends what a run over its time left working; false when it goes on and nobody can say whose it is: then we wait. */
 async function end(run) {
   if (process.platform === 'win32' || !run?.group || !alive(-run.group)) return true;
   const group = whose(run);
+  blind = group === 'unknown' ? run.group : 0;
   if (group !== 'ours') return group === 'other';
   for (const signal of ['SIGTERM', 'SIGKILL']) {
     try {
@@ -274,6 +276,7 @@ async function main(argv) {
         process.exit(128 + constants.signals[signal]);
       });
     const still = watcher();
+    let since = 0; // since when the only thing in the way is a group that this session cannot look at
     for (let said = ''; ; await wait(TURN)) {
       touch(join(root, 'line', ticket));
       // one that stands still is passed; it has its place again when it goes on
@@ -285,6 +288,18 @@ async function main(argv) {
       if (before <= 0 && (await take(root, run, silent))) {
         mine = true;
         break;
+      }
+      if (blind && !since) {
+        since = Date.now();
+        console.error(
+          `This session cannot read ps, so it cannot tell whose process group ${blind} is, left by a run over its time. It waits ${minutes} minutes at most: look with "ps -o pid,lstart,command -g ${blind}" in a terminal, and end it when it is a run that was left.`,
+        );
+      } else if (!blind) since = 0;
+      if (since && Date.now() - since > minutes * 60_000) {
+        leave();
+        console.error(`Not run: process group ${blind} still works, and nobody could say whose it is.`);
+        process.exitCode = 75;
+        return;
       }
       const now = running(root),
         say = `${now?.pid} ${before}`;

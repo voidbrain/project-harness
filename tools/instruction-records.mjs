@@ -3,8 +3,12 @@
 // `asks` are the instructions a rule answers (tools/rules-enforced.json, "procedures").
 const DONE = ['verified', 'closed'];
 const OPEN = ['planned', 'ready'];
-const done = (t) => DONE.includes(t?.status);
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
+// a bot closes a step on its green merge: it knows no hours, and may change nothing but the step
+const byBot = (t) =>
+  /derived closing|closed by NERV \(closing sweep\)/i.test(`${t.effort?.basis} ${(t.acceptance ?? []).join(' ')}`);
+// the failing test comes first: its commit says so with its prefix, or in these words
+const FIRST = /^test(?:\([^)]*\))?!?:|\bfailing first\b/i;
 const day = (text) => /\b20\d\d-\d\d-\d\d\b/.test(text);
 /** Each step file this branch adds or changes: as it was (null for a new one) and as it is. */
 const steps = (here) =>
@@ -120,18 +124,6 @@ export const RECORDS = [
     },
   },
   {
-    name: 'verification-method',
-    asks: ['edce509b'],
-    counted: true,
-    find: (here) =>
-      recordFiles(here).flatMap((f) => {
-        const cell = /^\| Verification \| *(.*?) *\|$/m.exec(here.read(f))?.[1] ?? '';
-        return /^\W*Pending\b[^;]*;.*\bpassed\b/i.test(cell)
-          ? [[f, 'Verification is pending and passed at once: one entry per method, the latest']]
-          : [];
-      }),
-  },
-  {
     name: 'record-links',
     asks: ['b4221189', '07bd4445'],
     counted: true,
@@ -151,23 +143,21 @@ export const RECORDS = [
     },
   },
   {
-    name: 'human-line-link',
-    asks: ['74b346b7'],
-    counted: true,
-    find: (here) =>
-      recordFiles(here)
-        .filter((f) => /^🧑 \*\*→ Human action required: (?:Procedure|Both|Decision)\*\*(?!.*\]\()/m.test(here.read(f)))
-        .map((f) => [f, 'the human-action line links no page with the steps or the options']),
-  },
-  {
+    // what was so before is work-items check's to name: a warning, for two pull requests can each close one of the last two
     name: 'record-of-closed-steps',
     asks: ['e59b0299'],
-    counted: true,
     find: (here) => {
       const of = Map.groupBy(here.tasks, (t) => t.parent);
+      const closed = steps(here).filter(({ was, is }) => is.status === 'closed' && was?.status !== 'closed');
       return here.records
         .filter((r) => of.get(r.id)?.every((t) => t.status === 'closed'))
-        .map((r) => [r.file, 'every step is closed, and the record is open: close it, or add the step that is left']);
+        .map((r) => [r, closed.filter(({ is }) => is.parent === r.id)])
+        .filter(([, here]) => here.length)
+        .map(([r, here]) => [
+          r.file,
+          'every step is closed, and the record is open: close it, or add the step that is left',
+          here.every(({ is }) => byBot(is)) ? 'warn' : 'refuse',
+        ]);
     },
   },
   {
@@ -179,12 +169,12 @@ export const RECORDS = [
           .filter((k) => was?.effort?.[k] !== undefined && was.effort[k] !== is.effort?.[k])
           .map((k) => [file, `effort.${k} was ${was.effort[k]} and is ${is.effort?.[k] ?? 'gone'}: set once`]);
         const e = is.effort ?? {};
-        // the live index closes on green merges and knows no hours: its line says so
         const told =
           e.actualAgentHours !== undefined ||
           e.actualDays !== undefined ||
-          /No actual:|cancel|supersed|derived closing/i.test(`${e.basis} ${(is.acceptance ?? []).join(' ')}`);
-        if (is.status === 'closed' && was && !done(was) && is.effort && !told)
+          byBot(is) ||
+          /No actual:|cancel|supersed/i.test(`${e.basis} ${(is.acceptance ?? []).join(' ')}`);
+        if (is.status === 'closed' && was && was.status !== 'closed' && is.effort && !told)
           out.push([
             file,
             'closed without what it took: effort.actualAgentHours, or "No actual: <reason>" in its basis',
@@ -219,8 +209,8 @@ export const RECORDS = [
         const named = (text.match(/[\w@./-]+\.[cm]?[jt]sx?\b/g) ?? []).filter((p) => isTest(p) && here.changed.has(p));
         const touching = commits.filter((c) => named.some((p) => c.files.includes(p)));
         // a commit that says it is the failing test may touch a page the test needs
-        const first = (c) => !c.files.some(code) || /^test\b|\bfail/i.test(c.subject);
-        const said = commits.some((c) => c.subject.includes(is.parent) && /^test\b|\bfail/i.test(c.subject));
+        const first = (c) => !c.files.some(code) || FIRST.test(c.subject);
+        const said = commits.some((c) => c.subject.includes(is.parent) && FIRST.test(c.subject));
         return !touching.length || said || touching.some(first)
           ? []
           : [[file, `${is.id}: ${named[0]} came with its repair: commit the failing test first, on its own`]];
@@ -291,10 +281,7 @@ export const RECORDS = [
     find: (here) =>
       here.tasks
         .filter((t) => OPEN.includes(t.status))
-        .map((t) => [
-          t,
-          (t.resources ?? []).filter((r) => /^(?:docs|src|tests?|docs\/work\/(?:records|tasks))\/\*\*$/.test(r)),
-        ])
+        .map((t) => [t, (t.resources ?? []).filter((r) => /^(?:[^/*:]+|docs\/work\/(?:records|tasks))\/\*\*$/.test(r))])
         .filter(
           ([t, broad]) => broad.length && !words(/Whole folder:([^\n]*)/.exec((t.escalation ?? []).join('\n'))?.[1], 3),
         )

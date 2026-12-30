@@ -2,9 +2,9 @@
 // off turns a test red; and what the independent review of #750 asked. Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { COUNTS, instructionProblems, settle } from '../core/tools/check-instructions.mjs';
 import {
   BASE,
@@ -20,7 +20,6 @@ import {
   names,
   problems,
   put,
-  record,
   step,
 } from './instructions-fixture.mjs';
 

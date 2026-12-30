@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { COUNTS, RULES, instructionProblems, settle } from '../core/tools/check-instructions.mjs';
+import { COUNTS, RULES, instructionProblems } from '../core/tools/check-instructions.mjs';
 import { bareLengths, untrackedReads } from '../angular/tools/instruction-angular.mjs';
 import {
   BASE,
@@ -36,12 +36,10 @@ const CASES = {
   ],
   'note-in-its-file': [{ [`${R}/F-001.md`]: '# F-001\n\n## Notes\n\n2026-01-03: more.\n\n2026-01-02: opened.\n' }],
   'record-size': [{ [`${R}/F-001.md`]: `# F-001\n\n${'word '.repeat(1400)}\n` }],
-  'verification-method': [{ [`${R}/F-001.md`]: '| Verification | Pending the browser; unit tests passed |\n' }],
   'record-links': [
     { [`${R}/F-001.md`]: '# F-001\n\n[gone](gone.md)\n' },
     { [`${R}/F-001.md`]: '\n| a | b |\n\ntext\n' },
   ],
-  'human-line-link': [{ [`${R}/F-001.md`]: '# F-001\n\n🧑 **→ Human action required: Decision** choose one\n' }],
   'record-of-closed-steps': [
     { [`${T}/F-001-T01.json`]: step('F-001-T01', { ...effort({ actualAgentHours: 1 }), status: 'closed' }) },
   ],
@@ -209,13 +207,12 @@ test('what stood before is counted, only goes down, and a new rule is taken in o
   assert.deepEqual(instructionProblems(dir, undefined, { write: true }), []);
   assert.deepEqual(JSON.parse(readFileSync(join(dir, COUNTS), 'utf8'))['own-folder-path'], { 'docs/a.md': 2 });
   assert.deepEqual(instructionProblems(dir), []);
+  const warnings = [];
   put(dir, { 'docs/a.md': `${HOME}x\n` });
-  assert.match(instructionProblems(dir).join(), /has 1 now, 2 listed: node tools\/check-instructions\.mjs --write/);
+  assert.deepEqual(instructionProblems(dir, undefined, { warn: (w) => warnings.push(w) }), []);
+  assert.match(warnings.join(), /has 1 now, 2 listed: node tools\/check-instructions\.mjs --write/);
   put(dir, { 'docs/a.md': `${HOME}x\n`.repeat(3) });
-  assert.match(instructionProblems(dir, undefined, { write: true }).join(), /--write only lowers/);
-  // a list that rose against main is refused, whoever wrote it
-  const rose = settle(dir, { r: { a: 2 } }, {}, { r: { a: 1 } }, {});
-  assert.match(rose.join(), /a: .*\[r\]/);
+  assert.match(instructionProblems(dir, undefined, { write: true }).join(), /\(3, 2 allowed\) \[own-folder-path\]/);
 });
 
 test('an effect reads its signals before a guard', () => {

@@ -72,6 +72,12 @@ export function workflow(text) {
   });
   return { text: lines.join('\n'), events: triggers(lines), on, jobs };
 }
+/** The jobs a job waits on. */
+const needs = ({ head }) =>
+  /^\s+needs:[ \t]*(.*(?:\n\s+-[ \t].*)*)/m
+    .exec(head)?.[1]
+    .replace(/#.*$/gm, '')
+    .match(/[\w-]*\w[\w-]*/g) ?? [];
 const workflows = (here) =>
   here.files
     .filter((f) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(f))
@@ -83,7 +89,7 @@ const running = (flow, tool) =>
   );
 
 const ID = /(?<![\w/:#.-])[BF]-\d{3}(?:-T\d{2})?\b/g;
-const TOP = ['README.md', 'docs/README.md', 'docs/INSTALL.md', 'docs/STYLE-GUIDE.md'];
+const TOP = ['README.md', 'docs/README.md', 'docs/INSTALL.md'];
 // names that stand for anybody: an example, a runner, a container
 const ANYBODY =
   /^(?:you|your-?name|user(?:name)?|name|me|someone|somebody|example|runner|node|pi|ubuntu|app|git|linuxbrew|shared|test(?:er)?|dev|fixture|owner|pilot|db|day|ada|alice|bob|invented|x+|\.+|<.*|\$.*|\{.*|\*.*|\[.*|\(.*|\\.*)$/i;
@@ -224,6 +230,7 @@ export const PAGES = [
     asks: ['a93e2fbd'],
     counted: true,
     find: (here) =>
+      // the style guide is a reference that people search, no page to enter by
       TOP.filter((f) => here.files.includes(f))
         .map((f) => [f, here.read(f).trimEnd().split('\n').length - 200])
         .filter(([, over]) => over > 0)
@@ -234,26 +241,24 @@ export const PAGES = [
     asks: ['5210a3f5'],
     counted: true,
     find: (here) =>
-      TOP.slice(0, 3)
-        .filter((f) => here.files.includes(f))
-        .flatMap((f) => {
-          const text = here
-            .read(f)
-            .split('<!--')
-            .map((part, i) => (i ? part.split('-->').slice(1).join('-->') : part))
-            .join('')
-            .replace(/```[\s\S]*?```/g, '');
-          return [
-            ...(text.match(ID) ?? []).map((id) => [
-              f,
-              `it names ${id}: a guide says what is there, the backlog what is planned`,
-            ]),
-            ...(text.match(/^.*\b(?:not yet (?:shipped|built|available)|coming soon)\b.*$/gim) ?? []).map((l) => [
-              f,
-              `it lists what is not there yet: ${l.trim().slice(0, 50)}`,
-            ]),
-          ];
-        }),
+      TOP.filter((f) => here.files.includes(f)).flatMap((f) => {
+        const text = here
+          .read(f)
+          .split('<!--')
+          .map((part, i) => (i ? part.split('-->').slice(1).join('-->') : part))
+          .join('')
+          .replace(/```[\s\S]*?```/g, '');
+        return [
+          ...(text.match(ID) ?? []).map((id) => [
+            f,
+            `it names ${id}: a guide says what is there, the backlog what is planned`,
+          ]),
+          ...(text.match(/^.*\b(?:not yet (?:shipped|built|available)|coming soon)\b.*$/gim) ?? []).map((l) => [
+            f,
+            `it lists what is not there yet: ${l.trim().slice(0, 50)}`,
+          ]),
+        ];
+      }),
   },
   {
     name: 'own-folder-path',
@@ -283,7 +288,10 @@ export const PAGES = [
         if (name === 'apply-harness' && !here.template)
           return [[f, 'a copy of the harness skill goes stale: read it in the harness']];
         // a skill that is somebody else's: it names a package, a repository or an address it comes from
-        const from = /^\s*(?:source|upstream|homepage|repository):\s*\S+/im.exec(text.split(/^---$/m)[1] ?? '')?.[0];
+        // or it has its user install a package of one version
+        const from =
+          /^\s*(?:source|upstream|homepage|repository):\s*\S+/im.test(text.split(/^---$/m)[1] ?? '') ||
+          /\b(?:npx|npm (?:i|install|exec|x)|pnpm (?:add|dlx)|pip3? install)\b[^\n]*[\w/-]+(?:@|==)\d+\.\d/.test(text);
         if (!from) return [];
         const review = here.files
           .filter((g) => /^docs\/(?:agents|reviews)\/.*\.md$/.test(g) && here.read(g).includes(name))
@@ -412,11 +420,12 @@ export const PAGES = [
   },
   {
     name: 'full-marker',
-    asks: ['4dcd8ada', '6485c7d3', 'a120e2f8'],
+    asks: ['4dcd8ada', '6485c7d3', 'a120e2f8', 'c711baa7'],
     counted: true,
     find: (here) => {
       const full = here.stamp.verification?.fullJob;
-      return workflows(here).flatMap((flow) => {
+      const flows = workflows(here);
+      return flows.flatMap((flow) => {
         const { file, text, jobs } = flow;
         const out = [];
         const group =
@@ -436,10 +445,33 @@ export const PAGES = [
         );
         if (marker) {
           const all = `${marker.head}\n${marker.steps.join('\n')}`;
-          if (!/\bneeds:/.test(marker.head))
-            out.push([file, `${full} waits on no job, so it says nothing about the full suite`]);
-          if (/if:.*always\(\)/.test(marker.head) && !/needs\.[\w*-]+\.result|toJSON\(needs\)/.test(all))
-            out.push([file, `${full} runs always() and never reads the results of the jobs it stands for`]);
+          const of = new Map(jobs.map((j) => [j.name, needs(j)]));
+          const under = (name, seen = new Set()) => {
+            for (const n of of.get(name) ?? []) if (!seen.has(n)) under(n, seen.add(n));
+            return seen;
+          };
+          const covered = under(marker.name);
+          if (!covered.size) out.push([file, `${full} waits on no job, so it says nothing about the full suite`]);
+          // a job after it, or one that only stands for the same jobs, has nothing of its own to say
+          const stands = (j) =>
+            needs(j).length &&
+            needs(j).every((n) => covered.has(n)) &&
+            /needs\.[\w*-]+\.result/.test(j.steps.join('\n'));
+          for (const j of jobs)
+            if (covered.size && j !== marker && !covered.has(j.name) && !under(j.name).has(marker.name) && !stands(j))
+              out.push([file, `${full} says nothing about ${j.name}: name it in needs`]);
+          if (/if:.*always\(\)/.test(marker.head) && !/needs\.\*\.result|toJSON\(needs\)/.test(all))
+            for (const n of needs(marker))
+              if (!all.includes(`needs.${n}.result`))
+                out.push([file, `${full} runs always() and never reads the result of ${n}`]);
+          // the full suite also runs by hand and by the clock: this workflow, or one that calls it
+          const callers = flows.filter((f) => f === flow || f.text.includes(`uses: ./${file}`));
+          for (const [event, who] of [
+            ['workflow_dispatch', 'a person can start'],
+            ['schedule', 'a schedule starts'],
+          ])
+            if (!callers.some((f) => f.events.includes(event)))
+              out.push([file, `the full suite is in no workflow that ${who} (${event})`]);
         }
         if (!full && /\bpassed-tree\.mjs/.test(text) && /uses:\s*["']?\.\/|>>\s*"?\$\{?GITHUB_ENV/.test(text))
           out.push([file, 'a local action or GITHUB_ENV can choose what runs: name verification.fullJob']);

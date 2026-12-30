@@ -6,8 +6,9 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.1.0, 2026-12-29
 
-- **No instruction exists only as text** (F-173-T26): the 88 that were open have a check, or are gone. Most are rules of `tools/check-instructions.mjs` (new), which `check:rules` runs; what breaks one today is counted in `docs/instruction-counts.json` and only goes down. Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.1.0". Skills to re-read: none. Minor.
-- **`check:freshness` fails while something is due** at the start of a session; on GitHub it still only says so.
+- **No instruction exists only as text** (F-173-T26): of the 88 that were open, each has a check, a check for a part and a named reader for the rest, a named reader alone, or is gone; `check:rules` counts them apart. Most are rules of `tools/check-instructions.mjs` (new), which `check:rules` runs. What breaks one today is counted per file in `docs/instruction-counts.json`; a higher count is refused, a lower one is a warning. Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.1.0". Skills to re-read: none. Minor.
+- **`check:freshness` fails while something is due** at the start of a session; on GitHub it still only says so. What others left warns in a linked worktree, and no finding asks a session to delete what it did not make.
+- **`maintenance.yml` runs the project's own Node version** (`engines` in `package.json`), where it had 22 for all.
 - **The tools refuse what their pages forbid**: an owner's step in a claim, a claim of the backlog for over 30 minutes, a linked `node_modules`, a heavy run on a full disk, a transcript or a credential store as usage data, a package runner without an exact version, a changed skill without a new version, a rule change without its kind and its review.
 - **Bricks' parts come with their styles**: `check:conventions` refuses a project that imports them and loads no Bricks styles or sets no theme. Hobo showed four buttons without colour, and no check said so.
 - **The line of heavy runs** waits when it cannot tell whose run is ahead, and ends what is left of a run before the next one starts.

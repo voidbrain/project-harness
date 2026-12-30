@@ -520,7 +520,7 @@ export function checkRules(root) {
     isNew: (page) => git(root, 'cat-file', '-e', `origin/${stamp.defaultBranch ?? 'main'}:./${page}`).status !== 0,
     runs,
   });
-  unanswered.push(...steps.problems, ...instructionProblems(root, stamp));
+  unanswered.push(...steps.problems, ...instructionProblems(root, stamp, { warn: (w) => warnings.push(w) }));
   return { problems, unanswered, list, summary, warnings, procedures, steps };
 }
 
@@ -569,7 +569,7 @@ if (direct) {
   }
   const n = steps.count;
   console.log(
-    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction.`,
+    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.part} in part, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction.`,
   );
   if (process.exitCode) process.exit();
   console.log(
