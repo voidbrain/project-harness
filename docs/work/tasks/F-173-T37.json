@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "check:rules knows Python tests",
   "goal": "A rule of a Python part can name the test that breaks it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-30: a pytest file cannot stand as proof or check of a rule, so rules held by Python code name a Node test beside it, or stay for judgement",
     "A test_*.py that CI runs through a script of package.json counts as proof; one that nothing runs does not; a test for both",
@@ -27,7 +27,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30. No actual: verified on main, not measured.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
@@ -44,6 +44,10 @@
     {
       "pr": 792,
       "note": "recorded"
+    },
+    {
+      "pr": 804,
+      "note": "opened by NERV from coding/f-173-t37-ccede052"
     }
   ],
   "areas": [
