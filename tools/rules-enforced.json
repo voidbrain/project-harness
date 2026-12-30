@@ -930,8 +930,13 @@
       "rest": "a second lander on another machine, and whether a conflict in a view was resolved from its sources",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "4f29e069": {
+    "fc7eb262": {
       "rule": "- **Waiting on a service (optional, F-160).** A project whose machine runs a ser",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
+    },
+    "dcc7c920": {
+      "rule": "- **Asking before a merge (optional).** With `landing.mergeCheck` set, it asks that",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
