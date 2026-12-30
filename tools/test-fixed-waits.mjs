@@ -131,3 +131,11 @@ test('the page that a job reads before it changes a test says it', () => {
   for (const page of ['core/docs/agents/coverage-guide.md', 'docs/agents/coverage-guide.md'])
     assert.match(readFileSync(page, 'utf8'), /fixed time[\s\S]*docs\/instruction-counts\.json/, page);
 });
+
+test('a test helper copied from the harness is judged in the harness, not in the project that has it', () => {
+  const here = { files: ['tools/a-fixture.mjs'], read: () => inTest(`${SLEEP}(100);`) };
+  const copied = { 'tools/a-fixture.mjs': 'core/tools/a-fixture.mjs' };
+  const rule = RULES.find((r) => r.name === 'fixed-wait');
+  assert.equal(rule.find({ ...here, stamp: { copied } }).length, 0);
+  assert.equal(rule.find({ ...here, stamp: { copied, template: { path: '.' } } }).length, 1);
+});
