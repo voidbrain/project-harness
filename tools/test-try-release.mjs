@@ -211,6 +211,32 @@ export const BAD = [process.env.INVENTED_TOKEN ?? 'no token'];
   assert.deepEqual(snapshot(at), before);
 });
 
+test('a tool that asks the network through fetch gets no answer', (t) => {
+  const { run } = world(t, {
+    changes: {
+      'core/tools/words.mjs': `import { createServer } from 'node:http';
+const server = createServer((q, a) => a.end('here')).listen(0, '127.0.0.1');
+await new Promise((r) => server.once('listening', r));
+const got = await fetch('http://127.0.0.1:' + server.address().port).then((r) => r.ok, () => false);
+console.log('fetched', got);
+server.close();
+export const BAD = [];
+`,
+    },
+    projects: { calm: project('all good') },
+  });
+  const r = run();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^ {2}\+ fetched false$/m);
+});
+
+test('the release page keeps private projects out of the public changelog', () => {
+  const said = readFileSync('docs/agents/releasing.md', 'utf8')
+    .split('\n')
+    .find((l) => l.includes('npm run try:release'));
+  assert.match(said, /never the name or a line of a private project/);
+});
+
 test('a project that did change during the run is named with the file, and the run fails', (t) => {
   const { root, template, run } = world(t, { changes: STRICTER, projects: { calm: project('all good') } });
   const target = join(root, 'projects/calm/notes.txt');
