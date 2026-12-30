@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T35",
+  "parent": "F-173",
+  "title": "A CI workflow for a project of the core stack",
+  "goal": "A project without Angular does not write its CI by hand",
+  "status": "planned",
+  "acceptance": [
+    "Seen 2026-12-30: only angular/ has a ci.yml; a core project copied it and took out half",
+    "core/.github/workflows/ci.yml runs every check of the core stack on pull requests and on main; the Angular one adds only what Angular needs, or a test holds the two together"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/.github/workflows/**",
+    "docs/apply/write-ci.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 753,
+      "note": "planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}
