@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 1 | 11 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 11 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
@@ -10780,6 +10780,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### F-149
+
+**2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: the three proposals are decided and built (F-149-T01 to T04); two weekly audits in a row, 2026-12-22 and 2026-12-29, are within the rule-load budgets (F-149-T05).
+
+| | |
+|---|---|
+| **Issue** | Three improvement proposals from the 2026-12-15 full audit, each in the Notes' proposals block with its value, cost, risk and success criterion. All three accepted by the owner on 2026-12-15 (F-149-T01); each is built in its own step with tests: F-149-T02, F-149-T03, F-149-T04. |
+| **Reproduce** | Evidence in docs/audits/2026-12-15-full-harness.md: 42 of 130 CI runs since 2026-12-08 failed, about 40 of them on the 'PR names itself' step of a PR's first run; the ledger header stayed on 7e6582c while 59 PRs merged; check:rule-load went from within budgets to 3 over in a day (F-148). |
+| **Check** | F-149-T01: the owner accepts, declines or postpones each proposal; each decision is recorded in the proposals block with its date and words; an accepted one becomes its own step with tests before any change. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: the three proposals are decided and built (F-149-T01 to T04); two weekly audits in a row, 2026-12-22 and 2026-12-29, are within the rule-load budgets (F-149-T05). 2026-12-22: 2026-12-22, closing sweep: kept open. F-149-T04 was closed on 2026-12-17, before its success measure existed: check:rule-load within budgets for two consecutive weekly audits. The 2026-12-22 audit is the first one within budgets (2026-12-15 had three over). F-149-T05 takes the second reading, due 2026-12-29. Everything else here is done. 2026-12-15: opened; first step F-149-T01. 2026-12-15 (~22:30 CET): owner in chat: "Harness F-149-T01 3 yes". All three proposals accepted; F-149-T01 closed. Steps: F-149-T02 cancel superseded PR runs (template first: the change applies to every project, so the template workflows change here and each project takes it at its next reconcile), F-149-T03 generated ledger header, F-149-T04 check:rule-load fails in this repository's CI (after F-148). ```proposals [ { "id": "cancel-superseded-pr-runs", "title": "Cancel a PR's CI run when a newer push supersedes it", "detail": "**Evidence:** 42 of 130 CI runs since 2026-12-08 failed; sampled, almost all on 'The PR names itself in a record' (F-107) in a PR's first run, which by design fails until the record names the PR, plus two on required maintenance evidence. ci.yml has no `concurrency`, so the superseded run goes on to fail. **Change:** `concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }` for `pull_request` runs only (never `push` on main), in this repository's ci.yml and the template workflows that carry the F-107 step. **Value:** fewer red runs to read, fewer CI minutes. **Cost:** about 1 h with a fixture test. **Risk:** the lander must treat a run cancelled by a newer head as superseded, not failed (it reruns a run cancelled before a runner took it today). **Alternative:** name the PR in the record before the first push, through a predicted number (fragile). **Success:** over the next 7 days, under 10% of PR runs end failed on the F-107 step." ,"status": "accepted", "decided": "2026-12-15", "evidence": "Owner in chat, 2026-12-15 ~22:30 CET: \"Harness F-149-T01 3 yes\"" }, { "id": "generated-ledger-header", "title": "Generate this repository's ledger header from the reconciliation log", "detail": "**Evidence:** the header in docs/work/layout.json said 'reviewed 14 December 2026 against main 7e6582c' while 59 PRs merged, each with its own reconciliation log entry; check:freshness reported 59 behind. **Change:** the layout's `{\"header\": \"docs/archive\"}` segment (8.4.0, ledger-header.md), with log entries headed `## <date> — <branch> \\`<sha>\\``. **Value:** the header moves with every entry; freshness stops warning on reconciled work. **Cost:** about 1 h (layout and the entry form). **Risk:** entries written in the old heading form are ignored by the generator. **Success:** after a week of merges, check:freshness reports at most the PRs merged since the last entry." ,"status": "accepted", "decided": "2026-12-15", "evidence": "Owner in chat, 2026-12-15 ~22:30 CET: \"Harness F-149-T01 3 yes\"" }, { "id": "rule-load-fails", "title": "Make check:rule-load fail in this repository's CI", "detail": "**Evidence:** F-133 brought every procedure file within budget on 2026-12-14; a day later three are over again (F-148), because the check only warns. **Change:** the rule-load step exits 1 here (a governing check, so the owner decides). **Value:** growth is split when it is written, not a week later. **Cost:** under 1 h after F-148. **Risk:** a PR that adds a needed rule must also split a file. **Alternative:** keep the warning and rely on the weekly audit. **Success:** check:rule-load stays within budgets for two consecutive weekly audits." ,"status": "accepted", "decided": "2026-12-15", "evidence": "Owner in chat, 2026-12-15 ~22:30 CET: \"Harness F-149-T01 3 yes\"" } ] ``` 2026-12-15: release 14.7.0 prepared (VERSION, CHANGELOG).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
