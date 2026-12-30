@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists",
   "goal": "Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists",
-  "status": "implemented",
+  "status": "planned",
   "acceptance": [
     "Owner 2026-12-29: \"all harness rules, on all projects, all checks, trim rules, enforcing, clear division of resp and rules btwn roles, tokens. dry, scripts and skills before, with discovery\"; and of the same day: \"what can be done by a script / skill instead of manually was already a rule\"",
     "No such rule stood in the harness: the request of 2026-12-21 gave two scripts and no check. It becomes one line in core/AGENTS.md with its reason, and what stands behind it is named in tools/rules-enforced.json",
     "A new skill or agent description says why no script does it, and npm run new searches the scripts and skills of the harness and the project first",
-    "The count of what is done by hand comes from the project keeper (nerv F-258-T06, F-258-T09); a project without NERV is judged by a person"
+    "The count of what is done by hand comes from the project keeper (nerv F-258-T06, F-258-T09); a project without NERV is judged by a person",
+    "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: npm run new searches the harness's and the project's scripts and skills first: core/tools/new.mjs does not. The rule's line and its check are there (tools/test-rules-enforced.mjs:327)"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent",
-    "basis": "Built 2026-12-29.",
-    "reviewed": "2026-12-29",
-    "agentHours": 0
+    "estimate": "1 h agent",
+    "basis": "Built 2026-12-29. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
   },
   "category": "code",
   "prs": [
@@ -41,6 +42,10 @@
     {
       "pr": 744,
       "note": "built"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [

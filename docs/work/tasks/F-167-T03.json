@@ -4,9 +4,10 @@
   "parent": "F-167",
   "title": "The template's pages say areas, not roadmap",
   "goal": "The template's pages say areas, not roadmap",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "core/docs/agents/architecture-review.md (lines 5 and 21) and its copy here name docs/areas.json instead of a roadmap, every requirement kept; the other mentions (core/docs/agents/procedures.md, parallel-work-tasks.md and core/docs/backlog/steps.md) are read and changed where they mean a current file; the legacy workQueue.roadmap setting in ordering.md stays described"
+    "core/docs/agents/architecture-review.md (lines 5 and 21) and its copy here name docs/areas.json instead of a roadmap, every requirement kept; the other mentions (core/docs/agents/procedures.md, parallel-work-tasks.md and core/docs/backlog/steps.md) are read and changed where they mean a current file; the legacy workQueue.roadmap setting in ordering.md stays described",
+    "2026-12-30, read on main by a reader who did not build it, closed: core/docs/agents/architecture-review.md and its copy name docs/areas.json; the only roadmap left in those pages is the legacy workQueue.roadmap setting in ordering.md, as the step asks. Documents only, no test"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,9 +29,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "docs",
@@ -38,6 +39,10 @@
     {
       "pr": 724,
       "note": "recorded"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [
