@@ -106,6 +106,8 @@ function folders(root, home) {
     wrong: wrong.filter((line) => !about('fixedFolders')(line)).map(wrongSetting),
   };
 }
+/** The temporary folders: the system's own, and on a Mac also /tmp (which is /private/tmp). */
+const temporary = (env) => [env.TMPDIR || tmpdir(), ...(process.platform === 'darwin' ? ['/tmp'] : [])].map(real);
 const place = (private_) =>
   `Save it in docs/design/<record>/ (a mock, a drawing, a picture), in docs/decisions/ (a decision), in the record (a plan), or in the private folder${private_ ? ` ${private_}` : ' the project names (.harness.json "guard.privateFolder")'} (a private note), and name that path`;
 
@@ -124,10 +126,9 @@ export function badDocuments(root, call, env = process.env) {
   if (!files.length) return { bad: [] };
   const inside = folders(root, home);
   if (inside.tell) return { bad: [], tell: inside.tell };
-  const temp = real(env.TMPDIR || tmpdir()),
-    config = real(env.CLAUDE_CONFIG_DIR || join(home, '.claude'));
+  const config = real(env.CLAUDE_CONFIG_DIR || join(home, '.claude'));
   const bad = files
-    .filter((f) => ![...inside.all, temp, config].some((d) => holds(d, f)))
+    .filter((f) => ![...inside.all, ...temporary(env), config].some((d) => holds(d, f)))
     .map((f) => [
       f,
       `the document ${f} is outside this project, the repositories of the solution and the private folder. ${place(inside.private)}`,
@@ -196,7 +197,7 @@ function stoppedAnswer(root, input, env = process.env) {
     .join('\n');
   const folder = folders(root, home);
   if (folder.tell) return { files: [], tell: folder.tell };
-  const temp = real(env.TMPDIR || tmpdir());
+  const temp = temporary(env);
   const ownerText = turns
     .filter((t, i) => isOwner(t, entries[i]) && !t.text.includes(MARK))
     .map((t) => t.text)
@@ -206,7 +207,7 @@ function stoppedAnswer(root, input, env = process.env) {
     (f) =>
       DOC.test(f) &&
       !named.has(f) &&
-      (holds(temp, f) || !folder.all.some((d) => holds(d, f))) &&
+      (temp.some((d) => holds(d, f)) || !folder.all.some((d) => holds(d, f))) &&
       !raw.some((l) => l.includes(MARK) && l.includes(f)),
   );
   return { files, private: folder.private, wrong: folder.wrong };
