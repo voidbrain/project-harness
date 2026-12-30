@@ -935,8 +935,8 @@
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
-    "dcc7c920": {
-      "rule": "- **Asking before a merge (optional).** With `landing.mergeCheck` set, it asks that",
+    "2e9b462c": {
+      "rule": "- **Asking before a merge (optional).** With `landing.mergeCheck` set, it asks tha",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
