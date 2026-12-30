@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 78.25 h agent + 1 h owner across 56 open steps of 11 features and 7 other records. Generated from the task files.
+**Remaining effort:** 79.25 h agent + 0.75 h owner across 56 open steps of 10 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -273,6 +273,95 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-27 |
 | Verification | Pending |
 | Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### <a id="b-236"></a>[🐞 B-236](#top)
+
+**A job writes that a step is closed and leaves its status**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-236-T01 — check:backlog refuses a branch that says a step is closed and leaves its status (Ready).
+
+| | |
+|---|---|
+| **Issue** | A job was asked to check a step already built and to close it. It read the proof, wrote "closed as superseded. Nothing is left to check" in the step's acceptance, reported the step as done, and left the status at `implemented`. No check saw it, so the step stayed in the list of steps that wait for a check. |
+| **Reproduce** | On a branch, add a dated line to a step that is `implemented` on main, ending with "Nothing is left to check.", and change nothing else. `npm run check:work` and `npm run check:backlog` pass. |
+| **Check** | A branch that adds such a line to a step already `implemented` on the base is refused unless it also closes the step, or the line says what is left and who does it. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-236-t01"></a>B-236-T01 — check:backlog refuses a branch that says a step is closed and leaves its status | — | 0 h | 1 h | Ready | rules-enforced |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-236.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
+
+</details>
+
+---
+
+### <a id="f-166"></a>[✨ F-166](#top)
+
+**Switch on the guard's Claude Code adapter: the owner's decision**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | The guard (tools/guard.mjs) has two halves. The git pre-push hook is installed in 11 of the 13 project clones on the owner's Mac (2026-12-22; not in OpenBando and Clay). The Claude Code adapter, which sees a command before an agent runs it, is switched on nowhere: no project folder there has a Claude settings file and the user's own settings do not name it. So its rules (a merge outside the lander, a PR updated from main, an agent without the standard brief, an install in a shared primary checkout, an archive edit) stop nobody, although B-179, B-212 and B-218 were built for slips that really happened. Switching it on changes the owner's Claude settings, so it is the owner's decision. |
+| **Reproduce** | find ~/Projects/NERV -maxdepth 3 -path '*/.claude/settings*.json' prints nothing, and grep -c guard.mjs ~/.claude/settings.json prints 0. |
+| **Check** | The owner's answer is recorded with its date and words. After a yes, the test in the Notes refuses the merge in a new Claude Code session, and the undo has been tried once. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
+|---|---|---|---|---|---|:---:|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-166-t01"></a>F-166-T01 — Owner decides: switch on the guard's Claude Code adapter, starting with NERV only | — | 0 h | Completed | PR #692 recorded; PR #744 built; PR #752 read and closed |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-166.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-166-T01: PR #692 recorded; PR #744 built; PR #752 read and closed. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -738,47 +827,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-222-T01: PR #711 recorded · B-222-T02: PR #711 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-166"></a>[✨ F-166](#top)
-
-**Switch on the guard's Claude Code adapter: the owner's decision**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
-
-🧑 **→** Next: [🤔](work/records/F-166.md#notes) F-166-T01 — Owner decides: switch on the guard's Claude Code adapter, starting with NERV only (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The guard (tools/guard.mjs) has two halves. The git pre-push hook is installed in 11 of the 13 project clones on the owner's Mac (2026-12-22; not in OpenBando and Clay). The Claude Code adapter, which sees a command before an agent runs it, is switched on nowhere: no project folder there has a Claude settings file and the user's own settings do not name it. So its rules (a merge outside the lander, a PR updated from main, an agent without the standard brief, an install in a shared primary checkout, an archive edit) stop nobody, although B-179, B-212 and B-218 were built for slips that really happened. Switching it on changes the owner's Claude settings, so it is the owner's decision. |
-| **Reproduce** | find ~/Projects/NERV -maxdepth 3 -path '*/.claude/settings*.json' prints nothing, and grep -c guard.mjs ~/.claude/settings.json prints 0. |
-| **Check** | The owner's answer is recorded with its date and words. After a yes, the test in the Notes refuses the merge in a new Claude Code session, and the undo has been tried once. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-166-t01"></a>F-166-T01 — Owner decides: switch on the guard's Claude Code adapter, starting with NERV only | — | 0 h | 0 h agent + 0.25 h owner | Implemented; verification pending | templates-and-rules | [🤔](work/records/F-166.md#notes) | PR #692 recorded; PR #744 built |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h owner | 0 of 1 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-166.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-166-T01: PR #692 recorded; PR #744 built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
