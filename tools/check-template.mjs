@@ -148,6 +148,7 @@ for (const file of [
   '.github/workflows/ci.yml',
   '.github/workflows/maintenance.yml',
   'core/.github/workflows/maintenance.yml',
+  'core/.github/workflows/ci.yml',
   'angular/.github/workflows/ci.yml',
   'solution/.github/workflows/ci.yml',
   'core/.github/workflows/backlog-views.yml',
@@ -187,6 +188,7 @@ const CONCURRENCY = `\nconcurrency:
   cancel-in-progress: \${{ github.event_name == 'pull_request' }}\n`;
 for (const file of [
   '.github/workflows/ci.yml',
+  'core/.github/workflows/ci.yml',
   'angular/.github/workflows/ci.yml',
   'solution/.github/workflows/ci.yml',
 ]) {
@@ -201,6 +203,22 @@ for (const file of [
   // to main, a tag, a release calling it) gets a group of its own, so it is never cancelled nor left pending behind one.
   if (workflow.includes('The PR names itself in a record') && !workflow.includes(CONCURRENCY))
     problems.push(`${file}: cancel a PR's superseded run, and only a PR's (F-149-T02):\n${CONCURRENCY}`);
+}
+// F-173-T35: the core workflow holds every check the Angular one runs, bar the project's own test and build; the Angular
+// one adds only what Angular needs, so a check added to one is added to the other.
+{
+  const commands = (text) => text.split('\n').flatMap((row) => row.match(/^\s+(?:- )?run: (.+)$/)?.[1] ?? []);
+  const angularRuns = new Set(commands(read('angular/.github/workflows/ci.yml')));
+  const coreRuns = new Set(commands(read('core/.github/workflows/ci.yml')));
+  const OWN = new Set(['npm test --if-present', 'npm run build --if-present']);
+  for (const run of coreRuns)
+    if (!OWN.has(run) && !angularRuns.has(run))
+      problems.push(`core/.github/workflows/ci.yml: step \`${run}\` is not in angular/.github/workflows/ci.yml`);
+  const ANGULAR_ONLY =
+    /^(npx |npm run build$|npm run check:conventions$|node tools\/coverage-table\.mjs|node tools\/backlog-)/;
+  for (const run of angularRuns)
+    if (!ANGULAR_ONLY.test(run) && !coreRuns.has(run) && run !== 'npm ci')
+      problems.push(`angular/.github/workflows/ci.yml: step \`${run}\` is not in core/.github/workflows/ci.yml`);
 }
 
 // 6. the root docs: no placeholders or agent notes, and every local link resolves (template files under core/ and
