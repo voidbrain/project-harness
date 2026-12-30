@@ -1,4 +1,4 @@
-// F-173-T30 (NERV:F-191-T26): landing.mergeCheck, the service a lander asks just before it merges, and the train a stopped
+// F-173-T31 (NERV:F-191-T26): landing.mergeCheck, the service a lander asks just before it merges, and the train a stopped
 // lander closes. The fixture is that of the train tests. Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setup, until, write } from './merge-train-fixture.mjs';
 
-// F-173-T30 (NERV:F-191-T26): with .harness.json landing.mergeCheck set, the lander asks that local service of every PR just
+// F-173-T31 (NERV:F-191-T26): with .harness.json landing.mergeCheck set, the lander asks that local service of every PR just
 // before it merges it. A no, or no answer, keeps the PR out (exit 6) and the others land. `no` maps a PR to its reason,
 // `after` the PRs that are refused only from the second question on (their approval ended while the train ran).
 const mergeCheck = async (t, f, { no = {}, after = {}, status = 200, raw = null } = {}) => {

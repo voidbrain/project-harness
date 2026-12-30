@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "F-173-T30",
+  "id": "F-173-T31",
   "parent": "F-173",
   "title": "18.2.0: a lander asks its merge check just before each merge, and closes its own train when it is stopped",
   "goal": "No pull request merges after its approval ended, and a stopped lander leaves no train behind",

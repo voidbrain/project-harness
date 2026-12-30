@@ -9,7 +9,7 @@
 //
 // With .harness.json `landing.waitService` set (F-160-T01), the lander waits between rounds on a local service's PR
 // events instead of sleeping --every seconds, and polls when the service does not answer. With `landing.mergeCheck` set
-// (F-173-T30), it asks that local service of every PR just before it merges it: a no, or no answer, keeps the PR out (exit
+// (F-173-T31), it asks that local service of every PR just before it merges it: a no, or no answer, keeps the PR out (exit
 // 6) and the others land. Both: landing-service.mjs.
 //
 // Trains are built in a worktree of the checkout the lander runs in: run it from a checkout of the repository. Outside
@@ -510,7 +510,7 @@ const gateJobs = (() => {
   console.log(`.harness.json lander.gateJobs must be a list of job names (["validate"]), not ${JSON.stringify(names)}`);
   process.exit(1);
 })();
-// F-160-T01, F-173-T30: the local services a project may name in .harness.json (landing-service.mjs)
+// F-160-T01, F-173-T31: the local services a project may name in .harness.json (landing-service.mjs)
 const { nextRound, refusals, checks: mergeChecked } = landingServices({ repo: repoSlug, every });
 /** Every job of a workflow run, page by page. */
 const runJobs = (run) => {

@@ -8,7 +8,7 @@
 // does not answer, the lander says so and polls GitHub every --every seconds until it answers again. Unset, the lander
 // polls. Rounds woken early do not count toward PENDING_ROUNDS: see countedRound.
 //
-// mergeCheck (F-173-T30, NERV:F-191-T26) says which PRs may merge now (their review, say). It is sent
+// mergeCheck (F-173-T31, NERV:F-191-T26) says which PRs may merge now (their review, say). It is sent
 // { repo, prs: [{ pr, head }] } and answers { prs: [{ pr, ok, why }] }: `ok` true, or false with the reason in `why`.
 // Asked before a train is built and again just before each merge, of every PR in it. What it does not say `ok` of, and
 // everything when it gives no whole answer in three tries, is not merged. Unset, nothing is asked.
