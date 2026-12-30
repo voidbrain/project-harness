@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.5.0, 2026-12-30
 
-Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. Nothing moves or deletes a work copy that exists.
+Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.
 
 - **A repair is written in eight lines** (F-173-T46): trouble, who handles it and who takes over, cause as measured, repair, if it fails, proof, looked for elsewhere, kept away by. `docs/agents/repairs.md` (new) says what each holds; `tools/repair-lines.mjs` reads them and names a line that is missing, empty or not filled in. No check asks for them yet (F-173-T55, T57, T58).
 - **Records join a train before their own checks have passed** (F-173-T45): steps, records and new notes that name their pull request, when no check of theirs has failed, no review is missing, nothing the owner said, ordered or limited changes, and another pull request of records is in the train. The train's full run is their check, and nothing merges before it is green; a check of their own that fails meanwhile, or a review that asks for changes, stops it. A rule page, a setting, an answer to a rule, a decision and a count wait for their own checks, as before.
