@@ -243,7 +243,7 @@
     "core/tools/reconcile-draft.mjs": "06cf21d827e0c391",
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "aeb9a536190b23c0",
+    "core/tools/rules-enforced.json": "f5dd1a0ff7649d7e",
     "core/tools/shell-words.mjs": "2c1d9521d3023134",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",

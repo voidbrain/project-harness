@@ -3353,7 +3353,7 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "6d7f14b6": {
+    "8f7c4e90": {
       "rule": "A route with a parameter is listed with a value (`/orders/7` for `orders/:id`). ",
       "by": "text",
       "why": "Explains the settings that tools/page-check.mjs itself refuses when they are wrong, and what it cannot see."

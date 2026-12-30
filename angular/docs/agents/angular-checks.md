@@ -26,7 +26,7 @@ The settings are `pageCheck` in `.harness.json`, never a changed copy; `check:ru
 }
 ```
 
-A route with a parameter is listed with a value (`/orders/7` for `orders/:id`). `fault` in `except` is `wider`, `cut`, `covered`, `colours`, `words`, `keyboard` or `view` (an app with one theme; no selector); an exception that nothing needs any more fails. The check does not see a picture of text, a canvas, or whether a page looks like the approved picture: it writes one picture per view to `page-pictures/`, with `index.json`, and CI keeps them as the artifact `page-pictures` for the reviewer of the look.
+A route with a parameter is listed with a value (`/orders/7` for `orders/:id`). `fault` in `except` is `wider`, `cut`, `covered`, `colours`, `words`, `keyboard` or `view` (an app with one theme; no selector); an exception that nothing needs any more fails. The check does not see a button that takes the press and does nothing with it, a picture of text, a canvas, or whether a page looks like the approved picture: it writes one picture per view to `page-pictures/`, with `index.json`, and CI keeps them as the artifact `page-pictures` for the reviewer of the look.
 
 ## Where the convention checker looks
 
