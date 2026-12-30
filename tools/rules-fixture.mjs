@@ -23,7 +23,7 @@ export const PACKAGE = {
     lint: 'eslint .',
     'check:names': 'node tools/check-names.mjs',
     'check:lost': 'node tools/check-lost.mjs',
-    test: 'node --test test/*.test.mjs',
+    test: 'node --test --test-timeout=60000 test/*.test.mjs',
   },
 };
 export const judged = Object.fromEntries(
@@ -74,7 +74,15 @@ export function check(t, { rule = 'Names are plain words.', entry, open = 0, fil
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);
   }
-  for (const f of ['check-rules.mjs', 'ci-commands.mjs', 'tighter.mjs', 'procedures.mjs'])
+  for (const f of [
+    'check-rules.mjs',
+    'ci-commands.mjs',
+    'tighter.mjs',
+    'procedures.mjs',
+    'check-instructions.mjs',
+    'instruction-pages.mjs',
+    'instruction-records.mjs',
+  ])
     cpSync(join(dirname(tool), f), join(dir, 'tools', f));
   const r = tooled(dir, args);
   return { code: r.status, out: `${r.stdout}${r.stderr}`, dir };

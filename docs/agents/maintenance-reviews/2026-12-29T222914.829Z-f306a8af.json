@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T22:29:14.829Z",
+  "inputs": {
+    "core/tools/check-freshness.mjs": "46f9082a2a387e046ea6e5c8cd0ab378249eb327e29a098be5a0960e1e0a91d7",
+    "core/tools/check-harness.mjs": "ddb66b41c8593112397dec012db170cbec75b8de119a51cca1e7352d76c33620",
+    "core/tools/check-rules.mjs": "9485e8ed25511e9a4b654339355a3fea8868e4313e3ba84795f07d1029a47dcf",
+    "core/tools/work-usage.mjs": "af7b04ac96c464a493f65540d8dc45c209a4cd5d64b9344e3442fba671badb6d",
+    "docs/agents/parallel-work-landing.md": "dbe4fd1e420ae5e8d0fba4abd34d77676874b4bcec2fcb4b3c37514f110a3ea6",
+    "docs/agents/parallel-work-queues.md": "8bc66cee0415bc5f9b9bd7fcce1f9db5d2081ff868931d7009684d404398c0cc",
+    "docs/agents/rule-review.md": "d0adaf4ba20f52f6ab928dc26821ef3e6554d97008f64c71f3d62f5d9a926b11",
+    "tools/task-claims.mjs": "e20509f8452837d29a664a794d196b76d87acca936e2560e9e48ebde184e5ab2",
+    "tools/work-items.mjs": "6aa8ce7eb23d51c72eac2e9bcec7aab191a1d24d52dc22f2cad28efd1525b429"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/check-instructions.mjs",
+      "evidence": "F-173-T26, #750: 78 of 88 text-only instructions got a check with a breaking fixture, 9 had one, 1 went; #750 lists those checked only in part. By the author; the independent review is still to come"
+    }
+  ]
+}

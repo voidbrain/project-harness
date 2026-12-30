@@ -9,6 +9,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -21,7 +22,7 @@ import {
 import { constants, tmpdir, userInfo } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUEUE, startOf } from './shell-words.mjs';
+import { handedOver, QUEUE, startOf } from './shell-words.mjs';
 
 const SCRIPT = /^(?:test|build|e2e|coverage|evals?)(?::|$)|^check:(?:fast|all)$/;
 const MANAGER = /^(npm|pnpm|yarn|bun)$/;
@@ -70,8 +71,9 @@ export function skipsLine(commands) {
   return commands.find((w) => {
     const at = startOf(w);
     if (/^(export|declare|typeset)$/.test(w[at])) return w.some((x) => SKIPS.test(x));
-    // before the command itself, or alone and exported by the next one
-    return w.slice(0, at).some((x) => SKIPS.test(x)) && (waits(w) || (at === w.length && exported));
+    // before the command itself or the shell that runs it, or alone and exported by the next one
+    const runs = waits(w) || handedOver(w).length > 0 || (at === w.length && exported);
+    return runs && w.slice(0, at).some((x) => SKIPS.test(x));
   });
 }
 
@@ -115,31 +117,51 @@ function watcher() {
     return seen.get(path).n >= looks;
   };
 }
-/** When a process started, or '' when there is none, or the session may not ask. */
-const startedAt = (pid) =>
-  process.platform === 'win32'
-    ? ''
-    : (spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], {
-        encoding: 'utf8',
-        env: { PATH: '/bin:/usr/bin', LC_ALL: 'C', TZ: 'UTC' },
-      }).stdout?.trim() ?? '');
+/** What `ps` says about processes in UTC, or '' when it finds none, or the session may not ask. */
+const ps = (...args) =>
+  spawnSync('ps', args, { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C', TZ: 'UTC' } }).stdout?.trim() ?? '';
+const startedAt = (pid) => (process.platform === 'win32' ? '' : ps('-o', 'lstart=', '-p', String(pid)));
 /** Does this run still work: it, or what it started (its process group) after it was killed, until its time is over?
  * `silent`: its dispatcher no longer says that it goes on, so nobody else keeps its time. */
 const works = (run, silent = false) =>
   (alive(run.pid) && !(silent && run.until && Date.now() >= run.until)) ||
   (!!run.group && process.platform !== 'win32' && Date.now() < run.until && alive(-run.group));
-/** Ends what a run over its time left working. A number may belong to somebody else by now, so the start must fit. */
+const CLOCK = 3000; // `ps` cuts a start to the second, here and in the file
+/** Whose is the process group of a run over its time: 'ours', 'other' (the number was given again), or 'unknown'. */
+function whose(run) {
+  const own = startedAt(process.pid);
+  if (!own) return 'unknown'; // this session may not run ps
+  // Linux works a start out from the boot time, seconds beside the clock: how far is seen on this process itself
+  const off = Date.parse(`${own} UTC`) - (Date.now() - process.uptime() * 1000);
+  const at = (text) => Date.parse(`${text} UTC`) - off;
+  const leader = startedAt(run.group);
+  // 18.0.0 wrote no start: its group began in the seconds after the run did
+  const near = run.started ? [at(run.started), CLOCK] : [Date.parse(run.since), 10_000];
+  if (leader) return Math.abs(at(leader) - near[0]) <= near[1] ? 'ours' : 'other';
+  // the leader has gone, and its number stays taken while a worker of the group lives: one that began in the run's time
+  const workers = ps('-A', '-o', 'pgid=,lstart=')
+    .split('\n')
+    .map((l) => /^\s*(\d+)\s+(.+)$/.exec(l))
+    .filter((m) => Number(m?.[1]) === run.group);
+  const [from, to] = [Date.parse(run.since) - CLOCK, run.until + CLOCK];
+  return workers.some(([, , began]) => at(began) >= from && at(began) <= to) ? 'ours' : 'other';
+}
+let blind = 0; // the group of a run over its time, when nobody can say whose it is
+/** Ends what a run over its time left working; false when it goes on and nobody can say whose it is: then we wait. */
 async function end(run) {
-  if (process.platform === 'win32' || !run?.group || !alive(-run.group)) return;
-  if (!run.started || startedAt(run.group) !== run.started) return;
+  if (process.platform === 'win32' || !run?.group || !alive(-run.group)) return true;
+  const group = whose(run);
+  blind = group === 'unknown' ? run.group : 0;
+  if (group !== 'ours') return group === 'other';
   for (const signal of ['SIGTERM', 'SIGKILL']) {
     try {
       process.kill(-run.group, signal);
     } catch {
-      return; // it has ended
+      return true; // it has ended
     }
     for (let i = 0; i < 20 && alive(-run.group); i++) await wait(100);
   }
+  return true;
 }
 
 /** The runs in line, the first come first; a ticket whose session ended is taken away. */
@@ -182,7 +204,7 @@ async function take(root, run, silent) {
   }
   try {
     if (running(root, silent)) return false; // somebody took it since
-    await end(read(join(now, 'run.json')));
+    if (!(await end(read(join(now, 'run.json'))))) return false;
     rmSync(now, { recursive: true, force: true });
     mkdirSync(now);
     writeFileSync(join(now, 'run.json'), JSON.stringify(run));
@@ -254,6 +276,7 @@ async function main(argv) {
         process.exit(128 + constants.signals[signal]);
       });
     const still = watcher();
+    let since = 0; // since when the only thing in the way is a group that this session cannot look at
     for (let said = ''; ; await wait(TURN)) {
       touch(join(root, 'line', ticket));
       // one that stands still is passed; it has its place again when it goes on
@@ -266,6 +289,18 @@ async function main(argv) {
         mine = true;
         break;
       }
+      if (blind && !since) {
+        since = Date.now();
+        console.error(
+          `This session cannot read ps, so it cannot tell whose process group ${blind} is, left by a run over its time. It waits ${minutes} minutes at most: look with "ps -o pid,lstart,command -g ${blind}" in a terminal, and end it when it is a run that was left.`,
+        );
+      } else if (!blind) since = 0;
+      if (since && Date.now() - since > minutes * 60_000) {
+        leave();
+        console.error(`Not run: process group ${blind} still works, and nobody could say whose it is.`);
+        process.exitCode = 75;
+        return;
+      }
       const now = running(root),
         say = `${now?.pid} ${before}`;
       if (say !== said)
@@ -273,6 +308,16 @@ async function main(argv) {
       said = say;
     }
     leave();
+  }
+  // F-147-T03: nothing heavy starts on a full disk; a project without the tool has no limit
+  if (mine && existsSync(new URL('./worktree-sweep.mjs', import.meta.url))) {
+    const { diskCheck } = await import('./worktree-sweep.mjs');
+    const disk = diskCheck(process.cwd());
+    if (!disk.ok) {
+      release();
+      console.error(disk.message);
+      process.exit(75);
+    }
   }
   // behind what the person does: the lowest place in the queue for the processor, and on a Mac also for the disk
   const low =

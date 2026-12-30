@@ -272,7 +272,7 @@ function gitFixture(t) {
   mkdirSync(join(a, 'docs/archive'), { recursive: true });
   writeFileSync(join(a, 'docs/archive/backlog-2026.md'), 'Published fixture evidence must remain\n');
   mkdirSync(join(a, 'tools'));
-  for (const f of ['guard', 'shell-words', 'heavy']) cpSync(`core/tools/${f}.mjs`, join(a, `tools/${f}.mjs`));
+  for (const f of ['guard', 'own-notes', 'shell-words', 'heavy']) cpSync(`core/tools/${f}.mjs`, `${a}/tools/${f}.mjs`);
   git(a, ['add', '.']);
   git(a, ['commit', '-m', 'Fixture']);
   git(a, ['push', 'origin', 'main']);
@@ -2423,7 +2423,7 @@ test('F-091: close archives the record under its day, closes its steps and rebui
   assert.ok(archive.startsWith('# Closed backlog — 2026\n\nClosed records.\n\n## Closed 2026-11-23'), 'old lines kept');
   const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
   assert.equal(step.status, 'closed');
-  assert.equal(step.effort.agentHours, 0);
+  assert.match(`${step.effort.agentHours} ${step.effort.basis}`, /^0 .*No actual: not measured\. Closed 2026-11-24\.$/);
   assert.doesNotMatch(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), /### .*F-001/);
   assert.equal(checkWorkItems(root).enabled, true);
 });
@@ -2847,7 +2847,7 @@ test('F-140-T01: with workItems.views unset, every ledger reader reads a fresh b
   const { views: _views, viewsReason: _reason, ...unset } = config;
   json(join(root, '.harness.json'), { workItems: unset });
   git(root, ['commit', '-qam', 'Default views']);
-  mkdirSync(join(root, 'tools'), { recursive: true });
+  cpSync('core/tools/due.mjs', join(root, 'tools/due.mjs'), { recursive: true });
   for (const tool of [
     'work-items.mjs',
     'check-backlog.mjs',
@@ -3362,7 +3362,7 @@ test('F-096-T04: with built views, every ledger reader reads a fresh build, neve
     'reconcile-draft.mjs',
   ];
   mkdirSync(join(root, 'tools'), { recursive: true });
-  for (const tool of tools) cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  for (const tool of [...tools, 'due.mjs']) cpSync(join('core/tools', tool), join(root, 'tools', tool));
   const fresh = renderLedger(root, settings(root));
   for (const [tool, ...args] of [
     ['check-backlog.mjs'],

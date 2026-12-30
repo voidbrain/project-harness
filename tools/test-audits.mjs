@@ -160,7 +160,7 @@ function stale(t, stamp = {}) {
   };
   mkdirSync(join(root, 'docs/audits'), { recursive: true });
   git(root, 'init', '-q', '-b', 'main');
-  for (const f of ['check-freshness.mjs', 'check-audits.mjs', 'impact-map.mjs'])
+  for (const f of ['check-freshness.mjs', 'due.mjs', 'check-audits.mjs', 'impact-map.mjs'])
     cpSync(new URL(`../core/tools/${f}`, import.meta.url), join(root, 'tools', f));
   put('.harness.json', JSON.stringify({ verification: { enabled: false, reason: 'Fixture: no CI.' }, ...stamp }));
   put('docs/areas.json', JSON.stringify({ areas: [{ id: 'core', title: 'Core' }] }));
@@ -182,7 +182,7 @@ function stale(t, stamp = {}) {
   const run = () => {
     const r = spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs')], {
       cwd: root,
-      env: { ...env, HARNESS_HOME: join(base, 'no-template') },
+      env: { ...env, HARNESS_HOME: join(base, 'no-template'), GITHUB_ACTIONS: 'true' },
       encoding: 'utf8',
     });
     return { code: r.status, out: r.stdout + r.stderr };

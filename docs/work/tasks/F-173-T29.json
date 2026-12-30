@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-173-T29",
+  "parent": "F-173",
+  "title": "The guard sees the remaining forms of a heavy run, a linked install and an empty review line",
+  "goal": "What the guard and the pull request check promise holds for every way a command or a line can be written, or the page says where it ends",
+  "status": "planned",
+  "acceptance": [
+    "Each form in the private note of the independent review of pull request 750 has a test that fails without the repair, or the guard's page names it as a known limit, in neutral words",
+    "The pull request record check refuses a review line that says the review is not done",
+    "No false refusals: tried on the commands of a normal day and on the open pull requests of three projects",
+    "Failing tests first; macOS, Linux and Windows"
+  ],
+  "dependsOn": [
+    "F-173-T26"
+  ],
+  "resources": [
+    "core/tools/guard.mjs",
+    "core/tools/shell-words.mjs",
+    "core/tools/heavy.mjs",
+    "core/tools/check-pr-record.mjs",
+    "docs/apply/write-ci.md",
+    "tools/test-guard.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-30: about ten forms, each a test and a small repair or a line in the page. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 4,
+    "baselineAgentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 750,
+      "note": "planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}
