@@ -1,5 +1,5 @@
 {
-  "version": "18.1.0",
+  "version": "18.2.0",
   "open": 0,
   "safety": [
     "ee0e8b53",
@@ -940,8 +940,13 @@
       "rest": "whether one lander works at a time, and whether a conflict in a view was resolved from its sources",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "4f29e069": {
-      "rule": "- **Waiting on a service (optional, F-160).** A project whose machine runs a ser",
+    "8c6cef5c": {
+      "rule": "- **Waiting on a service (optional, F-160).** A project with a local service th",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
+    },
+    "560cf9d8": {
+      "rule": "- **Asking before a merge (optional).** With `landing.mergeCheck` set, it asks tha",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
@@ -2545,6 +2550,11 @@
       "rest": "whether the guides beside the three entry pages are current and free of plans",
       "who": "the reviewer of the pull request, who did not build it"
     },
+    "df1d79f8": {
+      "rule": "- Hours are written in steps of 0.05 h (three minutes), in all five hour fields; ",
+      "by": "check",
+      "check": "tools/work-items.mjs"
+    },
     "c8c193a5": {
       "rule": "- Effort estimates remaining work, including investigation, implementation and v",
       "by": "judgement",
@@ -2582,7 +2592,7 @@
       "by": "check",
       "check": "tools/work-items.mjs"
     },
-    "8c33152f": {
+    "fc340dac": {
       "rule": "Each stable task has scope/acceptance, dependencies, status and dated remaining",
       "by": "check",
       "check": "tools/check-instructions.mjs"

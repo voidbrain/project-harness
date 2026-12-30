@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-237-T01",
+  "parent": "B-237",
+  "title": "A step can take three minutes: hours in steps of 0.05",
+  "goal": "A step can take three minutes: hours in steps of 0.05",
+  "status": "implemented",
+  "acceptance": [
+    "Test: tools/test-hour-steps.mjs: 0.05, 0.3 and 1.15 h pass in all five hour fields, 0.07 h does not.",
+    "Sums of hours are rounded to these steps before they are compared: totals, the size of a record, done plus left. Test: tools/test-hour-steps.mjs",
+    "2026-12-30, built, test first, in 18.2.0. npm run new still takes quarters: a hand-made estimate stays a round figure"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/work-items.mjs",
+    "core/docs/backlog/estimates.md",
+    "core/docs/backlog/feature-plans.md",
+    "tools/test-hour-steps.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 751
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
