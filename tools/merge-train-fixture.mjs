@@ -32,6 +32,9 @@ export const env = {
 };
 delete env.CI;
 delete env.GITHUB_ACTIONS;
+// where the caller's own git keeps its files (a job sets these): never where a fixture's repository writes
+for (const name of ['DIR', 'WORK_TREE', 'INDEX_FILE', 'COMMON_DIR', 'OBJECT_DIRECTORY', 'ALTERNATE_OBJECT_DIRECTORIES'])
+  delete env[`GIT_${name}`];
 
 export const git = (cwd, ...args) =>
   execFileSync('git', args, {
