@@ -7,11 +7,11 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 40 of 45 kinds of the solution's core and 28 records of the other projects came back, mostly because the repair and its test cover only the place that broke",
-    "Owner 2026-12-30: \"see there is a problem -> find cause -> solve -> check if already / other projects -> think if needs / can apply a permanent solution: a check, script, a rule, a procedure ... this is what i think continous improvement\". These five are the loop, in this order, for every trouble and not only for a bug record: a repair made in passing, a finding of a role, a queue that stood, a word of the owner that something is wrong",
-    "Each repair answers five short lines: Trouble; Cause, as measured and not guessed, or \"not known\" with who looks further; Repair; Looked for elsewhere; Kept away by. The last one names the first of these that can do it: a check that refuses it, a script or skill that does it right, a role that sees it, a rule or a procedure with who judges; or \"nothing\", with the reason. The tool `npm run new` asks for them",
-    "The pull request of a repair is refused by check:rules without these lines or a record that has them; a change that repairs nothing says so in one word. What the check cannot judge, whether the cause is the real one, the second model that reads the pull request answers",
+    "Owner 2026-12-30: \"see there is a problem -> find cause -> solve -> check if already / other projects -> think if needs / can apply a permanent solution: a check, script, a rule, a procedure ... this is what i think continous improvement\". These five are the loop, the order of the answers and not of the commits (the failing test still comes first), for every trouble and not only for a bug record: a repair made in passing, a finding of a role, a queue that stood, a word of the owner that something is wrong",
+    "Each repair answers five short lines: Trouble; Cause, as measured and not guessed, or \"not known\" with who looks further; Repair; Looked for elsewhere; Kept away by. The last one names the first of these that can do it: a check that refuses it, a script or skill that does it right, a role that sees it, a rule or a procedure with who judges; or \"nothing\", with why no machine can and who judges. \"Looked for elsewhere\" needs the search, the places and the number found; \"Kept away by\" needs a check, script or page that exists. This repository is public: how many projects, and the names of private ones stay in NERV. Without a pull request the five lines are a note in its own file (`npm run new -- note`), which asks for them",
+    "The pull request of a repair is refused by check:pr-record without these lines or a record that has them. A change that repairs nothing says `No repair: <what it is>`, refused when the branch finishes a B- step. Not asked of a bot, a merge train, a move to another release, or a change of records only that finishes no B- step. What the check cannot judge, whether the cause is the real one and whether \"No repair\" is true, the second model that reads the pull request answers",
     "A bug record names its kind from one shared list of causes; a kind that is missing is added there. `npm run new -- record` proposes it and shows the earlier records of that kind with their repairs",
-    "It closes only with \"Looked for elsewhere\": the search that was made, the projects it covers, what was found, and the shared check that refuses the kind, or why no machine can and who judges. check:rules refuses the closing without it",
+    "It closes only with \"Looked for elsewhere\": the search that was made, the projects it covers, what was found, and what keeps it away, as in the five lines. check:rules refuses the closing without it",
     "A second record of a kind that has a check reopens that check: its test must show why it did not see it",
     "The kinds and their returns are counted in the live index, for nerv F-256-T51",
     "The owner ordered it on 29 December (\"a repair closes the door\"); this is what enforces the \"everywhere\"",
@@ -23,7 +23,11 @@
     "core/tools/check-rules.mjs",
     "tools/check-rules.mjs",
     "core/docs/BACKLOG-RULES.md",
-    "core/docs/agents/pull-requests.md"
+    "core/docs/agents/pull-requests.md",
+    "core/tools/check-pr-record.mjs",
+    "core/tools/new.mjs",
+    "tools/check-pr-record.mjs",
+    "tools/new.mjs"
   ],
   "capabilities": [
     "bounded-edit"
