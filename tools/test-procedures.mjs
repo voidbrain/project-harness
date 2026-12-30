@@ -259,6 +259,29 @@ test('a shared answer whose tool is not in the project is counted as not here, n
   });
 });
 
+test('the list marks the answers whose tool is not here; a reader elsewhere says which tools there are', () => {
+  const marked = (r) => r.list.filter((l) => l.away).map((l) => l.id);
+  project((r) => assert.deepEqual(marked(r), [ids[1]]), { shared: good(), own: {}, tool: false });
+  project((r) => assert.deepEqual(marked(r), []), { shared: good(), own: {} });
+  // the rules map of another folder has the answers of the project, not its tools
+  const asked = [];
+  const has = (tool) => asked.push(tool) > 0;
+  project(
+    (r) => {
+      assert.deepEqual([r.problems, marked(r), r.count.check, r.count.away], [[], [], 1, undefined]);
+      assert.deepEqual([...new Set(asked)], ['tools/check-invented.mjs']);
+    },
+    { shared: good(), own: {}, tool: false, has },
+  );
+  project((r) => assert.deepEqual(r.problems, []), { tool: false, has });
+  project((r) => assert.match(r.problems.join(), /tools\/check-invented\.mjs does not exist/), { has: () => false });
+  project((r) => assert.deepEqual([marked(r), r.count.away], [[ids[1]], 1]), {
+    shared: good(),
+    own: {},
+    has: () => false,
+  });
+});
+
 test('every instruction on a page that projects copy has its answer in the file they copy with it', () => {
   const given = JSON.parse(readFileSync(new URL('../core/tools/rules-enforced.json', import.meta.url), 'utf8'));
   const root = fileURLToPath(new URL('..', import.meta.url));
