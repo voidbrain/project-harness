@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-173-T52",
+  "parent": "F-173",
+  "title": "Each project names its guarded files, its real devices and the outside services it needs",
+  "goal": "A risky change is known as one in every project",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading",
+    "Each project lists the files whose change needs the reading for security; a project without a list is refused, and the list is tried against its real files",
+    "A change that can start, move or switch a real device is a kind of its own: it is read with the question \"what happens when it stops halfway\", and its first run is the owner's",
+    "Outside services, models and libraries that the project needs have a small look once a week; one that changed or stopped is a finding",
+    "What leaves the machine, and what is hidden in a picture, is part of check:private",
+    "Every project has its update file for packages; packages nobody uses are named",
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/.harness.json",
+    "core/tools/check-rules.mjs",
+    "core/tools/check-private.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "6 h agent",
+    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 6
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 776,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}
