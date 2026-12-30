@@ -373,6 +373,7 @@ export function calibrate(tasks, estimation = estimationDefaults) {
     reestimate: reasons.length ? open : [],
   };
 }
+const wholeSteps = (n) => Math.round(n * 20) / 20; // B-237: twenty times 0.05 adds up to a little over 1
 const dayText = (n) => `${Number(n.toFixed(2))} ${n === 1 ? 'day' : 'days'}`;
 const hourText = (n) => `${Number(n.toFixed(2))} h`;
 // "2 h", "2 h agent + 0.5 h owner", "1.5 days", or both units when a set mixes them. A unit whose total is 0 is left
@@ -402,8 +403,8 @@ const stepSize = (t) =>
 // is open (B-017: a record awaiting verification keeps a size word, which the summary and the queue need).
 function recordSize(steps) {
   const open = steps.filter((t) => t.status !== 'closed');
-  if (!open.length || open.some((t) => !inHours(t.effort) || !hoursKnown(t.effort))) return null;
-  return sizeOfHours(open.reduce((n, t) => n + (t.effort.agentHours ?? 0), 0));
+  const inDays = open.some((t) => !inHours(t.effort) || !hoursKnown(t.effort));
+  return open.length && !inDays ? sizeOfHours(effortTotals(open).remainingAgentHours) : null;
 }
 // Remaining, baseline and actual totals over a set of steps. Steps without a number are counted (remainingUnknown,
 // baselineKnown, actualKnown); the renderers name those counts instead of passing an unknown off as 0.
@@ -411,23 +412,24 @@ export function effortTotals(steps) {
   const open = steps.filter((t) => t.status !== 'closed');
   const sum = (list, k) => list.reduce((n, t) => n + (typeof t.effort?.[k] === 'number' ? t.effort[k] : 0), 0);
   const hours = (list) => list.filter((t) => inHours(t.effort)),
-    days = (list) => list.filter((t) => !inHours(t.effort));
+    days = (list) => list.filter((t) => !inHours(t.effort)),
+    sumHours = (list, k) => wholeSteps(sum(hours(list), k));
   return {
     steps: steps.length,
     open: open.length,
     // Hours and days are never added together; a step in neither is unknown.
-    remainingAgentHours: sum(hours(open), 'agentHours'),
-    remainingOwnerHours: sum(hours(open), 'ownerHours'),
+    remainingAgentHours: sumHours(open, 'agentHours'),
+    remainingOwnerHours: sumHours(open, 'ownerHours'),
     remainingHoursSteps: hours(open).filter((t) => hoursKnown(t.effort)).length,
     remainingDays: sum(days(open), 'days'),
     remainingDaysSteps: days(open).filter((t) => typeof t.effort?.days === 'number').length,
     remainingUnknown: open.filter((t) => !remainingKnown(t.effort)).length,
-    baselineAgentHours: sum(hours(steps), 'baselineAgentHours'),
+    baselineAgentHours: sumHours(steps, 'baselineAgentHours'),
     baselineDays: sum(days(steps), 'baselineDays'),
     baselineKnown: steps.filter(
       (t) => typeof (inHours(t.effort) ? t.effort.baselineAgentHours : t.effort?.baselineDays) === 'number',
     ).length,
-    actualAgentHours: sum(hours(steps), 'actualAgentHours'),
+    actualAgentHours: sumHours(steps, 'actualAgentHours'),
     actualDays: sum(days(steps), 'actualDays'),
     actualKnown: steps.filter(
       (t) => typeof (inHours(t.effort) ? t.effort.actualAgentHours : t.effort?.actualDays) === 'number',
@@ -2161,16 +2163,14 @@ export function checkWorkItems(root = process.cwd()) {
   const withoutDays = config.featurePlans
     ? catalog.tasks.filter((t) => t.status !== 'closed' && !remainingKnown(t.effort)).map((t) => t.id)
     : [];
-  // F-063: an open step whose actual plus remaining agent hours exceed the estimate it shows was re-estimated without
-  // estimateAgentHours (the column then shows the baseline): reported, not an error.
+  // F-063: an open step re-estimated without estimateAgentHours, so with more hours than it shows: reported, no error.
   const staleEstimates = config.featurePlans
     ? catalog.tasks
         .filter(
           (t) =>
             t.status !== 'closed' &&
             inHours(t.effort) &&
-            typeof estimateOf(t.effort) === 'number' &&
-            (t.effort.agentHours ?? 0) + (t.effort.actualAgentHours ?? 0) > estimateOf(t.effort),
+            wholeSteps((t.effort.agentHours ?? 0) + (t.effort.actualAgentHours ?? 0) - estimateOf(t.effort)) > 0,
         )
         .map((t) => t.id)
     : [];

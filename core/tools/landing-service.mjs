@@ -9,37 +9,90 @@
 // polls. Rounds woken early do not count toward PENDING_ROUNDS: see countedRound.
 //
 // mergeCheck (F-173-T31, NERV:F-191-T26) says which PRs may merge now (their review, say). It is sent
-// { repo, prs: [{ pr, head }] } and answers { prs: [{ pr, ok, why }] }: `ok` true, or false with the reason in `why`.
-// Asked before a train is built and again just before each merge, of every PR in it. What it does not say `ok` of, and
-// everything when it gives no whole answer in three tries, is not merged. Unset, nothing is asked.
+// { repo, prs: [{ pr, head }] } and answers { prs: [{ pr, head, ok, why }] }: `ok` true with the head it judged, or false
+// with the reason in `why`. Asked before a train is built and again just before each merge, of every PR in it. A PR
+// merges only when all that is said of it is `ok` true for the head that was sent; when no whole answer comes in three
+// tries, or none in three minutes, nothing does. The setting is the base branch's, as GitHub has it, so it holds wherever the lander starts; one
+// in the checkout counts where the base branch has none. The lander reads it once and hands it to its watches. Unset,
+// nothing is asked, and the run says so. Settings that cannot be read, and a key of `landing` that is not one of the two
+// here, stop the lander (exit 1).
 import { readFileSync } from 'node:fs';
 
-/** The URL of a service, or undefined when the project names none. */
-const localService = (name) => {
-  let url;
-  try {
-    url = JSON.parse(readFileSync('.harness.json', 'utf8')).landing?.[name];
-  } catch {
-    return undefined;
-  }
-  if (url === undefined) return undefined;
-  if (typeof url === 'string' && /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/.test(url)) return url;
-  console.log(
-    `.harness.json landing.${name} must be a local http URL (http://127.0.0.1:<port>/…), not ${JSON.stringify(url)}`,
-  );
+const NAMES = ['waitService', 'mergeCheck'];
+const stopFor = (why) => {
+  console.log(`${why}; nothing merged`);
   process.exit(1);
+};
+/** The `landing` section of a .harness.json text (null: no such file), each service in it a local URL. */
+const landingOf = (text, where) => {
+  let settings;
+  try {
+    settings = text === null ? {} : JSON.parse(text);
+  } catch (e) {
+    stopFor(`${where} cannot be read (${e.message})`);
+  }
+  const section = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (!section(settings)) stopFor(`${where} is not a JSON object`);
+  const { landing = {} } = settings;
+  if (!section(landing)) stopFor(`${where}: landing must be an object with ${NAMES.join(' or ')}`);
+  for (const [name, url] of Object.entries(landing)) {
+    if (!NAMES.includes(name)) stopFor(`${where}: landing.${name} is not known (${NAMES.join(', ')})`);
+    if (typeof url !== 'string' || !/^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/.test(url))
+      stopFor(
+        `${where} landing.${name} must be a local http URL (http://127.0.0.1:<port>/…), not ${JSON.stringify(url)}`,
+      );
+  }
+  return landing;
+};
+const own = () => {
+  let text = null;
+  try {
+    text = readFileSync('.harness.json', 'utf8');
+  } catch (e) {
+    if (e.code !== 'ENOENT') stopFor(`.harness.json cannot be read (${e.message})`);
+  }
+  return landingOf(text, '.harness.json');
+};
+/** Reads a branch's .harness.json as GitHub has it, null when it has none; throws when GitHub does not answer. */
+export const settingsOn = (contents) => (base) => {
+  try {
+    const file = contents(`.harness.json?ref=${encodeURIComponent(base)}`);
+    return Buffer.from(JSON.parse(file).content, 'base64').toString('utf8');
+  } catch (e) {
+    if (/HTTP 404\b/.test(String(e.stderr))) return null;
+    throw e;
+  }
 };
 const pause = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
 
-export const landingServices = ({ repo, every }) => {
-  const waitService = localService('waitService'),
-    mergeCheck = localService('mergeCheck');
+/**
+ * `settings(base)`: the text of that branch's .harness.json on GitHub, or null when it has none. `handed`: what a lander
+ * gave the watch it started (`toHand()` there), base branch → URL or null.
+ */
+export const landingServices = ({ repo, every, settings, handed }) => {
+  const { waitService, mergeCheck: here } = own();
+  const checks = new Map(Object.entries(handed ?? {}));
+  /** The merge check of the PRs that go to `base`, or null. */
+  const checkOf = async (base) => {
+    if (checks.has(base)) return checks.get(base);
+    let text;
+    try {
+      text = await settings(base);
+    } catch (e) {
+      stopFor(`.harness.json of ${base} cannot be read: ${e.message}`);
+    }
+    const url = landingOf(text, `.harness.json of ${base}`).mergeCheck ?? here ?? null;
+    if (!url) console.log(`landing.mergeCheck is not set on ${base}: nothing is asked before a merge`);
+    checks.set(base, url);
+    return url;
+  };
   const MIN_ROUND = Math.min(every, 5);
   const post = async (url, body, seconds) => {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ repo, ...body }),
+      redirect: 'error', // only the service itself answers
       signal: AbortSignal.timeout(seconds * 1000),
     });
     if (!res.ok) throw Error(`HTTP ${res.status}`);
@@ -66,28 +119,31 @@ export const landingServices = ({ repo, every }) => {
       }
     await pause(every);
   };
-  /** Of [PR, head] pairs, the PRs that may not merge now, each with why. */
-  const refusals = async (pairs) => {
+  /** Of { pr, head, base }, the PRs that may not merge now, each with why. */
+  const refusals = async (asked) => {
     const no = new Map();
-    if (!mergeCheck || !pairs.length) return no;
-    let said;
-    for (let n = 1; n <= 3 && !said; n++) {
-      if (n > 1) await pause(every);
-      try {
-        const body = { prs: pairs.map(([pr, head]) => ({ pr: Number(pr), head })) };
-        const { prs } = await (await post(mergeCheck, body, 180)).json();
-        if (Array.isArray(prs)) said = prs;
-      } catch {
-        /* no answer: asked again, then a no */
+    for (const base of new Set(asked.map((a) => a.base))) {
+      const url = await checkOf(base),
+        prs = asked.filter((a) => a.base === base).map(({ pr, head }) => ({ pr: Number(pr), head }));
+      if (!url) continue;
+      let said;
+      for (let n = 1; n <= 3 && !said; n++) {
+        if (n > 1) await pause(every);
+        try {
+          const answer = await (await post(url, { prs }, 180)).json();
+          if (Array.isArray(answer.prs)) said = answer.prs;
+        } catch (e) {
+          if (e.name === 'TimeoutError') break; // three minutes were enough to answer
+        }
       }
-    }
-    for (const [pr] of pairs) {
-      const answer = said?.find((a) => a?.pr === Number(pr));
-      if (answer?.ok === true) continue;
-      const why = answer?.ok === false && typeof answer.why === 'string' ? answer.why.replace(/\s+/g, ' ') : '';
-      no.set(String(pr), why.slice(0, 300) || `landing.mergeCheck ${mergeCheck} did not say that it may`);
+      for (const { pr, head } of prs) {
+        const all = (said ?? []).filter((a) => String(a?.pr) === String(pr));
+        if (all.length && all.every((a) => a.pr === pr && a.ok === true && a.head === head)) continue;
+        const why = all.find((a) => a.ok === false && typeof a.why === 'string')?.why.replace(/\s+/g, ' ');
+        no.set(String(pr), why?.slice(0, 300) || `landing.mergeCheck ${url} did not say that it may, at this head`);
+      }
     }
     return no;
   };
-  return { nextRound, refusals, checks: Boolean(mergeCheck) };
+  return { nextRound, refusals, checkOf, toHand: () => Object.fromEntries(checks) };
 };

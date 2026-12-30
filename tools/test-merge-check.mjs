@@ -11,18 +11,23 @@ import { setup, until, write } from './merge-train-fixture.mjs';
 // before it merges it. A no, or no answer, keeps the PR out (exit 6) and the others land. `no` maps a PR to its reason,
 // `after` the PRs that are refused only from the second question on (their approval ended while the train ran). The setting
 // is on the base branch, as GitHub has it; `here` puts it in the checkout instead.
-const mergeCheck = async (t, f, { no = {}, after = {}, status = 200, raw = null, here = false } = {}) => {
+const mergeCheck = async (
+  t,
+  f,
+  { no = {}, after = {}, status = 200, raw = null, silent = false, here = false } = {},
+) => {
   const asked = join(f.root, 'asked');
   writeFileSync(asked, '');
   const service = spawn(
     process.execPath,
     [
       '-e',
-      `const fs = require('fs'), [asked, set] = process.argv.slice(1), { no, after, status, raw } = JSON.parse(set), seen = {};
+      `const fs = require('fs'), [asked, set] = process.argv.slice(1), { no, after, status, raw, silent } = JSON.parse(set), seen = {};
 require('http').createServer((q, s) => {
   let b = '';
   q.on('data', (d) => (b += d)).on('end', () => {
     fs.appendFileSync(asked, b + '\\n');
+    if (silent) return;
     const prs = JSON.parse(b).prs.map(({ pr, head }) => {
       seen[pr] = (seen[pr] ?? 0) + 1;
       const why = no[pr] ?? (seen[pr] > 1 ? after[pr] : undefined) ?? null;
@@ -33,7 +38,7 @@ require('http').createServer((q, s) => {
   });
 }).listen(0, '127.0.0.1', function () { console.log(this.address().port); });`,
       asked,
-      JSON.stringify({ no, after, status, raw }),
+      JSON.stringify({ no, after, status, raw, silent }),
     ],
     { stdio: ['ignore', 'pipe', 'inherit'] },
   );
@@ -276,4 +281,19 @@ test('merge-when-green: stopped again while it closes its train, it closes it al
   assert.equal(f.saved().prs[101].state, 'CLOSED');
   assert.equal(f.main('for-each-ref', 'refs/heads/train'), '');
   assert.match(lander.out(), /closing train #101 first/);
+});
+
+test('merge-when-green: a merge check that keeps silent is waited for once, not three times', async (t) => {
+  const f = setup(t, seven);
+  f.state({ 7: f.pr(7) });
+  const asked = await mergeCheck(t, f, { silent: true });
+  // the three minutes a question may take are half a second here
+  const short =
+    'const of = AbortSignal.timeout; AbortSignal.timeout = (ms) => of.call(AbortSignal, ms > 60000 ? 500 : ms);';
+  const r = f.run(['7'], f.dir, 60_000, {
+    NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(short)}`,
+  });
+  assert.equal(r.code, 6, r.out);
+  assert.equal(asked().length, 1);
+  assert.deepEqual(f.log(), []);
 });

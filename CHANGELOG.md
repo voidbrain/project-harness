@@ -6,9 +6,10 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.2.0, 2026-12-30
 
-- **The lander asks before it merges** (F-173-T31, asked by NERV): with `landing.mergeCheck` set to a local service, `merge-when-green.mjs` asks it of every pull request just before each merge. A no, or no answer, keeps that one out with its reason (exit 6), and the others land. Unset, nothing changes.
+- **The lander asks before it merges** (F-173-T31, asked by NERV): with `landing.mergeCheck` set to a local service, `merge-when-green.mjs` asks it of every pull request just before each merge. A no, or no answer, keeps that one out with its reason (exit 6), and the others land. The base branch's setting counts, wherever the lander starts; settings it cannot read stop it. Unset, it says so once and merges as before.
 - **A stopped lander closes the train it opened**, and no other: its branch no longer stops the next run with exit 9.
-- **Hours in steps of three minutes** (B-237): `check:work` takes all five hour fields of a step in steps of 0.05 h, where it took quarters only. Most measured work takes 3 to 10 minutes; quarters made it up to five times too long. What passed before still passes.
+- **Hours in steps of three minutes** (B-237): `check:work` takes all five hour fields of a step in steps of 0.05 h, where it took quarters only. Most measured work takes 3 to 10 minutes; quarters made it up to five times too long. What passed before still passes, and sums of hours are rounded to these steps.
+- **A review that says "not ready"** is none for `check:pr-record`.
 - The local services a lander asks are in `tools/landing-service.mjs` (new, copied). Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.2.0". Skills to re-read: none. Minor.
 
 ## 18.1.0, 2026-12-29
