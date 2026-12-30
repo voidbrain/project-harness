@@ -6,8 +6,15 @@ import { join } from 'node:path';
 
 // The newest dated acceptance line is the step's evidence.
 // ctx.exists(path): is it a file of the repository; ctx.parentArchived: the record is closed into docs/archive.
-const LEFT_WORK = /\b(?:Left|Open): *(?!(?:(?:merge on )?(?:green )?CI|nothing)\.?(?:$|\s*\d{4}-))(\S.*)/;
-const PICTURE = /\b(?:approved|mock)\b[^\n]*?(\S+\.(?:png|jpe?g|webp|gif|svg))/i;
+// No work: nothing, none, the CI and the merge.
+const CI_MERGE = String.raw`(?:the )?(?:green )?CI(?: and (?:the )?merge)?|(?:the )?merge(?: on (?:green )?CI)?`;
+const LEFT_WORK = new RegExp(
+  String.raw`\b(?:Left|Open): *(?!(?:${CI_MERGE}|[Nn]othing|[Nn]one)\.?(?:$|\s*\d{4}-))(\S.*)`,
+);
+// The path of a picture after "approved" or "mock", without the backticks, brackets or quotes round it.
+const PICTURE = /\b(?:approved|mock)\b[^\n]*?([^\s`'"‘’“”()[\]<>]+\.(?:png|jpe?g|webp|gif|svg))\b/i;
+/** A line where each Markdown link is its target: its text may be the file name alone. */
+const targets = (line) => line.replace(/\[[^\]]*\]\(\s*<?([^\s)>]+)[^)]*\)/g, ' $1 ');
 export function finishedStepMistakes(t, ctx = {}) {
   const found = [];
   const lines = (t.acceptance ?? []).filter((a) => /^\d{4}-\d{2}-\d{2}\b/.test(a));
@@ -35,7 +42,7 @@ export function finishedStepMistakes(t, ctx = {}) {
       );
     if (/\bonce [^.;"]+? (?:ships|is shipped)\b/i.test(line) && !(t.dependsOn ?? []).length)
       found.push(`${t.id}: says it uses something once that ships, and no step waits on it in dependsOn`);
-    const picture = PICTURE.exec(line)?.[1];
+    const picture = PICTURE.exec(targets(line))?.[1];
     if (picture && (/^(?:[a-z]+:|\/|~|\.\.)/i.test(picture) || !(ctx.exists ?? (() => true))(picture)))
       found.push(
         `${t.id}: the approved picture ${picture} is not a file of the repository: commit it and cite its path`,
