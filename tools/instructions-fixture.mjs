@@ -19,7 +19,7 @@ export const STAMP = {
   version: '1.0.0',
   defaultBranch: 'main',
   behaviour: { heldOut: ['one'] },
-  pages: { routes: ['/shop'], languages: ['en'], pairs: [] },
+  pageCheck: { routes: ['/shop'], languages: ['en'], pairs: [] },
 };
 export const SCENES =
   "export const S = [\n  {\n    id: 'one',\n    ask: 'a',\n  },\n  {\n    id: 'two',\n    ask: 'b',\n  },\n];\n";

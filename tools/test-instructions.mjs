@@ -164,8 +164,8 @@ const CASES = {
     { 'e2e/a.spec.ts': 'nothing\n' },
   ],
   'pages-checked': [
-    { '.harness.json': json({ ...STAMP, pages: undefined }) },
-    { '.harness.json': json({ ...STAMP, pages: { ...STAMP.pages, routes: [] } }) },
+    { '.harness.json': json({ ...STAMP, pageCheck: undefined }) },
+    { '.harness.json': json({ ...STAMP, pageCheck: { ...STAMP.pageCheck, routes: [] } }) },
     { 'e2e/a.spec.ts': 'nothing\n' },
   ],
 };

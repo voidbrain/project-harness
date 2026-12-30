@@ -2,9 +2,10 @@
 // route is left out in silence. Run with: npm run test:tools.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkPages } from '../angular/tools/page-check.mjs';
 import { ANGULAR } from '../angular/tools/instruction-angular.mjs';
@@ -182,15 +183,15 @@ describe('the page check', { concurrency: 8 }, () => {
 
   test('settings that would check less than they say are refused', async () => {
     for (const [settings, says] of [
-      [{ routes: [] }, /pages\.routes/],
-      [{ languages: undefined }, /pages\.languages/],
-      [{ pairs: undefined }, /pages\.pairs/],
-      [{ pairs: [{ text: 'ink', on: '--paper' }] }, /pages\.pairs/],
+      [{ routes: [] }, /pageCheck\.routes/],
+      [{ languages: undefined }, /pageCheck\.languages/],
+      [{ pairs: undefined }, /pageCheck\.pairs/],
+      [{ pairs: [{ text: 'ink', on: '--paper' }] }, /pageCheck\.pairs/],
       [{ leftOut: [{ route: '/old' }] }, /\/old.*reason/],
       [{ leftOut: [{ route: '/', reason: 'Old.' }] }, /\/ is in routes and in leftOut/],
-      [{ except: [{ fault: 'cut', selector: 'p' }] }, /pages\.except.*reason/],
-      [{ except: [{ fault: 'cut', reason: 'Old.' }] }, /pages\.except.*selector/],
-      [{ except: [{ fault: 'ugly', selector: 'p', reason: 'Old.' }] }, /pages\.except.*fault/],
+      [{ except: [{ fault: 'cut', selector: 'p' }] }, /pageCheck\.except.*reason/],
+      [{ except: [{ fault: 'cut', reason: 'Old.' }] }, /pageCheck\.except.*selector/],
+      [{ except: [{ fault: 'ugly', selector: 'p', reason: 'Old.' }] }, /pageCheck\.except.*fault/],
       [{ wdiths: [390] }, /wdiths/],
     ])
       await assert.rejects(checkPages({ ...SETTINGS, ...settings }, driver({ '/': CLEAN })), says);
@@ -209,10 +210,12 @@ export const routes = [
   { path: 'desk', loadChildren: () => import('./desk/desk.routes').then((m) => m.DESK) },
 ];
 `;
+// the impact map's own list, which had the name `pages` first (tools/impact-map.mjs)
+const MAPS = [{ title: 'Every control', path: 'docs/controls.md' }];
 const DESK = "export const DESK = [{ path: 'day', component: Day }];\n";
 test('the rule names each route that the page check leaves out without a reason', () => {
   const rule = ANGULAR.find((r) => r.name === 'pages-checked');
-  const about = (pages, more = {}) => {
+  const about = (pageCheck, more = {}) => {
     const files = {
       'src/app/app.routes.ts': ROUTES,
       'src/app/desk/desk.routes.ts': DESK,
@@ -220,7 +223,7 @@ test('the rule names each route that the page check leaves out without a reason'
       ...more,
     };
     const root = fileURLToPath(new URL('..', import.meta.url)); // whose TypeScript reads the routes
-    const here = { root, stamp: { pages }, files: Object.keys(files), read: (f) => files[f] };
+    const here = { root, stamp: { pages: MAPS, pageCheck }, files: Object.keys(files), read: (f) => files[f] };
     return rule
       .find(here)
       .map(([file, wrong]) => `${file}: ${wrong}`)
@@ -231,7 +234,33 @@ test('the rule names each route that the page check leaves out without a reason'
   const less = about({ ...SETTINGS });
   for (const route of ['/orders', '/orders/:id', '/desk/day']) assert.ok(less.includes(`leaves out ${route} `), less);
   assert.doesNotMatch(less, /\/old/);
-  assert.match(about(undefined), /no "pages" in \.harness\.json/);
+  assert.match(about(undefined), /no "pageCheck" in \.harness\.json/);
   assert.match(about({ ...all, leftOut: [{ route: '/desk/day' }] }), /reason/);
   assert.match(about(all, { 'e2e/pages.spec.ts': 'x\n' }), /no browser test runs tools\/page-check\.mjs/);
+});
+
+test('the settings stand beside the list of links of the impact map, and both checks pass', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'both '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'tools'));
+  mkdirSync(join(root, 'docs/agents'), { recursive: true });
+  const stamp = { impact: [], pages: MAPS, pageCheck: { ...SETTINGS, routes: ['/'] } };
+  writeFileSync(join(root, '.harness.json'), JSON.stringify(stamp));
+  cpSync(new URL('../core/tools/impact-map.mjs', import.meta.url), join(root, 'tools/impact-map.mjs'));
+  execFileSync(process.execPath, [join(root, 'tools/impact-map.mjs')], { cwd: root });
+  assert.match(
+    readFileSync(join(root, 'docs/agents/impact-map.md'), 'utf8'),
+    /\[Every control\]\(\.\.\/controls\.md\)/,
+  );
+  const files = {
+    'src/app/app.routes.ts': "export const routes = [{ path: '', component: Shop }];\n",
+    'e2e/pages.spec.ts': "import { checkPages } from '../tools/page-check.mjs';\n",
+  };
+  const here = {
+    root: fileURLToPath(new URL('..', import.meta.url)),
+    stamp,
+    files: Object.keys(files),
+    read: (f) => files[f],
+  };
+  assert.deepEqual(ANGULAR.find((r) => r.name === 'pages-checked').find(here), []);
 });
