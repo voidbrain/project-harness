@@ -4,11 +4,12 @@
   "parent": "F-173",
   "title": "Unused exports and files fail in projects without Angular too",
   "goal": "Replaced features leave nothing behind",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first",
     "2026-12-29, implemented: core/tools/check-unused.mjs, tests tools/test-check-unused.mjs; tried on four projects: one real leftover in nerv (fillRecap), nothing false",
-    "2026-12-29, after #742: the template's lists did not name check-unused, left-processes and literal-colours, so a new project would not get them; they do now, and check:template refuses a tool on no list"
+    "2026-12-29, after #742: the template's lists did not name check-unused, left-processes and literal-colours, so a new project would not get them; they do now, and check:template refuses a tool on no list",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-check-unused.mjs:10-49, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. The gap an earlier reader found at 16.0.1 is shut since 17.0.0: tried by this reader, a name in an export list, a type, an interface and what only its own test uses are each refused"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,8 +28,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "estimateAgentHours": 3
   },
@@ -45,6 +46,10 @@
     {
       "pr": 745,
       "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [

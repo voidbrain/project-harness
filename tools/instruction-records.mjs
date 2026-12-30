@@ -138,7 +138,8 @@ export const RECORDS = [
         ...brokenTables(here.read(f)).map((l) => [f, `a table row stands alone: ${l.trim().slice(0, 50)}`]),
         ...[...here.read(f).matchAll(/\bclose[sd]? (?:it )?when (?:PR )?#(\d+) merges\b/gi)]
           .filter(([, n]) => merged(n))
-          .map(([, n]) => [f, `#${n} has merged, and the record still waits for it`]),
+          // it turned true when #n merged, not by a change here
+          .map(([, n]) => [f, `#${n} has merged, and the record still waits for it`, 'warn']),
       ]);
     },
   },

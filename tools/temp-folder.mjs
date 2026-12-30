@@ -13,3 +13,5 @@ if (!process.env.HARNESS_TEST_TMP) {
   process.env.TMPDIR = folder;
   process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
 }
+// in CI the tests run inside an event of GitHub's; what a test invents has none unless it says so
+delete process.env.GITHUB_EVENT_NAME;

@@ -4,9 +4,10 @@
   "parent": "F-173",
   "title": "A done bug or P1 record without its test or review fails",
   "goal": "Two warnings nobody read become refusals",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Test: tools/test-tools.mjs"
+    "Test: tools/test-tools.mjs",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-tighter.mjs:85 and :244 (a record that moves to the archive takes its proof with it), run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. It refused this reader's own bricks closings on the same day"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -38,6 +39,10 @@
     {
       "pr": 745,
       "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [

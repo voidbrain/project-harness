@@ -260,6 +260,16 @@
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
     },
+    "563e21ca": {
+      "rule": "- **One heavy local run per machine.** Run a test suite, a build or a browser ru",
+      "by": "check",
+      "check": "tools/guard.mjs"
+    },
+    "258f3b67": {
+      "rule": "- `{ \"by\": \"check\", \"check\": \"tools/check-names.mjs\" }`: the tool that refuses a",
+      "by": "check",
+      "check": "tools/check-rules.mjs"
+    },
     "1aa61855": {
       "rule": "Use this focused review when a boundary changes significantly, recurring failure",
       "by": "judgement",
@@ -333,7 +343,7 @@
       "rule": "When `reviews.architecture.days` triggers in `check:freshness` (or during any sc",
       "by": "check",
       "check": "tools/check-instructions.mjs",
-      "rest": "whether the comparison is fair and its searches named no project; an overdue review only warns",
+      "rest": "whether the comparison is fair and its searches named no project",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "c752f7b5": {
@@ -490,7 +500,7 @@
       "rule": "At session start and CI, run freshness plus `node tools/check-audits.mjs`. The d",
       "by": "check",
       "check": "tools/check-rules.mjs",
-      "rest": "whether a session runs them before its work; CI always does",
+      "rest": "whether a session runs them before its work",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "0122fc4d": {
@@ -579,7 +589,7 @@
       "rule": "**When a run is required** (C12, coordinator:F-020): a rule change (a requiremen",
       "by": "check",
       "check": "tools/check-pr-record.mjs",
-      "rest": "whether the run was made before the release and what it showed; a project without a runner is not asked",
+      "rest": "whether the run was made before the release, and what it showed",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "5b796209": {
@@ -920,14 +930,14 @@
       "rule": "- **Agents stop at ready.** Brief a sub-agent with `npm run new -- brief …` (the",
       "by": "check",
       "check": "tools/guard.mjs",
-      "rest": "a rerun of CI on a waiting pull request, and whether the fast checks ran before the push",
+      "rest": "whether a waiting pull request is left to the lander, and whether the fast checks ran before the push",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "d7d7d84a": {
       "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
       "by": "check",
       "check": "tools/merge-when-green.mjs",
-      "rest": "a second lander on another machine, and whether a conflict in a view was resolved from its sources",
+      "rest": "whether one lander works at a time, and whether a conflict in a view was resolved from its sources",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "8c6cef5c": {
@@ -1091,7 +1101,7 @@
       "rule": "Every worktree holds its own install ([landing queue](parallel-work-landing.md))",
       "by": "check",
       "check": "tools/check-freshness.mjs",
-      "rest": "an install left in a pushed worktree that is not merged yet: it only warns",
+      "rest": "whether the installs of a pushed worktree are deleted",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "c75db0cb": {
@@ -1103,14 +1113,14 @@
       "rule": "The install (`npm run deps:install`) refuses to start below `disk.minFreeGB` of",
       "by": "check",
       "check": "tools/heavy.mjs",
-      "rest": "heavy work that is started without tools/heavy.mjs",
+      "rest": "whether heavy work goes through the dispatcher",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "d2e65c14": {
       "rule": "The lane or lander that closes a queue batch ([queues and handover](parallel-wor",
       "by": "check",
       "check": "tools/check-freshness.mjs",
-      "rest": "whether the sweep ran after the batch; what it leaves behind fails in the primary checkout only",
+      "rest": "whether the sweep ran after the batch",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "fbbd4686": {
@@ -1282,7 +1292,7 @@
       "rule": "- With scoped verification explicitly enabled, follow [verification selection](v",
       "by": "check",
       "check": "tools/check-rules.mjs",
-      "rest": "whether the fast checks ran in one pass before the push; CI runs them after it",
+      "rest": "whether the fast checks ran in one pass before the push",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "146449bc": {
@@ -1296,7 +1306,7 @@
       "rule": "- **Independent review.** A PR that closes a P1 record or changes a harness file",
       "by": "check",
       "check": "tools/check-pr-record.mjs",
-      "rest": "what the review looked at and whether its findings were answered; an adapted page is not asked",
+      "rest": "whether the review looked at the whole change, and whether its findings were answered",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "fa99bce3": {
@@ -1363,7 +1373,7 @@
       "rule": "Run when `reviews.token.days` triggers (or on demand) and write `docs/reviews/to",
       "by": "check",
       "check": "tools/check-instructions.mjs",
-      "rest": "whether the figures are the measured ones and the searches named no project; an overdue review only warns",
+      "rest": "whether the figures are the measured ones and the searches named no project",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "e5bab256": {
@@ -1375,14 +1385,14 @@
       "rule": "- this checkout is behind `origin/main`: bring it up to date with the command sh",
       "by": "check",
       "check": "tools/check-freshness.mjs",
-      "rest": "a linked worktree or a branch at work: there it only warns",
+      "rest": "whether the checkout was brought up to date before the work",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "65dcbe7a": {
       "rule": "- the backlog is behind `main`: run `npm run reconcile:draft` (each PR's CI and",
       "by": "check",
       "check": "tools/check-freshness.mjs",
-      "rest": "a linked worktree or a branch at work: there it only warns, and whether the records were read",
+      "rest": "whether the backlog was brought up to date and its records were read",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "ffadc865": {
@@ -1479,7 +1489,7 @@
       "rule": "- [AST09 — No Governance](https://owasp.org/www-project-agentic-skills-top-10/as",
       "by": "check",
       "check": "tools/check-instructions.mjs",
-      "rest": "whether the review is true; an outside skill that names no source and installs nothing is not seen",
+      "rest": "whether the review is true, and whether every outside skill in use has one",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "bd1c8cfa": {
@@ -1608,7 +1618,7 @@
       "rule": "An external skill the harness adopts has a harness skill that pins it and a revi",
       "by": "check",
       "check": "tools/check-instructions.mjs",
-      "rest": "whether the integrity was compared, and whether a project only reads the skill; one that names no source and installs nothing is not seen",
+      "rest": "whether the integrity was compared, and whether every outside skill in use is pinned",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "f85dad68": {
@@ -1742,7 +1752,7 @@
       "rule": "- Add `--remote` to read component backlogs through the GitHub API. Each request",
       "by": "check",
       "check": "tools/check-instructions.mjs",
-      "rest": "a token printed through another variable or by a command that is not in a file",
+      "rest": "whether what a command prints is free of tokens",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "4127b420": {
@@ -1759,7 +1769,7 @@
       "rule": "Moved from the retired solution dashboard page (F-122), the reading rules unchan",
       "by": "check",
       "check": "tools/solution.mjs",
-      "rest": "whether the archives are configured when records close; rows without a heading are skipped",
+      "rest": "whether the archives are configured when records close",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "4b8e3dae": {
@@ -1918,7 +1928,7 @@
       "rule": "Run local test suites and verification commands with an explicit bounded timeout",
       "by": "check",
       "check": "tools/check-instructions.mjs",
-      "rest": "the limits of other test runners and of commands typed by hand",
+      "rest": "whether other test runners, and commands in a session, have their limits",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "e118a854": {
@@ -2478,7 +2488,7 @@
       "rule": "The year archives `docs/archive/backlog-<year>.md` are frozen historical evidenc",
       "by": "check",
       "check": "tools/check-backlog.mjs",
-      "rest": "a line that is added to a year archive, until F-154-T02",
+      "rest": "whether a year archive stays as it was",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "6f6c59ac": {
@@ -3262,17 +3272,12 @@
       "rest": "whether the order is the one in which they became ready",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "3e0c9ab5": {
-      "rule": "- `{ \"by\": \"check\", \"check\": \"tools/check-names.mjs\" }`: the tool that refuses a",
-      "by": "check",
-      "check": "tools/check-rules.mjs"
-    },
     "3663694b": {
       "rule": "`tools/check-instructions.mjs` holds most of these checks; `--write` counts once",
       "by": "text",
       "why": "it says where the checks are; check:rules refuses a new breach by itself"
     },
-    "a9f416cb": {
+    "a6dce475": {
       "rule": "AGENTS.md says to run `npm run check:freshness` first in every session and do wh",
       "by": "text",
       "why": "Page introduction explaining that this document describes how to handle check:freshness findings."
@@ -3281,7 +3286,7 @@
       "rule": "- merged branches are still on GitHub, or worktrees of merged or deleted branche",
       "by": "check",
       "check": "tools/check-freshness.mjs",
-      "rest": "a linked worktree or a branch at work: there it only warns, and whose the branch is",
+      "rest": "whether the merged branches and worktrees were cleared, and whose they are",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "7bbbe5a4": {
@@ -3313,11 +3318,6 @@
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
-    },
-    "1d5fa942": {
-      "rule": "- **One heavy local run per machine.** Run a test suite, a build or a browser ru",
-      "by": "check",
-      "check": "tools/guard.mjs"
     }
   }
 }

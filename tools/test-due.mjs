@@ -164,22 +164,23 @@ test('a safety release that is not taken fails check:harness and with it check:f
   assert.equal(r.code, 1);
   assert.equal(run({ HARNESS_HOME: home, GITHUB_ACTIONS: 'true' }).code, 0);
 });
-// The words check:freshness says, one finding of each kind. `left`: what others left behind or merged since.
+// The words check:freshness says, one finding of each kind. `left`: what became true with no change in this branch, by
+// what others left or merged, or by the clock.
 const SAID = [
   ['This checkout is 2 commit(s) behind origin/main: x.', 'left'],
   ['The backlog is behind main by 3 merged PR(s) (#1): x.', 'left'],
   ['Merged branches are still on the remote (origin/a): x.', 'left'],
   ['Worktrees of merged or deleted branches, with nothing uncommitted: /a (b): x.', 'left'],
-  ['Merged #7 names open step F-001-T01: mark it implemented.'],
-  ['Merged #7 is named by no step or record: name it.'],
-  ['Merged #7 failed CI: read it (npm run ci:status -- 7).'],
-  ['1 commit(s) with no PR found (abc): review them.'],
+  ['Merged #7 names open step F-001-T01: mark it implemented.', 'left'],
+  ['Merged #7 is named by no step or record: name it.', 'left'],
+  ['Merged #7 failed CI: read it (npm run ci:status -- 7).', 'left'],
+  ['1 commit(s) with no PR found (abc): review them.', 'left'],
   ['README.md names version 1.0.0 of the project: x.'],
   ['README.md names project-harness 1.0.0: x.'],
   ['README.md links to files that do not exist: x.'],
-  ['README.md is unchanged for 20 days while 12 feature steps closed: x.'],
-  ['Evaluation a: 1 pending case(s). No open record or step names case-a.'],
-  ['The date of F-001-T01 has come (notBefore 2026-01-01): x.'],
+  ['README.md is unchanged for 20 days while 12 feature steps closed: x.', 'left'],
+  ['Evaluation a: 1 pending case(s). No open record or step names case-a.', 'left'],
+  ['The date of F-001-T01 has come (notBefore 2026-01-01): x.', 'left'],
   ['docs/agents/walk.md names a run interval but no review: x.', 'always'],
   ['The verification planner is off without a recorded reason: x.', 'always'],
 ];
@@ -204,6 +205,18 @@ test('in a linked worktree what others left behind only warns', (t) => {
   // the primary checkout on a branch of its own is somebody's work too
   git(dir, 'switch', '-q', '-c', 'mine');
   assert.equal(run().code, 0, run().out);
+});
+test('a date that has come and a merged pull request turn no branch red', (t) => {
+  const { dir, run } = project(t);
+  const task = { id: 'F-001-T02', status: 'planned', prs: [{ pr: 9 }], notBefore: '2026-10-29' };
+  save(dir, { 'docs/work/tasks/F-001-T02.json': task, 'src/c.ts': 'x\n' }, 'Plan it (#9)');
+  git(dir, 'push', '-q', 'origin', 'main');
+  assert.equal(run().code, 1);
+  git(dir, 'switch', '-q', '-c', 'mine');
+  const r = run();
+  assert.match(r.out, /names open step F-001-T02/);
+  assert.match(r.out, /The date of F-001-T02 has come/);
+  assert.equal(r.code, 0, r.out);
 });
 test('no finding tells a session to delete what somebody else made without asking', (t) => {
   const { dir, run } = project(t);

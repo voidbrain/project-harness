@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join, posix, sep } from 'node:path';
 import { architectureProblems, architectureTouched, couplingsTouched, describe, plan } from './impact-map.mjs';
-import { due, elsewhere, unnamed, unsettled } from './due.mjs';
+import { byChange, due, elsewhere, unnamed, unsettled } from './due.mjs';
 
 const github = process.argv.includes('--github');
 // Quiet by default: findings, then one line for the maintenance evidence; --verbose prints its full JSON.
@@ -580,7 +580,7 @@ if (existsSync(auditHelper)) {
     days = last ? Math.floor((Date.now() - Date.parse(last)) / 86400000) : Infinity;
     if (status.due.length) {
       const due = `Audit areas due (${status.days}-day interval): ${status.due.join(', ')}. Last complete full report: ${status.lastFull?.report ?? 'unknown'}; scoped/blocked reviews refresh no unrelated area.`;
-      if (stamp.audit?.enforce) {
+      if (stamp.audit?.enforce && !byChange()) {
         // B-146: an enforced due audit fails the check, so it names itself as the error.
         const text = `${due} audit.enforce is on, so this check fails until a full audit covers them: write docs/audits/<date>.md with npm run new -- audit (docs/agents/audit.md), then npm run check:audits.`;
         console.error(github ? `::error title=Audit due::${text}` : `✗ ${text}`);
@@ -683,7 +683,7 @@ if (stamp.reviews !== undefined) {
             ? `${latest.age} days old (limit ${cfg.days}, reviews.${name}.days`
             : `${landed} changes old (limit ${most}, reviews.${name}.changes`;
         const text = `Review "${name}" (${latest?.path ?? 'none'}) is ${status} in .harness.json): follow ${docHint} and write ${relDir}/${name}/<date>.md.`;
-        if (stamp.audit?.enforce) {
+        if (stamp.audit?.enforce && !byChange()) {
           console.error(github ? `::error title=Review due::${text}` : `✗ ${text}`);
           errors.push(text);
           process.exitCode = 1;
@@ -964,7 +964,7 @@ if ((notes.length || errors.length) && !verbose)
 const harness = fileURLToPath(new URL('./check-harness.mjs', import.meta.url));
 if (existsSync(harness))
   if (spawnSync(process.execPath, [harness, ...(github ? ['--github'] : [])], { stdio: 'inherit' }).status)
-    process.exitCode = 1; // a safety release waits
+    if (!byChange()) process.exitCode = 1; // a safety release waits
 
 // 3.0: ordinary freshness findings remain warnings; required maintenance evidence is a gate.
 if (stamp.maintenance?.enabled || Number(String(stamp.version ?? '0').split('.')[0]) >= 3) {

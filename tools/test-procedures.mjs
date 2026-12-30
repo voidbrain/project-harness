@@ -105,6 +105,17 @@ test('a check that refuses only a part names the rest and who judges it, and is 
     (r) => assert.match(r.problems.join(), /names no rest, or nobody who judges it/),
     own({ ...part, rest: 'x' }),
   );
+  // `rest` is the question a person answers, never how the check is passed by: these files are public
+  for (const rest of [
+    'a file that has another name is not seen',
+    'whether the name is good; a page without one is not asked',
+    'whether it was read; elsewhere it only warns',
+    'whether it was read, rows without a heading are skipped',
+  ])
+    project(
+      (r) => assert.match(r.problems.join(), /says what somebody judges, as "whether …"/, rest),
+      own({ ...part, rest }),
+    );
   // a project may not turn the harness's whole check into a part of one
   project((r) => assert.match(r.problems.join(), /the harness checks this instruction in full/), {
     shared: good(),

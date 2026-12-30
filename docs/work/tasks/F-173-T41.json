@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-173-T41",
+  "parent": "F-173",
+  "title": "work:close asks at once for the test and the review that check:rules asks for later, and a title with \"test:\" is not taken for them",
+  "goal": "A record is closed once, with its proof",
+  "status": "planned",
+  "acceptance": [
+    "work:close refuses a bug without \"Test: <path>\" or \"No test: why\", and a P1 without \"Review: …\" or \"No review: why\", in its evidence, with the form in the message. Test: tools/test-work-items.mjs",
+    "every line that says Test: or Review: in a record's block is read, not only the first. Test: tools/test-tighter.mjs",
+    "Both committed failing first. Found on 2026-12-30: 39 bugs closed with work:close were refused only by check:rules afterwards, and bricks B-069 and B-070, titled \"Flaky browser test: …\", were refused with their test named, because closedWithoutProof (tools/tighter.mjs) stops at the first \"test:\""
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "core/tools/tighter.mjs",
+    "tools/tighter.mjs",
+    "tools/test-work-items.mjs",
+    "tools/test-tighter.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 754,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

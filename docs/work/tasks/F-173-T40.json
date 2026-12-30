@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-173-T40",
+  "parent": "F-173",
+  "title": "Whoever closes the last open step of a record decides on the record in the same change",
+  "goal": "No record stays open unnoticed after its last step closed",
+  "status": "planned",
+  "acceptance": [
+    "check:work refuses a branch that closes the last open step of a record and leaves the record open without a word. Test: tools/test-last-step.mjs",
+    "the record may be closed with work:close, get a new open step, or a note of that day that says why it stays open and who decides. Test: tools/test-last-step.mjs",
+    "an owner, a device or a live check that the note names keeps the record open without a refusal. Test: tools/test-last-step.mjs",
+    "a record that was already so on main is named as today and refuses nothing. Test: tools/test-last-step.mjs",
+    "work:close closes the last step and its record in one command, --step <ID>, with one line of evidence. Test: tools/test-last-step.mjs",
+    "Test: tools/test-last-step.mjs, committed failing first",
+    "2026-12-30, where it goes missing today: BACKLOG-RULES and feature-plans.md ask for it in words, the closing sweep of parallel-work-queues.md too, and check:work only warns. The pages for a reader, a queue and a closing sweep name the command; the rule's line in rules-enforced.json (nerv e59b0299) changes from open to enforced. After F-154-T02 the record closes in its place and this check stays the same. The two automatic closings: coordinator:B-056-T05 (done) and NERV's closing sweep (nerv:F-185)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "tools/test-last-step.mjs",
+    "core/docs/BACKLOG-RULES.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 754,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

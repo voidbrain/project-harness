@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-166-T02",
+  "parent": "F-166",
+  "title": "Show the guard refusing a merge in a new Claude Code session",
+  "goal": "The Check of F-166 is met in full",
+  "status": "planned",
+  "acceptance": [
+    "In a Claude Code session started after 2026-12-29, `gh pr merge` with a number that does not exist is refused by the guard, and the refusal and the session's date are written here",
+    "2026-12-30: the step before tried it in the session that was running when the guard was switched on; no refused merge of a newer session was found in the transcripts of this Mac"
+  ],
+  "dependsOn": [
+    "F-166-T01"
+  ],
+  "resources": [
+    "docs/work/records/F-166.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 754,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

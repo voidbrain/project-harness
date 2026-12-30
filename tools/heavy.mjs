@@ -21,9 +21,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { constants, cpus, tmpdir, userInfo } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handedOver, QUEUE, startOf } from './shell-words.mjs';
+import { handedOver, QUEUE, startOf, words } from './shell-words.mjs';
 
 const SCRIPT = /^(?:test|build|e2e|coverage|evals?)(?::|$)|^check:(?:fast|all)$/;
 const MANAGER = /^(npm|pnpm|yarn|bun)$/;
@@ -63,19 +63,72 @@ export function isHeavy(w) {
   return plain.length !== 1 || /[*{]/.test(plain[0]) || !/\.[cm]?[jt]sx?$/.test(plain[0]);
 }
 
-/** May this run go beside another: a type check, the quick checks or a few named test files, never a browser or a build? */
-export function isSmall(w) {
+// what starts a browser or a suite in the text of a program: a driver it imports, a browser's own program, a command
+const STARTS =
+  /(?:from|import|require)\s*\(?\s*['"](?:@playwright|playwright|puppeteer|selenium|webdriver)|CHROME_BIN|chrome-headless|--headless|remote-debugging|\[\s*(?:'[^']*',\s*)*['"]--test['"]|['"`](?:npm|npx|pnpm|yarn|bun|ng|vitest|jest|playwright)['"`]\s*,\s*\[|\bexec(?:Sync)?\(\s*['"`](?:npm|npx|pnpm|yarn|bun|ng|vitest|jest|playwright)\b/;
+const IMPORTS = /(?:from|import|require)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
+/** Do these programs, and what they import, start neither a browser nor a suite? No, when one cannot be read. Of the
+ * product's own code (src/) only what a test names itself counts: the rest of it is there, and not started. */
+function quiet(files, cwd) {
+  const all = new Set(files.map((f) => resolve(cwd, f)));
+  for (const file of all) {
+    let text;
+    try {
+      text = readFileSync(file, 'utf8').replace(/^\s*(?:\/\/|\*).*$/gm, '');
+    } catch {
+      return false;
+    }
+    if (STARTS.test(text) || all.size > 400) return false;
+    if (!/\.json$|\/src\//.test(file.slice(resolve(cwd).length)))
+      for (const [, to] of text.matchAll(IMPORTS)) {
+        const path = resolve(dirname(file), to);
+        // a path without its ending, as a bundler takes it, or one that a test only quotes
+        const found = [path, `${path}.ts`, `${path}.mjs`, `${path}.js`, path.replace(/\.js$/, '.ts')].find((f) =>
+          statSync(f, { throwIfNoEntry: false })?.isFile(),
+        );
+        if (found) all.add(found);
+      }
+  }
+  return true;
+}
+/** The scripts of the package that npm finds from `cwd`: [its folder, them]. */
+function scriptsOf(cwd) {
+  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+    const found = read(join(dir, 'package.json'));
+    if (found || dirname(dir) === dir) return [dir, found?.scripts ?? {}];
+  }
+}
+/** How many test files a command runs when it may go beside another, else Infinity: a type check, the quick checks and a
+ * few test files may, never a browser, a build or a suite. Read from what it really runs, one level of npm scripts deep;
+ * what nobody can tell is big. */
+function weight(w, cwd, depth) {
   const at = startOf(w),
     tool = w[at]?.split('/').pop(),
     rest = w.slice(at + 1);
-  if (tool === 'tsc') return true;
-  if (tool === 'npm') return /^run (-s |--silent )?check:fast$/.test(rest.join(' '));
-  if (tool !== 'node' || !rest.includes('--test')) return false;
-  const files = rest.filter((x, i) => !x.startsWith('-') && !VALUED.node.test(rest[i - 1]));
-  return (
-    files.length > 0 && files.length <= 12 && files.every((x) => /\.[cm]?[jt]s$/.test(x) && !/[*{]|browser/.test(x))
+  if (rest.some((x) => /^(--watch|-w)$/.test(x))) return Infinity;
+  if (/^(tsc|eslint|prettier|stylelint)$/.test(tool)) return 0;
+  if (tool === 'npm') {
+    const [verb, name, ...more] = rest.filter((x) => !/^(-s|--silent|--if-present)$/.test(x));
+    const [dir, scripts] = scriptsOf(cwd);
+    if (verb !== 'run' || !scripts[name] || depth > 1 || more.length) return Infinity;
+    return [`pre${name}`, name, `post${name}`]
+      .flatMap((n) => (scripts[n] ? words(scripts[n]) : []))
+      .reduce((sum, x) => sum + weight(x, dir, depth + 1), 0);
+  }
+  // a program by itself is a check only where a package's script names it
+  if (tool !== 'node' || (!depth && !rest.includes('--test'))) return Infinity;
+  const loads = rest.flatMap((x, i) =>
+    /^(--import|-r|--require)$/.test(x) ? [rest[i + 1]] : (/^--(?:import|require)=(.+)/.exec(x)?.slice(1) ?? []),
   );
+  const plain = rest.filter((x, i) => !x.startsWith('-') && !VALUED.node.test(rest[i - 1]));
+  const files = rest.includes('--test') ? plain : plain.slice(0, 1);
+  if (!files.length || !files.every((x) => /\.[cm]?[jt]s$/.test(x) && !/[*{]|(?:^|[./])browser\./.test(x)))
+    return Infinity;
+  if (!quiet([...files, ...loads.filter((x) => x?.startsWith('.'))], cwd)) return Infinity;
+  return rest.includes('--test') ? files.length : 0;
 }
+/** May this run go beside another? */
+export const isSmall = (w, cwd = process.cwd()) => weight(w, cwd, 0) <= 12;
 const BESIDE = ['beside-1', 'beside-2']; // the places for small runs; `now` is the one for every run
 /** The time of all processors so far: [idle, all]. */
 const spent = () =>
@@ -185,7 +238,10 @@ function whose(run) {
 let blind = 0; // the group of a run over its time, when nobody can say whose it is
 /** Ends what a run over its time left working; false when it goes on and nobody can say whose it is: then we wait. */
 async function end(run) {
-  if (process.platform === 'win32' || !run?.group || !alive(-run.group)) return true;
+  if (process.platform === 'win32' || !run?.group || !alive(-run.group)) {
+    blind = 0;
+    return true;
+  }
   const group = whose(run);
   blind = group === 'unknown' ? run.group : 0;
   if (group !== 'ours') return group === 'other';
@@ -227,8 +283,19 @@ function running(root, silent, at = 'now') {
  * never have it. */
 async function take(root, run, silent, at = 'now') {
   if (running(root, silent, at)) return false;
-  const now = join(root, at),
-    door = join(root, 'door');
+  return inside(root, async () => {
+    const now = join(root, at);
+    if (running(root, silent, at)) return false; // somebody took it since
+    if (!(await end(read(join(now, 'run.json'))))) return false;
+    rmSync(now, { recursive: true, force: true });
+    mkdirSync(now);
+    writeFileSync(join(now, 'run.json'), JSON.stringify(run));
+    return true;
+  });
+}
+/** Does this while nobody else decides about a place; false when somebody does. */
+async function inside(root, what) {
+  const door = join(root, 'door');
   // a door left by a run that was killed in it
   if (Date.now() - (statSync(door, { throwIfNoEntry: false })?.mtimeMs ?? Infinity) > 30_000)
     rmSync(door, { recursive: true, force: true });
@@ -239,15 +306,27 @@ async function take(root, run, silent, at = 'now') {
     throw e;
   }
   try {
-    if (running(root, silent, at)) return false; // somebody took it since
-    if (!(await end(read(join(now, 'run.json'))))) return false;
-    rmSync(now, { recursive: true, force: true });
-    mkdirSync(now);
-    writeFileSync(join(now, 'run.json'), JSON.stringify(run));
-    return true;
+    return await what();
   } finally {
     rmSync(door, { recursive: true, force: true });
   }
+}
+/** Clears the places beside whose run has ended or is over its time, and ends what it left, as `take` does for the big
+ * one: it would work on beside every next run. False while one goes on that nobody can tell the owner of. */
+async function sweep(root, still) {
+  for (const p of BESIDE) {
+    const run = read(join(root, p, 'run.json'));
+    if (!run || works(run, still(join(root, p, 'run.json')))) continue;
+    // under the door of `take`, so that nobody gets the place meanwhile
+    const done = await inside(root, async () => {
+      if (read(join(root, p, 'run.json'))?.key !== run.key) return true;
+      if (!(await end(run))) return false;
+      rmSync(join(root, p), { recursive: true, force: true });
+      return true;
+    });
+    if (done === false && blind) return false;
+  }
+  return true;
 }
 function open(root) {
   mkdirSync(join(root, 'line'), { recursive: true, mode: 0o700 });
@@ -260,17 +339,31 @@ const text = (r) => `${r.command} (${r.project ?? '?'}, process ${r.pid ?? '?'},
 function list(root, json) {
   let now = null,
     beside = [],
+    over = [],
     waiting = [];
   try {
     now = running(root);
     beside = BESIDE.map((p) => running(root, false, p)).filter(Boolean);
+    // what a killed dispatcher left working past its time: the next in line ends it
+    over = ['now', ...BESIDE]
+      .map((p) => read(join(root, p, 'run.json')))
+      .filter((r) => r?.group && process.platform !== 'win32' && !works(r) && alive(-r.group));
     waiting = line(root).filter((r) => ![now, ...beside].some((x) => x?.pid === r.pid));
   } catch {
     /* no run was ever started here */
   }
-  if (json) return console.log(JSON.stringify({ running: now, ...(beside.length ? { beside } : {}), waiting }));
+  if (json)
+    return console.log(
+      JSON.stringify({
+        running: now,
+        ...(beside.length ? { beside } : {}),
+        ...(over.length ? { left: over } : {}),
+        waiting,
+      }),
+    );
   console.log(now ? `Runs: ${text(now)}` : 'No heavy run.');
   for (const r of beside) console.log(`Beside it: ${text(r)}`);
+  for (const r of over) console.log(`Left over, the next in line ends it: ${text(r)}`);
   for (const [i, r] of waiting.entries()) console.log(`${i + 1}. waits: ${text(r)}`);
 }
 
@@ -285,7 +378,10 @@ async function main(argv) {
   let free =
     !!process.env.GITHUB_ACTIONS ||
     (process.env.HARNESS_HEAVY &&
-      ['now', ...BESIDE].some((p) => running(root, false, p)?.key === process.env.HARNESS_HEAVY));
+      // inside a small run only a small one goes on at once: a big one takes the big place
+      ['now', ...(isSmall(command) ? BESIDE : [])].some(
+        (p) => running(root, false, p)?.key === process.env.HARNESS_HEAVY,
+      ));
   const me = {
     pid: process.pid,
     key: `${process.pid}-${Date.now()}`,
@@ -327,12 +423,13 @@ async function main(argv) {
       const before = waiting.findIndex((r) => r.name === ticket);
       const silent = still(join(root, 'now', 'run.json'));
       const run = { ...me, since: new Date().toISOString(), until: Date.now() + minutes * 60_000 };
-      if (before <= 0 && (await take(root, run, silent))) {
+      const clean = await sweep(root, still);
+      if (clean && before <= 0 && (await take(root, run, silent))) {
         mine = true;
         break;
       }
       // the first of the small ones, beside a run that has the machine
-      if (me.small && waiting.find((r) => r.small)?.name === ticket && running(root) && (await room(root))) {
+      if (clean && me.small && waiting.find((r) => r.small)?.name === ticket && running(root) && (await room(root))) {
         for (const p of BESIDE)
           if (!mine && (await take(root, run, still(join(root, p, 'run.json')), p))) [at, mine] = [p, true];
         if (mine) break;

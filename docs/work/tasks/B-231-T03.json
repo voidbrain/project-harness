@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-231-T03",
+  "parent": "B-231",
+  "title": "Decide with the next token review whether it names the client's own prompt audit",
+  "goal": "The idea in the record's Notes is taken or dropped, with the reason",
+  "status": "planned",
+  "acceptance": [
+    "`rule-review.md` has the optional line \"where the client has a prompt audit, run it and judge its findings\", or this step says why not; decided with the next token review"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/docs/agents/rule-review.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 754,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "templates-and-rules"
+  ]
+}

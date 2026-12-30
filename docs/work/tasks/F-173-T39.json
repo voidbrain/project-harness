@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-173-T39",
+  "parent": "F-173",
+  "title": "check:work refuses the mistakes a reader found in 93 finished steps",
+  "goal": "The same mistakes cannot come back; each is refused on a step the branch adds or changes",
+  "status": "planned",
+  "acceptance": [
+    "A step set to implemented whose newest dated line still says \"Left:\" or \"Open:\" with something after it is refused; \"Left: CI\" and \"Left: merge on green CI\" pass (beside B-236, which asks the reverse of a step already implemented)",
+    "An implemented step with agent hours above 0 and nothing left, or with 0 and work left, is refused",
+    "A question to the owner that stands only in prose is refused: the step carries effort.ownerKind and ownerLink, or a step of its own asks it",
+    "A line that says something is used once another thing ships (\"uses X once X ships\") is refused unless a step waits on X in dependsOn. Found: nerv:F-164-T31, nerv:F-216-T15",
+    "An approved picture that a step cites is a file of the repository, not a path or address outside it. Found: nerv:F-174-T31",
+    "An open step whose parent record is archived is refused: reopen the record or open a new one. Found: clay F-023, grover F-116, openbando F-100",
+    "The found steps are repaired or listed with a reason in the same rollout, so that no project starts red",
+    "Test: tools/test-finished-step-mistakes.mjs, committed failing first; one example refused and one accepted for each"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "tools/test-finished-step-mistakes.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

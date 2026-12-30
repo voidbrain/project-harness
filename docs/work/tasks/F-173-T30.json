@@ -9,7 +9,8 @@
     "Measured on 2026-12-30: 31 runs waited, the first for 38 minutes, while the processors were 45 to 50 % busy and 84 % of the memory was free",
     "One place for every run, as before; at most two more for small runs, only when over two seconds the processors are at most 65 % busy and 40 % of the memory is free; a browser, a build and a script are never small; where the memory cannot be read one runs at a time",
     "A dispatcher of an older version keeps its place and its turn beside this one; --list names what runs beside",
-    "Test: tools/test-heavy.mjs"
+    "Small is read from what a command really runs, one level of npm scripts deep; what nobody can tell is big; a big run inside a small one takes the big place; what a killed small run left is named and ended",
+    "Test: tools/test-heavy.mjs, tools/test-heavy-small.mjs"
   ],
   "dependsOn": [],
   "resources": [
