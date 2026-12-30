@@ -115,8 +115,12 @@ const isPlain = (f) => {
 export const plainRecords = (list) => (pr) => {
   const files = [];
   for (let page = 1; files.length === (page - 1) * 100; page++) files.push(...list(pr, page));
-  const names = new RegExp(`^\\+.*(?:(?<![\\w/#.-])#|"pr": )${pr}(?!\\d)`, 'm');
-  return files.length > 0 && files.every(isPlain) && files.some((f) => names.test(f.patch));
+  // where that check looks: a step's `prs` or `history`, and a note
+  const step = new RegExp(`^\\+.*"(?:pr|train)": ${pr}(?!\\d)`, 'm');
+  const note = new RegExp(`^\\+.*(?<![\\w/#.-])#${pr}(?!\\d)`, 'm');
+  const named = (f) =>
+    f.filename.endsWith('.md') ? note.test(f.patch) : f.filename.startsWith('docs/work/tasks/') && step.test(f.patch);
+  return files.length > 0 && files.every(isPlain) && files.some(named);
 };
 /** What is wrong with a member that joined unchecked, seen again before its train merges, or ''. */
 export const uncheckedProblem = ({ reviewDecision, statusCheckRollup }, outcome) => {
