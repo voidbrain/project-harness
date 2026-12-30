@@ -76,7 +76,7 @@ test('merge-when-green: an approval that ends while the train runs keeps that PR
   assert.match(r.out, /#8: not merged: changes requested/);
   assert.deepEqual(f.log(), [
     'create 101 train/7-8-9 Merge train: #7, #8, #9',
-    'close 101 --delete-branch',
+    'close 101 --delete-branch --repo octocat/hello-world',
     'create 102 train/7-9 Merge train: #7, #9',
     'merge 102',
   ]);
@@ -139,7 +139,7 @@ test('merge-when-green: stopped while its train runs, it closes that train and n
   const { code } = await lander.ended;
   assert.equal(code, 143, lander.out());
   assert.match(lander.out(), /train #101: closed unmerged, its branch deleted: the lander was stopped/);
-  assert.deepEqual(f.log().slice(1), ['close 101 --delete-branch']);
+  assert.deepEqual(f.log().slice(1), ['close 101 --delete-branch --repo octocat/hello-world']);
   assert.deepEqual(f.main('for-each-ref', '--format=%(refname)', 'refs/heads/train').split('\n'), [
     'refs/heads/train/9-10',
   ]);
