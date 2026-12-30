@@ -150,3 +150,68 @@ test('the guard says it cannot tell, and lets the answer go, when it cannot read
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /cannot tell/);
 });
+
+// ------------------------------------------------------------------------------------- a wrong value in the settings
+const WRONG = [5, true, { a: '../Other' }, [null], [5], [['../Other']], [' ']];
+
+test('a wrong value in the settings is told, and every refusal of the call stands', (t) => {
+  for (const [key, values] of [
+    ['repositories', WRONG],
+    ['privateFolder', [5, true, { a: 1 }, ['../../private'], ' ']],
+  ])
+    for (const value of values) {
+      const { dir, say } = home(t, { guard: { [key]: value } });
+      const file = join(dir, 'Elsewhere/shot.png'),
+        about = `${key}: ${JSON.stringify(value)}`;
+      const r = say('Bash', { command: `cp trial.png "${file}" && git push --force origin work` });
+      assert.equal(r.code, 2, `${about}: ${r.out}`);
+      assert.ok(r.out.includes(`the document ${file} is outside`), `${about}: ${r.out}`);
+      assert.match(r.out, /HARNESS_GUARD_ALLOW=force-push/, about);
+      assert.match(r.out, new RegExp(`"guard\\.${key}" in \\.harness\\.json`), about);
+    }
+});
+
+test('a wrong value takes nothing from the right ones beside it', (t) => {
+  const { dir, shop, save } = home(t, { guard: { repositories: [null, '../Other'], privateFolder: 5 } });
+  for (const file of [join(shop, 'docs/a.md'), join(dir, 'Projects/Other/docs/a.md')]) {
+    const r = save(file);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /"guard\.repositories".*"guard\.privateFolder"/s);
+  }
+  assert.equal(save(join(dir, 'private/a.md')).code, 2);
+});
+
+test('a single text in guard.repositories is one folder', (t) => {
+  const { dir, save } = home(t, { guard: { repositories: '../Other' } });
+  const r = save(join(dir, 'Projects/Other/docs/a.md'));
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.out, '');
+  assert.equal(save(join(dir, 'Elsewhere/a.md')).code, 2);
+});
+
+test('with a wrong value the Stop hook tells it and still stops an answer that points outside', (t) => {
+  for (const guard of [{ repositories: 5 }, { repositories: [null] }, { privateFolder: {} }]) {
+    const { dir, shop, make, transcript, owner, answer, stop } = home(t, { guard });
+    const file = make(join(dir, 'Elsewhere/shot.png')),
+      mine = make(join(shop, 'docs/a.md'));
+    const r = stop(transcript(owner('show me'), answer(`See ${file}.`)));
+    assert.equal(r.code, 2, r.out);
+    assert.ok(r.out.includes(file), r.out);
+    assert.match(r.out, /"guard\.(?:repositories|privateFolder)" in \.harness\.json/);
+    assert.equal(stop(transcript(owner('show me'), answer(`See ${mine}.`))).code, 0);
+  }
+});
+
+test('a wrong value in guard.fixedFolders is told, and the folders beside it stay fixed', (t) => {
+  for (const fixedFolders of [5, {}, [null, '../Live'], [5, '../Live']]) {
+    const { dir, shop, say } = home(t, { guard: { fixedFolders } });
+    const live = join(dir, 'Projects/Live/run.mjs');
+    const r = say('Write', { file_path: live, content: 'x' });
+    assert.equal(r.code, Array.isArray(fixedFolders) ? 2 : 0, r.out);
+    assert.match(r.out, /"guard\.fixedFolders" in \.harness\.json/);
+    const push = say('Bash', { command: 'git commit -m x && git push --force origin work' });
+    assert.equal(push.code, 2, push.out);
+    assert.match(push.out, /HARNESS_GUARD_ALLOW=force-push/);
+    assert.equal(say('Write', { file_path: join(shop, 'src/a.mjs'), content: 'x' }).code, 0);
+  }
+});
