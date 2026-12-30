@@ -300,6 +300,27 @@ test('F-173-T07: a job that finished two days ago without a commit is removed; a
   for (const id of ids.slice(1)) assert.ok(existsSync(join(wt[id], 'src/a.txt')), `${id}: ${r.out}`);
 });
 
+// F-173-T07 (read on main 2026-12-30): without worktreeSweep.jobsDatabase a finished job keeps its folder, and nothing
+// said so. A project with job folders and no database hears it; one with the setting, or with no job folder, does not.
+test('F-173-T07: job folders without worktreeSweep.jobsDatabase are named; with the setting or without folders, silent', (t) => {
+  const { base, root, job } = jobs(t);
+  const home = join(base, 'home');
+  mkdirSync(home);
+  const run = () => {
+    const r = spawnSync(process.execPath, [tool, '--idle', '0'], { cwd: root, env: { ...env, HOME: home }, encoding: 'utf8' });
+    return r.stdout + r.stderr;
+  };
+  assert.doesNotMatch(run(), /jobsDatabase/);
+  job('zero', { commit: false });
+  assert.match(run(), /worktreeSweep\.jobsDatabase/);
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  d.exec('CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);');
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  assert.doesNotMatch(run(), /jobsDatabase/);
+});
+
 test('B-200-T01: a merged job worktree is removed; a dirty, unmerged, active or stray one is kept', (t) => {
   const { base, root, job } = jobs(t);
   const merged = job('merged');
