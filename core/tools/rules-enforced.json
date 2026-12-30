@@ -222,6 +222,11 @@
       "by": "text",
       "why": "Redirect pointer to where the Batches section moved."
     },
+    "42585098": {
+      "rule": "- **Waiting on a service (optional, F-160).** A project with a local service th",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
+    },
     "44585382": {
       "rule": "| Continue the same task near a context limit | Use supported compaction after p",
       "by": "judgement",
@@ -940,19 +945,14 @@
       "rest": "whether a waiting pull request is left to the lander, and whether the fast checks ran before the push",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "d7d7d84a": {
+    "e8f0e199": {
       "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
       "by": "check",
       "check": "tools/merge-when-green.mjs",
       "rest": "whether one lander works at a time, and whether a conflict in a view was resolved from its sources",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "8c6cef5c": {
-      "rule": "- **Waiting on a service (optional, F-160).** A project with a local service th",
-      "by": "check",
-      "check": "tools/merge-when-green.mjs"
-    },
-    "560cf9d8": {
+    "12467f07": {
       "rule": "- **Asking before a merge (optional).** With `landing.mergeCheck` set, it asks tha",
       "by": "check",
       "check": "tools/merge-when-green.mjs"

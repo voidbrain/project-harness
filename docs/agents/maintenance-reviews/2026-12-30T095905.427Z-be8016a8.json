@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-30T09:59:05.427Z",
+  "inputs": {
+    "core/tools/check-rules.mjs": "52d473c13883c3c90905d5478a15ec05001eb3c9ee1946abef9582421b2cfb83",
+    "docs/agents/parallel-work-landing.md": "e3413d5877d84f9ecc5ffb74fa3c0e608a3ab584b2bca8313df95e3e087892f0"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/landing-service.mjs",
+      "evidence": "F-173-T31: check:rules refuses a landing section that would stop every lander before it is on main (tools/test-rules-review.mjs)"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/agents/parallel-work-landing.md",
+      "evidence": "F-173-T31: the page says the way out when the settings on main cannot be read: the owner merges the repair by hand (tools/test-merge-check.mjs)"
+    }
+  ]
+}

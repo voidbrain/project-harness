@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { landingProblem } from './landing-service.mjs';
 
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
 /** A decision: why, in words, and when it was taken and by whom. */
@@ -244,6 +245,12 @@ export function loosened(root, stamp) {
   return before.stamp.version === stamp.version
     ? out
     : out.filter((p) => !/: (?:copied|rule|unused\.allow|private\.(?:allow|places)) /.test(p));
+}
+
+/** F-173-T31: settings that would stop every lander once they are on main, also for the change that repairs them. */
+export function stopsLanders(root) {
+  const problem = landingProblem(readFileSync(join(root, '.harness.json'), 'utf8'));
+  return problem ? [`.harness.json: ${problem}: on main it stops every lander`] : [];
 }
 
 /** The harness's files here are the harness's, byte for byte, or a named fork. */

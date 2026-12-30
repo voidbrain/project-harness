@@ -11,10 +11,10 @@ const byBot = (t) =>
 const FIRST = /^test(?:\([^)]*\))?!?:|\bfailing first\b/i;
 const METHOD = /^(?:Human|Unit\/integration|Browser\/accessibility|Real-device|Documentation)\b/;
 // a line that says a step is done; one that also names what is left is another thing, unless it ends with the sentence
-const NOTHING_LEFT = /(?:^|[.:;)] )Nothing (?:else )?is left(?: to check)?\.?$/;
+const NOTHING_LEFT = /(?:^|[.:;)] )Nothing is left(?: to check)?\.?$/;
 const SAYS_CLOSED =
   /\bclosed as\b|\b(?:as|is|was) superseded\b|\bsuperseded by\b|\b(?:the|this) step is closed\b|^(?:20\d\d-\d\d-\d\d,? )?closed\b|\bnothing (?:else )?is left\b/i;
-const NAMES_REST = /\b(?:still|remains?|missing|kept implemented|waits? for|left:)/i;
+const NAMES_REST = /\b(?:still|remains?|missing|(?:kept|stays) (?:implemented|open)|waits? for|left:)/i;
 const day = (text) => /\b20\d\d-\d\d-\d\d\b/.test(text);
 /** Each step file this branch adds or changes: as it was (null for a new one) and as it is. */
 const steps = (here) =>

@@ -129,7 +129,7 @@ test('F-173-T32: no check of the first pull request of a new project is red', (t
     const [, one] = /^\s+(?:- )?run: (?!\|)(.+)$/m.exec(text) ?? [];
     const command = one ?? text.split(/run: \|\n/)[1];
     const r = spawnSync('bash', ['-e', '-c', command], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 });
-    if (r.status !== 0) red.push(`${name}: ${r.stderr.slice(0, 1500)}`);
+    if (r.status !== 0) red.push(`${name}: ${(r.stderr || r.stdout).slice(0, 1500)}`);
   }
   assert.deepEqual(red, []);
 });
