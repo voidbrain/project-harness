@@ -23,7 +23,8 @@
 // merging (F-120-T01).
 // With a merge queue on the base branch (8.7.0) a green PR is queued, without a merge strategy, and counts as merged
 // only when GitHub says so; the queue tests it with whatever is ahead of it. Branch deletion is then the
-// repository's "Automatically delete head branches" setting.
+// repository's "Automatically delete head branches" setting. landing.mergeCheck is asked again each round while a PR
+// waits in the queue; a no takes it out of the queue (exit 6), saying why (F-173-T42).
 // Checks that stay pending (or never start) on the same head for ten rounds (rounds, not minutes: ten minutes at the
 // default --every 60; a PR in a merge queue is only watched, never checked this way) make it read GitHub's status page
 // once per round
@@ -649,7 +650,8 @@ const queued = new Set(),
 // a train's watch: its members' PR numbers and the heads merged into it (set by its lander alone; review of #453)
 const trainHeads = isWatch ? Object.entries(JSON.parse(process.env.MERGE_WHEN_GREEN_TRAIN || '{}')) : [];
 const queueQuery =
-  'query($owner:String!,$repo:String!,$n:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$n){isMergeQueueEnabled isInMergeQueue}}}';
+  'query($owner:String!,$repo:String!,$n:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$n){id isMergeQueueEnabled isInMergeQueue}}}';
+const dequeueMutation = 'mutation($id:ID!){dequeuePullRequest(input:{id:$id}){mergeQueueEntry{id}}}';
 /** Whether the PR's base branch has a merge queue and whether the PR is in it; throws when GitHub does not answer. */
 const queueOf = (pr) => {
   const q = JSON.parse(
@@ -1520,8 +1522,21 @@ for (;;) {
     if (q.isInMergeQueue) queued.add(pr);
     if (queued.has(pr)) {
       // outside the queue counts when seen twice in a row: just after queuing, GitHub can still report it outside
-      if (q.isInMergeQueue) leftQueue.delete(pr);
-      else if (leftQueue.has(pr)) {
+      if (q.isInMergeQueue) {
+        leftQueue.delete(pr);
+        // F-173-T42: GitHub merges it without asking again, so the merge check is asked while it waits in the queue
+        const [, why] = [...(await refusals([{ pr, head: p.headRefOid, base: p.baseRefName }]))][0] ?? [];
+        if (why) {
+          let out = 'taken out of the merge queue';
+          try {
+            gh('api', 'graphql', '-f', `query=${dequeueMutation}`, '-f', `id=${q.id}`);
+          } catch (e) {
+            out = `still in the merge queue (taking it out failed: ${String(e.stderr || e.message).trim()})`;
+          }
+          console.log(`#${pr}: ${out}: ${why}${notLanded()}`);
+          process.exit(6);
+        }
+      } else if (leftQueue.has(pr)) {
         console.log(`#${pr}: left the merge queue without merging (its merge-group checks failed, or it was removed)`);
         process.exit(4);
       } else leftQueue.add(pr);
