@@ -38,29 +38,56 @@ export const holds = (folder, path) => {
   const at = inside(folder, path);
   return !isAbsolute(at) && !/^\.\.(\/|$)/.test(at);
 };
-/** The folder of guard.fixedFolders that holds `path`, or ''. */
-export const fixedFolder = (root, path) => {
+/**
+ * The folders of .harness.json "guard": { repositories, privateFolder, fixedFolders, wrong, tell }. A value that is no
+ * folder counts for nothing and has a line in `wrong`: it never stops the guard, which judges the call with the rest.
+ */
+function settings(root) {
   const at = resolve(root, '.harness.json');
-  let folders = [];
-  try {
-    if (path && existsSync(at)) folders = JSON.parse(readFileSync(at, 'utf8')).guard?.fixedFolders ?? [];
-  } catch {
-    /* settings the guard cannot read: no fixed folder is known, and badDocuments says so */
-  }
-  const full = folders.map((f) => resolve(root, f.replace(/^~(?=\/|$)/, homedir())));
+  let guard = {};
+  const wrong = [];
+  const none = { repositories: [], privateFolder: '', fixedFolders: [], wrong };
+  if (existsSync(at))
+    try {
+      guard = JSON.parse(readFileSync(at, 'utf8')).guard ?? {};
+    } catch (e) {
+      return { ...none, tell: `.harness.json cannot be read (${e.message})` };
+    }
+  const isFolder = (f) => typeof f === 'string' && f.trim() !== '';
+  const say = (key, value, asked) =>
+    wrong.push(`"guard.${key}" in .harness.json is ${asked}: ${JSON.stringify(value)} is not, and counts for nothing`);
+  // one text is one folder
+  const list = (key) => {
+    const value = typeof guard[key] === 'string' ? [guard[key]] : (guard[key] ?? []);
+    const all = Array.isArray(value) ? value : [];
+    if (all !== value || !all.every(isFolder)) say(key, guard[key], 'a list of folders, such as [".."]');
+    return all.filter(isFolder);
+  };
+  const [repositories, fixedFolders] = ['repositories', 'fixedFolders'].map(list);
+  const { privateFolder = null } = guard;
+  const isOne = isFolder(privateFolder);
+  if (!isOne && privateFolder !== null && privateFolder !== '')
+    say('privateFolder', privateFolder, 'one folder, such as "~/notes"');
+  return { repositories, privateFolder: isOne ? privateFolder : '', fixedFolders, wrong };
+}
+const about = (key) => (line) => line.startsWith(`"guard.${key}"`);
+/** What a wrong value of the settings means for the reader. */
+export const wrongSetting = (line) => `harness guard: ${line}. Repair the setting; the other refusals stand.`;
+
+/** The folder of guard.fixedFolders that holds `path`, or ''. `notes` takes what is wrong with the setting, once. */
+export const fixedFolder = (root, path, notes = []) => {
+  if (!path) return '';
+  // settings the guard cannot read: no fixed folder is known, and badDocuments says so
+  const { fixedFolders, wrong } = settings(root);
+  for (const line of wrong.filter(about('fixedFolders')).map(wrongSetting)) if (!notes.includes(line)) notes.push(line);
+  const full = fixedFolders.map((f) => resolve(root, f.replace(/^~(?=\/|$)/, homedir())));
   return full.find((f) => holds(f, path)) ?? '';
 };
 
 /** The folders that count as inside, or { tell } when the settings cannot be read. */
 function folders(root, home) {
-  let guard = {};
-  const at = join(root, '.harness.json');
-  if (existsSync(at))
-    try {
-      guard = JSON.parse(readFileSync(at, 'utf8')).guard ?? {};
-    } catch (e) {
-      return { tell: `.harness.json cannot be read (${e.message})` };
-    }
+  const { repositories, privateFolder, wrong, tell } = settings(root);
+  if (tell) return { tell };
   const own = [root];
   try {
     const list = execFileSync('git', ['-C', root, 'worktree', 'list', '--porcelain'], {
@@ -72,18 +99,17 @@ function folders(root, home) {
   } catch {
     /* not a git repository: this folder alone */
   }
-  const named = [...(guard.repositories ?? []), ...(guard.privateFolder ? [guard.privateFolder] : [])].map((f) =>
-    isAbsolute(f.replace(/^~(?=\/|$)/, home)) ? f.replace(/^~(?=\/|$)/, home) : resolve(root, f),
-  );
+  const full = (f) => real(resolve(root, f.replace(/^~(?=\/|$)/, home)));
   return {
-    all: [...own, ...named].map(real),
-    private: guard.privateFolder ? real(resolve(root, String(guard.privateFolder).replace(/^~(?=\/|$)/, home))) : '',
+    all: [...own.map(real), ...[...repositories, privateFolder].filter(Boolean).map(full)],
+    private: privateFolder && full(privateFolder),
+    wrong: wrong.filter((line) => !about('fixedFolders')(line)).map(wrongSetting),
   };
 }
 const place = (private_) =>
   `Save it in docs/design/<record>/ (a mock, a drawing, a picture), in docs/decisions/ (a decision), in the record (a plan), or in the private folder${private_ ? ` ${private_}` : ' the project names (.harness.json "guard.privateFolder")'} (a private note), and name that path`;
 
-/** The documents a tool call would save outside, and what the guard could not tell: { bad: [[file, why]], tell }. */
+/** The documents a tool call would save outside, and what the guard could not tell: { bad: [[file, why]], tell, wrong }. */
 export function badDocuments(root, call, env = process.env) {
   const input = call.tool_input ?? {},
     cwd = call.cwd ?? root,
@@ -106,7 +132,7 @@ export function badDocuments(root, call, env = process.env) {
       f,
       `the document ${f} is outside this project, the repositories of the solution and the private folder. ${place(inside.private)}`,
     ]);
-  return { bad };
+  return { bad, wrong: inside.wrong };
 }
 
 /** The text of an entry of a transcript, and whether the owner said it. */
@@ -183,7 +209,7 @@ function stoppedAnswer(root, input, env = process.env) {
       (holds(temp, f) || !folder.all.some((d) => holds(d, f))) &&
       !raw.some((l) => l.includes(MARK) && l.includes(f)),
   );
-  return { files, private: folder.private };
+  return { files, private: folder.private, wrong: folder.wrong };
 }
 const stopMessage = (file, private_) =>
   `${MARK} the answer points to ${file}, a document outside this project and the solution. ${place(private_)}, then answer again; this answer is stopped once for that file.`;
@@ -196,9 +222,9 @@ export function stopFor(root, text) {
   } catch {
     /* not a hook call: nothing to stop */
   }
-  const { files, tell, private: folder } = stoppedAnswer(root, input);
+  const { files, tell, private: folder, wrong = [] } = stoppedAnswer(root, input);
   return {
     stops: files.map((f) => stopMessage(f, folder)),
-    tell: tell && `harness guard cannot tell whether the answer points outside: ${tell}. The answer goes out.`,
+    tell: tell ? [`harness guard cannot tell whether the answer points outside: ${tell}. The answer goes out.`] : wrong,
   };
 }

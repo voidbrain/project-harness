@@ -459,8 +459,8 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
           ),
         );
     }
-    for (const { w, dir, stash } of commits(input.command, cwd, (path) => fixedFolder(root, path))) {
-      const fixed = fixedFolder(root, dir);
+    for (const { w, dir, stash } of commits(input.command, cwd, (path) => fixedFolder(root, path, notes))) {
+      const fixed = fixedFolder(root, dir, notes);
       if (fixed && !approves(w)('fixed-folder'))
         found.push(refusal('fixed-folder', `\`${w.join(' ')}\` would change ${fixed}`));
       // an unknown folder counts as this one
@@ -516,7 +516,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
   }
   if (/^(Edit|MultiEdit|Write)$/.test(call.tool_name) && typeof input.file_path === 'string') {
     const file = resolve(call.cwd ?? root, input.file_path);
-    const fixed = fixedFolder(root, file);
+    const fixed = fixedFolder(root, file, notes);
     if (fixed && !allowed('fixed-folder', env))
       found.push(refusal('fixed-folder', `this edit of ${file} would change ${fixed}`));
     let dir = dirname(file);
@@ -534,8 +534,9 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
     call.tool_name === 'Bash' &&
     words(String(input.command)).some((w) => approval(w).some((x) => /inside-only/.test(x)));
   if (!mayDocument && !allowed('inside-only', env)) {
-    const { bad, tell } = badDocuments(root, call, env);
+    const { bad, tell, wrong = [] } = badDocuments(root, call, env);
     if (tell) notes.push(`harness guard cannot tell where documents may be saved: ${tell}. The work goes on.`);
+    notes.push(...wrong);
     for (const [, why] of bad) found.push(refusal('inside-only', why));
   }
   const path = typeof input.file_path === 'string' ? inside(root, resolve(call.cwd ?? root, input.file_path)) : '';
