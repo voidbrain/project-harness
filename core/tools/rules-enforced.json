@@ -270,7 +270,7 @@
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
     },
-    "e4f2235b": {
+    "fed2040e": {
       "rule": "4. Choose the supported state using the lifecycle legend. Implemented means requ",
       "by": "check",
       "check": "tools/check-instructions.mjs",

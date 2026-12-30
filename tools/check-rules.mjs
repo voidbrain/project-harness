@@ -42,7 +42,7 @@ import {
   putOff,
   stopsLanders,
 } from './tighter.mjs';
-import { pythonTests, reached, triggers } from './ci-commands.mjs';
+import { reached, runsPython, triggers } from './ci-commands.mjs';
 
 export const START = '<!-- safety:start -->',
   END = '<!-- safety:end -->';
@@ -176,17 +176,17 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   const problems = [],
     list = [],
     seen = new Set();
+  const named = (path) =>
+    Object.entries(stamp.rules?.tests ?? {}).some(([folder, script]) => path.startsWith(folder) && names.has(script));
   const runs = (path) => {
     if (path in scripts) return names.has(path);
-    if (run.includes(path)) return true;
-    // a run of pytest or unittest, by a step or a package script, that names a folder above the file, or no path at all
+    // a Python test file: what a run of pytest or unittest takes, from the folder it runs in (F-173-T95)
     if (/\.py$/.test(path))
-      for (const paths of run.split('\n').map(pythonTests))
-        if (
-          paths &&
-          (!paths.length || paths.some((a) => a === '.' || path.startsWith(`${a.replace(/^\.\/|\/$/g, '')}/`)))
-        )
-          return true;
+      return (
+        named(path) ||
+        run.split('\n').some((line) => runsPython(line, path) ?? line.replace(/\s#.*$/, '').includes(path))
+      );
+    if (run.includes(path)) return true;
     const patterns = [...run.matchAll(/[\w./-]*\*[\w./*-]*/g)].map(([p]) => p.replace(/^\.\//, ''));
     const glob = (p) =>
       new RegExp(
@@ -197,9 +197,7 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
           .replaceAll('\u0000', '.*')}$`,
       );
     if (patterns.some((p) => glob(p).test(path))) return true;
-    return Object.entries(stamp.rules?.tests ?? {}).some(
-      ([folder, script]) => path.startsWith(folder) && names.has(script),
-    );
+    return named(path);
   };
   const setting = (key) => key.split('.').reduce((at, k) => at?.[k], stamp) !== undefined;
   for (const file of files) {

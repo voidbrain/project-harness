@@ -50,7 +50,7 @@ test('the refusal says what to do: hours 0 for the check of somebody else, plann
     mistakes(step({ effort: { agentHours: 1 } }, '2026-12-30: Left: the docs page.')).join('\n'),
   ];
   for (const text of said) {
-    assert.match(text, /only somebody else's check is left: .*hours to 0/);
+    assert.match(text, /only somebody else's check is left: .*agentHours to 0/);
     assert.match(text, /a builder has work: .*"planned"/);
   }
   for (const page of ['docs/backlog/review.md', 'core/docs/backlog/review.md'])

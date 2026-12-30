@@ -204,7 +204,7 @@ export const RECORDS = [
   {
     // B-236: it stays in the list of steps that wait for a check, though the check was made
     name: 'closed-in-words',
-    asks: ['e4f2235b'],
+    asks: ['fed2040e'],
     find: (here) => {
       const lines = (t) =>
         [t.acceptance, t.evidence, t.history]
