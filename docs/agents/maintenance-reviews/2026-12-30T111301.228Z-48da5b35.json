@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-30T11:13:01.228Z",
+  "inputs": {
+    "docs/apply/adopt.md": "12682bb9af6d6c477ac850ed11421a84831d3993e17d11d661aa329ad7d27221"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/adopt.md",
+      "evidence": "F-173-T32: what the first pull request of a project says and names, tried with the event of a pull request (tools/test-core-stamp.mjs)"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/tighter.mjs",
+      "evidence": "F-173-T34: a moved pin passes only when GitHub says that the commit is the version beside it (tools/test-tighter.mjs)"
+    }
+  ]
+}

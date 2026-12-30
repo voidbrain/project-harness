@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-30T09:52:58.776Z",
+  "inputs": {
+    "APPLY.md": "600545f2ed44b91326dcc9fe5288d06a00807d9cfaeb28d2f8e1d04a98e376dd",
+    "core/docs/agents/maintenance.md": "f3019b2189271756504729fe12a09ee79d854573b282046cda41c942ced7eebd",
+    "core/tools/check-freshness.mjs": "b4169adeff1ac53d54223d0b01f5ec1d3c4496c9582ea91ca22cb1567f00eb2b",
+    "docs/agents/maintenance.md": "f3019b2189271756504729fe12a09ee79d854573b282046cda41c942ced7eebd",
+    "docs/apply/reconcile.md": "421c3da1123f7efae31b903d4259d2c9015a51075e882ad9fda5a6b960ca3d44",
+    "docs/apply/write-ci.md": "148af109b77e748acc7aef434cac88dff64f575867824c6076252f7f07ddcfbb",
+    "docs/apply/write-tools.md": "cc9d16b1ffc1120be2caf2955ae81bd249b8c9810014eeb0187a1f67f0bbd146",
+    "docs/backlog/review.md": "1142cd465b57d093713592c94fd3ec636d7a62e2b63b370af2a32151b931425b"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/docs/backlog/review.md",
+      "evidence": "B-236: a line that says a step is closed goes with its status; check:rules refuses a branch that does neither (tools/test-instruction-parts.mjs)"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/write-ci.md",
+      "evidence": "F-173-T32, T35: check:switches in a job of its own and one order for the owner; the advice to use continue-on-error is gone, for check:rules refuses it (tools/test-core-stamp.mjs)"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-freshness.mjs",
+      "evidence": "F-173-T36: a review dated one day ahead of UTC counts, two days ahead is ignored (tools/test-due.mjs)"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/overlap.mjs",
+      "evidence": "F-173-T21: a new step names at most three scripts, tools, skills or agents that may do it already (tools/test-overlap.mjs)"
+    }
+  ]
+}

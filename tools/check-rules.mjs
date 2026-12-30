@@ -33,7 +33,15 @@ import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { instructionProblems } from './check-instructions.mjs';
 import { procedureAnswers } from './procedures.mjs';
-import { decision, hiddenCopies, loosened, prose as looseRules, changedCopies, putOff } from './tighter.mjs';
+import {
+  decision,
+  hiddenCopies,
+  loosened,
+  prose as looseRules,
+  changedCopies,
+  putOff,
+  stopsLanders,
+} from './tighter.mjs';
 import { reached, triggers } from './ci-commands.mjs';
 
 export const START = '<!-- safety:start -->',
@@ -425,9 +433,9 @@ export function bugsWithoutTest(root, branch = 'main') {
 export function checkRules(root) {
   let stamp = {};
   try {
-    stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
+    stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')) ?? {};
   } catch {
-    /* no stamp: defaults */
+    /* no stamp: defaults; one that is no JSON is refused below */
   }
   const cfg = stamp.rules ?? {},
     agentsPath = cfg.agents ?? 'AGENTS.md',
@@ -495,6 +503,7 @@ export function checkRules(root) {
     ),
     ...(existsSync(join(root, '.harness.json'))
       ? [
+          ...stopsLanders(root),
           ...dormant(root, stamp),
           ...changedCopies(root, stamp),
           ...hiddenCopies(root, stamp, Object.keys(json(join(root, 'tools/harness-files.json'))?.files ?? {})),
