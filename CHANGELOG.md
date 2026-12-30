@@ -4,6 +4,11 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.4.0, 2026-12-30
+
+- **One check of every page** (F-173-T48), for Angular projects: `tools/page-check.mjs` opens each route in each language at 390, 768 and 1440 px, light and dark, also with long words, and fails on a part that is wider than the page, cut or covered, on a lost keyboard or focus, on a colour token nobody declares, on a pair of the theme without its contrast, and on the number of a record or a name of the code in a text. Its settings are `pages` in `.harness.json`; a route left out has its reason, and `check:rules` names one that has none. Its pictures are the CI artifact `page-pictures`. It was tested on invented pages in jsdom, not yet in a real browser.
+- Upgrade notes: [upgrades/18-3.md](docs/apply/upgrades/18-3.md), "18.4.0". Skills to re-read: none. Minor.
+
 ## 18.3.0, 2026-12-30
 
 - **A new project can start green** (F-173-T32, T34, T35): `core/.github/workflows/ci.yml` is the CI of a project without Angular, and `check:template` keeps its checks and the Angular one's alike. `check:switches` runs in a job of its own, which becomes a required check once `main` is protected; both workflows run `check:source-sizes`, which they left out. `core/.harness.json` lists every file a project receives and switches its checks on. A test takes the template into an empty repository and runs each command of its first pull request.
