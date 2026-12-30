@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-173-T72",
+  "parent": "F-173",
+  "title": "The trial of F-173-T50 has run on all real projects once, before a release",
+  "goal": "The trial is known to work on real projects",
+  "status": "planned",
+  "acceptance": [
+    "The trial ran before one real release: each project is named with what changes for it, or with why it was not read, and the release notes say it",
+    "Not for a job in a sandbox: it reads the folders of the other projects. The session that prepares the release does it",
+    "A tool that stopped on a valid case, or refused right work, gets its case in the tests of that tool before the release"
+  ],
+  "dependsOn": [
+    "F-173-T50"
+  ],
+  "resources": [
+    "CHANGELOG.md",
+    "docs/work/notes/F-173/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T50 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

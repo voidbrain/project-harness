@@ -2,21 +2,17 @@
   "version": 1,
   "id": "F-173-T10",
   "parent": "F-173",
-  "title": "Each project answers for its own rules, with its checks on",
+  "title": "The last two of the ten outdated rules are corrected in their projects",
   "goal": "All 12 projects run 15.0.0 with no unanswered rule, no unexplained dormant check and no late review",
   "status": "planned",
   "acceptance": [
-    "Each project's docs/rules-enforced.json; its open rules name open steps of that project",
-    "NERV's own copies of the harness's tools go back to the harness's, or say why",
-    "nerv-mosaico gets the rules check and a workflow",
-    "NERV: its forks of check-conventions and check-source-sizes keep it outside F-173-T01 and T08 until they end",
     "The ten outdated rules are updated or removed as F-173 decides (2026-12-29)",
-    "check:private runs in each project's CI with its public places and allowances (F-173-T12 built it), and the harness's answer for the rule on secrets then names it",
-    "The live map of the rules in NERV reads each project's own answers and last runs, and is all green before F-173 closes"
+    "Read on 2026-12-30: the eight of OpenBando and the one of Grover are done. Left: FPVBuddy names its services in AGENTS.md:95, and the exception of Bricks stands in its test and not beside the rule",
+    "Not for a job in a sandbox: both stand in other repositories. A session does it there"
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/check-rules.mjs"
+    "docs/work/records/F-173.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -30,10 +26,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "12 h agent",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 12
+    "estimate": "0.5 h agent",
+    "basis": "Split on 2026-12-30: 12 h were estimated for the whole step. Eleven projects run 18.3.0 with no open rule and their scan for private data in CI, so most is built; 0.5 h are for this part. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.5,
+    "baselineAgentHours": 12,
+    "estimateAgentHours": 0.5
   },
   "category": "code",
   "prs": [],

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-173-T89",
+  "parent": "F-173",
+  "title": "The private project checks its rules",
+  "goal": "The last project without a check has one",
+  "status": "planned",
+  "acceptance": [
+    "nerv-mosaico gets the rules check and a workflow",
+    "Read on 2026-12-30: it has neither yet, and no version of the harness",
+    "Not for a job in a sandbox: it is another repository, and a private one: only its name stands here. A session does it there"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/notes/F-173/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T10 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-173-T83",
+  "parent": "F-173",
+  "title": "The first two shared parts have replaced the copies in the projects",
+  "goal": "A repair reaches every project that has the thing",
+  "status": "planned",
+  "acceptance": [
+    "Of the shared parts (F-173-T53): this step ends with the list and the first two done",
+    "Done means: each project that had a copy uses the shared part and its copy is gone, or its step says what it waits for",
+    "Not for a job in a sandbox: it changes other projects. A session does it when they take the release"
+  ],
+  "dependsOn": [
+    "F-173-T81",
+    "F-173-T82"
+  ],
+  "resources": [
+    "docs/apply/shared-parts.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T53 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

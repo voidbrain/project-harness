@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-173-T57",
+  "parent": "F-173",
+  "title": "A repair without a pull request leaves its eight lines as a note",
+  "goal": "A repair made in passing is not lost",
+  "status": "planned",
+  "acceptance": [
+    "Without a pull request the eight lines are a note in its own file (`npm run new -- note`), which asks for them when the note is of a repair",
+    "Test: tools/test-repair-note.mjs, committed failing first, with invented projects"
+  ],
+  "dependsOn": [
+    "F-173-T46"
+  ],
+  "resources": [
+    "core/tools/new.mjs",
+    "tools/new.mjs",
+    "tools/test-repair-note.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

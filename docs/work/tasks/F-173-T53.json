@@ -2,21 +2,21 @@
   "version": 1,
   "id": "F-173-T53",
   "parent": "F-173",
-  "title": "What several projects built alike becomes one part",
+  "title": "What several projects built alike is listed, each with its outcome and its place",
   "goal": "One repair is enough",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: the same thing stands in several projects, and a repair reached only one of them",
     "Each gets one outcome with its reason: one shared part, or left apart on purpose. First: the installer of the Mac apps (five), the shell of a tool server (six), the copy and restore of data (five), saving without losing somebody else's change (three), the clean-up of test folders and the choice of a browser (seven), the check of the threat map (four)",
     "Where it goes is decided first: Bricks for the interface, the harness for tools, a small library else. Own controls instead of Bricks are not here: each project has its steps for them",
-    "Each one that is joined has its step in the project; this step ends with the list and the first two done",
-    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+    "Each one that is joined has its step in the project",
+    "Not for a job in a sandbox: it reads the folders of the other projects, and writes the steps there. A session does it"
   ],
   "dependsOn": [
     "F-173-T46"
   ],
   "resources": [
-    "docs/apply/reconcile.md"
+    "docs/apply/shared-parts.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -30,10 +30,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "8 h agent",
-    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "estimate": "2 h agent",
+    "basis": "Split on 2026-12-30: 8 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 8
+    "agentHours": 2,
+    "baselineAgentHours": 8,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [

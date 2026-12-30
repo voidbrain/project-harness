@@ -2,22 +2,25 @@
   "version": 1,
   "id": "F-173-T51",
   "parent": "F-173",
-  "title": "No lost error, no wrong input taken in silence, no part shown as the whole, nothing built and never reached",
+  "title": "An error that is dropped without a word is refused in new code",
   "goal": "A program says what it could not do",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 25 errors were swallowed, 20 wrong or misspelt inputs were accepted, 13 cut lists were shown as whole, 17 said \"done\" and it was not, 19 late answers landed in the next item, 8 stopped halfway, 7 saved over a change of somebody else, 15 were built and could not be reached",
     "An error that is dropped without a word is refused in new code; those that stand are counted and only become fewer (164 in nerv on that day)",
-    "A tool or route refuses a field it does not know; one shared test that a project points at its own list",
-    "A list that was cut says so with the number that is left",
-    "A route, a tool or a part that nothing calls is named",
-    "The reviewer's list asks for the rest, each with one question: a late answer, a stop halfway, two who save at once, \"done\" without a look",
-    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "The count stands in docs/instruction-counts.json; an error left out on purpose says why in its place and is not counted. Test: tools/test-lost-errors.mjs"
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/check-unused.mjs",
-    "core/docs/agents/pull-requests.md"
+    "core/tools/instruction-code.mjs",
+    "tools/instruction-code.mjs",
+    "core/tools/check-instructions.mjs",
+    "tools/check-instructions.mjs",
+    "core/docs/STYLE-GUIDE.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/instruction-counts.json",
+    "tools/test-lost-errors.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -31,10 +34,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "8 h agent",
-    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "estimate": "2 h agent",
+    "basis": "Split on 2026-12-30: 8 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 8
+    "agentHours": 2,
+    "baselineAgentHours": 8,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [

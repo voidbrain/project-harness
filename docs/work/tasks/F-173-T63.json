@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T63",
+  "parent": "F-173",
+  "title": "When GitHub's queue is over the limit, a train takes every change that is ready",
+  "goal": "A busy GitHub gets one round instead of many",
+  "status": "planned",
+  "acceptance": [
+    "when GitHub's queue is over the project's limit, a train takes every change that is ready, not only a few; the limit is a setting. Test: tools/test-one-train.mjs",
+    "F-159-T01 already keeps records and code in separate trains; that stays unless the queue is over the limit.",
+    "The page for landing names the setting; an independent reader approves it",
+    "Not at the same time as F-173-T45, F-173-T62 and F-173-T64: they change the same tool and the same test file. The order between them is free"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/merge-when-green.mjs",
+    "tools/merge-when-green.mjs",
+    "core/.harness.json",
+    "core/docs/agents/parallel-work-landing.md",
+    "docs/agents/parallel-work-landing.md",
+    "tools/test-one-train.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Split from F-173-T45 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.75
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

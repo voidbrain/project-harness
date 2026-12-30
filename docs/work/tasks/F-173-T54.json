@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-173-T54",
+  "parent": "F-173",
+  "title": "check:work refuses a planned step of a job that is larger than three hours, and says how to split it",
+  "goal": "No step stands in the order that a queue job cannot finish",
+  "status": "planned",
+  "acceptance": [
+    "A planned or ready step of the kinds code, docs and research with more than 3 agent hours is refused; one of exactly 3, one of the owner, and one that is implemented or closed pass. Test: tools/test-step-hours.mjs",
+    "A step without a category is treated as a job's step, so it is refused when it is over 3 hours. Test: tools/test-step-hours.mjs",
+    "The message names the step, its hours and the limit, and how to split it: `npm run new -- step <record> …` once for each part, the first part under the old ID with fewer hours. Test: tools/test-step-hours.mjs",
+    "The steps that are larger today stand in a list that can only become shorter, docs/instruction-counts.json, which core/tools/check-instructions.mjs keeps: a step that is not on it, one on it that grew, and an entry that excuses nothing are each refused. Test: tools/test-step-hours.mjs",
+    "The limit is a setting in .harness.json with its measure beside it, and a limit without its measure is refused. Test: tools/test-step-hours.mjs",
+    "The measure of 2026-12-30: a queue job has a budget of about 3 dollars and the queues skip a step they cannot finish. Up to 2 h most steps get done; of those of 4 to 6 h only 9 of 39. A skipped step does not return by itself",
+    "Larger here on the day of the split, beside F-173: F-151-T04 (6 h) and F-168-T01 (4 h). F-173-T39, F-173-T48, F-173-T49 and F-173-T52 are built on branches that write their hours when they land",
+    "Test: tools/test-step-hours.mjs, committed failing first, with invented projects and steps",
+    "docs/backlog/estimates.md, \"Effort\", says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "core/tools/check-instructions.mjs",
+    "tools/check-instructions.mjs",
+    "docs/instruction-counts.json",
+    ".harness.json",
+    "core/.harness.json",
+    "core/docs/backlog/estimates.md",
+    "docs/backlog/estimates.md",
+    "tools/test-step-hours.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

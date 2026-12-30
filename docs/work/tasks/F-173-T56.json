@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T56",
+  "parent": "F-173",
+  "title": "A bug record names its kind from one shared list of causes",
+  "goal": "A fault is seen as one of its kind when it is written down",
+  "status": "planned",
+  "acceptance": [
+    "A bug record names its kind from one shared list of causes; a kind that is missing is added there. `npm run new -- record` proposes it and shows the earlier records of that kind with their repairs",
+    "Test: tools/test-fault-kinds.mjs, committed failing first, with invented projects",
+    "The kinds are data in one file of the harness, and an independent reader approves the list and its page"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/fault-kinds.json",
+    "tools/fault-kinds.json",
+    "core/tools/new.mjs",
+    "tools/new.mjs",
+    "core/docs/backlog/records.md",
+    "docs/backlog/records.md",
+    "tools/test-fault-kinds.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

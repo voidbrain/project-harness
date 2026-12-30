@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-173-T73",
+  "parent": "F-173",
+  "title": "The check of every page has run in a real browser, in one project",
+  "goal": "What the check says is true on real pages",
+  "status": "planned",
+  "acceptance": [
+    "Pull request #788 builds the check and tries it in jsdom, which draws nothing. Here it runs in a real browser on the pages of one project: each finding is a fault with a step in that project, or a wrong alarm with a case in tools/test-page-check.mjs",
+    "#788 gives it to projects of the Angular stack. Each other project with an interface takes it too, or says why not",
+    "Not for a job in a sandbox: it needs a browser and the folder of another project. A session does it when the first project takes the release"
+  ],
+  "dependsOn": [
+    "F-173-T48"
+  ],
+  "resources": [
+    "angular/tools/page-probes.mjs",
+    "tools/test-page-check.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-30: what #788 names as open. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

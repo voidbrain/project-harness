@@ -2,25 +2,25 @@
   "version": 1,
   "id": "F-173-T47",
   "parent": "F-173",
-  "title": "Tests that do not depend on speed, clock, machine or leftovers, and a quick check that is the one of CI",
+  "title": "A new fixed wait in a test is refused, and those that stand only become fewer",
   "goal": "A red test means a fault, in every project",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 72 and 35 tests failed on a busy machine, 30 on the date, the home folder or live records, 19 left folders or browsers behind",
     "A new fixed wait in a test is refused; those that stand are counted and only become fewer (174 in nerv on that day)",
-    "The unit tests run once a week with another date, hour, time zone and home folder, and what fails is a finding",
-    "A test or a group near its time limit is a finding before it fails; every CI job has a time limit",
-    "A test takes only a server it started itself; after a whole run nothing of it is left: no folder, no process, no browser",
-    "check:fast runs what the project's CI runs that is light; a check compares the two in each project (bricks B-145 is the first)",
-    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "The count stands in docs/instruction-counts.json: one more fixed wait in a file is refused, one less lowers its number. Test: tools/test-fixed-waits.mjs"
   ],
-  "dependsOn": [
-    "F-173-T45"
-  ],
+  "dependsOn": [],
   "resources": [
-    "core/tools/check-tooling.mjs",
-    "core/package-scripts.json",
-    "core/docs/agents/verification-groups.md"
+    "core/tools/instruction-tests.mjs",
+    "tools/instruction-tests.mjs",
+    "core/tools/check-instructions.mjs",
+    "tools/check-instructions.mjs",
+    "core/docs/agents/coverage-guide.md",
+    "docs/agents/coverage-guide.md",
+    "docs/instruction-counts.json",
+    "tools/test-fixed-waits.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -34,10 +34,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "8 h agent",
-    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "estimate": "2 h agent",
+    "basis": "Split on 2026-12-30: 8 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 8
+    "agentHours": 2,
+    "baselineAgentHours": 8,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [

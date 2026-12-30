@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-173-T74",
+  "parent": "F-173",
+  "title": "A tool or route refuses a field it does not know",
+  "goal": "A misspelt input is never taken in silence",
+  "status": "planned",
+  "acceptance": [
+    "A tool or route refuses a field it does not know; one shared test that a project points at its own list",
+    "Test: tools/test-unknown-fields.mjs, committed failing first, with invented projects",
+    "docs/agents/coverage-guide.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/unknown-fields.mjs",
+    "tools/unknown-fields.mjs",
+    "core/docs/agents/coverage-guide.md",
+    "docs/agents/coverage-guide.md",
+    "tools/test-unknown-fields.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

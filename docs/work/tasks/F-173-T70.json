@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-173-T70",
+  "parent": "F-173",
+  "title": "Every check is shown failing once, and says what it did not read",
+  "goal": "A green check proves what it says",
+  "status": "planned",
+  "acceptance": [
+    "Every check is shown failing once in its test, and says what it did not read; \"not read\" is never \"ok\"",
+    "Test: tools/test-checks-proven.mjs, committed failing first, with invented projects",
+    "docs/agents/adding-things.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/checks-proven.mjs",
+    "tools/test-checks-proven.mjs",
+    "docs/agents/adding-things.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T50 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
