@@ -147,6 +147,27 @@ test('F-173 review: the list of copied files cannot be left out, nor a file of e
   assert.doesNotMatch(run(['core/tools/other.mjs'], { forked: { 'tools/other.mjs': { why: 'ours' } } }).out, /neither/);
 });
 
+test('F-173-T34: Dependabot settings a project extended are its own; built views need their workflow, others do not', (t) => {
+  const core = ['core/.github/dependabot.yml', 'core/.github/workflows/backlog-views.yml', 'core/tools/new.mjs'];
+  const list = JSON.stringify({ version: '1.0.0', core, files: Object.fromEntries(core.map((f) => [f, 'x'])) });
+  const missing = (stamp) =>
+    check(t, {
+      entry: names,
+      files: {
+        '.harness.json': JSON.stringify({ version: '1.0.0', copied: { 'a.md': 'core/a.md' }, ...stamp }),
+        'tools/harness-files.json': list,
+      },
+    })
+      .out.split('\n')
+      .flatMap((l) => /: core\/(\S+) is neither in "copied"/.exec(l)?.[1] ?? []);
+  const [dependabot, views, tool] = core.map((f) => f.slice(5));
+  assert.deepEqual(missing({}), [dependabot, tool], 'no source-owned records, so no views to publish');
+  assert.deepEqual(missing({ workItems: { enabled: true } }), [dependabot, views, tool]);
+  assert.deepEqual(missing({ workItems: { enabled: true, views: 'live' } }), [dependabot, tool]);
+  const adapted = Object.fromEntries(core.map((f) => [f.slice(5), f]));
+  assert.deepEqual(missing({ workItems: { enabled: true }, adapted }), [views, tool], 'no other file is adapted away');
+});
+
 test('F-173 review: a setting without the script that reads it is off, and off has an end or a decision', (t) => {
   const list = { 'tools/harness-files.json': JSON.stringify({ version: '15.0.0', core: [], files: {} }) };
   const r = check(t, { entry: names, files: { ...stamp({ version: '15.0.0' }), ...list } });

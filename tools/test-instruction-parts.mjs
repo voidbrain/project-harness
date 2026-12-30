@@ -310,3 +310,34 @@ test('a subject that only holds the word fail is no failing test', (t) => {
   for (const subject of ['test(B-001-T01): the page does not load', 'fix(B-001-T01): the page (failing first)'])
     assert.deepEqual(said(subject), [], subject);
 });
+
+// ------------------------------------------------------------------------------------------ B-236: a line and its status
+const OLD = '2026-01-02, checked: closed as superseded. Nothing is left to check.';
+const DONE = (status, more = {}) => ({
+  [`${T}/F-001-T01.json`]: step('F-001-T01', { ...effort(), status, acceptance: ['It works', OLD], ...more }),
+});
+const says = (line) => ({ acceptance: ['It works', OLD, line] });
+test('B-236-T01: a new line says an implemented step is closed, and its status says it too', (t) => {
+  const said = (status, more) => about(t, 'closed-in-words', DONE(status, more), DONE('implemented'));
+  // where four steps of 2026-12-30 said it, and the two other places of a dated line
+  for (const more of [
+    says('2026-01-05, read on main: closed as superseded. Nothing is left to check.'),
+    says('2026-01-05, verified on main: the old name still works. Nothing is left to check.'),
+    says('2026-01-05, closed: the test passes.'),
+    { evidence: [{ date: '2026-01-05', text: 'Superseded by F-002-T01.' }] },
+    { history: [{ date: '2026-01-05', text: 'The step is closed.' }] },
+  ]) {
+    assert.match(said('implemented', more), /F-001-T01\.json: .*close the step, or write what is left and who does it/);
+    assert.equal(said('closed', more), '', 'closing the step is the way');
+  }
+  for (const line of [
+    '2026-01-05, the owner still has to look at the page; nothing else is left.',
+    '2026-01-05, kept implemented: F-002-T01 closed, but the registry is not on main.',
+    '2026-01-05, only the word of the owner is missing: with the app closed, does one notification come?',
+    '2026-01-05, ran the suite.',
+  ])
+    assert.equal(said('implemented', says(line)), '', line);
+  assert.equal(said('implemented', { title: 'Reworded' }), '', 'a line that main has is not new');
+  const built = says('2026-01-05, built with its test. Nothing is left to check.');
+  assert.equal(about(t, 'closed-in-words', DONE('implemented', built), DONE('ready')), '', 'it is built in the branch');
+});
