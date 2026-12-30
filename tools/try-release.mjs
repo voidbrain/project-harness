@@ -3,8 +3,9 @@
 // Of each project it copies origin/main, as last fetched, into a temporary folder. There it runs the template's
 // `check:*` scripts that a change since the last release reaches (the tool itself, or a file of the template it names):
 // once with the project's own tools, once after copying in what the project would copy. It prints what changes, for the
-// release notes. The copy has no secrets of the session, no home folder and no network, and Git can reach nothing from
-// it. Exit 1: a project or a check could not be read or tried, or a project's folder is not the same afterwards.
+// release notes. The copy has no secrets of the session and no home folder, Git can reach nothing from it, and fetch, npm
+// and curl are sent to a proxy that does not exist. That is no wall: a tool that opens a socket by itself is not stopped.
+// Exit 1: a project or a check could not be read or tried, or a project's folder is not the same afterwards.
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -53,7 +54,12 @@ const env = {
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_OPTIONAL_LOCKS: '0',
 };
-const ALONE = { GIT_ALLOW_PROTOCOL: 'none', HTTPS_PROXY: 'http://127.0.0.1:9', HTTP_PROXY: 'http://127.0.0.1:9' };
+const ALONE = {
+  GIT_ALLOW_PROTOCOL: 'none',
+  HTTPS_PROXY: 'http://127.0.0.1:9',
+  HTTP_PROXY: 'http://127.0.0.1:9',
+  NODE_USE_ENV_PROXY: '1', // Node's own fetch reads the two above only then
+};
 const git = (cwd, ...a) =>
   execFileSync('git', a, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 ** 2 });
 

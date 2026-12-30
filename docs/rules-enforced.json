@@ -439,7 +439,7 @@
       "by": "text",
       "why": "It says what the page is for"
     },
-    "9f9c1a9e": {
+    "b4b98484": {
       "rule": "**Try it on every project first** (F-173-T50), when a tool changed: `npm run try",
       "by": "judgement",
       "who": "the independent reviewer of the release's pull request"
