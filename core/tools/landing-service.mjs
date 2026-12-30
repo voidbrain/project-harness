@@ -19,7 +19,7 @@
 // base branch the owner merges the repair by hand on GitHub.
 //
 // F-173-T45: this file also says which PRs a train takes before their own checks have passed (joiner, nextTrain below):
-// those that change only records, approved where the project asks for a review (GitHub's review decision, mergeCheck).
+// those that change only steps, records and new notes, and nothing the owner said or decides (isPlain), approved where the project asks for a review (GitHub's review decision, mergeCheck).
 // The train's run is their check, and nothing merges before it is green. One such PR alone makes no train: it waits for
 // its own checks, and so does one that a failed train leaves alone.
 import { readFileSync } from 'node:fs';
@@ -91,24 +91,57 @@ export const recordsReader = (list) => (pr) => {
     files.every((f) => [f.filename, f.previous_filename ?? f.filename].every((path) => RECORDS_ONLY.test(path)))
   );
 };
-/** What joins a train unchecked: today every records-only path. */
-export const plainRecords = recordsReader;
+// What joins a train before its own checks have passed is narrower than RECORDS_ONLY, where rule pages, decisions, counts
+// and the answers of docs/rules-enforced.json stand too: steps, records and new notes, in the template's own folders.
+const PLAIN = /^docs\/work\/(?:(?:tasks|records)\/[\w-]+\.json|(notes)\/[\w-]+\/[\w-]+\.md)$/;
+// the owner's words, order and limits; a new step brings its limits, and the generator's sentence about the owner
+const OWNERS = /owner|human|priority/i;
+const LIMITS = /"(?:privacy|capabilities|escalation|runner|notBefore|marks)"/;
+const GENERATED = /^\+\s*"Material scope growth or effort increase goes to the owner before adoption",?$/;
+/** Whether a file of a PR, as GitHub lists it, is a record that changes nothing the owner said or decides. */
+const isPlain = (f) => {
+  const note = PLAIN.exec(f.filename ?? '')?.[1];
+  if (!PLAIN.test(f.filename ?? '') || f.previous_filename || typeof f.patch !== 'string') return false;
+  if (f.status !== 'added' && (f.status !== 'modified' || note)) return false;
+  const lines = f.patch.split('\n').filter((l) => /^[+-]/.test(l));
+  // GitHub leaves out what is too long: only a whole patch can be judged
+  if (['+', '-'].some((c, i) => lines.filter((l) => l[0] === c).length !== [f.additions, f.deletions][i])) return false;
+  return lines.every(
+    (l) => (f.status === 'added' && GENERATED.test(l)) || !(OWNERS.test(l) || (f.status !== 'added' && LIMITS.test(l))),
+  );
+};
+/** Whether a PR changes only such records and names itself in one, which check:pr-record asks of it and not of a train;
+ *  throws on doubt. */
+export const plainRecords = (list) => (pr) => {
+  const files = [];
+  for (let page = 1; files.length === (page - 1) * 100; page++) files.push(...list(pr, page));
+  const names = new RegExp(`^\\+.*(?:(?<![\\w/#.-])#|"pr": )${pr}(?!\\d)`, 'm');
+  return files.length > 0 && files.every(isPlain) && files.some((f) => names.test(f.patch));
+};
+/** What is wrong with a member that joined unchecked, seen again before its train merges, or ''. */
+export const uncheckedProblem = ({ reviewDecision, statusCheckRollup }, outcome) => {
+  if (!['', 'APPROVED'].includes(reviewDecision)) return 'its review is missing or asks for changes';
+  return (statusCheckRollup ?? []).some((c) => outcome(c) === 'fail') ? 'a check of its own failed' : '';
+};
 /** Whether an open PR may go on a train (never a fork's) as records alone, read once per head; doubt is a no. */
-export const joiner = (changesOnlyRecords) => {
-  const read = new Map();
-  const records = (p) => {
-    if (p.isCrossRepository !== false) return false;
-    const key = `${p.n} ${p.headRefOid}`;
-    try {
-      if (!read.has(key)) read.set(key, changesOnlyRecords(p.n));
-      return read.get(key);
-    } catch {
-      return false;
-    }
+export const joiner = (list) => {
+  const once = (reads) => {
+    const read = new Map();
+    return (p) => {
+      if (p.isCrossRepository !== false) return false;
+      const key = `${p.n} ${p.headRefOid}`;
+      try {
+        if (!read.has(key)) read.set(key, reads(p.n));
+        return read.get(key);
+      } catch {
+        return false; // GitHub did not answer: it waits for its own checks
+      }
+    };
   };
+  const records = once(recordsReader(list)),
+    plain = once(plainRecords(list));
   /** Before its own checks have passed: no review is missing on GitHub either. The caller has seen no failed check. */
-  const unchecked = (p) =>
-    p.mergeable === 'MERGEABLE' && ['', 'APPROVED'].includes(p.reviewDecision ?? '') && records(p);
+  const unchecked = (p) => p.mergeable === 'MERGEABLE' && ['', 'APPROVED'].includes(p.reviewDecision) && plain(p);
   return { records, unchecked };
 };
 /** Of the PRs that can land, in queue order: `ready`, the next train; `later`, those past its size; and `wait`, the

@@ -109,7 +109,7 @@
 // changed path matches RECORDS_ONLY; a rename counts its old and new path) land as their own train first, then
 // the code PRs as theirs, so a records PR, whose CI can skip the tests, never waits for or fails with a code train.
 // The two kinds are never mixed; a PR whose changed files cannot be read counts as code. --one is unchanged.
-// F-173-T45: records-only PRs join their train before their own checks have passed (landing-service.mjs).
+// F-173-T45: steps, records and notes join their train before their own checks have passed (landing-service.mjs).
 //
 // F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
 // lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
@@ -162,6 +162,7 @@ import {
   nextTrain,
   recordsReader,
   settingsOn,
+  uncheckedProblem,
 } from './landing-service.mjs';
 
 const args = process.argv.slice(2);
@@ -453,6 +454,8 @@ const gh = (...a) => {
   });
 };
 
+// what is read of a train's member again
+const MEMBER = 'state,isDraft,headRefOid,reviewDecision,statusCheckRollup';
 /** One check's outcome: 'pass', 'fail' or 'wait', from a check run (status, conclusion) or a commit status (state). */
 const outcome = (c) => {
   const v = String(c.conclusion || c.state || '').toUpperCase(),
@@ -658,6 +661,7 @@ const queued = new Set(),
   leftQueue = new Set();
 // a train's watch: its members' PR numbers and the heads merged into it (set by its lander alone; review of #453)
 const trainHeads = isWatch ? Object.entries(JSON.parse(process.env.MERGE_WHEN_GREEN_TRAIN || '{}')) : [];
+const trainUnchecked = isWatch ? (process.env.MERGE_WHEN_GREEN_UNCHECKED ?? '').split(',') : [];
 const { queueOf, takeOut } = mergeQueue({ gh, owner: repoOwner, name: repoName });
 /** How many commits of the base branch the inspected head lacks, and the base branch's head it compared with; throws
  *  when GitHub does not answer. */
@@ -701,7 +705,7 @@ for (const sig of ['SIGINT', 'SIGTERM'])
     else if (!again) void stop();
     else console.log(`stopping: closing train #${ownTrain?.train ?? '?'} first`);
   });
-const watch = (pr, heads) =>
+const watch = (pr, members = []) =>
   new Promise((resolve) => {
     watching = spawn(
       process.execPath,
@@ -718,7 +722,8 @@ const watch = (pr, heads) =>
         env: {
           ...process.env,
           MERGE_WHEN_GREEN_PARENT: String(process.pid),
-          MERGE_WHEN_GREEN_TRAIN: JSON.stringify(heads ?? {}),
+          MERGE_WHEN_GREEN_TRAIN: JSON.stringify(Object.fromEntries(members.map((m) => [m.n, m.headRefOid]))),
+          MERGE_WHEN_GREEN_UNCHECKED: String(members.flatMap((m) => (m.unchecked ? m.n : []))),
           MERGE_WHEN_GREEN_CHECKS: JSON.stringify(toHand()),
         },
       },
@@ -816,15 +821,14 @@ const selection = (base) => {
   const { verification: v } = JSON.parse(baseSettings(base) ?? '{}');
   return v?.enabled === true && v.level !== 'records' ? v : null;
 };
-const changesOnlyRecords = recordsReader((pr, page) =>
-  JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/pulls/${pr}/files?per_page=100&page=${page}`)),
-);
-const { records, unchecked } = joiner(changesOnlyRecords);
+const filesOf = (pr, page) =>
+  JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/pulls/${pr}/files?per_page=100&page=${page}`));
+const { records, unchecked } = joiner(filesOf);
 /** B-206: why a green PR may not merge on its own run, or '' when it may. */
 const needsFullRun = (pr, { baseRefName, statusCheckRollup }, behindForTrain) => {
   try {
     const planner = selection(baseRefName);
-    if (!planner || changesOnlyRecords(pr)) return '';
+    if (!planner || recordsReader(filesOf)(pr)) return '';
     // review of #678: only in the planner's workflow; a job of that name in another one says nothing
     const workflow = `.github/workflows/${planner.workflow}`;
     const full = statusCheckRollup.filter((c) => {
@@ -1125,7 +1129,7 @@ const landTrain = async (members, alone = false) => {
       return 1;
     }
     if (!t.train) return t.members.length ? landTrain(t.members) : 0;
-    const code = await watch(t.train, Object.fromEntries(t.members.map((m) => [m.n, m.headRefOid])));
+    const code = await watch(t.train, t.members);
     if (code === 0) {
       ownTrain = null;
       for (const m of t.members)
@@ -1402,9 +1406,7 @@ if (trainSize) {
           for (const m of left)
             now.set(
               m.n,
-              await patient(`#${m.n}: gh pr view`, () =>
-                JSON.parse(gh('pr', 'view', String(m.n), '--json', 'state,isDraft,headRefOid')),
-              ),
+              await patient(`#${m.n}: gh pr view`, () => JSON.parse(gh('pr', 'view', String(m.n), '--json', MEMBER))),
             );
           const changed = left.filter((m) => {
             const v = now.get(m.n);
@@ -1412,6 +1414,8 @@ if (trainSize) {
           });
           const open = left.filter((m) => !changed.includes(m) && now.get(m.n).state === 'OPEN');
           const no = await refusals(open.map((m) => ({ pr: m.n, head: m.headRefOid, base: m.baseRefName })));
+          for (const m of open.filter((x) => x.unchecked && !no.has(x.n) && uncheckedProblem(now.get(x.n), outcome)))
+            no.set(m.n, uncheckedProblem(now.get(m.n), outcome));
           if (!(changed.length || no.size) || changed.some((m) => !joined.has(m.n))) break;
           for (const [n, why] of no) refused(n, why);
           for (const m of changed) {
@@ -1680,10 +1684,12 @@ for (;;) {
         try {
           changed = trainHeads
             .map(([n, head]) => {
-              const m = JSON.parse(gh('pr', 'view', n, '--json', 'state,isDraft,headRefOid'));
+              const m = JSON.parse(gh('pr', 'view', n, '--json', MEMBER));
               if (m.state !== 'OPEN') return `#${n}: ${m.state.toLowerCase()} during train #${pr}`;
               if (m.isDraft) return `#${n}: made a draft during train #${pr}`;
-              return m.headRefOid !== head ? `#${n}: a new head was pushed during train #${pr}` : '';
+              if (m.headRefOid !== head) return `#${n}: a new head was pushed during train #${pr}`;
+              const why = trainUnchecked.includes(n) ? uncheckedProblem(m, outcome) : '';
+              return why && `#${n}: ${why} during train #${pr}`;
             })
             .filter(Boolean);
           failures.view = 0;
