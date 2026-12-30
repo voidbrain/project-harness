@@ -4,9 +4,11 @@
   "parent": "B-222",
   "title": "The owner chooses: a check for the note rule, or no note rule",
   "goal": "The owner chooses: a check for the note rule, or no note rule",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The owner chooses in chat or on the PR: A. check:backlog reports a dated line added under ## Notes of an existing record (proposed: the notes kept as own files have not conflicted once, they are only little used); B. the rule goes, and notes return to ## Notes. The choice is recorded here; with B, B-222-T02 is rewritten."
+    "The owner chooses in chat or on the PR: A. check:backlog reports a dated line added under ## Notes of an existing record (proposed: the notes kept as own files have not conflicted once, they are only little used); B. the rule goes, and notes return to ## Notes. The choice is recorded here; with B, B-222-T02 is rewritten.",
+    "2026-12-30, answered by the owner in chat: \"groups 1 and 2 ok\" (question 13 of https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md: \"Should a check refuse a note written in the old place?\"; recommended: yes). Choice A.",
+    "No test: it records the owner's answer and changes no code"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +27,10 @@
   "effort": {
     "size": "small",
     "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: the owner's answer in chat, no agent work.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
@@ -36,6 +38,10 @@
     {
       "pr": 711,
       "note": "recorded"
+    },
+    {
+      "pr": 765,
+      "note": "the owner's answers of 2026-12-30"
     }
   ],
   "areas": [
