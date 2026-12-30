@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-30T18:33:18.191Z",
+  "reviewed": "2026-12-30T18:43:04.337Z",
   "inputs": {
     "core/tools/check-rules.mjs": "2ac199d4e24782a4321f9139ad7accb9be85013e1c09e5310838c2ef25a6d0b9",
-    "docs/apply/write-ci.md": "e4964a2e5a5c4bb838813b84a8eacac25f0990677991d69a8140fd4eec763a86",
+    "docs/apply/adopt.md": "577f3e3ab981d8a72919243c82a11b45010f1123c5d9fa77a76adeed7df30fc3",
+    "docs/apply/write-ci.md": "7c4361c4b9fcd1010aa2ee0425d1e1c7bcef41938ec9ddb3e34ac3223350350e",
     "docs/backlog/documentation.md": "de516c85e4c03f0e0cfb86d5df401753cbdbdc12388727188f8bf1b53cb6c748",
     "docs/backlog/feature-plans.md": "cb72e71514b7aea24df3026fef840f12c566b3d237349ce1ebde4d47831cab1f",
     "tools/work-items.mjs": "5166940c61b4d36b48296c200b8d4ef6058109ac0cc62cc9d838b3760d527d74"
@@ -84,6 +85,12 @@
       "disposition": "implemented",
       "target": "docs/apply/write-ci.md",
       "evidence": "F-173-T44: the push guard section names the Stop hook and the rule inside-only, within its budget (tools/test-inside-only.mjs)"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/adopt.md",
+      "evidence": "F-173-T49: a new project counts once what the template pages name and it does not have yet, so its first pull request stays green (tools/test-core-stamp.mjs)"
     }
   ]
 }
