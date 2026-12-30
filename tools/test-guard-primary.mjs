@@ -282,3 +282,50 @@ test('F-173-T22: no copied tool compares folders by a hand-written "/", which pr
     );
   assert.deepEqual(found, []);
 });
+
+test('F-173-T43: a stash without a name is refused where the repository has other worktrees', (t) => {
+  const { dir, lane, call } = shared(t);
+  for (const command of [
+    'git stash',
+    'git stash -u',
+    'git stash push',
+    'git stash push -q --include-untracked -- notes',
+    'git stash save',
+    'git stash pop',
+    'git stash pop --index',
+    'git stash pop "stash@{0}"', // the top one is whoever's came last
+    'git stash apply',
+    'git stash drop',
+    'git stash clear',
+    'git stash branch mine',
+    `git -C "${dir}" stash`,
+    `cd "${dir}" && git stash pop`,
+    'git stash && git checkout -q lane && git stash pop',
+    'git status; git stash -u',
+    'bash -c "git stash"',
+    'cd "$SCRATCH" && git stash', // nobody knows where, so it counts as here
+  ])
+    for (const from of [dir, lane]) {
+      const r = call(command, from);
+      assert.equal(r.code, 2, command);
+      assert.match(r.out, /all worktrees of the repository share one stash.*commit on your own branch/, command);
+    }
+  assert.match(call('git stash; git stash pop').out, /git stash pop/, 'both in one line are named');
+  for (const command of [
+    'git stash list',
+    'git stash show -p',
+    'git stash apply 1234abc',
+    'git stash apply "stash@{2}"',
+    'git stash drop "stash@{2}"',
+    'git stash push -u -m "clean-up: half a repair"',
+    'git stash push --message="half a repair"',
+    'git stash save "half a repair"',
+    'git stash --help',
+    'git log --grep stash',
+    'echo "git stash"',
+    'HARNESS_GUARD_ALLOW=shared-stash git stash',
+  ])
+    assert.equal(call(command, lane).code, 0, `${command}\n${call(command, lane).out}`);
+  git(dir, 'worktree', 'remove', '--force', lane);
+  assert.equal(call('git stash').code, 0, 'one checkout has its stash for itself');
+});
