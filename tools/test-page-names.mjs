@@ -2,6 +2,7 @@
 // is run on an invented project held in memory. Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { PAGES } from '../core/tools/instruction-pages.mjs';
 
 const rule = PAGES.find((r) => r.name === 'page-names-exist');
@@ -78,4 +79,34 @@ test('a page of the template that the harness has no copy of is judged where it 
   ]);
   // a project has no template of its own: a folder core/ is its code
   assert.deepEqual(find(files, undefined, { template: { path: '~/Projects/project-harness' } }), []);
+});
+
+test('a page that is built and never committed is not called gone', () => {
+  const files = { ...BASE, 'README.md': '`docs/built.md`, `docs/out/a.md`, `docs/BACKLOG.md`, `docs/gone.md`\n' };
+  const all = { 'package.json': '{ "scripts": {} }', ...files };
+  const asked = [];
+  // git's own answer: what .gitignore names, of the names it is asked for
+  const git = (args, input) => {
+    asked.push(args[0]);
+    return {
+      stdout: input
+        .split('\0')
+        .filter((p) => /^docs\/(?:built\.md|out\/)/.test(p))
+        .join('\0'),
+    };
+  };
+  const run = (stamp, more = {}) =>
+    rule.find({ stamp, git, files: Object.keys(all), read: (f) => all[f] ?? '', ...more }).map(([, what]) => what);
+  assert.deepEqual(run({ workItems: { enabled: true, views: 'built' } }), ['line 1 names docs/gone.md, which is gone']);
+  assert.equal(new Set(asked).size, 1);
+  assert.equal(asked.length, 1, 'git is asked once');
+  // one that is committed, by the settings, and is not there is gone
+  assert.equal(run({ workItems: { enabled: true, views: 'committed' } }).length, 2);
+  assert.equal(run({}).length, 2);
+});
+
+test('the upgrade page shows the folder of the repositories from the home folder', () => {
+  const page = readFileSync('docs/apply/upgrades/18-3.md', 'utf8');
+  assert.doesNotMatch(page, /"repositories": \["\.\."\]/);
+  assert.match(page, /"repositories": \["~\//);
 });

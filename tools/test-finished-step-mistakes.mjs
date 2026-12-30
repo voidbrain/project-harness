@@ -35,6 +35,32 @@ test('implemented with hours and nothing left, or with none and work left, is re
   );
 });
 
+test('"left:" in small letters is read as "Left:" is', () => {
+  assert.match(mistakes(step({}, '2026-12-30, built; left: the docs page.')).join('\n'), /work left/);
+  assert.deepEqual(mistakes(step({}, '2026-12-30, built; left: CI')), []);
+  assert.deepEqual(mistakes(step({}, '2026-12-30, built; left: nothing.')), []);
+  // a word that ends in it, or a place, is none
+  assert.deepEqual(mistakes(step({}, '2026-12-30, built; the menu opens on the left.')), []);
+});
+
+test('the refusal says what to do: hours 0 for the check of somebody else, planned for work of a builder', () => {
+  const said = [
+    mistakes(step({ effort: { agentHours: 2 } })).join('\n'),
+    mistakes(step({}, '2026-12-30: Left: the docs page.')).join('\n'),
+    mistakes(step({ effort: { agentHours: 1 } }, '2026-12-30: Left: the docs page.')).join('\n'),
+  ];
+  for (const text of said) {
+    assert.match(text, /only somebody else's check is left: .*hours to 0/);
+    assert.match(text, /a builder has work: .*"planned"/);
+  }
+  for (const page of ['docs/backlog/review.md', 'core/docs/backlog/review.md'])
+    assert.match(
+      readFileSync(page, 'utf8'),
+      /only somebody else's check is left[^.]*hours 0[^.]*builder has work[^.]*planned/,
+      page,
+    );
+});
+
 test('a question to the owner in prose needs ownerKind and ownerLink', () => {
   const ask = '2026-12-30, built. Does the owner want the second form?';
   assert.match(mistakes(step({}, ask)).join('\n'), /owner/);
