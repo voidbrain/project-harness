@@ -38,6 +38,10 @@
     {
       "pr": 753,
       "note": "built: switches job of its own in the template CI, not required until main is protected; test reads the template workflows, no empty-repository run"
+    },
+    {
+      "pr": 761,
+      "note": "opened by NERV from coding/f-173-t32-000cdfe3"
     }
   ],
   "areas": [
