@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.1.0",
+  "version": "18.2.0",
   "protectedTags": "v*",
   "stacks": [
     "core"
@@ -125,7 +125,7 @@
         "reason": "The name of a lock file, not an address"
       },
       {
-        "file": "tools/test-merge-train.mjs",
+        "file": "tools/merge-train-fixture.mjs",
         "kind": "e-mail address",
         "count": 1,
         "reason": "The name of a lock file, not an address"
