@@ -16,9 +16,10 @@
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/**",
-    "tools/**",
-    "core/docs/**"
+    "core/tools/work-items.mjs",
+    "tools/work-items.mjs",
+    "tools/test-last-step.mjs",
+    "core/docs/BACKLOG-RULES.md"
   ],
   "capabilities": [
     "bounded-edit"
