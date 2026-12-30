@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { night } from '../core/tools/new.mjs';
@@ -73,4 +73,27 @@ test('the sweep knows a job only in the job folder', (t) => {
   assert.doesNotMatch(out(), /jobsDatabase/, 'the setting moves the job folder');
   git('worktree', 'add', '-q', '-b', 'coding/one', join(base, 'other', 'job-one'));
   assert.match(out(), /worktreeSweep\.jobsDatabase/, 'a job in the set folder');
+});
+
+test('the setting may start at the home folder; one that is no path, and settings that cannot be read, stop both tools', (t) => {
+  const { root, home, git } = project(t);
+  const swept = () =>
+    spawnSync(process.execPath, [sweep], { cwd: root, env: { ...process.env, HOME: home }, encoding: 'utf8' });
+  const set = (text) => writeFileSync(join(root, '.harness.json'), text);
+  set(JSON.stringify({ jobFolder: '~/work/<project>' }));
+  assert.ok(night(nightArgs(root)).includes(`WORK="${join(homedir(), 'work', 'app')}/night-night-01-`));
+  mkdirSync(join(home, 'work/app'), { recursive: true });
+  git('worktree', 'add', '-q', '-b', 'coding/home', join(home, 'work/app/job-home'));
+  assert.match(swept().stdout, /worktreeSweep\.jobsDatabase/);
+  for (const [text, says] of [
+    ['{ "jobFolder": 5 }', /jobFolder in \.harness\.json is a folder path; found 5/],
+    ['{ "jobFolder": " " }', /jobFolder in \.harness\.json is a folder path/],
+    ['{ not json', /\.harness\.json cannot be read/],
+  ]) {
+    set(text);
+    assert.throws(() => night(nightArgs(root)), says);
+    const r = swept();
+    assert.notEqual(r.status, 0, text);
+    assert.match(`${r.stdout}${r.stderr}`, says);
+  }
 });

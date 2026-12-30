@@ -275,6 +275,30 @@ test('B-200-T01: a job worktree that never committed is kept, so the job can res
 
 // F-173-T07 (owner 2026-12-29: "why we continue consuming space if we have auto clean?"): closing checks and reviews
 // end without a commit of their own; 148 such folders filled the disk. Two days after its last run, a finished one goes.
+// F-173-T28: the folder of work copies moved to ../jobs/<project>; the copies that stand in the old one stay jobs.
+test('F-173-T28: a job in the old folder <repo>.worktrees is guarded and swept as one in the new folder', (t) => {
+  const { base, root, wts, job } = jobs(t);
+  const old = join(base, 'app.worktrees');
+  mkdirSync(old);
+  const at = { running: old, zero: old, done: old, running2: wts };
+  const wt = Object.fromEntries(Object.entries(at).map(([id, dir]) => [id, job(id, { dir, commit: id !== 'zero' })]));
+  // a running job stands on its branch: only the database says that it is at work
+  for (const id of ['running', 'running2']) git(wt[id], 'checkout', '-q', `coding/${id}`);
+  const db = join(base, 'jobs.sqlite');
+  const d = new DatabaseSync(db);
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);
+    INSERT INTO queue_jobs VALUES ('running', 'running'), ('running2', 'running'), ('done', 'ended');
+    INSERT INTO eva_jobs VALUES ('coding-done', 'completed', '1');`);
+  d.close();
+  write(root, { '.harness.json': JSON.stringify({ worktreeSweep: { jobsDatabase: db } }) });
+  const r = sweep(root, '--apply', '--idle', '0');
+  assert.equal(r.code, 0, r.out);
+  for (const id of ['running', 'running2', 'zero']) assert.ok(existsSync(join(wt[id], 'src/a.txt')), `${id}: ${r.out}`);
+  assert.match(r.out, /job-running .*the job database shows the job active/);
+  assert.ok(!existsSync(wt.done), r.out);
+});
+
 test('F-173-T07: a job that finished two days ago without a commit is removed; a later, active or unknown one stays', (t) => {
   const { base, root, job } = jobs(t);
   const ids = ['old', 'fresh', 'paused', 'unknown', 'touched', 'limited', 'unsure', 'long', 'noend'];
