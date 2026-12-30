@@ -8,7 +8,8 @@
   "acceptance": [
     "The count of check:rules names how many shared answers have no tool in this project, and does not add them to the checked ones",
     "Test: tools/test-procedures.mjs, failing first in its own commit",
-    "2026-12-30, built in 18.5.0. Test: tools/test-procedures.mjs. Left: CI"
+    "2026-12-30, built in 18.5.0. Test: tools/test-procedures.mjs. Left: CI",
+    "2026-12-30: the list of answers marks each one whose tool is not in the project, and a reader in another folder can say which tools there are. Test: tools/test-procedures.mjs"
   ],
   "dependsOn": [],
   "resources": [

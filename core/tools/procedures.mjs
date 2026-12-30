@@ -53,11 +53,20 @@ export function instructionsOf(page) {
 }
 export const instructionId = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
 
-/** The answers of every instruction on these pages, and what is wrong with them. */
+/** The answers of every instruction on these pages, and what is wrong with them. `list` has each with its entry; `away`:
+ * the harness's answer names a tool that is not in this project, so nothing checks it here. `has` says whether a tool is
+ * there, for a reader that has the project's pages and not its tools (a map of the rules in another folder). */
 export function procedureAnswers(
   root,
   pages,
-  { before, beforeShared, isNew = () => false, runs = () => true, idle = new Map() } = {},
+  {
+    before,
+    beforeShared,
+    isNew = () => false,
+    runs = () => true,
+    idle = new Map(),
+    has = (tool) => existsSync(join(root, tool)),
+  } = {},
 ) {
   const template = json(join(root, 'tools/rules-enforced.json'));
   const shared = template.procedures ?? {};
@@ -73,7 +82,9 @@ export function procedureAnswers(
       if (seen.has(id)) continue;
       seen.add(id);
       const entry = own[id] ?? shared[id];
-      list.push({ id, file, line, text, entry });
+      // F-173-T98: a shared answer whose tool this project does not have says nothing about this project
+      const away = !own[id] && entry?.by === 'check' && !has(entry.check);
+      list.push({ id, file, line, text, entry, ...(away && { away }) });
       const say = (what) => problems.push(`${file}:${line}: ${what} [${id}] ${text.slice(0, 110)}`);
       if (!entry) {
         say('nothing stands behind this instruction (docs/rules-enforced.json, "procedures"):');
@@ -84,7 +95,7 @@ export function procedureAnswers(
         // F-173-T97: the truth about a shared check that does not run here yet; it switches nothing off
         const { check } = shared[id];
         const step = json(join(root, `docs/work/tasks/${entry.step}.json`));
-        if (existsSync(join(root, check)) && runs(check) && !idle.get(id))
+        if (has(check) && runs(check) && !idle.get(id))
           say(`its check runs here: take this answer out, the harness's "check" is true:`);
         if (!step.status) say(`its step ${entry.step} does not exist:`);
         else if (['implemented', 'verified', 'closed'].includes(step.status))
@@ -104,8 +115,7 @@ export function procedureAnswers(
         say('the harness checks this instruction in full, and here only a part is left:');
       if (entry.by === 'check') {
         // the harness's answers name its own tools, proven there; a project may not have the tool's part of the stack
-        if (own[id] && !(entry.check && existsSync(join(root, entry.check))))
-          say(`its check ${entry.check} does not exist:`);
+        if (own[id] && !(entry.check && has(entry.check))) say(`its check ${entry.check} does not exist:`);
         else if (own[id] && !runs(entry.check)) say(`its check ${entry.check} never runs in CI:`);
       } else if (entry.by === 'judgement') {
         if (!words(entry.who, 2)) say('it names nobody who decides (who):');
@@ -137,9 +147,8 @@ export function procedureAnswers(
   const brought = list.filter((l) => !own[l.id] && l.entry?.by === 'open' && isNew(l.file)).length;
   if (beforeShared && (template.openProcedures ?? 0) > (beforeShared.openProcedures ?? 0) + brought)
     problems.push(`tools/rules-enforced.json: "openProcedures" rose to ${template.openProcedures}: it only goes down`);
-  // F-173-T98: a shared answer whose tool this project does not have says nothing about this project
-  const away = list.filter((l) => !own[l.id] && l.entry?.by === 'check' && !existsSync(join(root, l.entry.check)));
-  const here = list.filter((l) => !away.includes(l));
+  const here = list.filter((l) => !l.away);
+  const away = list.length - here.length;
   const count = (by, rest = false) => here.filter((l) => l.entry?.by === by && !!l.entry.rest === rest).length;
   return {
     problems,
@@ -151,7 +160,7 @@ export function procedureAnswers(
       judgement: count('judgement'),
       open: count('open'),
       text: count('text'),
-      ...(away.length && { away: away.length }),
+      ...(away && { away }),
     },
   };
 }

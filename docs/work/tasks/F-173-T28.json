@@ -14,7 +14,8 @@
     "Read on 2026-12-30: guard.mjs takes the folders from Git and names none, and new.mjs has no kind \"worktree\"; the folder is written in the night script (core/tools/new.mjs, `$REPO.worktrees`)",
     "Test: tools/test-job-folder-setting.mjs",
     "2026-12-30, job coding/job-f-173-t28-deb54e7f: jobFolder (default ../jobs/<project>) is read by new.mjs night and worktree-sweep.mjs; docs/agents/parallel-work.md names it. Left: the job's logs in its own folder and the pages (not found in this repository); NERV's half is nerv:F-278-T08/T09. The git-based tests could not run in the job's sandbox (git init refused); CI runs them.",
-    "2026-12-30, joined in 18.5.0: jobFolder stands in tools/job-folder.mjs, read by the night script and the sweep. The sweep still knows the jobs in <repo>.worktrees, so an active one there stays guarded; settings that cannot be read stop both. Left: the log of a night run in the folder of its job. Test: tools/test-job-folder-setting.mjs"
+    "2026-12-30, joined in 18.5.0: jobFolder stands in tools/job-folder.mjs, read by the night script and the sweep. The sweep still knows the jobs in <repo>.worktrees, so an active one there stays guarded; settings that cannot be read stop both. Left: the log of a night run in the folder of its job. Test: tools/test-job-folder-setting.mjs",
+    "2026-12-30, after an independent reading: a job is known by the name of its copy, job-<id>, wherever that stands, and the job database is asked about each before it is removed; one that cannot answer keeps them all. A job folder through a link is compared as the real path. Settings of the primary checkout that cannot be read are one plain sentence. Test: tools/test-job-folder-setting.mjs"
   ],
   "dependsOn": [],
   "resources": [
