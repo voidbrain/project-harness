@@ -14,7 +14,7 @@ const BASE = { 'tools/a.mjs': 'x\n', 'docs/a.md': 'More.\n', 'docs/agents/b.md':
 
 test('the rule exists and counts what stood before', () => {
   assert.ok(rule?.counted);
-  assert.deepEqual(rule.asks, []);
+  assert.deepEqual(rule.asks, ['568c622d']);
 });
 
 test('a page that names what exists, or what is not a name, is not found', () => {

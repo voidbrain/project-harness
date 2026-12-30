@@ -1712,6 +1712,11 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
+    "568c622d": {
+      "rule": "A page names what exists: a path, a link, an npm run script; a changed one updates its page",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
+    },
     "1337ca63": {
       "rule": "An optional `order` in `.solution.json` names a coordinator JSON file (for examp",
       "by": "check",
