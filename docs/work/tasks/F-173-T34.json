@@ -4,10 +4,11 @@
   "parent": "F-173",
   "title": "The template's own list of copied files is complete",
   "goal": "A new project passes check:rules with the .harness.json it was given",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen 2026-12-30: core/.harness.json does not list .github/workflows/backlog-views.yml and .github/dependabot.yml under copied, and holds defaults that check:rules refuses in a new project",
-    "A test compares the list with the files of core/ that a project receives, and runs check:rules on a project made of the template alone"
+    "A test compares the list with the files of core/ that a project receives, and runs check:rules on a project made of the template alone",
+    "2026-12-30, built in 18.1.0: core/.harness.json lists both files and sets source sizes, main workflows, enforced audits, the dependency audit and the three reviews; tools/test-core-stamp.mjs compares the list with core/ and runs check:rules on the template alone (what the template leaves to a project, placeholders and CI scripts, is excluded). This repository's own .harness.json forks .github/dependabot.yml (its extra workflow folders, B-153-T02): check:rules reads a new fork as looser than main, so that fork waits for the owner. Not yet read on main."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,8 +27,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Built 2026-12-30; the owner's read of the dependabot fork remains.",
     "reviewed": "2026-12-30",
     "agentHours": 1
   },

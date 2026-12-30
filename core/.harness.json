@@ -41,6 +41,8 @@
     "docs/agents/maintenance.md": "core/docs/agents/maintenance.md",
     "tools/maintenance.mjs": "core/tools/maintenance.mjs",
     ".github/workflows/maintenance.yml": "core/.github/workflows/maintenance.yml",
+    ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml",
+    ".github/dependabot.yml": "core/.github/dependabot.yml",
     "tools/check-audits.mjs": "core/tools/check-audits.mjs",
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
@@ -202,7 +204,26 @@
   },
   "audit": {
     "days": 7,
-    "enforce": false
+    "enforce": true,
+    "dependencies": "enforce"
+  },
+  "sourceSize": {
+    "maxLines": 600
+  },
+  "mainWorkflows": [
+    "backlog-views.yml",
+    "maintenance.yml"
+  ],
+  "reviews": {
+    "token": {
+      "days": 30
+    },
+    "architecture": {
+      "days": 30
+    },
+    "skills": {
+      "days": 30
+    }
   },
   "rules": {
     "agents": "AGENTS.md",

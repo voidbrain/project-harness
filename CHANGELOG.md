@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.1.0, 2026-12-30
+
+- **The template's list of copied files is complete** (F-173). core/.harness.json now lists .github/workflows/backlog-views.yml and .github/dependabot.yml under copied, and its defaults (source sizes, main workflows, dependency audit, enforced audits, reviews) pass check:rules in a new project; a test compares the list with the files of core/ and runs check:rules on a project made of the template alone.
+
 ## 18.0.1, 2026-12-29
 
 - **No false alarm for constructors** (F-173-T27): `check:conventions` refused an error class or a helper that stood in a file with an Angular class. It reads the class now, and also finds an injected parameter without a modifier. `noImplicitAny` may be off in a `tsconfig` that names JavaScript files alone.

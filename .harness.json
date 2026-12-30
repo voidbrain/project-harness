@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.0.1",
+  "version": "18.1.0",
   "protectedTags": "v*",
   "stacks": [
     "core"
@@ -98,7 +98,13 @@
     ".claude/agents/design-reviewer.md": "core/.claude/agents/design-reviewer.md",
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
   },
-  "forked": {},
+  "forked": {
+    ".github/dependabot.yml": {
+      "from": "core/.github/dependabot.yml",
+      "base": "18.1.0",
+      "why": "this repository also watches the three template workflow folders (owner 2026-12-10, B-153-T02)"
+    }
+  },
   "sourceSize": {
     "maxLines": 600
   },
