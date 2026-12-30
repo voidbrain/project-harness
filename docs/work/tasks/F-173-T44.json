@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "A document or drawing outside the project is refused when it is saved, and when an answer points the owner to it",
   "goal": "What the owner is given to read or see always stands in NERV or in its project",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "saving a document, drawing or picture outside every repository of the solution and outside the folder the project names for private notes is refused, and the refusal names the right place: docs/design/<record>/, docs/decisions/, the record, or the private folder. Test: tools/test-inside-only.mjs",
     "an answer to the owner that names such a file by its path is stopped before it ends, once, with what to do; after the file is moved the answer goes out. Test: tools/test-inside-only.mjs",
@@ -36,7 +36,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30. No actual: not measured.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 2.5
