@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T51",
+  "parent": "F-173",
+  "title": "No lost error, no wrong input taken in silence, no part shown as the whole, nothing built and never reached",
+  "goal": "A program says what it could not do",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 25 errors were swallowed, 20 wrong or misspelt inputs were accepted, 13 cut lists were shown as whole, 17 said \"done\" and it was not, 19 late answers landed in the next item, 8 stopped halfway, 7 saved over a change of somebody else, 15 were built and could not be reached",
+    "An error that is dropped without a word is refused in new code; those that stand are counted and only become fewer (164 in nerv on that day)",
+    "A tool or route refuses a field it does not know; one shared test that a project points at its own list",
+    "A list that was cut says so with the number that is left",
+    "A route, a tool or a part that nothing calls is named",
+    "The reviewer's list asks for the rest, each with one question: a late answer, a stop halfway, two who save at once, \"done\" without a look",
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-unused.mjs",
+    "core/docs/agents/pull-requests.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "8 h agent",
+    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 8
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

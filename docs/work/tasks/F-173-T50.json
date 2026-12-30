@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-173-T50",
+  "parent": "F-173",
+  "title": "A shared check is tried on every real project before a release, and right work that it refuses is counted",
+  "goal": "A new check helps and does not stand in the way",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 44 checks never ran or proved less than they said, 35 refused right work, 29 shared scripts stopped on a valid case",
+    "Before a release each changed tool runs on all projects of the live index, read only; what changes for each is in the release notes",
+    "Every check is shown failing once in its test, and says what it did not read; \"not read\" is never \"ok\"",
+    "When work that was right is refused, one command writes it down; twice the same is a finding of the harness",
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-rules.mjs",
+    "tools/reconcile-preview.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "5 h agent",
+    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ],
+  "relates": [
+    {
+      "step": "F-173-T42",
+      "kind": "distinct",
+      "why": "T42 is one check of the merge queue"
+    }
+  ]
+}

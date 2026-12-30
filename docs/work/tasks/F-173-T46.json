@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-173-T46",
+  "parent": "F-173",
+  "title": "A repair is closed only when the same fault was looked for everywhere, and it says of which kind it is",
+  "goal": "A repaired fault does not come back in another place or another project",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 40 of 45 kinds of the solution's core and 28 records of the other projects came back, mostly because the repair and its test cover only the place that broke",
+    "A bug record names its kind from one shared list of causes; a kind that is missing is added there. `npm run new -- record` proposes it and shows the earlier records of that kind with their repairs",
+    "It closes only with \"Looked for elsewhere\": the search that was made, the projects it covers, what was found, and the shared check that refuses the kind, or why no machine can and who judges. check:rules refuses the closing without it",
+    "A second record of a kind that has a check reopens that check: its test must show why it did not see it",
+    "The kinds and their returns are counted in the live index, for nerv F-256-T51",
+    "The owner ordered it on 29 December (\"a repair closes the door\"); this is what enforces the \"everywhere\"",
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-rules.mjs",
+    "tools/check-rules.mjs",
+    "core/docs/BACKLOG-RULES.md",
+    "core/docs/agents/pull-requests.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "6 h agent",
+    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 6
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

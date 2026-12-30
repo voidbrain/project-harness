@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T48",
+  "parent": "F-173",
+  "title": "One check of every page of every app: narrow, long words, keyboard, colours, words for people",
+  "goal": "What the owner sees at once is seen by a check first",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 38 times all checks were green and the page was wrong; 73 layouts were cut or covered, 25 colours, 11 lost keyboard or focus, 16 showed names of the code",
+    "One browser check, shared by all projects with an interface: every route, in each language, at 390, 768 and 1440 px, light and dark, with long words: nothing wider than the page, nothing cut or covered",
+    "After each dialog, menu and page change the focus is somewhere useful, and every button works by keyboard",
+    "Every colour token that is used is declared, and the pairs of an app's own theme have their contrast",
+    "No number of a record and no name of the code in a text for the owner",
+    "Its pictures go to the reviewer of the look (nerv F-256-T20), who judges what no check can: does it look like the approved picture",
+    "One tool with settings for each project, no copy written by hand; a page left out has its reason",
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular/tools/check-conventions.mjs",
+    "core/docs/agents/behaviour-checks.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "8 h agent",
+    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 8
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
