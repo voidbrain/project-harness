@@ -4,11 +4,12 @@
   "parent": "F-173",
   "title": "The guard refuses a stash without a name where worktrees share it",
   "goal": "No agent takes another agent's work from the stash",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-30: two agents ran git stash and git stash pop in two worktrees of one repository, and each took the other's work",
     "The guard's Claude adapter refuses a git stash that saves without a name, or takes or removes the newest entry, where the repository has more than one worktree, and says what to do instead; list, show and apply <sha> stay allowed. Test: tools/test-guard-primary.mjs",
-    "2026-12-30, after the second reading of #767: no rule of the guard takes a redirection or a comment for an argument; both are left out where a command line becomes words (tools/shell-words.mjs), and the rule for own notes reads the redirection as the place it writes to. Test: tools/test-guard-primary.mjs, tools/test-own-notes.mjs"
+    "2026-12-30, after the second reading of #767: no rule of the guard takes a redirection or a comment for an argument; both are left out where a command line becomes words (tools/shell-words.mjs), and the rule for own notes reads the redirection as the place it writes to. Test: tools/test-guard-primary.mjs, tools/test-own-notes.mjs",
+    "2026-12-30, verified on main: each item above is met. The rule `shared-stash` refuses a stash without a name where the repository has other worktrees (tools/guard.mjs:58, :404, :485; tools/test-guard-primary.mjs:290 covers stash, push, save, pop, apply, drop, clear and an empty name). Redirections and comments are left out of the words (tools/shell-words.mjs:132, :151; tools/test-guard-primary.mjs:391, tools/test-own-notes.mjs). The rule is told to agents (docs/agents/parallel-work.md:21). The fixture tests could not start in this job's sandbox (git init refused); the item rests on the code read and the CI run of #767. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,8 +30,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 0.5
