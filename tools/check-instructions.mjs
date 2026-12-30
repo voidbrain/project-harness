@@ -193,6 +193,17 @@ export function settle(root, counts, says, onMain, { write = false, warn = () =>
   return problems;
 }
 
+/** The instructions whose rule looks at nothing in this project yet, each with why. */
+export function idleRules(root, stamp) {
+  const here = project(root, stamp);
+  return new Map(
+    RULES.filter((r) => r.idle).flatMap(({ asks, idle }) => {
+      const why = idle(here);
+      return why ? asks.map((id) => [id, why]) : [];
+    }),
+  );
+}
+
 /** All of it for one project: what check:rules refuses; `warn` gets what it only says. */
 export function instructionProblems(root, stamp, options = {}) {
   const here = project(root, stamp);

@@ -31,7 +31,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { instructionProblems } from './check-instructions.mjs';
+import { idleRules, instructionProblems } from './check-instructions.mjs';
 import { procedureAnswers } from './procedures.mjs';
 import {
   decision,
@@ -537,6 +537,7 @@ export function checkRules(root) {
     beforeShared: onMain(root, 'core/tools/rules-enforced.json', stamp.defaultBranch),
     isNew: (page) => git(root, 'cat-file', '-e', `origin/${stamp.defaultBranch ?? 'main'}:./${page}`).status !== 0,
     runs,
+    idle: idleRules(root, stamp),
   });
   unanswered.push(...steps.problems, ...instructionProblems(root, stamp, { warn: (w) => warnings.push(w) }));
   return { problems, unanswered, list, summary, warnings, procedures, steps };
@@ -587,7 +588,7 @@ if (direct) {
   }
   const n = steps.count;
   console.log(
-    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.part} in part, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction.`,
+    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.part} in part, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction${n.away ? `, ${n.away} not here (its tool is not in this project)` : ''}.`,
   );
   if (process.exitCode) process.exit();
   console.log(

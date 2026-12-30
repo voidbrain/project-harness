@@ -277,7 +277,7 @@
       "rest": "whether the state is the one that the evidence supports",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "88380c10": {
+    "fbe08f56": {
       "rule": "The settings are `pageCheck` in `.harness.json`, never a changed copy; `check:rules`",
       "by": "check",
       "check": "tools/check-instructions.mjs"
@@ -3419,6 +3419,11 @@
       "rule": "Work copies of coding jobs and night runs stand in one folder, `jobFolder` in `",
       "by": "text",
       "why": "Explains where the tools put work copies and which folders the sweep knows; tools/job-folder.mjs reads the setting."
+    },
+    "fb48b933": {
+      "rule": "- A harness check that does not run in the project yet (its tool is not there, CI",
+      "by": "check",
+      "check": "tools/check-rules.mjs"
     }
   }
 }

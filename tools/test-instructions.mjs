@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { COUNTS, RULES, instructionProblems } from '../core/tools/check-instructions.mjs';
@@ -132,6 +132,7 @@ const CASES = {
   'impact-page': [{ 'docs/agents/impact-map.md': 'by hand\n', 'tools/impact-map.mjs': 'process.exit(1)\n' }],
   'held-out-scenario': [{ 'tools/behaviour.mjs': SCENES.replace("ask: 'a'", "ask: 'easier'") }],
   'bounded-tests': [{ 'package.json': json({ scripts: { test: 'node --test' } }) }],
+  'lost-error': [{ 'src/app/a.ts': 'try {\n  save();\n} catch {}\n' }],
   'fixed-wait': [{ 'e2e/a.spec.ts': `${BASE['e2e/a.spec.ts']}await page.waitFor${'Timeout'}(500);\n` }],
   'one-run-per-head': [
     { '.github/workflows/a.yml': 'on:\n  push:\n  pull_request:\njobs:\n  a:\n    steps:\n      - run: x\n' },
@@ -279,6 +280,10 @@ test('check:rules runs it in a project, and the command says what is refused', (
       recursive: true,
       filter: (path) => !/behaviour\.mjs$/.test(path), // the invented project has its own
     });
+    // a project names what it copied: that is judged in the harness
+    const copied = Object.fromEntries(readdirSync(join(dir, 'tools')).map((f) => [`tools/${f}`, `core/tools/${f}`]));
+    const stamp = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8'));
+    writeFileSync(join(dir, '.harness.json'), json({ ...stamp, copied }));
     return spawnSync(process.execPath, ['tools/check-instructions.mjs'], { cwd: dir, encoding: 'utf8' });
   };
   const good = run({ 'src/a.txt': 'x\n' });

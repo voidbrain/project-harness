@@ -318,7 +318,7 @@ test('a list that is loaded is read the same way', () => {
 
 test('an app whose routes are not found is told so, never counted as 0; the file can be named', () => {
   const app =
-    "import { provideRouter } from '@angular/router';\nexport const routes = [{ path: 'shop', component: Shop }];\n";
+    "import { provideRouter } from '@angular/router';\nexport const routes = [\n  { path: 'shop', component: Shop },\n];\n";
   const files = { ...E2E, 'web/src/app.ts': app, 'web/src/main.ts': 'bootstrapApplication(App);\n' };
   const none = looked('routes-read', files, only('/shop'));
   assert.match(none.said, /no routes file is found.*pageCheck\.routesIn/);

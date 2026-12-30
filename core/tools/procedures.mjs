@@ -54,14 +54,19 @@ export function instructionsOf(page) {
 export const instructionId = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
 
 /** The answers of every instruction on these pages, and what is wrong with them. */
-export function procedureAnswers(root, pages, { before, beforeShared, isNew = () => false, runs = () => true } = {}) {
+export function procedureAnswers(
+  root,
+  pages,
+  { before, beforeShared, isNew = () => false, runs = () => true, idle = new Map() } = {},
+) {
   const template = json(join(root, 'tools/rules-enforced.json'));
   const shared = template.procedures ?? {};
   const mine = json(join(root, 'docs/rules-enforced.json'));
   const own = mine.procedures ?? {};
   const problems = [],
     list = [],
-    seen = new Set();
+    seen = new Set(),
+    later = []; // shared checks that do not run here yet, each with the open step that brings it
   for (const file of pages)
     for (const { line, text } of instructionsOf(readFileSync(join(root, file), 'utf8'))) {
       const id = instructionId(text);
@@ -75,7 +80,17 @@ export function procedureAnswers(root, pages, { before, beforeShared, isNew = ()
         continue;
       }
       const said = own[id] && shared[id]?.by;
-      if (said && said !== 'text' && entry.by !== 'check' && entry.by !== said)
+      if (said === 'check' && entry.by === 'open') {
+        // F-173-T97: the truth about a shared check that does not run here yet; it switches nothing off
+        const { check } = shared[id];
+        const step = json(join(root, `docs/work/tasks/${entry.step}.json`));
+        if (existsSync(join(root, check)) && runs(check) && !idle.get(id))
+          say(`its check runs here: take this answer out, the harness's "check" is true:`);
+        if (!step.status) say(`its step ${entry.step} does not exist:`);
+        else if (['implemented', 'verified', 'closed'].includes(step.status))
+          say(`${entry.step} is ${step.status}, and this is still open:`);
+        later.push(id);
+      } else if (said && said !== 'text' && entry.by !== 'check' && entry.by !== said)
         say(`the harness answers "${said}" for this instruction, and only a check may replace that:`);
       const part = entry.rest !== undefined || (entry.by === 'check' && entry.who !== undefined);
       if (part && !(words(entry.rest, 3) && words(entry.who, 2)))
@@ -115,13 +130,17 @@ export function procedureAnswers(root, pages, { before, beforeShared, isNew = ()
       `docs/rules-enforced.json: ${open} open instruction(s), ${allowed} allowed: a new instruction comes with its check or with who judges it`,
     );
   if (open < allowed) problems.push(`docs/rules-enforced.json: lower "openProcedures" to ${open}`);
-  if (before && allowed > (before.openProcedures ?? 0))
+  const fresh = later.filter((id) => before?.procedures?.[id]?.by !== 'open').length;
+  if (before && allowed > (before.openProcedures ?? 0) + fresh)
     problems.push(`docs/rules-enforced.json: "openProcedures" rose to ${allowed}: it only goes down`);
   // a new version too: only a page that main does not have may bring open instructions of its own
   const brought = list.filter((l) => !own[l.id] && l.entry?.by === 'open' && isNew(l.file)).length;
   if (beforeShared && (template.openProcedures ?? 0) > (beforeShared.openProcedures ?? 0) + brought)
     problems.push(`tools/rules-enforced.json: "openProcedures" rose to ${template.openProcedures}: it only goes down`);
-  const count = (by, rest = false) => list.filter((l) => l.entry?.by === by && !!l.entry.rest === rest).length;
+  // F-173-T98: a shared answer whose tool this project does not have says nothing about this project
+  const away = list.filter((l) => !own[l.id] && l.entry?.by === 'check' && !existsSync(join(root, l.entry.check)));
+  const here = list.filter((l) => !away.includes(l));
+  const count = (by, rest = false) => here.filter((l) => l.entry?.by === by && !!l.entry.rest === rest).length;
   return {
     problems,
     list,
@@ -132,6 +151,7 @@ export function procedureAnswers(root, pages, { before, beforeShared, isNew = ()
       judgement: count('judgement'),
       open: count('open'),
       text: count('text'),
+      ...(away.length && { away: away.length }),
     },
   };
 }
