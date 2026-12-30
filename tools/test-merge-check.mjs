@@ -1,5 +1,5 @@
 // F-173-T31 (NERV:F-191-T26): landing.mergeCheck, the service a lander asks just before it merges, and the train a stopped
-// lander closes. The fixture is that of the train tests. Run with: npm run test:tools.
+// lander closes (core/tools/landing-service.mjs asks, merge-when-green.mjs closes). The fixture is that of the train tests. Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
