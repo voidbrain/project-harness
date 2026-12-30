@@ -1421,6 +1421,19 @@ test('check-freshness: a project procedure that names a run interval must be dec
   assert.match(declared, /Review "weekly-check" \(none\) is missing \(limit 7/);
 });
 
+// F-173-T36: a review dated with the local day, ahead of UTC for a few hours, counts; two days ahead does not.
+test('check-freshness: a review dated one day ahead of UTC counts, two days ahead is ignored (F-173-T36)', (t) => {
+  const dir = freshProject(t, { stamp: { reviews: { token: { days: 30 } } } });
+  mkdirSync(join(dir, 'docs', 'reviews', 'token'), { recursive: true });
+  writeFileSync(join(dir, 'docs', 'reviews', 'token', '2026-10-31.md'), '# Local day\n');
+  const env = { FRESHNESS_TODAY: '2026-10-30T23:30:00Z' };
+  const near = freshness(dir, env).out;
+  assert.doesNotMatch(near, /Review "token"/);
+  writeFileSync(join(dir, 'docs', 'reviews', 'token', '2026-11-01.md'), '# Too far\n');
+  rmSync(join(dir, 'docs', 'reviews', 'token', '2026-10-31.md'));
+  assert.match(freshness(dir, env).out, /Review "token"[^\n]*future date \(2026-11-01\)/);
+});
+
 test('check-freshness: periodic reviews reject future, invalid, non-report files, and bad configs (F-083-T03)', (t) => {
   // Future date and unparsable date beside a valid stale/missing report never hide a due review
   const dir = freshProject(t, {
