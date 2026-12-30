@@ -5,7 +5,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { isHeavy } from '../core/tools/heavy.mjs';
+import { pathToFileURL } from 'node:url';
+import { isHeavy, isSmall } from '../core/tools/heavy.mjs';
 import { checkToolCall } from '../core/tools/guard.mjs';
 
 const tool = resolve('core/tools/heavy.mjs');
@@ -468,4 +469,107 @@ test('stopping the run stops what it runs', async (t) => {
   await new Promise((done) => child.on('exit', done));
   assert.throws(() => process.kill(pid, 0), 'what it ran has ended');
   assert.equal(existsSync(join(dir, 'lock', 'now')), false);
+});
+
+/** A machine whose busy part and free memory (both in %) the test says. */
+const machine = (dir, busy, memory) => {
+  const os = join(dir, 'os.mjs');
+  writeFileSync(
+    os,
+    `import os from 'node:os'; import { syncBuiltinESMExports } from 'node:module';
+let n = 0; os.cpus = () => [{ times: { idle: ++n * (100 - ${busy}), user: n * ${busy} } }]; syncBuiltinESMExports();`,
+  );
+  const bin = join(dir, 'bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'sysctl'), `#!/bin/sh\necho ${memory}\n`, { mode: 0o755 });
+  return {
+    NODE_OPTIONS: `--import=${pathToFileURL(os).href}`,
+    PATH: `${bin}:${process.env.PATH}`,
+    NODE_TEST_CONTEXT: undefined,
+  };
+};
+const small = (dir, name, code) => {
+  const file = join(dir, `${name}.test.mjs`);
+  writeFileSync(
+    file,
+    `import { test } from 'node:test'; import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url); test('x', () => { ${code} });`,
+  );
+  return ['node', '--test', file];
+};
+const mac = { skip: process.platform !== 'darwin' && 'the free memory is read on a Mac only' };
+
+test('a small run goes beside a big one while the machine has room; a second big one waits', mac, async (t) => {
+  const dir = folder(t),
+    log = join(dir, 'log'),
+    go = join(dir, 'go'),
+    room = machine(dir, 40, 80);
+  const big = start(
+    dir,
+    node(`setInterval(()=>{if(require('fs').existsSync(${JSON.stringify(go)}))process.exit()},50)`),
+    room,
+  );
+  await until(() => existsSync(join(dir, 'lock', 'now', 'run.json')));
+  const other = start(dir, node(write(log, 'B')), room);
+  await until(() => /before this one/.test(other.said()));
+  assert.equal(await start(dir, small(dir, 'a', write(log, 'a')), room).ended, 0);
+  assert.match(said(log), /^a+$/, 'the big one still waits');
+  writeFileSync(go, '');
+  await Promise.all([big.ended, other.ended]);
+  assert.match(said(log), /^a+B$/);
+  assert.deepEqual(readdirSync(join(dir, 'lock')).sort(), ['line'], 'no place is left behind');
+});
+
+test('at most two small runs go beside, and none on a busy machine or one short of memory', mac, async (t) => {
+  for (const [busy, memory] of [
+    [80, 80],
+    [40, 20],
+  ]) {
+    const dir = folder(t),
+      log = join(dir, 'log'),
+      room = machine(dir, busy, memory);
+    const big = start(dir, node(`${write(log, 'b')}setTimeout(()=>{${write(log, 'B')}},4000)`), room);
+    await until(() => said(log) === 'b');
+    await Promise.all([start(dir, small(dir, 'a', write(log, 'a')), room).ended, big.ended]);
+    assert.match(said(log), /^bBa+$/, `busy ${busy}, memory ${memory}`);
+  }
+  const dir = folder(t),
+    go = join(dir, 'go'),
+    room = machine(dir, 40, 80);
+  const hold = `const { existsSync } = require('fs'); const at = new Int32Array(new SharedArrayBuffer(4)); while (!existsSync(${JSON.stringify(go)})) Atomics.wait(at, 0, 0, 50);`;
+  const all = [
+    start(dir, node(`setInterval(()=>{if(require('fs').existsSync(${JSON.stringify(go)}))process.exit()},50)`), room),
+  ];
+  await until(() => existsSync(join(dir, 'lock', 'now', 'run.json')));
+  for (const n of ['1', '2', '3'])
+    all.push(start(dir, small(dir, n, hold), { ...room, HARNESS_HEAVY_PAUSE_SECONDS: '0' }));
+  const list = () =>
+    JSON.parse(spawnSync(process.execPath, [tool, '--list', '--json'], { env: env(dir), encoding: 'utf8' }).stdout);
+  await until(() => list().beside?.length === 2);
+  await new Promise((done) => setTimeout(done, 1000));
+  assert.equal(list().beside.length, 2);
+  assert.equal(list().waiting.length, 1);
+  writeFileSync(go, '');
+  await Promise.all(all.map((c) => c.ended));
+});
+
+test('what is small: a type check, the quick checks, a few test files; never a browser, a build or a script', () => {
+  for (const line of [
+    'node_modules/.bin/tsc --noEmit -p .',
+    'npm run -s check:fast',
+    'node --test --test-timeout=60000 test/a.test.ts test/b.test.ts',
+  ])
+    assert.equal(isSmall(line.split(' ')), true, line);
+  for (const line of [
+    'npm test',
+    'npm run build',
+    'sh /x/all.sh',
+    'node --test',
+    'node --test test/*.test.ts',
+    'node --test test/a.test.ts test/page.browser.mjs',
+    'node_modules/.bin/ng test',
+    'node_modules/.bin/playwright test e2e/a.spec.ts',
+    `node --test ${Array.from({ length: 13 }, (_, i) => `test/${i}.test.ts`).join(' ')}`,
+  ])
+    assert.equal(isSmall(line.split(' ')), false, line);
 });

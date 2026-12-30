@@ -940,11 +940,6 @@
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
-    "e9c21063": {
-      "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
-      "by": "check",
-      "check": "tools/merge-when-green.mjs"
-    },
     "d646e52f": {
       "rule": "- **A real failure goes back.** A failure that is not a known flake takes the PR",
       "by": "judgement",
@@ -3235,11 +3230,6 @@
       "by": "text",
       "why": "It says where the answer stands, or what is not read"
     },
-    "711dfacd": {
-      "rule": "- **One heavy local run per machine.** Run a test suite, a build or a browser ru",
-      "by": "check",
-      "check": "tools/guard.mjs"
-    },
     "85fe265e": {
       "rule": "| add or start a step | [steps](backlog/steps.md) | Overlapping steps, Owner ste",
       "by": "text",
@@ -3318,6 +3308,16 @@
       "rule": "`.harness/friction.jsonl` is append-only local data, ignored by default. It live",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
+    },
+    "0432c0b0": {
+      "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
+    },
+    "1d5fa942": {
+      "rule": "- **One heavy local run per machine.** Run a test suite, a build or a browser ru",
+      "by": "check",
+      "check": "tools/guard.mjs"
     }
   }
 }

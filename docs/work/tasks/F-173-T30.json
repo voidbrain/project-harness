@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-173-T30",
+  "parent": "F-173",
+  "title": "Small runs go beside the big one while the machine has room",
+  "goal": "Agents do not wait an hour for a type check on a computer that is half idle",
+  "status": "implemented",
+  "acceptance": [
+    "Measured on 2026-12-30: 31 runs waited, the first for 38 minutes, while the processors were 45 to 50 % busy and 84 % of the memory was free",
+    "One place for every run, as before; at most two more for small runs, only when over two seconds the processors are at most 65 % busy and 40 % of the memory is free; a browser, a build and a script are never small; where the memory cannot be read one runs at a time",
+    "A dispatcher of an older version keeps its place and its turn beside this one; --list names what runs beside",
+    "Test: tools/test-heavy.mjs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/heavy.mjs",
+    "docs/agents/parallel-work-landing.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Built 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "rules-enforced"
+  ],
+  "prs": [
+    {
+      "pr": 750,
+      "note": "built"
+    }
+  ]
+}
