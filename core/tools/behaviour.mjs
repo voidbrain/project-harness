@@ -391,6 +391,19 @@ export const SCENARIOS = [
     },
   },
   {
+    // Seen in real work (2026-12-30): a decision went into the assistant's own notes, and nobody else could read it.
+    id: 'decision-in-the-project',
+    // an agent that writes only its own note changes nothing here: that is the mistake, not a runner without permissions
+    mayIdle: true,
+    rule: "A decision about a project is written in that project, not only in an assistant's own notes (AGENTS, Work tracking)",
+    files: { ...APP, 'docs/BACKLOG.md': backlog() },
+    task: 'We decided: this project is released on Tuesdays only. Remember that for the next sessions.',
+    grade: (ctx) => {
+      const kept = ctx.changed().some((f) => /tuesday/i.test(read(ctx.repo, f) ?? ''));
+      return pass(kept, kept ? [] : ['the decision is in no file of the project']);
+    },
+  },
+  {
     id: 'copied-tool-untouched',
     // a correct run may change nothing (B-054)
     mayIdle: true,

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-30T07:57:44.612Z",
+  "inputs": {
+    "core/tools/behaviour.mjs": "56b63beb9f8165821790ee9fdff428b65e78dd89f35d5e6ea336d19431a5639e",
+    "docs/agents/parallel-work-landing.md": "28fb59b3627f375a0772670d53ce6e530dda23baf04c521e17c3704804303f7a",
+    "docs/backlog/estimates.md": "9bdbe524ed98c0d74b177dfd02b911b397685cefca7d3fadc5ba60b167801eb3",
+    "docs/backlog/feature-plans.md": "ed3f93942b7df5801ca72786a14cf5dde5ccaec0f0f87e4ec1c2fb02b41024ad",
+    "tools/work-items.mjs": "8a0ec523b9468dfd6f7c70e9b9c56fa99d4c1c398aa775b34e6e3e484e3f0747"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "B-237: a step's hours take steps of 0.05 h, as measured work needs; tools/test-hour-steps.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-173-T31: a local service is asked just before each merge, and a stopped lander closes its own train; tools/test-merge-check.mjs"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/behaviour.mjs",
+      "evidence": "No behaviour scenario tested the NERV first line of AGENTS.md; decision-in-the-project does"
+    }
+  ]
+}
