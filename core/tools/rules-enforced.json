@@ -3333,7 +3333,7 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "0432c0b0": {
+    "d5196c70": {
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"

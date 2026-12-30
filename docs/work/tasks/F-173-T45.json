@@ -4,20 +4,25 @@
   "parent": "F-173",
   "title": "The lander takes records into a train without a round of their own",
   "goal": "A change is checked once, in full, and a busy GitHub gets fewer rounds instead of more",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "a pull request of records alone, approved where the project asks for a review, joins the next train without waiting for its own checks; the train's full round is its check, and nothing merges before that is green. Test: tools/test-one-train.mjs",
     "Test: tools/test-one-train.mjs, committed failing first",
     "The page for landing says it, and the safety rule 'never merge with a failing or pending check' stays word for word: the check is the train's. An independent reader approves it before it is merged.",
     "Owner 2026-12-30: \"this is handled by... lander?\" and, to what it should do, \"What it should do. what will do.\" That day twelve ready NERV changes waited for a round each, 57 checks stood in GitHub's queue, four queues stood still, and a train was thrown away because one group took 172 of its 150 seconds with every test passed. They were joined by hand (nerv #3138).",
-    "nerv F-270-T01 asked whether a pull request may run less: this is the answer."
+    "nerv F-270-T01 asked whether a pull request may run less: this is the answer.",
+    "2026-12-30, built on coding/f-173-t45-9e4292e2. A pull request of records alone, with no failed check, no missing review on GitHub and a yes of landing.mergeCheck where it is set, joins the records train before its own checks have passed; the train merges only once its run is green. One alone, or left alone by a failed train, waits for its own checks. A check of its own that fails while the train runs does not stop the train: the train's run decides. The page for landing says it; the safety rule is unchanged. Test: tools/test-one-train.mjs, tools/test-merge-check.mjs. Version 18.4.0 is prepared here. Left: an independent reader approves it before it is merged, and 18.4.0 is tagged after that."
   ],
   "dependsOn": [
     "F-173-T31"
   ],
   "resources": [
+    "core/tools/landing-service.mjs",
+    "tools/landing-service.mjs",
     "core/tools/merge-when-green.mjs",
     "tools/merge-when-green.mjs",
+    "tools/merge-train-fixture.mjs",
+    "tools/test-merge-check.mjs",
     "tools/test-one-train.mjs",
     "core/docs/agents/parallel-work.md",
     "docs/agents/parallel-work.md",
@@ -36,10 +41,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.75 h agent",
+    "estimate": "0 h left",
     "basis": "Split on 2026-12-30: 5 h were estimated for the whole step, 1.75 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1.75,
+    "agentHours": 0,
     "baselineAgentHours": 5,
     "estimateAgentHours": 1.75
   },
@@ -48,6 +53,10 @@
     {
       "pr": 772,
       "note": "recorded"
+    },
+    {
+      "pr": 796,
+      "note": "opened by NERV from coding/f-173-t45-9e4292e2"
     }
   ],
   "areas": [

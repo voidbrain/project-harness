@@ -106,9 +106,10 @@
 // links, is said plainly (exit 10).
 //
 // F-159-T01: in a checkout, each round's ready PRs are split by kind before trains are built: records-only PRs (every
-// changed path matches RECORDS_ONLY below; a rename counts its old and new path) land as their own train first, then
+// changed path matches RECORDS_ONLY; a rename counts its old and new path) land as their own train first, then
 // the code PRs as theirs, so a records PR, whose CI can skip the tests, never waits for or fails with a code train.
 // The two kinds are never mixed; a PR whose changed files cannot be read counts as code. --one is unchanged.
+// F-173-T45: records-only PRs join their train before their own checks have passed (landing-service.mjs).
 //
 // F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
 // lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
@@ -153,7 +154,15 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { landingServices, mergeQueue, settingsOn } from './landing-service.mjs';
+import {
+  RECORDS_ONLY,
+  joiner,
+  landingServices,
+  mergeQueue,
+  nextTrain,
+  recordsReader,
+  settingsOn,
+} from './landing-service.mjs';
 
 const args = process.argv.slice(2);
 // B-208: the options, each with what its value must look like (none: it takes no value)
@@ -777,10 +786,6 @@ const tidy = async (pr, head) => {
     console.log(`#${pr}: its worktree was not removed: ${String(e.stderr || e.message).trim()}`);
   }
 };
-// F-159-T01: the one definition of a records-only path (records, tasks, notes, views, guides and archives under docs/,
-// a Markdown file at the repository root, LICENSE). A project whose CI skips its tests for docs-only PRs uses the same
-// paths there; the template's own CI has no such rule, so this is the template's only copy.
-const RECORDS_ONLY = /^(docs\/.+|[^/]+\.md|LICENSE)$/;
 /** The ready PRs as trains: the records-only ones first, then the code ones; each keeps the queue order. */
 const byKind = async (ready) => {
   const base = ready[0].baseRefName;
@@ -811,18 +816,10 @@ const selection = (base) => {
   const { verification: v } = JSON.parse(baseSettings(base) ?? '{}');
   return v?.enabled === true && v.level !== 'records' ? v : null;
 };
-/** B-206: whether GitHub lists only records-only paths for the PR, both names of a rename; throws on doubt. */
-const changesOnlyRecords = (pr) => {
-  const files = [];
-  for (let page = 1; files.length === (page - 1) * 100; page++)
-    files.push(...JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/pulls/${pr}/files?per_page=100&page=${page}`)));
-  // GitHub lists 3000 files at most: a PR that long is code
-  return (
-    files.length > 0 &&
-    files.length < 3000 &&
-    files.every((f) => [f.filename, f.previous_filename ?? f.filename].every((path) => RECORDS_ONLY.test(path)))
-  );
-};
+const changesOnlyRecords = recordsReader((pr, page) =>
+  JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/pulls/${pr}/files?per_page=100&page=${page}`)),
+);
+const { records, unchecked } = joiner(changesOnlyRecords);
 /** B-206: why a green PR may not merge on its own run, or '' when it may. */
 const needsFullRun = (pr, { baseRefName, statusCheckRollup }, behindForTrain) => {
   try {
@@ -1196,6 +1193,24 @@ if (trainSize) {
         running = [],
         counts = countedRound();
       let overdue = false; // a PR pending for PENDING_ROUNDS on one head, or ready PRs held as long (B-184): they land
+      /** B-152: a PR whose checks run is waited for, so the train takes it once they pass; counted per head. */
+      const waitFor = (n, head) => {
+        const last = pendingRounds.get(n);
+        const rounds = last?.head === head ? last.rounds + counts : 1;
+        pendingRounds.set(n, { head, rounds });
+        if (joined.has(n) && rounds >= PENDING_ROUNDS) {
+          // review of #471: a joined PR never holds the lander: left to its owner once overdue
+          say(`#${n}: joined this run; its checks pending for ${PENDING_ROUNDS} rounds, so it is left to its owner`);
+          dropped.add(n);
+          return;
+        }
+        say(`#${n}: checks running; waiting`);
+        if (rounds >= PENDING_ROUNDS) {
+          overdue = true;
+          say(`#${n}: checks pending for ${PENDING_ROUNDS} rounds; the ready PRs land without it`);
+        }
+        running.push(n);
+      };
       for (const n of prs) {
         const view = () =>
           patient(`#${n}: gh pr view`, () =>
@@ -1204,7 +1219,7 @@ if (trainSize) {
               'view',
               n,
               '--json',
-              'state,isDraft,isCrossRepository,mergeable,headRefOid,baseRefName,title,statusCheckRollup',
+              'state,isDraft,isCrossRepository,mergeable,reviewDecision,headRefOid,baseRefName,title,statusCheckRollup',
             ),
           );
         const p = await settleConflict(JSON.parse(await view()), view);
@@ -1266,23 +1281,9 @@ if (trainSize) {
           }
           why ||= 'a check failed';
         }
-        if (!why && (!checks.length || checks.some((c) => outcome(c) !== 'pass') || p.mergeable !== 'MERGEABLE')) {
-          // B-152: a PR whose checks run is waited for, so the train takes it once they pass; counted per head
-          const last = pendingRounds.get(n);
-          const rounds = last?.head === p.headRefOid ? last.rounds + counts : 1;
-          pendingRounds.set(n, { head: p.headRefOid, rounds });
-          if (joined.has(n) && rounds >= PENDING_ROUNDS) {
-            // review of #471: a joined PR never holds the lander: left to its owner once overdue
-            say(`#${n}: joined this run; its checks pending for ${PENDING_ROUNDS} rounds, so it is left to its owner`);
-            dropped.add(n);
-            continue;
-          }
-          say(`#${n}: checks running; waiting`);
-          if (rounds >= PENDING_ROUNDS) {
-            overdue = true;
-            say(`#${n}: checks pending for ${PENDING_ROUNDS} rounds; the ready PRs land without it`);
-          }
-          running.push(n);
+        const green = checks.length > 0 && checks.every((c) => outcome(c) === 'pass') && p.mergeable === 'MERGEABLE';
+        if (!why && !green && !(inCheckout && !failing.length && unchecked({ ...p, n }))) {
+          waitFor(n, p.headRefOid);
           continue;
         }
         if (!why && ready.length && p.baseRefName !== ready[0].baseRefName)
@@ -1294,11 +1295,17 @@ if (trainSize) {
           else if (why === 'closed' || why.startsWith('its head is not')) back(6);
           else if (why === 'conflicts with its base') back(2);
           else if (why.startsWith('a check failed')) back(3);
-        } else if (ready.length >= trainSize) {
-          say(`#${n}: ready; left for the next train`);
-          later.push(n);
-        } else ready.push({ ...p, n });
+        } else ready.push({ ...p, n, unchecked: !green });
       }
+      const next = await nextTrain(ready, trainSize, { records, refusals });
+      ready.splice(0, ready.length, ...next.ready);
+      for (const p of next.wait) waitFor(p.n, p.headRefOid);
+      for (const p of next.later) {
+        say(`#${p.n}: ready; left for the next train`);
+        later.push(p.n);
+      }
+      for (const p of ready.filter((r) => r.unchecked))
+        say(`#${p.n}: changes only records; it waits for no checks of its own: the train's run is its check`);
       // review of #471: once the listed PRs are settled (landed or back to their owners), joined ones are dropped
       const left = [...ready.map((p) => p.n), ...running, ...later];
       if (left.length && left.every((n) => joined.has(n))) {

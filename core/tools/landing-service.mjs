@@ -17,6 +17,11 @@
 // nothing is asked, and the run says so. Settings that cannot be read, and a key of `landing` that is not one of the two
 // here, stop the lander (exit 1), and check:rules refuses them in the pull request that brings them. Once they are on the
 // base branch the owner merges the repair by hand on GitHub.
+//
+// F-173-T45: this file also says which PRs a train takes before their own checks have passed (joiner, nextTrain below):
+// those that change only records, approved where the project asks for a review (GitHub's review decision, mergeCheck).
+// The train's run is their check, and nothing merges before it is green. One such PR alone makes no train: it waits for
+// its own checks, and so does one that a failed train leaves alone.
 import { readFileSync } from 'node:fs';
 
 const NAMES = ['waitService', 'mergeCheck'];
@@ -68,6 +73,54 @@ export const settingsOn = (contents) => (base) => {
   } catch (e) {
     if (/HTTP 404\b/.test(String(e.stderr))) return null;
     throw e;
+  }
+};
+/** F-159-T01: the one definition of a records-only path (records, tasks, notes, views, guides and archives under docs/, a
+ *  Markdown file at the repository root, LICENSE). A project whose CI skips its tests for docs-only PRs uses the same
+ *  paths there; the template's own CI has no such rule, so this is the template's only copy. */
+export const RECORDS_ONLY = /^(docs\/.+|[^/]+\.md|LICENSE)$/;
+/** B-206: whether GitHub lists only records-only paths for the PR, both names of a rename; throws on doubt. `list(pr,
+ *  page)` gives a page of its files. */
+export const recordsReader = (list) => (pr) => {
+  const files = [];
+  for (let page = 1; files.length === (page - 1) * 100; page++) files.push(...list(pr, page));
+  // GitHub lists 3000 files at most: a PR that long is code
+  return (
+    files.length > 0 &&
+    files.length < 3000 &&
+    files.every((f) => [f.filename, f.previous_filename ?? f.filename].every((path) => RECORDS_ONLY.test(path)))
+  );
+};
+/** Whether an open PR may go on a train (never a fork's) as records alone, read once per head; doubt is a no. */
+export const joiner = (changesOnlyRecords) => {
+  const read = new Map();
+  const records = (p) => {
+    if (p.isCrossRepository !== false) return false;
+    const key = `${p.n} ${p.headRefOid}`;
+    try {
+      if (!read.has(key)) read.set(key, changesOnlyRecords(p.n));
+      return read.get(key);
+    } catch {
+      return false;
+    }
+  };
+  /** Before its own checks have passed: no review is missing on GitHub either. The caller has seen no failed check. */
+  const unchecked = (p) =>
+    p.mergeable === 'MERGEABLE' && ['', 'APPROVED'].includes(p.reviewDecision ?? '') && records(p);
+  return { records, unchecked };
+};
+/** Of the PRs that can land, in queue order: `ready`, the next train; `later`, those past its size; and `wait`, the
+ *  unchecked ones that wait for their own checks, not approved yet or with no other records PR in the train. */
+export const nextTrain = async (able, size, { records, refusals }) => {
+  const asked = able.filter((p) => p.unchecked);
+  const no = await refusals(asked.map((p) => ({ pr: p.n, head: p.headRefOid, base: p.baseRefName })));
+  const wait = asked.filter((p) => no.has(p.n));
+  for (;;) {
+    const left = able.filter((p) => !wait.includes(p)),
+      ready = left.slice(0, size);
+    const first = ready.find((p) => p.unchecked);
+    if (!first || ready.some((p) => p !== first && records(p))) return { ready, later: left.slice(size), wait };
+    wait.push(first);
   }
 };
 const pause = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
