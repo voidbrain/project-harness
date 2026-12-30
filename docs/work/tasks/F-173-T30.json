@@ -36,5 +36,11 @@
   "category": "code",
   "areas": [
     "rules-enforced"
+  ],
+  "prs": [
+    {
+      "pr": 750,
+      "note": "built"
+    }
   ]
 }
