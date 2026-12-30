@@ -42,5 +42,11 @@
   "category": "code",
   "areas": [
     "rules-enforced"
+  ],
+  "prs": [
+    {
+      "pr": 758,
+      "note": "opened by NERV from coding/b-236-t01-b7778825"
+    }
   ]
 }
