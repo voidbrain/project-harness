@@ -65,6 +65,7 @@ export const edited = (filename, before, after) => {
       cwd: at,
       env,
       encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
     });
     const patch = r.stdout.slice(r.stdout.indexOf('@@ ')).replace(/\n$/, '');
     const count = (c) => patch.split('\n').filter((l) => l[0] === c).length;
