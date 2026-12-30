@@ -125,10 +125,6 @@ jobs:
 
       - name: No secret, personal data or real place in a tracked file (F-173)
         run: npm run check:private
-      - name: The switches outside this repository that its rules rest on are on (F-173)
-        env:
-          GH_TOKEN: ${{ github.token }} # reads this repository's branch protection
-        run: npm run check:switches
       - name: No export or file that nothing uses (F-173)
         run: npm run check:unused
 
@@ -177,6 +173,27 @@ jobs:
       - name: Build
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run build
+
+  # F-173-T32: the switches check is a job of its own, so the first pull request of a new project can be green. It is not a required check
+  # until the owner has switched the branch protection on (it fails until then, and the protection can only name a
+  # check that has run once); add it to the required checks after that. Never `continue-on-error`: check:rules refuses it.
+  switches:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: The switches outside this repository that its rules rest on are on (F-173)
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's branch protection
+        run: npm run check:switches
 
   e2e:
     # harness: delete this job if the project has no Playwright suite.

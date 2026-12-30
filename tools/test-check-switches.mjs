@@ -1,6 +1,7 @@
 // The switches outside the repository that rules rest on (core/tools/check-switches.mjs). Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { askGitHub, branchProtected, hookWorks, hooksOff, tagsProtected } from '../core/tools/check-switches.mjs';
 
@@ -21,6 +22,22 @@ test('F-173-T13: main counts as protected only with a required check, by either 
   assert.equal(branchProtected({ protected: false }, []), false);
   const admins = { protection: { required_status_checks: { contexts: ['check'], enforcement_level: 'non_admins' } } };
   assert.equal(branchProtected(admins, []), false, 'an administrator goes past it');
+});
+
+test('F-173-T32: in the template workflows check:switches is a job of its own, never allowed to fail', () => {
+  for (const flow of ['../angular/.github/workflows/ci.yml', '../solution/.github/workflows/ci.yml']) {
+    const text = readFileSync(fileURLToPath(new URL(flow, import.meta.url)), 'utf8');
+    const jobs = text.split(/^jobs:\n/m)[1]?.split(/^(?=  [\w-]+:\s*$)/m) ?? [];
+    const holding = jobs.filter((job) => job.includes('check:switches'));
+    if (!text.includes('check:switches')) continue; // a template without the check has no first-PR red to name
+    assert.equal(holding.length, 1, `${flow}: one job runs it`);
+    assert.doesNotMatch(holding[0], /continue-on-error/, `${flow}: check:rules refuses a swallowed failure`);
+    assert.doesNotMatch(
+      holding[0],
+      /npm run (?:lint|test|build)\b/,
+      `${flow}: the job runs nothing else that can fail`,
+    );
+  }
 });
 
 test('F-173-T13: published versions count as protected only when they can be neither moved nor deleted', () => {

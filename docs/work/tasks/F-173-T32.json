@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "The first pull request of a new project can be green",
   "goal": "A new project starts without a red check that nobody can turn green yet",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen 2026-12-30 in the first project that adopted 18.0.1 from nothing: check:switches fails until main is protected, main can be protected only after the check has run once, and check:rules refuses the continue-on-error that docs/apply/write-ci.md advises for this",
     "The template says one way that works: check:switches in a job of its own, which is not a required check until the owner has switched the protection on; the project that found it does so",
@@ -37,7 +37,7 @@
   "prs": [
     {
       "pr": 753,
-      "note": "planned"
+      "note": "built: switches job of its own in the template CI, not required until main is protected; test reads the template workflows, no empty-repository run"
     }
   ],
   "areas": [
