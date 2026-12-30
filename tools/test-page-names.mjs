@@ -6,9 +6,9 @@ import { PAGES } from '../core/tools/instruction-pages.mjs';
 
 const rule = PAGES.find((r) => r.name === 'page-names-exist');
 /** What the rule finds in an invented project: its files (a name and its text) and the scripts of its package.json. */
-const find = (files, scripts = { test: 'x' }) => {
+const find = (files, scripts = { test: 'x' }, stamp = {}) => {
   const all = { 'package.json': JSON.stringify({ scripts }), ...files };
-  return rule.find({ files: Object.keys(all), read: (f) => all[f] ?? '' });
+  return rule.find({ stamp, files: Object.keys(all), read: (f) => all[f] ?? '' });
 };
 const BASE = { 'tools/a.mjs': 'x\n', 'docs/a.md': 'More.\n', 'docs/agents/b.md': 'x\n' };
 
@@ -48,6 +48,13 @@ test('the pages read are the ones that tell a project of its code', () => {
     assert.equal(find({ ...BASE, [page]: gone }).length, 1, page);
   for (const page of ['docs/archive/a.md', 'docs/audits/2026-01-02.md', 'docs/work/records/F-001.md', 'src/a.ts'])
     assert.deepEqual(find({ ...BASE, [page]: gone }), [], page);
+});
+
+test('a page copied from the harness is judged in the harness, where it can be repaired', () => {
+  const files = { ...BASE, 'docs/agents/c.md': '`tools/gone.mjs`\n' };
+  const copied = { 'docs/agents/c.md': 'core/docs/agents/c.md' };
+  assert.deepEqual(find(files, undefined, { copied, template: { path: '~/Projects/project-harness' } }), []);
+  assert.equal(find(files, undefined, { copied, template: { path: '.' } }).length, 1);
 });
 
 test('a link is read from the page that holds it', () => {

@@ -15,7 +15,7 @@ function home(t) {
     shop = join(all, 'Shop'),
     memory = join(dir, '.claude/projects/-Projects/memory');
   write(all, {
-    'Shop/.harness.json': '{}',
+    'Shop/.harness.json': '{"guard":{"privateFolder":"~"}}', // F-173-T44: a document in this home is inside
     'Shop/docs/decisions/prices.md': '# Prices\n',
     'NERV/.harness.json': '{}',
     'NERV/docs/decisions/standing-decisions.md': '# Standing decisions\n',
