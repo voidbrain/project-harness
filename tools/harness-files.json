@@ -230,7 +230,7 @@
     "core/tools/reconcile-draft.mjs": "06cf21d827e0c391",
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "67c69d8af38ceb1d",
+    "core/tools/rules-enforced.json": "e1e28fd4a4eedd09",
     "core/tools/shell-words.mjs": "b2a7076620cca44d",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",
@@ -238,7 +238,7 @@
     "core/tools/tighter.mjs": "030eaccab0f6b5da",
     "core/tools/usage-launch.mjs": "f4e77eca2eedddad",
     "core/tools/verification.mjs": "a86aeae795cd2685",
-    "core/tools/work-items.mjs": "6aa8ce7eb23d51c7",
+    "core/tools/work-items.mjs": "8a0ec523b9468dfd",
     "core/tools/work-usage.mjs": "af7b04ac96c464a4",
     "core/tools/worktree-sweep.mjs": "7fbecda6c9056815"
   }

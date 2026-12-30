@@ -226,7 +226,7 @@ const effortKeys = ['size', 'estimate', 'basis', 'reviewed'],
   numericEffortKeys = ['days', 'baselineDays'],
   // F-054/F-056: effort spent on a step in focused days (final when closed, so far when open), measured or stated.
   actualKeys = ['actualDays', 'actualSource'],
-  // F-058: agent hours, the unit agent-run steps are estimated in, with the owner's own time kept apart. Quarter hours.
+  // F-058: agent hours, the unit agent-run steps are estimated in, with the owner's own time kept apart. Steps of 0.05 h.
   // F-063: estimateAgentHours, the latest whole-step estimate (set with agentHours at each re-estimation; the baseline
   // until then). The steps table shows it; calibration keeps comparing actual with baseline.
   hourKeys = ['agentHours', 'ownerHours', 'baselineAgentHours', 'estimateAgentHours', 'actualAgentHours'];
@@ -235,8 +235,9 @@ const effortKeys = ['size', 'estimate', 'basis', 'reviewed'],
 // waits marks them with ⏳ before the face.
 const ownerKinds = ['procedure', 'decision', 'both'];
 const actualDays = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100;
-const quarterHours = (v) =>
-  typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 200 && Number.isInteger(v * 4);
+// B-237: steps of 0.05 h (three minutes), as measured work needs; a sum of them (3 * 0.05) is off by a rounding error.
+const stepHours = (v) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 200 && Math.abs(v * 20 - Math.round(v * 20)) < 1e-9;
 // The unit a step is estimated in: hours once it has any hour field, otherwise days (before 5.6.0), otherwise none.
 const inHours = (e) => hourKeys.some((k) => k in (e ?? {}));
 const hoursKnown = (e) => typeof e?.agentHours === 'number' || typeof e?.ownerHours === 'number';
@@ -252,7 +253,7 @@ function validateEffort(e, status) {
       (k) => ![...effortKeys, ...numericEffortKeys, ...actualKeys, ...hourKeys, 'ownerKind'].includes(k),
     ) ||
     ('ownerKind' in e && !ownerKinds.includes(e.ownerKind)) ||
-    hourKeys.some((k) => k in e && !quarterHours(e[k])) ||
+    hourKeys.some((k) => k in e && !stepHours(e[k])) ||
     ('actualDays' in e && inHours(e)) ||
     'actualSource' in e !== ('actualDays' in e || 'actualAgentHours' in e) ||
     (('actualDays' in e || 'actualAgentHours' in e) &&

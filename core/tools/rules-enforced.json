@@ -2550,6 +2550,11 @@
       "rest": "whether the guides beside the three entry pages are current and free of plans",
       "who": "the reviewer of the pull request, who did not build it"
     },
+    "df1d79f8": {
+      "rule": "- Hours are written in steps of 0.05 h (three minutes), in all five hour fields; ",
+      "by": "check",
+      "check": "tools/work-items.mjs"
+    },
     "c8c193a5": {
       "rule": "- Effort estimates remaining work, including investigation, implementation and v",
       "by": "judgement",
@@ -2587,7 +2592,7 @@
       "by": "check",
       "check": "tools/work-items.mjs"
     },
-    "8c33152f": {
+    "fc340dac": {
       "rule": "Each stable task has scope/acceptance, dependencies, status and dated remaining",
       "by": "check",
       "check": "tools/check-instructions.mjs"
