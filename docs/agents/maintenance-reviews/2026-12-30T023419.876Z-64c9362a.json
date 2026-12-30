@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-30T02:34:19.876Z",
+  "inputs": {
+    "core/tools/check-audits.mjs": "20857dce1eab5826c77b0a100997c1abafd361f201731b901bcc179027793f5a",
+    "core/tools/check-freshness.mjs": "13315023f806a9ca148785c4b46a07f57453030547e238c4fe0147826b1aa783",
+    "core/tools/maintenance.mjs": "a8684561605c1d1e715154a9316efac87a3bc361d6f02179a72e70ac37f6f64c",
+    "docs/agents/parallel-work-landing.md": "684746fe1312d6a925fd9a92870438cca72c49b081cfbc84fdd8c26d3db52c3b",
+    "docs/agents/rule-review.md": "f4d686fe7c38ab97b277a11ef91fce04958c9cbdda6fb1ec439d34ca1f0911d7"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/procedures.mjs",
+      "evidence": "F-173-T26: the rest of a rule is said as the question a person answers; the check refuses another form"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/due.mjs",
+      "evidence": "F-173-T26: what becomes true without a change in the branch turns no pull request and no push red; the session start and the daily run ask for it"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/heavy.mjs",
+      "evidence": "F-173-T30: what is small is read from what a command really runs, and what a killed small run left is ended"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/own-notes.mjs",
+      "evidence": "F-173-T26: a private fact stays in the note with a marked line; a link names a record or a page that exists"
+    }
+  ]
+}

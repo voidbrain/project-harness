@@ -1,6 +1,6 @@
 # Session start
 
-AGENTS.md says to run `npm run check:freshness` first in every session and do what it lists. It fails while something is due (`tools/due.mjs`). On GitHub it only names that; in a linked worktree what others left only warns. This page says how to handle each finding.
+AGENTS.md says to run `npm run check:freshness` first in every session and do what it lists. It fails while something is due (`tools/due.mjs`). On GitHub it only names that, and what became true without a change of yours (a merge, a date, what others left) fails only in the primary checkout on `main`. An overdue audit or review turns no pull request and no push red: the session and the daily run ask for it. This page says how to handle each finding.
 
 ## What to do for each finding
 

@@ -117,7 +117,7 @@ export function project(root, stamp = parse(readFileSync(join(root, '.harness.js
 }
 
 /** What the rules find: refused at once, and counted per rule and file. A finding is [file, what is wrong, n = 1]; the
- * third is 'warn' for one that this branch may leave to somebody else. */
+ * third is 'warn' for one that this branch may leave to somebody else, or that turned true without it. */
 export function findings(here, rules = RULES) {
   const refused = [],
     warned = [],
@@ -132,6 +132,10 @@ export function findings(here, rules = RULES) {
     else {
       counts[name] = {};
       for (const [file, what, n = 1] of found) {
+        if (n === 'warn') {
+          warned.push(`${file}: ${what} [${name}]`);
+          continue;
+        }
         counts[name][file] = (counts[name][file] ?? 0) + n;
         (says[`${name} ${file}`] ??= []).push(what);
       }
@@ -142,7 +146,8 @@ export function findings(here, rules = RULES) {
 
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
 /** Counts against the list here and the default branch's, file by file, so a new breach never hides behind a repaired
- * one: more than listed, and a list that rose. Less than listed goes to `warn`. `moved`: new path to old path. */
+ * one: more than listed, and a list that rose. Less than listed goes to `warn`. `moved`: new path to old path; the list
+ * must have the new one here, for after the landing nobody sees where a file came from. */
 export function settle(root, counts, says, onMain, { write = false, warn = () => {}, moved = new Map() } = {}) {
   const path = join(root, COUNTS);
   const listed = existsSync(path) ? (parse(readFileSync(path, 'utf8')) ?? {}) : {};
@@ -160,7 +165,11 @@ export function settle(root, counts, says, onMain, { write = false, warn = () =>
       );
     const list = listed[rule] ?? {};
     for (const [file, n] of Object.entries(files))
-      if (n > may(list, file))
+      if (!list[file] && n <= may(list, file))
+        problems.push(
+          `${file}: it was ${moved.get(file)}: take its count along with node tools/check-instructions.mjs --write [${rule}]`,
+        );
+      else if (n > may(list, file))
         problems.push(
           `${file}: ${[...new Set(says[`${rule} ${file}`])].slice(0, 3).join('; ')}${may(list, file) ? ` (${n}, ${may(list, file)} allowed)` : ''} [${rule}]`,
         );

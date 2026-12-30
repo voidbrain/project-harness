@@ -99,6 +99,12 @@ test('what is small is read from what a command really runs; what nobody can tel
     'test/program.test.ts': 'spawn(process.env.CHROME_BIN, []);\n',
     'test/suite.test.ts': "spawnSync('npm', ['test']);\n",
     'tools/check-a.mjs': 'process.exit(0);\n',
+    'tools/check-c.mjs': "spawnSync(process.execPath, ['--test', ...files]);\n",
+    // the product's own code counts where a test names it, not where that code uses more of it
+    'src/driver.ts': "spawn(chrome, ['--headless']);\n",
+    'src/page.ts': "import { drive } from './driver.ts';\n",
+    'test/drives.test.ts': "import '../src/driver.ts';\n",
+    'test/uses.test.ts': "import '../src/page.ts';\n",
     'tools/check-b.mjs': "execSync('npm run build');\n",
   });
   const all = (text, more = {}) =>
@@ -111,6 +117,7 @@ test('what is small is read from what a command really runs; what nobody can tel
   for (const line of [
     'node_modules/.bin/tsc --noEmit -p .',
     'node --test --test-timeout=60000 test/a.test.ts test/b.test.ts',
+    'node --test test/uses.test.ts',
     `node --test ${many.slice(1).join(' ')}`,
   ])
     assert.equal(is(line), true, line);
@@ -125,9 +132,12 @@ test('what is small is read from what a command really runs; what nobody can tel
     'node --test test/a.test.ts test/page.browser.mjs',
     'node --test e2e/axe.test.mjs',
     'node --test test/through.test.ts',
+    'node --test test/drives.test.ts',
     'node --test test/program.test.ts',
     'node --test test/suite.test.ts',
     'node_modules/.bin/ng test',
+    'node tools/check-a.mjs', // a program by itself: nobody says what it is
+    'npm run lint -- e2e', // the script is read, not what is added to it
     'node_modules/.bin/playwright test e2e/a.spec.ts',
     `node --test ${many.join(' ')}`,
   ])
@@ -148,6 +158,7 @@ test('what is small is read from what a command really runs; what nobody can tel
     ['npm run lint && ./all.sh'],
     ['npm run lint', { 'precheck:fast': 'ng build' }],
     ['node tools/check-b.mjs'],
+    ['node tools/check-c.mjs'],
     [`node --test ${many.slice(5).join(' ')} && node --test ${many.slice(6).join(' ')}`], // 15 files in all
   ])
     assert.equal(fast(text, more), false, text);

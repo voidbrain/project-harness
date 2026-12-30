@@ -58,7 +58,7 @@ const RULES = {
   'heavy-run':
     'test suites, builds and browser runs go one at a time on a machine (parallel work, "One heavy local run per machine")',
   'own-notes':
-    'what is decided is written in NERV docs/decisions/standing-decisions.md, or the project\'s docs/decisions, and your own note links to it; a habit that names no project has the line "Own way of working: names no project" (AGENTS, "Work tracking")',
+    'a fact about a person, a home, a machine or a habit stays here, with the line "Private: stays in this note": no private fact in a repository. A decision, a rule or a plan is written in NERV docs/decisions/standing-decisions.md, or the project\'s docs/decisions, and your note links to it (AGENTS, "Work tracking")',
   'fixed-folder':
     'the project keeps this folder as it is and moves it only by its own update (AGENTS; .harness.json "guard.fixedFolders")',
 };

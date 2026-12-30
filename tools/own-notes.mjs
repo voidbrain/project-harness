@@ -1,9 +1,10 @@
 // "NERV first" (owner, 2026-12-30): a decision, a rule or a plan is written in NERV, or in the project it is about. An
 // assistant's own note (~/.claude/projects/*/memory/*.md) holds at most a link to it. guard.mjs asks this for each write
 // from a session; what a note must have is one of
-//   a link     a path under docs/ that exists in this project, in NERV or in the project named before it
-//              (NERV/docs/decisions/x.md), or <project>:<ID>
-//   a mark     the line "Own way of working: names no project", in a note that names none
+//   a mark     the line "Private: stays in this note": a fact about a person, a home, a machine or a habit, which
+//              belongs in no repository
+//   a link     a page under docs/ that exists in this project, in NERV or in the project named before it
+//              (NERV/docs/decisions/x.md), or <project>:<ID> of a record or a step that exists
 // The index MEMORY.md holds one short line for each note: "- [Title](file.md): what it is about".
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { handedOver, parts, startOf, wordsOf } from './shell-words.mjs';
 
-const MARK = /^\W*own way of working: names no project\b/im;
+const MARK = /^\W*private: stays in this note\W*$/im;
 const read = (file) => {
   try {
     return readFileSync(file, 'utf8');
@@ -52,24 +53,28 @@ function has(dir, path) {
     return false;
   }
 }
+/** Whether a project has this record or step: its file, or a heading or row of the backlog or an archive. */
+function hasId(dir, id) {
+  const work = ['records', 'tasks'].flatMap((kind) => ['json', 'md'].map((ext) => `docs/work/${kind}/${id}.${ext}`));
+  if (work.some((path) => has(dir, path))) return true;
+  const archive = join(dir, 'docs/archive');
+  const old = existsSync(archive) ? readdirSync(archive).map((f) => join(archive, f)) : [];
+  return [join(dir, 'docs/BACKLOG.md'), ...old].some((f) =>
+    (read(f) ?? '')
+      .split('\n')
+      .some((l) => /^(?:#+|\||[-*]) /.test(l) && (l.match(/[A-Z]{1,3}-\d{3,}(?:-T\d+)?/g) ?? []).includes(id)),
+  );
+}
 function links(text, { own, all }) {
-  for (const [, name, id] of text.matchAll(/([\w.-]+):([A-Z]{1,3}-\d{3,}\b)/g))
-    if (id && all.has(name.toLowerCase())) return true;
+  for (const [, name, id] of text.matchAll(/([\w.-]+):([A-Z]{1,3}-\d{3,}(?:-T\d+)?)\b/g))
+    if (all.has(name.toLowerCase()) && hasId(all.get(name.toLowerCase()), id)) return true;
   for (const [, name, path] of text.matchAll(/(?:([\w.-]+)[:/])?\b(docs\/[\w./-]+\.(?:md|json))\b/g)) {
-    const named = name && all.get(name.toLowerCase());
-    if ((named ? [named] : [...own, all.get('nerv')].filter(Boolean)).some((dir) => has(dir, path))) return true;
+    if (!name || name === '.') {
+      if ([...own, all.get('nerv')].some((dir) => dir && has(dir, path))) return true;
+    } else if (all.has(name.toLowerCase()) && has(all.get(name.toLowerCase()), path)) return true;
   }
   return false;
 }
-/** The project a text names. One whose name is also a plain word counts with a capital, or before a path or an ID. */
-const named = (text, { all }) =>
-  [...all.values()]
-    .map((dir) => basename(dir))
-    .find((name) => {
-      const word = name.replace(/[^\w-]/g, '\\$&');
-      if (!/^[a-z]+$/.test(name)) return new RegExp(`\\b${word}\\b`, 'i').test(text);
-      return new RegExp(`\\b${word}[:/]|[a-z,;] ${word[0].toUpperCase()}${word.slice(1)}\\b`).test(text);
-    });
 /** What is wrong with a note that would say `text`, or ''. */
 function wrong(file, text, known) {
   if (text === null) return 'the guard cannot read what it would say: use Write or Edit';
@@ -80,10 +85,8 @@ function wrong(file, text, known) {
       .find((l) => l.trim() && !/^(#|<!--|---$|- \[[^\]]+\]\([^)]+\).{0,200}$)/.test(l.trim()));
     return line ? `the index holds one short link for each note, not "${line.trim().slice(0, 60)}"` : '';
   }
-  if (links(text, known)) return '';
-  if (!MARK.test(text)) return 'it links to no document or record (docs/…, or <project>:<ID>)';
-  const name = named(text, known);
-  return name ? `it says it names no project, and it names ${name}` : '';
+  if (MARK.test(text) || links(text, known)) return '';
+  return 'it has no line "Private: stays in this note", and no link to a page or a record that exists (docs/…, or <project>:<ID>)';
 }
 
 /** The writes of a command line: { file, text }, text null when nobody can tell before it runs. */
