@@ -132,6 +132,7 @@ const CASES = {
   'impact-page': [{ 'docs/agents/impact-map.md': 'by hand\n', 'tools/impact-map.mjs': 'process.exit(1)\n' }],
   'held-out-scenario': [{ 'tools/behaviour.mjs': SCENES.replace("ask: 'a'", "ask: 'easier'") }],
   'bounded-tests': [{ 'package.json': json({ scripts: { test: 'node --test' } }) }],
+  'fixed-wait': [{ 'e2e/a.spec.ts': `${BASE['e2e/a.spec.ts']}await page.waitFor${'Timeout'}(500);\n` }],
   'one-run-per-head': [
     { '.github/workflows/a.yml': 'on:\n  push:\n  pull_request:\njobs:\n  a:\n    steps:\n      - run: x\n' },
     { '.github/workflows/a.yml': 'on: pull_request_target\njobs:\n  a:\n    steps:\n      - run: x\n' },

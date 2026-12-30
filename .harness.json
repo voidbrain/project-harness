@@ -60,6 +60,7 @@
     "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
     "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
     "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
+    "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
