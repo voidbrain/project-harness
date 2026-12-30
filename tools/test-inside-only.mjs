@@ -1,0 +1,152 @@
+// F-173-T44 (owner, 2026-12-30: "still using out of nerv folders", then "alert and stop if outside?"): a document, a
+// drawing or a picture that the owner is given stands in NERV or in its project. The guard refuses to save one outside
+// the repositories of the solution and the private folder, and stops an answer that points to one. Everything here is
+// invented, the home folder too. Run with: npm run test:tools.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { core, env, guard, write } from './guard-fixture.mjs';
+
+/** An invented home: the project Shop, its solution sibling Other, a private folder, a folder outside, a temp folder. */
+function home(t, settings = { guard: { repositories: ['../Other'], privateFolder: '../private' } }) {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'harness inside ')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const shop = join(dir, 'Projects/Shop'),
+    temp = join(dir, 'temp');
+  write(dir, {
+    'Projects/Shop/.harness.json': typeof settings === 'string' ? settings : JSON.stringify(settings),
+    'Projects/Other/.harness.json': '{}',
+    'private/.keep': '',
+    'Elsewhere/.keep': '',
+    'temp/.keep': '',
+  });
+  for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs', 'own-notes.mjs', 'inside-only.mjs'])
+    if (existsSync(join(core, f))) cpSync(join(core, f), join(shop, 'tools', f));
+  const extra = { ...env, HOME: dir, TMPDIR: temp };
+  const say = (tool_name, tool_input) =>
+    guard(shop, ['claude'], JSON.stringify({ tool_name, tool_input, cwd: shop }), extra);
+  const save = (file, content = 'x') => say('Write', { file_path: file, content });
+  // the end of an answer: the transcript holds what the owner said, what was answered, and the stops so far
+  let n = 0;
+  const transcript = (...lines) => {
+    const file = join(dir, `session-${n++}.jsonl`);
+    writeFileSync(file, `${lines.map((l) => JSON.stringify(l)).join('\n')}\n`);
+    return file;
+  };
+  const owner = (text) => ({ type: 'user', message: { role: 'user', content: text } });
+  const answer = (text) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text }] } });
+  const stop = (file, active = false) =>
+    guard(shop, ['claude-stop'], JSON.stringify({ transcript_path: file, stop_hook_active: active }), extra);
+  const make = (file) => {
+    mkdirSync(join(file, '..'), { recursive: true });
+    writeFileSync(file, 'x');
+    return file;
+  };
+  return { dir, shop, temp, save, say, transcript, owner, answer, stop, make };
+}
+
+test('saving a document, a drawing or a picture outside the solution is refused, naming the right place', (t) => {
+  const { dir, save } = home(t);
+  for (const file of ['Elsewhere/plan.md', 'Elsewhere/shot.png', 'Elsewhere/flow.svg', 'Elsewhere/spec.pdf']) {
+    const r = save(join(dir, file));
+    assert.equal(r.code, 2, `${file}: ${r.out}`);
+    assert.match(r.out, /docs\/design\/<record>\//);
+    assert.match(r.out, /docs\/decisions\//);
+    assert.match(r.out, /private folder/);
+    assert.match(r.out, /HARNESS_GUARD_ALLOW=inside-only/);
+  }
+});
+
+test('the project, the repositories of the solution and the private folder are inside', (t) => {
+  const { dir, shop, save } = home(t);
+  for (const file of [
+    join(shop, 'docs/design/F-1/mock.png'),
+    join(shop, 'docs/decisions/prices.md'),
+    join(dir, 'Projects/Other/docs/plan.md'),
+    join(dir, 'private/notes.md'),
+    join(dir, 'Elsewhere/script.mjs'), // not a document
+  ])
+    assert.equal(save(file).code, 0, file);
+});
+
+test('without the settings the rule covers the project alone', (t) => {
+  const { dir, shop, save } = home(t, {});
+  assert.equal(save(join(shop, 'docs/a.md')).code, 0);
+  assert.equal(save(join(dir, 'Projects/Other/docs/a.md')).code, 2);
+  assert.equal(save(join(dir, 'private/a.md')).code, 2);
+});
+
+test('a throwaway file stays allowed in the temporary folder', (t) => {
+  const { temp, save, say } = home(t);
+  assert.equal(save(join(temp, 'trial.png')).code, 0);
+  assert.equal(say('Bash', { command: `printf x > ${join(temp, 'trial.md')}` }).code, 0);
+});
+
+test('a command that saves a document outside is refused too', (t) => {
+  const { dir, say } = home(t);
+  const r = say('Bash', { command: `cp trial.png ${join(dir, 'Elsewhere/shot.png')}` });
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /inside-only|docs\/design/);
+});
+
+test('the guard says it cannot tell, and lets the work go on, when the settings cannot be read', (t) => {
+  const { dir, save } = home(t, '{ not json');
+  const r = save(join(dir, 'Elsewhere/plan.md'));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /cannot tell/);
+});
+
+test('an answer that names a file outside by its path is stopped once, and goes out when the file is moved', (t) => {
+  const { dir, shop, make, transcript, owner, answer, stop } = home(t);
+  const file = make(join(dir, 'Elsewhere/shot.png'));
+  const said = [owner('show me'), answer(`The picture is at ${file}.`)];
+  const r = stop(transcript(...said));
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, new RegExp(file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(r.out, /docs\/design\/<record>\//);
+  // the file moves into the project, and the answer names it there
+  const inside = make(join(shop, 'docs/design/F-1/shot.png'));
+  assert.equal(stop(transcript(owner('show me'), answer(`It is at ${inside}.`))).code, 0);
+});
+
+test('an answer is never stopped twice for the same file', (t) => {
+  const { dir, make, transcript, owner, answer, stop } = home(t);
+  const file = make(join(dir, 'Elsewhere/shot.png'));
+  const first = stop(transcript(owner('show me'), answer(`See ${file}.`)));
+  assert.equal(first.code, 2, first.out);
+  // the next answer comes after the stop it caused: the transcript holds its message
+  const again = transcript(
+    owner('show me'),
+    answer(`See ${file}.`),
+    owner(`Stop hook feedback: ${first.out}`),
+    answer(`Still ${file}.`),
+  );
+  assert.equal(stop(again).code, 0);
+  assert.equal(stop(transcript(owner('x'), answer(`See ${file}.`)), true).code, 0);
+});
+
+test('a file in the temporary folder is a finding once an answer points to it, never when the owner named it', (t) => {
+  const { temp, make, transcript, owner, answer, stop } = home(t);
+  const mine = make(join(temp, 'trial.png')),
+    theirs = make(join(temp, 'from-owner.md'));
+  assert.equal(stop(transcript(owner('hi'), answer(`Here: ${mine}`))).code, 2);
+  assert.equal(stop(transcript(owner(`please read ${theirs}`), answer(`I read ${theirs}.`))).code, 0);
+});
+
+test('a path that is not a document, does not exist or is inside is no finding', (t) => {
+  const { dir, shop, make, transcript, owner, answer, stop } = home(t);
+  const script = make(join(dir, 'Elsewhere/run.mjs')),
+    inside = make(join(shop, 'docs/a.md'));
+  const gone = join(dir, 'Elsewhere/gone.png');
+  for (const text of [`See ${script}`, `See ${inside}`, `See ${gone}`])
+    assert.equal(stop(transcript(owner('?'), answer(text))).code, 0, text);
+});
+
+test('the guard says it cannot tell, and lets the answer go, when it cannot read the transcript', (t) => {
+  const { dir, stop } = home(t);
+  const r = stop(join(dir, 'missing.jsonl'));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /cannot tell/);
+});
