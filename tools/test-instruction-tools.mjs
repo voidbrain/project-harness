@@ -120,6 +120,7 @@ test('the check reads the change and what its commits and records say', (t) => {
   assert.match(run().stderr, /Kind of change/);
   // main moved on after the event: CI reads a merge of both, and what another pull request says is not this one's
   git('switch', '-qc', 'work');
+  git('branch', '-qf', 'main', base.sha);
   git('switch', '-q', 'main');
   git('commit', '-q', '--allow-empty', '-m', 'docs: another\n\nKind of change: wording fix');
   git('merge', '-q', '--no-ff', '-m', 'the merge that CI reads', 'work');
