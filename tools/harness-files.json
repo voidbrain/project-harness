@@ -222,7 +222,7 @@
     "core/tools/mcp-catalog.json": "286c285717f659ac",
     "core/tools/mcp.mjs": "43e13e195648a3bf",
     "core/tools/merge-backlog.mjs": "5d7e179852e788c2",
-    "core/tools/merge-when-green.mjs": "fff2e155926eaf16",
+    "core/tools/merge-when-green.mjs": "feb90346194d1b16",
     "core/tools/new.mjs": "67b826378e5a5c92",
     "core/tools/overlap.mjs": "79037a851f794f70",
     "core/tools/own-notes.mjs": "d7a6158bb16a6a02",
