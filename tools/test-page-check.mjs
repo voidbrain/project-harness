@@ -264,3 +264,108 @@ test('the settings stand beside the list of links of the impact map, and both ch
   };
   assert.deepEqual(ANGULAR.find((r) => r.name === 'pages-checked').find(here), []);
 });
+
+// ---------------------------------------------------------------------- F-173-T93: routes that cannot be read are named
+const E2E = { 'e2e/pages.spec.ts': "import { checkPages } from '../tools/page-check.mjs';\ntest('@axe', go);\n" };
+/** What one rule finds in an invented project, and why it does not look, if it does not. */
+const looked = (name, files, stamp = {}) => {
+  const rule = ANGULAR.find((r) => r.name === name);
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const here = { root, stamp, files: Object.keys(files), read: (f) => files[f] ?? '', parse: JSON.parse };
+  return { said: (rule.find(here) ?? []).map(([f, wrong]) => `${f}: ${wrong}`).join('\n'), idle: rule.idle?.(here) };
+};
+const only = (...routes) => ({ pageCheck: { ...SETTINGS, routes } });
+
+test('what a list of routes holds and is no route written out is named with its file and line', () => {
+  for (const [what, list, line] of [
+    ['a spread of another list', "[\n  { path: 'shop', component: Shop },\n  ...ADMIN,\n]", 3],
+    ['a path kept in a constant', "[\n  { path: 'shop', component: Shop },\n  { path: BANK, component: Bank },\n]", 3],
+    [
+      'a path that is put together',
+      "[\n  { path: 'shop', component: Shop },\n  { path: `x/${ID}`, component: Bank },\n]",
+      3,
+    ],
+    ['a call', "[\n  { path: 'shop', component: Shop },\n  bankRoute(),\n]", 3],
+    ['a name', "[\n  { path: 'shop', component: Shop },\n  bank,\n]", 3],
+    ['a matcher', "[\n  { path: 'shop', component: Shop },\n  { matcher: byName, component: Bank },\n]", 3],
+    ['children kept elsewhere', "[\n  { path: 'shop', component: Shop },\n  { path: 'bank', children: BANK },\n]", 3],
+    ['only a spread', '[...ADMIN]', 1],
+    ['a call that makes the whole list', 'makeRoutes()', 1],
+  ]) {
+    const files = { ...E2E, 'src/app/app.routes.ts': `export const routes: Routes = ${list};\n` };
+    const { said } = looked('routes-read', files, only('/shop', '/bank'));
+    assert.match(said, new RegExp(`^src/app/app\\.routes\\.ts: line ${line}: `), what);
+  }
+});
+
+test('routes written out are read in silence: redirects, a page for the rest, lazy lists and a constant of another kind', () => {
+  const files = {
+    ...E2E,
+    'src/app/app.routes.ts': `${ROUTES.replace('];', "  { path: '**', component: Shop },\n  { path: OLD, redirectTo: 'orders' },\n];")}const sizes = [...SMALL];\n`,
+    'src/app/desk/desk.routes.ts': DESK,
+  };
+  assert.equal(looked('routes-read', files, only('/')).said, '');
+});
+
+test('a list that is loaded is read the same way', () => {
+  const files = {
+    ...E2E,
+    'src/app/app.routes.ts': ROUTES,
+    'src/app/desk/desk.routes.ts': "export const DESK = [\n  { path: 'day', component: Day },\n  ...MORE,\n];\n",
+  };
+  assert.match(looked('routes-read', files, only('/')).said, /^src\/app\/desk\/desk\.routes\.ts: line 3: /);
+});
+
+test('an app whose routes are not found is told so, never counted as 0; the file can be named', () => {
+  const app =
+    "import { provideRouter } from '@angular/router';\nexport const routes = [\n  { path: 'shop', component: Shop },\n];\n";
+  const files = { ...E2E, 'web/src/app.ts': app, 'web/src/main.ts': 'bootstrapApplication(App);\n' };
+  const none = looked('routes-read', files, only('/shop'));
+  assert.match(none.said, /no routes file is found.*pageCheck\.routesIn.*, together with the page check/);
+  for (const rule of ['pages-checked', 'axe-per-route'])
+    assert.match(looked(rule, files, only('/shop')).idle, /no routes file is found/, rule);
+  const named = { pageCheck: { ...SETTINGS, routes: ['/shop'], routesIn: 'web/src/app.ts' } };
+  assert.equal(looked('routes-read', files, named).said, '');
+  assert.equal(looked('pages-checked', files, named).said, '');
+  assert.equal(looked('pages-checked', files, named).idle, '');
+  const less = { pageCheck: { ...named.pageCheck, routes: ['/'] } };
+  assert.match(looked('pages-checked', files, less).said, /web\/src\/app\.ts: .*leaves out \/shop/);
+  assert.match(looked('axe-per-route', files, named).said, /web\/src\/app\.ts: the axe pass leaves out \/shop/);
+});
+
+test('a named file that is gone or holds no routes is told, and the setting is a path or a list of paths', () => {
+  const files = { ...E2E, 'web/src/app.ts': 'bootstrapApplication(App);\n' };
+  const at = (routesIn) => ({ pageCheck: { ...SETTINGS, routesIn } });
+  assert.match(looked('routes-read', files, at('web/src/gone.ts')).said, /web\/src\/gone\.ts.*is not in this project/);
+  assert.match(
+    looked('routes-read', files, at(['web/src/app.ts'])).said,
+    /web\/src\/app\.ts: it holds no list of routes/,
+  );
+  assert.match(
+    looked('pages-checked', { ...files, 'src/app/app.routes.ts': ROUTES }, at(5)).said,
+    /pageCheck\.routesIn/,
+  );
+});
+
+test('an app of one page without routes is one page, and it is looked at', () => {
+  const files = {
+    ...E2E,
+    'src/main.ts': "import { bootstrapApplication } from '@angular/platform-browser';\nbootstrapApplication(App);\n",
+  };
+  assert.equal(looked('routes-read', files, only('/')).said, '');
+  assert.match(looked('routes-read', files).said, /src\/main\.ts: .*one page/);
+  assert.match(looked('routes-read', { 'src/main.ts': files['src/main.ts'] }, only('/')).said, /one page/);
+});
+
+test('a project without an app, and the harness itself, have nothing to look for', () => {
+  assert.equal(looked('routes-read', { 'src/lib/a.ts': 'export class A {}\n' }).said, '');
+  assert.equal(looked('routes-read', { 'src/main.spec.ts': 'bootstrapApplication(App);\n' }).said, '');
+});
+
+test('pages-checked and axe-per-route say when nothing runs them', () => {
+  const files = { 'src/app/app.routes.ts': ROUTES };
+  assert.match(looked('pages-checked', files).idle, /no "pageCheck"/);
+  assert.match(looked('pages-checked', files, only('/')).idle, /no browser test runs/);
+  assert.match(looked('axe-per-route', files).idle, /no browser test tagged @axe/);
+  assert.equal(looked('axe-per-route', { ...files, ...E2E }).idle, '');
+});

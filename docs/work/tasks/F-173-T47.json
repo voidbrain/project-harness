@@ -4,12 +4,14 @@
   "parent": "F-173",
   "title": "A new fixed wait in a test is refused, and those that stand only become fewer",
   "goal": "A red test means a fault, in every project",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 72 and 35 tests failed on a busy machine, 30 on the date, the home folder or live records, 19 left folders or browsers behind",
     "A new fixed wait in a test is refused; those that stand are counted and only become fewer (174 in nerv on that day)",
     "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
-    "The count stands in docs/instruction-counts.json: one more fixed wait in a file is refused, one less lowers its number. Test: tools/test-fixed-waits.mjs"
+    "The count stands in docs/instruction-counts.json: one more fixed wait in a file is refused, one less lowers its number. Test: tools/test-fixed-waits.mjs",
+    "2026-12-30, branch coding/f-173-t47-67319ccd: the rule fixed-wait (tools/instruction-tests.mjs) runs in check:rules, the coverage guide says it, 9 waits in 7 files of this repository are counted, and 18.5.0 is prepared. Left: an independent reader approves the rule and its page before the merge, and the session that lands it tags the release",
+    "2026-12-30, joined in 18.5.0: a file copied from the harness is judged in the harness. Test: tools/test-fixed-waits.mjs. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,10 +36,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 h left",
     "basis": "Split on 2026-12-30: 8 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 8,
     "estimateAgentHours": 2
   },
@@ -46,6 +48,14 @@
     {
       "pr": 776,
       "note": "recorded"
+    },
+    {
+      "pr": 798,
+      "note": "opened by NERV from coding/f-173-t47-67319ccd"
+    },
+    {
+      "pr": 807,
+      "note": "joined in 18.5.0"
     }
   ],
   "areas": [

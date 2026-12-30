@@ -32,6 +32,9 @@ export const env = {
 };
 delete env.CI;
 delete env.GITHUB_ACTIONS;
+// where the caller's own git keeps its files (a job sets these): never where a fixture's repository writes
+for (const name of ['DIR', 'WORK_TREE', 'INDEX_FILE', 'COMMON_DIR', 'OBJECT_DIRECTORY', 'ALTERNATE_OBJECT_DIRECTORIES'])
+  delete env[`GIT_${name}`];
 
 export const git = (cwd, ...args) =>
   execFileSync('git', args, {
@@ -47,6 +50,43 @@ export const write = (dir, files) => {
     writeFileSync(join(dir, path), typeof content === 'string' ? content : `${JSON.stringify(content, null, 2)}\n`);
   }
 };
+
+/** A step as a branch writes it, naming its pull request. */
+export const step = (n) => ({ version: 1, id: `F-001-T0${n}`, status: 'implemented', prs: [{ pr: n }] });
+/** A new note that names its pull request: a record that joins a train unchecked. */
+export const note = (n) => ({ [`docs/work/notes/F-001/2026-12-30-120${n}-built.md`]: `Built in #${n}.\n` });
+const asText = (v) => (typeof v === 'string' ? v : `${JSON.stringify(v, null, 2)}\n`);
+/** A file that changed from `before` to `after`, as GitHub lists it: the patch is git's own. */
+export const edited = (filename, before, after) => {
+  const at = mkdtempSync(join(tmpdir(), 'edited-'));
+  try {
+    write(at, { before: asText(before), after: asText(after) });
+    const r = spawnSync('git', ['diff', '--no-index', '--no-color', 'before', 'after'], {
+      cwd: at,
+      env,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    const patch = r.stdout.slice(r.stdout.indexOf('@@ ')).replace(/\n$/, '');
+    const count = (c) => patch.split('\n').filter((l) => l[0] === c).length;
+    const sha = git(at, 'hash-object', '--no-filters', 'after');
+    return { filename, sha, status: 'modified', additions: count('+'), deletions: count('-'), patch };
+  } finally {
+    rmSync(at, { recursive: true, force: true });
+  }
+};
+/** The changed files of each branch as GitHub lists them: every one is new. */
+export const listed = (branches) =>
+  Object.fromEntries(
+    Object.entries(branches).map(([n, files]) => [
+      n,
+      Object.entries(files).map(([filename, content]) => {
+        const lines = asText(content).replace(/\n$/, '').split('\n');
+        const patch = `@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join('\n')}`;
+        return { filename, status: 'added', additions: lines.length, deletions: 0, patch };
+      }),
+    ]),
+  );
 
 /** The lander with the file it imports, into a project's tools/. */
 export const copyLander = (dir) => {
@@ -89,6 +129,9 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   if (!st.settings) { process.stderr.write('gh: Not Found (HTTP 404)'); process.exit(1); }
   const text = typeof st.settings === 'string' ? st.settings : JSON.stringify(st.settings);
   console.log(JSON.stringify({ encoding: 'base64', content: Buffer.from(text).toString('base64') }));
+} else if (a[0] === 'api' && a[1].includes('/contents/docs/')) {
+  const [, path, sha] = /contents\\/(.*)\\?ref=(\\w+)$/.exec(a[1]);
+  console.log(JSON.stringify({ encoding: 'base64', content: execFileSync('git', ['--git-dir', remote, 'show', sha + ':' + path]).toString('base64') }));
 } else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+$/.test(a[1])) {
   // run 5 is CI's; any other is another workflow's; run 9 cannot be read
   const id = a[1].split('/').pop();
@@ -212,7 +255,7 @@ export const setup = (t, branches, { views = false, files = {} } = {}) => {
     remote = join(root, 'remote.git');
   mkdirSync(dir);
   copyLander(dir);
-  cpSync(join(core, 'worktree-sweep.mjs'), join(dir, 'tools/worktree-sweep.mjs')); // its in-use test (B-209)
+  for (const f of ['worktree-sweep.mjs', 'job-folder.mjs']) cpSync(join(core, f), join(dir, 'tools', f)); // its in-use test (B-209)
   write(dir, { 'README.md': 'neutral fixture\n', 'docs/BACKLOG.md': 'built from: \n', ...files });
   if (views)
     write(dir, {
@@ -251,6 +294,7 @@ export const setup = (t, branches, { views = false, files = {} } = {}) => {
     baseRefName: 'main',
     title: `change ${n}`,
     statusCheckRollup: green,
+    reviewDecision: '',
     ...extra,
   });
   const state = (prs, broken = [], unmarked = [], more = {}) =>

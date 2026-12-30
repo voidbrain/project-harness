@@ -102,6 +102,7 @@ const guarded = (t, disk) => {
   writeFileSync(join(dir, '.harness.json'), JSON.stringify({ disk }));
   mkdirSync(join(dir, 'tools'), { recursive: true });
   writeFileSync(join(dir, 'tools', 'worktree-sweep.mjs'), readFileSync(sweep));
+  writeFileSync(join(dir, 'tools', 'job-folder.mjs'), readFileSync(join(sweep, '../job-folder.mjs')));
   return dir;
 };
 

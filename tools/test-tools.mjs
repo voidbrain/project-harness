@@ -428,7 +428,7 @@ const freshness = (dir, extra = {}) =>
 // Review of #551: freshness counts them without du (sizes stay in the sweep), so a session start stays quick.
 test('F-147-T03: check-freshness reports worktrees holding installs, without their size', (t) => {
   const dir = freshProject(t);
-  cpSync(join(core, 'worktree-sweep.mjs'), join(dir, 'tools', 'worktree-sweep.mjs'));
+  for (const f of ['worktree-sweep.mjs', 'job-folder.mjs']) cpSync(join(core, f), join(dir, 'tools', f));
   write(dir, { '.git/info/exclude': 'node_modules/\n', 'node_modules/p/index.js': 'x\n' });
   assert.doesNotMatch(freshness(dir).out, /hold installs/, 'the checkout it runs in is not listed');
   const lane = join(tmp(t), 'lane');

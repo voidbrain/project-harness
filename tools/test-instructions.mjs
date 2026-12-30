@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { COUNTS, RULES, instructionProblems } from '../core/tools/check-instructions.mjs';
@@ -19,6 +19,7 @@ import {
   T,
   broken,
   effort,
+  git,
   json,
   names,
   problems,
@@ -132,6 +133,8 @@ const CASES = {
   'impact-page': [{ 'docs/agents/impact-map.md': 'by hand\n', 'tools/impact-map.mjs': 'process.exit(1)\n' }],
   'held-out-scenario': [{ 'tools/behaviour.mjs': SCENES.replace("ask: 'a'", "ask: 'easier'") }],
   'bounded-tests': [{ 'package.json': json({ scripts: { test: 'node --test' } }) }],
+  'lost-error': [{ 'src/app/a.ts': 'try {\n  save();\n} catch {}\n' }],
+  'fixed-wait': [{ 'e2e/a.spec.ts': `${BASE['e2e/a.spec.ts']}await page.waitFor${'Timeout'}(500);\n` }],
   'one-run-per-head': [
     { '.github/workflows/a.yml': 'on:\n  push:\n  pull_request:\njobs:\n  a:\n    steps:\n      - run: x\n' },
     { '.github/workflows/a.yml': 'on: pull_request_target\njobs:\n  a:\n    steps:\n      - run: x\n' },
@@ -162,6 +165,9 @@ const CASES = {
   'axe-per-route': [
     { 'src/app/app.routes.ts': "export const routes = [\n  { path: 'shop' },\n  { path: 'bank' },\n];\n" },
     { 'e2e/a.spec.ts': 'nothing\n' },
+  ],
+  'routes-read': [
+    { 'src/app/app.routes.ts': null, 'web/src/app.ts': "import '@angular/router';\nprovideRouter(routes);\n" },
   ],
   'pages-checked': [
     { '.harness.json': json({ ...STAMP, pageCheck: undefined }) },
@@ -235,6 +241,29 @@ test('what stood before is counted, only goes down, and a new rule is taken in o
   assert.match(instructionProblems(dir, undefined, { write: true }).join(), /\(3, 2 allowed\) \[own-folder-path\]/);
 });
 
+test('routes that are not found are counted once and left; their file is named together with the page check', (t) => {
+  const app =
+    "import { provideRouter } from '@angular/router';\nexport const routes = [\n  { path: 'shop' },\n];\nprovideRouter(routes);\n";
+  const checked = BASE['e2e/a.spec.ts'];
+  const stamp = (pageCheck) => ({ '.harness.json': json({ ...STAMP, pageCheck, verification: { fullJob: 'full' } }) });
+  // the project after its upgrade: the finding stands in the list, and the two other rules have found nothing
+  const known = { 'routes-read': { 'web/src/app.ts': 1 }, 'pages-checked': {}, 'axe-per-route': {} };
+  const main = { 'src/app/app.routes.ts': 'export {};\n', 'web/src/app.ts': app, [COUNTS]: json(known) };
+  const said = (change, e2e) => {
+    const dir = broken(t, [], { ...main, ...stamp(undefined), 'e2e/a.spec.ts': 'nothing\n' });
+    put(dir, { 'src/app/app.routes.ts': null });
+    git(dir, 'add', '-A');
+    git(dir, 'commit', '-qm', 'main');
+    git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    put(dir, { ...change, ...(e2e ? { 'e2e/a.spec.ts': e2e } : {}) });
+    return instructionProblems(dir, undefined, { write: true });
+  };
+  assert.deepEqual(said({ 'docs/a.md': 'More.\n' }), [], 'left in the list');
+  const named = { ...STAMP.pageCheck, routesIn: 'web/src/app.ts' };
+  assert.deepEqual(names(said(stamp({ routesIn: 'web/src/app.ts' }))), ['axe-per-route', 'pages-checked']);
+  assert.deepEqual(said(stamp(named), checked), []);
+});
+
 test('an effect reads its signals before a guard', () => {
   const ts = createRequire(import.meta.url)('typescript');
   const reads = (body) =>
@@ -275,6 +304,10 @@ test('check:rules runs it in a project, and the command says what is refused', (
       recursive: true,
       filter: (path) => !/behaviour\.mjs$/.test(path), // the invented project has its own
     });
+    // a project names what it copied: that is judged in the harness
+    const copied = Object.fromEntries(readdirSync(join(dir, 'tools')).map((f) => [`tools/${f}`, `core/tools/${f}`]));
+    const stamp = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8'));
+    writeFileSync(join(dir, '.harness.json'), json({ ...stamp, copied }));
     return spawnSync(process.execPath, ['tools/check-instructions.mjs'], { cwd: dir, encoding: 'utf8' });
   };
   const good = run({ 'src/a.txt': 'x\n' });

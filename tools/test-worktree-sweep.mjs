@@ -244,8 +244,8 @@ test('F-147-T02: a lane that only fast-forwarded to main is never removed as mer
 function jobs(t) {
   const r = repo(t);
   const { base, root } = r;
-  const wts = join(base, 'app.worktrees');
-  mkdirSync(wts);
+  const wts = join(base, 'jobs', 'app'); // F-173-T28: the default job folder
+  mkdirSync(wts, { recursive: true });
   const job = (id, { commit = true, merge = true, dir = wts } = {}) => {
     const wt = join(dir, `job-${id}`);
     git(root, 'worktree', 'add', '-q', '-b', `coding/${id}`, wt, 'origin/main');

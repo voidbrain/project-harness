@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.4.0",
+  "version": "18.5.0",
   "protectedTags": "v*",
   "stacks": [
     "core"
@@ -47,6 +47,8 @@
     "tools/shell-words.mjs": "core/tools/shell-words.mjs",
     "tools/own-notes.mjs": "core/tools/own-notes.mjs",
     "tools/inside-only.mjs": "core/tools/inside-only.mjs",
+    "tools/job-folder.mjs": "core/tools/job-folder.mjs",
+    "tools/repair-lines.mjs": "core/tools/repair-lines.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/check-switches.mjs": "core/tools/check-switches.mjs",
     "tools/tighter.mjs": "core/tools/tighter.mjs",
@@ -59,6 +61,8 @@
     "tools/check-instructions.mjs": "core/tools/check-instructions.mjs",
     "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
     "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
+    "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
+    "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
@@ -95,6 +99,7 @@
     "tools/rule-load.mjs": "core/tools/rule-load.mjs",
     "docs/agents/session-start.md": "core/docs/agents/session-start.md",
     "docs/agents/claims.md": "core/docs/agents/claims.md",
+    "docs/agents/repairs.md": "core/docs/agents/repairs.md",
     "docs/agents/rule-review.md": "core/docs/agents/rule-review.md",
     "docs/agents/behaviour-checks.md": "core/docs/agents/behaviour-checks.md",
     "docs/agents/mcp-commands.md": "core/docs/agents/mcp-commands.md",
