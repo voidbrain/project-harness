@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 136 h across 57 open steps of 10 features and 9 other records. Generated from the task files.
+**Remaining effort:** 136 h across 52 open steps of 10 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -39,12 +39,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t26"></a>F-173-T26 — The 88 instructions a script could refuse get their check, or a named role that judges, or go | 6 h | 0 h | 0 h | Implemented; verification pending | — | [F-173-T29](#f-173-t29) | rules-enforced | PR #748 planned; PR #750 built; PR #767 one judged answer has a check |
 | 🔴 Large | <a id="f-173-t28"></a>F-173-T28 — Work copies stand in jobs/&lt;project&gt;/&lt;name&gt;, set in one place | 5 h | 0 h | 5 h | Planned | — | — | rules-enforced | PR #750 planned |
 | 🟢 Small | <a id="f-173-t30"></a>F-173-T30 — Small runs go beside the big one while the machine has room | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #750 built |
-| 🟢 Small | <a id="f-173-t31"></a>F-173-T31 — 18.2.0: a lander asks its merge check just before each merge, and closes its own train when it is stopped | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-173-T45](#f-173-t45) | rules-enforced | PR #751; PR #767 a bad landing section is refused |
-| 🟢 Small | <a id="f-173-t32"></a>F-173-T32 — The first pull request of a new project can be green | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
 | 🟢 Small | <a id="f-173-t33"></a>F-173-T33 — The join checklist names the checks as GitHub does | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
-| 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
-| 🟢 Small | <a id="f-173-t35"></a>F-173-T35 — A CI workflow for a project of the core stack | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
-| 🟢 Small | <a id="f-173-t36"></a>F-173-T36 — A review dated with the local day is not lost after midnight | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
+| 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built; PR #779 opened by NERV from coding/f-173-t34-44472dcf; PR #782 read on main |
 | 🟢 Small | <a id="f-173-t37"></a>F-173-T37 — check:rules knows Python tests | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #753 planned |
 | 🟡 Medium | <a id="f-173-t38"></a>F-173-T38 — One form of acceptance line that a script can close by, written by new.mjs and asked by check:work | — | 0 h | 3 h | Planned | — | — | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t39"></a>F-173-T39 — check:work refuses the mistakes a reader found in 93 finished steps | — | 0 h | 4 h | Planned | — | — | rules-enforced | — |
@@ -53,6 +49,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t42"></a>F-173-T42 — The merge check is asked again when GitHub's merge queue merges | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t43"></a>F-173-T43 — The guard refuses a stash without a name where worktrees share it | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #767 built |
 | 🟡 Medium | <a id="f-173-t44"></a>F-173-T44 — A document or drawing outside the project is refused when it is saved, and when an answer points the owner to it | — | 0 h | 2.5 h | Planned | — | — | rules-enforced | PR #771 recorded |
+| 🔴 Large | <a id="f-173-t45"></a>F-173-T45 — The lander checks many changes once: records join a train without a round of their own, a time-out runs again alone | — | 0 h | 5 h | Planned | — | [F-173-T47](#f-173-t47) | rules-enforced | PR #772 recorded |
 | 🔴 Large | <a id="f-173-t46"></a>F-173-T46 — A repair is closed only when the same fault was looked for everywhere, and it says of which kind it is | — | 0 h | 6 h | Planned | — | [F-173-T53](#f-173-t53) | rules-enforced | PR #776 recorded |
 | 🔴 Large | <a id="f-173-t48"></a>F-173-T48 — One check of every page of every app: narrow, long words, keyboard, colours, words for people | — | 0 h | 8 h | Planned | — | — | rules-enforced | PR #776 recorded |
 | 🔴 Large | <a id="f-173-t49"></a>F-173-T49 — What a page or README says of the code is checked | — | 0 h | 5 h | Planned | — | — | rules-enforced | PR #776 recorded |
@@ -60,12 +57,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🔴 Large | <a id="f-173-t51"></a>F-173-T51 — No lost error, no wrong input taken in silence, no part shown as the whole, nothing built and never reached | — | 0 h | 8 h | Planned | — | — | rules-enforced | PR #776 recorded |
 | 🔴 Large | <a id="f-173-t52"></a>F-173-T52 — Each project names its guarded files, its real devices and the outside services it needs | — | 0 h | 6 h | Planned | — | — | rules-enforced | PR #776 recorded |
 | 🟡 Medium | <a id="f-173-t29"></a>F-173-T29 — The guard sees the remaining forms of a heavy run, a linked install and an empty review line | 4 h | 0 h | 4 h | Planned | [F-173-T26](#f-173-t26) | — | rules-enforced | PR #750 planned |
-| 🔴 Large | <a id="f-173-t45"></a>F-173-T45 — The lander checks many changes once: records join a train without a round of their own, a time-out runs again alone | — | 0 h | 5 h | Planned | [F-173-T31](#f-173-t31) | [F-173-T47](#f-173-t47) | rules-enforced | PR #772 recorded |
 | 🔴 Large | <a id="f-173-t47"></a>F-173-T47 — Tests that do not depend on speed, clock, machine or leftovers, and a quick check that is the one of CI | — | 0 h | 8 h | Planned | [F-173-T45](#f-173-t45) | — | rules-enforced | PR #776 recorded |
 | 🔴 Large | <a id="f-173-t53"></a>F-173-T53 — What several projects built alike becomes one part | — | 0 h | 8 h | Planned | [F-173-T46](#f-173-t46) | — | rules-enforced | PR #776 recorded |
-| 🟣 Very large | **Total** | 37.5 h (18 of 53 steps) | 0 h (0 of 53 steps recorded) | 96.5 h | 22 of 53 completed | | | | |
+| 🟣 Very large | **Total** | 37.5 h (18 of 53 steps) | 0 h (0 of 53 steps recorded) | 96.5 h | 26 of 53 completed | | | | |
 
-<details><summary>Done steps (22)</summary>
+<details><summary>Done steps (26)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -91,6 +87,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | — | <a id="f-173-t24"></a>F-173-T24 — Each finding of an audit has an outcome with its date | — | 0 h | Completed | PR #748 built; PR #755 read on main |
 | — | <a id="f-173-t25"></a>F-173-T25 — One heavy run on a machine at a time, refused otherwise | — | 0 h | Completed | PR #748 built; PR #755 read on main |
 | — | <a id="f-173-t27"></a>F-173-T27 — 18.0.1: no false alarm for constructors, and a line of heavy runs that a stopped run cannot hold | — | 0 h | Completed | PR #749 built; PR #755 read on main |
+| — | <a id="f-173-t31"></a>F-173-T31 — 18.2.0: a lander asks its merge check just before each merge, and closes its own train when it is stopped | 2 h | 0 h | Completed | PR #751; PR #767 a bad landing section is refused; PR #775 opened by NERV from coding/f-173-t31-35579cde; PR #782 read on main |
+| — | <a id="f-173-t32"></a>F-173-T32 — The first pull request of a new project can be green | 1.5 h | 0 h | Completed | PR #753 planned; PR #767 built; PR #778 opened by NERV from coding/f-173-t32-d17fa856; PR #782 read on main |
+| — | <a id="f-173-t35"></a>F-173-T35 — A CI workflow for a project of the core stack | 1 h | 0 h | Completed | PR #753 planned; PR #767 built; PR #780 opened by NERV from coding/f-173-t35-c7d097b0; PR #782 read on main |
+| — | <a id="f-173-t36"></a>F-173-T36 — A review dated with the local day is not lost after midnight | 0.5 h | 0 h | Completed | PR #753 planned; PR #767 built; PR #781 opened by NERV from coding/f-173-t36-c41d1675; PR #782 read on main |
 
 </details>
 
@@ -101,7 +101,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked; PR #767 closed with its proof · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main; PR #767 built · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main; PR #767 built · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built; PR #767 one judged answer has a check · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned · F-173-T29: PR #750 planned · F-173-T30: PR #750 built · F-173-T31: PR #751; PR #767 a bad landing section is refused · F-173-T32: PR #753 planned; PR #767 built · F-173-T33: PR #753 planned; PR #767 built · F-173-T34: PR #753 planned; PR #767 built · F-173-T35: PR #753 planned; PR #767 built · F-173-T36: PR #753 planned; PR #767 built · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded · F-173-T43: PR #767 built · F-173-T44: PR #771 recorded · F-173-T45: PR #772 recorded · F-173-T46: PR #776 recorded · F-173-T47: PR #776 recorded · F-173-T48: PR #776 recorded · F-173-T49: PR #776 recorded · F-173-T50: PR #776 recorded · F-173-T51: PR #776 recorded · F-173-T52: PR #776 recorded · F-173-T53: PR #776 recorded. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked; PR #767 closed with its proof · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main; PR #767 built · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main; PR #767 built · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built; PR #767 one judged answer has a check · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned · F-173-T29: PR #750 planned · F-173-T30: PR #750 built · F-173-T31: PR #751; PR #767 a bad landing section is refused; PR #775 opened by NERV from coding/f-173-t31-35579cde; PR #782 read on main · F-173-T32: PR #753 planned; PR #767 built; PR #778 opened by NERV from coding/f-173-t32-d17fa856; PR #782 read on main · F-173-T33: PR #753 planned; PR #767 built · F-173-T34: PR #753 planned; PR #767 built; PR #779 opened by NERV from coding/f-173-t34-44472dcf; PR #782 read on main · F-173-T35: PR #753 planned; PR #767 built; PR #780 opened by NERV from coding/f-173-t35-c7d097b0; PR #782 read on main · F-173-T36: PR #753 planned; PR #767 built; PR #781 opened by NERV from coding/f-173-t36-c41d1675; PR #782 read on main · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded · F-173-T43: PR #767 built · F-173-T44: PR #771 recorded · F-173-T45: PR #772 recorded · F-173-T46: PR #776 recorded · F-173-T47: PR #776 recorded · F-173-T48: PR #776 recorded · F-173-T49: PR #776 recorded · F-173-T50: PR #776 recorded · F-173-T51: PR #776 recorded · F-173-T52: PR #776 recorded · F-173-T53: PR #776 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
@@ -156,47 +156,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-236"></a>[🐞 B-236](#top)
-
-**A job writes that a step is closed and leaves its status**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-236-T01 — check:backlog refuses a branch that says a step is closed and leaves its status (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | A job was asked to check a step already built and to close it. It read the proof, wrote "closed as superseded. Nothing is left to check" in the step's acceptance, reported the step as done, and left the status at `implemented`. No check saw it, so the step stayed in the list of steps that wait for a check. |
-| **Reproduce** | On a branch, add a dated line to a step that is `implemented` on main, ending with "Nothing is left to check.", and change nothing else. `npm run check:work` and `npm run check:backlog` pass. |
-| **Check** | A branch that adds such a line to a step already `implemented` on the base is refused unless it also closes the step, or the line says what is left and who does it. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-236-t01"></a>B-236-T01 — check:backlog refuses a branch that says a step is closed and leaves its status | 1 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #767 built |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-236.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-236-T01: PR #767 built. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-30 |
-| Verification | Pending |
-| Reviewed | 2026-12-30 |
 
 </details>
 
