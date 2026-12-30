@@ -23,6 +23,7 @@
 // where the project asks for a review (GitHub's review decision, mergeCheck). Everything else waits for its own checks.
 // The train's run is their check, and nothing merges before it is green. One such PR alone makes no train: it waits for
 // its own checks, and so does one that a failed train leaves alone.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 
@@ -153,6 +154,9 @@ const undone = (text, patch) => {
   }
   return [...was, ...is.slice(at)].join('\n');
 };
+/** Whether a text is the file GitHub lists: its git id. */
+const isBlob = (text, sha) =>
+  createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex') === sha;
 /** The object a JSON text says; throws when it says a field twice or writes one in a way only a reader would see. */
 const said = (text) => {
   const value = JSON.parse(text);
@@ -178,6 +182,7 @@ export const plainRecords = (list, contents) => (pr, head) => {
     }
     if (f.status !== 'modified' || !(TASK.test(path) || PLAN.test(path))) return false;
     const text = decoded(contents(`${path}?ref=${head}`));
+    if (!isBlob(text, f.sha)) return false; // the branch moved between the two readings
     let was, is;
     try {
       [was, is] = [said(undone(text, f.patch)), said(text)];

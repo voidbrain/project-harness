@@ -68,7 +68,8 @@ export const edited = (filename, before, after) => {
     });
     const patch = r.stdout.slice(r.stdout.indexOf('@@ ')).replace(/\n$/, '');
     const count = (c) => patch.split('\n').filter((l) => l[0] === c).length;
-    return { filename, status: 'modified', additions: count('+'), deletions: count('-'), patch };
+    const sha = git(at, 'hash-object', '--no-filters', 'after');
+    return { filename, sha, status: 'modified', additions: count('+'), deletions: count('-'), patch };
   } finally {
     rmSync(at, { recursive: true, force: true });
   }
