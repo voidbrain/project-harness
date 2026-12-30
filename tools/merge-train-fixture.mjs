@@ -130,7 +130,7 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   console.log(JSON.stringify({ encoding: 'base64', content: Buffer.from(text).toString('base64') }));
 } else if (a[0] === 'api' && a[1].includes('/contents/docs/')) {
   const [, path, sha] = /contents\\/(.*)\\?ref=(\\w+)$/.exec(a[1]);
-  console.log(JSON.stringify({ encoding: 'base64', content: Buffer.from(rgit('show', sha + ':' + path)).toString('base64') }));
+  console.log(JSON.stringify({ encoding: 'base64', content: execFileSync('git', ['--git-dir', remote, 'show', sha + ':' + path]).toString('base64') }));
 } else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+$/.test(a[1])) {
   // run 5 is CI's; any other is another workflow's; run 9 cannot be read
   const id = a[1].split('/').pop();

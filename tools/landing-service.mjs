@@ -156,7 +156,9 @@ const undone = (text, patch) => {
 };
 /** Whether a text is the file GitHub lists: its git id. */
 const isBlob = (text, sha) =>
-  createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex') === sha;
+  createHash('sha1')
+    .update(`blob ${Buffer.byteLength(text)}\0${text}`)
+    .digest('hex') === sha;
 /** The object a JSON text says; throws when it says a field twice or writes one in a way only a reader would see. */
 const said = (text) => {
   const value = JSON.parse(text);
