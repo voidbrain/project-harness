@@ -146,6 +146,7 @@ const CONDITIONS = [
     /no workflow that a schedule starts/,
     { '.github/workflows/week.yml': BASE['.github/workflows/week.yml'].replace(/ {2}schedule:\n.*\n/, '') },
   ],
+  ['outside-skill-command', /with --telemetry=false/, { 'tools/a.sh': 'npx modern-web-guidance@1.2.3 search a\n' }],
   ['audit-report', /a published audit is not removed/, { 'docs/audits/2026-01-02-full.md': null }],
   ['doc-shipped-only', /it lists what is not there yet/, { 'README.md': '# Invented\n\nA bank is not yet shipped.\n' }],
   [
@@ -195,22 +196,24 @@ for (const [i, [rule, said, files, base]] of CONDITIONS.entries())
     const found = instructionProblems(dir).filter((p) => p.endsWith(`[${rule}]`));
     assert.match(found.join('\n'), said);
   });
-test('record-links: a record that still waits for a pull request that has merged', (t) => {
+test('record-links: a record that waits for a pull request that has merged since is a warning, never a breach', (t) => {
   const dir = broken(t, []);
   put(dir, { 'src/a.ts': 'x\n' });
   git(dir, 'add', '-A');
   git(dir, 'commit', '-qm', 'A shop (#7)');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   put(dir, { [`${R}/F-001.md`]: '# F-001\n\nClosed when #7 merges.\n' });
-  assert.match(all(dir).problems.join('\n'), /#7 has merged, and the record still waits/);
-  put(dir, { [`${R}/F-001.md`]: '# F-001\n\nClosed when #8 merges.\n' });
   assert.deepEqual(all(dir).problems, []);
+  assert.match(all(dir).warnings.join('\n'), /F-001\.md: #7 has merged, and the record still waits/);
+  put(dir, { [`${R}/F-001.md`]: '# F-001\n\nClosed when #8 merges.\n' });
+  assert.deepEqual(all(dir), { problems: [], warnings: [] });
 });
 test('what is close to a breach passes', (t) => {
   assert.deepEqual(
     names(
       problems(t, {
         'docs/STYLE-GUIDE.md': 'line\n'.repeat(400), // a reference, not an entry page
+        'tools/a.sh': 'npx modern-web-guidance@1.2.3 search a --telemetry=false\n',
         [`${T}/F-001-T02.json`]: step('F-001-T02', {
           areas: ['shop'],
           resources: ['web/app/**', 'tools/a.mjs'],
@@ -265,13 +268,17 @@ test('a count that went down is a warning; one that went up is refused, file by 
   assert.match(all(dir).problems.join(), /docs\/c\.md: a path into one person's folder/);
   assert.match(all(dir, { write: true }).problems.join(), /docs\/c\.md/);
   assert.equal(JSON.parse(readFileSync(join(dir, COUNTS), 'utf8'))['own-folder-path']['docs/c.md'], undefined);
-  // a page that moved takes its count with it
+  // a page that moved takes its count with it, once the list has the new path: without that main would turn red later
   put(dir, { 'docs/c.md': null, 'docs/a.md': null, 'docs/moved.md': own(2) });
   git(dir, 'add', '-A');
-  r = all(dir);
-  assert.deepEqual(r.problems, []);
+  assert.match(all(dir).problems.join(), /docs\/moved\.md: it was docs\/a\.md: .*check-instructions\.mjs --write/);
   assert.deepEqual(all(dir, { write: true }).problems, []);
   assert.deepEqual(JSON.parse(readFileSync(join(dir, COUNTS), 'utf8'))['own-folder-path'], { 'docs/moved.md': 2 });
+  assert.deepEqual(all(dir), { problems: [], warnings: [] });
+  // what this branch passes, main passes after it landed, where nothing has moved any more
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-qm', 'move');
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   assert.deepEqual(all(dir), { problems: [], warnings: [] });
 });
 test('the list itself never rises against main, file by file, whoever wrote it', (t) => {

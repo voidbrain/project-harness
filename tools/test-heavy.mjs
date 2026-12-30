@@ -2,26 +2,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { isHeavy, isSmall } from '../core/tools/heavy.mjs';
+import { isHeavy } from '../core/tools/heavy.mjs';
 import { checkToolCall } from '../core/tools/guard.mjs';
-
-const tool = resolve('core/tools/heavy.mjs');
-const folder = (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'harness heavy '));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return dir;
-};
-const env = (dir) => ({
-  ...process.env,
-  HARNESS_HEAVY_LOCK: join(dir, 'lock'),
-  HARNESS_HEAVY: '',
-  CI: '',
-  GITHUB_ACTIONS: '',
-});
+import {
+  tool,
+  folder,
+  env,
+  node,
+  start,
+  until,
+  write,
+  said,
+  quick,
+  forever,
+  gone,
+  killed,
+  left,
+} from './heavy-fixture.mjs';
 
 test('what is heavy: a suite, a build, a browser run; not one test file, nor a look at the options', () => {
   for (const line of [
@@ -131,22 +130,6 @@ test('two heavy runs never overlap, and each gives its own exit code', async (t)
   assert.equal(existsSync(join(dir, 'lock', 'now')), false);
 });
 
-const node = (code) => [process.execPath, '-e', code];
-const start = (dir, command, more = {}) => {
-  const child = spawn(process.execPath, [tool, '--', ...command], { env: { ...env(dir), ...more } });
-  let said = '';
-  child.stderr.on('data', (d) => (said += d));
-  child.ended = new Promise((done) => child.on('exit', done));
-  child.said = () => said;
-  return child;
-};
-const until = async (what, ms = 15_000) => {
-  for (const end = Date.now() + ms; Date.now() < end; await new Promise((d) => setTimeout(d, 50))) if (what()) return;
-  assert.fail(`did not happen: ${what}`);
-};
-const write = (path, text) => `require('fs').appendFileSync(${JSON.stringify(path)},${JSON.stringify(text)});`;
-const said = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
-
 test('a place left by a run that ended is taken over; what runs inside a run, and CI, do not wait', async (t) => {
   const dir = folder(t),
     now = join(dir, 'lock', 'now');
@@ -206,28 +189,6 @@ test('a killed dispatcher keeps its place while what it started still works', as
   assert.equal(said(log), 'aAb');
 });
 
-// F-173-T26, the leftovers of the second reader of 18.0.0. SECONDS is how long a run may be silent.
-const quick = { HARNESS_HEAVY_SILENT_SECONDS: '1' };
-const forever = (path) =>
-  node(`require('fs').writeFileSync(${JSON.stringify(path)},String(process.pid));setInterval(()=>{},1000)`);
-// one that ended under a parent that stands still is still listed, as a zombie
-const gone = (pid) =>
-  /^(Z.*)?$/.test(spawnSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' }).stdout.trim());
-/** Ends a dispatcher and what it started, also when the test fails. The number is read while its file is there. */
-const killed = (t, child, path) => {
-  let pid = 0;
-  const look = setInterval(() => (pid ||= Number(said(path))), 50);
-  t.after(() => {
-    clearInterval(look);
-    child.kill('SIGKILL');
-    try {
-      if (pid > 1) process.kill(-pid, 'SIGKILL'); // -0 would be this test's own group
-    } catch {
-      /* it has ended */
-    }
-  });
-};
-
 test('what a killed dispatcher started is stopped by the next in line once its time is over', async (t) => {
   const dir = folder(t),
     pid = join(dir, 'pid');
@@ -255,25 +216,6 @@ test('a process group whose number was given to somebody else is left alone', as
     assert.equal(gone(other.pid), false);
   }
 });
-
-// The second reader of 18.0.1.
-/** A run past its limit whose dispatcher was killed: what `worker` started still works, and the file says `more`. */
-const left = async (t, dir, worker, more) => {
-  const pid = join(dir, 'pid'),
-    now = join(dir, 'lock', 'now');
-  const since = new Date().toISOString();
-  const child = spawn(process.execPath, worker(pid).slice(1), { detached: true, stdio: 'ignore' });
-  killed(t, child, pid);
-  await until(() => said(pid));
-  const started = spawnSync('ps', ['-o', 'lstart=', '-p', String(child.pid)], {
-    encoding: 'utf8',
-    env: { ...process.env, LC_ALL: 'C', TZ: 'UTC' },
-  }).stdout.trim();
-  mkdirSync(now, { recursive: true });
-  const run = { pid: 2 ** 30, command: 'gone', key: 'k', since, until: Date.now() - 1, group: child.pid, started };
-  writeFileSync(join(now, 'run.json'), JSON.stringify({ ...run, ...more }));
-  return child;
-};
 
 test('a session that may not run ps says so, and stops waiting at its limit', async (t) => {
   const dir = folder(t),
@@ -469,107 +411,4 @@ test('stopping the run stops what it runs', async (t) => {
   await new Promise((done) => child.on('exit', done));
   assert.throws(() => process.kill(pid, 0), 'what it ran has ended');
   assert.equal(existsSync(join(dir, 'lock', 'now')), false);
-});
-
-/** A machine whose busy part and free memory (both in %) the test says. */
-const machine = (dir, busy, memory) => {
-  const os = join(dir, 'os.mjs');
-  writeFileSync(
-    os,
-    `import os from 'node:os'; import { syncBuiltinESMExports } from 'node:module';
-let n = 0; os.cpus = () => [{ times: { idle: ++n * (100 - ${busy}), user: n * ${busy} } }]; syncBuiltinESMExports();`,
-  );
-  const bin = join(dir, 'bin');
-  mkdirSync(bin, { recursive: true });
-  writeFileSync(join(bin, 'sysctl'), `#!/bin/sh\necho ${memory}\n`, { mode: 0o755 });
-  return {
-    NODE_OPTIONS: `--import=${pathToFileURL(os).href}`,
-    PATH: `${bin}:${process.env.PATH}`,
-    NODE_TEST_CONTEXT: undefined,
-  };
-};
-const small = (dir, name, code) => {
-  const file = join(dir, `${name}.test.mjs`);
-  writeFileSync(
-    file,
-    `import { test } from 'node:test'; import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url); test('x', () => { ${code} });`,
-  );
-  return ['node', '--test', file];
-};
-const mac = { skip: process.platform !== 'darwin' && 'the free memory is read on a Mac only' };
-
-test('a small run goes beside a big one while the machine has room; a second big one waits', mac, async (t) => {
-  const dir = folder(t),
-    log = join(dir, 'log'),
-    go = join(dir, 'go'),
-    room = machine(dir, 40, 80);
-  const big = start(
-    dir,
-    node(`setInterval(()=>{if(require('fs').existsSync(${JSON.stringify(go)}))process.exit()},50)`),
-    room,
-  );
-  await until(() => existsSync(join(dir, 'lock', 'now', 'run.json')));
-  const other = start(dir, node(write(log, 'B')), room);
-  await until(() => /before this one/.test(other.said()));
-  assert.equal(await start(dir, small(dir, 'a', write(log, 'a')), room).ended, 0);
-  assert.match(said(log), /^a+$/, 'the big one still waits');
-  writeFileSync(go, '');
-  await Promise.all([big.ended, other.ended]);
-  assert.match(said(log), /^a+B$/);
-  assert.deepEqual(readdirSync(join(dir, 'lock')).sort(), ['line'], 'no place is left behind');
-});
-
-test('at most two small runs go beside, and none on a busy machine or one short of memory', mac, async (t) => {
-  for (const [busy, memory] of [
-    [80, 80],
-    [40, 20],
-  ]) {
-    const dir = folder(t),
-      log = join(dir, 'log'),
-      room = machine(dir, busy, memory);
-    const big = start(dir, node(`${write(log, 'b')}setTimeout(()=>{${write(log, 'B')}},4000)`), room);
-    await until(() => said(log) === 'b');
-    await Promise.all([start(dir, small(dir, 'a', write(log, 'a')), room).ended, big.ended]);
-    assert.match(said(log), /^bBa+$/, `busy ${busy}, memory ${memory}`);
-  }
-  const dir = folder(t),
-    go = join(dir, 'go'),
-    room = machine(dir, 40, 80);
-  const hold = `const { existsSync } = require('fs'); const at = new Int32Array(new SharedArrayBuffer(4)); while (!existsSync(${JSON.stringify(go)})) Atomics.wait(at, 0, 0, 50);`;
-  const all = [
-    start(dir, node(`setInterval(()=>{if(require('fs').existsSync(${JSON.stringify(go)}))process.exit()},50)`), room),
-  ];
-  await until(() => existsSync(join(dir, 'lock', 'now', 'run.json')));
-  for (const n of ['1', '2', '3'])
-    all.push(start(dir, small(dir, n, hold), { ...room, HARNESS_HEAVY_PAUSE_SECONDS: '0' }));
-  const list = () =>
-    JSON.parse(spawnSync(process.execPath, [tool, '--list', '--json'], { env: env(dir), encoding: 'utf8' }).stdout);
-  await until(() => list().beside?.length === 2);
-  await new Promise((done) => setTimeout(done, 1000));
-  assert.equal(list().beside.length, 2);
-  assert.equal(list().waiting.length, 1);
-  writeFileSync(go, '');
-  await Promise.all(all.map((c) => c.ended));
-});
-
-test('what is small: a type check, the quick checks, a few test files; never a browser, a build or a script', () => {
-  for (const line of [
-    'node_modules/.bin/tsc --noEmit -p .',
-    'npm run -s check:fast',
-    'node --test --test-timeout=60000 test/a.test.ts test/b.test.ts',
-  ])
-    assert.equal(isSmall(line.split(' ')), true, line);
-  for (const line of [
-    'npm test',
-    'npm run build',
-    'sh /x/all.sh',
-    'node --test',
-    'node --test test/*.test.ts',
-    'node --test test/a.test.ts test/page.browser.mjs',
-    'node_modules/.bin/ng test',
-    'node_modules/.bin/playwright test e2e/a.spec.ts',
-    `node --test ${Array.from({ length: 13 }, (_, i) => `test/${i}.test.ts`).join(' ')}`,
-  ])
-    assert.equal(isSmall(line.split(' ')), false, line);
 });

@@ -57,6 +57,22 @@ test('maintenance fails missing/stale/changed evidence and broken outcomes; fric
       writeFileSync(file, JSON.stringify(row));
     }
     assert.throws(() => maintenance(root, ['check']), /stale/);
+    // the clock alone turns no pull request and no push to main red: the daily run asks for the review
+    const event = process.env.GITHUB_EVENT_NAME;
+    try {
+      for (const name of ['pull_request', 'push']) {
+        process.env.GITHUB_EVENT_NAME = name;
+        assert.match(maintenance(root, ['check']).warnings.join(), /no review in the last 7 days/);
+      }
+      put(root, 'AGENTS.md', 'Changed again');
+      assert.throws(() => maintenance(root, ['check']), /inputs changed/, 'what the branch changed still fails');
+      put(root, 'AGENTS.md', 'Changed rules');
+      process.env.GITHUB_EVENT_NAME = 'schedule';
+      assert.throws(() => maintenance(root, ['check']), /stale/);
+    } finally {
+      if (event === undefined) delete process.env.GITHUB_EVENT_NAME;
+      else process.env.GITHUB_EVENT_NAME = event;
+    }
     put(
       root,
       '.harness/outcomes.json',

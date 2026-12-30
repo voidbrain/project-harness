@@ -19,6 +19,8 @@ function home(t) {
     'Shop/docs/decisions/prices.md': '# Prices\n',
     'NERV/.harness.json': '{}',
     'NERV/docs/decisions/standing-decisions.md': '# Standing decisions\n',
+    'NERV/docs/work/tasks/F-256-T23.json': '{}',
+    'Shop/docs/archive/backlog-2026.md': '# Closed\n\n### B-001\n\nDone.\n',
     'bricks/.harness.json': '{}',
   });
   for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs', 'own-notes.mjs'])
@@ -38,6 +40,13 @@ function home(t) {
 const refused = (r) => {
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /NERV docs\/decisions\/standing-decisions\.md, or the project's docs\/decisions/);
+  // a private fact is told to stay first, and never sent into a repository
+  assert.ok(r.out.indexOf('Private: stays in this note') > 0, r.out);
+  assert.ok(
+    r.out.indexOf('Private: stays in this note') < r.out.indexOf('docs/decisions/standing-decisions.md'),
+    r.out,
+  );
+  assert.match(r.out, /no private fact in a repository/);
 };
 const passes = (r) => assert.equal(r.code, 0, r.out);
 const PLAN = 'The owner said yes: Shop closes on Sundays.\n';
@@ -56,20 +65,25 @@ test('a note that holds a decision is refused, and one that links to it passes',
     passes(note(`${PLAN}See ${link}.\n`));
   for (const none of [
     'docs/decisions/invented.md',
+    'nerv:F-256-T99',
+    'Shop:B-002',
     'Shop/docs/decisions/standing-decisions.md',
     'market:F-001',
     'F-001',
   ])
     refused(note(`${PLAN}See ${none}.\n`));
 });
-test('the marked line lets through a habit, not a note about a project', (t) => {
+test('a private fact stays in the note with its marked line, also when it names a project', (t) => {
   const { note } = home(t);
-  const mark = 'Own way of working: names no project.\n';
-  passes(note(`---\nname: short\n---\n\n${mark}\nShort answers, no emojis.\n`));
-  passes(note(`${mark}\nPut the bricks of an answer in order.\n`)); // a plain word, not the project
-  refused(note('Short answers, no emojis.\n'));
-  refused(note(`${mark}\n${PLAN}`));
-  refused(note(`${mark}\nNever edit bricks/src by hand.\n`));
+  const mark = 'Private: stays in this note.\n';
+  for (const fact of [
+    'Short answers, no emojis.',
+    'The invented lamp in the hall is called Blinky, and Shop is only read on Sundays.',
+  ]) {
+    passes(note(`---\nname: fact\n---\n\n${mark}\n${fact}\n`));
+    refused(note(`${fact}\n`));
+  }
+  refused(note('This is private: stays in this note or not.\n'));
 });
 test('the index holds links only', (t) => {
   const { note } = home(t);
