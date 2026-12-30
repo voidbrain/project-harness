@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-173-T42",
+  "parent": "F-173",
+  "title": "The merge check is asked again when GitHub's merge queue merges",
+  "goal": "With a merge queue too, no pull request merges after its approval ended",
+  "status": "planned",
+  "acceptance": [
+    "In a repository with a merge queue the lander asks landing.mergeCheck when it queues a pull request; when the answer changes while it waits there, the lander takes it out of the queue and says why. Test: tools/test-merge-check.mjs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/landing-service.mjs", "core/tools/merge-when-green.mjs", "tools/test-merge-check.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

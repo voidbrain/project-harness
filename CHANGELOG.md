@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.2.0, 2026-12-30
+
+- **The lander asks before it merges** (F-173-T31, asked by NERV): with `landing.mergeCheck` set to a local service, `merge-when-green.mjs` asks it of every pull request just before each merge. A no, or no answer, keeps that one out with its reason (exit 6), and the others land. The base branch's setting counts, wherever the lander starts; settings it cannot read stop it. Unset, it says so once and merges as before.
+- **A stopped lander closes the train it opened**, and no other: its branch no longer stops the next run with exit 9.
+- **Hours in steps of three minutes** (B-237): `check:work` takes all five hour fields of a step in steps of 0.05 h, where it took quarters only. Most measured work takes 3 to 10 minutes; quarters made it up to five times too long. What passed before still passes, and sums of hours are rounded to these steps.
+- **A review that says "not ready"** is none for `check:pr-record`.
+- The local services a lander asks are in `tools/landing-service.mjs` (new, copied). Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.2.0". Skills to re-read: none. Minor.
+
 ## 18.1.0, 2026-12-29
 
 - **No instruction exists only as text** (F-173-T26): of the 88 that were open, each has a check, a check for a part and a named reader for the rest, a named reader alone, or is gone; `check:rules` counts them apart. Most are rules of `tools/check-instructions.mjs` (new), which `check:rules` runs. What breaks one today is counted per file in `docs/instruction-counts.json`; a higher count is refused, a lower one is a warning. Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.1.0". Skills to re-read: none. Minor.
