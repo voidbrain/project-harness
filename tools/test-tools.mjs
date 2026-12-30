@@ -1768,6 +1768,37 @@ test('check-backlog: step evidence and results are validated and only grow', (t)
   assert.match(removed.out, /F-001-T01: results entry 2026-12-02 "passed" is changed or removed/);
 });
 
+// B-236-T01: a branch that says an implemented step is closed, superseded or has nothing left, and leaves its status,
+// is refused; a step that becomes implemented in the branch, a line that names what is left and old lines are not.
+test('check-backlog: an implemented step whose new line says it is closed keeps its status', (t) => {
+  const dir = tmp(t);
+  git(dir, 'init', '-q', '-b', 'main');
+  cpSync(join(core, 'check-backlog.mjs'), join(dir, 'tools', 'check-backlog.mjs'));
+  const old = { date: '2026-12-01', text: 'Closed as superseded. Nothing is left to check.' };
+  const step = (status, evidence) => JSON.stringify({ id: 'F-001-T01', parent: 'F-001', status, evidence });
+  const check = (status, evidence) => {
+    write(dir, { 'docs/work/tasks/F-001-T01.json': step(status, evidence) });
+    return run(dir, 'check-backlog.mjs');
+  };
+  write(dir, { 'docs/BACKLOG.md': '# Backlog\n', 'docs/work/tasks/F-001-T01.json': step('implemented', [old]) });
+  commitAll(dir, 'step');
+  publish(t, dir);
+  assert.equal(check('implemented', [old]).code, 0, 'a line already on the base is not new');
+  const said = { date: '2026-12-02', text: 'Checked: closed as superseded. Nothing is left to check.' };
+  const refused = check('implemented', [old, said]);
+  assert.notEqual(refused.code, 0);
+  assert.match(refused.out, /F-001-T01: .*closed.*close the step.*what is left and who does it/s);
+  assert.equal(check('closed', [old, said]).code, 0, 'closing the step is the way');
+  const left = { date: '2026-12-02', text: 'The owner still has to look at the page; nothing else is left.' };
+  assert.equal(check('implemented', [old, left]).code, 0, 'a line that names what is left');
+  const plain = { date: '2026-12-02', text: 'Ran the suite.' };
+  assert.equal(check('implemented', [old, plain]).code, 0);
+  write(dir, { 'docs/work/tasks/F-001-T01.json': step('ready', []) });
+  commitAll(dir, 'reopen');
+  publish(t, dir);
+  assert.equal(check('implemented', [said]).code, 0, 'a step that becomes implemented in the branch');
+});
+
 // F-155-T06: a step's PR and landing history is the third such field: { date, text, pr?, train?, commit? }.
 test('check-backlog: step history is validated and only grows', (t) => {
   const dir = tmp(t);
