@@ -4,6 +4,22 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.5.0, 2026-12-30
+
+Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. Nothing moves or deletes a work copy that exists.
+
+- **A repair is written in eight lines** (F-173-T46): trouble, who handles it and who takes over, cause as measured, repair, if it fails, proof, looked for elsewhere, kept away by. `docs/agents/repairs.md` (new) says what each holds; `tools/repair-lines.mjs` reads them and names a line that is missing, empty or not filled in. No check asks for them yet (F-173-T55, T57, T58).
+- **Records join a train before their own checks have passed** (F-173-T45): steps, records and new notes that name their pull request, when no check of theirs has failed, no review is missing, nothing the owner said, ordered or limited changes, and another pull request of records is in the train. The train's full run is their check, and nothing merges before it is green; a check of their own that fails meanwhile, or a review that asks for changes, stops it. A rule page, a setting, an answer to a rule, a decision and a count wait for their own checks, as before.
+- **Work copies stand in one folder** (F-173-T28): `jobFolder` in `.harness.json`, by default `../jobs/<project>`, for the night script and `worktree:sweep`. The sweep still knows the jobs in `<repo>.worktrees`. Settings that cannot be read stop both; they were taken for the defaults.
+- **An error that is dropped without a word is found** (F-173-T51), in JavaScript and TypeScript: an empty `catch` with no reason beside it. What stands is counted (`lost-error`) and only goes down.
+- **A test that waits a fixed time is found** (F-173-T47), in the same way (`fixed-wait`): wait for what the test needs, with a limit.
+- **An app whose routes are not found is a finding, never 0** (F-173-T93): `pageCheck.routesIn` names the file when it is not `app.routes.ts`, and a route that is not written out in its list is named with its line (`routes-read`).
+- **A project can say that a check of the harness does not run there yet** (F-173-T97): the answer `open`, with an unfinished step, over the shared `check`. `openProcedures` rises by exactly those. A shared answer whose tool the project does not have is counted as "not here", never as checked (F-173-T98).
+- **`check:rules` reads a Python test command as it runs** (F-173-T95): its options, its paths and its folder, `working-directory` too.
+- **Three faults of 18.4.0** (F-173-T96): "left:" in small letters is read, and the refusal says what to do; a page that is built and never committed is not called gone; the upgrade notes showed a path for `guard.repositories` that a worktree reads as another place.
+- **For the harness itself**: `npm run try:release` tries a release on a copy of every project before it is tagged (F-173-T50).
+- Upgrade notes: [upgrades/18-5.md](docs/apply/upgrades/18-5.md). Skills to re-read: apply-harness. Minor.
+
 ## 18.4.0, 2026-12-30
 
 Every project copies the changed files and three new ones, and runs `node tools/check-instructions.mjs --write` once. A Claude Code session also needs the new Stop hook. Angular projects set `pageCheck` and write one browser test.

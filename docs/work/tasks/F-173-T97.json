@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-173-T97",
+  "parent": "F-173",
+  "title": "A shared check that does not run here is called open, with the step that brings it",
+  "goal": "A shared check that does not run here is called open, with the step that brings it",
+  "status": "implemented",
+  "acceptance": [
+    "In a project, an answer 'open' with an unfinished step and a reason may stand over a shared 'check' while that check does not run there: its tool is not there, CI does not run it, or its rule says that it looks at nothing",
+    "openProcedures rises by exactly those; check:rules refuses the answer once the check runs or the step is finished, and its count shows them as open",
+    "Test: tools/test-procedures.mjs, failing first in its own commit",
+    "2026-12-30, built in 18.5.0; a rule that looks at nothing says so itself (idle in tools/instruction-angular.mjs). Test: tools/test-procedures.mjs. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/procedures.mjs",
+    "tools/procedures.mjs",
+    "core/tools/check-rules.mjs",
+    "tools/check-rules.mjs",
+    "tools/test-procedures.mjs",
+    "core/docs/agents/rule-review.md",
+    "docs/agents/rule-review.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -4,11 +4,12 @@
   "parent": "F-173",
   "title": "The page check says which routes of a list it could not read",
   "goal": "No page is left out of the page check without a word",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A list of routes that holds something other than a route written out (a spread of another list, a path kept in a constant, a call) is named by pages-checked with the file and the line, instead of being passed over in silence",
     "NERV, 2026-12-30: its routes stand in web/src/app.ts, so pages-checked and axe-per-route, which look only for a file named app.routes.ts, count 0 without having looked. A project with Angular pages whose routes are not found is told so as a finding, never 0; the file can be named in pageCheck",
-    "Test: tools/test-page-check.mjs, with an invented routes file for each form, failing first"
+    "Test: tools/test-page-check.mjs, with an invented routes file for each form, failing first",
+    "2026-12-30, built in 18.5.0 as the rule routes-read, with pageCheck.routesIn. Test: tools/test-page-check.mjs. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-30, after the first independent reading of #792. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],

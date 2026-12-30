@@ -3,9 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { night } from '../core/tools/new.mjs';
 
@@ -96,4 +97,50 @@ test('the setting may start at the home folder; one that is no path, and setting
     assert.notEqual(r.status, 0, text);
     assert.match(`${r.stdout}${r.stderr}`, says);
   }
+});
+
+test('a job in the old folder <repo>.worktrees is guarded and swept as one in the new folder', (t) => {
+  const { base, root, home, git } = project(t);
+  git('clone', '-q', '--bare', root, join(base, 'origin.git'));
+  git('remote', 'add', 'origin', join(base, 'origin.git'));
+  git('fetch', '-q', 'origin');
+  const at = {};
+  for (const [id, folder, state] of [
+    ['running', 'app.worktrees', 'running'],
+    ['zero', 'app.worktrees', null],
+    ['done', 'app.worktrees', 'ended'],
+    ['running2', 'jobs/app', 'running'],
+  ]) {
+    const wt = join(base, folder, `job-${id}`);
+    git('worktree', 'add', '-q', '-b', `coding/${id}`, wt, 'origin/main');
+    at[id] = { wt, state };
+    if (id === 'zero') {
+      git('-C', wt, 'checkout', '-q', '--detach');
+      continue;
+    }
+    // a job commits well before its work reaches main
+    const when = { GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) - 60} +0000` };
+    const who = ['-c', 'user.name=t', '-c', 'user.email=t@example.com'];
+    execFileSync('git', [...who, 'commit', '-q', '--allow-empty', '-m', id], {
+      cwd: wt,
+      env: { ...process.env, ...when },
+    });
+    git('-C', wt, 'push', '-q', 'origin', 'HEAD:main'); // each starts from the one before
+    git('fetch', '-q', 'origin');
+    git('-C', wt, 'checkout', '-q', '--detach');
+  }
+  const d = new DatabaseSync(join(base, 'jobs.sqlite'));
+  d.exec(`CREATE TABLE queue_jobs(job_id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE eva_jobs(id TEXT PRIMARY KEY, state TEXT NOT NULL, started TEXT NOT NULL);`);
+  for (const [id, { state }] of Object.entries(at))
+    if (state) d.prepare('INSERT INTO queue_jobs VALUES (?, ?)').run(id, state);
+  d.exec("INSERT INTO eva_jobs VALUES ('coding-done', 'completed', '1')");
+  d.close();
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ worktreeSweep: { jobsDatabase: '../jobs.sqlite' } }));
+  const env = { ...process.env, HOME: home };
+  const r = spawnSync(process.execPath, [sweep, '--apply', '--idle', '0'], { cwd: root, env, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!existsSync(at.done.wt), r.stdout);
+  for (const id of ['running', 'running2', 'zero']) assert.ok(existsSync(at[id].wt), `${id}: ${r.stdout}`);
+  assert.match(r.stdout, /job-running .*the job database shows the job active/);
 });

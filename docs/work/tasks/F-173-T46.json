@@ -13,7 +13,8 @@
     "The owner ordered it on 29 December (\"a repair closes the door\"); this is what enforces the \"everywhere\"",
     "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
     "The eight lines are read by one reader, core/tools/repair-lines.mjs, which the checks of F-173-T55, F-173-T57 and F-173-T58 use: it names each line that is missing, empty or without what it asks. Test: tools/test-repair-lines.mjs",
-    "2026-12-30, Implemented: reader core/tools/repair-lines.mjs with tools/test-repair-lines.mjs (failing test committed first), rule in pull-requests.md, Proof wording in review.md. Left: an independent reader approves the rule; the checks of F-173-T55, T57, T58 use the reader."
+    "2026-12-30, Implemented: reader core/tools/repair-lines.mjs with tools/test-repair-lines.mjs (failing test committed first), rule in pull-requests.md, Proof wording in review.md. Left: an independent reader approves the rule; the checks of F-173-T55, T57, T58 use the reader.",
+    "2026-12-30, joined in 18.5.0: the answers for the page go to every project, \"nothing\" under \"Kept away by\" needs who judges, and a line nobody filled in is empty. Test: tools/test-repair-lines.mjs. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,10 +40,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 h left",
     "basis": "Split on 2026-12-30: 10 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 10,
     "estimateAgentHours": 2
   },

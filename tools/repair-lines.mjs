@@ -1,4 +1,4 @@
-// The eight lines of a repair (BACKLOG-RULES, "A repair closes the door"): one reader for the checks that need them.
+// The eight lines of a repair (docs/agents/repairs.md): one reader for the checks that need them.
 // readRepairLines(text) returns { lines, problems }: each line found by its label ("- Trouble: ..." or "Trouble: ..."),
 // and a problem for each line that is missing, empty or without what it asks.
 export const LABELS = [

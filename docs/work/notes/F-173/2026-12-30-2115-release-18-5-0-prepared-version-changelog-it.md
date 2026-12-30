@@ -1,0 +1,1 @@
+release 18.5.0 prepared (VERSION, CHANGELOG). It joins the drafts #794 to #799, #801 and the ready #800 and #802, and builds F-173-T93, T95, T96, T97 and T98. F-173-T99 (the guard and three more ways to save) stays a step.

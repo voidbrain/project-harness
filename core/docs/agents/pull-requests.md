@@ -15,20 +15,7 @@ Open every PR against `main`, never on another PR's branch (merging it would not
 
 A PR that changes AGENTS.md, CLAUDE.md, BACKLOG-RULES or `docs/backlog/` says "Kind of change: rule change" or "Kind of change: wording fix" in its description; a rule change waits for its behaviour run ([behaviour checks](behaviour-checks.md), "When a run is required").
 
-## A repair closes the door
-
-For every trouble (a bug record, a repair made in passing, a finding of a role, a queue that stood, a word of the owner that something is wrong) the order of the answers is: see the trouble, find the cause, repair it, look for it elsewhere (this place, other places, other projects), then think whether a permanent solution can keep it away: a check, a script, a rule, a procedure. The failing test still comes first among the commits. The PR description answers eight short lines, one each (`tools/repair-lines.mjs` reads them and names each one that is missing, empty or without what it asks):
-
-- **Trouble**: what went wrong.
-- **Who handles it**: the name of a role, never of a person, and who takes over when it does not move in its time. A trouble without a name is a hole.
-- **Cause**: as measured, not guessed; or "not known" with who looks further.
-- **Repair**: what was changed.
-- **If it fails**: how it is undone or stopped, after how many tries, and who is told.
-- **Proof**: how it will be proved, by whom and by when. The record closes with what was seen, where and when, on the thing itself (for a tool or a check, one run on the real case that failed); a green CI run alone proves only the checks it ran. A repair without a record of its own puts the proof as a note on the record the PR names.
-- **Looked for elsewhere**: the search, the places and the number found. A repair and its test that cover only the place that broke let the fault come back in another place.
-- **Kept away by**: the first of these that can do it: a check that refuses it, a script or skill that does it right, a role that sees it, a rule or a procedure with who judges; or "nothing", with why no machine can and who judges. It names a check, script, role or page that exists.
-
-In a public repository say how many projects were searched, never the names of private ones.
+A PR that repairs something answers eight short lines: [a repair closes the door](repairs.md).
 
 ## Independent review
 

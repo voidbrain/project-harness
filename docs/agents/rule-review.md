@@ -1,6 +1,6 @@
 # Rule review
 
-Read before you measure friction or consolidate rules; the agent-behaviour checks have their own page, [behaviour checks](behaviour-checks.md).
+Read before you measure friction or consolidate rules.
 
 ## What stands behind a rule
 
@@ -23,8 +23,7 @@ Read before you measure friction or consolidate rules; the agent-behaviour check
 - `{ "by": "check", "check": "tools/check-names.mjs" }`: the tool that refuses a breach. For a part, add `"rest"` ("whether …") and `"who"` judges it. A project never weakens a harness check.
 - `{ "by": "judgement", "who": "the reviewer of the pull request" }`: a named role decides.
 - `{ "by": "text", "why": "it explains a word" }`: not an instruction.
-- An instruction that nobody checks or judges is removed. `{ "by": "open", "why": "…" }` is counted by `openProcedures`, which only goes down.
-- A harness check that does not run in the project yet (its tool is not there, CI does not run it, or it says that it looks at nothing) is called open, with the unfinished step that brings it: `{ "by": "open", "step": "F-001-T02", "why": "…" }`. `openProcedures` rises by exactly those. Once the check runs, or the step is finished, `check:rules` refuses the answer. A harness answer whose tool the project does not have is counted as "not here".
+- An instruction that nobody checks or judges is removed. `{ "by": "open", "why": "…" }` is counted by `openProcedures`, which only goes down. Over a harness check that does not run here yet it names the open `"step"`, and the number rises.
 
 `tools/check-instructions.mjs` holds most of these checks; `--write` counts once what breaks a new one, or lowers (`docs/instruction-counts.json`).
 
