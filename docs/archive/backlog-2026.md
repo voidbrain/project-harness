@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 1 | 10 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 1 | 11 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
@@ -10353,6 +10353,42 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <a id="archive-week-2026-12-28"></a>
 ## Closed 2026-12-30
 
+### B-234
+
+**The tool tests leave their temporary folders on the Mac**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: tools/test-temp-folder.mjs. B-234-T01: tools/test-temp-folder.mjs, also after a failing run, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. Decided in B-234's notes: the template ships no preload, each project keeps its own.
+
+| | |
+|---|---|
+| **Issue** | `tools/test-rule-load.mjs` (lines 16, 219 and 238) makes a folder per test and leaves it behind. On 2026-12-23 the owner's Mac held 1,294 `rule-load-` folders older than two days, among about 148,000 from the tests of seven projects. |
+| **Reproduce** | Count `rule-load-*` in the temporary folder, run the test file, count again. |
+| **Check** | After the test run the temporary folder holds no new folder of ours, also when a test fails. Decided and written in the step: whether the template ships one preload for every project (one temporary folder for each test file's process, removed when it exits, as nerv:B-596 does in test/fixtures/temp-folder.ts), or each project keeps its own. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: tools/test-temp-folder.mjs. B-234-T01: tools/test-temp-folder.mjs, also after a failing run, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. Decided in B-234's notes: the template ships no preload, each project keeps its own. 2026-12-23: opened; first step B-234-T01. 2026-12-28: B-234-T01 implemented on branch coding/job-b-234-t01-e0601329. Decided: the template ships no preload; each project keeps its own (the runner and the folders a test makes differ per stack). Here `tools/temp-folder.mjs` (loaded by `test:tools` and `test:records`) makes one folder, points TMPDIR at it and removes it on exit, also after a failing test; `tools/test-temp-folder.mjs` checks it. Not yet checked: the count of `rule-load-*` folders after a CI run.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
 ### B-220
 
 **check:conventions reports an <img> whose src is filled in by a template literal**
@@ -10361,7 +10397,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #698 merged on green CI with the failing test first; the attribute check reports a fixed src and leaves one with ${ alone.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #698 merged on green CI; the attribute check reports a fixed src and leaves one with ${ alone. Test: tools/test-tools.mjs.
 
 | | |
 |---|---|
@@ -10372,7 +10408,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #698 merged on green CI with the failing test first; the attribute check reports a fixed src and leaves one with ${ alone. 2026-12-22: opened; first step B-220-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #698 merged on green CI; the attribute check reports a fixed src and leaves one with ${ alone. Test: tools/test-tools.mjs. 2026-12-22: opened; first step B-220-T01.
 
 **Estimates:** No remaining effort.
 
@@ -10397,7 +10433,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #700 and #705 merged on green CI; the planner compares a push with its previous commit and runs everything when it cannot be read.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #700 and #705 merged on green CI; the planner compares a push with its previous commit and runs everything when it cannot be read. Test: tools/test-verification.mjs.
 
 | | |
 |---|---|
@@ -10408,7 +10444,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #700 and #705 merged on green CI; the planner compares a push with its previous commit and runs everything when it cannot be read. 2026-12-22: opened; first step B-221-T01. 2026-12-22: B-221-T01 implemented on coding/b-221-t01-2d97a2ac (PR #705), test first: on a push the planner's base is the event's `before` commit; a missing or unreadable one runs everything. 2026-12-23: the review of #705 found two gaps, both fixed, tests first: the tenth merged PR was counted one push late, and a push to a topic branch lost its earlier commits.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #700 and #705 merged on green CI; the planner compares a push with its previous commit and runs everything when it cannot be read. Test: tools/test-verification.mjs. 2026-12-22: opened; first step B-221-T01. 2026-12-22: B-221-T01 implemented on coding/b-221-t01-2d97a2ac (PR #705), test first: on a push the planner's base is the event's `before` commit; a missing or unreadable one runs everything. 2026-12-23: the review of #705 found two gaps, both fixed, tests first: the tenth merged PR was counted one push late, and a push to a topic branch lost its earlier commits.
 
 **Estimates:** No remaining effort.
 
@@ -10433,7 +10469,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #702 merged on green CI; the sweep's tests keep the four kinds of unsaved work.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #702 merged on green CI; the sweep's tests keep the four kinds of unsaved work. Test: tools/test-worktree-sweep.mjs.
 
 | | |
 |---|---|
@@ -10444,7 +10480,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #702 merged on green CI; the sweep's tests keep the four kinds of unsaved work. 2026-12-22: opened; first step B-223-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #702 merged on green CI; the sweep's tests keep the four kinds of unsaved work. Test: tools/test-worktree-sweep.mjs. 2026-12-22: opened; first step B-223-T01.
 
 **Estimates:** No remaining effort.
 
@@ -10469,7 +10505,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #704 merged on green CI; a worktree with a commit made on a detached HEAD is kept with the reason.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #704 merged on green CI; a worktree with a commit made on a detached HEAD is kept with the reason. Test: tools/test-worktree-sweep.mjs.
 
 | | |
 |---|---|
@@ -10480,7 +10516,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #704 merged on green CI; a worktree with a commit made on a detached HEAD is kept with the reason. 2026-12-22: opened; first step B-224-T01. 2026-12-22: release 14.14.0 prepared (VERSION, CHANGELOG; PR #708).
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #704 merged on green CI; a worktree with a commit made on a detached HEAD is kept with the reason. Test: tools/test-worktree-sweep.mjs. 2026-12-22: opened; first step B-224-T01. 2026-12-22: release 14.14.0 prepared (VERSION, CHANGELOG; PR #708).
 
 **Estimates:** No remaining effort.
 
@@ -10505,7 +10541,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #707 merged on green CI; the sentences match the tools and check:template passes.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #707 merged on green CI; the sentences match the tools and check:template passes. No test: the fault was in the words of a page, which no test reads.
 
 | | |
 |---|---|
@@ -10516,7 +10552,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #707 merged on green CI; the sentences match the tools and check:template passes. 2026-12-22: opened; first step B-226-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #707 merged on green CI; the sentences match the tools and check:template passes. No test: the fault was in the words of a page, which no test reads. 2026-12-22: opened; first step B-226-T01.
 
 **Estimates:** No remaining effort.
 
@@ -10541,7 +10577,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #714 merged with green CI and an approved review, released in 14.15.0; reviews of different inputs merge without a conflict.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #714 merged with green CI and an approved review, released in 14.15.0; reviews of different inputs merge without a conflict. Test: tools/test-enforcement.mjs.
 
 | | |
 |---|---|
@@ -10552,7 +10588,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #714 merged with green CI and an approved review, released in 14.15.0; reviews of different inputs merge without a conflict. 2026-12-23: opened; first step B-227-T01. 2026-12-23: release 14.15.0 prepared (VERSION, CHANGELOG, upgrade notes; the README result starts on 1 February 2027)
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #714 merged with green CI and an approved review, released in 14.15.0; reviews of different inputs merge without a conflict. Test: tools/test-enforcement.mjs. 2026-12-23: opened; first step B-227-T01. 2026-12-23: release 14.15.0 prepared (VERSION, CHANGELOG, upgrade notes; the README result starts on 1 February 2027)
 
 **Estimates:** No remaining effort.
 
@@ -10577,7 +10613,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #716 merged with green CI and an approved review, released in 14.15.0; rule-review.md names the short usage command.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #716 merged with green CI and an approved review, released in 14.15.0; rule-review.md names the short usage command. Test: tools/test-work-usage.mjs.
 
 | | |
 |---|---|
@@ -10588,7 +10624,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #716 merged with green CI and an approved review, released in 14.15.0; rule-review.md names the short usage command. 2026-12-23: opened; first step B-228-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #716 merged with green CI and an approved review, released in 14.15.0; rule-review.md names the short usage command. Test: tools/test-work-usage.mjs. 2026-12-23: opened; first step B-228-T01.
 
 **Estimates:** No remaining effort.
 
@@ -10613,7 +10649,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #718 merged with green CI and an approved review, released in 14.15.0; the guide and the solution page name the components list.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #718 merged with green CI and an approved review, released in 14.15.0; the guide and the solution page name the components list. No test: the fault was in the words of a page, which no test reads.
 
 | | |
 |---|---|
@@ -10624,7 +10660,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #718 merged with green CI and an approved review, released in 14.15.0; the guide and the solution page name the components list. 2026-12-23: opened; first step B-232-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #718 merged with green CI and an approved review, released in 14.15.0; the guide and the solution page name the components list. No test: the fault was in the words of a page, which no test reads. 2026-12-23: opened; first step B-232-T01.
 
 **Estimates:** No remaining effort.
 
@@ -10649,7 +10685,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #720 merged with green CI and an approved review, released in 14.15.0; no file of .harness is tracked and the folder is ignored.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #720 merged with green CI and an approved review, released in 14.15.0; no file of .harness is tracked and the folder is ignored. No test: one file was tracked by mistake; it is removed and ignored.
 
 | | |
 |---|---|
@@ -10660,7 +10696,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #720 merged with green CI and an approved review, released in 14.15.0; no file of .harness is tracked and the folder is ignored. 2026-12-23: opened; first step B-233-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #720 merged with green CI and an approved review, released in 14.15.0; no file of .harness is tracked and the folder is ignored. No test: one file was tracked by mistake; it is removed and ignored. 2026-12-23: opened; first step B-233-T01.
 
 **Estimates:** No remaining effort.
 
@@ -10685,7 +10721,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #728 merged with green CI and an approved review, released in 14.16.0; an install that another worktree links to is kept.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #728 merged with green CI and an approved review, released in 14.16.0; an install that another worktree links to is kept. Test: tools/test-worktree-sweep.mjs.
 
 | | |
 |---|---|
@@ -10696,7 +10732,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #728 merged with green CI and an approved review, released in 14.16.0; an install that another worktree links to is kept. 2026-12-27: 235
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #728 merged with green CI and an approved review, released in 14.16.0; an install that another worktree links to is kept. Test: tools/test-worktree-sweep.mjs. 2026-12-27: 235
 
 **Estimates:** No remaining effort.
 
@@ -10721,7 +10757,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #717, #719 and #720 merged with green CI and approved reviews, released in 14.15.0; the reading path has a budget, a reviewer gets the short diff, work:tasks asks for a filter.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #717, #719 and #720 merged with green CI and approved reviews, released in 14.15.0; the reading path has a budget, a reviewer gets the short diff, work:tasks asks for a filter.
 
 | | |
 |---|---|
@@ -10732,7 +10768,7 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #717, #719 and #720 merged with green CI and approved reviews, released in 14.15.0; the reading path has a budget, a reviewer gets the short diff, work:tasks asks for a filter. 2026-12-23: opened; first step F-169-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30, on main e9ab591e: #717, #719 and #720 merged with green CI and approved reviews, released in 14.15.0; the reading path has a budget, a reviewer gets the short diff, work:tasks asks for a filter. 2026-12-23: opened; first step F-169-T01.
 
 **Estimates:** No remaining effort.
 
