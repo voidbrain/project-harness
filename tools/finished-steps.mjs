@@ -2,7 +2,7 @@
 // branch adds or changes. Copied from the project harness `core/tools/`.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 
 // The newest dated acceptance line is the step's evidence.
 // ctx.exists(path): is it a file of the repository; ctx.parentArchived: the record is closed into docs/archive.
@@ -50,16 +50,19 @@ export function finishedStepMistakes(t, ctx = {}) {
   }
   return found;
 }
-// The steps this branch adds or changes, against the merge base; every step when there is no base to compare.
+// The steps this branch adds or changes, against the merge base: committed, not committed and new. Every step when git
+// cannot say. Two questions for all steps together: one for each took 90 seconds in a project with many.
 function changedSteps(root, config, tasks) {
-  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   const base = git('merge-base', 'HEAD', 'origin/main');
   if (base.status !== 0 || !base.stdout.trim()) return tasks;
-  return tasks.filter((t) => {
-    const path = `${config.tasks}/${t.id}.json`;
-    const was = git('show', `${base.stdout.trim()}:${path}`);
-    return was.status !== 0 || was.stdout !== readFileSync(join(root, path), 'utf8');
-  });
+  const lists = [
+    git('diff', '--name-only', '--no-renames', '--relative', '-z', base.stdout.trim(), '--', config.tasks),
+    git('ls-files', '--others', '-z', '--', config.tasks),
+  ];
+  if (lists.some((l) => l.status !== 0)) return tasks;
+  const changed = new Set(lists.flatMap((l) => l.stdout.split('\0')));
+  return tasks.filter((t) => changed.has(posix.join(config.tasks, `${t.id}.json`)));
 }
 function finishedStepErrors(root, config, tasks) {
   const archiveDir = join(root, 'docs/archive');
