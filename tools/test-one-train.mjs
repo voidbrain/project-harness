@@ -4,9 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { plainRecords } from '../core/tools/landing-service.mjs';
-import { listed, pending, setup, step } from './merge-train-fixture.mjs';
+import { edited, listed, note, pending, setup, step } from './merge-train-fixture.mjs';
 
-const doc = (n) => ({ [`docs/work/tasks/F-001-T0${n}.json`]: step(n) });
+const doc = note;
 const records = { 7: doc(7), 8: doc(8) };
 const waiting = { statusCheckRollup: pending };
 const green = { statusCheckRollup: [{ name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' }] };
@@ -100,9 +100,27 @@ test('merge-when-green: a lone unchecked record takes no place in a train from a
   assert.equal(f.log().at(-1), 'merge 7');
 });
 
+test('merge-when-green: a changed step joins unchecked when only what is allowed changed in it', (t) => {
+  const path = 'docs/work/tasks/F-001-T01.json';
+  const was = { ...step(1), status: 'planned', acceptance: ['It is built'], prs: [{ pr: 1, note: 'recorded' }] };
+  const prs = [...was.prs, { pr: 8, note: 'recorded' }];
+  for (const [now, joins] of [
+    [{ ...was, status: 'closed', prs }, true],
+    [{ ...was, status: 'closed', prs, acceptance: ['It is half built'] }, false],
+  ]) {
+    const branches = { 7: note(7), 8: { [path]: now } };
+    const f = setup(t, branches, { files: { [path]: was } });
+    f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting) }, [], [], {
+      files: { ...listed({ 7: note(7) }), 8: [edited(path, was, now)] },
+    });
+    f.run(['7', '8'], f.dir, joins ? 20000 : 4000);
+    assert.deepEqual(f.log(), joins ? ['create 101 train/7-8 Merge train: #7, #8', 'merge 101'] : []);
+  }
+});
+
 // -------------------------------------------------------------------------------- what is a record, and nothing else is
 const added = (lines) => `@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join('\n')}`;
-const file = (filename, lines = ['"pr": 7'], more = {}) => ({
+const file = (filename, lines = ['Built in #7.'], more = {}) => ({
   filename,
   status: 'added',
   additions: lines.length,
@@ -110,37 +128,118 @@ const file = (filename, lines = ['"pr": 7'], more = {}) => ({
   patch: added(lines),
   ...more,
 });
-/** A changed step: the lines that go and the lines that come. */
-const changed = (minus, plus, more = {}) => ({
-  filename: 'docs/work/tasks/F-001-T01.json',
-  status: 'modified',
-  additions: plus.length,
-  deletions: minus.length,
-  patch: `@@ -4,3 +4,3 @@\n   "parent": "F-001",\n${[...minus.map((l) => `-${l}`), ...plus.map((l) => `+${l}`)].join('\n')}`,
-  ...more,
-});
-const plain = (...files) => plainRecords((pr, page) => (page === 1 ? files : []))('7');
+const built = file('docs/work/notes/F-001/2026-12-30-1200-built.md');
+const texts = new Map();
+/** A changed JSON file, whose new text GitHub gives for the head. */
+const changed = (path, before, after, more = {}) => {
+  const f = { ...edited(path, before, after), ...more };
+  texts.set(f, typeof after === 'string' ? after : `${JSON.stringify(after, null, 2)}\n`);
+  return f;
+};
+const HEAD = 'a'.repeat(40);
+const plain = (...files) =>
+  plainRecords(
+    (pr, page) => (page === 1 ? files : []),
+    (at) => {
+      const f = files.find((x) => at === `${x.filename}?ref=${HEAD}`);
+      return JSON.stringify({ encoding: 'base64', content: Buffer.from(texts.get(f)).toString('base64') });
+    },
+  )('7', HEAD);
+const TASK = 'docs/work/tasks/F-001-T01.json';
+const base = {
+  version: 1,
+  id: 'F-001-T01',
+  title: 'A step',
+  status: 'planned',
+  acceptance: [
+    'The door closes. Test: tools/test-a.mjs',
+    'It is built in way B',
+    '2026-12-29: "blue, not green", said in the chat',
+  ],
+  dependsOn: ['F-001-T02'],
+  resources: ['src/a.mjs'],
+  privacy: 'local only',
+  effort: { size: 'small', estimate: '1.5 h agent', reviewed: '2026-12-29', agentHours: 1.5, ownerHours: 1 },
+  category: 'code',
+  prs: [{ pr: 3, note: 'recorded' }],
+};
+const prs = [...base.prs, { pr: 7, note: 'recorded' }];
+/** Whether a pull request with this change of a step, which also names the pull request, is a record. */
+const step7 = (change, more) => plain(changed(TASK, base, { ...base, prs, ...change }, more));
 
-test('steps, records and new notes that name their pull request are records', () => {
-  for (const files of [
-    [file('docs/work/tasks/F-001-T01.json')],
-    [file('docs/work/records/F-001.json'), file('docs/work/tasks/F-001-T01.json')],
-    [file('docs/work/notes/F-001/2026-12-30-1200-built.md', ['Built in #7.'])],
-    [changed(['  "status": "planned",'], ['  "status": "closed",', '  "prs": [{ "pr": 7 }]'])],
-    // what the generator writes in every step
-    [
-      file('docs/work/tasks/F-001-T01.json', [
-        '"pr": 7',
-        '    "Material scope growth or effort increase goes to the owner before adoption"',
-        '  "privacy": "Neutral content only",',
-      ]),
-    ],
+test('the allowed changes of a step, a review date of a record and a new note are records', () => {
+  const line = "2026-12-30, built and tested; the lander's run is the check.";
+  for (const change of [
+    {},
+    { status: 'closed' },
+    { prs: base.prs, history: [{ date: '2026-12-30', text: 'landed', train: 7 }] },
+    { effort: { ...base.effort, agentHours: 0, estimate: '0 h left' } },
+    { acceptance: [...base.acceptance, line] },
+    { status: 'implemented', acceptance: [...base.acceptance, line, line], effort: { ...base.effort, agentHours: 0 } },
   ])
-    assert.equal(plain(...files), true, JSON.stringify(files));
+    assert.equal(step7(change), true, JSON.stringify(change));
+  assert.equal(plain(built), true);
+  const record = { version: 1, id: 'F-001', title: 'A record', priority: 'P1', reviewed: '2026-12-29' };
+  const at = (change) => plain(built, changed('docs/work/records/F-001.json', record, { ...record, ...change }));
+  assert.equal(at({ reviewed: '2026-12-30' }), true);
+  for (const change of [{ title: 'Another' }, { priority: 'P3' }, { reviewed: 'never' }, { status: 'closed' }])
+    assert.equal(at(change), false, JSON.stringify(change));
 });
 
-test('a rule, a setting, an answer to a rule, a decision, a count and the archive are none', () => {
-  const step = file('docs/work/tasks/F-001-T01.json');
+test('an acceptance line deleted waits for its own checks', () => {
+  assert.equal(step7({ acceptance: base.acceptance.slice(1) }), false);
+  assert.equal(step7({ acceptance: base.acceptance.slice(0, -1) }), false);
+});
+test('dependsOn emptied waits for its own checks', () => assert.equal(step7({ dependsOn: [] }), false));
+test('resources widened wait for their own checks', () => assert.equal(step7({ resources: ['src/**'] }), false));
+test('a changed category waits for its own checks', () => assert.equal(step7({ category: 'docs' }), false));
+test('"way B" turned into "way A" waits for its own checks', () => {
+  assert.equal(step7({ acceptance: base.acceptance.map((l) => l.replace('way B', 'way A')) }), false);
+});
+test('a dated quotation in other words waits for its own checks', () => {
+  assert.equal(step7({ acceptance: base.acceptance.map((l) => l.replace('blue, not green', 'green')) }), false);
+});
+
+test('every other change of a step waits for its own checks', () => {
+  const add = (l) => ({ acceptance: [...base.acceptance, l] });
+  const effort = (change) => ({ effort: { ...base.effort, ...change } });
+  for (const change of [
+    { title: 'Another' },
+    { privacy: 'any' },
+    { runner: 'local' },
+    { category: undefined },
+    { status: undefined },
+    { status: 5 },
+    // a line that has no date, comes before the others, quotes, or speaks of the owner
+    add('It may also be green'),
+    { acceptance: ['2026-12-30, first', ...base.acceptance] },
+    add('2026-12-30: "green"'),
+    add('2026-12-30: “green”'),
+    add('2026-12-30: «green»'),
+    add("2026-12-30: 'green' it is"),
+    add('2026-12-30: ‘green’'),
+    add('2026-12-30: the owner said green'),
+    add(['2026-12-30']),
+    // hours that go to another number, and the other fields beside them
+    effort({ agentHours: 1 }),
+    effort({ agentHours: 9 }),
+    effort({ ownerHours: 0 }),
+    effort({ estimate: '9 h agent' }),
+    effort({ size: 'large' }),
+    { effort: {} },
+    // a landing entry changed, taken away, with another field, or with a quotation
+    { prs: [{ pr: 7, note: 'recorded' }] },
+    { prs: [{ pr: 3, note: 'other' }, prs[1]] },
+    { prs: [...base.prs, { pr: 7, note: 'recorded', acceptance: 'none' }] },
+    { prs: [...base.prs, { pr: 7, note: 'as he said: "green"' }] },
+    { prs: [...prs, 'F-001'] },
+    { prs: {} },
+    { history: [{ date: 'today', text: 'landed' }] },
+  ])
+    assert.equal(step7(change), false, JSON.stringify(change));
+});
+
+test('a rule, a setting, an answer to a rule, a decision, a count, the archive and a new step are none', () => {
   for (const path of [
     'AGENTS.md',
     'CLAUDE.md',
@@ -157,66 +256,63 @@ test('a rule, a setting, an answer to a rule, a decision, a count and the archiv
     'docs/decisions/prices.md',
     'docs/archive/backlog-2026.md',
     'docs/work/layout.json',
+    'docs/work/tasks/F-001-T01.json',
+    'docs/work/records/F-001.json',
     'docs/work/records/F-001.md',
     'docs/work/tasks/run.mjs',
     'docs/work/tasks/../../../AGENTS.md',
-    'src/docs/work/tasks/F-001-T01.json',
+    'src/docs/work/notes/F-001/a.md',
     'tools/a.mjs',
   ]) {
-    assert.equal(plain(step, file(path)), false, path);
+    assert.equal(plain(built, file(path)), false, path);
     assert.equal(plain(file(path)), false, path);
   }
   assert.equal(plain(), false, 'no file');
-});
-
-test("a change of the owner's words, order or limits is none", () => {
-  const names = '  "prs": [{ "pr": 7 }]';
-  for (const [minus, plus] of [
-    [['    "Owner 2026-12-30: \\"blue\\"",'], [names]],
-    [['    "Owner 2026-12-30: \\"blue\\"",'], ['    "Owner 2026-12-30: \\"red\\"",', names]],
-    [[], ['    "The owner said yes",', names]],
-    [['    "ownerKind": "decision",'], [names]],
-    [['    "ownerHours": 1,'], ['    "ownerHours": 0,', names]],
-    [['  "ownerLink": "docs/a.md",'], [names]],
-    [['  "humanAction": "Decision",'], ['  "humanAction": "No",', names]],
-    [['  "priority": "P1",'], ['  "priority": "P3",', names]],
-    [['  "privacy": "local only",'], ['  "privacy": "any",', names]],
-    [['  "runner": "local",'], [names]],
-    [['  "notBefore": "2027-01-02",'], [names]],
-    // the generator's own sentence may come with a new step, never go from one
-    [['    "Material scope growth or effort increase goes to the owner before adoption"'], [names]],
-  ])
-    assert.equal(plain(changed(minus, plus)), false, JSON.stringify([minus, plus]));
-  assert.equal(plain(file('docs/work/tasks/F-001-T01.json', ['"pr": 7', '"Owner: \\"blue\\""'])), false);
-  assert.equal(plain(file('docs/work/notes/F-001/a.md', ['#7: the owner wants blue.'])), false);
+  for (const said of ['the owner wants blue.', '"blue" it is.'])
+    assert.equal(plain(file('docs/work/notes/F-001/a.md', [`#7: ${said}`])), false, said);
 });
 
 test('what GitHub does not show whole, moves, deletes or leaves without its number is none', () => {
-  const path = 'docs/work/tasks/F-001-T01.json';
+  const path = built.filename;
   for (const one of [
     file(path, undefined, { patch: undefined }),
     file(path, undefined, { additions: 9 }),
     file(path, undefined, { deletions: 1 }),
-    file(path, undefined, { status: 'renamed', previous_filename: 'docs/work/tasks/F-001-T02.json' }),
-    file(path, undefined, { status: 'renamed', previous_filename: 'AGENTS.md' }),
+    file(path, undefined, { status: 'renamed', previous_filename: 'docs/work/notes/F-001/b.md' }),
     file(path, undefined, { previous_filename: 'AGENTS.md' }),
     file(path, undefined, { status: 'removed' }),
+    file(path, undefined, { status: 'modified' }),
     file(path, undefined, { status: undefined }),
-    file(path, ['"pr": 70']),
-    file(path, ['"see other/shop#7"']),
-    // where check:pr-record would not find it: a sentence in a step, a number in a note, a record's own file
-    file(path, ['"Built in #7"']),
-    file('docs/work/notes/F-001/a.md', ['"pr": 7']),
-    file('docs/work/records/F-001.json', ['"pr": 7']),
-    changed(['  "prs": [{ "pr": 7 }]'], ['  "status": "closed"']),
-    { ...file('docs/work/notes/F-001/a.md', ['#7']), status: 'modified' },
+    file(path, ['Built in #70.']),
+    file(path, ['see other/shop#7']),
+    file(path, ['the "pr": 7']),
   ])
     assert.equal(plain(one), false, JSON.stringify(one));
+  for (const more of [{ patch: undefined }, { deletions: 9 }, { previous_filename: 'docs/work/tasks/F-001-T02.json' }])
+    assert.equal(step7({ status: 'closed' }, more), false, JSON.stringify(more));
+  // where check:pr-record would not find it: no entry added, or only a sentence with the number
+  assert.equal(step7({ prs: base.prs, status: 'closed' }), false);
+  assert.equal(step7({ prs: base.prs, ...{ acceptance: [...base.acceptance, '2026-12-30, built in #7'] } }), false);
   assert.throws(() =>
     plainRecords(() => {
       throw Error('HTTP 502');
-    })('7'),
+    })('7', HEAD),
   );
+});
+
+test('a step whose text says a field twice, or does not fit its patch, waits for its own checks', () => {
+  const now = `${JSON.stringify({ ...base, prs }, null, 2)}\n`;
+  const twice = now.replace('  "status"', '  "acceptance": [],\n  "status"');
+  assert.equal(plain(changed(TASK, base, twice)), false);
+  const f = changed(TASK, base, now);
+  texts.set(f, now.replace('way B', 'way A'));
+  let joined = false;
+  try {
+    joined = plain(f);
+  } catch {
+    // doubt is a no: the lander reads an error as one
+  }
+  assert.equal(joined, false);
 });
 
 test('merge-when-green: a check of its own that fails, or a review that asks for changes, stops the train of an unchecked record', (t) => {

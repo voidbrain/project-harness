@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { listed, setup, until, write, step } from './merge-train-fixture.mjs';
+import { listed, note, setup, until, write } from './merge-train-fixture.mjs';
 
 // F-173-T31 (NERV:F-191-T26): with .harness.json landing.mergeCheck set, the lander asks that local service of every PR just
 // before it merges it. A no, or no answer, keeps the PR out (exit 6) and the others land. `no` maps a PR to its reason,
@@ -118,8 +118,7 @@ test('merge-when-green: an approval that ends while the train runs keeps that PR
 });
 
 test('merge-when-green: records whose approval is missing wait for their own checks; approved ones do not (F-173-T45)', async (t) => {
-  const doc = (n) => ({ [`docs/work/tasks/F-001-T0${n}.json`]: step(n) });
-  const branches = { 7: doc(7), 8: doc(8), 9: doc(9) };
+  const branches = { 7: note(7), 8: note(8), 9: note(9) };
   const f = setup(t, branches);
   const waiting = { statusCheckRollup: [{ name: 'check', status: 'IN_PROGRESS', conclusion: '' }] };
   const files = listed(branches);

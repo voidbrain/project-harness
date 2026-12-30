@@ -53,14 +53,33 @@ export const write = (dir, files) => {
 
 /** A step as a branch writes it, naming its pull request. */
 export const step = (n) => ({ version: 1, id: `F-001-T0${n}`, status: 'implemented', prs: [{ pr: n }] });
+/** A new note that names its pull request: a record that joins a train unchecked. */
+export const note = (n) => ({ [`docs/work/notes/F-001/2026-12-30-120${n}-built.md`]: `Built in #${n}.\n` });
+const asText = (v) => (typeof v === 'string' ? v : `${JSON.stringify(v, null, 2)}\n`);
+/** A file that changed from `before` to `after`, as GitHub lists it: the patch is git's own. */
+export const edited = (filename, before, after) => {
+  const at = mkdtempSync(join(tmpdir(), 'edited-'));
+  try {
+    write(at, { before: asText(before), after: asText(after) });
+    const r = spawnSync('git', ['diff', '--no-index', '--no-color', 'before', 'after'], {
+      cwd: at,
+      env,
+      encoding: 'utf8',
+    });
+    const patch = r.stdout.slice(r.stdout.indexOf('@@ ')).replace(/\n$/, '');
+    const count = (c) => patch.split('\n').filter((l) => l[0] === c).length;
+    return { filename, status: 'modified', additions: count('+'), deletions: count('-'), patch };
+  } finally {
+    rmSync(at, { recursive: true, force: true });
+  }
+};
 /** The changed files of each branch as GitHub lists them: every one is new. */
 export const listed = (branches) =>
   Object.fromEntries(
     Object.entries(branches).map(([n, files]) => [
       n,
       Object.entries(files).map(([filename, content]) => {
-        const text = typeof content === 'string' ? content : `${JSON.stringify(content, null, 2)}\n`;
-        const lines = text.replace(/\n$/, '').split('\n');
+        const lines = asText(content).replace(/\n$/, '').split('\n');
         const patch = `@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join('\n')}`;
         return { filename, status: 'added', additions: lines.length, deletions: 0, patch };
       }),
@@ -108,6 +127,9 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   if (!st.settings) { process.stderr.write('gh: Not Found (HTTP 404)'); process.exit(1); }
   const text = typeof st.settings === 'string' ? st.settings : JSON.stringify(st.settings);
   console.log(JSON.stringify({ encoding: 'base64', content: Buffer.from(text).toString('base64') }));
+} else if (a[0] === 'api' && a[1].includes('/contents/docs/')) {
+  const [, path, sha] = /contents\\/(.*)\\?ref=(\\w+)$/.exec(a[1]);
+  console.log(JSON.stringify({ encoding: 'base64', content: Buffer.from(rgit('show', sha + ':' + path)).toString('base64') }));
 } else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+$/.test(a[1])) {
   // run 5 is CI's; any other is another workflow's; run 9 cannot be read
   const id = a[1].split('/').pop();
