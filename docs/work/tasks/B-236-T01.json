@@ -4,7 +4,7 @@
   "parent": "B-236",
   "title": "check:backlog refuses a branch that says a step is closed and leaves its status",
   "goal": "What a step's evidence says and its status agree before the merge",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: a step implemented on the base gets a dated line with \"closed\", \"superseded\" or \"nothing is left\" and keeps its status; the check names the step and says to close it or to write what is left and who does it",
     "Not refused: a step that becomes implemented in the same branch, a line that names what is left, and lines that were on the base already",
@@ -30,8 +30,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1

@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "18.2.0: a lander asks its merge check just before each merge, and closes its own train when it is stopped",
   "goal": "No pull request merges after its approval ended, and a stopped lander leaves no train behind",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Asked by NERV:F-191-T26. With .harness.json landing.mergeCheck (a local http URL) on the base branch, the lander asks it of every pull request before it builds a train and just before each merge, with the head it would merge; what is not a yes for that head keeps the pull request out with exit 6 and the reason, and the others land. Settings that cannot be read stop it, and a run that asks nobody says so once. Test: tools/test-merge-check.mjs",
     "Stopped (SIGINT, SIGTERM, once or twice), the lander closes the train it opened itself and deletes its branch, and touches no other. Test: tools/test-merge-check.mjs",
@@ -37,8 +37,8 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 2

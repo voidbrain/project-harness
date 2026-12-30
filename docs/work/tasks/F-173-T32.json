@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "The first pull request of a new project can be green",
   "goal": "A new project starts without a red check that nobody can turn green yet",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-30 in the first project that adopted 18.0.1 from nothing: check:switches fails until main is protected, main can be protected only after the check has run once, and check:rules refuses the continue-on-error that docs/apply/write-ci.md advises for this",
     "The template says one way that works: check:switches in a job of its own, which is not a required check until the owner has switched the protection on; the project that found it does so",
@@ -31,8 +31,8 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1.5

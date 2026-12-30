@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "A review dated with the local day is not lost after midnight",
   "goal": "A review made between midnight here and midnight UTC counts",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-30 at 00:30 local time: a review file dated with the local day is in the future for the tools, which work in UTC, and check:freshness ignores it with a warning",
     "A date at most one day ahead counts, or the tool that writes the file gives it the day; a date further ahead still fails; a failing test first",
@@ -28,8 +28,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 0.5
