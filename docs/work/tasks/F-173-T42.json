@@ -11,7 +11,9 @@
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/landing-service.mjs", "core/tools/merge-when-green.mjs", "tools/test-merge-check.mjs"
+    "core/tools/landing-service.mjs",
+    "core/tools/merge-when-green.mjs",
+    "tools/test-merge-check.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -32,7 +34,12 @@
     "baselineAgentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 773,
+      "note": "opened by NERV from coding/f-173-t42-dc7745e7"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
