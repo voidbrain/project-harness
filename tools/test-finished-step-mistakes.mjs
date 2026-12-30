@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { delimiter, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { finishedStepMistakes, checkWorkItems, migrateLedger, renderLedger } from '../core/tools/work-items.mjs';
 
@@ -105,7 +106,8 @@ test('an open step whose parent record is archived is refused', () => {
   assert.deepEqual(mistakes(step({ status: 'ready' }, '2026-12-30: planned.'), { parentArchived: false }), []);
 });
 
-test('check:work refuses a step with such a mistake and passes one without', (t) => {
+/** An invented project with the record F-001: `put` writes one of its steps with this newest line. */
+function project(t) {
   const root = mkdtempSync(join(tmpdir(), 'finished step '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const write = (p, v) => {
@@ -143,17 +145,81 @@ test('check:work refuses a step with such a mistake and passes one without', (t)
     validation: ['v'],
     escalation: ['e'],
   };
-  const put = (line) => {
-    write('docs/work/tasks/F-001-T01.json', {
+  const put = (line, id = 'F-001-T01') => {
+    write(`docs/work/tasks/${id}.json`, {
       ...base,
+      id,
       status: 'implemented',
       acceptance: ['Observable', line],
       effort: { size: 'small', estimate: '0 h left', basis: 'Fixture', reviewed: '2026-12-30', agentHours: 0 },
     });
     write('docs/BACKLOG.md', renderLedger(root, config));
   };
+  return { root, write, put };
+}
+
+test('check:work refuses a step with such a mistake and passes one without', (t) => {
+  const { root, put } = project(t);
   put('2026-12-30: Left: the docs page.');
   assert.throws(() => checkWorkItems(root), /F-001-T01/);
   put('2026-12-30, built. Left: CI');
   assert.doesNotThrow(() => checkWorkItems(root));
+});
+
+/** The step ids check:work refuses, and how many git processes it started. */
+function judged(t, root) {
+  const bin = mkdtempSync(join(tmpdir(), 'counted git '));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  const log = join(bin, 'calls'),
+    was = process.env.PATH;
+  writeFileSync(log, '');
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\necho "$1" >> '${log}'\nPATH='${was}' exec git "$@"\n`, { mode: 0o755 });
+  process.env.PATH = `${bin}${delimiter}${was}`;
+  let said = '';
+  try {
+    checkWorkItems(root);
+  } catch (e) {
+    said = e.message;
+  } finally {
+    process.env.PATH = was;
+  }
+  const ids = [...new Set(said.match(/F-001-T\d+/g))].sort();
+  return { ids, calls: readFileSync(log, 'utf8').split('\n').filter(Boolean).length };
+}
+const WRONG = '2026-12-30: Left: the docs page.';
+/** A project whose `main` holds these steps, each with a mistake. */
+function published(t, count) {
+  const made = project(t);
+  const ids = Array.from({ length: count }, (_, i) => `F-001-T${String(i + 1).padStart(2, '0')}`);
+  for (const id of ids) made.put(WRONG, id);
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
+      cwd: made.root,
+      stdio: 'ignore',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'main');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  return { ...made, git };
+}
+
+test('only the steps a branch adds or changes are judged: committed, staged, not committed and new', (t) => {
+  const { root, put, git } = published(t, 5);
+  assert.deepEqual(judged(t, root).ids, []);
+  put(`${WRONG} Also a picture.`, 'F-001-T01');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'one');
+  put(`${WRONG} Also a picture.`, 'F-001-T02');
+  git('add', '-A');
+  put(`${WRONG} Also a picture.`, 'F-001-T03');
+  put(WRONG, 'F-001-T06');
+  assert.deepEqual(judged(t, root).ids, ['F-001-T01', 'F-001-T02', 'F-001-T03', 'F-001-T06']);
+});
+
+test('check:work starts no git process for each step', (t) => {
+  const few = judged(t, published(t, 2).root).calls,
+    many = judged(t, published(t, 40).root).calls;
+  assert.equal(many, few);
 });
