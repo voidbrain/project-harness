@@ -154,3 +154,26 @@ export const landingServices = ({ repo, every, settings, handed }) => {
   };
   return { nextRound, refusals, checkOf, toHand: () => Object.fromEntries(checks) };
 };
+
+/** GitHub's merge queue, asked through the lander's `gh`. */
+export const mergeQueue = ({ gh, owner, name }) => ({
+  /** Whether the PR's base branch has a merge queue and whether the PR is in it; throws when GitHub does not answer. */
+  queueOf: (pr) => {
+    const query =
+      'query($owner:String!,$repo:String!,$n:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$n){id isMergeQueueEnabled isInMergeQueue}}}';
+    const about = ['-F', `owner=${owner}`, '-F', `repo=${name}`, '-F', `n=${pr}`];
+    const q = JSON.parse(gh('api', 'graphql', '-f', `query=${query}`, ...about))?.data?.repository?.pullRequest;
+    if (typeof q?.isMergeQueueEnabled !== 'boolean') throw Error('no merge queue answer');
+    return q;
+  },
+  /** F-173-T42: takes the PR of a queueOf answer out of the queue; says whether that worked. */
+  takeOut: (q) => {
+    const mutation = 'mutation($id:ID!){dequeuePullRequest(input:{id:$id}){mergeQueueEntry{id}}}';
+    try {
+      gh('api', 'graphql', '-f', `query=${mutation}`, '-f', `id=${q.id}`);
+      return 'taken out of the merge queue';
+    } catch (e) {
+      return `still in the merge queue (taking it out failed: ${String(e.stderr || e.message).trim()})`;
+    }
+  },
+});

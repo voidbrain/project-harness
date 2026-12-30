@@ -1482,7 +1482,7 @@ test('check-freshness: estimate drift in closed steps asks for a re-estimation (
     const dir = freshProject(t, {
       stamp: { workItems: { ...workItems, ...(estimation === undefined ? {} : { estimation }) } },
     });
-    cpSync(join(core, 'work-items.mjs'), join(dir, 'tools', 'work-items.mjs'));
+    for (const f of ['finished-steps.mjs', 'work-items.mjs']) cpSync(join(core, f), join(dir, 'tools', f));
     const files = {
       'docs/work/layout.json': { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'B' }, { records: 'F' }] },
       'docs/work/records/F-001.md': '### F-001\n\nFeature\n',

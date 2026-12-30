@@ -1,5 +1,5 @@
 {
-  "version": "18.3.0",
+  "version": "18.4.0",
   "open": 0,
   "safety": [
     "ee0e8b53",
@@ -276,6 +276,11 @@
       "rule": "Read whenever you change a record (its effort is reassessed when scope, dependen",
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
+    },
+    "88380c10": {
+      "rule": "The settings are `pageCheck` in `.harness.json`, never a changed copy; `check:rules`",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     },
     "563e21ca": {
       "rule": "- **One heavy local run per machine.** Run a test suite, a build or a browser ru",
@@ -1712,6 +1717,11 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
+    "568c622d": {
+      "rule": "A page names what exists: a path, a link, an npm run script; a changed one updates its page",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
+    },
     "1337ca63": {
       "rule": "An optional `order` in `.solution.json` names a coordinator JSON file (for examp",
       "by": "check",
@@ -2591,7 +2601,7 @@
       "by": "text",
       "why": "Page introduction stating the reading trigger and move history from steps.md."
     },
-    "a534566e": {
+    "61de4721": {
       "rule": "Adopt with `workItems.featurePlans: true` alongside source-owned work items. At",
       "by": "judgement",
       "who": "the owner, asked once"
@@ -3332,6 +3342,21 @@
       "rule": "All worktrees of a repository share one `git stash`: its newest entry may be ano",
       "by": "check",
       "check": "tools/guard.mjs"
+    },
+    "1e2fe08b": {
+      "rule": "- Every page passes the page check, `tools/page-check.mjs` (F-173-T48), in the b",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
+    },
+    "af9cb65a": {
+      "rule": "`tools/page-check.mjs` opens each route in the browser suite and fails on what a",
+      "by": "judgement",
+      "who": "the reviewer of the pull request, who did not build it"
+    },
+    "8f7c4e90": {
+      "rule": "A route with a parameter is listed with a value (`/orders/7` for `orders/:id`). ",
+      "by": "text",
+      "why": "Explains the settings that tools/page-check.mjs itself refuses when they are wrong, and what it cannot see."
     }
   }
 }

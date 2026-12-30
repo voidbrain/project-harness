@@ -258,7 +258,8 @@ test('F-173: a folder the project holds fixed is not edited, switched or pulled 
   const { dir, lane, call } = shared(t);
   const live = join(dirname(dir), 'live');
   git(dir, 'clone', '-q', dir, live);
-  write(dir, { '.harness.json': JSON.stringify({ guard: { fixedFolders: [live] } }) });
+  // the folders beside the project belong to its solution (F-173-T44), so the fixed folder alone decides here
+  write(dir, { '.harness.json': JSON.stringify({ guard: { fixedFolders: [live], repositories: [dirname(dir)] } }) });
   const edit = (path, extra = {}) =>
     guard(dir, ['claude'], JSON.stringify({ tool_name: 'Edit', cwd: lane, tool_input: { file_path: path } }), extra);
   const refused = edit(join(live, 'src/new.ts'));

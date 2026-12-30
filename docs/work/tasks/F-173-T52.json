@@ -12,7 +12,8 @@
     "Outside services, models and libraries that the project needs have a small look once a week; one that changed or stopped is a finding",
     "What leaves the machine, and what is hidden in a picture, is part of check:private",
     "Every project has its update file for packages; packages nobody uses are named",
-    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "2026-12-30, Built on the branch coding/f-173-t52-f0f49aae as 19.0.0, and left out of 18.4.0: with it every project has to write its lists by hand before its checks pass, so it is a major release of its own"
   ],
   "dependsOn": [],
   "resources": [

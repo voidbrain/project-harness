@@ -4,13 +4,16 @@
   "parent": "F-173",
   "title": "The merge check is asked again when GitHub's merge queue merges",
   "goal": "With a merge queue too, no pull request merges after its approval ended",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "In a repository with a merge queue the lander asks landing.mergeCheck when it queues a pull request; when the answer changes while it waits there, the lander takes it out of the queue and says why. Test: tools/test-merge-check.mjs"
+    "In a repository with a merge queue the lander asks landing.mergeCheck when it queues a pull request; when the answer changes while it waits there, the lander takes it out of the queue and says why. Test: tools/test-merge-check.mjs",
+    "2026-12-30, built, test first, on branch coding/f-173-t42-dc7745e7. The dequeuePullRequest mutation ran only against the fake gh, not against GitHub's merge queue."
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/landing-service.mjs", "core/tools/merge-when-green.mjs", "tools/test-merge-check.mjs"
+    "core/tools/landing-service.mjs",
+    "core/tools/merge-when-green.mjs",
+    "tools/test-merge-check.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -24,13 +27,23 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 773,
+      "note": "opened by NERV from coding/f-173-t42-dc7745e7"
+    },
+    {
+      "pr": 792,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

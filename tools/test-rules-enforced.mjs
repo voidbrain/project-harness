@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ruleId } from '../core/tools/check-rules.mjs';
-import { CI, ON, SAFETY, WAITS, agents, check, judged, names, stamp, step } from './rules-fixture.mjs';
+import { CI, ON, SAFETY, WAITS, agents, check, judged, names, stamp, step, PACKAGE } from './rules-fixture.mjs';
 
 test('a rule with a check that CI runs, and a test that shows the refusal, passes', (t) => {
   const r = check(t, { entry: names });
@@ -73,6 +73,63 @@ test('a check that does not exist, or that no test has seen refusing, is refused
     check(t, { entry: { ...names, proof: 'tools/check-lost.mjs' } }).out,
     /tools\/check-lost\.mjs never runs in CI/,
   );
+});
+
+test('a pytest file is a proof when a package script CI runs reaches it, and not when nothing runs it', (t) => {
+  const proof = 'api/tests/test_names.py';
+  const scripts = (extra) => JSON.stringify({ scripts: { ...PACKAGE.scripts, ...extra } });
+  const ci = CI + '      - run: npm run test:py\n';
+  const files = (script) => ({
+    [proof]: '',
+    'package.json': scripts(script),
+    '.github/workflows/ci.yml': ci,
+  });
+  const entry = { ...names, proof };
+  assert.equal(check(t, { entry, files: files({ 'test:py': 'python -m pytest api' }) }).code, 0);
+  assert.equal(check(t, { entry, files: files({ 'test:py': `pytest ${proof}` }) }).code, 0);
+  assert.equal(check(t, { entry, files: files({ 'test:py': 'pytest' }) }).code, 0);
+  const lost = check(t, { entry, files: files({ 'test:py': 'pytest other' }) });
+  assert.match(lost.out, /api\/tests\/test_names\.py never runs in CI/);
+  assert.match(check(t, { entry, files: { [proof]: '' } }).out, /never runs in CI/);
+  // a Python file that is no test is no proof
+  assert.match(
+    check(t, { entry: { ...names, proof: 'api/names.py' }, files: { 'api/names.py': '' } }).out,
+    /a check is no proof of itself/,
+  );
+});
+
+test('a pytest or unittest command in a CI step is a proof too; naming pytest without a run of tests is not', (t) => {
+  const proof = 'api/tests/test_names.py';
+  const entry = { ...names, proof };
+  const step = (run) => ({ [proof]: '', '.github/workflows/ci.yml': `${CI}      - run: ${run}\n` });
+  const script = (run) => ({
+    ...step('npm run test:py'),
+    'package.json': JSON.stringify({ scripts: { ...PACKAGE.scripts, 'test:py': run } }),
+  });
+  for (const run of [
+    'pytest',
+    'pytest api',
+    `pytest -q ${proof}`,
+    'python -m pytest api',
+    'python3 -m unittest api/tests/test_names.py',
+    '.venv/bin/pytest api',
+    'uv run pytest api',
+    'poetry run python -m pytest api',
+    'coverage run -m pytest api',
+  ])
+    for (const files of [step(run), script(run)]) assert.equal(check(t, { entry, files }).code, 0, run);
+  for (const run of [
+    'pip install pytest',
+    'python -m pip install pytest',
+    'uv pip install pytest',
+    'uv add pytest',
+    'pytest --version',
+    'pytest --collect-only api',
+    'pytest other',
+    'pytest api || true',
+  ])
+    for (const files of [step(run), script(run)])
+      assert.match(check(t, { entry, files }).out, /test_names\.py never runs in CI/, run);
 });
 
 test('a check behind a setting is refused where the project lacks the setting', (t) => {
