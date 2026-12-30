@@ -249,7 +249,7 @@
     "core/tools/tighter.mjs": "16e531291ded7e53",
     "core/tools/usage-launch.mjs": "f4e77eca2eedddad",
     "core/tools/verification.mjs": "a86aeae795cd2685",
-    "core/tools/work-items.mjs": "1a3dabf1efaa0b94",
+    "core/tools/work-items.mjs": "b5d63db840bac0ae",
     "core/tools/work-usage.mjs": "af7b04ac96c464a4",
     "core/tools/worktree-sweep.mjs": "dcf2931cea78046b"
   },
