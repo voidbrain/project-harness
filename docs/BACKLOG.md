@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 82.25 h across 50 open steps of 11 features and 9 other records. Generated from the task files.
+**Remaining effort:** 82 h across 49 open steps of 10 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -912,58 +912,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-30 |
 | Verification | Pending |
 | Reviewed | 2026-12-30 |
-
-</details>
-
----
-
-### <a id="f-149"></a>[✨ F-149](#top)
-
-**2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-149-T05 — Second weekly audit within the rule-load budgets (Planned).
-
-| | |
-|---|---|
-| **Issue** | Three improvement proposals from the 2026-12-15 full audit, each in the Notes' proposals block with its value, cost, risk and success criterion. All three accepted by the owner on 2026-12-15 (F-149-T01); each is built in its own step with tests: F-149-T02, F-149-T03, F-149-T04. |
-| **Reproduce** | Evidence in docs/audits/2026-12-15-full-harness.md: 42 of 130 CI runs since 2026-12-08 failed, about 40 of them on the 'PR names itself' step of a PR's first run; the ledger header stayed on 7e6582c while 59 PRs merged; check:rule-load went from within budgets to 3 over in a day (F-148). |
-| **Check** | F-149-T01: the owner accepts, declines or postpones each proposal; each decision is recorded in the proposals block with its date and words; an accepted one becomes its own step with tests before any change. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-149-t05"></a>F-149-T05 — Second weekly audit within the rule-load budgets | — | 0 h | 0.25 h | Planned | later-checks | 🤖 | PR #734 opened by NERV from coding/f-149-t05-2d4e3ebe; PR #742 built |
-| 🟢 Small | **Total** | — | 0 h (0 of 5 steps recorded) | 0.25 h | 4 of 5 completed | | | |
-
-<details><summary>Done steps (4)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-149-t01"></a>F-149-T01 — Owner decides the three audit proposals | — | 0 h | Completed | PR #579 recorded |
-| — | <a id="f-149-t02"></a>F-149-T02 — Cancel a PR's superseded CI run (template first) | — | 0 h | Completed | PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 |
-| — | <a id="f-149-t03"></a>F-149-T03 — Generate this repository's ledger header from the reconciliation log | — | 0 h | Completed | PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 |
-| — | <a id="f-149-t04"></a>F-149-T04 — Make check:rule-load fail in this repository's CI | — | 0 h | Completed | PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-149.md) · [Notes](work/notes/F-149/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-149-T01: PR #579 recorded · F-149-T02: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 · F-149-T03: PR #579 recorded; PR #583 recorded; PR #636 closing sweep 2026-12-21; PR #674 closing sweep 2026-12-22 · F-149-T04: PR #579 recorded; PR #601 recorded; PR #604 derived closing 2026-12-17 · F-149-T05: PR #734 opened by NERV from coding/f-149-t05-2d4e3ebe; PR #742 built. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-15 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
 
 </details>
 
