@@ -231,7 +231,7 @@
     "core/tools/instruction-pages.mjs": "b07119340fff00f1",
     "core/tools/instruction-records.mjs": "a8261edcee803988",
     "core/tools/instruction-tests.mjs": "9bf7177f5dcd8555",
-    "core/tools/landing-service.mjs": "9f284c09d4ace490",
+    "core/tools/landing-service.mjs": "17aa76ec51f6690f",
     "core/tools/lcov-summary.mjs": "5050284f724cf088",
     "core/tools/left-processes.mjs": "3df3390c6d067851",
     "core/tools/maintenance.mjs": "a8684561605c1d1e",

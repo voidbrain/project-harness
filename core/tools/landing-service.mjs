@@ -91,6 +91,8 @@ export const recordsReader = (list) => (pr) => {
     files.every((f) => [f.filename, f.previous_filename ?? f.filename].every((path) => RECORDS_ONLY.test(path)))
   );
 };
+/** What joins a train unchecked: today every records-only path. */
+export const plainRecords = recordsReader;
 /** Whether an open PR may go on a train (never a fork's) as records alone, read once per head; doubt is a no. */
 export const joiner = (changesOnlyRecords) => {
   const read = new Map();

@@ -51,6 +51,22 @@ export const write = (dir, files) => {
   }
 };
 
+/** A step as a branch writes it, naming its pull request. */
+export const step = (n) => ({ version: 1, id: `F-001-T0${n}`, status: 'implemented', prs: [{ pr: n }] });
+/** The changed files of each branch as GitHub lists them: every one is new. */
+export const listed = (branches) =>
+  Object.fromEntries(
+    Object.entries(branches).map(([n, files]) => [
+      n,
+      Object.entries(files).map(([filename, content]) => {
+        const text = typeof content === 'string' ? content : `${JSON.stringify(content, null, 2)}\n`;
+        const lines = text.replace(/\n$/, '').split('\n');
+        const patch = `@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join('\n')}`;
+        return { filename, status: 'added', additions: lines.length, deletions: 0, patch };
+      }),
+    ]),
+  );
+
 /** The lander with the file it imports, into a project's tools/. */
 export const copyLander = (dir) => {
   for (const file of ['merge-when-green.mjs', 'landing-service.mjs'])
@@ -254,6 +270,7 @@ export const setup = (t, branches, { views = false, files = {} } = {}) => {
     baseRefName: 'main',
     title: `change ${n}`,
     statusCheckRollup: green,
+    reviewDecision: '',
     ...extra,
   });
   const state = (prs, broken = [], unmarked = [], more = {}) =>
