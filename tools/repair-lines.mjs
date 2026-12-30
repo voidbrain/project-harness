@@ -23,10 +23,8 @@ const ASKS = {
   Proof: [[/\bby\b/i, 'by whom and by when (the word "by")']],
   'Looked for elsewhere': [[/\d|\b(none|zero|no other)\b/i, 'the number found (a figure, or "none")']],
   'Kept away by': [
-    [
-      /^(?!nothing\b)|\b(why|because|no machine|cannot|can't)\b/i,
-      'why no machine can, and who judges, when it says "nothing"',
-    ],
+    [/^(?!nothing\b)|\b(why|because|no machine|cannot|can't)\b/i, 'why no machine can, when it says "nothing"'],
+    [/^(?!nothing\b)|\bjudges?\b/i, 'who judges, when it says "nothing"'],
     [
       /^nothing\b|\b(check|script|skill|role|rule|procedure|page)\b/i,
       'what names it: a check, script, skill, role, rule or procedure',
@@ -34,12 +32,22 @@ const ASKS = {
   ],
 };
 
+// what a form holds before somebody fills it in
+const EMPTY = /^(?:[\s.…?–-]*|(?:todo|tbd|n\/a)[\s.]*)$/i;
+
 export function readRepairLines(text) {
   const lines = {};
-  for (const raw of String(text).split(/\r?\n/)) {
+  let open = null; // the label whose text may go on in the next line
+  for (const raw of String(text)
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .split(/\r?\n/)) {
     const m = raw.match(/^\s*(?:[-*]\s+)?(?:\*\*)?([A-Za-z][A-Za-z ]*?)(?:\*\*)?:(?:\*\*)?\s*(.*)$/);
     const label = m && LABELS.find((l) => l.toLowerCase() === m[1].trim().toLowerCase());
-    if (label && !(label in lines)) lines[label] = m[2].trim();
+    if (label) {
+      open = label in lines ? null : label;
+      if (open) lines[label] = m[2].trim();
+    } else if (!raw.trim() || /^\s*(?:[-*]\s|#)/.test(raw)) open = null;
+    else if (open) lines[open] = `${lines[open]} ${raw.trim()}`.trim();
   }
   const problems = [];
   for (const label of LABELS) {
@@ -47,7 +55,7 @@ export function readRepairLines(text) {
       problems.push(`${label}: line missing`);
       continue;
     }
-    if (!lines[label]) {
+    if (EMPTY.test(lines[label])) {
       problems.push(`${label}: line empty`);
       continue;
     }

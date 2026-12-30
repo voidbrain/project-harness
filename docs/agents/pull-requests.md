@@ -26,7 +26,7 @@ For every trouble (a bug record, a repair made in passing, a finding of a role, 
 - **Looked for elsewhere**: the search, the places and the number found. A repair and its test that cover only the place that broke let the fault come back in another place.
 - **Kept away by**: the first of these that can do it: a check that refuses it, a script or skill that does it right, a role that sees it, a rule or a procedure with who judges; or "nothing", with why no machine can and who judges. It names a check, script, role or page that exists.
 
-This repository is public: say how many projects were searched, never the names of private ones.
+In a public repository say how many projects were searched, never the names of private ones.
 
 ## Independent review
 

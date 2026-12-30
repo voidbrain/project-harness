@@ -195,13 +195,6 @@
       "by": "text",
       "why": "Introductory explanation of the procedure discovery index's role and its relationship to AGENTS.md and authoritative procedures."
     },
-    "12706376": {
-      "rule": "4. Choose the supported state using the lifecycle legend. Implemented means requ",
-      "by": "check",
-      "check": "tools/check-instructions.mjs",
-      "rest": "whether the state is the one that the evidence supports",
-      "who": "the agent that does the work, and the reviewer after it"
-    },
     "18348359": {
       "rule": "For each material choice record:",
       "by": "text",
@@ -276,6 +269,13 @@
       "rule": "Read whenever you change a record (its effort is reassessed when scope, dependen",
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
+    },
+    "e4f2235b": {
+      "rule": "4. Choose the supported state using the lifecycle legend. Implemented means requ",
+      "by": "check",
+      "check": "tools/check-instructions.mjs",
+      "rest": "whether the state is the one that the evidence supports",
+      "who": "the agent that does the work, and the reviewer after it"
     },
     "88380c10": {
       "rule": "The settings are `pageCheck` in `.harness.json`, never a changed copy; `check:rules`",
@@ -3364,6 +3364,56 @@
       "check": "tools/check-instructions.mjs",
       "rest": "whether a wait behind a name of its own, or in another form, is a fixed one",
       "who": "the agent that writes the test, and the reviewer after it"
+    },
+    "c9d304fe": {
+      "rule": "For every trouble (a bug record, a repair made in passing, a finding of a role, a queue t",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request, reading its eight lines (tools/repair-lines.mjs names a missing one)"
+    },
+    "072f927e": {
+      "rule": "- **Trouble**: what went wrong.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "d219dd90": {
+      "rule": "- **Who handles it**: the name of a role, never of a person, and who takes over when it does no",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "3a6b37c8": {
+      "rule": "- **Cause**: as measured, not guessed; or \"not known\" with who looks further.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "e6aa95de": {
+      "rule": "- **Repair**: what was changed.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "4ddecea8": {
+      "rule": "- **If it fails**: how it is undone or stopped, after how many tries, and who is told.",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "b27ff8c0": {
+      "rule": "- **Proof**: how it will be proved, by whom and by when. The record closes with what was seen, w",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "c9025dbd": {
+      "rule": "- **Looked for elsewhere**: the search, the places and the number found. A repair and its test t",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "1d44f1b1": {
+      "rule": "- **Kept away by**: the first of these that can do it: a check that refuses it, a script or skil",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "7ba016c8": {
+      "rule": "In a public repository say how many projects were searched, never the names of pr",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
     }
   }
 }
