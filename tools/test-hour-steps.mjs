@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { migrateLedger, taskCatalog } from '../core/tools/work-items.mjs';
+import { checkWorkItems, effortTotals, migrateLedger, renderLedger, taskCatalog } from '../core/tools/work-items.mjs';
 
 const config = {
   enabled: true,
@@ -17,7 +17,8 @@ const config = {
   viewsReason: 'Fixture',
 };
 
-test('a step can take three minutes: every hour field takes steps of 0.05 h, and nothing finer', (t) => {
+/** A project with one record, F-001, and `step(n, effort)` that writes its n-th step. */
+const project = (t, settings = config) => {
   const root = mkdtempSync(join(tmpdir(), 'harness hour steps '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const put = (path, value) => {
@@ -28,14 +29,15 @@ test('a step can take three minutes: every hour field takes steps of 0.05 h, and
     'docs/BACKLOG.md',
     '# Work\n\n<!-- recap:start -->\n<!-- recap:end -->\n\n## Features\n\n### F-001\n\nFeature\n\n---\n\n',
   );
-  put('.harness.json', { workItems: config });
+  put('.harness.json', { workItems: settings });
   const profile = { id: 'one', model: 'invented', status: 'candidate', capabilities: ['bounded-edit'], evidence: [] };
   put(config.profiles, { version: 1, profiles: [profile] });
   migrateLedger(root, config);
-  const refused = (extra) => {
-    put('docs/work/tasks/F-001-T01.json', {
+  const step = (n, effort) => {
+    const id = `F-001-T${String(n).padStart(2, '0')}`;
+    put(`docs/work/tasks/${id}.json`, {
       version: 1,
-      id: 'F-001-T01',
+      id,
       parent: 'F-001',
       title: 'One bounded change',
       goal: 'An invented goal',
@@ -47,8 +49,17 @@ test('a step can take three minutes: every hour field takes steps of 0.05 h, and
       privacy: 'none',
       validation: ['npm test'],
       escalation: ['Escalate'],
-      effort: { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-29', agentHours: 1, ...extra },
+      effort: { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-29', agentHours: 1, ...effort },
     });
+    return id;
+  };
+  return { root, put, step };
+};
+
+test('a step can take three minutes: every hour field takes steps of 0.05 h, and nothing finer', (t) => {
+  const { root, step } = project(t);
+  const refused = (extra) => {
+    step(1, extra);
     try {
       taskCatalog(root, config);
       return null;
@@ -66,4 +77,40 @@ test('a step can take three minutes: every hour field takes steps of 0.05 h, and
   }
   // Days stay quarters.
   assert.match(refused({ agentHours: undefined, days: 0.05 }) ?? 'taken', /Invalid task effort/);
+});
+
+test('hours that add up to a whole number are that number: totals, the size of a record, and done plus left', (t) => {
+  const keys = ['agentHours', 'ownerHours', 'baselineAgentHours', 'actualAgentHours'];
+  const totals = ['remainingAgentHours', 'remainingOwnerHours', 'baselineAgentHours', 'actualAgentHours'];
+  for (const [n, h] of [
+    [20, 0.05],
+    [10, 0.1],
+    [40, 0.1],
+    [160, 0.05],
+    [3, 0.05],
+  ]) {
+    const effort = Object.fromEntries(keys.map((k) => [k, h]));
+    const sum = effortTotals(Array.from({ length: n }, () => ({ status: 'planned', effort })));
+    for (const k of totals) assert.equal(sum[k], Math.round(n * h * 20) / 20, `${n} times ${h}: ${k}`);
+  }
+  const planned = { ...config, featurePlans: true };
+  const { root, put, step } = project(t, planned);
+  // sixty steps of 0.1 h and forty of 0.05 h are 8 h: Large, not more
+  for (let n = 1; n <= 99; n += 1) step(n, { agentHours: n <= 60 ? 0.1 : n === 99 ? 0.1 : 0.05 });
+  assert.match(renderLedger(root, planned), /\| 🔴 Large \| \*\*Total\*\* \|/);
+  // what is done and what is left make the estimate, never more than it
+  let at = 0;
+  for (let a = 1; a <= 60 && at < 98; a += 1)
+    for (let b = 1; b <= 60 && at < 98; b += 1)
+      if (a / 20 + b / 20 > (a + b) / 20)
+        step((at += 1), {
+          agentHours: a / 20,
+          actualAgentHours: b / 20,
+          actualSource: 'measured',
+          estimateAgentHours: (a + b) / 20,
+        });
+  assert.equal(at, 98);
+  const over = step(99, { agentHours: 1, actualAgentHours: 0.05, actualSource: 'measured', estimateAgentHours: 1 });
+  put('docs/BACKLOG.md', renderLedger(root, planned));
+  assert.deepEqual(checkWorkItems(root).staleEstimates, [over]);
 });

@@ -9,6 +9,8 @@
 // checks green after that many views of it (B-152); `turn` (PR → [views, change]) changes a PR after that many views;
 // `settings` is the base branch's .harness.json ('error': GitHub does not answer; unset: no such file) and `files`
 // (PR → changed files, as GitHub lists them) what a PR changes (B-206).
+// `gone`: a file that goes when a train opens.
+// `slowClose`: closing a PR takes two seconds, and is logged when it begins.
 // `churn` (PR → views) gives a PR a new head with running checks at each view, then green ones after that many (B-184).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -115,10 +117,15 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   st.prs[n] = { train: members, state: 'OPEN', mergeable: 'MERGEABLE', isDraft: false, headRefName: opt('--head'),
     baseRefName: 'main', title: opt('--title'), statusCheckRollup: check(!members.some((m) => st.broken.includes(m))),
     createdHead: rgit('rev-parse', 'refs/heads/' + opt('--head')) };
+  if (st.gone) fs.rmSync(st.gone, { force: true });
   for (const [m, change] of Object.entries(st.mid ?? {})) Object.assign(st.prs[m], change);
   save();
   console.log('https://github.com/octocat/hello-world/pull/' + n);
 } else if (a[1] === 'close') {
+  if (st.slowClose) {
+    fs.appendFileSync(d + '/closing', a[2] + '\\n');
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000);
+  }
   log('close ' + a[2] + ' ' + a.slice(3).join(' '));
   st.prs[a[2]].state = 'CLOSED';
   if (a.includes('--delete-branch')) rgit('update-ref', '-d', 'refs/heads/' + st.prs[a[2]].headRefName);
@@ -252,8 +259,9 @@ export const setup = (t, branches, { views = false, files = {} } = {}) => {
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
   };
   /** A lander left running (killed when the test ends); `out()` is what it printed so far. */
-  const start = (args, cwd = dir) => {
-    const c = spawn(process.execPath, [join(dir, 'tools/merge-when-green.mjs'), ...args], { cwd, env: runEnv });
+  const start = (args, cwd = dir, options = {}) => {
+    const lander = [join(dir, 'tools/merge-when-green.mjs'), ...args];
+    const c = spawn(process.execPath, lander, { cwd, env: runEnv, ...options });
     let out = '';
     c.stdout.on('data', (b) => (out += b));
     c.stderr.on('data', (b) => (out += b));
