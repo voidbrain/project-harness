@@ -123,7 +123,8 @@ const json = (path) => {
   }
 };
 
-const TEST_FILE = /(?:^|\/)(?:tests?|e2e|specs?|__tests__)\/|[._-](?:test|spec|browser|e2e)\.|(?:^|\/)test-/i;
+const TEST_FILE =
+  /(?:^|\/)(?:tests?|e2e|specs?|__tests__)\/|[._-](?:test|spec|browser|e2e)\.|(?:^|\/)test-|(?:^|\/)test_[^/]*\.py$|_test\.py$/i;
 const FINISHED = ['implemented', 'verified', 'closed'];
 /** A reason or a name in words, not a mark that fills the field. */
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
@@ -178,6 +179,14 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   const runs = (path) => {
     if (path in scripts) return names.has(path);
     if (run.includes(path)) return true;
+    // a pytest or unittest command that names a folder above the file, or no path at all
+    if (/\.py$/.test(path))
+      for (const line of run.split('\n')) {
+        if (!/\b(?:pytest|py\.test|unittest)\b/.test(line)) continue;
+        const paths = line.replace(/^.*?\b(?:pytest|py\.test|unittest)\b/, '').match(/(?<![\w./-])[\w./]+/g) ?? [];
+        if (!paths.length || paths.some((a) => a === '.' || path.startsWith(`${a.replace(/^\.\/|\/$/g, '')}/`)))
+          return true;
+      }
     const patterns = [...run.matchAll(/[\w./-]*\*[\w./*-]*/g)].map(([p]) => p.replace(/^\.\//, ''));
     const glob = (p) =>
       new RegExp(
