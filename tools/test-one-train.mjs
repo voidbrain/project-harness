@@ -124,7 +124,7 @@ const plain = (...files) => plainRecords((pr, page) => (page === 1 ? files : [])
 test('steps, records and new notes that name their pull request are records', () => {
   for (const files of [
     [file('docs/work/tasks/F-001-T01.json')],
-    [file('docs/work/records/F-001.json')],
+    [file('docs/work/records/F-001.json'), file('docs/work/tasks/F-001-T01.json')],
     [file('docs/work/notes/F-001/2026-12-30-1200-built.md', ['Built in #7.'])],
     [changed(['  "status": "planned",'], ['  "status": "closed",', '  "prs": [{ "pr": 7 }]'])],
     // what the generator writes in every step
@@ -204,6 +204,10 @@ test('what GitHub does not show whole, moves, deletes or leaves without its numb
     file(path, undefined, { status: undefined }),
     file(path, ['"pr": 70']),
     file(path, ['"see other/shop#7"']),
+    // where check:pr-record would not find it: a sentence in a step, a number in a note, a record's own file
+    file(path, ['"Built in #7"']),
+    file('docs/work/notes/F-001/a.md', ['"pr": 7']),
+    file('docs/work/records/F-001.json', ['"pr": 7']),
     changed(['  "prs": [{ "pr": 7 }]'], ['  "status": "closed"']),
     { ...file('docs/work/notes/F-001/a.md', ['#7']), status: 'modified' },
   ])
