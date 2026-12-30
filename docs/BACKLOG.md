@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 68.25 h agent + 0.75 h owner across 40 open steps of 10 features and 7 other records. Generated from the task files.
+**Remaining effort:** 78.75 h agent + 0.75 h owner across 46 open steps of 11 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 28 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 38 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-173-T02 — A rule with nothing behind it fails (Implemented; verification pending).
 
@@ -44,7 +44,11 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t35"></a>F-173-T35 — A CI workflow for a project of the core stack | — | 0 h | 1 h | Planned | rules-enforced | PR #753 planned |
 | 🟢 Small | <a id="f-173-t36"></a>F-173-T36 — A review dated with the local day is not lost after midnight | — | 0 h | 0.5 h | Planned | rules-enforced | PR #753 planned |
 | 🟢 Small | <a id="f-173-t37"></a>F-173-T37 — check:rules knows Python tests | — | 0 h | 1 h | Planned | rules-enforced | PR #753 planned |
-| 🟣 Very large | **Total** | 14 h (6 of 33 steps) | 0 h (0 of 33 steps recorded) | 28 h | 21 of 33 completed | | |
+| 🟡 Medium | <a id="f-173-t38"></a>F-173-T38 — One form of acceptance line that a script can close by, written by new.mjs and asked by check:work | — | 0 h | 3 h | Planned | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t39"></a>F-173-T39 — check:work refuses the mistakes a reader found in 93 finished steps | — | 0 h | 4 h | Planned | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t40"></a>F-173-T40 — Whoever closes the last open step of a record decides on the record in the same change | — | 0 h | 2 h | Planned | rules-enforced | PR #754 recorded |
+| 🟢 Small | <a id="f-173-t41"></a>F-173-T41 — work:close asks at once for the test and the review that check:rules asks for later, and a title with "test:" is not taken for them | — | 0 h | 1 h | Planned | rules-enforced | PR #754 recorded |
+| 🟣 Very large | **Total** | 14 h (6 of 37 steps) | 0 h (0 of 37 steps recorded) | 38 h | 21 of 37 completed | | |
 
 <details><summary>Done steps (21)</summary>
 
@@ -81,204 +85,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned · F-173-T27: PR #749 built; PR #755 read on main · F-173-T32: PR #753 planned · F-173-T33: PR #753 planned · F-173-T34: PR #753 planned · F-173-T35: PR #753 planned · F-173-T36: PR #753 planned · F-173-T37: PR #753 planned. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned · F-173-T27: PR #749 built; PR #755 read on main · F-173-T32: PR #753 planned · F-173-T33: PR #753 planned · F-173-T34: PR #753 planned · F-173-T35: PR #753 planned · F-173-T36: PR #753 planned · F-173-T37: PR #753 planned · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
 | Verification | Pending |
 | Reviewed | 2026-12-29 |
-
-</details>
-
----
-
-### <a id="b-221"></a>[🐞 B-221](#top)
-
-**On a push to main the groups planner finds no changed files and selects nothing**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | tools/verification.mjs at the groups level compares HEAD with origin/main. On a push to main both are the same commit, so no file has changed, and while the full-run evidence is recent no group is selected. A PR landed on its own partial run then gets no tests on main. Found in the review of nerv#2452: the last seven finished main runs of 2026-12-22 skipped every test job. The records level is not affected: a push runs everything there. |
-| **Reproduce** | With recent full-run evidence, run the planner with --github-output on a push whose merge changed a source file: groups is empty. |
-| **Check** | On a push the planner compares with the push's previous commit and selects the groups the merged change touches; a records-only merge starts no suite; a previous commit that cannot be read runs everything. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-221-t01"></a>B-221-T01 — On a push, compare with the push's previous commit (failing test first) | — | 0 h | Completed | PR #700 recorded; PR #705 opened by NERV; PR #723 derived closing 2026-12-24 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-221.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-221-T01: PR #700 recorded; PR #705 opened by NERV; PR #723 derived closing 2026-12-24. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-224"></a>[🐞 B-224](#top)
-
-**The sweep removes a landed worktree that made a commit with HEAD detached, and with it the only name of that commit**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | On a landed branch an agent runs git switch --detach, commits and switches back. The worktree is clean, its branch is on main, so the sweep removes it once idle; only that worktree's HEAD log named the commit, so git then lists it as unreachable and deletes it later. Rare. Found and reproduced by the review of #702 at 0ece5724. |
-| **Reproduce** | In a landed worktree: git switch --detach, commit, git switch back, then worktree-sweep --apply --idle 0: it prints merged: removed, and git fsck lists the commit as unreachable. |
-| **Check** | A worktree whose HEAD log has a commit made with HEAD detached that no branch, remote branch or tag holds is kept with the reason; an amended or rebased commit, unreachable in every normal lane, does not keep one; a landed job worktree still goes. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-224-t01"></a>B-224-T01 — Keep a worktree whose HEAD log alone names a commit made detached (failing test first) | — | 0 h | Completed | PR #704 recorded; PR #723 derived closing 2026-12-24 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-224.md) · [Notes](work/notes/B-224/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-224-T01: PR #704 recorded; PR #723 derived closing 2026-12-24. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-227"></a>[🐞 B-227](#top)
-
-**The maintenance review is one file, so parallel harness PRs conflict on it and their CI stops**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | docs/agents/maintenance-review.json holds the review time, one hash per input (73 inputs) and every outcome, and the check compares the whole set. Each PR that changes one input rewrites the file, so two such PRs conflict or invalidate each other even when they touch different inputs. Merges replayed since 2026-12-16: 26 of 203 conflicted, 21 of them on this file. PR runs of CI in the same week: 24 of 48 failures stopped at 'Required maintenance evidence'. 19 commits changed nothing but this file. Found by the 2026-12-23 architecture review. |
-| **Reproduce** | On two branches from main change two different files of maintenance.inputs, record a review on each with node tools/maintenance.mjs review, then merge one into the other: docs/agents/maintenance-review.json conflicts, and after taking either side node tools/maintenance.mjs check fails. |
-| **Check** | Two PRs that change and review different inputs merge in any order without a conflict, and the check passes on the result. A changed input nobody reviewed, a changed policy, an outcome without evidence and a review older than reviewDays still fail, each with a test. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 4 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-227-t01"></a>B-227-T01 — Keep each review as its own file and check each input against the reviews (failing test first) | 4 h | 0 h | Completed | PR #712 recorded; PR #713 recorded; PR #714 recorded; PR #722 release 14.15.0 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-227.md) · [Notes](work/notes/B-227/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-227-T01: PR #712 recorded; PR #713 recorded; PR #714 recorded; PR #722 release 14.15.0. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
-
-</details>
-
----
-
-### <a id="b-235"></a>[🐞 B-235](#top)
-
-**One worktree with a linked install stops the whole worktree sweep**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Worktrees on a short disk share one install through a link (ln -s ../a/node_modules). The sweep frees a's install while b links to it, then fails on b: it reads the time of a link whose target has just gone, throws, and ends with exit code 1. Every worktree after b keeps its installs, and b is left without one. A worktree that disappears during the scan stops the sweep the same way. |
-| **Reproduce** | In a repository with worktrees a and b, both clean, pushed and idle, make b's node_modules a link to a's; node tools/worktree-sweep.mjs --apply --idle 0 ends with ENOENT. The dry run ends well. |
-| **Check** | a keeps its install while b links to it, with the reason; a link without a target or a worktree that went away stops nothing; the other worktrees are swept. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-235-t01"></a>B-235-T01 — The sweep keeps an install that another worktree links to, and goes on when one cannot be judged | 1 h | 0 h | Completed | PR #728 recorded; PR #730 release 14.16.0 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-235.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-235-T01: PR #728 recorded; PR #730 release 14.16.0. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-27 |
-| Verification | Pending |
-| Reviewed | 2026-12-27 |
 
 </details>
 
@@ -331,9 +143,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: all steps closed; verify and close the record.
+💻 **→** Next: F-166-T02 — Show the guard refusing a merge in a new Claude Code session (Planned).
 
 | | |
 |---|---|
@@ -343,9 +155,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
-|---|---|---|---|---|---|:---:|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-166-t02"></a>F-166-T02 — Show the guard refusing a merge in a new Claude Code session | — | 0 h | 0.25 h | Planned | templates-and-rules | 🤖 | PR #754 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h | 1 of 2 completed | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -362,7 +175,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-166-T01: PR #692 recorded; PR #744 built; PR #752 read and closed. — |
+| PR / evidence | Steps: F-166-T01: PR #692 recorded; PR #744 built; PR #752 read and closed · F-166-T02: PR #754 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -418,56 +231,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-169"></a>[✨ F-169](#top)
-
-**An agent reads less for one job: the whole reading path, not one page at a time**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | The 2026-12-23 token review: AGENTS.md and CLAUDE.md shrank from 3,483 to 3,177 tokens since 2026-11-22 and every trigger is within its 5,000 budget, but rule-load counts one trigger at a time. The ten pages an agent needs to claim a step, change it and open its PR went from about 10,500 to 14,400 tokens. Two more costs: 17% of the text of this repository's merged diffs since 2026-12-16 is copied files, whose source is in the same diff, and work:tasks prints 1.04 MB (about 260,000 tokens) when called without a filter. |
-| **Reproduce** | Run npm run rule-load: no line adds up the pages one job reads. Run npm run work:tasks \| wc -c. Compare git diff of a tool PR with and without the paths in .harness.json copied. |
-| **Check** | rule-load reports the reading path of a coding job with a budget; a reviewer of this repository gets a diff without the byte copies check:template proves; work:tasks cannot print the whole backlog by accident. No rule is dropped. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 3.5 h | 0 h (0 of 3 steps recorded) | 0 h | 3 of 3 completed | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-169-t01"></a>F-169-T01 — rule-load adds up a named path of pages, starting with claim, change and PR (failing test first) | 2 h | 0 h | Completed | PR #712 recorded; PR #713 recorded; PR #719 recorded |
-| — | <a id="f-169-t02"></a>F-169-T02 — The reviewer of a PR here gets the diff without the byte copies | 0.5 h | 0 h | Completed | PR #712 recorded; PR #713 recorded; PR #720 recorded |
-| — | <a id="f-169-t03"></a>F-169-T03 — work:tasks asks for a filter or --all (failing test first) | 1 h | 0 h | Completed | PR #712 recorded; PR #713 recorded; PR #717 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-169.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-169-T01: PR #712 recorded; PR #713 recorded; PR #719 recorded · F-169-T02: PR #712 recorded; PR #713 recorded; PR #720 recorded · F-169-T03: PR #712 recorded; PR #713 recorded; PR #717 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
 
 </details>
 
@@ -1000,198 +763,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="b-220"></a>[🐞 B-220](#top)
-
-**check:conventions reports an <img> whose src is filled in by a template literal**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Reported from 🗺️ Hobo F-020-T02. The rule for static images (angular/tools/check-conventions.mjs, NgOptimizedImage) matches every quoted src, so it also reports HTML built in a template literal, where the source is bound with ${…}. The rule means to leave bound sources alone. Same in 14.9.0 and on main at 14.12.0. Effect: Hobo cannot add server/ to conventions.sourceDirs (hobo:F-020-T03). |
-| **Reproduce** | A .ts file under a source folder with a template literal that holds <img src="/s/${token}/img/${name}">: npm run check:conventions reports it as a static image. |
-| **Check** | A test fails first: a src that contains ${ inside a template literal is not reported; a fixed src, in a template or in a template literal, still is; the Angular copies match. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-220-t01"></a>B-220-T01 — check:conventions reports an &lt;img&gt; whose src is filled in by a template literal | — | 0 h | Completed | PR #698 the change; PR #703 derived closing 2026-12-23 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-220.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-220-T01: PR #698 the change; PR #703 derived closing 2026-12-23. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-223"></a>[🐞 B-223](#top)
-
-**No test shows that the sweep keeps the landed worktree of an agent outside the job runner that works on in it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | NERV runs the worktree sweep by itself with --apply. An agent it did not start is in no job database, and between two of its commands no process has its folder, so only what it left there protects it. Tests cover this for a branch that has not landed, for an untracked file and for a renamed branch, not for a tracked edit, a new commit or a new branch in a worktree whose branch has landed. Asked by the coordinating session for nerv#2452. |
-| **Reproduce** | Search tools/test-worktree-sweep.mjs for a landed worktree with a tracked edit or a new commit: there is none. |
-| **Check** | A test keeps each of the four: a tracked edit, a commit not pushed, a pushed commit not on main, a new branch; with no process there and an idle time of 0. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-223-t01"></a>B-223-T01 — Test that an agent's landed worktree with new work in it is kept | — | 0 h | Completed | PR #702 recorded; PR #703 derived closing 2026-12-23 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-223.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-223-T01: PR #702 recorded; PR #703 derived closing 2026-12-23. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-226"></a>[🐞 B-226](#top)
-
-**README describes the lander, the worktree sweep, the backlog view and the audits as they are**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | README.md says merge-when-green merges PRs one by one (merge trains are the default), misses tools/worktree-sweep.mjs, links docs/BACKLOG.md (not on main), names the 31 October audit as the current one, gives v2.2.2 as the example release, and says tools/bricks-shell.mjs uses the range of the Bricks page (the tool's own range is older). |
-| **Reproduce** | Read README.md beside core/tools/ and docs/audits/ on origin/main (2026-12-23). |
-| **Check** | Each sentence matches the tools; README names no release number or audit date that goes stale; npm run check:template passes. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-226-t01"></a>B-226-T01 — README describes the lander, the worktree sweep, the backlog view and the audits as they are | — | 0 h | Completed | PR #707 recorded; PR #723 derived closing 2026-12-24 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-226.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-226-T01: PR #707 recorded; PR #723 derived closing 2026-12-24. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-228"></a>[🐞 B-228](#top)
-
-**The usage report prints every job, so the token review cannot read it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | node tools/work-usage.mjs report printed 2.5 MB of JSON on 2026-12-23, about 620,000 tokens, because it lists every job; docs/agents/rule-review.md names it as an input of the token review. With --repository=project-harness it is still 72 KB. No option prints only the totals. Most of the volume is jobs named after test fixtures; what writes them is outside this repository. |
-| **Reproduce** | Run node tools/work-usage.mjs report \| wc -c with a store of some thousand jobs. |
-| **Check** | One documented command prints jobs, coverage and token totals per repository in under 4 KB whatever the number of jobs; the full JSON stays as it is for its readers; rule-review.md names the short one. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-228-t01"></a>B-228-T01 — A short report: jobs, coverage and token totals per repository (failing test first) | 1.5 h | 0 h | Completed | PR #712 recorded; PR #713 recorded; PR #716 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-228.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-228-T01: PR #712 recorded; PR #713 recorded; PR #716 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
-
-</details>
-
----
-
 ### <a id="b-229"></a>[🐞 B-229](#top)
 
 **A page in docs/ that links a record or an audit fails the tool tests**
@@ -1239,9 +810,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: all steps closed; verify and close the record.
+💻 **→** Next: B-231-T03 — Decide with the next token review whether it names the client's own prompt audit (Planned).
 
 | | |
 |---|---|
@@ -1251,9 +822,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 1.75 h | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-231-t03"></a>B-231-T03 — Decide with the next token review whether it names the client's own prompt audit | — | 0 h | 0.25 h | Planned | templates-and-rules | PR #754 recorded |
+| 🟢 Small | **Total** | 1.75 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h | 2 of 3 completed | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -1271,103 +843,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-231-T01: PR #718 recorded · B-231-T02: PR #720 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
-
-</details>
-
----
-
-### <a id="b-232"></a>[🐞 B-232](#top)
-
-**The solution guide puts component links where a JSON record refuses them**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | core/docs/agents/solution-profile.md tells the coordinator to add a Components table row in a record's details. For a record kept as JSON and prose, check:work refuses it: 'prose holds a table; its fields belong in <ID>.json'. The links belong in the record's components list; the built ledger makes the row from it. Found in the review of coordinator#501. |
-| **Reproduce** | Add the row '\| Components \| client:F-012 \|' under a table head to docs/work/records/<ID>.md and run npm run check:work. |
-| **Check** | The guide and the solution template's page (solution/docs/SOLUTION.md) name the components list for JSON records and keep the table row for a hand-written ledger; check:template and rule-load pass. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 0.25 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-232-t01"></a>B-232-T01 — Say where component links go in a JSON record | 0.25 h | 0 h | Completed | PR #718 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-232.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-232-T01: PR #718 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
-
-</details>
-
----
-
-### <a id="b-233"></a>[🐞 B-233](#top)
-
-**A maintenance receipt copied by hand is tracked as .harness/mine.json**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | .harness/mine.json came with the merge commit 891069b6 (B-189, 2026-12-15): a copy of the maintenance receipt, set aside while its conflict was resolved. No tool, page or workflow reads it. .harness/ holds local working files, and four of them are ignored by name, not this one. |
-| **Reproduce** | git ls-files .harness lists it; git grep mine.json finds no reader. |
-| **Check** | git ls-files .harness is empty; the file is ignored; check:template passes. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 0.25 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-233-t01"></a>B-233-T01 — Remove the stray file and ignore it | 0.25 h | 0 h | Completed | PR #720 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-233.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-233-T01: PR #720 recorded. — |
+| PR / evidence | Steps: B-231-T01: PR #718 recorded · B-231-T02: PR #720 recorded · B-231-T03: PR #754 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |

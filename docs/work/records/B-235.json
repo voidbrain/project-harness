@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-235",
-  "kind": "bug",
-  "title": "One worktree with a linked install stops the whole worktree sweep",
-  "priority": "P2",
-  "opened": "2026-12-27",
-  "reviewed": "2026-12-27"
-}
