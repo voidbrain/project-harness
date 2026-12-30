@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "F-173-T17",
+  "parent": "F-173",
+  "title": "A version on main without its tag fails after a day, and a branch from a stale clone is refused",
+  "goal": "The two warnings of check:harness about releases refuse",
+  "status": "closed",
+  "acceptance": [
+    "A failing test first",
+    "2026-12-29, implemented: tools/check-release.mjs, tests tools/test-check-release.mjs; in check:fast and the daily maintenance workflow",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-check-release.mjs:10-31 (a version that a later one followed within the day is missed too), run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files; v16.0.0 has its tag"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-harness.mjs",
+    "core/tools/guard.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "estimateAgentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 742,
+      "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A version three days on main without its tag is refused, and so is a branch from v15.0.0. Only the newest version is looked at: when a later one lands within the day, the earlier one is never missed. v16.0.0 has no tag today, and the check passes."
+    }
+  ]
+}

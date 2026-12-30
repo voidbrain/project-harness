@@ -2,6 +2,7 @@
 name: fresh-context-review
 description: Run an independent, read-only fresh-context review of a diff or PR using either the design reviewer (behaviour, security, migrations, lifecycle) or mechanical reviewer (byte copies, version bumps, pure reformats). Works standalone in any repository.
 metadata:
+  judgement: "whether the change does what was asked and what it could break"
   version: "1.0.1"
 ---
 

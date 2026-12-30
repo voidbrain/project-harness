@@ -2,6 +2,7 @@
 name: owner-check
 description: Write clear, copy-pasteable human verification steps and decision prompts naming the target machine, exact commands or chat inputs, expected outputs, and options. Works standalone in any repository.
 metadata:
+  judgement: "what only a person can see or decide, and the fewest steps that show it"
   version: "1.0.0"
 ---
 

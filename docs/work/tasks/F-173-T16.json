@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "F-173-T16",
+  "parent": "F-173",
+  "title": "Literal colours fail outside the token files",
+  "goal": "Styles use tokens only, in every project with an interface",
+  "status": "closed",
+  "acceptance": [
+    "A failing test first; a list of today's cases that only gets shorter. Test: tools/test-literal-colours.mjs; conventions.tokenFiles and conventions.literalColours (angular.md)",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-literal-colours.mjs:34-72 and tools/test-tighter.mjs:39 (a new exception is refused), run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. The gap an earlier reader found at 16.0.1 is shut since 17.0.0: tried by this reader, a colour in a rule for * is refused"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular/tools/check-conventions.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 739,
+      "note": "opened by NERV from coding/f-173-t16-063d39da"
+    },
+    {
+      "pr": 742,
+      "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A #hex colour in a component or a style sheet is refused. The list does not only get shorter: a new file added to conventions.literalColours, or named in conventions.tokenFiles, passes, because nothing compares the lists with main. A line that starts with the selector * is skipped as a comment."
+    }
+  ]
+}

@@ -272,7 +272,7 @@ function gitFixture(t) {
   mkdirSync(join(a, 'docs/archive'), { recursive: true });
   writeFileSync(join(a, 'docs/archive/backlog-2026.md'), 'Published fixture evidence must remain\n');
   mkdirSync(join(a, 'tools'));
-  writeFileSync(join(a, 'tools/guard.mjs'), readFileSync('core/tools/guard.mjs'));
+  for (const f of ['guard', 'own-notes', 'shell-words', 'heavy']) cpSync(`core/tools/${f}.mjs`, `${a}/tools/${f}.mjs`);
   git(a, ['add', '.']);
   git(a, ['commit', '-m', 'Fixture']);
   git(a, ['push', 'origin', 'main']);
@@ -1808,7 +1808,7 @@ test('F-058: agent hours with owner time apart; days and hours never added toget
   });
   // Validation: quarter hours; a closed step has no remaining hours; one actual unit per step.
   for (const [status, extra] of [
-    ['ready', { agentHours: 0.1 }],
+    ['ready', { agentHours: 0.12 }],
     ['ready', { agentHours: -1 }],
     ['closed', { agentHours: 1 }],
     ['closed', { ownerHours: 0.5 }],
@@ -2276,6 +2276,24 @@ test('F-095-T01: a step may wait on a step of another repository (repo:STEP-ID):
   refused({ dependsOn: ['api:F-101-T04'], externalMet: ['api:F-101-T05'] }, /Invalid externalMet/);
   refused({ dependsOn: ['F-001-T01'], externalMet: ['F-001-T01'] }, /Invalid externalMet/);
   refused({ dependsOn: ['api:F-101-T04'], externalMet: [] }, /Invalid externalMet/);
+  // F-173-T15: a master never waits on what derives from it. A finished step, a met one and another repository are fine.
+  const master = (derived) => ({ ...planned, derivedRepositories: derived });
+  const waits = { dependsOn: ['api:F-101-T04'] };
+  step('F-001-T02', waits);
+  assert.throws(
+    () => taskCatalog(root, master(['api'])),
+    /F-001-T02 waits on api:F-101-T04, and api derives from this/,
+  );
+  assert.throws(() => taskCatalog(root, master('*')), /derives from this/);
+  for (const others of [['web'], []]) assert.ok(taskCatalog(root, master(others))); // [] says: nobody derives from it
+  step('F-001-T02', { ...waits, externalMet: ['api:F-101-T04'] });
+  assert.ok(taskCatalog(root, master('*')));
+  step('F-001-T02', { ...waits, status: 'closed', effort: undefined });
+  assert.ok(taskCatalog(root, master('*')));
+  for (const bad of ['api', ['API'], ['api', 'api'], [1]]) {
+    write(master(bad));
+    assert.throws(() => settings(root), /Invalid workItems\.derivedRepositories/);
+  }
   step('F-001-T02', { dependsOn: ['api:F-101-T04'] });
   write({ ...planned, externalRepositories: { API: 'example/api' } });
   assert.throws(() => settings(root), /Invalid workItems\.externalRepositories/);
@@ -2405,7 +2423,7 @@ test('F-091: close archives the record under its day, closes its steps and rebui
   assert.ok(archive.startsWith('# Closed backlog — 2026\n\nClosed records.\n\n## Closed 2026-11-23'), 'old lines kept');
   const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
   assert.equal(step.status, 'closed');
-  assert.equal(step.effort.agentHours, 0);
+  assert.match(`${step.effort.agentHours} ${step.effort.basis}`, /^0 .*No actual: not measured\. Closed 2026-11-24\.$/);
   assert.doesNotMatch(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), /### .*F-001/);
   assert.equal(checkWorkItems(root).enabled, true);
 });
@@ -2829,7 +2847,7 @@ test('F-140-T01: with workItems.views unset, every ledger reader reads a fresh b
   const { views: _views, viewsReason: _reason, ...unset } = config;
   json(join(root, '.harness.json'), { workItems: unset });
   git(root, ['commit', '-qam', 'Default views']);
-  mkdirSync(join(root, 'tools'), { recursive: true });
+  cpSync('core/tools/due.mjs', join(root, 'tools/due.mjs'), { recursive: true });
   for (const tool of [
     'work-items.mjs',
     'check-backlog.mjs',
@@ -3344,7 +3362,7 @@ test('F-096-T04: with built views, every ledger reader reads a fresh build, neve
     'reconcile-draft.mjs',
   ];
   mkdirSync(join(root, 'tools'), { recursive: true });
-  for (const tool of tools) cpSync(join('core/tools', tool), join(root, 'tools', tool));
+  for (const tool of [...tools, 'due.mjs']) cpSync(join('core/tools', tool), join(root, 'tools', tool));
   const fresh = renderLedger(root, settings(root));
   for (const [tool, ...args] of [
     ['check-backlog.mjs'],

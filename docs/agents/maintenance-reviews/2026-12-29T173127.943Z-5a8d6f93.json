@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T17:31:27.943Z",
+  "inputs": {
+    "AGENTS.md": "a3d0a18ec2ae43770d5afe7f0a131a5eac803bd6407bdbc97d15988baf0ab380",
+    "core/AGENTS.md": "5f7884a49c6a439163ab86887097b6a9b3b4081dea3f697a0402bad9dfd81413",
+    "docs/agents/skills.md": "e64653e78f33a4ba1ba179489237c87e1a1b67face9de6546c3271382906954b"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "F-173-T20 and T21: shorter where a check holds the rule, script first added, safety block word for word the same (check:template)"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/rule-load.mjs",
+      "evidence": "F-173-T20: over a budget fails in every project, a budget only goes down; tools/test-rule-load.mjs"
+    }
+  ]
+}

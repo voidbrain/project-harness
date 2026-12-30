@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-173-T33",
+  "parent": "F-173",
+  "title": "The join checklist names the checks as GitHub does",
+  "goal": "The owner protects main with the right check's name",
+  "status": "implemented",
+  "acceptance": [
+    "Seen 2026-12-30: for a job without a name of its own the checklist takes the first name below it, a step's artifact (\"dependency-sbom\"), and leaves out the job's id, \"check\"",
+    "Started from a worktree, the checklist writes the path of the primary checkout, not of the worktree",
+    "A failing test first for each",
+    "2026-12-30, built from draft #762: a comment line no longer counts as the first key. Test: tools/test-join-checklist.mjs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/join-checklist.mjs",
+    "tools/test-join-checklist.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 753,
+      "note": "planned"
+    },
+    {
+      "pr": 767,
+      "note": "built"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

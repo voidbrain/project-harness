@@ -912,7 +912,7 @@ test('B-150: new.mjs takes --area, a step inherits its record area, a wrong or m
   const add = (...args) => node(root, 'tools/new.mjs', ...args);
   let r = add('step', id, '--title', 'x', '--acceptance', 'a', '--area', 'nowhere');
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stderr, /--area is one of docs\/areas\.json's areas: one-version, .*templates-and-rules/);
+  assert.match(r.stderr, /--area is one of docs\/areas\.json's areas: .*one-version, .*templates-and-rules/);
   clean();
   r = add('record', 'B', '--title', 'x', '--issue', 'i', '--reproduce', 'r', '--check', 'c');
   assert.equal(r.status, 1, r.stdout + r.stderr);

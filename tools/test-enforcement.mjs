@@ -5,6 +5,7 @@ import {
   mkdirSync,
   writeFileSync,
   readFileSync,
+  realpathSync,
   readdirSync,
   rmSync,
   symlinkSync,
@@ -15,7 +16,7 @@ import { join, relative } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { maintenance } from './maintenance.mjs';
 import { friction } from './friction.mjs';
-const temp = () => mkdtempSync(join(tmpdir(), 'harness enforcement '));
+const temp = () => realpathSync(mkdtempSync(join(tmpdir(), 'harness enforcement ')));
 const put = (root, path, text) => {
   mkdirSync(join(root, path, '..'), { recursive: true });
   writeFileSync(join(root, path), text);
@@ -56,6 +57,22 @@ test('maintenance fails missing/stale/changed evidence and broken outcomes; fric
       writeFileSync(file, JSON.stringify(row));
     }
     assert.throws(() => maintenance(root, ['check']), /stale/);
+    // the clock alone turns no pull request and no push to main red: the daily run asks for the review
+    const event = process.env.GITHUB_EVENT_NAME;
+    try {
+      for (const name of ['pull_request', 'push']) {
+        process.env.GITHUB_EVENT_NAME = name;
+        assert.match(maintenance(root, ['check']).warnings.join(), /no review in the last 7 days/);
+      }
+      put(root, 'AGENTS.md', 'Changed again');
+      assert.throws(() => maintenance(root, ['check']), /inputs changed/, 'what the branch changed still fails');
+      put(root, 'AGENTS.md', 'Changed rules');
+      process.env.GITHUB_EVENT_NAME = 'schedule';
+      assert.throws(() => maintenance(root, ['check']), /stale/);
+    } finally {
+      if (event === undefined) delete process.env.GITHUB_EVENT_NAME;
+      else process.env.GITHUB_EVENT_NAME = event;
+    }
     put(
       root,
       '.harness/outcomes.json',
@@ -295,6 +312,17 @@ test('opt-in coverage enforcement uses main baseline rather than a lowered PR ba
     const run = () =>
       spawnSync(process.execPath, [join(root, 'tools/coverage-table.mjs'), '--check'], { encoding: 'utf8' });
     assert.equal(run().status, 1);
+    // the change that is measured cannot widen its own tolerance: main's counts
+    git('add', '.harness.json');
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'settings');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    cfg.coverage.drop = 100;
+    put(root, '.harness.json', JSON.stringify(cfg));
+    const widened = run();
+    assert.equal(widened.status, 1);
+    assert.match(widened.stdout, /more than 0 points down/);
+    assert.doesNotMatch(widened.stdout, /coverage missing/);
+    cfg.coverage.drop = 0;
     cfg.coverage.enforce = false;
     put(root, '.harness.json', JSON.stringify(cfg));
     assert.equal(run().status, 0);
@@ -311,12 +339,15 @@ test('session freshness automatically enforces 3.0 maintenance without breaking 
   const root = temp();
   try {
     mkdirSync(join(root, 'tools'));
-    for (const file of ['check-freshness.mjs', 'impact-map.mjs', 'maintenance.mjs', 'friction.mjs'])
+    for (const file of ['check-freshness.mjs', 'due.mjs', 'impact-map.mjs', 'maintenance.mjs', 'friction.mjs'])
       copyFileSync(new URL('./' + file, import.meta.url), join(root, 'tools', file));
     put(root, '.harness.json', JSON.stringify({ version: '3.0.0' }));
-    const run = () => spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs')], { encoding: 'utf8' });
+    const run = () =>
+      spawnSync(process.execPath, [join(root, 'tools/check-freshness.mjs')], { cwd: root, encoding: 'utf8' });
     assert.equal(run().status, 1);
-    put(root, '.harness.json', JSON.stringify({ version: '2.2.2' }));
+    // F-173-T26 (deliberate change): a planner that is off without its reason fails, so the fixture has one
+    const verification = { enabled: false, reason: 'Fixture: no CI.' };
+    put(root, '.harness.json', JSON.stringify({ version: '2.2.2', verification }));
     assert.equal(run().status, 0);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -363,7 +394,7 @@ test('B-146: an enforced due audit prints an error naming the due areas and what
   const root = temp();
   try {
     mkdirSync(join(root, 'tools'));
-    for (const file of ['check-freshness.mjs', 'impact-map.mjs', 'check-audits.mjs'])
+    for (const file of ['check-freshness.mjs', 'due.mjs', 'impact-map.mjs', 'check-audits.mjs'])
       copyFileSync(new URL('./' + file, import.meta.url), join(root, 'tools', file));
     // F-164-T01 (deliberate change): the planner is off with its reason, so the three warnings stay the same
     const verification = { enabled: false, reason: 'Fixture: no CI.' };
@@ -382,7 +413,7 @@ test('B-146: an enforced due audit prints an error naming the due areas and what
     // The error counts in the summary (three warnings here, plus the audit), so the summary never reads Fresh beside it.
     assert.match(r.stdout, /^Freshness: 4 finding\(s\) above/m);
     assert.doesNotMatch(r.stdout, /^Fresh:/m);
-    put(root, '.harness.json', JSON.stringify({ version: '2.2.2' }));
+    put(root, '.harness.json', JSON.stringify({ version: '2.2.2', verification }));
     r = run('--github');
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.doesNotMatch(r.stdout + r.stderr, /::error/);

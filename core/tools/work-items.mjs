@@ -129,6 +129,16 @@ export function settings(root = process.cwd()) {
   const harness = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
   const config = harness.workItems;
   if (!config?.enabled) return null;
+  // F-173-T15: the repositories that derive from this one ("*": all of them), which it never waits on
+  const derived = config.derivedRepositories;
+  if (
+    derived !== undefined &&
+    derived !== '*' &&
+    (!Array.isArray(derived) ||
+      new Set(derived).size !== derived.length ||
+      derived.some((id) => typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)))
+  )
+    throw Error('Invalid workItems.derivedRepositories (a list of manifest ids, or "*")');
   if (config.order !== undefined && !['id', 'queue'].includes(config.order)) throw Error('Invalid workItems.order');
   if (config.estimation !== undefined) estimationSettings(config.estimation);
   if (config.categoryRequired !== undefined && typeof config.categoryRequired !== 'boolean')
@@ -216,7 +226,7 @@ const effortKeys = ['size', 'estimate', 'basis', 'reviewed'],
   numericEffortKeys = ['days', 'baselineDays'],
   // F-054/F-056: effort spent on a step in focused days (final when closed, so far when open), measured or stated.
   actualKeys = ['actualDays', 'actualSource'],
-  // F-058: agent hours, the unit agent-run steps are estimated in, with the owner's own time kept apart. Quarter hours.
+  // F-058: agent hours, the unit agent-run steps are estimated in, with the owner's own time kept apart. Steps of 0.05 h.
   // F-063: estimateAgentHours, the latest whole-step estimate (set with agentHours at each re-estimation; the baseline
   // until then). The steps table shows it; calibration keeps comparing actual with baseline.
   hourKeys = ['agentHours', 'ownerHours', 'baselineAgentHours', 'estimateAgentHours', 'actualAgentHours'];
@@ -225,8 +235,9 @@ const effortKeys = ['size', 'estimate', 'basis', 'reviewed'],
 // waits marks them with ⏳ before the face.
 const ownerKinds = ['procedure', 'decision', 'both'];
 const actualDays = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100;
-const quarterHours = (v) =>
-  typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 200 && Number.isInteger(v * 4);
+// B-237: steps of 0.05 h (three minutes), as measured work needs; a sum of them (3 * 0.05) is off by a rounding error.
+const stepHours = (v) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 200 && Math.abs(v * 20 - Math.round(v * 20)) < 1e-9;
 // The unit a step is estimated in: hours once it has any hour field, otherwise days (before 5.6.0), otherwise none.
 const inHours = (e) => hourKeys.some((k) => k in (e ?? {}));
 const hoursKnown = (e) => typeof e?.agentHours === 'number' || typeof e?.ownerHours === 'number';
@@ -242,7 +253,7 @@ function validateEffort(e, status) {
       (k) => ![...effortKeys, ...numericEffortKeys, ...actualKeys, ...hourKeys, 'ownerKind'].includes(k),
     ) ||
     ('ownerKind' in e && !ownerKinds.includes(e.ownerKind)) ||
-    hourKeys.some((k) => k in e && !quarterHours(e[k])) ||
+    hourKeys.some((k) => k in e && !stepHours(e[k])) ||
     ('actualDays' in e && inHours(e)) ||
     'actualSource' in e !== ('actualDays' in e || 'actualAgentHours' in e) ||
     (('actualDays' in e || 'actualAgentHours' in e) &&
@@ -362,6 +373,7 @@ export function calibrate(tasks, estimation = estimationDefaults) {
     reestimate: reasons.length ? open : [],
   };
 }
+const wholeSteps = (n) => Math.round(n * 20) / 20; // B-237: twenty times 0.05 adds up to a little over 1
 const dayText = (n) => `${Number(n.toFixed(2))} ${n === 1 ? 'day' : 'days'}`;
 const hourText = (n) => `${Number(n.toFixed(2))} h`;
 // "2 h", "2 h agent + 0.5 h owner", "1.5 days", or both units when a set mixes them. A unit whose total is 0 is left
@@ -391,8 +403,8 @@ const stepSize = (t) =>
 // is open (B-017: a record awaiting verification keeps a size word, which the summary and the queue need).
 function recordSize(steps) {
   const open = steps.filter((t) => t.status !== 'closed');
-  if (!open.length || open.some((t) => !inHours(t.effort) || !hoursKnown(t.effort))) return null;
-  return sizeOfHours(open.reduce((n, t) => n + (t.effort.agentHours ?? 0), 0));
+  const inDays = open.some((t) => !inHours(t.effort) || !hoursKnown(t.effort));
+  return open.length && !inDays ? sizeOfHours(effortTotals(open).remainingAgentHours) : null;
 }
 // Remaining, baseline and actual totals over a set of steps. Steps without a number are counted (remainingUnknown,
 // baselineKnown, actualKnown); the renderers name those counts instead of passing an unknown off as 0.
@@ -400,23 +412,24 @@ export function effortTotals(steps) {
   const open = steps.filter((t) => t.status !== 'closed');
   const sum = (list, k) => list.reduce((n, t) => n + (typeof t.effort?.[k] === 'number' ? t.effort[k] : 0), 0);
   const hours = (list) => list.filter((t) => inHours(t.effort)),
-    days = (list) => list.filter((t) => !inHours(t.effort));
+    days = (list) => list.filter((t) => !inHours(t.effort)),
+    sumHours = (list, k) => wholeSteps(sum(hours(list), k));
   return {
     steps: steps.length,
     open: open.length,
     // Hours and days are never added together; a step in neither is unknown.
-    remainingAgentHours: sum(hours(open), 'agentHours'),
-    remainingOwnerHours: sum(hours(open), 'ownerHours'),
+    remainingAgentHours: sumHours(open, 'agentHours'),
+    remainingOwnerHours: sumHours(open, 'ownerHours'),
     remainingHoursSteps: hours(open).filter((t) => hoursKnown(t.effort)).length,
     remainingDays: sum(days(open), 'days'),
     remainingDaysSteps: days(open).filter((t) => typeof t.effort?.days === 'number').length,
     remainingUnknown: open.filter((t) => !remainingKnown(t.effort)).length,
-    baselineAgentHours: sum(hours(steps), 'baselineAgentHours'),
+    baselineAgentHours: sumHours(steps, 'baselineAgentHours'),
     baselineDays: sum(days(steps), 'baselineDays'),
     baselineKnown: steps.filter(
       (t) => typeof (inHours(t.effort) ? t.effort.baselineAgentHours : t.effort?.baselineDays) === 'number',
     ).length,
-    actualAgentHours: sum(hours(steps), 'actualAgentHours'),
+    actualAgentHours: sumHours(steps, 'actualAgentHours'),
     actualDays: sum(days(steps), 'actualDays'),
     actualKnown: steps.filter(
       (t) => typeof (inHours(t.effort) ? t.effort.actualAgentHours : t.effort?.actualDays) === 'number',
@@ -1726,6 +1739,12 @@ function readCatalog(root, config, edits, at) {
         t.externalMet.some((d) => typeof d !== 'string' || !EXTERNAL_STEP.test(d) || !t.dependsOn.includes(d)))
     )
       throw Error('Invalid externalMet (external prerequisites of this step in dependsOn): ' + file);
+    const foreign = !['implemented', 'verified', 'closed'].includes(t.status) && waitsOn(t);
+    for (const [, id, at] of (foreign || []).map((d) => EXTERNAL_STEP.exec(d)).filter(Boolean))
+      if (config.derivedRepositories === '*' || config.derivedRepositories?.includes(id))
+        throw Error(
+          `${t.id} waits on ${id}:${at}, and ${id} derives from this repository: a master never waits on it; own the work here or let that repository wait: ${file}`,
+        );
     if (t.effort !== undefined) validateEffort(t.effort, t.status);
     // F-113: who runs the step (owner, agent, night, codex, gemini or another short label), a data field read by the
     // solution coordinator's lanes; absent means unknown.
@@ -2144,16 +2163,14 @@ export function checkWorkItems(root = process.cwd()) {
   const withoutDays = config.featurePlans
     ? catalog.tasks.filter((t) => t.status !== 'closed' && !remainingKnown(t.effort)).map((t) => t.id)
     : [];
-  // F-063: an open step whose actual plus remaining agent hours exceed the estimate it shows was re-estimated without
-  // estimateAgentHours (the column then shows the baseline): reported, not an error.
+  // F-063: an open step re-estimated without estimateAgentHours, so with more hours than it shows: reported, no error.
   const staleEstimates = config.featurePlans
     ? catalog.tasks
         .filter(
           (t) =>
             t.status !== 'closed' &&
             inHours(t.effort) &&
-            typeof estimateOf(t.effort) === 'number' &&
-            (t.effort.agentHours ?? 0) + (t.effort.actualAgentHours ?? 0) > estimateOf(t.effort),
+            wholeSteps((t.effort.agentHours ?? 0) + (t.effort.actualAgentHours ?? 0) - estimateOf(t.effort)) > 0,
         )
         .map((t) => t.id)
     : [];
@@ -2410,11 +2427,11 @@ export async function closeRecord(
     const e = { ...task.effort };
     for (const key of ['agentHours', 'ownerHours', 'days']) if (key in e) e[key] = 0;
     e.estimate = '0 remaining';
-    e.basis = `${e.basis.trim()} Closed ${day}.`.slice(0, 2000);
+    const took = 'actualAgentHours' in e || /No actual:/.test(e.basis) ? '' : ' No actual: not measured.';
+    e.basis = `${e.basis.trim()}${took} Closed ${day}.`.slice(0, 2000);
     const link = ownerLink(task.ownerLink); // undefined stays out of the JSON
     writeFileSync(file, JSON.stringify({ ...task, ownerLink: link, status: 'closed', effort: e }, null, 2) + '\n');
   }
-  // Steps first (a rerun skips closed ones), then the archive, then the active record; the ledger is derived.
   writeFileSync(archiveFile, archive);
   unlinkSync(recordFile);
   if (asJson) unlinkSync(jsonFile);
@@ -2877,19 +2894,19 @@ if (isMain()) {
           console.warn(
             `! ${result.withoutDays.length} open step(s) have no remaining estimate (effort.agentHours/ownerHours, or days), so totals count them as unknown: ${result.withoutDays.slice(0, 10).join(', ')}${result.withoutDays.length > 10 ? ` and ${result.withoutDays.length - 10} more` : ''}`,
           );
-        if (result.ownerStepsWithoutLink) {
+        if (result.ownerStepsWithoutLink)
           console.error(
             `✗ ${result.ownerStepsWithoutLink.length} owner step(s) whose turn it is have no ownerLink to the procedure or decision page: ${result.ownerStepsWithoutLink.join(', ')}`,
           );
-          process.exitCode = 1;
-        }
+        // F-173-T23: an owner's step says what it asks, and a step has one actor
+        if (result.ownerStepsWithoutLink || result.ownerStepsWithoutKind || result.mixedSteps) process.exitCode = 1;
         if (result.ownerStepsWithoutKind)
-          console.warn(
-            `! ${result.ownerStepsWithoutKind.length} open step(s) whose turn it is owe ownerHours without effort.ownerKind (and so have no page); classify with ownerKind or split: ${result.ownerStepsWithoutKind.join(', ')}`,
+          console.error(
+            `✗ ${result.ownerStepsWithoutKind.length} open step(s) whose turn it is owe ownerHours without effort.ownerKind (and so have no page); classify with ownerKind or split: ${result.ownerStepsWithoutKind.join(', ')}`,
           );
         if (result.mixedSteps)
-          console.warn(
-            `! ${result.mixedSteps.length} open step(s) have more than one actor (agent hours on an owner step, or ownerKind both); split each into consecutive steps with one actor: ${result.mixedSteps.join(', ')}`,
+          console.error(
+            `✗ ${result.mixedSteps.length} open step(s) have more than one actor (agent hours on an owner step, or ownerKind both); split each into consecutive steps with one actor: ${result.mixedSteps.join(', ')}`,
           );
         if (result.recordLevelDependencies)
           console.warn(

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "F-173-T31",
+  "parent": "F-173",
+  "title": "18.2.0: a lander asks its merge check just before each merge, and closes its own train when it is stopped",
+  "goal": "No pull request merges after its approval ended, and a stopped lander leaves no train behind",
+  "status": "implemented",
+  "acceptance": [
+    "Asked by NERV:F-191-T26. With .harness.json landing.mergeCheck (a local http URL) on the base branch, the lander asks it of every pull request before it builds a train and just before each merge, with the head it would merge; what is not a yes for that head keeps the pull request out with exit 6 and the reason, and the others land. Settings that cannot be read stop it, and a run that asks nobody says so once. Test: tools/test-merge-check.mjs",
+    "Stopped (SIGINT, SIGTERM, once or twice), the lander closes the train it opened itself and deletes its branch, and touches no other. Test: tools/test-merge-check.mjs",
+    "The local services a lander asks are in tools/landing-service.mjs, new in the list of copied files",
+    "2026-12-30, built. Test: tools/test-merge-check.mjs, tools/test-merge-train.mjs",
+    "2026-12-30, asked by the reader of 18.2.0 and built in 18.3.0: `check:rules` refuses a `landing` section that would stop every lander (an unknown key, a wrong value, broken JSON) in the pull request that brings it, by the reading the lander itself uses; the lander and its page say that the owner merges the repair by hand. No bypass was added. Taking `landing.mergeCheck` away counts as looser. Test: tools/test-rules-review.mjs, tools/test-merge-check.mjs"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/landing-service.mjs",
+    "core/tools/merge-when-green.mjs",
+    "core/docs/agents/parallel-work-landing.md",
+    "tools/test-merge-check.mjs",
+    "tools/test-merge-train.mjs",
+    "tools/merge-train-fixture.mjs",
+    "docs/apply/upgrades/18.md",
+    "core/tools/check-pr-record.mjs",
+    "tools/test-instruction-tools.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 751
+    },
+    {
+      "pr": 767,
+      "note": "a bad landing section is refused"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

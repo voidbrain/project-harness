@@ -46,6 +46,17 @@ Read [MCP guidance](../../core/docs/agents/mcp.md) before choosing recommendatio
 - Every local link in the new docs resolves.
 - Lint still passes if it passed before.
 
+## 4a. The first pull request
+
+`check:pr-record` reads the pull request itself. Its description holds these lines; one with own rules in `AGENTS.md` that were not measured says so in the second:
+
+```text
+Kind of change: rule change
+Behaviour run: in project-harness, before the release of these rules
+```
+
+Once it is open, name it by its number (`#1`) in the record it serves, in "PR / evidence" or in the step's `prs`, and push that. Of its checks only `switches` may be red, until `main` is protected ([write-ci.md](write-ci.md), "The first pull request").
+
 ## 5. Report
 
 End with the join-the-ecosystem checklist (F-142): `node ~/Projects/project-harness/tools/join-checklist.mjs <target>` prints, filled in for the target, its 🚦 Coordinator `solution-add.mjs` command (the `.solution.json` entry for a name that command refuses), its 𖣂 NERV `codingRepos` entry and the owner's repository settings, each with its owner; it writes nothing. Put its output in the report.

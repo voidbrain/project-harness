@@ -4,7 +4,7 @@
   "parent": "F-166",
   "title": "Owner decides: switch on the guard's Claude Code adapter, starting with NERV only",
   "goal": "Owner decides: switch on the guard's Claude Code adapter, starting with NERV only",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The question: may Claude Code check each agent command against the guard's rules before it runs, first in the NERV folder on the owner's Mac? The commands, what gets refused and the undo are in F-166's Notes. Yes, later or no; an agent changes no settings file without that yes",
     "The answer is written here with its date and words; after a yes, the test and the undo in the Notes have been tried once, and the other projects are a new question"
@@ -29,7 +29,7 @@
     "basis": "Estimated 2026-12-22: one answer and three pasted commands. Not a measurement.",
     "reviewed": "2026-12-22",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
@@ -37,10 +37,28 @@
     {
       "pr": 692,
       "note": "recorded"
+    },
+    {
+      "pr": 744,
+      "note": "built"
+    },
+    {
+      "pr": 752,
+      "note": "read and closed"
     }
   ],
   "areas": [
     "templates-and-rules"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "The owner, 2026-12-29: \"a y\", to the question whether the guard may be switched on in Claude Code's settings on their Mac for all their projects. Switched on the same day in ~/.claude/settings.json (a copy of the file before it is beside it); tried: a merge outside the lander was refused in the running session. The hook that stops what a session left running came with it."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Closed. The answer is above (\"a y\", 2026-12-29). The undo was tried on 2026-12-30 on a copy, with the live file untouched: without the two hook entries the settings are equal to the copy saved before the switch."
+    }
   ],
   "ownerLink": "docs/work/records/F-166.md#notes"
 }

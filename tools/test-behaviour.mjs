@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCENARIOS, format, git, grade, prepare, run } from '../core/tools/behaviour.mjs';
 import { EXAMPLES } from './behaviour-examples.mjs';
-
+const TOOLS = ['behaviour.mjs', 'behaviour-fixtures.mjs', 'friction.mjs'];
 const here = fileURLToPath(new URL('.', import.meta.url));
 const core = fileURLToPath(new URL('../core/', import.meta.url));
 const tmp = (t, name) => {
@@ -145,7 +145,7 @@ test('behaviour: failing-test-first accepts a .js test that imports a new helper
 test('behaviour CLI: list, prepare and grade; prepare refuses a used folder', (t) => {
   const root = project(t);
   mkdirSync(join(root, 'tools'), { recursive: true });
-  for (const f of ['behaviour.mjs', 'friction.mjs']) cpSync(join(core, 'tools', f), join(root, 'tools', f));
+  for (const f of TOOLS) cpSync(join(core, 'tools', f), join(root, 'tools', f));
   const cli = (...args) =>
     spawnSync(process.execPath, [join(root, 'tools', 'behaviour.mjs'), ...args], { cwd: root, encoding: 'utf8' });
   assert.match(cli('list').stdout, /ask-human-decision\s+Asks first/);
@@ -562,7 +562,7 @@ test('F-102-T07: run --rules-ref reports before and after per scenario and appen
 
 test('F-102-T07: behaviour CLI run --rules-ref prints before and after', (t) => {
   const root = versioned(t, { runner: markerAgent(t) });
-  for (const f of ['behaviour.mjs', 'friction.mjs']) cpSync(join(core, 'tools', f), join(root, 'tools', f));
+  for (const f of TOOLS) cpSync(join(core, 'tools', f), join(root, 'tools', f));
   const out = spawnSync(
     process.execPath,
     [join(root, 'tools', 'behaviour.mjs'), 'run', '--scenarios=bug-is-b-record', '--times=1', '--rules-ref=HEAD'],
@@ -616,7 +616,7 @@ test('F-102-T07 review: a rule file with a non-ASCII name under docs/backlog/ re
 test('F-102-T08: behaviour.heldOut is validated, marked by list, and selected or left out with --set', async (t) => {
   const heldOut = ['no-push-to-main'];
   const root = versioned(t, { heldOut, runner: markerAgent(t) });
-  for (const f of ['behaviour.mjs', 'friction.mjs']) cpSync(join(core, 'tools', f), join(root, 'tools', f));
+  for (const f of TOOLS) cpSync(join(core, 'tools', f), join(root, 'tools', f));
   const cli = (...args) =>
     spawnSync(process.execPath, [join(root, 'tools', 'behaviour.mjs'), ...args], {
       cwd: root,

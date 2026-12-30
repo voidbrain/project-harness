@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-30T00:25:35.639Z",
+  "inputs": {
+    "AGENTS.md": "2d780035bcfb7e74422ef5c1be1e7c350ecdf7387edb98698928065c37859c8e",
+    "core/AGENTS.md": "27a31846ccb505f3a6a88cb0936f4fbaf1d2c59138d95cc253183de7e6aed2bc",
+    "core/tools/check-freshness.mjs": "9b416977a1d534ff6e3f66a4f6697494492ad6af6a2cceec5158a726af7f125f",
+    "core/tools/check-rules.mjs": "6837695198bda8ae69c773eb94726c2a6088a6c9707f40051fcf00c60be3a8fe",
+    "docs/agents/rule-review.md": "aa5a730c8b26608c802d528e300df46ad0f0c48a7e9a02365e6641747773aea5"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-instructions.mjs",
+      "evidence": "F-173-T26: the independent review of PR 750 asked for counts per file, honest answers for a part and a test for each part; done with tests that failed first"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/own-notes.mjs",
+      "evidence": "F-173-T26: the owner asked on 2026-12-30 that a decision is written in NERV first; the guard refuses an own note without a link"
+    }
+  ]
+}

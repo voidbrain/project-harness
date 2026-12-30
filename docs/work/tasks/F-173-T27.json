@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-173-T27",
+  "parent": "F-173",
+  "title": "18.0.1: no false alarm for constructors, and a line of heavy runs that a stopped run cannot hold",
+  "goal": "The new checks refuse what they mean to refuse and nothing else",
+  "status": "closed",
+  "acceptance": [
+    "Constructor injection counts only in a class with a framework decorator. Test: tools/test-literal-colours.mjs",
+    "noImplicitAny may be off where a config names JavaScript files alone. Test: tools/test-literal-colours.mjs",
+    "A killed or stopped run, or a waiter that stopped, holds the line no longer than its limit; no variable before the command skips the line. Test: tools/test-heavy.mjs",
+    "The shared open count does not rise in a new version either. Test: tools/test-procedures.mjs",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-literal-colours.mjs, tools/test-heavy.mjs:87 and tools/test-procedures.mjs:132, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/rules-enforced.json",
+    "core/tools/**",
+    "tools/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 749,
+      "note": "built"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -4,9 +4,11 @@
   "parent": "F-149",
   "title": "Second weekly audit within the rule-load budgets",
   "goal": "Second weekly audit within the rule-load budgets",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The next weekly full audit (due 2026-12-29) records check:rule-load within budgets, as the 2026-12-22 one did: with it, F-149-T04's success measure, two consecutive weekly audits, holds and F-149 closes. If a file is over budget, open a B- record that reopens the work (F-152)"
+    "The next weekly full audit (due 2026-12-29) records check:rule-load within budgets, as the 2026-12-22 one did: with it, F-149-T04's success measure, two consecutive weekly audits, holds and F-149 closes. If a file is over budget, open a B- record that reopens the work (F-152)",
+    "2026-12-29 (branch coding/f-149-t05-2d4e3ebe): npm run check:rule-load reports \"Rule load: within budgets.\" on main 903d7b71, so no B- record is needed. With the 2026-12-22 audit this is the second consecutive weekly pass; F-149-T04's success measure holds. Open: the 2026-12-29 full audit has to carry this line in its own file before F-149 closes; 0 h of agent work remain here.",
+    "2026-12-30, read on main by a reader who did not build it, closed: the one thing left is there. docs/audits/2026-12-29-full-harness.md, \"Rule load (F-149-T05)\", says check:rule-load is within budgets and is the second weekly audit in a row within them"
   ],
   "dependsOn": [
     "F-149-T04"
@@ -26,15 +28,27 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-30. No actual: no job time was recorded for it.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 734,
+      "note": "opened by NERV from coding/f-149-t05-2d4e3ebe"
+    },
+    {
+      "pr": 742,
+      "note": "built"
+    },
+    {
+      "pr": 769,
+      "note": "read against newer work, closed"
+    }
+  ],
   "areas": [
     "later-checks"
-  ],
-  "notBefore": "2026-12-29"
+  ]
 }

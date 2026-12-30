@@ -108,7 +108,7 @@ jobs:
 
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
-      - name: Rule load budgets (warnings only)
+      - name: Rule load budgets
         run: npm run check:rule-load
 
       - name: Backlog records and layout
@@ -122,6 +122,13 @@ jobs:
 
       - name: No merge conflict markers in tracked files
         run: npm run check:conflict-markers
+
+      - name: No secret, personal data or real place in a tracked file (F-173)
+        run: npm run check:private
+      - name: No export or file that nothing uses (F-173)
+        run: npm run check:unused
+      - name: No source file grows past its size (F-152)
+        run: npm run check:source-sizes
 
       - name: Archive blocks and closure index (F-135, B-160)
         run: npm run check:archive-recap
@@ -168,6 +175,24 @@ jobs:
       - name: Build
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run build
+
+  # F-173-T32: a job of its own, so that every other check of the first pull request can be green: it fails until the
+  # owner has protected main, and GitHub offers a check for that only once it has run. After that it is a required check
+  # too. Never `continue-on-error`: check:rules refuses it. The tool needs no packages.
+  switches:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: The switches outside this repository that its rules rest on are on (F-173)
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's branch protection
+        run: npm run check:switches
 
   e2e:
     # harness: delete this job if the project has no Playwright suite.

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-173-T10",
+  "parent": "F-173",
+  "title": "Each project answers for its own rules, with its checks on",
+  "goal": "All 12 projects run 15.0.0 with no unanswered rule, no unexplained dormant check and no late review",
+  "status": "planned",
+  "acceptance": [
+    "Each project's docs/rules-enforced.json; its open rules name open steps of that project",
+    "NERV's own copies of the harness's tools go back to the harness's, or say why",
+    "nerv-mosaico gets the rules check and a workflow",
+    "NERV: its forks of check-conventions and check-source-sizes keep it outside F-173-T01 and T08 until they end",
+    "The ten outdated rules are updated or removed as F-173 decides (2026-12-29)",
+    "check:private runs in each project's CI with its public places and allowances (F-173-T12 built it), and the harness's answer for the rule on secrets then names it",
+    "The live map of the rules in NERV reads each project's own answers and last runs, and is all green before F-173 closes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-rules.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "12 h agent",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 12
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

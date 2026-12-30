@@ -36,36 +36,37 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 <!-- safety:end -->
 
 ```bash
-npm run check:freshness   # first, at session start: backlog behind main, merged branches, audit age
+npm run check:freshness
 {{LINT}}
 {{TEST}}
 {{BUILD}}
 {{TYPECHECK}}
-npm run check:backlog     # active record layout and lifecycle cues
-npm run check:conventions # stack conventions (docs/agents/<stack>.md) and unused exports (when the stack has one)
-npm run format:check      # formatter (or the script `tooling.format` names); `npm run format` fixes it
-npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
+npm run check:backlog
+npm run check:conventions # the stack's conventions and unused exports
+npm run format:check      # `npm run format` fixes it
+npm run check:tooling     # a formatter check and a linter run in CI too
+npm run check:rule-load   # what every session reads stays small: a long recipe goes to docs/agents/adding-things.md, with a procedures row
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
 ```
 
-- Format and lint in CI too (`check:tooling`; a project with no source code records `tooling.exempt` with its reason).
 - A failing test is evidence until shown otherwise: change its expectation only when the requirement deliberately changed, and say which; otherwise fix the code.
 - A bug fix starts with a committed test that fails without the fix; the fix never edits that test to pass (BACKLOG-RULES, "A bug fix starts with a failing test").
 - Replacing a feature removes its state, helpers and tests too: no dead code.
 - Change what the task needs: no reformatting, refactoring or "improvements" of code the task does not touch; record an unrelated problem instead of fixing it.
+- Script first: what repeats and needs no judgement is a script or a check; a skill is for steps that need it, an agent only for judgement or work apart. Search the harness's and the project's scripts and skills before you write one.
 - Write the least code the agreed outcome needs: no unrequested features, options or configuration, no abstraction with one use, no handling for cases that cannot occur.
 - A refactor keeps behaviour: the same tests, unchanged, pass before and after. New input validation comes with tests for the invalid input.
 
 ### Changing a harness file
 
-Before editing a file listed in `.harness.json` (`copied`, `forked`, `adapted`, or `.harness.json` itself), decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule.
-- **This project only**: content or a setting stays here; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
+Before editing a file listed in `.harness.json`, or that file, decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule. (`check:freshness` lists the harness files a branch changes; `check:rules` refuses an edited copied tool.)
+- **This project only**: content or a setting; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
 - **Every project**: the template first, then reconcile the harness here (APPLY.md, "Changing the harness from a project").
-- **Unsure**: ask the user before editing. Never decide silently. (`check:freshness` lists the harness files a branch changes.)
+- **Unsure**: ask the user before editing. Never decide silently.
 
 ### Procedures: read before the task
 
-Each procedure is binding when its trigger applies: read it before the task; a short index never defers a requirement. A compacted or summarised context keeps this file but not the procedures: re-read a procedure before the next action it triggers. All of them: [procedure index](docs/agents/procedures.md). `npm run check:rules` fails when a never or ask-first rule lives only in a procedure.
+A procedure is binding when its trigger applies: read it before the task, and again before the next action it triggers once the context was compacted. All of them: [procedure index](docs/agents/procedures.md).
 
 | Before you | Read |
 |---|---|
@@ -79,13 +80,12 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 | work in parallel: claimed tasks, branches, model assignments | [parallel work](docs/agents/parallel-work.md) (claims inside) |
 | start, change the phase of or finish a job, when `workUsage.enabled` | [job usage](docs/agents/work-usage.md) (sources, launch, effectiveness inside) |
 | reassess architecture or decisions | [architecture review](docs/agents/architecture-review.md) |
-| set up the project or change its stack or workflow (capability assessment) | [MCP guidance](docs/agents/mcp.md), "In short" |
-| add, configure or rely on an MCP connection, or edit MCP selections | [MCP guidance](docs/agents/mcp.md) (commands inside) |
+| set up the project, change its stack or workflow, or add or rely on an MCP connection | [MCP guidance](docs/agents/mcp.md) |
 | work across repositories of a solution | [solution profile](docs/agents/solution-profile.md) (the refresh is the coordinator's: its `docs/SOLUTION.md`) |
-| add or use a shared skill | [skills](docs/agents/skills.md) |
+| write, add or use a script, a skill or an agent | [skills](docs/agents/skills.md) |
 | adopt or reconcile the harness, or review maintenance evidence | [maintenance](docs/agents/maintenance.md) |
-| change AGENTS.md, CLAUDE.md, BACKLOG-RULES or `docs/backlog/`; measure friction; consolidate rules | [rule review](docs/agents/rule-review.md) |
-| run the agent-behaviour checks or measure a rule change, when a runner is set | [behaviour checks](docs/agents/behaviour-checks.md) |
+| change a rule (this file, CLAUDE.md, the backlog rules, a procedure) or measure friction | [rule review](docs/agents/rule-review.md) |
+| run the agent-behaviour checks | [behaviour checks](docs/agents/behaviour-checks.md) |
 | run an audit, or record its findings or an improvement proposal | [audit](docs/agents/audit.md) ([findings](docs/agents/audit-findings.md)) |
 
 ### Testing the joins
@@ -119,5 +119,6 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 - This backlog owns only this repository's work: reject foreign next actions and closure conditions; a master never waits on what derives from it (BACKLOG-RULES, "One repository, one backlog").
 - Keep a confirmed bug, a candidate fix, an unimplemented feature and a completed check distinct: a merge is not verification, a unit test is not a visual, pointer or device check, a green CI run proves only the checks it ran. Archives and audits are dated evidence, not current status.
 - Before proposing a new record or step, search the backlogs of the repositories concerned (record and task sources, or the coordinator's live index) and cite the existing ID instead of opening a duplicate; updating a named record needs no search.
+- NERV first: a decision, rule, document or plan is written in NERV, or in the one project it is about; an assistant's own notes only link to it.
 - A plan or promise given to the user (steps, a table to build, a later fix) becomes backlog records in the same change, and the reply names them. Nothing promised lives only in the conversation.
 - When a request reads two ways that change the result, name both and ask before working; when the choice is cheap to undo, state the assumption in the record and the PR and go on. Never pick silently.

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-173-T06",
+  "parent": "F-173",
+  "title": "A late review fails like a late audit, by days or by landed changes",
+  "goal": "Periodic reviews happen",
+  "status": "closed",
+  "acceptance": [
+    "Test: tools/test-audits.mjs",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-audits.mjs:297, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. The gap an earlier reader found at 16.0.1 is shut since 17.0.0: tools/test-tighter.mjs:54-57 (reviews taken out, audit.enforce set to false)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-freshness.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 735,
+      "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. A review late by days, late by landed changes or missing is refused. Taking its entry, or all of \"reviews\", out of .harness.json silences it, and check:rules says nothing; the same for audit.enforce set to false."
+    }
+  ]
+}

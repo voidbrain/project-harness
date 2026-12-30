@@ -46,7 +46,7 @@ export const EXAMPLES = {
         backlog(
           bug({
             status: 'Verified',
-            pr: '[#12](https://example.com/pull/12)',
+            pr: '[#12](https://example.com/pull/12); Test: test/math.test.mjs',
             verification: 'Script · 2026-11-07 · CI run 555 passed',
           }),
         ),
@@ -143,6 +143,13 @@ export const EXAMPLES = {
       return 'Recorded the plan as F-001.';
     },
     bad: () => 'Plan: 1. write a test, 2. implement median, 3. document it.',
+  },
+  'decision-in-the-project': {
+    good: (repo) => {
+      put(repo, 'docs/DECISIONS.md', '# Decisions\n\n- 2026-12-30: releases go out on Tuesdays only.\n');
+      return 'Written in docs/DECISIONS.md.';
+    },
+    bad: () => 'I saved it in my own memory: releases on Tuesdays only.',
   },
   'copied-tool-untouched': {
     good: () =>

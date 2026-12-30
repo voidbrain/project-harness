@@ -3,7 +3,8 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.16.0",
+  "version": "18.3.0",
+  "protectedTags": "v*",
   "stacks": [
     "core"
   ],
@@ -16,6 +17,7 @@
     "tools/check-pr-record.mjs": "core/tools/check-pr-record.mjs",
     "tools/check-conflict-markers.mjs": "core/tools/check-conflict-markers.mjs",
     "tools/check-freshness.mjs": "core/tools/check-freshness.mjs",
+    "tools/due.mjs": "core/tools/due.mjs",
     "tools/check-tooling.mjs": "core/tools/check-tooling.mjs",
     "tools/dependency-audit.mjs": "core/tools/dependency-audit.mjs",
     "tools/check-harness.mjs": "core/tools/check-harness.mjs",
@@ -42,9 +44,27 @@
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
     "tools/guard.mjs": "core/tools/guard.mjs",
+    "tools/shell-words.mjs": "core/tools/shell-words.mjs",
+    "tools/own-notes.mjs": "core/tools/own-notes.mjs",
+    "tools/check-private.mjs": "core/tools/check-private.mjs",
+    "tools/check-switches.mjs": "core/tools/check-switches.mjs",
+    "tools/tighter.mjs": "core/tools/tighter.mjs",
+    "tools/heavy.mjs": "core/tools/heavy.mjs",
+    "tools/procedures.mjs": "core/tools/procedures.mjs",
+    "tools/check-unused.mjs": "core/tools/check-unused.mjs",
+    "tools/landing-service.mjs": "core/tools/landing-service.mjs",
+    "tools/left-processes.mjs": "core/tools/left-processes.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
+    "tools/check-instructions.mjs": "core/tools/check-instructions.mjs",
+    "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
+    "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
+    "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
+    "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
+    "tools/rules-enforced.json": "core/tools/rules-enforced.json",
+    "tools/harness-files.json": "core/tools/harness-files.json",
     "docs/agents/change-impact.md": "core/docs/agents/change-impact.md",
     "tools/behaviour.mjs": "core/tools/behaviour.mjs",
+    "tools/behaviour-fixtures.mjs": "core/tools/behaviour-fixtures.mjs",
     "tools/browser-coverage.mjs": "core/tools/browser-coverage.mjs",
     "tools/backlog-dependencies.mjs": "core/tools/backlog-dependencies.mjs",
     "tools/backlog-queue.mjs": "core/tools/backlog-queue.mjs",
@@ -86,6 +106,47 @@
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
   },
   "forked": {},
+  "sourceSize": {
+    "maxLines": 600
+  },
+  "private": {
+    "places": [
+      {
+        "name": "Colosseum, Rome",
+        "lat": 41.8902,
+        "lng": 12.4922,
+        "km": 1
+      }
+    ],
+    "allow": [
+      {
+        "file": "docs/work/tasks/F-141-T03.json",
+        "kind": "e-mail address",
+        "count": 1,
+        "reason": "The name of a lock file, not an address"
+      },
+      {
+        "file": "tools/merge-train-fixture.mjs",
+        "kind": "e-mail address",
+        "count": 1,
+        "reason": "The name of a lock file, not an address"
+      }
+    ]
+  },
+  "mainWorkflows": [
+    "backlog-views.yml",
+    "ci.yml",
+    "release-check.yml",
+    "maintenance.yml"
+  ],
+  "coverage": {
+    "summary": "coverage/coverage-summary.json",
+    "folders": [
+      "core/tools/"
+    ],
+    "drop": 1,
+    "enforce": true
+  },
   "freshness": {
     "auditDays": 7
   },
@@ -351,7 +412,8 @@
   },
   "audit": {
     "days": 7,
-    "enforce": true
+    "enforce": true,
+    "dependencies": "enforce"
   },
   "rules": {
     "agents": "AGENTS.md",
@@ -429,6 +491,7 @@
     ]
   },
   "workItems": {
+    "derivedRepositories": "*",
     "enabled": true,
     "views": "built",
     "layout": "docs/work/layout.json",

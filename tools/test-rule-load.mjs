@@ -175,7 +175,7 @@ test('the command line runs through a symlink and with --tokenizer', () => {
   assert.equal(json.method, 'tokenizer command: wc -c');
 });
 
-test('budgets: warnings name what is over, and --check never fails', () => {
+test('budgets: warnings name what is over, and --check fails', () => {
   const { root } = project();
   writeFileSync(
     join(root, '.harness.json'),
@@ -187,19 +187,20 @@ test('budgets: warnings name what is over, and --check never fails', () => {
   assert.ok(found.some((w) => /^always-loaded rules are/.test(w)));
   assert.ok(found.some((w) => /docs\/agents\/mcp\.md is .* over the 600 budget/.test(w)));
   assert.ok(found.some((w) => /"switch tasks" reads/.test(w)));
-  const out = execFileSync(process.execPath, [tool, '--check'], { cwd: root, encoding: 'utf8' });
-  assert.match(out, /over budget \(a warning, not a failure\)/);
+  const over = spawnSync(process.execPath, [tool, '--check'], { cwd: root, encoding: 'utf8' });
+  assert.equal(over.status, 1, 'F-173-T20: over its budget is refused in every project, not only warned about');
+  assert.match(over.stdout, /over budget: a failure/);
   writeFileSync(join(root, '.harness.json'), '{}');
   assert.match(execFileSync(process.execPath, [tool, '--check'], { cwd: root, encoding: 'utf8' }), /within budgets/);
 });
 
-// F-149-T04: --strict makes an overrun fail (this repository's CI); --check alone still only warns.
+// F-149-T04: --strict is still accepted; since F-173-T20 --check alone fails too.
 test('budgets: --check --strict exits 1 over budget and 0 within it', () => {
   const { root } = project();
   writeFileSync(join(root, '.harness.json'), JSON.stringify({ rules: { budgets: { always: 10 } } }));
   const over = spawnSync(process.execPath, [tool, '--check', '--strict'], { cwd: root, encoding: 'utf8' });
   assert.equal(over.status, 1, over.stdout);
-  assert.match(over.stdout, /over budget \(--strict: a failure\)/);
+  assert.match(over.stdout, /over budget: a failure/);
   writeFileSync(join(root, '.harness.json'), '{}');
   const within = spawnSync(process.execPath, [tool, '--check', '--strict'], { cwd: root, encoding: 'utf8' });
   assert.equal(within.status, 0, within.stdout);
@@ -275,7 +276,7 @@ test('F-169-T01: a named path of pages is added up once per page and held to its
   assert.equal(run('--check', '--strict').status, 0, 'at its budget');
   settings(total - 1);
   const warned = run('--check');
-  assert.equal(warned.status, 0);
+  assert.equal(warned.status, 1);
   assert.match(warned.stdout, /the path "a coding job" reads \d+ tokens in 3 pages, over its \d+ budget/);
   assert.equal(run('--check', '--strict').status, 1);
   settings(total, ['AGENTS.md', 'docs/agents/gone.md']);
@@ -292,4 +293,16 @@ test('F-169-T01: a named path of pages is added up once per page and held to its
   writeFileSync(join(root, '.harness.json'), '{}');
   assert.deepEqual(ruleLoad(root).paths, []);
   assert.doesNotMatch(run().stdout, /named path/i);
+});
+
+test('F-173-T20: a budget over the harness default is refused, a lower one is kept', () => {
+  const { root } = project();
+  const run = (budgets) => {
+    writeFileSync(join(root, '.harness.json'), JSON.stringify({ rules: { budgets } }));
+    return spawnSync(process.execPath, [tool, '--check'], { cwd: root, encoding: 'utf8' });
+  };
+  const raised = run({ always: 9000 });
+  assert.equal(raised.status, 1, raised.stdout);
+  assert.match(raised.stdout, /rules\.budgets\.always is 9,000, over the harness's 3,500/);
+  assert.equal(run({ always: 3000 }).status, 0);
 });

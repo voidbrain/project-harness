@@ -72,6 +72,10 @@ jobs:
         run: node tools/check-backlog.mjs
       - name: No merge conflict markers in tracked files
         run: node tools/check-conflict-markers.mjs
+      - name: No secret, personal data or real place in a tracked file (F-173)
+        run: node tools/check-private.mjs
+      - name: No export or file that nothing uses (F-173)
+        run: node tools/check-unused.mjs
       - name: Archive blocks and closure index (F-135, B-160)
         run: npm run check:archive-recap
       - name: The PR names itself in a record (skips pushes and bots)

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-173-T09",
+  "parent": "F-173",
+  "title": "A done bug or P1 record without its test or review fails",
+  "goal": "Two warnings nobody read become refusals",
+  "status": "closed",
+  "acceptance": [
+    "Test: tools/test-tools.mjs",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-tighter.mjs:85 and :244 (a record that moves to the archive takes its proof with it), run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. It refused this reader's own bricks closings on the same day"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-backlog.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 735,
+      "note": "built"
+    },
+    {
+      "pr": 745,
+      "note": "checked"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ],
+  "history": [
+    {
+      "date": "2026-12-29",
+      "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. check:backlog reads the ledger only, and work-items close moves the record from there to the archive in the same change: in gauntlet-protocol a bug (B-024) closed that way without a test line passed every record check, and check:backlog passed a P1 bug (B-022) closed without a review."
+    }
+  ]
+}

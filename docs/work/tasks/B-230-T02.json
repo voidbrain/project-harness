@@ -4,12 +4,13 @@
   "parent": "B-230",
   "title": "A step with an open PR can be claimed for the fix",
   "goal": "A step with an open PR can be claimed for the fix",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Test first: task-claims acquire takes a planned or implemented step while it has an open PR that is not merged, so the agent that fixes a PR sent back holds a claim others can see; without an open PR such a step is refused as today",
     "What cannot be read is not guessed: when the PR's state is unknown the claim is refused and the message says why; dependencies and notBefore still hold for a step that was never started",
     "docs/agents/claims.md says so in one sentence",
-    "2026-12-28, review in a fresh context: the code holds; CI had failed only for the missing maintenance review of tools/task-claims.mjs, added now. Known effect: a planned step also becomes claimable while the PR that only records it is open"
+    "2026-12-28, review in a fresh context: the code holds; CI had failed only for the missing maintenance review of tools/task-claims.mjs, added now. Known effect: a planned step also becomes claimable while the PR that only records it is open",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-work-items.mjs:3805 (with an open pull request it can be claimed, without one it is refused), green in main run 52661974505 (b07c195f); core/docs/agents/claims.md:24 says it, and that an unknown state is refused"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,9 +32,9 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -45,6 +46,10 @@
     {
       "pr": 725,
       "note": "implemented"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [
