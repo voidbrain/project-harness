@@ -49,6 +49,10 @@
     {
       "pr": 767,
       "note": "built"
+    },
+    {
+      "pr": 785,
+      "note": "opened by NERV from coding/f-173-t07-5aee296f"
     }
   ],
   "areas": [
@@ -58,6 +62,10 @@
     {
       "date": "2026-12-29",
       "text": "Checked by a reader who did not build it, in throwaway copies of real projects at 16.0.1. Open. With worktreeSweep.jobsDatabase set, a job folder without a commit goes after two days, and recent, unpushed or edited ones stay (tried with --apply on an invented repository). Without the setting the same folder stays. Clay, Blueprints, FPVBuddy, hobo, Grover, gauntlet-protocol, coordinator and bricks do not set it, and no check says so."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Read on main for closing, implemented. The sweep prints UNKNOWN_JOBS when job folders exist and neither worktreeSweep.jobsDatabase nor ~/.nerv/nerv.sqlite gives a database (tools/worktree-sweep.mjs:951, :989, :995). tools/test-job-folders.mjs covers a person's worktree (silent), job folder with no database (says it), the setting and the usual place (silent). The deletion after two days is tools/test-worktree-sweep.mjs:278. The sandbox of this job forbids git init, so neither test ran here; CI runs both."
     }
   ]
 }
