@@ -311,6 +311,9 @@ test('F-173-T43: a stash without a name is refused where the repository has othe
     'git stash && git checkout -q lane && git stash pop',
     'git status; git stash -u',
     'bash -c "git stash"',
+    'x=`git stash pop`',
+    'x=$(git stash pop)',
+    'git stash $(echo)',
     'cd "$SCRATCH" && git stash', // nobody knows where, so it counts as here
   ])
     for (const from of [dir, lane]) {

@@ -67,8 +67,27 @@ export function harnessLists() {
           ]),
       ),
       files: Object.fromEntries([...sources].sort().map((s) => [s, hash(s)])),
+      // a workflow with whatever commit its actions are pinned to: a project's Dependabot moves those (tighter.mjs)
+      pinned: Object.fromEntries(
+        [...sources]
+          .sort()
+          .filter((s) => s.includes('/.github/workflows/'))
+          .map((s) => [s, hashOf(read(s), true)]),
+      ),
     }),
   };
+}
+
+/** Whether a list is this release's. A pin that Dependabot moved here since is no reason to write it again: the release
+ * does, and check:rules asks GitHub about the pin. */
+export function isCurrent(path, now, should) {
+  if (path !== HASHES || now === should) return now === should;
+  const plain = (list) => {
+    const d = JSON.parse(list);
+    for (const s of Object.keys(d.pinned ?? {})) delete d.files[s];
+    return JSON.stringify(d);
+  };
+  return plain(now) === plain(should);
 }
 
 if (realpathSync(process.argv[1] ?? '') === realpathSync(fileURLToPath(import.meta.url)))

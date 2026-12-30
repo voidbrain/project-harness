@@ -71,7 +71,8 @@ export function parts(line, plain = false) {
   let cur = '',
     quote = null,
     subs = [],
-    heredocs = [];
+    heredocs = [],
+    ticked = false;
   const cut = (end) => {
     out.push({ text: cur.trim(), end, subs });
     cur = '';
@@ -114,7 +115,11 @@ export function parts(line, plain = false) {
       cut(line.slice(i, i + 2));
       i++;
     } else if (c === '&' && (line[i - 1] === '>' || line[i + 1] === '>')) cur += c;
-    else if (';|&\n()`'.includes(c)) cut(c);
+    // `…` is $(…): it ends what is before it in the same way, and closes as one
+    else if (c === '`') {
+      cut(ticked ? ')' : '$(');
+      ticked = !ticked;
+    } else if (';|&\n()'.includes(c)) cut(c);
     else cur += c;
   }
   cut('');
@@ -141,14 +146,23 @@ export const words = (command, depth = 0) =>
   });
 
 /** F-173-T43: whether `git stash` with these words saves without a name, or takes or removes the newest entry, which is
- * whoever's came last: all worktrees of a repository share one stash. Reading it, and a named entry, are fine. */
-export function blindStash(rest) {
+ * whoever's came last: all worktrees of a repository share one stash. Reading it, and a named entry, are fine. `goes`: a `$(…)` follows, so its last word is what that prints. */
+export function blindStash(words, goes = false) {
+  const rest = goes && words.length ? [...words, '$(…)'] : words;
   if (rest.some((x) => /^(-h|--help)$/.test(x))) return false;
   const verb = /^-/.test(rest[0] ?? '-') ? 'push' : rest[0];
   const args = rest.filter((x, i) => !(i === 0 && x === verb) && !x.startsWith('-'));
-  if (verb === 'push' || verb === 'save')
-    return !rest.some((x) => /^-[a-z]*m|^--message/.test(x)) && !(verb === 'save' && args.length);
+  if (verb === 'push' || verb === 'save') {
+    const at = rest.findIndex((x) => /^-[a-z]*m|^--message/.test(x));
+    const name =
+      at < 0
+        ? verb === 'save'
+          ? args.join(' ')
+          : ''
+        : rest[at].replace(/^-[a-z]*?m|^--message=?/, '') || rest[at + 1];
+    return !name?.trim();
+  }
   if (verb === 'clear') return true;
-  const entry = verb === 'branch' ? args[1] : args[0];
-  return /^(pop|apply|drop|branch)$/.test(verb) && (!entry || /^(0|stash|stash@\{0\})$/.test(entry));
+  const entry = (verb === 'branch' ? args[1] : args[0])?.replace(/[~^].*$/, '');
+  return /^(pop|apply|drop|branch)$/.test(verb) && (!entry || /^(?:0+|(?:refs\/)?stash(?:@\{0+\})?)$/.test(entry));
 }

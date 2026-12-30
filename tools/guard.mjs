@@ -385,7 +385,7 @@ const fixedFolder = (root, path) => {
   return full.find((f) => holds(f, path)) ?? '';
 };
 /** The folder whose branch, files or stash a command line changes, or null; going back to main is the repair. */
-function gitChanges(w, cwd, isFixed) {
+function gitChanges(w, cwd, isFixed, end) {
   let at = startOf(w),
     dir = cwd;
   if (/(^|\/)gh$/.test(w[at] ?? '')) return /^pr checkout\b/.test(w.slice(at + 1).join(' ')) ? { w, dir } : null;
@@ -401,7 +401,7 @@ function gitChanges(w, cwd, isFixed) {
     /^(pull|commit|merge|rebase|am|apply|cherry-pick|revert|reset|restore|clean|stash|switch|checkout)$/.test(verb)
   )
     return { w, dir: dir ?? cwd };
-  if (verb === 'stash') return blindStash(rest) ? { w, dir: dir ?? cwd, stash: true } : null;
+  if (verb === 'stash') return blindStash(rest, end === '$(') ? { w, dir: dir ?? cwd, stash: true } : null;
   if (rest.some((x) => /^(-h|--help|--dry-run|--ff-only|--abort|--quit)$/.test(x))) return null;
   const here = dir ?? cwd;
   const isCommit = (x) => x && gitIn(here)('rev-parse', '-q', '--verify', `${x}^{commit}`) !== null;
@@ -427,7 +427,7 @@ function commits(line, cwd, isFixed, depth = 0) {
         here,
         w.slice(at + 1).find((x) => !/^-\w|^--$/.test(x)),
       );
-    const change = gitChanges(w, here, isFixed);
+    const change = gitChanges(w, here, isFixed, end);
     if (change) found.push(change);
     if (depth < 2)
       for (const x of [...subs, ...handedOver(w)])

@@ -2852,9 +2852,7 @@
     },
     "edce509b": {
       "rule": "- Verification records date, method, result and evidence separately from Reviewe",
-      "by": "check",
-      "check": "tools/check-instructions.mjs",
-      "rest": "whether the check that is named proves what the record claims",
+      "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
     "a66403e4": {

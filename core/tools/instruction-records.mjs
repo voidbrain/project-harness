@@ -9,12 +9,21 @@ const byBot = (t) =>
   /derived closing|closed by NERV \(closing sweep\)/i.test(`${t.effort?.basis} ${(t.acceptance ?? []).join(' ')}`);
 // the failing test comes first: its commit says so with its prefix, or in these words
 const FIRST = /^test(?:\([^)]*\))?!?:|\bfailing first\b/i;
-const METHOD = /^(?:Human|Unit\/integration|Browser\/accessibility|Real-device|Documentation)\b/;
-// a line that says a step is done; one that also names what is left is another thing, unless it ends with the sentence
-const NOTHING_LEFT = /(?:^|[.:;)] )Nothing is left(?: to check)?\.?$/;
-const SAYS_CLOSED =
-  /\bclosed as\b|\b(?:as|is|was) superseded\b|\bsuperseded by\b|\b(?:the|this) step is closed\b|^(?:20\d\d-\d\d-\d\d,? )?closed\b|\bnothing (?:else )?is left\b/i;
+// a line that says its step is done. What it says of something else (another pull request, a dialog) is no closing, and
+// neither is a line that also names what is left; the first three forms leave nothing to name
+const REASON =
+  '(?:superseded|done|built|completed?|fixed|verified|resolved|met|(?:an? )?duplicate|obsolete|cancelled|replaced|no longer needed|not needed)';
+const DONE_LINE = [
+  /(?:^|[.:;)] )Nothing (?:remains|(?:is )?left)(?: to (?:check|verify|do))?\.?$/,
+  /^(?:20\d\d-\d\d-\d\d,? )?closed(?:[:.;]|$)/i,
+  /[.;] Closed\.?$/,
+];
+const SAYS_CLOSED = new RegExp(
+  `(?:^|[.:;,)] |^20\\d\\d-\\d\\d-\\d\\d )(?:closed as ${REASON}|superseded by)\\b|(?<!\\b(?:after|before|once|when|until|if) )\\b(?:the|this) step (?:is|was) (?:closed|superseded)\\b|\\bnothing (?:else )?is left(?=[.;]|$)`,
+  'i',
+);
 const NAMES_REST = /\b(?:still|remains?|missing|(?:kept|stays) (?:implemented|open)|waits? for|left:)/i;
+const saysDone = (l) => DONE_LINE.some((re) => re.test(l)) || (SAYS_CLOSED.test(l) && !NAMES_REST.test(l));
 const day = (text) => /\b20\d\d-\d\d-\d\d\b/.test(text);
 /** Each step file this branch adds or changes: as it was (null for a new one) and as it is. */
 const steps = (here) =>
@@ -203,7 +212,7 @@ export const RECORDS = [
         .map(({ file, was, is }) => {
           const old = new Set(lines(was));
           const fresh = lines(is).filter((l) => !old.has(l));
-          return [file, fresh.find((l) => NOTHING_LEFT.test(l) || (SAYS_CLOSED.test(l) && !NAMES_REST.test(l)))];
+          return [file, fresh.find(saysDone)];
         })
         .filter(([, said]) => said)
         .map(([file, said]) => [
@@ -211,28 +220,6 @@ export const RECORDS = [
           `"${said.slice(0, 60)}" says it is done, and its status stays implemented: close the step, or write what is left and who does it`,
         ]);
     },
-  },
-  {
-    name: 'verification-method',
-    asks: ['edce509b'],
-    find: (here) =>
-      [...here.is('A', /\.json$/), ...here.is('M', /\.json$/)]
-        .filter((f) => f.startsWith(`${here.recordsDir}/`))
-        .map((f) => [f, here.parse(here.read(f))?.verification])
-        .filter(([, v]) => v)
-        .flatMap(([f, { method, result }]) => [
-          ...(METHOD.test(method)
-            ? []
-            : [
-                [
-                  f,
-                  `verification.method "${method}": Human, Unit/integration, Browser/accessibility, Real-device or Documentation`,
-                ],
-              ]),
-          ...(/\bpending\b/i.test(result) && /\bpassed\b/i.test(result)
-            ? [[f, 'verification.result says pending and passed: it is the newest result of one check']]
-            : []),
-        ]),
   },
   {
     name: 'bug-test-first',

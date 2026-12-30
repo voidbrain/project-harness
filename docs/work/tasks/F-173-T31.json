@@ -10,7 +10,7 @@
     "Stopped (SIGINT, SIGTERM, once or twice), the lander closes the train it opened itself and deletes its branch, and touches no other. Test: tools/test-merge-check.mjs",
     "The local services a lander asks are in tools/landing-service.mjs, new in the list of copied files",
     "2026-12-30, built. Test: tools/test-merge-check.mjs, tools/test-merge-train.mjs",
-    "2026-12-30, asked by the reader of 18.2.0 and built in 18.3.0: `check:rules` refuses a `landing` section that would stop every lander (an unknown key, a wrong value, broken JSON) in the pull request that brings it, by the reading the lander itself uses; the lander and its page say that the owner merges the repair by hand. No bypass was added. Test: tools/test-rules-review.mjs, tools/test-merge-check.mjs"
+    "2026-12-30, asked by the reader of 18.2.0 and built in 18.3.0: `check:rules` refuses a `landing` section that would stop every lander (an unknown key, a wrong value, broken JSON) in the pull request that brings it, by the reading the lander itself uses; the lander and its page say that the owner merges the repair by hand. No bypass was added. Taking `landing.mergeCheck` away counts as looser. Test: tools/test-rules-review.mjs, tools/test-merge-check.mjs"
   ],
   "dependsOn": [],
   "resources": [

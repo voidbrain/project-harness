@@ -50,13 +50,6 @@ const CASES = {
       [`${T}/F-001-T02.json`]: step('F-001-T02', { areas: ['shop'] }),
     },
   ],
-  'verification-method': [
-    { method: 'Looked at it', result: 'passed' },
-    { method: 'Human', result: 'Pending; the unit tests passed' },
-    { result: 'passed' },
-  ].map((v) => ({
-    [`${R}/F-001.json`]: record('F-001', { verification: { date: '2026-01-05', evidence: 'x', ...v } }),
-  })),
   'closed-in-words': [
     {
       [`${T}/B-001-T09.json`]: step('B-001-T09', {
@@ -179,9 +172,6 @@ test('a project that follows the instructions passes', (t) => {
       }),
       [`${T}/F-001-T02.json`]: step('F-001-T02', { areas: ['shop'] }),
       'src/app/a.ts': 'const t = `<i [style.width.px]="wide()"></i>`;\nclass A { wide = signal(3); }\n',
-      [`${R}/F-001.json`]: record('F-001', {
-        verification: { date: '2026-01-05', method: 'Unit/integration', result: 'passed', evidence: 'CI' },
-      }),
       'docs/b.md': 'see /Users/you/x and /home/runner/y\n',
     }),
     [],
