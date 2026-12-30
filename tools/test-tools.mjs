@@ -2910,8 +2910,7 @@ test('merge-when-green: with a merge queue it queues without a strategy, waits f
   write(dir, {
     'bin/gh': `#!/bin/sh
 d="${dir}"
-case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac
-if [ "$1" = api ]; then cat "$d/queue.json"; exit 0; fi
+case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac; if [ "$1" = api ]; then cat "$d/queue.json"; exit 0; fi
 if [ "$2" = merge ]; then printf '%s\\n' "$@" > "$d/merge-args"; cp "$d/queued.json" "$d/queue.json"; [ -f "$d/after.json" ] && cp "$d/after.json" "$d/pr.json"; exit 0; fi
 cat "$d/pr.json"
 `,
@@ -2957,8 +2956,7 @@ cat "$d/pr.json"
     'queue.json': q(true),
     'bin/gh': `#!/bin/sh
 d="${dir}"
-case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac
-if [ "$1" = api ]; then cat "$d/queue.json"; exit 0; fi
+case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac; if [ "$1" = api ]; then cat "$d/queue.json"; exit 0; fi
 if [ "$2" = merge ]; then printf '%s\\n' "$@" > "$d/merge-args"; exit 0; fi
 if [ -f "$d/seen" ]; then printf '%s' '{"state":"MERGED"}'; else touch "$d/seen"; cat "$d/pr.json"; fi
 `,
@@ -3227,8 +3225,7 @@ test('merge-when-green binds the merge to the inspected head commit', (t) => {
   copyLander(dir);
   write(dir, {
     'bin/gh': `#!/bin/sh
-case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac
-if [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi
+case "$2" in */contents/.harness.json*) echo "gh: Not Found (HTTP 404)" >&2; exit 1;; esac; if [ "$1" = api ] && [ "$2" != graphql ]; then echo '{"behind_by":0}'; exit 0; fi
 if [ "$1" = api ]; then echo '{"data":{"repository":{"pullRequest":{"isMergeQueueEnabled":false,"isInMergeQueue":false}}}}'; exit 0; fi
 if [ "$2" = merge ]; then printf '%s\\n' "$@" > "${join(dir, 'merge-args')}"; exit 0; fi
 printf '%s' '{"state":"OPEN","mergeable":"MERGEABLE","isDraft":false,"headRefOid":"inspected-head","statusCheckRollup":[{"status":"COMPLETED","conclusion":"SUCCESS"}]}'
