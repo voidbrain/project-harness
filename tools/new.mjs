@@ -510,6 +510,7 @@ export function record(root, kind, args, date = today()) {
     'category',
     'area',
     'marks',
+    'kind',
   ]);
   const priority = one(o, 'priority', 'P3');
   if (!PRIORITY[priority]) throw Error('--priority is P1, P2 or P3');
@@ -518,6 +519,7 @@ export function record(root, kind, args, date = today()) {
   const title = one(o, 'title').trim().replace(/\s+/g, ' ');
   if (title.includes('|'))
     throw Error('A record title cannot contain | (the ledger reads the title up to the first table)');
+  const fault = kind === 'B' ? faultKind(root, o) : null;
   const id = reservedId(root, kind, nextId(root, kind));
   const hours = hoursOf(o);
   const stepTitle = one(o, 'step', title);
@@ -571,7 +573,7 @@ export function record(root, kind, args, date = today()) {
       ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours), ...category, ...marks, ...area],
       date,
     );
-    return { id, file, step: first.id };
+    return { id, file, step: first.id, fault };
   }
   const text = `### ${id}
 
@@ -616,7 +618,40 @@ ${human === 'No' ? '💻' : '🧑'} **→ Human action required: ${human}**<br /
     ['--title', stepTitle, '--acceptance', one(o, 'check'), '--hours', String(hours), ...category, ...marks, ...area],
     date,
   );
-  return { id, file, step: first.id };
+  return { id, file, step: first.id, fault };
+}
+
+// F-173-T56: a bug record names its kind from tools/fault-kinds.json, the one list of causes. --kind K is checked against
+// it and written as "Kind: K." at the start of the Issue; without it the kinds whose signs the issue mentions are
+// proposed. Either way the earlier records of the kind are listed with their last dated line, their repair.
+function faultKind(root, o) {
+  const file = join(root, 'tools/fault-kinds.json');
+  if (!existsSync(file)) return null;
+  const { kinds } = JSON.parse(readFileSync(file, 'utf8'));
+  const issue = one(o, 'issue');
+  const named = o.kind ? one(o, 'kind') : null;
+  if (named && !kinds.some((k) => k.id === named))
+    throw Error(
+      `--kind ${named} is not in tools/fault-kinds.json; one of ${kinds.map((k) => k.id).join(', ')}, or add the kind there`,
+    );
+  if (!named) {
+    const text = issue.toLowerCase();
+    const proposed = kinds.filter((k) => k.signs.some((s) => text.includes(s))).map((k) => k.id);
+    return { kind: null, proposed, earlier: [] };
+  }
+  o.issue = [`Kind: ${named}. ${issue}`];
+  const { records } = paths(root);
+  const earlier = [];
+  for (const f of existsSync(records) ? readdirSync(records).sort() : []) {
+    const text = f.endsWith('.md') ? readFileSync(join(records, f), 'utf8') : '';
+    if (!text.includes(`Kind: ${named}.`)) continue;
+    const lines = text.split('\n').filter((l) => /\d{4}-\d{2}-\d{2}: /.test(l));
+    earlier.push({
+      id: f.replace(/\.md$/, ''),
+      repair: (lines.at(-1) ?? '').replace(/^.*?(\d{4}-\d{2}-\d{2}: )/, '$1'),
+    });
+  }
+  return { kind: named, proposed: [], earlier };
 }
 
 // A PR description (F-119-T03): the records it changes, what changed, the evidence, the owner's words and what a
@@ -1167,7 +1202,8 @@ export function handoff(args, date = today()) {
 const USAGE = `node tools/new.mjs <kind> [options]
   record B|F --title T --issue I --reproduce R --check C [--priority P1|P2|P3] [--human No|Procedure|Decision|Both]
              [--next N] [--step "first step title"] [--hours H] [--category C] [--area A]
-             [--marks "K: label"] writes the record and its T01 step
+             [--marks "K: label"] [--kind K] writes the record and its T01 step; a B record names its kind K from
+             tools/fault-kinds.json (without --kind the kinds its issue suggests are proposed)
   step <ID> --title T [--goal G] --acceptance A… [--depends STEP…] [--hours H] [--category C] [--area A]
              [--marks "K: label"]
              writes the next step of <ID> (resources: the AGENTS.md placeholder; a step that edits AGENTS.md adds
@@ -1214,6 +1250,14 @@ if (isMain()) {
     if (kind === 'record') {
       const r = record(process.cwd(), target, rest);
       console.log(`Wrote ${r.id} and ${r.step}.`);
+      if (r.fault?.proposed.length)
+        console.log(`Proposed kind: ${r.fault.proposed.join(', ')} (add --kind K when you rewrite it).`);
+      else if (r.fault && !r.fault.kind)
+        console.log('No kind matches: add one to tools/fault-kinds.json, then --kind.');
+      if (r.fault?.earlier.length) {
+        console.log(`Earlier ${r.fault.kind} records and their repairs:`);
+        for (const e of r.fault.earlier) console.log(`  ${e.id}  ${e.repair}`);
+      }
       showNeighbours(r.step, rest);
     } else if (kind === 'brief') {
       process.stdout.write(brief([target, ...rest]));

@@ -65,6 +65,7 @@
     "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
+    "tools/fault-kinds.json": "core/tools/fault-kinds.json",
     "tools/harness-files.json": "core/tools/harness-files.json",
     "docs/agents/change-impact.md": "core/docs/agents/change-impact.md",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",

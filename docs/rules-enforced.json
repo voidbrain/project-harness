@@ -244,6 +244,12 @@
     "ae693b13": "Kept in this repository by its own CI step \"Format, lint and tooling\"; the line is in \"Checks before you finish\" of the template only"
   },
   "procedures": {
+    "97907d6b": {
+      "rule": "A bug record names its kind of fault from one list of causes, `tools/fault-kinds.json` (an id, a label and the",
+      "by": "check",
+      "check": "tools/test-fault-kinds.mjs",
+      "why": "new.mjs refuses a kind the list lacks, writes the kind, proposes one and lists earlier records with their repairs"
+    },
     "1b4c9add": {
       "rule": "The procedure an agent follows. Template root: `~/Projects/project-harness` (`co",
       "by": "text",

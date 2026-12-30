@@ -86,7 +86,14 @@ test('the earlier records of the kind are shown with their repairs', (t) => {
   const root = copy(t);
   const { kinds } = JSON.parse(readFileSync(join(root, 'tools/fault-kinds.json'), 'utf8'));
   const kind = kinds[0].id;
-  const first = bug(root, 'The lighthouse log repeats a day.', '--kind', kind, '--next', 'repaired by pinning the clock.');
+  const first = bug(
+    root,
+    'The lighthouse log repeats a day.',
+    '--kind',
+    kind,
+    '--next',
+    'repaired by pinning the clock.',
+  );
   assert.equal(first.status, 0, first.stderr);
   const firstId = /Wrote (B-\d{3})/.exec(first.stdout)[1];
   const second = bug(root, 'The kiln schedule repeats an hour.', '--kind', kind);

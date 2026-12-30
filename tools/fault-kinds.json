@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kinds": [
+    {
+      "id": "stale-copy",
+      "label": "A copy, stamp or derived output no longer matches its source",
+      "signs": ["stale", "out of date", "drift", "copy differs", "not regenerated"]
+    },
+    {
+      "id": "unchecked-input",
+      "label": "Input or a setting is accepted that should have been refused",
+      "signs": ["accepted", "not refused", "invalid", "unvalidated", "silently"]
+    },
+    {
+      "id": "wrong-order",
+      "label": "Steps, writes or checks run in an order that breaks the result",
+      "signs": ["order", "before it", "race", "too early", "too late"]
+    },
+    {
+      "id": "two-sources",
+      "label": "One fact is kept in two places that disagree",
+      "signs": ["two places", "duplicate", "disagree", "mismatch", "second list"]
+    },
+    {
+      "id": "missing-case",
+      "label": "A case the code or rule never handled",
+      "signs": ["missing case", "not handled", "unhandled", "crashes on", "empty"]
+    },
+    {
+      "id": "environment",
+      "label": "The machine, sandbox, platform or tool version differs from what was assumed",
+      "signs": ["platform", "windows", "sandbox", "version of", "path separator"]
+    },
+    {
+      "id": "unclear-rule",
+      "label": "A rule or page reads two ways, or leaves out a step",
+      "signs": ["ambiguous", "unclear", "reads two ways", "no rule", "undocumented"]
+    }
+  ]
+}

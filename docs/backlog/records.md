@@ -4,6 +4,8 @@ Read before you change any record. Part of the [backlog rules](../BACKLOG-RULES.
 
 Create a record (with its T01 step) or a step with `npm run new -- record|step …`; `npm run check:backlog` and `npm run check:work` name any missing or malformed field.
 
+A bug record names its kind of fault from one list of causes, `tools/fault-kinds.json` (an id, a label and the words that suggest it). `npm run new -- record B … --kind K` writes `Kind: K.` at the start of the Issue and lists the earlier records of that kind with their last dated line, the repair; without `--kind` it proposes the kinds the issue's words suggest. A kind the list lacks is added to the file, never invented in a record.
+
 ## Record and evidence requirements
 
 - Keep IDs stable; a hand-edited ledger keeps them in ID order within each section, a generated one in its configured order (`workItems.order`). Never reuse an ID for a different item. A new finding about the same behaviour as an existing record (a failed check, a follow-up, a regression) goes into that record, reopened if it was closed, not under a new ID. `B-nnn` is a bug or reliability problem, `F-nnn` a feature or improvement. Opened is the first known date that ID entered the ledger, not a guessed original-report date; preserve it through reopening.
