@@ -197,7 +197,7 @@
     "core/tools/check-instructions.mjs": "942039ca792600d6",
     "core/tools/check-pr-record.mjs": "5497e58efc57bc41",
     "core/tools/check-private.mjs": "299b7fe496a3cb4d",
-    "core/tools/check-rules.mjs": "6837695198bda8ae",
+    "core/tools/check-rules.mjs": "6c20b80ce13ee857",
     "core/tools/check-source-sizes.mjs": "7877c602ea9cee54",
     "core/tools/check-switches.mjs": "69162a94e976b673",
     "core/tools/check-tooling.mjs": "be37994f5775b5de",
