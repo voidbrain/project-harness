@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T69",
+  "parent": "F-173",
+  "title": "check:fast and the light checks of CI are compared in each project",
+  "goal": "A change that passes check:fast is not refused by a light check of CI",
+  "status": "planned",
+  "acceptance": [
+    "check:fast runs what the project's CI runs that is light; a check compares the two in each project (bricks B-145 is the first)",
+    "The bundle stands in core/package-scripts.json; this repository has none in its package.json and gets it",
+    "Test: tools/test-check-fast.mjs, committed failing first, with invented projects",
+    "docs/apply/write-tools.md, \"check:fast\", says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-fast.mjs",
+    "tools/check-fast.mjs",
+    "core/package-scripts.json",
+    "package.json",
+    "docs/apply/write-tools.md",
+    "tools/test-check-fast.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T47 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

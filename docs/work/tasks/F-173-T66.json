@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-173-T66",
+  "parent": "F-173",
+  "title": "The unit tests run once a week on another day, in another time zone and home folder",
+  "goal": "A test that depends on the clock or the machine is found before it fails",
+  "status": "planned",
+  "acceptance": [
+    "The unit tests run once a week with another date, hour, time zone and home folder, and what fails is a finding",
+    "Test: tools/test-other-day.mjs, committed failing first, with invented projects",
+    "docs/agents/verification-groups.md says it, and an independent reader approves it",
+    "A sandbox cannot run a workflow on GitHub: the session that lands it reads the first weekly run"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/other-day.mjs",
+    "tools/other-day.mjs",
+    "core/.github/workflows/other-day.yml",
+    ".github/workflows/other-day.yml",
+    "core/docs/agents/verification-groups.md",
+    "docs/agents/verification-groups.md",
+    "tools/test-other-day.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Split from F-173-T47 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

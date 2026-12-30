@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 140 h across 52 open steps of 10 features and 8 other records. Generated from the task files.
+**Remaining effort:** 142 h across 91 open steps of 10 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 100.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 102.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-173-T07 — A finished job without a commit gives its folder back after two days (Implemented; verification pending).
 
@@ -33,33 +33,72 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-173-t07"></a>F-173-T07 — A finished job without a commit gives its folder back after two days | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #735 built; PR #745 checked; PR #755 read on main; PR #767 built |
-| 🟣 Very large | <a id="f-173-t10"></a>F-173-T10 — Each project answers for its own rules, with its checks on | — | 0 h | 12 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t10"></a>F-173-T10 — The last two of the ten outdated rules are corrected in their projects | 0.5 h | 0 h | 0.5 h | Planned | — | [F-173-T90](#f-173-t90) | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t20"></a>F-173-T20 — Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs | — | 0 h | 2 h | Ready | — | — | rules-enforced | PR #740 step planned; PR #744 built |
 | 🟢 Small | <a id="f-173-t21"></a>F-173-T21 — Script first: the harness says when a check, a script, a skill or an agent is the right one, and refuses a copy of one that exists | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #740 step planned; PR #744 built; PR #755 read on main; PR #767 built |
 | 🟢 Small | <a id="f-173-t26"></a>F-173-T26 — The 88 instructions a script could refuse get their check, or a named role that judges, or go | 6 h | 0 h | 0 h | Implemented; verification pending | — | [F-173-T29](#f-173-t29) | rules-enforced | PR #748 planned; PR #750 built; PR #767 one judged answer has a check |
-| 🔴 Large | <a id="f-173-t28"></a>F-173-T28 — Work copies stand in jobs/&lt;project&gt;/&lt;name&gt;, set in one place | 5 h | 0 h | 5 h | Planned | — | — | rules-enforced | PR #750 planned |
+| 🟡 Medium | <a id="f-173-t28"></a>F-173-T28 — Work copies stand in jobs/&lt;project&gt;/&lt;name&gt;: one setting, read by new.mjs and the pages | 2 h | 0 h | 2 h | Planned | — | [F-173-T91](#f-173-t91) | rules-enforced | PR #750 planned |
 | 🟢 Small | <a id="f-173-t30"></a>F-173-T30 — Small runs go beside the big one while the machine has room | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #750 built |
 | 🟢 Small | <a id="f-173-t33"></a>F-173-T33 — The join checklist names the checks as GitHub does | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built |
 | 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #753 planned; PR #767 built; PR #779 opened by NERV from coding/f-173-t34-44472dcf; PR #782 read on main |
 | 🟢 Small | <a id="f-173-t37"></a>F-173-T37 — check:rules knows Python tests | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #753 planned |
 | 🟡 Medium | <a id="f-173-t38"></a>F-173-T38 — One form of acceptance line that a script can close by, written by new.mjs and asked by check:work | — | 0 h | 3 h | Planned | — | — | rules-enforced | — |
-| 🟡 Medium | <a id="f-173-t39"></a>F-173-T39 — check:work refuses the mistakes a reader found in 93 finished steps | — | 0 h | 4 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t39"></a>F-173-T39 — check:work refuses the mistakes a reader found in 93 finished steps | — | 0 h | 4 h | Planned | — | [F-173-T84](#f-173-t84), [F-173-T85](#f-173-t85) | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t40"></a>F-173-T40 — Whoever closes the last open step of a record decides on the record in the same change | — | 0 h | 2 h | Planned | — | — | rules-enforced | PR #754 recorded |
 | 🟢 Small | <a id="f-173-t41"></a>F-173-T41 — work:close asks at once for the test and the review that check:rules asks for later, and a title with "test:" is not taken for them | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #754 recorded |
 | 🟢 Small | <a id="f-173-t42"></a>F-173-T42 — The merge check is asked again when GitHub's merge queue merges | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t43"></a>F-173-T43 — The guard refuses a stash without a name where worktrees share it | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #767 built |
 | 🟡 Medium | <a id="f-173-t44"></a>F-173-T44 — A document or drawing outside the project is refused when it is saved, and when an answer points the owner to it | — | 0 h | 2.5 h | Planned | — | — | rules-enforced | PR #771 recorded |
-| 🔴 Large | <a id="f-173-t45"></a>F-173-T45 — The lander checks many changes once: records join a train without a round of their own, a time-out runs again alone | — | 0 h | 5 h | Planned | — | [F-173-T47](#f-173-t47) | rules-enforced | PR #772 recorded |
-| 🟣 Very large | <a id="f-173-t46"></a>F-173-T46 — A repair ends only after the whole loop: cause, repair, looked for everywhere, and something that keeps it away | — | 0 h | 10 h | Planned | — | [F-173-T53](#f-173-t53) | rules-enforced | PR #776 recorded; PR #786 widened |
-| 🔴 Large | <a id="f-173-t48"></a>F-173-T48 — One check of every page of every app: narrow, long words, keyboard, colours, words for people | — | 0 h | 8 h | Planned | — | — | rules-enforced | PR #776 recorded |
-| 🔴 Large | <a id="f-173-t49"></a>F-173-T49 — What a page or README says of the code is checked | — | 0 h | 5 h | Planned | — | — | rules-enforced | PR #776 recorded |
-| 🔴 Large | <a id="f-173-t50"></a>F-173-T50 — A shared check is tried on every real project before a release, and right work that it refuses is counted | — | 0 h | 5 h | Planned | — | — | rules-enforced | PR #776 recorded |
-| 🔴 Large | <a id="f-173-t51"></a>F-173-T51 — No lost error, no wrong input taken in silence, no part shown as the whole, nothing built and never reached | — | 0 h | 8 h | Planned | — | — | rules-enforced | PR #776 recorded |
-| 🔴 Large | <a id="f-173-t52"></a>F-173-T52 — Each project names its guarded files, its real devices and the outside services it needs | — | 0 h | 6 h | Planned | — | — | rules-enforced | PR #776 recorded |
-| 🟡 Medium | <a id="f-173-t29"></a>F-173-T29 — The guard sees the remaining forms of a heavy run, a linked install and an empty review line | 4 h | 0 h | 4 h | Planned | [F-173-T26](#f-173-t26) | — | rules-enforced | PR #750 planned |
-| 🔴 Large | <a id="f-173-t47"></a>F-173-T47 — Tests that do not depend on speed, clock, machine or leftovers, and a quick check that is the one of CI | — | 0 h | 8 h | Planned | [F-173-T45](#f-173-t45) | — | rules-enforced | PR #776 recorded |
-| 🔴 Large | <a id="f-173-t53"></a>F-173-T53 — What several projects built alike becomes one part | — | 0 h | 8 h | Planned | [F-173-T46](#f-173-t46) | — | rules-enforced | PR #776 recorded |
-| 🟣 Very large | **Total** | 37.5 h (18 of 53 steps) | 0 h (0 of 53 steps recorded) | 100.5 h | 26 of 53 completed | | | | |
+| 🟡 Medium | <a id="f-173-t45"></a>F-173-T45 — The lander takes records into a train without a round of their own | 1.75 h | 0 h | 1.75 h | Planned | — | [F-173-T62](#f-173-t62) | rules-enforced | PR #772 recorded |
+| 🟡 Medium | <a id="f-173-t46"></a>F-173-T46 — The eight lines of a repair: cause, repair, looked for everywhere, kept away by, in one page with one reader | 2 h | 0 h | 2 h | Planned | — | [F-173-T53](#f-173-t53), [F-173-T55](#f-173-t55), [F-173-T57](#f-173-t57), [F-173-T58](#f-173-t58) | rules-enforced | PR #776 recorded; PR #786 widened |
+| 🟡 Medium | <a id="f-173-t47"></a>F-173-T47 — A new fixed wait in a test is refused, and those that stand only become fewer | 2 h | 0 h | 2 h | Planned | — | — | rules-enforced | PR #776 recorded |
+| 🔴 Large | <a id="f-173-t48"></a>F-173-T48 — One check of every page of every app: narrow, long words, keyboard, colours, words for people | — | 0 h | 8 h | Planned | — | [F-173-T73](#f-173-t73) | rules-enforced | PR #776 recorded |
+| 🔴 Large | <a id="f-173-t49"></a>F-173-T49 — What a page or README says of the code is checked | — | 0 h | 5 h | Planned | — | [F-173-T79](#f-173-t79), [F-173-T80](#f-173-t80) | rules-enforced | PR #776 recorded |
+| 🟡 Medium | <a id="f-173-t50"></a>F-173-T50 — Before a release each changed tool is tried on every project, read only | 1.5 h | 0 h | 1.5 h | Planned | — | [F-173-T72](#f-173-t72) | rules-enforced | PR #776 recorded |
+| 🟡 Medium | <a id="f-173-t51"></a>F-173-T51 — An error that is dropped without a word is refused in new code | 2 h | 0 h | 2 h | Planned | — | — | rules-enforced | PR #776 recorded |
+| 🔴 Large | <a id="f-173-t52"></a>F-173-T52 — Each project names its guarded files, its real devices and the outside services it needs | — | 0 h | 6 h | Planned | — | [F-173-T65](#f-173-t65) | rules-enforced | PR #776 recorded |
+| 🟡 Medium | <a id="f-173-t54"></a>F-173-T54 — check:work refuses a planned step of a job that is larger than three hours, and says how to split it | — | 0 h | 2 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t56"></a>F-173-T56 — A bug record names its kind from one shared list of causes | — | 0 h | 1.5 h | Planned | — | [F-173-T59](#f-173-t59), [F-173-T60](#f-173-t60) | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t63"></a>F-173-T63 — When GitHub's queue is over the limit, a train takes every change that is ready | — | 0 h | 0.75 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t64"></a>F-173-T64 — A job that failed only on its time runs again alone, once; a failed test never does | — | 0 h | 1.25 h | Planned | — | [F-173-T67](#f-173-t67) | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t66"></a>F-173-T66 — The unit tests run once a week on another day, in another time zone and home folder | — | 0 h | 2 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t68"></a>F-173-T68 — After a whole test run nothing of it is left | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t69"></a>F-173-T69 — check:fast and the light checks of CI are compared in each project | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t70"></a>F-173-T70 — Every check is shown failing once, and says what it did not read | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t71"></a>F-173-T71 — One command writes down right work that a check refused | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t74"></a>F-173-T74 — A tool or route refuses a field it does not know | — | 0 h | 2 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t75"></a>F-173-T75 — A list that was cut says how many are left | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t76"></a>F-173-T76 — A route, a tool or a part that nothing calls is named | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t77"></a>F-173-T77 — The reviewer's list asks for a late answer, a stop halfway, two who save at once and "done" without a look | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t78"></a>F-173-T78 — The same fact in two pages is named, and the second page links to the first | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t86"></a>F-173-T86 — The pull request record check refuses every review line that names no review made | — | 0 h | 0.5 h | Planned | — | [F-173-T87](#f-173-t87) | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t88"></a>F-173-T88 — NERV uses the harness's own tools, or says why not | — | 0 h | 2 h | Planned | — | [F-173-T90](#f-173-t90) | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t89"></a>F-173-T89 — The private project checks its rules | — | 0 h | 1.5 h | Planned | — | [F-173-T90](#f-173-t90) | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t92"></a>F-173-T92 — A page or folder put loose in docs/design is refused | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t29"></a>F-173-T29 — The guard sees the remaining forms of a heavy run and a linked install | 2 h | 0 h | 2 h | Planned | [F-173-T26](#f-173-t26) | [F-173-T87](#f-173-t87) | rules-enforced | PR #750 planned |
+| 🟡 Medium | <a id="f-173-t53"></a>F-173-T53 — What several projects built alike is listed, each with its outcome and its place | 2 h | 0 h | 2 h | Planned | [F-173-T46](#f-173-t46) | [F-173-T81](#f-173-t81), [F-173-T82](#f-173-t82) | rules-enforced | PR #776 recorded |
+| 🟡 Medium | <a id="f-173-t55"></a>F-173-T55 — The pull request of a repair is refused without its eight lines | — | 0 h | 1.5 h | Planned | [F-173-T46](#f-173-t46) | [F-173-T61](#f-173-t61) | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t57"></a>F-173-T57 — A repair without a pull request leaves its eight lines as a note | — | 0 h | 0.5 h | Planned | [F-173-T46](#f-173-t46) | [F-173-T61](#f-173-t61) | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t58"></a>F-173-T58 — A bug record closes only with the search elsewhere and the proof that was seen | — | 0 h | 1.5 h | Planned | [F-173-T46](#f-173-t46) | [F-173-T61](#f-173-t61) | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t59"></a>F-173-T59 — A second fault of a kind that has a check reopens that check | — | 0 h | 1 h | Planned | [F-173-T56](#f-173-t56) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t60"></a>F-173-T60 — The live index counts each kind of fault and its returns | — | 0 h | 1 h | Planned | [F-173-T56](#f-173-t56) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t61"></a>F-173-T61 — The eight lines are tried on the repairs of 2026-12-30 | — | 0 h | 1 h | Planned | [F-173-T55](#f-173-t55), [F-173-T57](#f-173-t57), [F-173-T58](#f-173-t58) | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t62"></a>F-173-T62 — A change that waits in a train starts no round of its own, and the lander says where each one stands | — | 0 h | 1.25 h | Planned | [F-173-T45](#f-173-t45) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t65"></a>F-173-T65 — The lists of guarded files, devices and outside needs stand in every project, and the first weekly look has run | — | 0 h | 1 h | Planned | [F-173-T52](#f-173-t52) | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t67"></a>F-173-T67 — Every CI job has a time limit, and a test near its limit is a finding | — | 0 h | 1.5 h | Planned | [F-173-T64](#f-173-t64) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t72"></a>F-173-T72 — The trial of F-173-T50 has run on all real projects once, before a release | — | 0 h | 1 h | Planned | [F-173-T50](#f-173-t50) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t73"></a>F-173-T73 — The check of every page has run in a real browser, in one project | — | 0 h | 1 h | Planned | [F-173-T48](#f-173-t48) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t79"></a>F-173-T79 — check:rules refuses a changed tool, route or setting whose page stays as it was | — | 0 h | 1 h | Planned | [F-173-T49](#f-173-t49) | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t80"></a>F-173-T80 — The settings and commands a page names exist, and the 36 names that are gone today are repaired | — | 0 h | 1.5 h | Planned | [F-173-T49](#f-173-t49) | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t81"></a>F-173-T81 — The first shared part of the list is built | — | 0 h | 2.5 h | Planned | [F-173-T53](#f-173-t53) | [F-173-T83](#f-173-t83) | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t82"></a>F-173-T82 — The second shared part of the list is built | — | 0 h | 2.5 h | Planned | [F-173-T53](#f-173-t53) | [F-173-T83](#f-173-t83) | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t83"></a>F-173-T83 — The first two shared parts have replaced the copies in the projects | — | 0 h | 1 h | Planned | [F-173-T81](#f-173-t81), [F-173-T82](#f-173-t82) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t84"></a>F-173-T84 — check:work refuses a question to the owner in prose, and a line that waits for something no step waits for | — | 0 h | 1 h | Planned | [F-173-T39](#f-173-t39) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t85"></a>F-173-T85 — The steps that the reader of 93 found are repaired in their projects | — | 0 h | 1 h | Planned | [F-173-T39](#f-173-t39) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t87"></a>F-173-T87 — The new forms refuse no right work: tried on a normal day | — | 0 h | 1 h | Planned | [F-173-T29](#f-173-t29), [F-173-T86](#f-173-t86) | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t90"></a>F-173-T90 — The map of the rules in NERV is all green | — | 0 h | 1 h | Planned | [F-173-T10](#f-173-t10), [F-173-T88](#f-173-t88), [F-173-T89](#f-173-t89) | — | rules-enforced | — |
+| 🟡 Medium | <a id="f-173-t91"></a>F-173-T91 — The sweep reads the old and the new folder of work copies, and names loose files in both | — | 0 h | 1.5 h | Planned | [F-173-T28](#f-173-t28) | — | rules-enforced | — |
+| 🟣 Very large | **Total** | 44.25 h (25 of 92 steps) | 0 h (0 of 92 steps recorded) | 102.5 h | 26 of 92 completed | | | | |
 
 <details><summary>Done steps (26)</summary>
 

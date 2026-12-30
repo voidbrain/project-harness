@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-173-T78",
+  "parent": "F-173",
+  "title": "The same fact in two pages is named, and the second page links to the first",
+  "goal": "A fact is corrected in one place",
+  "status": "planned",
+  "acceptance": [
+    "The same fact stands in one page, the others link to it; doubles that a check can find are named (F-173-T20 does this for rules)",
+    "Test: tools/test-fact-twice.mjs, committed failing first, with invented projects",
+    "docs/backlog/documentation.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/fact-twice.mjs",
+    "tools/fact-twice.mjs",
+    "core/docs/backlog/documentation.md",
+    "docs/backlog/documentation.md",
+    "tools/test-fact-twice.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T49 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ],
+  "relates": [
+    {
+      "step": "F-173-T20",
+      "kind": "overlaps",
+      "why": "T20 joins doubled rules; this one names doubled facts"
+    }
+  ]
+}

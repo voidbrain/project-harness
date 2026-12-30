@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T80",
+  "parent": "F-173",
+  "title": "The settings and commands a page names exist, and the 36 names that are gone today are repaired",
+  "goal": "The list of names that are gone is empty here",
+  "status": "planned",
+  "acceptance": [
+    "Pull request #783 (F-173-T49) reads paths, links and `npm run` scripts. Here the settings of .harness.json and the commands with their options that a page names are read too, and a route where the project has a list of them",
+    "A setting, an option or a route that is gone is named with the page and the line. Test: tools/test-page-names.mjs",
+    "The 36 names on 17 pages which #783 counts in docs/instruction-counts.json are corrected, or say in their line that they are an example or history",
+    "Test: tools/test-page-names.mjs, committed failing first, with invented projects; an independent reader approves it"
+  ],
+  "dependsOn": [
+    "F-173-T49"
+  ],
+  "resources": [
+    "core/tools/instruction-pages.mjs",
+    "tools/instruction-pages.mjs",
+    "docs/instruction-counts.json",
+    "tools/test-page-names.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T49 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

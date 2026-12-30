@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T61",
+  "parent": "F-173",
+  "title": "The eight lines are tried on the repairs of 2026-12-30",
+  "goal": "The loop is shown on real faults, not only on invented ones",
+  "status": "planned",
+  "acceptance": [
+    "Tried on the repairs of 2026-12-30: ten drafts that stopped the queues, eight installs that failed after the approval, a press answered with \"Not applied\", a rule that refused what NERV itself told its jobs to write. Each has its eight lines",
+    "Not for a job in a sandbox: most of these repairs stand in the records of NERV. A session with that repository does it",
+    "What the lines could not hold, or asked for in vain, becomes a case in tools/test-repair-lines.mjs"
+  ],
+  "dependsOn": [
+    "F-173-T55",
+    "F-173-T57",
+    "F-173-T58"
+  ],
+  "resources": [
+    "docs/work/notes/F-173/**",
+    "tools/test-repair-lines.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -2,39 +2,29 @@
   "version": 1,
   "id": "F-173-T46",
   "parent": "F-173",
-  "title": "A repair ends only after the whole loop: cause, repair, looked for everywhere, and something that keeps it away",
+  "title": "The eight lines of a repair: cause, repair, looked for everywhere, kept away by, in one page with one reader",
   "goal": "A repaired fault does not come back in another place or another project",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 40 of 45 kinds of the solution's core and 28 records of the other projects came back, mostly because the repair and its test cover only the place that broke",
     "Owner 2026-12-30: \"see there is a problem -> find cause -> solve -> check if already / other projects -> think if needs / can apply a permanent solution: a check, script, a rule, a procedure ... this is what i think continous improvement\". These are the loop, the order of the answers and not of the commits (the failing test still comes first), for every trouble and not only for a bug record: a repair made in passing, a finding of a role, a queue that stood, a word of the owner that something is wrong",
-    "Each repair answers eight short lines: Trouble; Who handles it: the name of the role, never of a person, and who takes over when it does not move in its time; Cause, as measured and not guessed, or \"not known\" with who looks further; Repair; If it fails: how it is undone or stopped, after how many tries, and who is told; Proof: in the pull request, how it will be proved, by whom and by when; the record closes with what was seen, where and when, on the thing itself (for a tool or a check, one run on the real case that failed; core/docs/backlog/review.md, which takes the green CI run today, changes in this step). For a repair without a record of its own the proof goes as a note on the record that the pull request names; Looked for elsewhere; Kept away by. The last one names the first of these that can do it: a check that refuses it, a script or skill that does it right, a role that sees it, a rule or a procedure with who judges; or \"nothing\", with why no machine can and who judges. \"Looked for elsewhere\" needs the search, the places and the number found; \"Kept away by\" needs a check, script, role or page that exists, or \"nothing\" as above. This repository is public: how many projects, and the names of private ones stay in NERV. Without a pull request the eight lines are a note in its own file (`npm run new -- note`), which asks for them when the note is of a repair",
-    "Owner 2026-12-30: \"my ci loop must also ask who handles it, what in case of fail, etc\". A trouble without a name is a hole and red in the table of roles (nerv F-256-T51). It ends with the proof and not with the merge; when the proof fails, or whenever the trouble comes back, the same record opens again; until F-154-T02, one that is already in the archive gets a new record that links it and counts as its return. A return within thirty days is counted apart, as a repair that did not hold",
-    "The pull request of a repair is refused by check:pr-record without these lines or a record that has them. A change that repairs nothing says `No repair: <what it is>`, refused when the branch finishes a B- step. Not asked of a bot, a merge train, a move to another release in a project that takes the harness, or a change of records only that finishes no B- step. What the check cannot judge, whether the cause is the real one and whether \"No repair\" is true, the second model that reads the pull request answers",
-    "A bug record names its kind from one shared list of causes; a kind that is missing is added there. `npm run new -- record` proposes it and shows the earlier records of that kind with their repairs",
-    "It closes only with \"Looked for elsewhere\": the search that was made, the projects it covers, what was found, and what keeps it away, as in the eight lines, and with the proof that was seen. check:rules refuses the closing without it",
-    "A second record of a kind that has a check reopens that check: its test must show why it did not see it",
-    "The kinds and their returns are counted in the live index, for nerv F-256-T51",
+    "Each repair answers eight short lines: Trouble; Who handles it: the name of the role, never of a person, and who takes over when it does not move in its time; Cause, as measured and not guessed, or \"not known\" with who looks further; Repair; If it fails: how it is undone or stopped, after how many tries, and who is told; Proof: in the pull request, how it will be proved, by whom and by when; the record closes with what was seen, where and when, on the thing itself (for a tool or a check, one run on the real case that failed; core/docs/backlog/review.md, which takes the green CI run today, changes in this step). For a repair without a record of its own the proof goes as a note on the record that the pull request names; Looked for elsewhere; Kept away by. The last one names the first of these that can do it: a check that refuses it, a script or skill that does it right, a role that sees it, a rule or a procedure with who judges; or \"nothing\", with why no machine can and who judges. \"Looked for elsewhere\" needs the search, the places and the number found; \"Kept away by\" needs a check, script, role or page that exists, or \"nothing\" as above. This repository is public: how many projects, and the names of private ones stay in NERV.",
+    "Owner 2026-12-30: \"my ci loop must also ask who handles it, what in case of fail, etc\". A trouble without a name is a hole and red in the table of roles (nerv F-256-T51).",
     "The owner ordered it on 29 December (\"a repair closes the door\"); this is what enforces the \"everywhere\"",
     "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
-    "Tried on the repairs of 2026-12-30: ten drafts that stopped the queues, eight installs that failed after the approval, a press answered with \"Not applied\", a rule that refused what NERV itself told its jobs to write. Each has its eight lines"
+    "The eight lines are read by one reader, core/tools/repair-lines.mjs, which the checks of F-173-T55, F-173-T57 and F-173-T58 use: it names each line that is missing, empty or without what it asks. Test: tools/test-repair-lines.mjs"
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/check-rules.mjs",
-    "tools/check-rules.mjs",
+    "core/tools/repair-lines.mjs",
+    "tools/repair-lines.mjs",
     "core/docs/BACKLOG-RULES.md",
+    "docs/BACKLOG-RULES.md",
     "core/docs/agents/pull-requests.md",
-    "core/tools/check-pr-record.mjs",
-    "core/tools/new.mjs",
-    "tools/check-pr-record.mjs",
-    "tools/new.mjs",
-    "tools/test-pr-record.mjs",
-    "tools/test-new.mjs",
-    "core/tools/instruction-records.mjs",
-    "tools/instruction-records.mjs",
+    "docs/agents/pull-requests.md",
     "core/docs/backlog/review.md",
-    "docs/backlog/review.md"
+    "docs/backlog/review.md",
+    "tools/test-repair-lines.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -48,10 +38,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "10 h agent",
-    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "estimate": "2 h agent",
+    "basis": "Split on 2026-12-30: 10 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 10
+    "agentHours": 2,
+    "baselineAgentHours": 10,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [

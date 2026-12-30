@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-173-T87",
+  "parent": "F-173",
+  "title": "The new forms refuse no right work: tried on a normal day",
+  "goal": "The guard stands in nobody's way",
+  "status": "planned",
+  "acceptance": [
+    "No false refusals: tried on the commands of a normal day and on the open pull requests of three projects",
+    "Not for a job in a sandbox: it needs GitHub and the commands of real sessions. A session does it, and commits none of what it read",
+    "Each false refusal is a case in tools/test-guard.mjs or tools/test-review-line.mjs, in neutral words"
+  ],
+  "dependsOn": [
+    "F-173-T29",
+    "F-173-T86"
+  ],
+  "resources": [
+    "tools/test-guard.mjs",
+    "tools/test-review-line.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T29 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

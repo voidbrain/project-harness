@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-173-T82",
+  "parent": "F-173",
+  "title": "The second shared part of the list is built",
+  "goal": "One repair of it is enough, a second time",
+  "status": "planned",
+  "acceptance": [
+    "The part that F-173-T53 puts second is built in the place chosen there, with its page",
+    "It does what the copies in the projects do, their differences are settings, and each difference left out has its reason. Test: tools/test-second-shared-part.mjs",
+    "Test: tools/test-second-shared-part.mjs, committed failing first, with invented projects",
+    "docs/apply/shared-parts.md says it, and an independent reader approves it",
+    "The file names in resources stand until F-173-T53 has chosen the part; then they are its own",
+    "If that place is Bricks or a library, the part is built there by a step of that repository, and this step names it"
+  ],
+  "dependsOn": [
+    "F-173-T53"
+  ],
+  "resources": [
+    "core/tools/second-shared-part.mjs",
+    "tools/second-shared-part.mjs",
+    "tools/test-second-shared-part.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Split from F-173-T53 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ],
+  "relates": [
+    {
+      "step": "F-173-T81",
+      "kind": "distinct",
+      "why": "Two different shared parts of the list of F-173-T53, one job each"
+    }
+  ]
+}

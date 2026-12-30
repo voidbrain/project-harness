@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T75",
+  "parent": "F-173",
+  "title": "A list that was cut says how many are left",
+  "goal": "A part is never shown as the whole",
+  "status": "planned",
+  "acceptance": [
+    "A list that was cut says so with the number that is left",
+    "One shared test that a project points at its own lists, as for the unknown fields (F-173-T74)",
+    "Test: tools/test-cut-lists.mjs, committed failing first, with invented projects",
+    "docs/STYLE-GUIDE.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/cut-lists.mjs",
+    "tools/cut-lists.mjs",
+    "core/docs/STYLE-GUIDE.md",
+    "docs/STYLE-GUIDE.md",
+    "tools/test-cut-lists.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

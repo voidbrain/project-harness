@@ -2,28 +2,31 @@
   "version": 1,
   "id": "F-173-T28",
   "parent": "F-173",
-  "title": "Work copies stand in jobs/<project>/<name>, set in one place",
+  "title": "Work copies stand in jobs/<project>/<name>: one setting, read by new.mjs and the pages",
   "goal": "Every folder an agent works in is in one known place, and nothing loose is lost or forgotten",
   "status": "planned",
   "acceptance": [
     "The owner, 2026-12-29: \"order please. what about a jobs folder (and a folder for each proj) with all this folders you need?\"",
     "One setting in .harness.json names the folder of work copies (default ../jobs/<project>); new.mjs (worktree, brief, night), worktree-sweep.mjs, guard.mjs and the pages read only that setting",
-    "Copies in the old <project>.worktrees folder are still read, swept and guarded until it is empty; nothing at work is moved",
     "The logs of a job go into its own folder",
-    "The sweep says for each copy it keeps why, and names loose files in both places",
-    "A check refuses a page or folder put loose in docs/design, and one that no record names; the setting names the subjects",
     "Failing tests first; macOS, Linux and Windows",
-    "NERV's half is nerv:F-278-T08 and nerv:F-278-T09 (nerv pull request 3068)"
+    "NERV's half is nerv:F-278-T08 and nerv:F-278-T09 (nerv pull request 3068)",
+    "Read on 2026-12-30: guard.mjs takes the folders from Git and names none, and new.mjs has no kind \"worktree\"; the folder is written in the night script (core/tools/new.mjs, `$REPO.worktrees`)",
+    "Test: tools/test-job-folder-setting.mjs"
   ],
   "dependsOn": [],
   "resources": [
     "core/tools/new.mjs",
-    "core/tools/worktree-sweep.mjs",
+    "tools/new.mjs",
     "core/tools/guard.mjs",
+    "tools/guard.mjs",
     "core/.harness.json",
     ".harness.json",
     "core/docs/agents/parallel-work.md",
-    "core/docs/agents/parallel-work-landing.md"
+    "docs/agents/parallel-work.md",
+    "core/docs/agents/parallel-work-landing.md",
+    "docs/agents/parallel-work-landing.md",
+    "tools/test-job-folder-setting.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -37,11 +40,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "5 h agent",
-    "basis": "Estimated 2026-12-29. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 5,
-    "baselineAgentHours": 5
+    "estimate": "2 h agent",
+    "basis": "Split on 2026-12-30: 5 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2,
+    "baselineAgentHours": 5,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [

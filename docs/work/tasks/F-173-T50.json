@@ -2,20 +2,20 @@
   "version": 1,
   "id": "F-173-T50",
   "parent": "F-173",
-  "title": "A shared check is tried on every real project before a release, and right work that it refuses is counted",
+  "title": "Before a release each changed tool is tried on every project, read only",
   "goal": "A new check helps and does not stand in the way",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 44 checks never ran or proved less than they said, 35 refused right work, 29 shared scripts stopped on a valid case",
     "Before a release each changed tool runs on all projects of the live index, read only; what changes for each is in the release notes",
-    "Every check is shown failing once in its test, and says what it did not read; \"not read\" is never \"ok\"",
-    "When work that was right is refused, one command writes it down; twice the same is a finding of the harness",
-    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it"
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "The run changes nothing in a project: its files, its Git state and its installs are the same afterwards, and a project that cannot be read is named and never counted as fine. Test: tools/test-try-release.mjs"
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/check-rules.mjs",
-    "tools/reconcile-preview.mjs"
+    "tools/try-release.mjs",
+    "tools/test-try-release.mjs",
+    "docs/agents/releasing.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -29,10 +29,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "5 h agent",
-    "basis": "By size, after the reading of the whole history on 2026-12-30. Not a measurement.",
+    "estimate": "1.5 h agent",
+    "basis": "Split on 2026-12-30: 5 h were estimated for the whole step, 1.5 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 5
+    "agentHours": 1.5,
+    "baselineAgentHours": 5,
+    "estimateAgentHours": 1.5
   },
   "category": "code",
   "prs": [
