@@ -73,6 +73,7 @@ export const BASE = {
     areas: ['shop'],
     effort: { basis: 'A guess.', baselineAgentHours: 2, agentHours: 2 },
   }),
+  [`${T}/B-001-T09.json`]: step('B-001-T09', { areas: ['shop'], status: 'implemented' }),
   [`${R}/B-001.json`]: record('B-001'),
   [`${R}/B-001.md`]: '# B-001\n',
   [`${T}/B-001-T01.json`]: step('B-001-T01', { areas: ['shop'], effort: { basis: 'x', agentHours: 1 } }),

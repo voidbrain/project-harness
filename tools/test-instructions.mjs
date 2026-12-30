@@ -59,10 +59,10 @@ const CASES = {
   })),
   'closed-in-words': [
     {
-      [`${T}/F-001-T03.json`]: step('F-001-T03', {
+      [`${T}/B-001-T09.json`]: step('B-001-T09', {
+        areas: ['shop'],
         status: 'implemented',
         acceptance: ['Closed as done.'],
-        areas: ['shop'],
       }),
     },
   ],
