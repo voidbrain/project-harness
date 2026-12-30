@@ -88,3 +88,18 @@ test('one that is mended only makes the list shorter: a warning, not a refusal',
   assert.deepEqual(instructionProblems(dir, undefined, { warn: (w) => warnings.push(w) }), []);
   assert.equal(warnings.filter((w) => w.includes(COUNTS)).length, 1);
 });
+
+test('a reason in the comment line above a promise that is let go counts; one word, or a line further up, does not', (t) => {
+  const go = 'void play().catch(() => undefined);\n';
+  assert.deepEqual(lost(t, { [A]: `// A browser may refuse to play: the picture stays.\n${go}` }), []);
+  assert.deepEqual(
+    lost(t, { [A]: `load()\n  // No server here: the page stays empty.\n  .catch(() => undefined);\n` }),
+    [],
+  );
+  for (const text of [
+    `// play\n${go}`,
+    `// A browser may refuse to play.\nstart();\n${go}`,
+    `try {\n  // the shop opens at nine\n} catch {}\n`,
+  ])
+    assert.equal(lost(t, { [A]: text }).length, 1, text);
+});

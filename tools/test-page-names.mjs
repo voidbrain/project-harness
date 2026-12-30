@@ -110,3 +110,15 @@ test('the upgrade page shows the folder of the repositories from the home folder
   assert.doesNotMatch(page, /"repositories": \["\.\."\]/);
   assert.match(page, /"repositories": \["~\//);
 });
+
+test('an option of npm, a method of a protocol and a path below an inner folder are no names that are gone', () => {
+  const at = (line, more = {}) => find({ ...BASE, ...more, 'README.md': `${line}\n` }).map(([, what]) => what);
+  assert.deepEqual(at('`npm run -s test`, `npm run --silent test`, `tools/list`, `tools/call`'), []);
+  assert.deepEqual(at('`npm run -s gone`'), ['line 1 names npm run gone, which package.json lacks']);
+  // the project has no folder core/ at its top: the page speaks from src/app
+  const inner = { 'src/app/core/a.ts': 'x\n', 'web/e2e/b.ts': 'x\n' };
+  assert.deepEqual(at('`core/a.ts`, `core/`, `e2e/b.ts`', inner), []);
+  assert.deepEqual(at('`core/gone.ts`', inner), ['line 1 names core/gone.ts, which is gone']);
+  // a folder that is at the top is read from there
+  assert.equal(at('`tools/b.mjs`', { 'web/tools/b.mjs': 'x\n' }).length, 1);
+});

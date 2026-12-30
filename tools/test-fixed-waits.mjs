@@ -139,3 +139,20 @@ test('a test helper copied from the harness is judged in the harness, not in the
   assert.equal(rule.find({ ...here, stamp: { copied } }).length, 0);
   assert.equal(rule.find({ ...here, stamp: { copied, template: { path: '.' } } }).length, 1);
 });
+
+test('a wait in a text, and a program that stands in for a slow one, are no fixed waits of a test', () => {
+  const file = 'test/shop.test.ts';
+  for (const text of [
+    `check('rule', '${SLEEP}(100);');`,
+    `check("rule", "${SLEEP}(100);");`,
+    `const program = \`${SLEEP}(100);\`;`,
+  ])
+    assert.equal(count(inTest(text), file), 0, text);
+  // code after a text, and in one that is put together, is code
+  assert.equal(count(inTest(`say('one', 'two'); ${SLEEP}(100);`), file), 1);
+  assert.equal(count(inTest(`say("it's"); ${SLEEP}(100);`), file), 1);
+  const slow = `if (slow) ${SLEEP}(2000);\n`;
+  for (const stand of ['test/fixtures/fake-docker.mjs', 'e2e/stub-service.ts', 'tests/mock-printer.js'])
+    assert.equal(count(slow, stand), 0, stand);
+  for (const other of ['test/fixtures/shop.mjs', 'test/fake-shop.test.mjs']) assert.equal(count(slow, other), 1, other);
+});
