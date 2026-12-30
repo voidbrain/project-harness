@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 88.75 h agent + 0.75 h owner across 52 open steps of 11 features and 9 other records. Generated from the task files.
+**Remaining effort:** 88.75 h across 49 open steps of 11 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -96,6 +96,55 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-29 |
 | Verification | Pending |
 | Reviewed | 2026-12-29 |
+
+</details>
+
+---
+
+### <a id="b-222"></a>[🐞 B-222](#top)
+
+**Agents still write notes into a record's ## Notes, so parallel PRs still conflict there**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-222-T02 — check:backlog says when a branch adds a dated note under ## Notes (Planned).
+
+| | |
+|---|---|
+| **Issue** | One week after B-189's note fragments reached NERV, 47 of 378 new notes (12%) are files of their own; the rest are lines added to ## Notes, and conflicts there stayed level: 8.8 per 100 landed PRs before, 8.5 after ([evaluation](evaluations/2026-12-22-note-fragments-first-week.md)). The rule stands in records-json.md only, and no check reports a line added to ## Notes. |
+| **Reproduce** | On a branch, add a dated line at the top of ## Notes of an existing record: check:backlog and check:work say nothing about it. |
+| **Check** | A branch that adds a dated line to ## Notes of an existing record is told to use new -- note instead, or the rule is reverted; in the week after, conflicts under ## Notes per landed PR go down. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-222-t02"></a>B-222-T02 — check:backlog says when a branch adds a dated note under ## Notes | — | 0 h | 1 h | Planned | templates-and-rules | 🤖 | PR #711 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-222-t01"></a>B-222-T01 — The owner chooses: a check for the note rule, or no note rule | — | 0 h | Completed | PR #711 recorded; PR #765 the owner's answers of 2026-12-30 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-222.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-222-T01: PR #711 recorded; PR #765 the owner's answers of 2026-12-30 · B-222-T02: PR #711 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -438,6 +487,107 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
+### <a id="b-215"></a>[🐞 B-215](#top)
+
+**check:conventions' entity registry misses a shared type imported through an export * barrel**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | [F-157-T03](#f-157-t03) | 🤖 | — | — |
+
+💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). F-157-T01 asks that a type re-exported through a barrel is followed to its declaration or named in a message, never skipped silently. declared() in angular/tools/check-conventions.mjs follows 'export { X } from' only (F-157-T02); a name that comes through 'export * from' finds no declaration and is dropped. |
+| **Reproduce** | A fixture with src/core/steps.ts (export interface Step), src/core/index.ts and two pages importing Step from ../core/index, and a registry that lists nothing: with 'export type { Step } from' the check names Step (exit 1); with 'export * from' it says 4 files follow the conventions (exit 0). |
+| **Check** | A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 0 h | Implemented; verification pending | — | [B-215-T03](#b-215-t03), [F-157-T03](#f-157-t03) | templates-and-rules | PR #677 recorded; PR #726 implemented |
+| 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 1 h | Planned | [B-215-T01](#b-215-t01) | — | templates-and-rules | — |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-215-t02"></a>B-215-T02 — Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first) | — | 0 h | Completed | PR #684 recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-215.md) · [Notes](work/notes/B-215/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-215-T01: PR #677 recorded; PR #726 implemented · B-215-T02: PR #684 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-157"></a>[✨ F-157](#top)
+
+**check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | [B-215-T01](#b-215-t01) | — | ⏳ | — | — |
+
+💻 **→** Next: F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-18 in chat ("ok both"), from 𖣂 NERV:F-245-T01. The optional registry docs/entities.json (F-130-T02, closed; angular/tools/check-conventions.mjs ~261-320) refuses code that redefines a listed entity, but nothing says the list is complete: a shared type or module nobody listed is not protected. NERV's own registry calls itself 'a first pass, not exhaustive'. The owner chose every project over a NERV-only override because tools/check-conventions.mjs is a copied Harness file. Related, not duplicates: F-130 (the registry, closed), F-156 (#611, change impact names architecture sections; same NERV record F-245, a different step). |
+| **Reproduce** | In a project with docs/entities.json, export a type from one source file and import it from two pages, list it nowhere: npm run check:conventions passes. |
+| **Check** | With docs/entities.json present, check:conventions fails on a type, interface, class or module (never a function, constant or enum: owner 2026-12-19) imported by two or more pages (app source files it already reads, tests excluded) that the registry neither lists nor allow-lists; an allow-list entry (name or module, file, reason) without a reason fails; no registry still checks nothing; a failing test first; released, then adopted by 𖣂 NERV:F-245-T01. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-157-t03"></a>F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) | — | 0 h | 2 h | Planned | [B-215-T01](#b-215-t01) | — | templates-and-rules | ⏳ 🤖 | PR #687 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 2 h | 3 of 4 completed | | | | | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-157-t01"></a>F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release | — | 0 h | Completed | PR #612 recorded; PR #617 implemented; PR #636 closed |
+| — | <a id="f-157-t02"></a>F-157-T02 — Registry completeness check: no module finding for function-only modules, and a message for barrel re-exports | — | 0 h | Completed | PR #627 follow-ups recorded; PR #638 opened by NERV; PR #643 closed |
+| — | <a id="f-157-t04"></a>F-157-T04 — Owner decides: may the registry check start from today's gaps instead of listing every one | — | 0 h | Completed | PR #687 recorded; PR #765 the owner's answers of 2026-12-30 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-157.md) · [Notes](work/notes/F-157/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-157-T01: PR #612 recorded; PR #617 implemented; PR #636 closed · F-157-T02: PR #627 follow-ups recorded; PR #638 opened by NERV; PR #643 closed · F-157-T03: PR #687 recorded · F-157-T04: PR #687 recorded; PR #765 the owner's answers of 2026-12-30. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
 ### <a id="f-168"></a>[✨ F-168](#top)
 
 **A release's unchanged copies reach a project with one command**
@@ -469,6 +619,55 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-168-T01: PR #712 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="f-170"></a>[✨ F-170](#top)
+
+**How often a project takes a Harness release**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-170-T02 — session-start and check:freshness state the pace the owner chose (Planned).
+
+| | |
+|---|---|
+| **Issue** | session-start.md says a project reconciles only once the template's backlog is empty, safety and privacy fixes at once (F-116). The backlog was not empty when these updates were taken (16 active records on 2026-12-23, before this one), so the rule is not followed and nothing else sets the pace. In the month to 2026-12-23 there were 104 releases. Harness updates merged: hobo 24 of 146 PRs, Grover 25 of 193, Gauntlet 24 of 170, Bricks 16 of 569. On 2026-12-14 and 15 hobo, Grover and Gauntlet each took ten. From Gauntlet's token review of 2026-12-23, checked in the architecture review of the same day. |
+| **Reproduce** | Read 'Harness release' in docs/agents/session-start.md, then count the merged PRs that move .harness.json in a project between 2026-12-14 and 2026-12-15. |
+| **Check** | The owner's answer is recorded with its date and words. After a yes, session-start.md states the pace, check:freshness says the same, and in the two weeks after the release no project merges two Harness updates in a day, safety and privacy fixes apart. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-170-t02"></a>F-170-T02 — session-start and check:freshness state the pace the owner chose | — | 0 h | 1.5 h | Planned | templates-and-rules | 🤖 | PR #712 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h | 1 of 2 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-170-t01"></a>F-170-T01 — Owner decides: at most one Harness update a day per project, instead of waiting for an empty backlog | — | 0 h | Completed | PR #712 recorded; PR #765 the owner's answers of 2026-12-30 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-170.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-170-T01: PR #712 recorded; PR #765 the owner's answers of 2026-12-30 · F-170-T02: PR #712 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
@@ -578,191 +777,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="b-222"></a>[🐞 B-222](#top)
-
-**Agents still write notes into a record's ## Notes, so parallel PRs still conflict there**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | ⏳ | — | 🤔 |
-
-🧑 **→** Next: [🤔](evaluations/2026-12-22-note-fragments-first-week.md) B-222-T01 — The owner chooses: a check for the note rule, or no note rule (Planned).
-
-| | |
-|---|---|
-| **Issue** | One week after B-189's note fragments reached NERV, 47 of 378 new notes (12%) are files of their own; the rest are lines added to ## Notes, and conflicts there stayed level: 8.8 per 100 landed PRs before, 8.5 after ([evaluation](evaluations/2026-12-22-note-fragments-first-week.md)). The rule stands in records-json.md only, and no check reports a line added to ## Notes. |
-| **Reproduce** | On a branch, add a dated line at the top of ## Notes of an existing record: check:backlog and check:work say nothing about it. |
-| **Check** | A branch that adds a dated line to ## Notes of an existing record is told to use new -- note instead, or the rule is reverted; in the week after, conflicts under ## Notes per landed PR go down. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="b-222-t01"></a>B-222-T01 — The owner chooses: a check for the note rule, or no note rule | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [B-222-T02](#b-222-t02) | templates-and-rules | [🤔](evaluations/2026-12-22-note-fragments-first-week.md) | PR #711 recorded |
-| 🟢 Small | <a id="b-222-t02"></a>B-222-T02 — check:backlog says when a branch adds a dated note under ## Notes | — | 0 h | 1 h | Planned | [B-222-T01](#b-222-t01) | — | templates-and-rules | ⏳ 🤖 | PR #711 recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-222.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-222-T01: PR #711 recorded · B-222-T02: PR #711 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-215"></a>[🐞 B-215](#top)
-
-**check:conventions' entity registry misses a shared type imported through an export * barrel**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | [F-157-T03](#f-157-t03) | 🤖 | — | — |
-
-💻 **→** Next: B-215-T01 — Follow export &#42; to the declaration (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found by the 2026-12-22 full audit (docs/audits/2026-12-22-full-harness.md). F-157-T01 asks that a type re-exported through a barrel is followed to its declaration or named in a message, never skipped silently. declared() in angular/tools/check-conventions.mjs follows 'export { X } from' only (F-157-T02); a name that comes through 'export * from' finds no declaration and is dropped. |
-| **Reproduce** | A fixture with src/core/steps.ts (export interface Step), src/core/index.ts and two pages importing Step from ../core/index, and a registry that lists nothing: with 'export type { Step } from' the check names Step (exit 1); with 'export * from' it says 4 files follow the conventions (exit 0). |
-| **Check** | A shared type reached through export * (nested barrels and cycles included) is named at its declaration, or the barrel is named when it cannot be followed; tests for both. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-215-t01"></a>B-215-T01 — Follow export &#42; to the declaration (failing test first) | — | 0 h | 0 h | Implemented; verification pending | — | [B-215-T03](#b-215-t03), [F-157-T03](#f-157-t03) | templates-and-rules | PR #677 recorded; PR #726 implemented |
-| 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 1 h | Planned | [B-215-T01](#b-215-t01) | — | templates-and-rules | — |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1 h | 1 of 3 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-215-t02"></a>B-215-T02 — Name a shared default export again, and read past a comment opener in a string (regressions of #638, failing test first) | — | 0 h | Completed | PR #684 recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-215.md) · [Notes](work/notes/B-215/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-215-T01: PR #677 recorded; PR #726 implemented · B-215-T02: PR #684 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-157"></a>[✨ F-157](#top)
-
-**check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h agent + 0.25 h owner | [B-215-T01](#b-215-t01) | — | ⏳ | — | 🤔 |
-
-🧑 **→** Next: [🤔](work/records/F-157.md#notes) F-157-T04 — Owner decides: may the registry check start from today's gaps instead of listing every one (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-18 in chat ("ok both"), from 𖣂 NERV:F-245-T01. The optional registry docs/entities.json (F-130-T02, closed; angular/tools/check-conventions.mjs ~261-320) refuses code that redefines a listed entity, but nothing says the list is complete: a shared type or module nobody listed is not protected. NERV's own registry calls itself 'a first pass, not exhaustive'. The owner chose every project over a NERV-only override because tools/check-conventions.mjs is a copied Harness file. Related, not duplicates: F-130 (the registry, closed), F-156 (#611, change impact names architecture sections; same NERV record F-245, a different step). |
-| **Reproduce** | In a project with docs/entities.json, export a type from one source file and import it from two pages, list it nowhere: npm run check:conventions passes. |
-| **Check** | With docs/entities.json present, check:conventions fails on a type, interface, class or module (never a function, constant or enum: owner 2026-12-19) imported by two or more pages (app source files it already reads, tests excluded) that the registry neither lists nor allow-lists; an allow-list entry (name or module, file, reason) without a reason fails; no registry still checks nothing; a failing test first; released, then adopted by 𖣂 NERV:F-245-T01. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-157-t04"></a>F-157-T04 — Owner decides: may the registry check start from today's gaps instead of listing every one | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-157-T03](#f-157-t03) | templates-and-rules | [🤔](work/records/F-157.md#notes) | PR #687 recorded |
-| 🟡 Medium | <a id="f-157-t03"></a>F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) | — | 0 h | 2 h | Planned | [B-215-T01](#b-215-t01), [F-157-T04](#f-157-t04) | — | templates-and-rules | ⏳ 🤖 | PR #687 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 2 h agent + 0.25 h owner | 2 of 4 completed | | | | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-157-t01"></a>F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release | — | 0 h | Completed | PR #612 recorded; PR #617 implemented; PR #636 closed |
-| — | <a id="f-157-t02"></a>F-157-T02 — Registry completeness check: no module finding for function-only modules, and a message for barrel re-exports | — | 0 h | Completed | PR #627 follow-ups recorded; PR #638 opened by NERV; PR #643 closed |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-157.md) · [Notes](work/notes/F-157/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-157-T01: PR #612 recorded; PR #617 implemented; PR #636 closed · F-157-T02: PR #627 follow-ups recorded; PR #638 opened by NERV; PR #643 closed · F-157-T03: PR #687 recorded · F-157-T04: PR #687 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-18 |
-| Verification | Pending |
-| Reviewed | 2026-12-18 |
-
-</details>
-
----
-
-### <a id="f-170"></a>[✨ F-170](#top)
-
-**How often a project takes a Harness release**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h agent + 0.25 h owner | — | — | ⏳ | — | 🤔 |
-
-🧑 **→** Next: [🤔](reviews/architecture/2026-12-23.md) F-170-T01 — Owner decides: at most one Harness update a day per project, instead of waiting for an empty backlog (Planned).
-
-| | |
-|---|---|
-| **Issue** | session-start.md says a project reconciles only once the template's backlog is empty, safety and privacy fixes at once (F-116). The backlog was not empty when these updates were taken (16 active records on 2026-12-23, before this one), so the rule is not followed and nothing else sets the pace. In the month to 2026-12-23 there were 104 releases. Harness updates merged: hobo 24 of 146 PRs, Grover 25 of 193, Gauntlet 24 of 170, Bricks 16 of 569. On 2026-12-14 and 15 hobo, Grover and Gauntlet each took ten. From Gauntlet's token review of 2026-12-23, checked in the architecture review of the same day. |
-| **Reproduce** | Read 'Harness release' in docs/agents/session-start.md, then count the merged PRs that move .harness.json in a project between 2026-12-14 and 2026-12-15. |
-| **Check** | The owner's answer is recorded with its date and words. After a yes, session-start.md states the pace, check:freshness says the same, and in the two weeks after the release no project merges two Harness updates in a day, safety and privacy fixes apart. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-170-t01"></a>F-170-T01 — Owner decides: at most one Harness update a day per project, instead of waiting for an empty backlog | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-170-T02](#f-170-t02) | templates-and-rules | [🤔](reviews/architecture/2026-12-23.md) | PR #712 recorded |
-| 🟡 Medium | <a id="f-170-t02"></a>F-170-T02 — session-start and check:freshness state the pace the owner chose | — | 0 h | 1.5 h | Planned | [F-170-T01](#f-170-t01) | — | templates-and-rules | ⏳ 🤖 | PR #712 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 1.5 h agent + 0.25 h owner | 0 of 2 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-170.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-170-T01: PR #712 recorded · F-170-T02: PR #712 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
 
 </details>
 
