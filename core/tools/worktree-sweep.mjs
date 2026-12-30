@@ -326,12 +326,13 @@ function jobStates(path, now) {
 // A reflog message of a commit made there.
 const AUTHORED = /^commit(?: \((?:amend|merge)\))?:/;
 
-// B-200-T01: a coding job's worktree, `job-<id>` in a job folder (job-folder.mjs): its id; null for any other.
-function jobId(root, w) {
-  const name = basename(w.path);
-  if (!name.startsWith('job-') || name.length === 4) return null;
-  return jobFolders(root).includes(dirname(w.path)) ? name.slice(4) : null;
-}
+// B-200-T01: the id a worktree's name gives, `job-<id>` wherever it stands (the setting can change while a job runs);
+// null for any other. The job database is asked about each. inFolders: it stands in a job folder too (real paths).
+const jobId = (w) => /^job-(.+)$/s.exec(basename(w.path))?.[1] ?? null;
+const inFolders = (root) => {
+  const folders = jobFolders(root).map(real);
+  return (w) => folders.includes(dirname(w.path));
+};
 
 // B-200-T01: why a detached coding job's worktree is not merged; null when it is. A job runner points a job's HEAD at
 // its branch tip before every run, so a job that never committed has its head on the default branch too, and may still
@@ -541,6 +542,7 @@ export function sweep(cwd, { apply = false, idle = 30, now = Date.now(), db, pro
 }
 
 function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
+  const inFolder = inFolders(root);
   const files = probe();
   const linked = allLinks(root);
   // B-235: a worktree can change or go away during a scan of minutes; that never stops the sweep of the others.
@@ -567,7 +569,7 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);
-    const id = jobId(root, w);
+    const id = jobId(w);
     // Why the job database keeps this worktree; null when it does not.
     const active = () => {
       if (!id || !db) return null;
@@ -578,7 +580,7 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
       }
     };
     // Why it is not removed, said with whatever is done instead.
-    const job = tip && id && w.detached;
+    const job = tip && id && w.detached && inFolder(w);
     const why =
       active() ||
       (job ? jobUnmerged(root, w, main, tip, id, !!jobs?.over(id)) : unmerged(root, w, main, tip)) ||
@@ -967,18 +969,19 @@ if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.
     console.error(`worktree-sweep: ${e.message}`);
     process.exit(2);
   }
-  let db, entries;
+  let db, entries, inFolder;
   try {
     const root = git(process.cwd(), 'rev-parse', '--show-toplevel') ?? process.cwd();
     db = jobsDatabase(root);
     entries = leftoverEntries(readStamp(root));
+    inFolder = inFolders(worktrees(root)[0].path);
   } catch (e) {
     console.error(`worktree-sweep: ${e.message}`);
     process.exit(2);
   }
   const rows = sweep(process.cwd(), { apply, idle, db });
   const total = rows.reduce((n, w) => n + (w.kb ?? 0), 0);
-  const lost = !db && rows.some((w) => jobId(rows.find((r) => r.primary)?.path ?? '', w)); // F-173-T07
+  const lost = !db && rows.some((w) => jobId(w) && inFolder(w)); // F-173-T07
   for (const w of rows) {
     console.log(
       `${w.path}  [${w.branch ?? 'detached'}]  ${human(w.kb)}${w.installs.length ? ` (${w.installs.join(', ')})` : ''}  ${w.state}: ${w.action}`,
