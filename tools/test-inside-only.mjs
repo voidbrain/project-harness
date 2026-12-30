@@ -215,3 +215,27 @@ test('a wrong value in guard.fixedFolders is told, and the folders beside it sta
     assert.equal(say('Write', { file_path: join(shop, 'src/a.mjs'), content: 'x' }).code, 0);
   }
 });
+
+// ----------------------------------------------------------------------------------- the other temporary folder of a Mac
+const mac = { skip: process.platform !== 'darwin' && 'only a Mac has /tmp beside its own TMPDIR' };
+
+test('on a Mac /tmp and /private/tmp are temporary too: a trial may be saved there', mac, (t) => {
+  const { save, say } = home(t);
+  for (const folder of ['/tmp', '/private/tmp']) {
+    const file = join(folder, 'harness-invented/trial.png'); // never written: the guard only judges the call
+    assert.equal(save(file).code, 0, file);
+    assert.equal(say('Bash', { command: `cp trial.png ${file}` }).code, 0, file);
+  }
+});
+
+test('on a Mac an answer that points to a file in /tmp is stopped, also when a repository stands there', mac, (t) => {
+  const there = realpathSync(mkdtempSync('/tmp/harness-invented-'));
+  t.after(() => rmSync(there, { recursive: true, force: true }));
+  const { make, transcript, owner, answer, stop } = home(t, { guard: { repositories: [there] } });
+  const file = make(join(there, 'docs/shot.png'));
+  for (const path of [file, file.replace(/^\/private/, '')]) {
+    const r = stop(transcript(owner('show me'), answer(`See ${path}.`)));
+    assert.equal(r.code, 2, `${path}: ${r.out}`);
+    assert.equal(stop(transcript(owner(`read ${path}`), answer(`I read ${path}.`))).code, 0, path);
+  }
+});
