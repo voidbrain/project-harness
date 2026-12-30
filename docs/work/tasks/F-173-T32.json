@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-173-T32",
+  "parent": "F-173",
+  "title": "The first pull request of a new project can be green",
+  "goal": "A new project starts without a red check that nobody can turn green yet",
+  "status": "planned",
+  "acceptance": [
+    "Seen 2026-12-30 in the first project that adopted 18.0.1 from nothing: check:switches fails until main is protected, main can be protected only after the check has run once, and check:rules refuses the continue-on-error that docs/apply/write-ci.md advises for this",
+    "The template says one way that works: check:switches in a job of its own, which is not a required check until the owner has switched the protection on; the project that found it does so",
+    "A test applies the template to an empty repository and names each check that cannot pass on the first pull request; the list is empty"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-switches.mjs",
+    "core/tools/check-rules.mjs",
+    "docs/apply/write-ci.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 753,
+      "note": "planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

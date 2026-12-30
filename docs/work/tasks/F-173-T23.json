@@ -4,14 +4,15 @@
   "parent": "F-173",
   "title": "Each instruction of a procedure page is checked, judged by a named role, or removed",
   "goal": "No procedure page tells an agent something that nobody checks or judges",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The owner, 2026-12-29: the procedure pages need the same three outcomes as the rules: checked, judged by a person, or removed",
     "check:rules refuses a paragraph, list item or table row of a procedure page without an answer, an answer that names nobody, and a check that does not exist; a project cannot make a harness check weaker",
     "38 instructions of the shared pages are removed: notes of old moves, repeated text, rules of versions long gone",
     "New checks for six: one actor in a step, what an owner step asks, strict types, no NgModule, templates and styles named from the component",
     "Test: tools/test-procedures.mjs, tools/test-literal-colours.mjs, tools/test-one-actor.mjs",
-    "Not finished by this step: 88 instructions a script could refuse are open and counted (F-173-T26)"
+    "Not finished by this step: 88 instructions a script could refuse are open and counted (F-173-T26)",
+    "2026-12-30, read on main by a reader who did not build it, closed: tools/test-procedures.mjs, tools/test-literal-colours.mjs:72 and tools/test-one-actor.mjs, run by this reader on 2026-12-30 at b07c195f: green, 360 tests in 19 files. The 88 open instructions are F-173-T26 (planned)"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,9 +35,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Built 2026-12-29.",
-    "reviewed": "2026-12-29",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-29. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "code",
@@ -44,6 +45,10 @@
     {
       "pr": 748,
       "note": "built"
+    },
+    {
+      "pr": 755,
+      "note": "read on main"
     }
   ],
   "areas": [
