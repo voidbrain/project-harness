@@ -283,6 +283,7 @@ function wrongPins(path, text) {
     const r = spawnSync('git', ['ls-remote', `https://github.com/${repo}`, tag, `${tag}^{}`], {
       encoding: 'utf8',
       timeout: 30_000,
+      maxBuffer: 16 * 1024 * 1024,
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
     });
     const commits = new Map((r.stdout ?? '').split('\n').map((l) => l.split('\t').reverse()));
