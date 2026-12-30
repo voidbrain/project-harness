@@ -8,7 +8,8 @@
   "acceptance": [
     "Seen 2026-12-30: only angular/ has a ci.yml; a core project copied it and took out half",
     "core/.github/workflows/ci.yml runs every check of the core stack on pull requests and on main; the Angular one adds only what Angular needs, or a test holds the two together",
-    "2026-12-30, built from draft #763: `check:template` compares every step of the two workflows, with its condition and every line of its command (tools/stack-workflows.mjs). Both now run `check:source-sizes`, which neither ran. Test: tools/test-stack-workflows.mjs"
+    "2026-12-30, built from draft #763: `check:template` compares every step of the two workflows, with its condition and every line of its command (tools/stack-workflows.mjs). Both now run `check:source-sizes`, which neither ran. Test: tools/test-stack-workflows.mjs",
+    "2026-12-30, verified on main: core/.github/workflows/ci.yml and angular/.github/workflows/ci.yml both run check:source-sizes (lines 127, 131); check:template calls unlikeSteps (tools/check-template.mjs:209); tools/test-stack-workflows.mjs passes 3 of 3 and check:template passes. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
