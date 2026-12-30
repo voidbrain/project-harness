@@ -1808,7 +1808,7 @@ test('F-058: agent hours with owner time apart; days and hours never added toget
   });
   // Validation: quarter hours; a closed step has no remaining hours; one actual unit per step.
   for (const [status, extra] of [
-    ['ready', { agentHours: 0.1 }],
+    ['ready', { agentHours: 0.12 }],
     ['ready', { agentHours: -1 }],
     ['closed', { agentHours: 1 }],
     ['closed', { ownerHours: 0.5 }],
