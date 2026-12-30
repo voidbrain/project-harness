@@ -121,21 +121,26 @@ export function pullProblems({ pull, stamp, changed, said, reconciles }) {
 }
 
 /** The change of this branch and what it says, or null outside a clone that has the base. */
-function change(root, base) {
+function change(root, base, head) {
   const git = (...args) => {
     const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
     return r.status === 0 ? r.stdout : null;
   };
-  const from = base && git('merge-base', base, 'HEAD')?.trim();
+  // CI checks out a merge of the pull request with main as it is now, which may be past the base of the event: only what
+  // the pull request itself brings counts, never what others merged meanwhile
+  const [tip, own] = (git('rev-parse', 'HEAD^1', 'HEAD^2') ?? '').trim().split('\n');
+  const merged = own && own === head;
+  const to = merged ? own : 'HEAD';
+  const from = git('merge-base', merged ? tip : base, to)?.trim();
   if (!from) return null;
-  const changed = git('diff', '--numstat', '--no-renames', from, 'HEAD')
+  const changed = git('diff', '--numstat', '--no-renames', from, to)
     .split('\n')
     .filter(Boolean)
     .map((l) => l.split('\t'))
     .map(([more, less, path]) => ({ path, lines: (Number(more) || 0) + (Number(less) || 0) }));
-  const added = git('diff', '--unified=0', from, 'HEAD', '--', 'docs/work') ?? '';
+  const added = git('diff', '--unified=0', from, to, '--', 'docs/work') ?? '';
   const said = [
-    git('log', '--format=%B', `${from}..HEAD`),
+    git('log', '--format=%B', `${from}..${to}`),
     ...added.split('\n').filter((l) => /^\+(?!\+\+)/.test(l)),
   ].join('\n');
   const version = (text) => {
@@ -146,7 +151,7 @@ function change(root, base) {
     }
   };
   const was = version(git('show', `${from}:.harness.json`));
-  return { changed, said, reconciles: was !== undefined && was !== version(git('show', 'HEAD:.harness.json')) };
+  return { changed, said, reconciles: was !== undefined && was !== version(git('show', `${to}:.harness.json`)) };
 }
 
 function main(argv, env) {
@@ -168,7 +173,7 @@ function main(argv, env) {
     console.log(`PR record check skipped: ${target.skip}.`);
     return 0;
   }
-  const here = pull?.base && change(process.cwd(), pull.base.sha);
+  const here = pull?.base && change(process.cwd(), pull.base.sha, pull.head?.sha);
   if (here) {
     const stamp = existsSync('.harness.json') ? JSON.parse(readFileSync('.harness.json', 'utf8')) : {};
     const problems = pullProblems({ pull, stamp, ...here });
