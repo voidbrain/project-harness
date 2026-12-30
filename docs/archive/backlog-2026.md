@@ -11,6 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 1 | 10 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
@@ -10344,6 +10345,405 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-28"></a>
+## Closed 2026-12-30
+
+### B-220
+
+**check:conventions reports an <img> whose src is filled in by a template literal**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #698 merged on green CI with the failing test first; the attribute check reports a fixed src and leaves one with ${ alone.
+
+| | |
+|---|---|
+| **Issue** | Reported from 🗺️ Hobo F-020-T02. The rule for static images (angular/tools/check-conventions.mjs, NgOptimizedImage) matches every quoted src, so it also reports HTML built in a template literal, where the source is bound with ${…}. The rule means to leave bound sources alone. Same in 14.9.0 and on main at 14.12.0. Effect: Hobo cannot add server/ to conventions.sourceDirs (hobo:F-020-T03). |
+| **Reproduce** | A .ts file under a source folder with a template literal that holds <img src="/s/${token}/img/${name}">: npm run check:conventions reports it as a static image. |
+| **Check** | A test fails first: a src that contains ${ inside a template literal is not reported; a fixed src, in a template or in a template literal, still is; the Angular copies match. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #698 merged on green CI with the failing test first; the attribute check reports a fixed src and leaves one with ${ alone. 2026-12-22: opened; first step B-220-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-221
+
+**On a push to main the groups planner finds no changed files and selects nothing**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #700 and #705 merged on green CI; the planner compares a push with its previous commit and runs everything when it cannot be read.
+
+| | |
+|---|---|
+| **Issue** | tools/verification.mjs at the groups level compares HEAD with origin/main. On a push to main both are the same commit, so no file has changed, and while the full-run evidence is recent no group is selected. A PR landed on its own partial run then gets no tests on main. Found in the review of nerv#2452: the last seven finished main runs of 2026-12-22 skipped every test job. The records level is not affected: a push runs everything there. |
+| **Reproduce** | With recent full-run evidence, run the planner with --github-output on a push whose merge changed a source file: groups is empty. |
+| **Check** | On a push the planner compares with the push's previous commit and selects the groups the merged change touches; a records-only merge starts no suite; a previous commit that cannot be read runs everything. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #700 and #705 merged on green CI; the planner compares a push with its previous commit and runs everything when it cannot be read. 2026-12-22: opened; first step B-221-T01. 2026-12-22: B-221-T01 implemented on coding/b-221-t01-2d97a2ac (PR #705), test first: on a push the planner's base is the event's `before` commit; a missing or unreadable one runs everything. 2026-12-23: the review of #705 found two gaps, both fixed, tests first: the tenth merged PR was counted one push late, and a push to a topic branch lost its earlier commits.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-223
+
+**No test shows that the sweep keeps the landed worktree of an agent outside the job runner that works on in it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #702 merged on green CI; the sweep's tests keep the four kinds of unsaved work.
+
+| | |
+|---|---|
+| **Issue** | NERV runs the worktree sweep by itself with --apply. An agent it did not start is in no job database, and between two of its commands no process has its folder, so only what it left there protects it. Tests cover this for a branch that has not landed, for an untracked file and for a renamed branch, not for a tracked edit, a new commit or a new branch in a worktree whose branch has landed. Asked by the coordinating session for nerv#2452. |
+| **Reproduce** | Search tools/test-worktree-sweep.mjs for a landed worktree with a tracked edit or a new commit: there is none. |
+| **Check** | A test keeps each of the four: a tracked edit, a commit not pushed, a pushed commit not on main, a new branch; with no process there and an idle time of 0. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #702 merged on green CI; the sweep's tests keep the four kinds of unsaved work. 2026-12-22: opened; first step B-223-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-224
+
+**The sweep removes a landed worktree that made a commit with HEAD detached, and with it the only name of that commit**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #704 merged on green CI; a worktree with a commit made on a detached HEAD is kept with the reason.
+
+| | |
+|---|---|
+| **Issue** | On a landed branch an agent runs git switch --detach, commits and switches back. The worktree is clean, its branch is on main, so the sweep removes it once idle; only that worktree's HEAD log named the commit, so git then lists it as unreachable and deletes it later. Rare. Found and reproduced by the review of #702 at 0ece5724. |
+| **Reproduce** | In a landed worktree: git switch --detach, commit, git switch back, then worktree-sweep --apply --idle 0: it prints merged: removed, and git fsck lists the commit as unreachable. |
+| **Check** | A worktree whose HEAD log has a commit made with HEAD detached that no branch, remote branch or tag holds is kept with the reason; an amended or rebased commit, unreachable in every normal lane, does not keep one; a landed job worktree still goes. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #704 merged on green CI; a worktree with a commit made on a detached HEAD is kept with the reason. 2026-12-22: opened; first step B-224-T01. 2026-12-22: release 14.14.0 prepared (VERSION, CHANGELOG; PR #708).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-226
+
+**README describes the lander, the worktree sweep, the backlog view and the audits as they are**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #707 merged on green CI; the sentences match the tools and check:template passes.
+
+| | |
+|---|---|
+| **Issue** | README.md says merge-when-green merges PRs one by one (merge trains are the default), misses tools/worktree-sweep.mjs, links docs/BACKLOG.md (not on main), names the 31 October audit as the current one, gives v2.2.2 as the example release, and says tools/bricks-shell.mjs uses the range of the Bricks page (the tool's own range is older). |
+| **Reproduce** | Read README.md beside core/tools/ and docs/audits/ on origin/main (2026-12-23). |
+| **Check** | Each sentence matches the tools; README names no release number or audit date that goes stale; npm run check:template passes. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #707 merged on green CI; the sentences match the tools and check:template passes. 2026-12-22: opened; first step B-226-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-227
+
+**The maintenance review is one file, so parallel harness PRs conflict on it and their CI stops**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #714 merged with green CI and an approved review, released in 14.15.0; reviews of different inputs merge without a conflict.
+
+| | |
+|---|---|
+| **Issue** | docs/agents/maintenance-review.json holds the review time, one hash per input (73 inputs) and every outcome, and the check compares the whole set. Each PR that changes one input rewrites the file, so two such PRs conflict or invalidate each other even when they touch different inputs. Merges replayed since 2026-12-16: 26 of 203 conflicted, 21 of them on this file. PR runs of CI in the same week: 24 of 48 failures stopped at 'Required maintenance evidence'. 19 commits changed nothing but this file. Found by the 2026-12-23 architecture review. |
+| **Reproduce** | On two branches from main change two different files of maintenance.inputs, record a review on each with node tools/maintenance.mjs review, then merge one into the other: docs/agents/maintenance-review.json conflicts, and after taking either side node tools/maintenance.mjs check fails. |
+| **Check** | Two PRs that change and review different inputs merge in any order without a conflict, and the check passes on the result. A changed input nobody reviewed, a changed policy, an outcome without evidence and a review older than reviewDays still fail, each with a test. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #714 merged with green CI and an approved review, released in 14.15.0; reviews of different inputs merge without a conflict. 2026-12-23: opened; first step B-227-T01. 2026-12-23: release 14.15.0 prepared (VERSION, CHANGELOG, upgrade notes; the README result starts on 1 February 2027)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-228
+
+**The usage report prints every job, so the token review cannot read it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #716 merged with green CI and an approved review, released in 14.15.0; rule-review.md names the short usage command.
+
+| | |
+|---|---|
+| **Issue** | node tools/work-usage.mjs report printed 2.5 MB of JSON on 2026-12-23, about 620,000 tokens, because it lists every job; docs/agents/rule-review.md names it as an input of the token review. With --repository=project-harness it is still 72 KB. No option prints only the totals. Most of the volume is jobs named after test fixtures; what writes them is outside this repository. |
+| **Reproduce** | Run node tools/work-usage.mjs report \| wc -c with a store of some thousand jobs. |
+| **Check** | One documented command prints jobs, coverage and token totals per repository in under 4 KB whatever the number of jobs; the full JSON stays as it is for its readers; rule-review.md names the short one. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #716 merged with green CI and an approved review, released in 14.15.0; rule-review.md names the short usage command. 2026-12-23: opened; first step B-228-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-232
+
+**The solution guide puts component links where a JSON record refuses them**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #718 merged with green CI and an approved review, released in 14.15.0; the guide and the solution page name the components list.
+
+| | |
+|---|---|
+| **Issue** | core/docs/agents/solution-profile.md tells the coordinator to add a Components table row in a record's details. For a record kept as JSON and prose, check:work refuses it: 'prose holds a table; its fields belong in <ID>.json'. The links belong in the record's components list; the built ledger makes the row from it. Found in the review of coordinator#501. |
+| **Reproduce** | Add the row '\| Components \| client:F-012 \|' under a table head to docs/work/records/<ID>.md and run npm run check:work. |
+| **Check** | The guide and the solution template's page (solution/docs/SOLUTION.md) name the components list for JSON records and keep the table row for a hand-written ledger; check:template and rule-load pass. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #718 merged with green CI and an approved review, released in 14.15.0; the guide and the solution page name the components list. 2026-12-23: opened; first step B-232-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-233
+
+**A maintenance receipt copied by hand is tracked as .harness/mine.json**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #720 merged with green CI and an approved review, released in 14.15.0; no file of .harness is tracked and the folder is ignored.
+
+| | |
+|---|---|
+| **Issue** | .harness/mine.json came with the merge commit 891069b6 (B-189, 2026-12-15): a copy of the maintenance receipt, set aside while its conflict was resolved. No tool, page or workflow reads it. .harness/ holds local working files, and four of them are ignored by name, not this one. |
+| **Reproduce** | git ls-files .harness lists it; git grep mine.json finds no reader. |
+| **Check** | git ls-files .harness is empty; the file is ignored; check:template passes. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #720 merged with green CI and an approved review, released in 14.15.0; no file of .harness is tracked and the folder is ignored. 2026-12-23: opened; first step B-233-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-235
+
+**One worktree with a linked install stops the whole worktree sweep**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #728 merged with green CI and an approved review, released in 14.16.0; an install that another worktree links to is kept.
+
+| | |
+|---|---|
+| **Issue** | Worktrees on a short disk share one install through a link (ln -s ../a/node_modules). The sweep frees a's install while b links to it, then fails on b: it reads the time of a link whose target has just gone, throws, and ends with exit code 1. Every worktree after b keeps its installs, and b is left without one. A worktree that disappears during the scan stops the sweep the same way. |
+| **Reproduce** | In a repository with worktrees a and b, both clean, pushed and idle, make b's node_modules a link to a's; node tools/worktree-sweep.mjs --apply --idle 0 ends with ENOENT. The dry run ends well. |
+| **Check** | a keeps its install while b links to it, with the reason; a link without a target or a worktree that went away stops nothing; the other worktrees are swept. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #728 merged with green CI and an approved review, released in 14.16.0; an install that another worktree links to is kept. 2026-12-27: 235
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### F-169
+
+**An agent reads less for one job: the whole reading path, not one page at a time**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: read against the Check on main e9ab591e: #717, #719 and #720 merged with green CI and approved reviews, released in 14.15.0; the reading path has a budget, a reviewer gets the short diff, work:tasks asks for a filter.
+
+| | |
+|---|---|
+| **Issue** | The 2026-12-23 token review: AGENTS.md and CLAUDE.md shrank from 3,483 to 3,177 tokens since 2026-11-22 and every trigger is within its 5,000 budget, but rule-load counts one trigger at a time. The ten pages an agent needs to claim a step, change it and open its PR went from about 10,500 to 14,400 tokens. Two more costs: 17% of the text of this repository's merged diffs since 2026-12-16 is copied files, whose source is in the same diff, and work:tasks prints 1.04 MB (about 260,000 tokens) when called without a filter. |
+| **Reproduce** | Run npm run rule-load: no line adds up the pages one job reads. Run npm run work:tasks \| wc -c. Compare git diff of a tool PR with and without the paths in .harness.json copied. |
+| **Check** | rule-load reports the reading path of a coding job with a budget; a reviewer of this repository gets a diff without the byte copies check:template proves; work:tasks cannot print the whole backlog by accident. No rule is dropped. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: read against the Check on main e9ab591e: #717, #719 and #720 merged with green CI and approved reviews, released in 14.15.0; the reading path has a budget, a reviewer gets the short diff, work:tasks asks for a filter. 2026-12-23: opened; first step F-169-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
