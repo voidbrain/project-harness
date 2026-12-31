@@ -13,4 +13,6 @@ For every trouble (a bug record, a repair in passing, a finding of a role, a que
 - **Looked for elsewhere**: the search, the places and the number found.
 - **Kept away by**: the first that can: a check, a script or skill, a role, a rule or procedure with who judges; or "nothing", with why no machine can and who judges. It names one that exists.
 
+A repair without a pull request writes the eight lines as a note of its own: `npm run new -- note <RECORD> --kind repair --text "…"` refuses the note while a line is missing, empty or short of what it asks.
+
 In a public repository give the number of projects searched, never the names of private ones.

@@ -4,10 +4,11 @@
   "parent": "F-173",
   "title": "A repair without a pull request leaves its eight lines as a note",
   "goal": "A repair made in passing is not lost",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Without a pull request the eight lines are a note in its own file (`npm run new -- note`), which asks for them when the note is of a repair",
-    "Test: tools/test-repair-note.mjs, committed failing first, with invented projects"
+    "Test: tools/test-repair-note.mjs, committed failing first, with invented projects",
+    "2026-12-31, Implemented: npm run new -- note <RECORD> --kind repair --text … refuses a note without the eight lines (reader core/tools/repair-lines.mjs), documented in repairs.md. Test: tools/test-repair-note.mjs, committed failing first."
   ],
   "dependsOn": [
     "F-173-T46"
@@ -32,7 +33,7 @@
     "estimate": "0.5 h agent",
     "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
