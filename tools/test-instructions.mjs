@@ -45,6 +45,13 @@ const CASES = {
   'record-of-closed-steps': [
     { [`${T}/F-001-T01.json`]: step('F-001-T01', { ...effort({ actualAgentHours: 1 }), status: 'closed' }) },
   ],
+  'repair-closed': [
+    {
+      [`${R}/B-001.json`]: null,
+      [`${R}/B-001.md`]: null,
+      'docs/archive/backlog-2026.md': '# Closed\n\n## Closed 2026-01-05\n\n### B-001\n\nMerged on green CI.\n',
+    },
+  ],
   'estimate-kept': [
     { [`${T}/F-001-T01.json`]: step('F-001-T01', effort({ baselineAgentHours: 5 })) },
     {

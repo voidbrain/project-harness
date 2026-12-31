@@ -1,5 +1,5 @@
 {
-  "version": "18.5.0",
+  "version": "18.6.0",
   "core": [
     "core/.claude/agents/design-reviewer.md",
     "core/.claude/agents/mechanical-reviewer.md",
@@ -232,7 +232,7 @@
     "core/tools/install-deps.mjs": "8d4ac5c2044c65f5",
     "core/tools/instruction-code.mjs": "4313106e18f2353d",
     "core/tools/instruction-pages.mjs": "07e8e83df8b23f00",
-    "core/tools/instruction-records.mjs": "1f1c448860e88abe",
+    "core/tools/instruction-records.mjs": "34379fcb17590efa",
     "core/tools/instruction-tests.mjs": "d9952aa553da5f10",
     "core/tools/job-folder.mjs": "39d8df0fe7fb0bb0",
     "core/tools/landing-service.mjs": "1b4411921472185d",
@@ -251,9 +251,9 @@
     "core/tools/quiet-reporter.mjs": "71cdf4eaa2601795",
     "core/tools/reconcile-draft.mjs": "06cf21d827e0c391",
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
-    "core/tools/repair-lines.mjs": "d12a7027d5bed8fd",
+    "core/tools/repair-lines.mjs": "1b72681199307854",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "478c86f431ca6c1c",
+    "core/tools/rules-enforced.json": "1f72b3a7c0a71fe0",
     "core/tools/shell-words.mjs": "2c1d9521d3023134",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",

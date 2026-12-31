@@ -41,6 +41,7 @@ function project(t, files) {
     'instruction-records.mjs',
     'instruction-code.mjs',
     'instruction-tests.mjs',
+    'repair-lines.mjs',
   ])
     cpSync(join(core, 'tools', f), join(dir, 'tools', f));
   const all = {

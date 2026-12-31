@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.0, 2026-12-31
+
+- **A bug record closes only with its proof** (F-173). A merge alone closes no repair (F-173-T58): check:rules refuses the closing of a B- record without three lines, in its steps, its notes or the evidence of work:close: Proof seen (the day, what was seen and where), Looked for elsewhere (the search, how many projects, what was found) and Kept away by. A record that ends without a repair says No repair, with why. What is closed already is not asked. To upgrade, copy the changed files and take the new paragraph of docs/backlog/closure.md. An automatic closing that names only the merge is refused from now on. Not tried on the projects yet (try:release). Skills to re-read: apply-harness. Minor.
+
 ## 18.5.0, 2026-12-30
 
 Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.
