@@ -10,7 +10,8 @@
     "A command that runs the named test is accepted, also through a runner with a folder of its own; one that leaves it out, only lists it or runs elsewhere is not",
     "No rule names a Python test before this step is done; no project does today",
     "Test: tools/test-rules-enforced.mjs, failing first in its own commit",
-    "2026-12-30, built in 18.5.0. Test: tools/test-rules-enforced.mjs. Left: CI"
+    "2026-12-30, built in 18.5.0. Test: tools/test-rules-enforced.mjs. Left: CI",
+    "2026-12-31, CI: green for project-harness #807 at 6a0cc0847, run 52861898801 (job check, which runs tools/test-rules-enforced.mjs); merged as 292432e34 and released in 18.5.0"
   ],
   "dependsOn": [],
   "resources": [
