@@ -2,7 +2,13 @@
 // Everything here is invented. Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { pullProblems } from '../core/tools/check-pr-record.mjs';
+import { pr } from '../core/tools/new.mjs';
+import { env, write } from './merge-train-fixture.mjs';
 
 const lines = `- Trouble: The shop total showed the price twice for a basket of two.
 - Who handles it: the cart owner role; the release lead role takes over when it does not move in two days.
@@ -65,4 +71,91 @@ test('a merge train, a move to another release, and a records-only change need n
 test('a records-only change that finishes a B- step is asked', () => {
   const changed = [{ path: 'docs/work/tasks/B-5-T01.json', lines: 4 }];
   assert.match(ask({ changed, finishesB: true }), /eight lines/);
+});
+
+test('"No repair" in a comment, or as the form that nobody filled in, is no answer', () => {
+  for (const body of ['<!-- No repair: a new option. -->', 'No repair: <what it is>'])
+    assert.match(ask({ pull: { body } }), /eight lines/, body);
+});
+
+// ---------------------------------------------------------------- the check on a branch, as CI runs it
+const STEP = 'docs/work/tasks/B-005-T01.json';
+const bug = (more = {}) => ({
+  version: 1,
+  id: 'B-005-T01',
+  parent: 'B-005',
+  status: 'planned',
+  acceptance: [],
+  ...more,
+});
+const eight = lines.split('\n').map((l) => l.replace(/^- /, ''));
+/** What the check says of a branch that writes `files` on a main that has `base`, with this commit message. */
+const checked = (t, files, { base = {}, message = 'change' } = {}) => {
+  const dir = mkdtempSync(join(tmpdir(), 'repair-pull-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: dir, env, encoding: 'utf8' }).trim();
+  write(dir, { '.harness.json': { version: '1.0.0' }, 'docs/work/records/F-001.md': 'In #42.\n', ...base });
+  git('init', '-qb', 'main');
+  git('add', '-A');
+  git('commit', '-qm', 'main');
+  const sha = git('rev-parse', 'HEAD');
+  write(dir, files);
+  git('add', '-A');
+  git('commit', '-qm', message);
+  const pull = { number: 42, body: null, base: { ref: 'main', sha }, head: { ref: 'fix/a' }, user: {} };
+  write(dir, { 'event.json': { pull_request: pull } });
+  const r = spawnSync(process.execPath, [resolve('core/tools/check-pr-record.mjs')], {
+    cwd: dir,
+    env: { ...env, GITHUB_EVENT_PATH: join(dir, 'event.json') },
+    encoding: 'utf8',
+  });
+  return r.status === 0 ? '' : r.stderr;
+};
+const fix = { 'src/cart.js': 'sum once\n' };
+
+test('the eight lines are found in a note, in a step and in a commit of the branch', (t) => {
+  assert.match(checked(t, fix), /Trouble: line missing/);
+  assert.equal(checked(t, fix, { message: `fix: once\n\n${lines}` }), '');
+  assert.equal(checked(t, { ...fix, 'docs/work/notes/B-005/2026-01-02-0900-a.md': `${lines}\n` }), '');
+  assert.equal(checked(t, { ...fix, [STEP]: bug({ acceptance: eight }) }), '', 'one line of the acceptance each');
+  assert.equal(checked(t, { ...fix, [STEP]: bug({ acceptance: [eight.join(' ')] }) }), '', 'all in one line');
+});
+
+test('a B- step that becomes implemented, verified or closed is a repair that ends', (t) => {
+  for (const status of ['implemented', 'verified', 'closed']) {
+    const found = checked(
+      t,
+      { [STEP]: bug({ status }) },
+      { base: { [STEP]: bug() }, message: 'x\n\nNo repair: a record.' },
+    );
+    assert.match(found, /B- step/, status);
+  }
+  assert.equal(checked(t, { [STEP]: bug({ status: 'ready' }) }, { base: { [STEP]: bug() } }), '');
+  // a line written again, or a step of a feature, ends no repair
+  const done = bug({ status: 'implemented' });
+  assert.equal(checked(t, { [STEP]: { status: done.status, ...done } }, { base: { [STEP]: done } }), '');
+  const f = 'docs/work/tasks/F-005-T01.json';
+  assert.equal(checked(t, { [f]: bug({ id: 'F-005-T01', status: 'closed' }) }, { base: { [f]: bug() } }), '');
+});
+
+test('what the record of a finished B- step says already is not asked twice', (t) => {
+  const built = bug({ status: 'implemented' });
+  const base = { [STEP]: built, 'docs/work/notes/B-005/2026-01-02-0900-a.md': `${lines}\n` };
+  assert.equal(checked(t, { [STEP]: bug({ status: 'closed' }) }, { base }), '');
+  const other = { [STEP]: built, 'docs/work/notes/B-006/2026-01-02-0900-a.md': `${lines}\n` };
+  assert.match(checked(t, { [STEP]: bug({ status: 'closed' }) }, { base: other }), /eight lines/);
+});
+
+test('a B- step that was never built closes with the reason in its record', (t) => {
+  const why = ['No repair: a duplicate of B-004, which has the fault.'];
+  assert.equal(checked(t, { [STEP]: bug({ status: 'closed', acceptance: why }) }, { base: { [STEP]: bug() } }), '');
+  // one that was built is a repair
+  const base = { [STEP]: bug({ status: 'implemented' }) };
+  assert.match(checked(t, { [STEP]: bug({ status: 'closed', acceptance: why }) }, { base }), /B- step/);
+});
+
+test('new.mjs pr writes what the check asks', () => {
+  const body = (...args) => pr(['--ids', 'F-001', '--summary', 's', '--test', 't', '--agent', 'a', ...args]);
+  assert.equal(ask({ pull: { body: body('--no-repair', 'a new option') } }), '');
+  assert.equal(ask({ pull: { body: body(...eight.flatMap((l) => ['--repair', l])) } }), '');
 });
