@@ -28,6 +28,9 @@ test('a tool no list offers is named; one a script, a workflow or another tool n
   assert.deepEqual(neverReached([PKG, old, ['tools/all.mjs', "import './old-report.mjs';\n"]]), [
     'tools/all.mjs: no list offers it',
   ]);
+  // a settings file of the project's own is a list too; a work record is none
+  assert.deepEqual(neverReached([PKG, old, ['evals/runners.json', '{ "args": ["tools/old-report.mjs"] }']]), []);
+  assert.equal(neverReached([PKG, old, ['docs/work/tasks/B-1-T01.json', '["tools/old-report.mjs"]']]).length, 1);
   assert.deepEqual(neverReached([PKG, old], { copied: [old[0]] }), []);
   assert.deepEqual(neverReached([PKG, ['tools/test-old.mjs', '']]), []);
 });
