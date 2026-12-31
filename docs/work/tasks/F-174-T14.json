@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-174-T14",
+  "parent": "F-174",
+  "title": "Everything on one machine that asks GitHub shares one reserve, as NERV's own readers do",
+  "goal": "Everything on one machine that asks GitHub shares one reserve, as NERV's own readers do",
+  "status": "planned",
+  "acceptance": [
+    "Seen on 2026-12-31, about 08:30 to 08:50: GitHub refused requests of NERV, two queues could not count their pull requests, and the lander of an approved group gave up after ten refusals. Trains save machine runs, not requests. NERV's readers already wait below a reserve (nerv:B-516-T16); the lander, sessions and agents do not know of it",
+    "First measure for a day who asks how much (lander, NERV, sessions, agents), read from the headers of GitHub's own answers: 'gh api rate_limit' was seen to be wrong",
+    "The harness's own tools read a pull request over the interface with the separate allowance where it gives the same answer, and wait for the reset instead of giving up; the lander says until when it waits",
+    "Test: tools/test-merge-when-green.mjs, committed failing first, with an invented GitHub that refuses and then answers"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/merge-when-green.mjs",
+    "core/tools/landing-service.mjs",
+    "tools/test-merge-when-green.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
