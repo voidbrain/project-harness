@@ -1,0 +1,110 @@
+// F-173-T66: the unit tests run once a week with another date, hour, time zone and home folder; what fails is a
+// finding. Every project here is invented.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { otherDay, plan } from '../core/tools/other-day.mjs';
+
+const made = (files) => {
+  const dir = mkdtempSync(join(tmpdir(), 'other-day-'));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  return dir;
+};
+const home = (withRc) => {
+  const dir = mkdtempSync(join(tmpdir(), 'other-home-'));
+  if (withRc) writeFileSync(join(dir, '.shoprc'), 'open\n');
+  return dir;
+};
+const SAME = { days: 0, hours: 0, tz: 'UTC' };
+const run = (dir, there, command = ['node', '--test', 'shop.test.mjs']) =>
+  otherDay({ cwd: dir, command, plan: { ...SAME, home: home(true), ...there } });
+
+const suite = (body) => `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\n${body}\n`;
+
+test('the plan is one per week, and the next week has another', () => {
+  const a = plan(new Date('2026-01-05T10:00:00Z'));
+  assert.deepEqual(plan(new Date('2026-01-07T22:00:00Z')), a);
+  assert.notDeepEqual(plan(new Date('2026-01-12T10:00:00Z')), a);
+  for (let week = 0; week < 60; week++) {
+    const p = plan(new Date(Date.UTC(2026, 0, 5 + 7 * week)));
+    assert.ok(p.days >= 1 && p.hours >= 0 && p.hours < 24, JSON.stringify(p));
+    assert.match(p.tz, /^[A-Z][A-Za-z_]+(\/[A-Za-z_]+)?$/);
+  }
+});
+
+test('a test that holds the same year, the same zone and its own home folder passes', () => {
+  const dir = made({
+    'shop.test.mjs': suite(
+      `test('a shop', () => {\n  assert.equal(new Date().getFullYear(), ${new Date().getFullYear()});\n});`,
+    ),
+  });
+  assert.deepEqual(run(dir, {}), { ok: true, output: '' });
+});
+
+test('a test that holds a year fails on another date, and the finding says which', () => {
+  const dir = made({
+    'shop.test.mjs': suite(
+      `test('a shop', () => {\n  assert.equal(new Date().getFullYear(), ${new Date().getFullYear()});\n});`,
+    ),
+  });
+  const found = run(dir, { days: 800, hours: 5 });
+  assert.equal(found.ok, false);
+  assert.match(found.output, /800 days/);
+  assert.match(found.output, /a shop/);
+});
+
+test('a test that holds a zone fails in another zone', () => {
+  const dir = made({
+    'shop.test.mjs': suite(
+      `test('a shop', () => {\n  assert.ok(new Date(2026, 0, 1).toISOString().startsWith('2026-01-01'));\n});`,
+    ),
+  });
+  assert.equal(run(dir, {}).ok, true);
+  const found = run(dir, { tz: 'Pacific/Kiritimati' });
+  assert.equal(found.ok, false);
+  assert.match(found.output, /Pacific\/Kiritimati/);
+});
+
+test('a test that holds a home folder fails in another one', () => {
+  const dir = made({
+    'shop.test.mjs': suite(
+      `import { existsSync } from 'node:fs';\nimport { homedir } from 'node:os';\nimport { join } from 'node:path';\ntest('a shop', () => {\n  assert.ok(existsSync(join(homedir(), '.shoprc')));\n});`,
+    ),
+  });
+  assert.equal(run(dir, {}).ok, true);
+  assert.equal(run(dir, { home: home(false) }).ok, false);
+});
+
+test('on another day the clock is still a whole Date: called without new, compared, and read from a text', () => {
+  const dir = made({
+    'shop.test.mjs': suite(
+      `test('a shop', () => {
+  const now = new Date();
+  assert.ok(now instanceof Date && now.constructor === Date && Math.abs(now - Date.now()) < 1000);
+  assert.equal(typeof Date(), 'string');
+  assert.equal(new Date('2001-02-03T00:00:00Z').getTime(), Date.UTC(2001, 1, 3));
+  assert.equal(Date.parse('2001-02-03T00:00:00Z'), Date.UTC(2001, 1, 3));
+  class Day extends Date {}
+  assert.ok(new Day() instanceof Day && new Day() - Date.now() < 1000);
+});`,
+    ),
+  });
+  assert.equal(run(dir, { days: 40 }).output, '');
+});
+
+test('the command line runs the command of the project with the plan it is given', () => {
+  const dir = made({
+    'shop.test.mjs': suite(`test('a shop', () => {\n  assert.equal(new Date().getFullYear(), 2001);\n});`),
+  });
+  mkdirSync(join(dir, 'empty'));
+  const tool = join(process.cwd(), 'core/tools/other-day.mjs');
+  const there = spawnSync(process.execPath, [tool, '--days=10', '--tz=UTC', '--', 'node', '--test', 'shop.test.mjs'], {
+    cwd: dir,
+    encoding: 'utf8',
+  });
+  assert.equal(there.status, 1, there.stdout + there.stderr);
+  assert.match(there.stdout, /10 days/);
+});

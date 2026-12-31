@@ -4,6 +4,28 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.0, 2026-12-31
+
+Every project copies the changed files and six new ones, takes one line of `AGENTS.md` and one paragraph of `docs/backlog/closure.md`, completes its `check:fast`, and adds `other-day.yml` to `mainWorkflows`. From then on every pull request answers the eight lines of a repair or says `No repair: <what it is>`.
+
+- **The pull request of a repair is refused without its eight lines** (F-173-T55): `check:pr-record` reads them in the description, the commits and what the branch adds to its records. A change that repairs nothing says `No repair: <what it is>`, which is refused when the branch finishes a B- step: one that becomes implemented, verified or closed. A change of records only may close one that was finished before, or one that was never built with its reason. `npm run new -- pr` writes either.
+- **A repair without a pull request leaves the lines as a note** (F-173-T57): `npm run new -- note <ID> --kind repair` refuses the note while a line is missing.
+- **A bug record closes only with its proof** (F-173-T58): the day and what was seen, where else it was looked for and in how many projects, and what keeps it away. A merge and a green run are no proof. What is closed already is not asked.
+- **A red pull request gets the repair of `main`** (F-174-T08): when every check that failed is green on `main` now, and was red or absent where the branch left it, the lander joins `main` in, once. When it fails again it goes back to its owner, and the lander says so.
+- **A member of a train has no round of its own** (F-173-T62): a run that no runner had begun is withdrawn, and starts again when the pull request does not merge. One line, `#<PR> stands: …`, says where each one is whenever that changes. Approved code still waits for its own checks. Tried against a stand-in for GitHub only.
+- **What AGENTS says about a merge and what the lander does agree** (F-174-T09): the run that must be green is the train's. A step that is set to closed, and a B- step that is finished, waits for its own checks.
+- **`check:fast` runs every light check that CI runs** (F-173-T69): `check:fast-parts`, in CI and in the bundle, names one that only CI runs. One that needs CI's data stands in `checkFast.notHere` with its reason. Tried on the 12 projects: each lacks 4 to 9 today, besides the three that need CI's data; the upgrade adds them.
+- **What is built and never reached is named** (F-173-T76): `check:unused` also names a tool that no script, workflow, settings file or guide offers, an Angular part that no page shows, and a route written as `app.get('/x')` that nothing calls. Tried on the 12 projects: none is refused. None of them writes a route that way.
+- **A list that was cut says how many are left** (F-173-T75): `cut`, `cutLine` and `cutListProblems` in `tools/cut-lists.mjs`; a project points a test at its own lists.
+- **The Stop hook stays quick on a long session** (F-173-T94): it reads the transcript from its end, and the rest only when the answer points outside. On invented transcripts of 200 MB in hard shapes it took up to 5.8 seconds and takes 0.2 to 2.0; an ordinary one takes the same 0.6. What it stops is the same.
+- **The unit tests run once a week on another day** (F-173-T66), at another hour, in another time zone and an empty home folder: `other-day.yml` and `tools/other-day.mjs`. What fails is a finding, never a gate. `check:freshness` measures a workflow against its own schedule, so a weekly one is late after its week and not after a day; one that a push starts too keeps its day.
+- **What a test run left is named** (F-173-T68): `tools/nothing-left.mjs` names each server and browser that still works in the project, and each folder it is given that is still there. This repository runs it in CI, without a folder; a project calls it itself.
+- **A Python test run by marker proves nothing about the others** (F-174-T10): `pytest -m` counts no more for `check:rules` than `-k` did.
+- **The log of a night run stands in its job folder** (F-173-T28), unless `--log` names a place.
+- The rules a sub-agent is told stand in a file of their own (`tools/brief-rules.mjs`); their words are the same.
+- Tried on copies of 11 projects with `npm run try:release`: `check:rules`, `check:freshness` and `check:fast-parts` fail until the upgrade is done, for what the upgrade page lists. Nothing else fails that did not before, on a project that is on 18.5.0.
+- Upgrade notes: [upgrades/18-6.md](docs/apply/upgrades/18-6.md). Skills to re-read: apply-harness. Minor.
+
 ## 18.5.0, 2026-12-30
 
 Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.

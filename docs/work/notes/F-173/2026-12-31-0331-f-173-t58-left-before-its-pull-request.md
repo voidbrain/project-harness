@@ -1,0 +1,1 @@
+F-173-T58, left before its pull request can be green: the maintenance review of docs/backlog/closure.md. The job could not record it, because node tools/maintenance.mjs review reads .harness/friction.jsonl of the primary checkout, which its sandbox closes. Whoever has that checkout runs it on this branch and commits the receipt.

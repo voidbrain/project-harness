@@ -11,6 +11,9 @@
 // (PR → changed files, as GitHub lists them) what a PR changes (B-206).
 // `gone`: a file that goes when a train opens.
 // `slowClose`: closing a PR takes two seconds, and is logged when it begins.
+// `runs` (run → { pr, status, jobs: [status], again }): the PRs' own CI runs; a cancelled one leaves a cancelled check on
+// its PR, and one started again leaves the check `again` (green when unset).
+// `mainChecks` (commit → { check: conclusion, null while it runs }): the checks GitHub has for a commit of main (F-174-T08).
 // `churn` (PR → views) gives a PR a new head with running checks at each view, then green ones after that many (B-184).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -132,6 +135,20 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
 } else if (a[0] === 'api' && a[1].includes('/contents/docs/')) {
   const [, path, sha] = /contents\\/(.*)\\?ref=(\\w+)$/.exec(a[1]);
   console.log(JSON.stringify({ encoding: 'base64', content: execFileSync('git', ['--git-dir', remote, 'show', sha + ':' + path]).toString('base64') }));
+} else if (a[0] === 'api' && /\\/actions\\/runs\\?head_sha=/.test(a[1])) {
+  const sha = /head_sha=(\\w+)/.exec(a[1])[1];
+  const own = Object.entries(st.runs ?? {}).filter(([, r]) => st.prs[r.pr].headRefOid === sha);
+  console.log(JSON.stringify({ workflow_runs: own.map(([id, r]) => ({ id: Number(id), event: 'pull_request', status: r.status, pull_requests: [r.pr, ...(r.also ?? [])].map((number) => ({ number })) })) }));
+} else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+\\/jobs/.test(a[1])) {
+  const jobs = st.runs[/runs\\/(\\d+)/.exec(a[1])[1]].jobs.map((status, id) => ({ id, status }));
+  console.log(JSON.stringify({ jobs, total_count: jobs.length }));
+} else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+\\/(cancel|rerun)$/.test(a[1])) {
+  const [, id, what] = /(\\d+)\\/(\\w+)$/.exec(a[1]), r = st.runs[id];
+  log(what + ' ' + id);
+  const conclusion = what === 'cancel' ? 'CANCELLED' : (r.again ?? 'SUCCESS');
+  r.status = 'completed';
+  st.prs[r.pr].statusCheckRollup = [{ name: 'check', status: 'COMPLETED', conclusion, detailsUrl: 'https://github.com/octocat/hello-world/actions/runs/' + id + '/job/1' }];
+  save();
 } else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+$/.test(a[1])) {
   // run 5 is CI's; any other is another workflow's; run 9 cannot be read
   const id = a[1].split('/').pop();
@@ -155,11 +172,16 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   const sha = a[1].split('/').pop(), p = Object.values(st.prs).find((x) => x.headRefOid === sha);
   const parents = p && p.updatedFrom ? [p.updatedFrom, st.forge?.second ?? p.updatedBase] : [st.other ?? 'f'.repeat(40)];
   console.log(JSON.stringify({ sha, parents: parents.map((x) => ({ sha: x })), committer: { login: st.forge?.login ?? 'web-flow' } }));
+} else if (a[0] === 'api' && /\\/commits\\/\\w+\\/check-runs/.test(a[1])) {
+  if (!st.mainChecks) { process.stderr.write('HTTP 502: Bad Gateway'); process.exit(1); }
+  const own = Object.entries(st.mainChecks[/commits\\/(\\w+)/.exec(a[1])[1]] ?? {});
+  console.log(JSON.stringify({ total_count: own.length, check_runs: own.map(([name, conclusion]) => ({ name, conclusion, status: conclusion ? 'completed' : 'in_progress' })) }));
 } else if (a[0] === 'api') {
   const sha = a[1].split('...').pop();
-  let behind = 0;
+  let behind = 0, base;
+  try { base = rgit('merge-base', 'refs/heads/main', sha); } catch { /* an updated head in this fake is no commit */ }
   if (!sha.startsWith('u')) try { rgit('merge-base', '--is-ancestor', 'refs/heads/main', sha); } catch { behind = 1; }
-  console.log(JSON.stringify({ behind_by: behind, base_commit: { sha: rgit('rev-parse', 'refs/heads/main') } }));
+  console.log(JSON.stringify({ behind_by: behind, base_commit: { sha: rgit('rev-parse', 'refs/heads/main') }, merge_base_commit: { sha: base } }));
 } else if (a[1] === 'create') {
   const n = String(101 + trains() + (st.race ? 1 : 0));
   const members = opt('--head').split('/')[1].split('-').map(Number);

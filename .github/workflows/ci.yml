@@ -107,6 +107,9 @@ jobs:
           NODE_V8_COVERAGE: ${{ runner.temp }}/v8
         run: npm run test:tools
 
+      - name: Nothing of the tests is left (F-173-T68)
+        run: node tools/nothing-left.mjs .
+
       - name: The tests run no less of the tools than before (F-173)
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: node tools/coverage-v8.mjs "$RUNNER_TEMP/v8" && npm run check:coverage -- --github
@@ -145,6 +148,8 @@ jobs:
         run: npm run check:switches
       - name: No export or file that nothing uses (F-173)
         run: npm run check:unused
+      - name: check:fast runs every light check of this workflow (F-173)
+        run: npm run check:fast-parts
 
       - name: Main's version is tagged within a day; no branch from a stale clone (F-173)
         run: npm run check:release

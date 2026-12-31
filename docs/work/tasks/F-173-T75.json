@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "A list that was cut says how many are left",
   "goal": "A part is never shown as the whole",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A list that was cut says so with the number that is left",
     "One shared test that a project points at its own lists, as for the unknown fields (F-173-T74)",
     "Test: tools/test-cut-lists.mjs, committed failing first, with invented projects",
-    "docs/STYLE-GUIDE.md says it, and an independent reader approves it"
+    "docs/STYLE-GUIDE.md says it, and an independent reader approves it",
+    "2026-12-31, built, joined in 18.6.0: cut, cutLine and cutListProblems in core/tools/cut-lists.mjs. A project points the test at its lists itself; no check asks for it. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,13 +32,19 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "reviewed": "2026-12-31",
+    "agentHours": 0,
+    "baselineAgentHours": 0.3
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

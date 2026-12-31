@@ -4,11 +4,12 @@
   "parent": "F-173",
   "title": "The pull request of a repair is refused without its eight lines",
   "goal": "No repair lands with only its own place repaired",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The pull request of a repair is refused by check:pr-record without these lines or a record that has them. A change that repairs nothing says `No repair: <what it is>`, refused when the branch finishes a B- step. Not asked of a bot, a merge train, a move to another release in a project that takes the harness, or a change of records only that finishes no B- step. What the check cannot judge, whether the cause is the real one and whether \"No repair\" is true, the second model that reads the pull request answers",
     "Test: tools/test-repair-pull.mjs, committed failing first, with invented projects",
-    "The page of F-173-T46 names this check, and an independent reader approves it"
+    "The page of F-173-T46 names this check, and an independent reader approves it",
+    "2026-12-31, built, joined in 18.6.0. A B- step counts when it becomes implemented, verified or closed; the lines may stand in the description, a commit or what the branch adds to a record; a B- step never built closes with No repair and its reason in its record. new.mjs pr writes them (--repair, --no-repair). The rules of the brief moved to tools/brief-rules.mjs, because new.mjs is at its size. Left: CI"
   ],
   "dependsOn": [
     "F-173-T46"
@@ -30,13 +31,23 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "reviewed": "2026-12-31",
+    "agentHours": 0,
+    "baselineAgentHours": 0.2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 826,
+      "note": "built"
+    },
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

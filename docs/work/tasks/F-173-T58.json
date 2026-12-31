@@ -4,12 +4,14 @@
   "parent": "F-173",
   "title": "A bug record closes only with the search elsewhere and the proof that was seen",
   "goal": "A merge alone closes no repair",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "It closes only with \"Looked for elsewhere\": the search that was made, the projects it covers, what was found, and what keeps it away, as in the eight lines, and with the proof that was seen. check:rules refuses the closing without it",
     "The loop of a repair (F-173-T46): It ends with the proof and not with the merge; when the proof fails, or whenever the trouble comes back, the same record opens again; until F-154-T02, one that is already in the archive gets a new record that links it and counts as its return.",
     "Test: tools/test-repair-closed.mjs, committed failing first, with invented projects",
-    "docs/backlog/closure.md says it, and an independent reader approves it"
+    "docs/backlog/closure.md says it, and an independent reader approves it",
+    "2026-12-31, built on branch coding/job-f-173-t58-c8e3d53b: the rule repair-closed in core/tools/instruction-records.mjs, read by the one reader core/tools/repair-lines.mjs (closingProblems); docs/backlog/closure.md says it; 18.6.0 prepared. Test: tools/test-repair-closed.mjs, failing first in f32b1da8.",
+    "2026-12-31, joined in 18.6.0. Left: CI"
   ],
   "dependsOn": [
     "F-173-T46"
@@ -19,7 +21,9 @@
     "tools/instruction-records.mjs",
     "core/docs/backlog/closure.md",
     "docs/backlog/closure.md",
-    "tools/test-repair-closed.mjs"
+    "tools/test-repair-closed.mjs",
+    "core/tools/repair-lines.mjs",
+    "tools/repair-lines.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -33,13 +37,18 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

@@ -429,11 +429,6 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "dca1b743": {
-      "rule": "| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then",
-      "by": "text",
-      "why": "It says which page to read, and for what"
-    },
     "5daf55ea": {
       "rule": "This is the authoritative update and review procedure for the [Project harness b",
       "by": "text",
@@ -448,6 +443,11 @@
       "rule": "Read each new refusal. Right work that is refused is a fault of the tool: repair",
       "by": "judgement",
       "who": "the independent reviewer of the release's pull request"
+    },
+    "c4e6582b": {
+      "rule": "| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then",
+      "by": "text",
+      "why": "It says which page to read, and for what"
     }
   }
 }
