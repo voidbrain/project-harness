@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-174-T18",
+  "parent": "F-174",
+  "title": "The test of the folder of work copies runs on Windows in CI",
+  "goal": "F-173-T28 is shown on Windows, not only on macOS and Linux",
+  "status": "planned",
+  "acceptance": [
+    "A job on a Windows runner runs `node --test tools/test-job-folder-setting.mjs`, and nothing else of the suite. It runs only when a pull request or a push changes tools/job-folder.mjs, tools/new.mjs, tools/worktree-sweep.mjs, their copies in core/ or the test",
+    "What fails there is repaired with the test unchanged, or gets a bug record of its own. The test makes links to folders, which Windows may refuse without a right: such a case is named in the test, never skipped in silence",
+    "One green run is named here and in F-173-T28, which then closes",
+    "Read on 2026-12-31: no workflow of this repository uses a Windows runner, and no other step asks for one"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".github/workflows/ci.yml",
+    "tools/test-job-folder-setting.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1
+  },
+  "category": "code",
+  "areas": [
+    "rules-enforced"
+  ],
+  "prs": [
+    {
+      "pr": 843,
+      "note": "recorded"
+    }
+  ]
+}
