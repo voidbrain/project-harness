@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 12 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 12 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
@@ -10852,6 +10852,44 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-30 |
 | Verification | Pending |
 | Reviewed | 2026-12-30 |
+
+</details>
+
+---
+
+## Closed 2026-12-31
+
+### F-167
+
+**README stays true: a stricter documentation audit and a warning when it goes out of date**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: F-167-T04 verified on main 2026-12-31: feature-plans.md and its core copy line 7 name docs/areas.json; documentation.md line 23 points to docs/areas.json; optional-b.md lists no roadmap check; workQueue.roadmap stays in ordering.md.
+
+| | |
+|---|---|
+| **Issue** | Two recent full audits marked documentation as checked while the README was wrong: NERV's of 2026-12-17 (docs/audits/2026-12-17-full.md) only checked that every npm run command named in it exists, and Clay's of 2026-12-20 left two false sentences. docs/agents/audit.md asks for README versus actual behaviour, but nothing makes the auditor show it, and no check notices an old README. A read of eleven READMEs on 2026-12-23 found at least one outdated statement in each: a version, a count, a plan already built or a feature left out. |
+| **Reproduce** | Read the documentation row of NERV's audit of 2026-12-17 beside its README of that day ("0.1 foundation", no Workshop page); run npm run check:freshness there: no line about the README. |
+| **Check** | An audit whose documentation row says checked shows its README result, and check:freshness warns about a README with an outdated version, a dead link or no change while ten features closed. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: F-167-T04 verified on main 2026-12-31: feature-plans.md and its core copy line 7 name docs/areas.json; documentation.md line 23 points to docs/areas.json; optional-b.md lists no roadmap check; workQueue.roadmap stays in ordering.md. 2026-12-30: 2026-12-30, F-167-T02 verified on main: section 4g of core/tools/check-freshness.mjs warns on version, dead link, link off main and age with 10 closed steps; the dated line silences age only; the fixture tests in tools/test-tools.mjs cover each warning (not runnable in the job sandbox; CI runs them). Step closed. 2026-12-30: F-167-T04 added, for the pages F-167-T03 left. The owner agreed to this wording together with #724. PR [#732](https://github.com/voidbrain/project-harness/pull/732). (2026-12-28) 2026-12-22: opened; first step F-167-T01. 2026-12-23, owner in chat, about 00:05 (relayed by the coordinator session): "ok", to "Shall I add the two README points to the Harness rules for all projects: the stricter audit, and the warning when a README goes out of date?". Approved: F-167-T01 (the audit rule) and F-167-T02 (the warning). F-167-T03 is a wording fix found on the way, not part of that question. 2026-12-23, review of 01bcaf67 (CHANGES), fixed, tests first: the audit rule starts on 2027-01-01 instead of 2026-12-24, and that date holds only if every project has taken the release before it; a limit counts only when it says that the README was not compared; the warning about an old harness version suggests a link instead of a number. The limits of 14 days and 10 feature steps are the agent's choice, not part of the owner's answer.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
