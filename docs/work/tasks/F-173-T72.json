@@ -4,12 +4,12 @@
   "parent": "F-173",
   "title": "The trial of F-173-T50 has run on all real projects once, before a release",
   "goal": "The trial is known to work on real projects",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The trial ran before one real release: each project is named with what changes for it, or with why it was not read, and the release notes say it",
     "Not for a job in a sandbox: it reads the folders of the other projects. The session that prepares the release does it",
     "A tool that stopped on a valid case, or refused right work, gets its case in the tests of that tool before the release",
-    "2026-12-30, before 18.5.0: all 12 projects were read, two of them from a quiet copy because other sessions changed them meanwhile. The changelog has the numbers; the coordinator has the list by name. Six kinds of right work were refused; each has its case in the tests now. Test: tools/test-fixed-waits.mjs, tools/test-lost-errors.mjs, tools/test-page-names.mjs. Known limit: the copies have no TypeScript, so the trial reads no route; the upgrade was followed apart in 11 copies that had it. Left: CI"
+    "2026-12-30, before 18.5.0: all 12 projects were read, two of them from a quiet copy because other sessions changed them meanwhile. The changelog has the numbers; the coordinator has the list by name. Six kinds of right work were refused; each has its case in the tests now. Test: tools/test-fixed-waits.mjs, tools/test-lost-errors.mjs, tools/test-page-names.mjs. Known limit: the copies have no TypeScript, so the trial reads no route; the upgrade was followed apart in 11 copies that had it. Verified on main 2026-12-31: CI of #807 was green at 6a0cc0847 (run 52861898801)."
   ],
   "dependsOn": [
     "F-173-T50"
@@ -34,7 +34,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h left",
-    "basis": "Split from F-173-T50 on 2026-12-30, at agent speed. Not a measurement.",
+    "basis": "Split from F-173-T50 on 2026-12-30, at agent speed. Not a measurement. Closed 2026-12-31. No actual: verification only, no measured time.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
@@ -44,6 +44,10 @@
     {
       "pr": 807,
       "note": "tried before 18.5.0"
+    },
+    {
+      "pr": 817,
+      "note": "opened by NERV from coding/f-173-t72-fb339fda"
     }
   ],
   "areas": [
