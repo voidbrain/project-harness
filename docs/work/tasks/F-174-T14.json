@@ -9,13 +9,13 @@
     "Seen on 2026-12-31, about 08:30 to 08:50: GitHub refused requests of NERV, two queues could not count their pull requests, and the lander of an approved group gave up after ten refusals. Trains save machine runs, not requests. NERV's readers already wait below a reserve (nerv:B-516-T16); the lander, sessions and agents do not know of it",
     "First measure for a day who asks how much (lander, NERV, sessions, agents), read from the headers of GitHub's own answers: 'gh api rate_limit' was seen to be wrong",
     "The harness's own tools read a pull request over the interface with the separate allowance where it gives the same answer, and wait for the reset instead of giving up; the lander says until when it waits",
-    "Test: tools/test-merge-when-green.mjs, committed failing first, with an invented GitHub that refuses and then answers"
+    "Test: tools/test-merge-train.mjs, committed failing first, with an invented GitHub that refuses and then answers"
   ],
   "dependsOn": [],
   "resources": [
     "core/tools/merge-when-green.mjs",
     "core/tools/landing-service.mjs",
-    "tools/test-merge-when-green.mjs"
+    "tools/test-merge-train.mjs"
   ],
   "capabilities": [
     "bounded-edit"
