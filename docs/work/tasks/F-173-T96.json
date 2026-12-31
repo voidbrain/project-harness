@@ -4,13 +4,14 @@
   "parent": "F-173",
   "title": "Three small faults that NERV met when it took 18.4.0",
   "goal": "The next project takes the release without asking",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "docs/apply/upgrades/18-3.md: guard.repositories [\"..\"] starts at the folder of the guard file, so from a worktree or an install folder it names the wrong place; the page shows a path from the home folder instead",
     "core/tools/finished-steps.mjs reads \"left:\" in small letters too; its refusal of an implemented step with hours says what to do when only somebody else's check is left (hours 0) and when a builder has work (planned), and docs/backlog/review.md says the same",
     "page-names-exist does not call a page gone that is built and never committed: one that .gitignore names, or that the project's settings name as built",
     "Tests failing first, in the files that hold these rules' cases",
-    "2026-12-30, built in 18.5.0. Tests: tools/test-finished-step-mistakes.mjs, tools/test-page-names.mjs. Left: CI"
+    "2026-12-30, built in 18.5.0. Tests: tools/test-finished-step-mistakes.mjs, tools/test-page-names.mjs. Left: CI",
+    "2026-12-31, CI: green for project-harness #807 at 6a0cc0847, run 52861898801 (job check, which runs tools/test-finished-step-mistakes.mjs and tools/test-page-names.mjs); merged as 292432e34 and released in 18.5.0. Each item read on main: docs/apply/upgrades/18-3.md line 24 (path from the home folder), core/tools/finished-steps.mjs lines 12 and 16, core/tools/instruction-pages.mjs lines 154-191; failing-first commit 80b633a8 before fix ba8df24d."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,7 +35,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-31. No actual: a records-only verification, not measured.",
     "reviewed": "2026-12-30",
     "agentHours": 0
   },
@@ -43,6 +44,10 @@
     {
       "pr": 807,
       "note": "built in 18.5.0"
+    },
+    {
+      "pr": 815,
+      "note": "opened by NERV from coding/f-173-t96-40daf075"
     }
   ],
   "areas": [
