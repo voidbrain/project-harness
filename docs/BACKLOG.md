@@ -185,7 +185,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟡 Medium | <a id="f-174-t05"></a>F-174-T05 — The count of hand-built parts falls only when one is gone | — | 0 h | 1.5 h | Planned | rules-enforced | — |
 | 🟢 Small | <a id="f-174-t06"></a>F-174-T06 — A rule answered by a check counts only where the project runs that check | — | 0 h | 1 h | Planned | rules-enforced | — |
 | 🟢 Small | <a id="f-174-t07"></a>F-174-T07 — A repository beside this one is named the same way from every working copy | — | 0 h | 1 h | Planned | rules-enforced | — |
-| 🟢 Small | <a id="f-174-t08"></a>F-174-T08 — A red change whose repair is already on main is brought up to date | 1 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #823 recorded; PR #830 joined in 18.6.0 |
+| 🟢 Small | <a id="f-174-t08"></a>F-174-T08 — A red change whose repair is already on main is brought up to date | 1 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c |
 | 🟢 Small | <a id="f-174-t09"></a>F-174-T09 — What AGENTS says about a merge and what the lander does agree | 0.75 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #827 recorded; PR #830 joined in 18.6.0 |
 | 🟢 Small | <a id="f-174-t10"></a>F-174-T10 — A Python test run by marker proves nothing about the tests it leaves out | — | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #830 joined in 18.6.0 |
 | 🟡 Medium | <a id="f-174-t11"></a>F-174-T11 — The findings of the first run on another day are judged one by one | — | 0 h | 1.5 h | Planned | rules-enforced | — |
@@ -198,7 +198,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-174-T08: PR #823 recorded; PR #830 joined in 18.6.0 · F-174-T09: PR #827 recorded; PR #830 joined in 18.6.0 · F-174-T10: PR #830 joined in 18.6.0. — |
+| PR / evidence | Steps: F-174-T08: PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c · F-174-T09: PR #827 recorded; PR #830 joined in 18.6.0 · F-174-T10: PR #830 joined in 18.6.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
