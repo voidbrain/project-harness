@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.0, 2026-12-31
+
+- **The unit tests run once a week on another day** (F-173). A new workflow, other-day.yml, and tools/other-day.mjs run the unit tests once a week with the clock days and hours ahead, another time zone and an empty home folder; a failure is a finding, never a merge gate. otherDay.command in .harness.json names a command other than npm test; docs/agents/verification-groups.md, Another day, says it.
+
 ## 18.5.0, 2026-12-30
 
 Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.

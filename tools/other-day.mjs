@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+// Runs the unit tests of a project with another date, hour, time zone and home folder, so that a test that depends on
+// the clock or the machine fails here and is found, not on the day it breaks a merge. CI runs it once a week
+// (.github/workflows/other-day.yml); what fails is a finding, never a merge gate.
+//
+//   node tools/other-day.mjs [--days=N] [--hours=N] [--tz=Zone] [-- command…]
+//
+// The command is `otherDay.command` in .harness.json, or `npm test`. The plan of the week is the default.
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const ZONES = ['Pacific/Kiritimati', 'Pacific/Pago_Pago', 'Asia/Kolkata', 'Australia/Lord_Howe', 'America/St_Johns'];
+const WEEK_MS = 7 * 86_400_000;
+
+/** The plan of the week of `now`: the same all week, another next week. */
+export function plan(now = new Date()) {
+  const week = Math.floor(now.getTime() / WEEK_MS);
+  const pick = (salt, n) => (Math.imul(week + salt, 2654435761) >>> 0) % n;
+  return { days: 1 + pick(1, 180), hours: pick(2, 24), tz: ZONES[pick(3, ZONES.length)] };
+}
+
+// Loaded before the tests: the clock of the process runs `days` and `hours` ahead.
+const SHIFT = (ms) => `const real = Date;
+const shift = ${ms};
+globalThis.Date = class extends real {
+  constructor(...a) { a.length ? super(...a) : super(real.now() + shift); }
+  static now() { return real.now() + shift; }
+};
+`;
+
+/** Runs `command` in `cwd` under `plan`; the output holds the finding when it fails. */
+export function otherDay({ cwd, command, plan: p }) {
+  const work = mkdtempSync(join(tmpdir(), 'other-day-'));
+  const preload = join(work, 'shift.mjs');
+  writeFileSync(preload, SHIFT(p.days * 86_400_000 + p.hours * 3_600_000));
+  const home = p.home ?? mkdtempSync(join(work, 'home-'));
+  const env = {
+    ...process.env,
+    TZ: p.tz,
+    HOME: home,
+    USERPROFILE: home,
+    NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(preload).href}`.trim(),
+  };
+  delete env.NODE_TEST_CONTEXT; // a test run inside a test run reports to the outer one, not by its exit code
+  const done = spawnSync(command[0], command.slice(1), { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (!done.error && done.status === 0) return { ok: true, output: '' };
+  const tail = `${done.stdout ?? ''}${done.stderr ?? ''}${done.error ?? ''}`.split('\n').slice(-60).join('\n');
+  const how = `${p.days} days and ${p.hours} hours ahead, time zone ${p.tz}, home folder ${home}`;
+  return { ok: false, output: `Finding: \`${command.join(' ')}\` fails ${how}.\n${tail}` };
+}
+
+function main(argv) {
+  const cut = argv.indexOf('--');
+  const options = cut < 0 ? argv : argv.slice(0, cut);
+  const get = (name) => options.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+  const week = plan();
+  let command = cut < 0 ? [] : argv.slice(cut + 1);
+  if (!command.length && existsSync('.harness.json')) {
+    const set = JSON.parse(readFileSync('.harness.json', 'utf8')).otherDay?.command;
+    if (set) command = set.split(' ');
+  }
+  if (!command.length) command = ['npm', 'test'];
+  const result = otherDay({
+    cwd: process.cwd(),
+    command,
+    plan: {
+      days: Number(get('days') ?? week.days),
+      hours: Number(get('hours') ?? week.hours),
+      tz: get('tz') ?? week.tz,
+    },
+  });
+  if (!result.ok) console.log(result.output);
+  else console.log('other-day: the tests pass on another day.');
+  return result.ok ? 0 : 1;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exit(main(process.argv.slice(2)));

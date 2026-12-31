@@ -149,6 +149,7 @@ for (const file of [
   '.github/workflows/ci.yml',
   '.github/workflows/maintenance.yml',
   'core/.github/workflows/maintenance.yml',
+  'core/.github/workflows/other-day.yml',
   'core/.github/workflows/ci.yml',
   'angular/.github/workflows/ci.yml',
   'solution/.github/workflows/ci.yml',
