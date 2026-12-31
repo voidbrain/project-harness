@@ -17,6 +17,7 @@ import {
   localDate,
 } from './work-items.mjs';
 import { jobFolder } from './job-folder.mjs';
+import { readRepairLines } from './repair-lines.mjs';
 import { AUDIT_AREAS } from './check-audits.mjs';
 import { load, neighbours, NEIGHBOURS, showExisting } from './overlap.mjs';
 
@@ -80,7 +81,15 @@ function noteFile(root, id, text, date, time, slug = slugOf(text)) {
   return file;
 }
 export function note(root, id, args, date = today(), time = utcTime()) {
-  const text = one(options(args, ['text']), 'text').trim();
+  const o = options(args, ['text', 'kind']);
+  const text = one(o, 'text').trim();
+  // F-173-T57: a repair made without a pull request is a note that holds the eight lines (docs/agents/repairs.md)
+  const kind = o.kind?.at(-1);
+  if (kind !== undefined && kind !== 'repair') throw Error('--kind is "repair" or left out');
+  if (kind === 'repair') {
+    const { problems } = readRepairLines(text);
+    if (problems.length) throw Error(`A note of a repair holds the eight lines:\n${problems.join('\n')}`);
+  }
   const file = noteFile(root, id, text, date, time);
   mkdirSync(dirname(join(root, file)), { recursive: true });
   writeFileSync(join(root, file), text + '\n');
@@ -1190,8 +1199,9 @@ const USAGE = `node tools/new.mjs <kind> [options]
              prints the owner's copy-paste steps, each with its expected result
   audit --topic T --baseline SHA --reviewed ISO-TIME [--areas code,tests…]  writes the report and manifest to fill in
   release --version X.Y.Z --headline H --summary S [--record ID]  bumps VERSION and adds the CHANGELOG entry
-  note <ID> --text T                                         writes docs/work/notes/<ID>/<date>-<HHMM>-<slug>.md (a record
-             kept as JSON; one file per note, so parallel PRs do not conflict)
+  note <ID> --text T [--kind repair]                         writes docs/work/notes/<ID>/<date>-<HHMM>-<slug>.md (a record
+             kept as JSON; one file per note, so parallel PRs do not conflict); --kind repair, for a repair
+             without a pull request, asks for the eight lines of docs/agents/repairs.md
   style-entry --name N --text T                              writes docs/style-guide/entries/<slug>.md
   style-guide                                                prints docs/STYLE-GUIDE.md with its entries in place
   night --name N --repo PATH --deadline HH:MM --cleanup CMD (--stage S --minutes M --run CMD)… [--start HH:MM]
