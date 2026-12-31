@@ -11,9 +11,12 @@
     "Test: tools/test-nothing-left.mjs, committed failing first, with invented projects",
     "docs/agents/parallel-work-tasks.md says it, and an independent reader approves it",
     "2026-12-31, built, joined in 18.6.0, mended first: its test stood in no list; only a process whose folder is the project or a folder of the run is named, because what is named gets stopped and a browser elsewhere is another run's; it does not name the program it asks. This repository runs it in CI after the tests; a project calls it itself. Left: CI",
-    "2026-12-31, read on main by a reader who did not build it, stays implemented. Missing: the look after the run in every project: tools/nothing-left.mjs is in the release, and only this repository runs it in CI. On main of the 12 other projects no script and no workflow calls it, and no open step brings it. tools/test-nothing-left.mjs is green here; docs/agents/parallel-work-tasks.md is read and approved."
+    "2026-12-31, read on main by a reader who did not build it, stays implemented. Missing: the look after the run in every project: tools/nothing-left.mjs is in the release, and only this repository runs it in CI. On main of the 12 other projects no script and no workflow calls it, and no open step brings it. tools/test-nothing-left.mjs is green here; docs/agents/parallel-work-tasks.md is read and approved.",
+    "2026-12-31, \"in every project\" has a step now: F-174-T19 puts the look into the template and lets a check name a project without it; each project takes it with its next harness version. This step closes with that one."
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "F-174-T19"
+  ],
   "resources": [
     "core/tools/left-processes.mjs",
     "tools/left-processes.mjs",
@@ -47,6 +50,10 @@
     {
       "pr": 842,
       "note": "read on main"
+    },
+    {
+      "pr": 843,
+      "note": "waits for F-174-T19"
     }
   ],
   "areas": [

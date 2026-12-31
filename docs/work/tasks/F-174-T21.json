@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-174-T21",
+  "parent": "F-174",
+  "title": "Owner: one question, 3 minutes: do you want GitHub's merge queue in any project?",
+  "goal": "It is settled whether the merge queue is used at all",
+  "status": "planned",
+  "acceptance": [
+    "The question and its two answers stand in docs/work/records/F-174.md#decision-merge-queue; recommended: no",
+    "The answer is written here with its date. No: F-173-T42 closes, for there is no merge queue it could be tried against. Yes: they name one project, and an agent's step tries it there"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-174.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.05 h owner",
+    "basis": "Estimated 2026-12-31 at the owner's own speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0,
+    "ownerHours": 0.05,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "areas": [
+    "rules-enforced"
+  ],
+  "ownerLink": "docs/work/records/F-174.md#decision-merge-queue",
+  "prs": [
+    {
+      "pr": 843,
+      "note": "recorded"
+    }
+  ]
+}

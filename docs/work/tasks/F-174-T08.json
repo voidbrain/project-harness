@@ -10,9 +10,12 @@
     "The lander joins main into such a change once, when the check that failed is green on main and was red or absent there before; it stays red when it fails again, and says so",
     "Test: tools/test-merge-train.mjs, committed failing first, with an invented repository; an independent reader approves it",
     "2026-12-31, built, joined in 18.6.0 (repairedOnMain and joinBase in core/tools/landing-service.mjs). It joins main in when every check that failed is green on main now and was red or absent where the branch left it; a fork, a fault of its own or an answer that is missing is left alone. Test: tools/test-red-repaired.mjs, committed failing first, because tools/test-merge-train.mjs is at its size. Tried against a stand-in for GitHub only. Left: CI",
-    "2026-12-31, read on main by a reader who did not build it, stays implemented. Missing: one real red pull request that the lander brings up to date: repairedOnMain has met only a stand-in for GitHub, and no open step holds that look. tools/test-red-repaired.mjs is green here, 4 of 4."
+    "2026-12-31, read on main by a reader who did not build it, stays implemented. Missing: one real red pull request that the lander brings up to date: repairedOnMain has met only a stand-in for GitHub, and no open step holds that look. tools/test-red-repaired.mjs is green here, 4 of 4.",
+    "2026-12-31, the look at one real case has a step now: F-174-T20. This step waits for it."
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "F-174-T20"
+  ],
   "resources": [
     "core/tools/merge-when-green.mjs",
     "core/tools/landing-service.mjs",
@@ -55,6 +58,10 @@
     {
       "pr": 842,
       "note": "read on main"
+    },
+    {
+      "pr": 843,
+      "note": "waits for F-174-T20"
     }
   ],
   "areas": [
