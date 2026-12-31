@@ -88,6 +88,9 @@ const PART = new RegExp(
   `(?<=\\s)(?=(?:[-*] )?(?:\\*\\*)?(?:${[...LABELS, 'Proof seen'].join('|')})(?:\\*\\*)?:|(?<!Proof seen: )20\\d\\d-\\d\\d-\\d\\d: )`,
 );
 
+/** A record's text with each label, or dated note, at the start of a line of its own. */
+export const apart = (text) => text.split(PART).join('\n');
+
 /** What the text of a closed bug record lacks: a line written more than once is read where it is filled in. */
 export function closingProblems(text) {
   const parts = text.split(PART);

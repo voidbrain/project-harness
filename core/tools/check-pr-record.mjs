@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readRepairLines } from './repair-lines.mjs';
+import { apart, readRepairLines } from './repair-lines.mjs';
 
 /** Where a PR may name itself: a record, a task's `prs` entry, an authored ledger, or the archive and its log. */
 export const PLACES = [
@@ -86,7 +86,8 @@ const RAN = /Behaviour run:(?![\s*_]*(?:none|no|not|skipped|pending|later|todo)\
 const REVIEWED =
   /\bNo review:[\s*_]*\S+ \S+|(?<!No )\bReview:(?![\s*_]*(?:pending|(?:still )?open|not (?:yet|done)|to (?:do|come)|todo|later|waiting|none)\b)(?!.*\bnot (?:yet )?ready\b)[\s*_]*\S+ \S+/i;
 const RECORDS_ONLY = /^docs\/(?:work\/|archive\/|BACKLOG\.md$)/;
-const NO_REPAIR = /\bNo repair:[\s*_]*\S+ \S+/i;
+const NO_REPAIR = /\bNo repair:[\s*_]*(?!<)\S+ \S+/i;
+const FINISHED = ['implemented', 'done', 'verified', 'closed'];
 /**
  * F-173-T26: what a pull request says about itself. `said`: its body, its commit messages and what its records say, so
  * a push repairs a missing line. `changed`: [{ path, lines }]; `reconciles`: it moves the project to another release.
@@ -122,7 +123,7 @@ export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB
     );
   // F-173-T55: a repair answers the eight lines (docs/agents/repairs.md); a change of records only that finishes no B- step needs none
   if (finishesB || !changed.every((c) => RECORDS_ONLY.test(c.path))) {
-    const none = NO_REPAIR.test(text);
+    const none = NO_REPAIR.test(text.replace(/<!--[\s\S]*?(?:-->|$)/g, ''));
     if (none && finishesB)
       problems.push('It finishes a B- step, which is a repair: answer the eight lines, not "No repair:".');
     else if (!none) {
@@ -134,6 +135,44 @@ export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB
     }
   }
   return problems;
+}
+
+/** A line of a JSON list as the text it holds; any other line as it is. */
+const plain = (line) => {
+  const text = line.trim().replace(/,$/, '');
+  try {
+    return String(JSON.parse(text));
+  } catch {
+    return line;
+  }
+};
+
+/** The B- steps that the branch finishes: whether each was built, and what it, its record and their notes say. */
+function finishedBugs(git, from, to, notes) {
+  const step = (at, path) => {
+    try {
+      return JSON.parse(git('show', `${at}:${path}`)) ?? {};
+    } catch {
+      return {};
+    }
+  };
+  const changed = git('diff', '--name-only', '--no-renames', from, to, '--', 'docs/work/tasks/B-*.json') ?? '';
+  return changed
+    .split('\n')
+    .filter(Boolean)
+    .map((path) => [step(from, path), step(to, path)])
+    .filter(([was, is]) => was.status !== is.status && FINISHED.includes(is.status))
+    .map(([was, is]) => {
+      const lists = ['acceptance', 'evidence', 'history'].flatMap((k) => (Array.isArray(is[k]) ? is[k] : []));
+      const own = [join(notes, is.parent ?? ''), join(notes, '..', 'records', `${is.parent}.md`)];
+      const files = (is.parent && git('ls-tree', '-r', '--name-only', to, '--', ...own)) || '';
+      const said = files
+        .split('\n')
+        .filter(Boolean)
+        .map((file) => git('show', `${to}:${file}`));
+      const text = [...lists.map((e) => apart(String(e?.text ?? e))), ...said].join('\n');
+      return { built: is.status !== 'closed' || FINISHED.includes(was.status), text };
+    });
 }
 
 /** The change of this branch and what it says, or null outside a clone that has the base. */
@@ -155,9 +194,14 @@ function change(root, base, head) {
     .map((l) => l.split('\t'))
     .map(([more, less, path]) => ({ path, lines: (Number(more) || 0) + (Number(less) || 0) }));
   const added = git('diff', '--unified=0', from, to, '--', 'docs/work') ?? '';
+  const bugs = finishedBugs(git, from, to, notesFolder(''));
   const said = [
     git('log', '--format=%B', `${from}..${to}`),
-    ...added.split('\n').filter((l) => /^\+(?!\+\+)/.test(l)),
+    ...added
+      .split('\n')
+      .filter((l) => /^\+(?!\+\+)/.test(l))
+      .map((l) => apart(plain(l.slice(1)))),
+    ...bugs.map((b) => b.text),
   ].join('\n');
   const version = (text) => {
     try {
@@ -167,13 +211,11 @@ function change(root, base, head) {
     }
   };
   const was = version(git('show', `${from}:.harness.json`));
-  const finishesB = /^\+\s*"status":\s*"(?:implemented|done)"/m.test(
-    git('diff', '--unified=0', from, to, '--', 'docs/work/tasks/B-*.json') ?? '',
-  );
   return {
     changed,
     said,
-    finishesB,
+    // one that was never built, and says in its record why it ends, is none
+    finishesB: bugs.some((b) => b.built || !NO_REPAIR.test(b.text)),
     reconciles: was !== undefined && was !== version(git('show', `${to}:.harness.json`)),
   };
 }

@@ -84,6 +84,7 @@
     "tools/finished-steps.mjs": "core/tools/finished-steps.mjs",
     "tools/work-items.mjs": "core/tools/work-items.mjs",
     "tools/new.mjs": "core/tools/new.mjs",
+    "tools/brief-rules.mjs": "core/tools/brief-rules.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
     "tools/overlap.mjs": "core/tools/overlap.mjs",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",
