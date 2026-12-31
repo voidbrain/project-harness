@@ -22,13 +22,17 @@ export function plan(now = new Date()) {
   return { days: 1 + pick(1, 180), hours: pick(2, 24), tz: ZONES[pick(3, ZONES.length)] };
 }
 
-// Loaded before the tests: the clock of the process runs `days` and `hours` ahead.
+// Loaded before the tests: the clock of the process runs `days` and `hours` ahead, and all else of Date stays as it is.
 const SHIFT = (ms) => `const real = Date;
-const shift = ${ms};
-globalThis.Date = class extends real {
-  constructor(...a) { a.length ? super(...a) : super(real.now() + shift); }
-  static now() { return real.now() + shift; }
-};
+const now = () => real.now() + ${ms};
+function Shifted(...a) {
+  if (!new.target) return new Shifted().toString();
+  return Reflect.construct(real, a.length ? a : [now()], new.target);
+}
+Object.defineProperties(Shifted, { ...Object.getOwnPropertyDescriptors(real), name: { value: 'Date' } });
+Shifted.now = now;
+real.prototype.constructor = Shifted;
+globalThis.Date = Shifted;
 `;
 
 /** Runs `command` in `cwd` under `plan`; the output holds the finding when it fails. */
@@ -39,6 +43,7 @@ export function otherDay({ cwd, command, plan: p }) {
   const home = p.home ?? mkdtempSync(join(work, 'home-'));
   const env = {
     ...process.env,
+    CI: process.env.CI ?? 'true', // a runner that watches in a terminal ends here
     TZ: p.tz,
     HOME: home,
     USERPROFILE: home,

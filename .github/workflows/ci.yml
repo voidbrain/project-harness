@@ -107,6 +107,10 @@ jobs:
           NODE_V8_COVERAGE: ${{ runner.temp }}/v8
         run: npm run test:tools
 
+      - name: Nothing of the tests is left (F-173-T68)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
+        run: node tools/nothing-left.mjs .
+
       - name: The tests run no less of the tools than before (F-173)
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: node tools/coverage-v8.mjs "$RUNNER_TEMP/v8" && npm run check:coverage -- --github

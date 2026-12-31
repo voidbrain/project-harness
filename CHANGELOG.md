@@ -6,13 +6,21 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.6.0, 2026-12-31
 
-- **A bug record closes only with its proof** (F-173). A merge alone closes no repair (F-173-T58): check:rules refuses the closing of a B- record without three lines, in its steps, its notes or the evidence of work:close: Proof seen (the day, what was seen and where), Looked for elsewhere (the search, how many projects, what was found) and Kept away by. A record that ends without a repair says No repair, with why. What is closed already is not asked. To upgrade, copy the changed files and take the new paragraph of docs/backlog/closure.md. An automatic closing that names only the merge is refused from now on. Not tried on the projects yet (try:release). Skills to re-read: apply-harness. Minor.
-- **The unit tests run once a week on another day** (F-173). A new workflow, other-day.yml, and tools/other-day.mjs run the unit tests once a week with the clock days and hours ahead, another time zone and an empty home folder; a failure is a finding, never a merge gate. otherDay.command in .harness.json names a command other than npm test; docs/agents/verification-groups.md, Another day, says it.
-Every project copies `tools/nothing-left.mjs` (new) and `docs/agents/parallel-work-tasks.md`. Nothing else changes.
+Every project copies the changed files and four new ones, takes one line of `AGENTS.md` and one paragraph of `docs/backlog/closure.md`, and adds `other-day.yml` to `mainWorkflows`. From then on every pull request answers the eight lines of a repair or says `No repair: <what it is>`.
 
-- **After a whole test run nothing of it is left** (F-173-T68): `tools/nothing-left.mjs` names the folder, the server and the headless browser a run left; `docs/agents/parallel-work-tasks.md` says it. No check runs it yet.
-- **A pull request in a train has no round of its own** (F-173-T62). The lander withdraws a run of a member that had not begun, and starts it again when the pull request does not merge; a run that began goes on. Code joins a train before its own checks have passed once its reader approved it (approved on GitHub, or a yes of landing.mergeCheck), with nothing beside it but the changes a record may make. The lander says where each pull request stands, one line whenever that changes: it waits, in which train, merged, or back to its owner with the reason. Tried against a stand-in for GitHub only.
-- Upgrade notes: [upgrades/18-5.md](docs/apply/upgrades/18-5.md), "18.6.0". Skills to re-read: none. Minor.
+- **The pull request of a repair is refused without its eight lines** (F-173-T55): `check:pr-record` reads them in the description, the commits and what the branch adds to its records. A change that repairs nothing says `No repair: <what it is>`, which is refused when the branch finishes a B- step: one that becomes implemented, verified or closed. `npm run new -- pr` writes either.
+- **A repair without a pull request leaves the lines as a note** (F-173-T57): `npm run new -- note <ID> --kind repair` refuses the note while a line is missing.
+- **A bug record closes only with its proof** (F-173-T58): the day and what was seen, where else it was looked for and in how many projects, and what keeps it away. A merge and a green run are no proof. What is closed already is not asked.
+- **A red pull request gets the repair of `main`** (F-174-T08): when every check that failed is green on `main` now, and was red or absent where the branch left it, the lander joins `main` in, once. When it fails again it goes back to its owner, and the lander says so.
+- **A member of a train has no round of its own** (F-173-T62): a run that no runner had begun is withdrawn, and starts again when the pull request does not merge. One line, `#<PR> stands: …`, says where each one is whenever that changes. Approved code still waits for its own checks. Tried against a stand-in for GitHub only.
+- **What AGENTS says about a merge and what the lander does agree** (F-174-T09): the run that must be green is the train's. A step that is set to closed, and a B- step that is finished, waits for its own checks.
+- **The unit tests run once a week on another day** (F-173-T66), at another hour, in another time zone and an empty home folder: `other-day.yml` and `tools/other-day.mjs`. What fails is a finding, never a gate.
+- **What a test run left is named** (F-173-T68): `tools/nothing-left.mjs` names each folder, server and browser of the run that is still there. This repository runs it in CI; a project calls it itself.
+- **A Python test run by marker proves nothing about the others** (F-174-T10): `pytest -m` counts no more for `check:rules` than `-k` did.
+- **The log of a night run stands in its job folder** (F-173-T28), unless `--log` names a place.
+- The rules a sub-agent is told stand in a file of their own (`tools/brief-rules.mjs`); their words are the same.
+- TRIAL
+- Upgrade notes: [upgrades/18-6.md](docs/apply/upgrades/18-6.md). Skills to re-read: apply-harness. Minor.
 
 ## 18.5.0, 2026-12-30
 

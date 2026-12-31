@@ -4,7 +4,7 @@ Read before you adopt task sources, or write or migrate record sources and task 
 
 ## After a whole test run nothing of it is left
 
-A test takes only a server it started itself, in folders of its own; it never meets the server, folder or browser of another run. After a whole run, `node tools/nothing-left.mjs <project> [folder…]` names what is left: a listed folder still there, a process whose folder is the project's (a server), a headless browser. It exits 1 with the names, 0 with "Nothing left."; stop each process by PID and remove each folder. A project makes its run's folders in one that goes away (this repository: `tools/temp-folder.mjs`) and lists that one.
+A test takes only a server it started itself, in folders of its own; it never meets the server, folder or browser of another run. After a whole run, `node tools/nothing-left.mjs <project> [folder…]` names what is left: a listed folder still there, and a process (a server, a browser) that works in the project or in a listed folder. It exits 1 with the names, 0 with "Nothing left."; stop each process by PID and remove each folder. What works elsewhere is another run's: it is neither named nor stopped. A project makes its run's folders in one that goes away (this repository: `tools/temp-folder.mjs`) and lists that one.
 
 ## Records, tasks and source ownership
 
