@@ -368,6 +368,20 @@ test('merge-when-green: a run of its own that had not begun is withdrawn when it
   }
 });
 
+test('merge-when-green: a run that another PR on the same commit shares goes on', (t) => {
+  const f = setup(t, records);
+  f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting) }, [], [], {
+    files: listed(records),
+    runs: { 71: run(7, { also: [9] }), 81: run(8) },
+  });
+  const r = f.run(['7', '8'], f.dir, 20000);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(
+    f.log().filter((l) => l.startsWith('cancel')),
+    ['cancel 81'],
+  );
+});
+
 test('merge-when-green: after a failed train a withdrawn run starts again, and only its own green check merges the PR', (t) => {
   const f = setup(t, records);
   f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting) }, [8], [], {

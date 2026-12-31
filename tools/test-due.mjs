@@ -3,10 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { DUE, due, unnamed } from '../core/tools/due.mjs';
+import { DUE, due, lastAsked, unnamed } from '../core/tools/due.mjs';
 
 const put = (dir, files) => {
   for (const [path, text] of Object.entries(files)) {
@@ -82,6 +82,48 @@ const fails = (run, said) => {
   assert.equal(r.code, 1, r.out);
   assert.equal(run({ GITHUB_ACTIONS: 'true' }).code, 0, 'on GitHub it only says so');
 };
+
+const flow = (...crons) =>
+  `on:\n  schedule:\n${crons.map((c) => `    - cron: '${c}'\n`).join('')}  workflow_dispatch:\n`;
+
+test('the last time a schedule asked for a run, some hours late at most', () => {
+  const at = (now, ...crons) =>
+    lastAsked(flow(...crons), new Date(now))
+      ?.toISOString()
+      .slice(0, 16);
+  assert.equal(at('2026-10-30T00:00Z', '0 4 * * 1'), '2026-10-26T04:00', 'Mondays');
+  assert.equal(at('2026-10-26T05:00Z', '0 4 * * 1'), '2026-10-19T04:00', 'GitHub may start it late');
+  assert.equal(at('2026-10-30T12:00Z', '30 2 * * *'), '2026-10-30T02:30', 'every day');
+  assert.equal(at('2026-10-30T12:00Z', '0 6 1 * *'), '2026-10-01T06:00', 'every month');
+  assert.equal(at('2026-10-30T12:00Z', '0 6 1 JAN,JUL *'), '2026-07-01T06:00', 'twice a year');
+  assert.equal(at('2026-10-30T12:00Z', '*/15 8-17/2 * * MON-FRI'), '2026-10-30T08:45', 'steps and ranges');
+  assert.equal(at('2026-11-01T12:00Z', '0 0 13 * 7'), '2026-11-01T00:00', 'a day of the month or of the week');
+  assert.equal(at('2026-10-30T12:00Z', '0 4 * * 1', '0 4 * * 3'), '2026-10-28T04:00', 'the latest of two');
+  for (const none of [
+    'on: push\n',
+    "on:\n  schedule:\n    # - cron: '0 4 * * 1'\n",
+    flow('nonsense'),
+    flow('0 0 31 2 *'),
+  ])
+    assert.equal(lastAsked(none, new Date('2026-10-30T12:00Z')), null, none);
+});
+
+test('a main workflow is late by its own schedule', (t) => {
+  const { dir, run } = project(
+    t,
+    { mainWorkflows: ['weekly.yml'] },
+    { '.github/workflows/weekly.yml': flow('0 4 * * 1') },
+  );
+  const bin = join(dir, '..', 'bin');
+  const says = (createdAt) => {
+    const runs = JSON.stringify([{ status: 'completed', conclusion: 'success', createdAt, url: 'u' }]);
+    put(bin, { gh: `#!/bin/sh\n[ "$1 $2" = "run list" ] && echo '${runs}' && exit 0\nexit 1\n` });
+    chmodSync(join(bin, 'gh'), 0o755);
+    return run({ PATH: `${bin}:${dirname(process.execPath)}:/usr/bin:/bin` }).out;
+  };
+  assert.doesNotMatch(says('2026-10-26T04:20:00Z'), /weekly\.yml/, 'four days ago, as it should');
+  assert.match(says('2026-10-19T04:20:00Z'), /weekly\.yml has no run on main since 2026-10-26T04:00Z.*2026-10-19/);
+});
 
 test('nothing due passes', (t) => {
   const r = project(t).run();

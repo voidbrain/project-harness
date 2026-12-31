@@ -27,7 +27,8 @@ const ask = (more = {}) =>
     changed: more.changed ?? code,
     said: more.said ?? '',
     reconciles: more.reconciles ?? false,
-    finishesB: more.finishesB ?? false,
+    finishesB: 'finishesB' in more ? more.finishesB : false,
+    known: 'known' in more ? more.known : '',
   }).join('\n');
 
 test('a change with all eight lines in its description passes', () => {
@@ -112,6 +113,7 @@ const checked = (t, files, { base = {}, message = 'change' } = {}) => {
   return r.status === 0 ? '' : r.stderr;
 };
 const fix = { 'src/cart.js': 'sum once\n' };
+const why = ['No repair: a duplicate of B-004, which has the fault.'];
 
 test('the eight lines are found in a note, in a step and in a commit of the branch', (t) => {
   assert.match(checked(t, fix), /Trouble: line missing/);
@@ -158,11 +160,43 @@ test('a records-only change that closes what was finished before is no repair: i
 });
 
 test('a B- step that was never built closes with the reason in its record', (t) => {
-  const why = ['No repair: a duplicate of B-004, which has the fault.'];
   assert.equal(checked(t, { [STEP]: bug({ status: 'closed', acceptance: why }) }, { base: { [STEP]: bug() } }), '');
   // one that was built is a repair
   const base = { [STEP]: bug({ status: 'implemented' }) };
   assert.match(checked(t, { ...fix, [STEP]: bug({ status: 'closed', acceptance: why }) }, { base }), /B- step/);
+});
+
+const old = { 'docs/work/notes/B-005/2026-01-02-0900-a.md': `${why[0]}\n` };
+
+test('a B- step that closes together with code is a repair, whatever its record says', (t) => {
+  const closed = { ...fix, [STEP]: bug({ status: 'closed', acceptance: why }) };
+  assert.match(checked(t, closed, { base: { [STEP]: bug() } }), /B- step/, 'planned before');
+  assert.match(checked(t, closed), /B- step/, 'new in this change');
+  const silent = { ...fix, [STEP]: bug({ status: 'closed' }) };
+  assert.match(checked(t, silent, { base: { [STEP]: bug(), ...old } }), /eight lines/, 'a note from before');
+});
+
+test('the reason of a step that was never built is read from this change and from its own record', (t) => {
+  const closed = { [STEP]: bug({ status: 'closed' }) };
+  assert.match(checked(t, closed, { base: { [STEP]: bug(), ...old } }), /eight lines/, 'a note from before');
+  const kept = { [STEP]: bug({ status: 'closed', acceptance: [...why, 'Closed.'] }) };
+  const before = { [STEP]: bug({ acceptance: why }) };
+  assert.match(checked(t, kept, { base: before }), /eight lines/, 'a line that only moved');
+  const other = { ...closed, 'docs/work/notes/B-006/2026-01-02-0900-a.md': `${why[0]}\n` };
+  assert.match(checked(t, other, { base: { [STEP]: bug() } }), /B- step/, 'a note of another record');
+  assert.equal(checked(t, { ...closed, ...old }, { base: { [STEP]: bug() } }), '', 'a note of this change');
+  assert.equal(checked(t, { [STEP]: bug({ status: 'closed', acceptance: why }) }), '', 'a new step, records only');
+});
+
+test('an old reason in the record does not refuse the eight lines of a repair', (t) => {
+  const files = { ...fix, [STEP]: bug({ status: 'implemented', acceptance: eight }) };
+  assert.equal(checked(t, files, { base: { [STEP]: bug(), ...old } }), '');
+});
+
+test('a copy that does not work out what the check needs is refused, never passed', () => {
+  for (const missing of ['finishesB', 'known'])
+    for (const more of [{ pull: { body: 'No repair: a new option.' } }, { reconciles: true }])
+      assert.match(ask({ ...more, [missing]: undefined }), new RegExp(`not worked out.*${missing}`), missing);
 });
 
 test('new.mjs pr writes what the check asks', () => {

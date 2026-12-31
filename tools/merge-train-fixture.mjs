@@ -138,7 +138,7 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
 } else if (a[0] === 'api' && /\\/actions\\/runs\\?head_sha=/.test(a[1])) {
   const sha = /head_sha=(\\w+)/.exec(a[1])[1];
   const own = Object.entries(st.runs ?? {}).filter(([, r]) => st.prs[r.pr].headRefOid === sha);
-  console.log(JSON.stringify({ workflow_runs: own.map(([id, r]) => ({ id: Number(id), event: 'pull_request', status: r.status })) }));
+  console.log(JSON.stringify({ workflow_runs: own.map(([id, r]) => ({ id: Number(id), event: 'pull_request', status: r.status, pull_requests: [r.pr, ...(r.also ?? [])].map((number) => ({ number })) })) }));
 } else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+\\/jobs/.test(a[1])) {
   const jobs = st.runs[/runs\\/(\\d+)/.exec(a[1])[1]].jobs.map((status, id) => ({ id, status }));
   console.log(JSON.stringify({ jobs, total_count: jobs.length }));

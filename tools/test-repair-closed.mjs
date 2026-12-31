@@ -42,6 +42,17 @@ test('a merge alone closes no repair', (t) => {
     assert.match(said(t, closed(say({ 'Proof seen': proof }))), /Proof seen: needs what was seen/, proof);
 });
 
+test('a proof that is still to come is none', (t) => {
+  for (const words of [
+    'not seen yet in the shop with the basket of two',
+    'the basket of two in the shop is not yet shown',
+    'still to be seen in the shop with the basket of two',
+  ])
+    assert.match(said(t, closed(say({ 'Proof seen': `2026-01-05, ${words}.` }))), /Proof seen: needs .*yet/, words);
+  const gone = '2026-01-05, in the shop: the second price of the basket is not seen any more.';
+  assert.equal(said(t, closed(say({ 'Proof seen': gone }))), '');
+});
+
 test('each line needs what it asks', (t) => {
   for (const [over, wrong] of [
     [{ 'Proof seen': null }, /Proof seen: line missing/],
