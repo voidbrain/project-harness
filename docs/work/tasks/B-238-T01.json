@@ -4,9 +4,13 @@
   "parent": "B-238",
   "title": "The font-family of an @font-face rule is not counted (failing test first)",
   "goal": "The font-family of an @font-face rule is not counted (failing test first)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "The rule is not counted; font-family in any other rule still is. Test: tools/test-hand-built-parts.mjs, committed failing first."
+    "The rule is not counted; font-family in any other rule still is. Test: tools/test-hand-built-parts.mjs, committed failing first.",
+    "2026-12-31, read on main by a reader who did not build it, closed: #840 is merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green.",
+    "Proof seen: 2026-12-31, on the Mac, in a copy of FPVBuddy: with the new tool check:conventions counts 1 hand-built part and not 2; the font file in src/styles.css is no longer in the list",
+    "Looked for elsewhere: @font-face in the styles of 9 projects; found in 2, FPVBuddy, where it was counted, and Bricks, where it was not",
+    "Kept away by: the check test:tools in CI, with tools/test-hand-built-parts.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,8 +31,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Built 2026-12-31. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-31. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
     "reviewed": "2026-12-31",
     "agentHours": 0
   },
@@ -37,6 +41,10 @@
     {
       "pr": 840,
       "note": "recorded"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [

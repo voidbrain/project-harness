@@ -4,14 +4,15 @@
   "parent": "F-173",
   "title": "The template's own list of copied files is complete",
   "goal": "A new project passes check:rules with the .harness.json it was given",
-  "status": "implemented",
+  "status": "planned",
   "acceptance": [
     "Seen 2026-12-30: core/.harness.json does not list .github/workflows/backlog-views.yml and .github/dependabot.yml under copied, and holds defaults that check:rules refuses in a new project",
     "A test compares the list with the files of core/ that a project receives, and runs check:rules on a project made of the template alone",
     "2026-12-30, built from draft #759: the list is complete, its checks are on, and `check:rules` takes `.github/dependabot.yml` as `adapted` and asks for `backlog-views.yml` only where views are built. Test: tools/test-core-stamp.mjs, tools/test-rules-review.mjs",
     "2026-12-30, a newer pin of an action, which Dependabot moves in each project, counted as a changed copy (maintenance.yml had that already). It passes now when GitHub says that the commit is the version in its comment; without an answer it is refused. `dependabot.yml` in `adapted` is there and keeps its entry for the actions. Test: tools/test-tighter.mjs, tools/test-new.mjs (B-153)",
     "2026-12-30, what is checked of a moved pin: that its commit is the one its version names. To add when tools/tighter.mjs changes next: that the version is not older than the one of the harness",
-    "2026-12-30, verified on main after #753 and #767: core/.harness.json:45-46 lists backlog-views.yml and dependabot.yml; tools/test-core-stamp.mjs:28 compares the list with core/; tools/test-rules-review.mjs:150 (dependabot adapted, views only where built); tools/test-tighter.mjs:276 and :342, tools/test-new.mjs:821 (moved pins). The version-not-older check is a later addition for when tools/tighter.mjs next changes, so the step stays implemented."
+    "2026-12-30, verified on main after #753 and #767: core/.harness.json:45-46 lists backlog-views.yml and dependabot.yml; tools/test-core-stamp.mjs:28 compares the list with core/; tools/test-rules-review.mjs:150 (dependabot adapted, views only where built); tools/test-tighter.mjs:276 and :342, tools/test-new.mjs:821 (moved pins). The version-not-older check is a later addition for when tools/tighter.mjs next changes, so the step stays implemented.",
+    "2026-12-31, read on main by a reader who did not build it, back to planned. Missing: what the line of 2026-12-30 keeps for later: that a moved pin of an action is not older than the version of the harness (tools/tighter.mjs). No other step holds it. The list, its comparison and check:rules on a project made of the template alone hold: tools/test-core-stamp.mjs and tools/test-rules-review.mjs are green here."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,10 +31,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 0,
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Read 2026-12-31: 0.25 h for what is missing.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0.25,
     "baselineAgentHours": 1
   },
   "category": "code",
@@ -52,6 +53,10 @@
     },
     {
       "pr": 782,
+      "note": "read on main"
+    },
+    {
+      "pr": 842,
       "note": "read on main"
     }
   ],

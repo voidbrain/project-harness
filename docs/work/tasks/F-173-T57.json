@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "A repair without a pull request leaves its eight lines as a note",
   "goal": "A repair made in passing is not lost",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Without a pull request the eight lines are a note in its own file (`npm run new -- note`), which asks for them when the note is of a repair",
     "Test: tools/test-repair-note.mjs, committed failing first, with invented projects",
     "2026-12-31, Implemented: npm run new -- note <RECORD> --kind repair --text … refuses a note without the eight lines (reader core/tools/repair-lines.mjs), documented in repairs.md. Test: tools/test-repair-note.mjs, committed failing first.",
-    "2026-12-31, joined in 18.6.0. Left: CI"
+    "2026-12-31, joined in 18.6.0. Left: CI",
+    "2026-12-31, read on main by a reader who did not build it, closed: #830 is merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green. tools/test-repair-note.mjs: a note of a repair without a line is refused by name and nothing is written."
   ],
   "dependsOn": [
     "F-173-T46"
@@ -31,9 +32,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "estimate": "0 remaining",
+    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0
   },
   "category": "code",
@@ -45,6 +46,10 @@
     {
       "pr": 830,
       "note": "joined in 18.6.0"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [
