@@ -7,6 +7,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 ## 18.6.0, 2026-12-31
 
 - **A bug record closes only with its proof** (F-173). A merge alone closes no repair (F-173-T58): check:rules refuses the closing of a B- record without three lines, in its steps, its notes or the evidence of work:close: Proof seen (the day, what was seen and where), Looked for elsewhere (the search, how many projects, what was found) and Kept away by. A record that ends without a repair says No repair, with why. What is closed already is not asked. To upgrade, copy the changed files and take the new paragraph of docs/backlog/closure.md. An automatic closing that names only the merge is refused from now on. Not tried on the projects yet (try:release). Skills to re-read: apply-harness. Minor.
+- **The unit tests run once a week on another day** (F-173). A new workflow, other-day.yml, and tools/other-day.mjs run the unit tests once a week with the clock days and hours ahead, another time zone and an empty home folder; a failure is a finding, never a merge gate. otherDay.command in .harness.json names a command other than npm test; docs/agents/verification-groups.md, Another day, says it.
 
 ## 18.5.0, 2026-12-30
 

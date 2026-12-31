@@ -270,6 +270,17 @@
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
     },
+    "e8733661": {
+      "rule": "A test that depends on the clock or the machine passes for weeks and fails on th",
+      "by": "check",
+      "check": "test:tools",
+      "proof": "tools/test-other-day.mjs"
+    },
+    "343f9540": {
+      "rule": "The command is `otherDay.command` in `.harness.json` (a project that runs its un",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request that adds the setting or the weekly finding"
+    },
     "5fe3b82e": {
       "rule": "4. Choose the supported state using the lifecycle legend. Implemented means requ",
       "by": "check",

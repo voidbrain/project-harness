@@ -6,6 +6,7 @@
     "core/.github/dependabot.yml",
     "core/.github/workflows/backlog-views.yml",
     "core/.github/workflows/maintenance.yml",
+    "core/.github/workflows/other-day.yml",
     "core/docs/agents/architecture-review.md",
     "core/docs/agents/audit-findings.md",
     "core/docs/agents/audit-outputs.md",
@@ -84,6 +85,7 @@
     "core/tools/merge-backlog.mjs",
     "core/tools/merge-when-green.mjs",
     "core/tools/new.mjs",
+    "core/tools/other-day.mjs",
     "core/tools/overlap.mjs",
     "core/tools/own-notes.mjs",
     "core/tools/passed-tree.mjs",
@@ -164,6 +166,7 @@
     "core/.github/dependabot.yml": "f4869afe01e76943",
     "core/.github/workflows/backlog-views.yml": "d5d2bb1cf7241de1",
     "core/.github/workflows/maintenance.yml": "9a8270a5bf6df10c",
+    "core/.github/workflows/other-day.yml": "ba2255fe6122163e",
     "core/docs/agents/architecture-review.md": "fc87eb0c091f7391",
     "core/docs/agents/audit-findings.md": "bde0696c8e8c4ee4",
     "core/docs/agents/audit-outputs.md": "665171cdd5cc672d",
@@ -190,7 +193,7 @@
     "core/docs/agents/solution-profile.md": "91b2f3da4fa3d4fb",
     "core/docs/agents/solution-refresh.md": "1ce70e16bee6703b",
     "core/docs/agents/task-context.md": "6527c1806e1e37c4",
-    "core/docs/agents/verification-groups.md": "e2377dd6d5e29d09",
+    "core/docs/agents/verification-groups.md": "ffe411c28d9d3e06",
     "core/docs/agents/verification-main.md": "11ec45992ad3176e",
     "core/docs/agents/verification.md": "f7228620b0c92582",
     "core/docs/agents/work-usage-effectiveness.md": "c68b0778b745afbe",
@@ -244,6 +247,7 @@
     "core/tools/merge-backlog.mjs": "5d7e179852e788c2",
     "core/tools/merge-when-green.mjs": "fcbfcacd098d6b8d",
     "core/tools/new.mjs": "ba224c8aab04243e",
+    "core/tools/other-day.mjs": "de61361177c02096",
     "core/tools/overlap.mjs": "b2d01fd18b197b57",
     "core/tools/own-notes.mjs": "e711f9f331072516",
     "core/tools/passed-tree.mjs": "47fd6a8491a91e2c",
@@ -253,7 +257,7 @@
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
     "core/tools/repair-lines.mjs": "1b72681199307854",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "1f72b3a7c0a71fe0",
+    "core/tools/rules-enforced.json": "93ead5d7af1b7079",
     "core/tools/shell-words.mjs": "2c1d9521d3023134",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",
@@ -267,6 +271,7 @@
   },
   "pinned": {
     "core/.github/workflows/backlog-views.yml": "3cf1410ef06e862a",
-    "core/.github/workflows/maintenance.yml": "aa8eee8f89485be9"
+    "core/.github/workflows/maintenance.yml": "aa8eee8f89485be9",
+    "core/.github/workflows/other-day.yml": "8ca619fab9682663"
   }
 }

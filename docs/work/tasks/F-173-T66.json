@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "The unit tests run once a week on another day, in another time zone and home folder",
   "goal": "A test that depends on the clock or the machine is found before it fails",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The unit tests run once a week with another date, hour, time zone and home folder, and what fails is a finding",
     "Test: tools/test-other-day.mjs, committed failing first, with invented projects",
     "docs/agents/verification-groups.md says it, and an independent reader approves it",
-    "A sandbox cannot run a workflow on GitHub: the session that lands it reads the first weekly run"
+    "A sandbox cannot run a workflow on GitHub: the session that lands it reads the first weekly run",
+    "2026-12-31, branch coding/f-173-t66-817d3a3f: tools/other-day.mjs and .github/workflows/other-day.yml (Monday 04:00 UTC) run the unit tests with the clock days and hours ahead, another zone and an empty home folder; test first in tools/test-other-day.mjs; verification-groups.md says it; 18.6.0 is prepared; an independent reader approves the page and the session that lands it reads the first weekly run. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +34,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T47 on 2026-12-30, at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 2
+    "agentHours": 0,
+    "baselineAgentHours": 2
   },
   "category": "code",
   "prs": [],

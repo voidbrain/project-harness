@@ -40,6 +40,8 @@
     "docs/agents/maintenance.md": "core/docs/agents/maintenance.md",
     "tools/maintenance.mjs": "core/tools/maintenance.mjs",
     ".github/workflows/maintenance.yml": "core/.github/workflows/maintenance.yml",
+    ".github/workflows/other-day.yml": "core/.github/workflows/other-day.yml",
+    "tools/other-day.mjs": "core/tools/other-day.mjs",
     "tools/check-audits.mjs": "core/tools/check-audits.mjs",
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
@@ -140,11 +142,15 @@
       }
     ]
   },
+  "otherDay": {
+    "command": "npm run test:tools"
+  },
   "mainWorkflows": [
     "backlog-views.yml",
     "ci.yml",
     "release-check.yml",
-    "maintenance.yml"
+    "maintenance.yml",
+    "other-day.yml"
   ],
   "coverage": {
     "summary": "coverage/coverage-summary.json",
@@ -300,10 +306,12 @@
         "core/docs/agents/verification-main.md",
         "core/docs/agents/verification-groups.md",
         "tools/test-verification.mjs",
-        "tools/test-passed-tree.mjs"
+        "tools/test-passed-tree.mjs",
+        "core/tools/other-day.mjs",
+        "tools/test-other-day.mjs"
       ],
       "then": "Verify scoped planning, full-run provenance and freshness boundaries with owned fixtures; reconcile adoption guidance.",
-      "run": "node --test tools/test-verification.mjs tools/test-passed-tree.mjs",
+      "run": "node --test tools/test-verification.mjs tools/test-passed-tree.mjs tools/test-other-day.mjs",
       "checked": "No model calls or real consumer adoption required."
     },
     {

@@ -42,6 +42,8 @@
     "docs/agents/maintenance.md": "core/docs/agents/maintenance.md",
     "tools/maintenance.mjs": "core/tools/maintenance.mjs",
     ".github/workflows/maintenance.yml": "core/.github/workflows/maintenance.yml",
+    ".github/workflows/other-day.yml": "core/.github/workflows/other-day.yml",
+    "tools/other-day.mjs": "core/tools/other-day.mjs",
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml",
     ".github/dependabot.yml": "core/.github/dependabot.yml",
     "tools/check-audits.mjs": "core/tools/check-audits.mjs",
@@ -230,7 +232,8 @@
   "mainWorkflows": [
     "backlog-views.yml",
     "ci.yml",
-    "maintenance.yml"
+    "maintenance.yml",
+    "other-day.yml"
   ],
   "reviews": {
     "token": {
