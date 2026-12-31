@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.5.1, 2026-12-31
+
+- **The Stop hook stays quick on a long session** (F-173-T94): the guard reads the transcript from its end, up to the owner's last message, and searches the rest only when the answer points outside. On an invented transcript of 200 MB with large tool results the hook took 0.6 seconds and still does; in harder shapes it took up to 5.8 seconds and now takes 0.2 to 0.5, and 1.2 and 2.0 in two with a million paths or more. What it stops is the same. It was not tried on the projects. Copy the changed files. Skills to re-read: apply-harness. Patch.
+
 ## 18.5.0, 2026-12-30
 
 Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.
