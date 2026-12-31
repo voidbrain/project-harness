@@ -23,7 +23,7 @@ Every project copies the changed files and six new ones, takes one line of `AGEN
 - **A Python test run by marker proves nothing about the others** (F-174-T10): `pytest -m` counts no more for `check:rules` than `-k` did.
 - **The log of a night run stands in its job folder** (F-173-T28), unless `--log` names a place.
 - The rules a sub-agent is told stand in a file of their own (`tools/brief-rules.mjs`); their words are the same.
-- TRIAL
+- Tried on copies of 11 projects with `npm run try:release`: `check:rules`, `check:freshness` and `check:fast-parts` fail until the upgrade is done, for what the upgrade page lists. Nothing else fails that did not before, on a project that is on 18.5.0.
 - Upgrade notes: [upgrades/18-6.md](docs/apply/upgrades/18-6.md). Skills to re-read: apply-harness. Minor.
 
 ## 18.5.0, 2026-12-30
