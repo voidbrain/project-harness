@@ -24,10 +24,10 @@
 // The train's run is their check, and nothing merges before it is green. One such PR alone makes no train: it waits for
 // its own checks, and so does one that a failed train leaves alone.
 //
-// F-173-T62: code joins in the same way once its reader has approved it: GitHub says APPROVED, or mergeCheck is set and
-// says yes. Beside code it may change only what a record may (never a page, a rule or .harness.json: check:pr-record asks
-// about those, and it does not ask a train), and it names itself there. A member that joined unchecked needs no round of
-// its own: ownRounds withdraws the runs of it that no runner has begun, and starts them again when it did not merge.
+// F-173-T62: a member that joined unchecked needs no round of its own: ownRounds withdraws the runs of it that no runner
+// has begun, and starts them again when it did not merge. Code never joins so, also when it is approved, nor does a step
+// that is closed or a B- step that is finished (F-174-T09): check:pr-record asks those for their review and for the eight
+// lines of a repair, and it does not ask a train.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
@@ -127,7 +127,7 @@ const entry = (kinds) =>
   grows((e) => section(e) && Object.entries(e).every(([k, v]) => Object.hasOwn(kinds, k) && kinds[k](v)));
 /** All that may change in a step: its status, landing entries added, dated lines added, and hours that go to 0. */
 const STEP = only({
-  status: (was, is) => words(was) && words(is),
+  status: (was, is) => words(was) && words(is) && is !== 'closed',
   prs: entry({ pr: number, note: words }),
   history: entry({ date: day, text: words, pr: number, train: number, commit: words }),
   acceptance: grows(dated),
@@ -136,6 +136,8 @@ const STEP = only({
     estimate: (was, is) => words(was) && is === '0 h left',
   }),
 });
+/** A step that says so is finished: of a B- step, a repair. */
+const FINISHED = ['implemented', 'verified', 'closed'];
 /** All that may change in a record. */
 const RECORD = only({ reviewed: (was, is) => day(was) && day(is) });
 /** A file's text before its patch, from the text after it; throws when they do not fit. */
@@ -171,12 +173,9 @@ const said = (text) => {
   if (bare(JSON.stringify(value)) !== bare(text)) throw Error('its text is not what it says');
   return value;
 };
-/** F-173-T62: a path that a reader's approval covers: no record, no page and not the project's settings. */
-const isCode = (path) => !RECORDS_ONLY.test(path) && !/\.md$|(^|\/)\.harness\.json$/i.test(path);
-/** What a PR that names itself changes: 'records' (only that), 'code' (code, and beside it only that), or '' (anything
- *  else). It is named where check:pr-record looks, which is asked of the PR and not of a train; throws on doubt.
- *  `contents` gives a file at a commit as GitHub's contents API does. */
-export const changeKind = (list, contents) => (pr, head) => {
+/** Whether a PR changes only that and names itself in it, where check:pr-record looks, which is asked of the PR and not
+ *  of a train; throws on doubt. `contents` gives a file at a commit as GitHub's contents API does. */
+export const plainRecords = (list, contents) => (pr, head) => {
   const files = [];
   for (let page = 1; files.length === (page - 1) * 100; page++) files.push(...list(pr, page));
   let named = false;
@@ -201,24 +200,20 @@ export const changeKind = (list, contents) => (pr, head) => {
     }
     if (PLAN.test(path)) return RECORD(was, is);
     if (!STEP(was, is)) return false;
+    if (/^B-/.test(path.split('/').at(-1)) && was.status !== is.status && FINISHED.includes(is.status)) return false;
     const entries = [...gained(was.prs, is.prs), ...gained(was.history, is.history)];
     named ||= entries.some((e) => [e.pr, e.train].includes(Number(pr)));
     return true;
   };
-  const rest = files.filter((f) => !isPlain(f));
-  // GitHub lists 3000 files at most: a longer PR is not seen whole
-  if (!named || files.length >= 3000) return '';
-  if (!rest.length) return 'records';
-  return rest.every((f) => isCode(f.filename) && isCode(f.previous_filename ?? f.filename)) ? 'code' : '';
+  return files.length > 0 && files.every(isPlain) && named;
 };
 /** The workflow run behind a check, from its details URL. */
 const runOf = (c) => Number(/\/actions\/runs\/(\d+)/.exec(c.detailsUrl ?? '')?.[1]);
-/** What is wrong with a member that joined unchecked, seen again before its train merges, or ''. `joined`: its review
- *  when it joined, and its runs that the lander withdrew, which say nothing about it. */
-export const uncheckedProblem = ({ reviewDecision, statusCheckRollup }, outcome, joined) => {
+/** What is wrong with a member that joined unchecked, seen again before its train merges, or ''. `withdrawn`: its runs
+ *  that the lander withdrew, which say nothing about it. */
+export const uncheckedProblem = ({ reviewDecision, statusCheckRollup }, outcome, withdrawn = []) => {
   if (!['', 'APPROVED'].includes(reviewDecision)) return 'its review is missing or asks for changes';
-  if (joined.reviewDecision === 'APPROVED' && reviewDecision !== 'APPROVED') return 'its approval was taken back';
-  const own = (statusCheckRollup ?? []).filter((c) => !joined.withdrawn?.includes(runOf(c)));
+  const own = (statusCheckRollup ?? []).filter((c) => !withdrawn.includes(runOf(c)));
   return own.some((c) => outcome(c) === 'fail') ? 'a check of its own failed' : '';
 };
 /** F-173-T62: the rounds of their own that members of a train do not need. `gh`, `runJobs`, `outcome`, `patient` and
@@ -298,7 +293,50 @@ export const standings = () => {
   };
   return { stands, end };
 };
-/** What an open PR that may go on a train (never a fork's) changes, read once per head; doubt is a no. */
+/** GitHub merges the base branch into a PR that is still on that head. */
+export const joinBase = (gh, repo, pr, head) =>
+  gh('api', '-X', 'PUT', `repos/${repo}/pulls/${pr}/update-branch`, '-f', `expected_head_sha=${head}`);
+/** F-174-T08: brings a red PR up to date once, when what failed is repaired on main: each check that failed is green on
+ *  its base now, and was red or absent where the branch left it. Only then is the fault not the PR's own. The answer is
+ *  'waits' (its new round comes), 'again' (it failed with main joined in as well) or '' (it is left alone). The lander's
+ *  `ownUpdates` and `pendingRounds` are kept. Another lander does not repeat it: after it the branch left main where all was green. */
+export const repairedOnMain = ({ gh, repo, outcome, ownUpdates, pendingRounds }) => {
+  const asked = new Map(); // PR → the head that main was joined into
+  const read = (path) => JSON.parse(gh('api', `repos/${repo}/${path}`));
+  const reason = (e) => String(e.stderr || e.message).trim();
+  /** How a check stands at a commit: 'pass', 'fail', 'wait' or 'absent'. */
+  const checksAt = (sha) => {
+    const { check_runs: runs, total_count: total } = read(`commits/${sha}/check-runs?per_page=100`);
+    if (total > runs.length) throw Error(`${total} checks are more than one page`);
+    return (name) => {
+      const own = runs.filter((r) => r.name === name).map((r) => outcome({ ...r, status: r.status.toUpperCase() }));
+      return ['fail', 'wait', 'pass'].find((o) => own.includes(o)) ?? 'absent';
+    };
+  };
+  return (p, failing) => {
+    const from = asked.get(p.n);
+    if (from) return from === p.headRefOid ? 'waits' : 'again'; // GitHub can still show the old head for a while
+    if (p.isCrossRepository !== false) return '';
+    const names = failing.map((c) => c.name || c.context);
+    try {
+      const { behind_by: behind, ...at } = read(`compare/${p.baseRefName}...${p.headRefOid}`);
+      if (!behind) return '';
+      const now = checksAt(at.base_commit.sha),
+        then = checksAt(at.merge_base_commit.sha);
+      if (!names.every((name) => now(name) === 'pass' && ['fail', 'absent'].includes(then(name)))) return '';
+      joinBase(gh, repo, p.n, p.headRefOid);
+      ownUpdates.set(String(p.n), { from: p.headRefOid, base: at.base_commit.sha });
+      pendingRounds.delete(p.n);
+    } catch (e) {
+      console.log(`#${p.n}: main could not be joined in: ${reason(e)}`);
+      return '';
+    }
+    asked.set(p.n, p.headRefOid);
+    console.log(`#${p.n}: ${names.join(', ')} failed here and is repaired on main: main is joined in once`);
+    return 'waits';
+  };
+};
+/** Whether an open PR may go on a train (never a fork's) as records alone, read once per head; doubt is a no. */
 export const joiner = (list, contents) => {
   const once = (reads) => {
     const read = new Map();
@@ -314,29 +352,22 @@ export const joiner = (list, contents) => {
     };
   };
   const records = once(recordsReader(list)),
-    kind = once(changeKind(list, contents));
-  /** What joins before its own checks have passed, 'records' or 'code', else a no: no review is missing on GitHub
-   *  either. The caller has seen no failed check; nextTrain asks for the approval of code. */
-  const unchecked = (p) => p.mergeable === 'MERGEABLE' && ['', 'APPROVED'].includes(p.reviewDecision) && kind(p);
+    plain = once(plainRecords(list, contents));
+  /** Before its own checks have passed: no review is missing on GitHub either. The caller has seen no failed check. */
+  const unchecked = (p) => p.mergeable === 'MERGEABLE' && ['', 'APPROVED'].includes(p.reviewDecision) && plain(p);
   return { records, unchecked };
 };
 /** Of the PRs that can land, in queue order: `ready`, the next train; `later`, those past its size; and `wait`, the
- *  unchecked ones that wait for their own checks, not approved yet or with no other PR of their kind in the train. */
-export const nextTrain = async (able, size, { records, refusals, checkOf }) => {
+ *  unchecked ones that wait for their own checks, not approved yet or with no other records PR in the train. */
+export const nextTrain = async (able, size, { records, refusals }) => {
   const asked = able.filter((p) => p.unchecked);
   const no = await refusals(asked.map((p) => ({ pr: p.n, head: p.headRefOid, base: p.baseRefName })));
   const wait = asked.filter((p) => no.has(p.n));
-  // no answer is no approval: code that GitHub does not call approved needs a service that said yes
-  for (const p of asked.filter((a) => a.unchecked === 'code' && a.reviewDecision !== 'APPROVED' && !wait.includes(a)))
-    if (!(await checkOf(p.baseRefName))) wait.push(p);
-  // trains are of one kind (byKind), and never hold a fork's PR
-  const goesWith = (first) => (p) =>
-    p !== first && p.isCrossRepository === false && records(p) === (first.unchecked === 'records');
   for (;;) {
     const left = able.filter((p) => !wait.includes(p)),
       ready = left.slice(0, size);
     const first = ready.find((p) => p.unchecked);
-    if (!first || ready.some(goesWith(first))) return { ready, later: left.slice(size), wait };
+    if (!first || ready.some((p) => p !== first && records(p))) return { ready, later: left.slice(size), wait };
     wait.push(first);
   }
 };

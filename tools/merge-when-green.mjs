@@ -76,7 +76,8 @@
 // draft or got a new head while its train ran (the train is closed unmerged); 7: GitHub does not mark a member merged;
 // 8: a PR was left out for a conflict with the train (the others landed; 3 when another also went back); 9: a train
 // branch of another run shares a member (nothing of it deleted); 1, 4 and 5 as above. Once the rest has landed, a
-// listed PR that failed a check, conflicts with its base or was closed makes the exit 3, 2 or 6 (B-152).
+// listed PR that failed a check, conflicts with its base or was closed makes the exit 3, 2 or 6 (B-152); one whose fault
+// main has repaired gets main joined in first, once (F-174-T08).
 //
 //   node tools/merge-when-green.mjs 12 13 --expect 12=<sha> [--expect 13=<sha>]
 //
@@ -156,11 +157,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   RECORDS_ONLY,
+  joinBase,
   joiner,
   landingServices,
   mergeQueue,
   nextTrain,
   ownRounds,
+  repairedOnMain,
   recordsReader,
   settingsOn,
   standings,
@@ -624,6 +627,7 @@ const queued = new Set(),
 // a train's watch: its members' PR numbers and the heads merged into it (set by its lander alone; review of #453)
 const trainHeads = isWatch ? Object.entries(JSON.parse(process.env.MERGE_WHEN_GREEN_TRAIN || '{}')) : [];
 const trainUnchecked = isWatch ? JSON.parse(process.env.MERGE_WHEN_GREEN_UNCHECKED || '{}') : {};
+const repo = `${repoOwner}/${repoName}`;
 const { queueOf, takeOut } = mergeQueue({ gh, owner: repoOwner, name: repoName });
 /** How many commits of the base branch the inspected head lacks, and the base branch's head it compared with; throws
  *  when GitHub does not answer. */
@@ -667,7 +671,6 @@ for (const sig of ['SIGINT', 'SIGTERM'])
     else if (!again) void stop();
     else console.log(`stopping: closing train #${ownTrain?.train ?? '?'} first`);
   });
-const joinedAs = ({ reviewDecision, withdrawn }) => ({ reviewDecision, withdrawn });
 const watch = (pr, members = []) =>
   new Promise((resolve) => {
     watching = spawn(
@@ -687,7 +690,7 @@ const watch = (pr, members = []) =>
           MERGE_WHEN_GREEN_PARENT: String(process.pid),
           MERGE_WHEN_GREEN_TRAIN: JSON.stringify(Object.fromEntries(members.map((m) => [m.n, m.headRefOid]))),
           MERGE_WHEN_GREEN_UNCHECKED: JSON.stringify(
-            Object.fromEntries(members.flatMap(({ n, unchecked: u, ...m }) => (u ? [[n, joinedAs(m)]] : []))),
+            Object.fromEntries(members.flatMap((m) => (m.unchecked ? [[m.n, m.withdrawn ?? []]] : []))),
           ),
           MERGE_WHEN_GREEN_CHECKS: JSON.stringify(toHand()),
         },
@@ -1071,7 +1074,8 @@ const buildTrain = async (members, t, alone) => {
 // review of #471: the PRs a train sent back to their owners, with the exit each gives (3 broke it, 8 conflicted)
 const wentBack = new Map();
 const { stands, end } = standings();
-const rounds = ownRounds({ gh, repo: `${repoOwner}/${repoName}`, runJobs, outcome, patient, sleep });
+const rounds = ownRounds({ gh, repo, runJobs, outcome, patient, sleep });
+const joinRepair = repairedOnMain({ gh, repo, outcome, ownUpdates, pendingRounds });
 process.on('exit', (code) => {
   rounds.giveAllBack();
   end(code);
@@ -1270,11 +1274,15 @@ if (trainSize) {
                 .pop()}`;
             }
           }
-          why ||= 'a check failed';
+          const repair = why ? '' : joinRepair({ ...p, n }, failing);
+          if (repair === 'waits' && !(pendingRounds.get(n)?.rounds >= PENDING_ROUNDS)) {
+            waitFor(n, p.headRefOid);
+            continue;
+          }
+          why ||= { again: 'a check failed again with main joined in' }[repair] ?? 'a check failed';
         }
         const green = checks.length > 0 && checks.every((c) => outcome(c) === 'pass') && p.mergeable === 'MERGEABLE';
-        const joins = !why && !green && inCheckout && !failing.length && unchecked({ ...p, n });
-        if (!why && !green && !joins) {
+        if (!why && !green && !(inCheckout && !failing.length && unchecked({ ...p, n }))) {
           waitFor(n, p.headRefOid);
           continue;
         }
@@ -1288,9 +1296,9 @@ if (trainSize) {
           else if (why === 'closed' || why.startsWith('its head is not')) back(6);
           else if (why === 'conflicts with its base') back(2);
           else if (why.startsWith('a check failed')) back(3);
-        } else ready.push({ ...p, n, unchecked: joins });
+        } else ready.push({ ...p, n, unchecked: !green });
       }
-      const next = await nextTrain(ready, trainSize, { records, refusals, checkOf });
+      const next = await nextTrain(ready, trainSize, { records, refusals });
       ready.splice(0, ready.length, ...next.ready);
       for (const p of next.wait) waitFor(p.n, p.headRefOid);
       for (const p of next.later) {
@@ -1299,9 +1307,7 @@ if (trainSize) {
         later.push(p.n);
       }
       for (const p of ready.filter((r) => r.unchecked))
-        say(
-          `#${p.n}: ${p.unchecked === 'code' ? 'its reader approved it' : 'changes only records'}; it waits for no checks of its own: the train's run is its check`,
-        );
+        say(`#${p.n}: changes only records; it waits for no checks of its own: the train's run is its check`);
       // review of #471: once the listed PRs are settled (landed or back to their owners), joined ones are dropped
       const left = [...ready.map((p) => p.n), ...running, ...later];
       if (left.length && left.every((n) => joined.has(n))) {
@@ -1409,7 +1415,7 @@ if (trainSize) {
           const open = left.filter((m) => !changed.includes(m) && now.get(m.n).state === 'OPEN');
           const no = await refusals(open.map((m) => ({ pr: m.n, head: m.headRefOid, base: m.baseRefName })));
           for (const m of open.filter((x) => x.unchecked && !no.has(x.n))) {
-            const why = uncheckedProblem(now.get(m.n), outcome, m);
+            const why = uncheckedProblem(now.get(m.n), outcome, m.withdrawn);
             if (why) no.set(m.n, why);
           }
           for (const m of changed) stands(m.n, 'back to its owner: it changed during the train');
@@ -1649,14 +1655,7 @@ for (;;) {
         }
         if (behind > 0) {
           try {
-            gh(
-              'api',
-              '-X',
-              'PUT',
-              `repos/${repoOwner}/${repoName}/pulls/${pr}/update-branch`,
-              '-f',
-              `expected_head_sha=${p.headRefOid}`,
-            );
+            joinBase(gh, repo, pr, p.headRefOid);
             updatedFrom.set(pr, p.headRefOid);
             ownUpdates.set(String(pr), { from: p.headRefOid, base: baseHead });
             heldBack.delete(pr);
