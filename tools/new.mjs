@@ -19,6 +19,7 @@ import {
 import { jobFolder } from './job-folder.mjs';
 import { AUDIT_AREAS } from './check-audits.mjs';
 import { load, neighbours, NEIGHBOURS, showExisting } from './overlap.mjs';
+import { refusedWork } from './refused-work.mjs';
 
 const PRIORITY = { P1: '🔺 P1', P2: '🔶 P2', P3: '🔹 P3' };
 const HUMAN = ['No', 'Procedure', 'Decision', 'Both'];
@@ -1192,7 +1193,9 @@ const USAGE = `node tools/new.mjs <kind> [options]
   release --version X.Y.Z --headline H --summary S [--record ID]  bumps VERSION and adds the CHANGELOG entry
   note <ID> --text T                                         writes docs/work/notes/<ID>/<date>-<HHMM>-<slug>.md (a record
              kept as JSON; one file per note, so parallel PRs do not conflict)
-  style-entry --name N --text T                              writes docs/style-guide/entries/<slug>.md
+  refused --check NAME --rule RULE --why WHY                 writes docs/work/refused/<date>-<check>-<hash>.json: work that was
+             right and a check refused; the same check with the same rule twice is a finding of the harness
+  style-entry --name N --text T                        writes docs/style-guide/entries/<slug>.md
   style-guide                                                prints docs/STYLE-GUIDE.md with its entries in place
   night --name N --repo PATH --deadline HH:MM --cleanup CMD (--stage S --minutes M --run CMD)… [--start HH:MM]
              [--log FILE]                                          prints the night run script
@@ -1233,6 +1236,13 @@ if (isMain()) {
       console.log('Release prepared: review the CHANGELOG entry, run the checks, open the PR; tag after the merge.');
     } else if (kind === 'note') {
       console.log(`Wrote ${note(process.cwd(), target, rest).file}.`);
+    } else if (kind === 'refused') {
+      const r = refusedWork(process.cwd(), options([target, ...rest], ['check', 'rule', 'why']), today());
+      console.log(`Wrote ${r.file}.`);
+      if (r.before.length)
+        console.log(
+          `The same check with the same rule was refused before (${r.before.join(', ')}): a finding of the harness; bring ${r.file} to the harness.`,
+        );
     } else if (kind === 'style-entry') {
       console.log(`Wrote ${styleEntry(process.cwd(), [target, ...rest]).file}.`);
     } else if (kind === 'style-guide') {

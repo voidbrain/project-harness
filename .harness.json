@@ -83,6 +83,7 @@
     "tools/new.mjs": "core/tools/new.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
     "tools/overlap.mjs": "core/tools/overlap.mjs",
+    "tools/refused-work.mjs": "core/tools/refused-work.mjs",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",
     "docs/agents/parallel-work-plans.md": "core/docs/agents/parallel-work-plans.md",

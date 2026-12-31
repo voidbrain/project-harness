@@ -15,7 +15,14 @@ const project = () => {
   return dir;
 };
 const run = (dir, ...args) => spawnSync(process.execPath, [tool, 'refused', ...args], { cwd: dir, encoding: 'utf8' });
-const REFUSAL = ['--check', 'check:conventions', '--rule', 'no-orphan-part', '--why', 'The part is used by the next step'];
+const REFUSAL = [
+  '--check',
+  'check:conventions',
+  '--rule',
+  'no-orphan-part',
+  '--why',
+  'The part is used by the next step',
+];
 const files = (dir) => (existsSync(join(dir, 'docs/work/refused')) ? readdirSync(join(dir, 'docs/work/refused')) : []);
 
 test('writes one file with the check, the rule, the reason, the repository and the harness version', () => {
@@ -45,11 +52,21 @@ test('the same check with the same rule a second time says so and names the file
   const dir = project();
   try {
     assert.equal(run(dir, ...REFUSAL).status, 0);
-    const r = run(dir, '--check', 'check:conventions', '--rule', 'No-Orphan-Part', '--why', 'Another job, the same refusal');
+    const r = run(
+      dir,
+      '--check',
+      'check:conventions',
+      '--rule',
+      'No-Orphan-Part',
+      '--why',
+      'Another job, the same refusal',
+    );
     assert.equal(r.status, 0, r.stderr);
     assert.equal(files(dir).length, 2);
     assert.match(r.stdout, /refused before/);
-    const written = files(dir).find((f) => readFileSync(join(dir, 'docs/work/refused', f), 'utf8').includes('Another job'));
+    const written = files(dir).find((f) =>
+      readFileSync(join(dir, 'docs/work/refused', f), 'utf8').includes('Another job'),
+    );
     assert.match(r.stdout, new RegExp(`bring .*${written}`));
   } finally {
     rmSync(dir, { recursive: true, force: true });
