@@ -48,6 +48,45 @@ for (const [what, code] of [
     assert.deepEqual(lost(t, { [A]: code }), []);
   });
 
+// F-174-T01: a comment that is there for another tool, or that is a plan, says nothing of the failure
+const dropped = (code) =>
+  RULES.find((r) => r.name === RULE).find({ files: [A], read: () => code, stamp: {} })[0]?.[2] ?? 0;
+const DROP = 'drop().catch(() => undefined);';
+for (const [what, code] of [
+  ['a note for the linter', 'try {\n  save();\n} catch {\n  // eslint-disable-next-line no-empty, no-unused-vars\n}\n'],
+  ['a note for the linter beside it', 'try { save(); } catch {} // eslint-disable-line no-empty\n'],
+  ['a note for the linter above it', `// eslint-disable-next-line promise/no-swallowed-error\n${DROP}\n`],
+  ['a note for the compiler', `// @ts-expect-error the types of this library are old\n${DROP}\n`],
+  ['a note for the coverage', 'try {\n  save();\n} catch {\n  /* istanbul ignore next */\n}\n'],
+  ['a plan', 'try {\n  save();\n} catch {\n  // TODO: show the error to the user\n}\n'],
+  [
+    'a plan that goes on',
+    'try {\n  save();\n} catch {\n  // FIXME show the error\n  // once the page has a place for it\n}\n',
+  ],
+  ['a plan in small letters', 'save().catch(() => {\n  /* todo: show the error to the user */\n});\n'],
+  ['a plan in plain words', 'try {\n  save();\n} catch {\n  // we should handle this one later\n}\n'],
+  ['a plan behind a note', `// eslint-disable-next-line no-empty -- TODO show the error to the user\n${DROP}\n`],
+])
+  test(`${what} is no reason`, () => {
+    assert.equal(dropped(code), 1);
+  });
+
+for (const [what, code] of [
+  ['a reason inside a note', `// eslint-disable-next-line no-empty -- the file may be gone already\n${DROP}\n`],
+  ['a reason in the note itself', `${DROP} // biome-ignore lint/noEmpty: the file may be gone already\n`],
+  ['a reason above a note', `// The file may be gone already.\n// eslint-disable-next-line no-empty\n${DROP}\n`],
+  [
+    'a reason below a note',
+    'try {\n  drop();\n} catch {\n  // eslint-disable-next-line no-empty\n  // the file may be gone\n}\n',
+  ],
+  ['a reason before a plan', 'try {\n  drop();\n} catch {\n  // the file may be gone already. TODO: count them\n}\n'],
+  ['a reason that names a list of things to do', `// the todo list may be empty\n${DROP}\n`],
+  ['a reason that says who tries again', `// the next round tries it again later\n${DROP}\n`],
+])
+  test(`${what} counts`, () => {
+    assert.equal(dropped(code), 0);
+  });
+
 test('a test file is not judged', (t) => {
   for (const file of ['src/app/a.spec.ts', 'tests/a.ts', 'src/test/a.js', 'src/__tests__/a.ts'])
     assert.deepEqual(lost(t, { [file]: 'try {\n  x();\n} catch {}\n' }), [], file);
