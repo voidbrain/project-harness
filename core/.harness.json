@@ -63,6 +63,7 @@
     "tools/check-unused.mjs": "core/tools/check-unused.mjs",
     "tools/landing-service.mjs": "core/tools/landing-service.mjs",
     "tools/left-processes.mjs": "core/tools/left-processes.mjs",
+    "tools/nothing-left.mjs": "core/tools/nothing-left.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
     "tools/check-instructions.mjs": "core/tools/check-instructions.mjs",
     "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
