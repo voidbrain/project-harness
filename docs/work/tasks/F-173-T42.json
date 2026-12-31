@@ -7,7 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "In a repository with a merge queue the lander asks landing.mergeCheck when it queues a pull request; when the answer changes while it waits there, the lander takes it out of the queue and says why. Test: tools/test-merge-check.mjs",
-    "2026-12-30, built, test first, on branch coding/f-173-t42-dc7745e7. The dequeuePullRequest mutation ran only against the fake gh, not against GitHub's merge queue."
+    "2026-12-30, built, test first, on branch coding/f-173-t42-dc7745e7. The dequeuePullRequest mutation ran only against the fake gh, not against GitHub's merge queue. 2026-12-30, verified on main (landing-service.mjs:171; tools/test-merge-check.mjs:62 and :76). Left: run the dequeue against a real GitHub merge queue; the owner does that."
   ],
   "dependsOn": [],
   "resources": [
@@ -42,6 +42,10 @@
     {
       "pr": 792,
       "note": "recorded"
+    },
+    {
+      "pr": 806,
+      "note": "opened by NERV from coding/f-173-t42-48a5f387"
     }
   ],
   "areas": [
