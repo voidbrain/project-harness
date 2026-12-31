@@ -4,13 +4,14 @@
   "parent": "F-174",
   "title": "A Python test run by marker proves nothing about the tests it leaves out",
   "goal": "A Python test run by marker proves nothing about the tests it leaves out",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by NERV's own review of #3235: `pytest -m <marker>` runs some tests, and check:rules counted every Python test of the project as run in CI. `-k` was refused for the same reason. No project runs its tests so today (looked for in the workflows and scripts of all 14)",
     "-m and -k, also written in one word with their value, prove nothing; `python -m pytest` still counts",
     "Test: tools/test-rules-enforced.mjs, committed failing first",
     "Changed on purpose: two lines of the test of F-173-T95 took `pytest -m unit` as a proof, with no reason written; they stand among the refused ones now",
-    "2026-12-31, joined in 18.6.0. Left: CI"
+    "2026-12-31, joined in 18.6.0. Left: CI",
+    "2026-12-31, verified on main: -k and -m, also in one word, are refused in tools/ci-commands.mjs:115 and core/tools/ci-commands.mjs:115; tools/test-rules-enforced.mjs:175-181 holds them, and `python -m pytest api` stays a proof (line 142); the test commit 81797338 came before the fix 5e4ee724; the file's 24 tests pass. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,7 +34,7 @@
   "effort": {
     "size": "small",
     "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement. Closed 2026-12-31. No actual: no time was measured.",
     "reviewed": "2026-12-31",
     "agentHours": 0
   },
