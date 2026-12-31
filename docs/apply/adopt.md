@@ -53,6 +53,7 @@ Commit what `node tools/check-instructions.mjs --write` counts in `docs/instruct
 ```text
 Kind of change: rule change
 Behaviour run: in project-harness, before the release of these rules
+No repair: this project takes the harness
 ```
 
 Once it is open, name it by its number (`#1`) in the record it serves, in "PR / evidence" or in the step's `prs`, and push that. Of its checks only `switches` may be red, until `main` is protected ([write-ci.md](write-ci.md), "The first pull request").
