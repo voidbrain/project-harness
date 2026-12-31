@@ -233,7 +233,7 @@
     "core/tools/coverage-table.mjs": "7b96337cf161764c",
     "core/tools/cut-lists.mjs": "db6f4049c1a52eb1",
     "core/tools/dependency-audit.mjs": "1fc56d83d5218dbb",
-    "core/tools/due.mjs": "7307b5b7821ae288",
+    "core/tools/due.mjs": "1e74802b1f9bf290",
     "core/tools/finished-steps.mjs": "935bdf9db9cec59f",
     "core/tools/friction.mjs": "9fc02400105e8fcc",
     "core/tools/guard.mjs": "40fe72b4886d387a",

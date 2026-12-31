@@ -49,10 +49,11 @@ function field(text, low, high, names = []) {
   }
   return all;
 }
-const LATE = 3; // hours: GitHub starts a scheduled run late when it is busy
+const LATE = 12; // hours: GitHub started the daily runs of our projects 7 to 8 hours late (measured 2026-12-31)
 /** The last time (UTC) that a schedule of this workflow asked for a run that must be there by now, or null: a weekly run
  *  is late after its own rhythm, not after a day. */
 export function lastAsked(workflow, now) {
+  if (/^\s+push:/m.test(workflow)) return null; // every push starts it too: it keeps its day
   const limit = now.getTime() - LATE * 3_600_000;
   const times = [...workflow.matchAll(/^\s*-\s*cron:\s*(['"]?)([^'"#\n]+)\1/gm)].flatMap(([, , line]) => {
     const [minute, hour, date, month, day, ...more] = line.trim().split(/\s+/);
