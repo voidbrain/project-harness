@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-174-T06",
+  "parent": "F-174",
+  "title": "A rule answered by a check counts only where the project runs that check",
+  "goal": "A rule answered by a check counts only where the project runs that check",
+  "status": "planned",
+  "acceptance": [
+    "An answer \"by: check\" whose tool is there but has no settings or no test that calls it in the project is open, and names the step that will switch it on; seen with the page check in Clay and Blueprints",
+    "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
+    "Test: tools/test-rules-enforced.mjs, committed failing first, with invented projects; an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/procedures.mjs",
+    "tools/procedures.mjs",
+    "tools/test-rules-enforced.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

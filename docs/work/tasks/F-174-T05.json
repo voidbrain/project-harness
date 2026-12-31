@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-174-T05",
+  "parent": "F-174",
+  "title": "The count of hand-built parts falls only when one is gone",
+  "goal": "The count of hand-built parts falls only when one is gone",
+  "status": "planned",
+  "acceptance": [
+    "Joining the same markup in one template does not lower the count; replacing it with a Bricks part, or removing it from the page, does. The refusal says so",
+    "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
+    "Test: tools/test-hand-built-parts.mjs, committed failing first, with invented projects; an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular/tools/check-conventions.mjs",
+    "tools/test-hand-built-parts.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
