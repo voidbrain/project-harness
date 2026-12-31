@@ -73,6 +73,7 @@ const CASES = {
     },
   ],
   'mock-named': [{ 'docs/design/shop-look/a.html': 'x\n' }],
+  'design-folders': [{ 'docs/design/loose-page.md': 'x\n' }],
   'mock-owner-check': [
     {
       [`${R}/F-001.json`]: record('F-001', { mock: 'docs/design/x.html' }),

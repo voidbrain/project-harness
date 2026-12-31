@@ -244,6 +244,12 @@
     "ae693b13": "Kept in this repository by its own CI step \"Format, lint and tooling\"; the line is in \"Checks before you finish\" of the template only"
   },
   "procedures": {
+    "32a35a67": {
+      "rule": "- **Where a design page stands:** in the folder of its subject, never loose in `docs/de",
+      "by": "check",
+      "check": "tools/check-rules.mjs",
+      "proof": "tools/test-design-folders.mjs"
+    },
     "11722180": {
       "rule": "| write the instruction and doc files (step 3) | [write-docs.md](docs/apply/writ",
       "by": "text",
