@@ -21,10 +21,7 @@ test('a question to the owner is refused when the step has only one of ownerKind
   assert.match(mistakes(step()).join('\n'), /owner/);
   assert.match(mistakes(step({ effort: { agentHours: 0, ownerKind: 'decision' } })).join('\n'), /owner/);
   assert.match(mistakes(step({ ownerLink: 'docs/x.md' })).join('\n'), /owner/);
-  assert.deepEqual(
-    mistakes(step({ effort: { agentHours: 0, ownerKind: 'decision' }, ownerLink: 'docs/x.md' })),
-    [],
-  );
+  assert.deepEqual(mistakes(step({ effort: { agentHours: 0, ownerKind: 'decision' }, ownerLink: 'docs/x.md' })), []);
 });
 
 test('a question to the owner on an open step is refused too', () => {

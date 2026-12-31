@@ -18,6 +18,16 @@ const DO =
 const PICTURE = /\b(?:approved|mock)\b[^\n]*?([^\s`'"‘’“”()[\]<>]+\.(?:png|jpe?g|webp|gif|svg))\b/i;
 /** A line where each Markdown link is its target: its text may be the file name alone. */
 const targets = (line) => line.replace(/\[[^\]]*\]\(\s*<?([^\s)>]+)[^)]*\)/g, ' $1 ');
+/** Does the step `id` wait on what the line names: its id stands in the line, or its title holds each word of the thing. */
+function waitsOn(id, thing, line, tasks) {
+  if (line.includes(id)) return true;
+  const title = (tasks ?? []).find((s) => s.id === id)?.title?.toLowerCase();
+  const words = thing
+    .toLowerCase()
+    .split(/\W+/)
+    .filter((w) => w.length > 3);
+  return !!title && words.length > 0 && words.every((w) => title.includes(w));
+}
 export function finishedStepMistakes(t, ctx = {}) {
   const found = [];
   const lines = (t.acceptance ?? []).filter((a) => /^\d{4}-\d{2}-\d{2}\b/.test(a));
@@ -25,6 +35,13 @@ export function finishedStepMistakes(t, ctx = {}) {
   const settledStep = ['verified', 'closed'].includes(t.status);
   if (ctx.parentArchived && !settledStep)
     found.push(`${t.id}: open, and ${t.parent} is archived: reopen the record or open a new one`);
+  // F-173-T84: a question to the owner (open steps too) needs both fields, or a step of its own that asks it.
+  const asks = (s) => s.effort?.ownerKind && s.ownerLink;
+  const askedElsewhere = (ctx.tasks ?? []).some((s) => s.id !== t.id && s.parent === t.parent && asks(s));
+  if (lines.some((l) => /\bowner\b/i.test(l) && /\?/.test(l)) && !asks(t) && !askedElsewhere)
+    found.push(
+      `${t.id}: asks the owner a question in prose: give the step effort.ownerKind and ownerLink, or a step of its own`,
+    );
   if (t.status !== 'implemented' && !settledStep) return found;
   const left = LEFT_WORK.test(newest);
   if (t.status === 'implemented' && newest) {
@@ -38,11 +55,8 @@ export function finishedStepMistakes(t, ctx = {}) {
       found.push(`${t.id}: implemented with 0 agent hours and work left: ${DO}`);
   }
   for (const line of lines) {
-    if (!t.effort?.ownerKind && !t.ownerLink && /\bowner\b/i.test(line) && /\?/.test(line))
-      found.push(
-        `${t.id}: asks the owner a question in prose: give the step effort.ownerKind and ownerLink, or a step of its own`,
-      );
-    if (/\bonce [^.;"]+? (?:ships|is shipped)\b/i.test(line) && !(t.dependsOn ?? []).length)
+    const once = /\bonce ([^.;"]+?) (?:ships|is shipped)\b/i.exec(line)?.[1];
+    if (once && !(t.dependsOn ?? []).some((id) => waitsOn(id, once, line, ctx.tasks)))
       found.push(`${t.id}: says it uses something once that ships, and no step waits on it in dependsOn`);
     const picture = PICTURE.exec(targets(line))?.[1];
     if (picture && (/^(?:[a-z]+:|\/|~|\.\.)/i.test(picture) || !(ctx.exists ?? (() => true))(picture)))
@@ -76,7 +90,7 @@ function finishedStepErrors(root, config, tasks) {
     !existsSync(join(root, config.records, `${id}.md`)) &&
     archives.some((text) => new RegExp(`^#{2,4} .*\\b${id}(?![\\w-])`, 'm').test(text));
   return changedSteps(root, config, tasks).flatMap((t) =>
-    finishedStepMistakes(t, { parentArchived: archived(t.parent), exists: (p) => existsSync(join(root, p)) }),
+    finishedStepMistakes(t, { parentArchived: archived(t.parent), exists: (p) => existsSync(join(root, p)), tasks }),
   );
 }
 /** Refuses a finished step that still has hours, and the mistakes of the steps this branch adds or changes. */
