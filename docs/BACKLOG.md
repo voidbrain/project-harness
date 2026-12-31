@@ -5,59 +5,12 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 120 h across 88 open steps of 11 features and 8 other records. Generated from the task files.
+**Remaining effort:** 121 h across 89 open steps of 11 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, most urgent first.
-
-### <a id="f-174"></a>[✨ F-174](#top)
-
-**What the checks of 18.5.0 still let through is refused**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🔴 Large | 7.75 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-174-T01 — A comment excuses a dropped error only when it speaks of the failure (Planned).
-
-| | |
-|---|---|
-| **Issue** | The second reading of 18.5.0 and the reviews of its roll-out found places where a rule reads as enforced and a breach still passes. |
-| **Reproduce** | Each step names its own case; the exact forms are in the owner's private notes. |
-| **Check** | Each step's test, committed failing first, and the try-out on a copy of every project. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-174-t01"></a>F-174-T01 — A comment excuses a dropped error only when it speaks of the failure | — | 0 h | 0.75 h | Planned | rules-enforced |
-| 🟢 Small | <a id="f-174-t02"></a>F-174-T02 — A fixed wait is counted wherever a test writes it | — | 0 h | 1 h | Planned | rules-enforced |
-| 🟡 Medium | <a id="f-174-t03"></a>F-174-T03 — A step's change of status in a train is judged before it lands | — | 0 h | 1.5 h | Planned | rules-enforced |
-| 🟢 Small | <a id="f-174-t04"></a>F-174-T04 — A heavy command in a script waits its turn too | — | 0 h | 1 h | Planned | rules-enforced |
-| 🟡 Medium | <a id="f-174-t05"></a>F-174-T05 — The count of hand-built parts falls only when one is gone | — | 0 h | 1.5 h | Planned | rules-enforced |
-| 🟢 Small | <a id="f-174-t06"></a>F-174-T06 — A rule answered by a check counts only where the project runs that check | — | 0 h | 1 h | Planned | rules-enforced |
-| 🟢 Small | <a id="f-174-t07"></a>F-174-T07 — A repository beside this one is named the same way from every working copy | — | 0 h | 1 h | Planned | rules-enforced |
-| 🔴 Large | **Total** | — | 0 h (0 of 7 steps recorded) | 7.75 h | 0 of 7 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-174.md) · [Notes](work/notes/F-174/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-31 |
-| Verification | Pending |
-| Reviewed | 2026-12-31 |
-
-</details>
-
----
 
 ### <a id="f-173"></a>[✨ F-173](#top)
 
@@ -200,6 +153,54 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-29 |
 | Verification | Pending |
 | Reviewed | 2026-12-29 |
+
+</details>
+
+---
+
+### <a id="f-174"></a>[✨ F-174](#top)
+
+**What the checks of 18.5.0 still let through is refused**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 8.75 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-174-T01 — A comment excuses a dropped error only when it speaks of the failure (Planned).
+
+| | |
+|---|---|
+| **Issue** | The second reading of 18.5.0 and the reviews of its roll-out found places where a rule reads as enforced and a breach still passes. |
+| **Reproduce** | Each step names its own case; the exact forms are in the owner's private notes. |
+| **Check** | Each step's test, committed failing first, and the try-out on a copy of every project. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-174-t01"></a>F-174-T01 — A comment excuses a dropped error only when it speaks of the failure | — | 0 h | 0.75 h | Planned | rules-enforced | — |
+| 🟢 Small | <a id="f-174-t02"></a>F-174-T02 — A fixed wait is counted wherever a test writes it | — | 0 h | 1 h | Planned | rules-enforced | — |
+| 🟡 Medium | <a id="f-174-t03"></a>F-174-T03 — A step's change of status in a train is judged before it lands | — | 0 h | 1.5 h | Planned | rules-enforced | — |
+| 🟢 Small | <a id="f-174-t04"></a>F-174-T04 — A heavy command in a script waits its turn too | — | 0 h | 1 h | Planned | rules-enforced | — |
+| 🟡 Medium | <a id="f-174-t05"></a>F-174-T05 — The count of hand-built parts falls only when one is gone | — | 0 h | 1.5 h | Planned | rules-enforced | — |
+| 🟢 Small | <a id="f-174-t06"></a>F-174-T06 — A rule answered by a check counts only where the project runs that check | — | 0 h | 1 h | Planned | rules-enforced | — |
+| 🟢 Small | <a id="f-174-t07"></a>F-174-T07 — A repository beside this one is named the same way from every working copy | — | 0 h | 1 h | Planned | rules-enforced | — |
+| 🟢 Small | <a id="f-174-t08"></a>F-174-T08 — A red change whose repair is already on main is brought up to date | — | 0 h | 1 h | Planned | rules-enforced | PR #823 recorded |
+| 🟣 Very large | **Total** | — | 0 h (0 of 8 steps recorded) | 8.75 h | 0 of 8 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-174.md) · [Notes](work/notes/F-174/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-174-T08: PR #823 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
 
 </details>
 
