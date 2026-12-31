@@ -3449,7 +3449,7 @@
       "by": "judgement",
       "who": "the independent reviewer of the pull request"
     },
-    "2f48c94f": {
+    "07af88b4": {
       "rule": "`check:pr-record` refuses a PR without the eight lines, in its description, its ",
       "by": "check",
       "check": "tools/check-pr-record.mjs",

@@ -171,7 +171,8 @@ function finishedBugs(git, from, to, notes) {
         .filter(Boolean)
         .map((file) => git('show', `${to}:${file}`));
       const text = [...lists.map((e) => apart(String(e?.text ?? e))), ...said].join('\n');
-      return { built: is.status !== 'closed' || FINISHED.includes(was.status), text };
+      const before = FINISHED.includes(was.status);
+      return { before, built: is.status !== 'closed' || before, text };
     });
 }
 
@@ -203,6 +204,7 @@ function change(root, base, head) {
       .map((l) => apart(plain(l.slice(1)))),
     ...bugs.map((b) => b.text),
   ].join('\n');
+  const records = changed.every((c) => RECORDS_ONLY.test(c.path));
   const version = (text) => {
     try {
       return JSON.parse(text).version;
@@ -214,8 +216,9 @@ function change(root, base, head) {
   return {
     changed,
     said,
-    // one that was never built, and says in its record why it ends, is none
-    finishesB: bugs.some((b) => b.built || !NO_REPAIR.test(b.text)),
+    // one that was never built, and says in its record why it ends, is none; one that was finished before was asked then,
+    // so a change of records only that closes it (a daily sweep) is not asked again
+    finishesB: bugs.some((b) => (b.built ? !(records && b.before) : !NO_REPAIR.test(b.text))),
     reconciles: was !== undefined && was !== version(git('show', `${to}:.harness.json`)),
   };
 }
