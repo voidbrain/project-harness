@@ -8,7 +8,7 @@
   "acceptance": [
     "Seen in Grover #268 on 2026-12-31: its check failed on a fault that main had repaired since; the lander leaves a red change alone, the guard lets nobody else update it, and the second reader reads only green ones, so it stood still for ever",
     "The lander joins main into such a change once, when the check that failed is green on main and was red or absent there before; it stays red when it fails again, and says so",
-    "Test: tools/test-merge-when-green.mjs, committed failing first, with an invented repository; an independent reader approves it"
+    "Test: tools/test-merge-train.mjs, committed failing first, with an invented repository; an independent reader approves it"
   ],
   "dependsOn": [],
   "resources": [
@@ -16,7 +16,7 @@
     "core/tools/landing-service.mjs",
     "tools/merge-when-green.mjs",
     "tools/landing-service.mjs",
-    "tools/test-merge-when-green.mjs"
+    "tools/test-merge-train.mjs"
   ],
   "capabilities": [
     "bounded-edit"
