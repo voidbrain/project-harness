@@ -92,13 +92,16 @@ test('the last time a schedule asked for a run, some hours late at most', () => 
       ?.toISOString()
       .slice(0, 16);
   assert.equal(at('2026-10-30T00:00Z', '0 4 * * 1'), '2026-10-26T04:00', 'Mondays');
-  assert.equal(at('2026-10-26T05:00Z', '0 4 * * 1'), '2026-10-19T04:00', 'GitHub may start it late');
-  assert.equal(at('2026-10-30T12:00Z', '30 2 * * *'), '2026-10-30T02:30', 'every day');
-  assert.equal(at('2026-10-30T12:00Z', '0 6 1 * *'), '2026-10-01T06:00', 'every month');
-  assert.equal(at('2026-10-30T12:00Z', '0 6 1 JAN,JUL *'), '2026-07-01T06:00', 'twice a year');
-  assert.equal(at('2026-10-30T12:00Z', '*/15 8-17/2 * * MON-FRI'), '2026-10-30T08:45', 'steps and ranges');
+  assert.equal(at('2026-10-26T13:00Z', '0 4 * * 1'), '2026-10-19T04:00', 'GitHub starts some eight hours late');
+  assert.equal(at('2026-10-30T16:00Z', '30 2 * * *'), '2026-10-30T02:30', 'every day');
+  assert.equal(at('2026-10-30T16:00Z', '0 6 1 * *'), '2026-10-01T06:00', 'every month');
+  assert.equal(at('2026-10-30T16:00Z', '0 6 1 JAN,JUL *'), '2026-07-01T06:00', 'twice a year');
+  assert.equal(at('2026-10-30T16:00Z', '*/15 8-17/2 * * MON-FRI'), '2026-10-29T16:45', 'steps and ranges');
   assert.equal(at('2026-11-01T12:00Z', '0 0 13 * 7'), '2026-11-01T00:00', 'a day of the month or of the week');
-  assert.equal(at('2026-10-30T12:00Z', '0 4 * * 1', '0 4 * * 3'), '2026-10-28T04:00', 'the latest of two');
+  assert.equal(at('2026-10-30T16:00Z', '0 4 * * 1', '0 4 * * 3'), '2026-10-28T04:00', 'the latest of two');
+  // one that every push starts too keeps its day, whatever its schedule
+  for (const on of ['on:\n  push:\n    branches: [main]\n  schedule:\n', 'on:\n  push:\n  schedule:\n'])
+    assert.equal(lastAsked(`${on}    - cron: '0 4 * * 1'\n`, new Date('2026-10-30T16:00Z')), null, on);
   for (const none of [
     'on: push\n',
     "on:\n  schedule:\n    # - cron: '0 4 * * 1'\n",

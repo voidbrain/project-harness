@@ -42,6 +42,8 @@ const ask = (more = {}) =>
     // these tests ask other rules: the repair rule (tools/test-repair-pull.mjs) is answered
     said: `No repair: these tests ask other rules.\n${more.said ?? ''}`,
     reconciles: more.reconciles ?? false,
+    finishesB: false,
+    known: '',
   }).join('\n');
 
 test('a pull request goes to the default branch; a draft on top of another one may wait there', () => {
