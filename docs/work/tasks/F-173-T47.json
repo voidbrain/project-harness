@@ -4,14 +4,15 @@
   "parent": "F-173",
   "title": "A new fixed wait in a test is refused, and those that stand only become fewer",
   "goal": "A red test means a fault, in every project",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 72 and 35 tests failed on a busy machine, 30 on the date, the home folder or live records, 19 left folders or browsers behind",
     "A new fixed wait in a test is refused; those that stand are counted and only become fewer (174 in nerv on that day)",
     "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
     "The count stands in docs/instruction-counts.json: one more fixed wait in a file is refused, one less lowers its number. Test: tools/test-fixed-waits.mjs",
     "2026-12-30, branch coding/f-173-t47-67319ccd: the rule fixed-wait (tools/instruction-tests.mjs) runs in check:rules, the coverage guide says it, 9 waits in 7 files of this repository are counted, and 18.5.0 is prepared. Left: an independent reader approves the rule and its page before the merge, and the session that lands it tags the release",
-    "2026-12-30, joined in 18.5.0: a file copied from the harness is judged in the harness. Test: tools/test-fixed-waits.mjs. Left: CI"
+    "2026-12-30, joined in 18.5.0: a file copied from the harness is judged in the harness. Test: tools/test-fixed-waits.mjs. Left: CI",
+    "2026-12-31, verified on main by a reader who did not build it: one more fixed wait in a file is refused, one less lowers its number, also in copies of the 12 projects; docs/agents/coverage-guide.md says it; the failing test 481ed58a stands before 01f653d8; the independent reading of 18.5.0 by an agent that built none of it approved the release with this page (commit 6a0cc0847). CI: green for project-harness #807 at 6a0cc0847, run 52861898801 (job check, which runs tools/test-fixed-waits.mjs); merged as 292432e34 and released in 18.5.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,6 +29,15 @@
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-31",
+      "text": "Landed in a merge train",
+      "pr": 818,
+      "train": 822,
+      "commit": "9ad4b10321ed8affc8fd9721f79859e793fd6519"
+    }
+  ],
   "validation": [
     "The checks in AGENTS.md, \"Checks before you finish\"; CI"
   ],
@@ -37,7 +47,7 @@
   "effort": {
     "size": "medium",
     "estimate": "0 h left",
-    "basis": "Split on 2026-12-30: 8 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
+    "basis": "Split on 2026-12-30: 8 h were estimated for the whole step, 2 h are for this part. Not a measurement. Closed 2026-12-31. No actual: built in one release with other steps, not measured apart.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 8,
@@ -56,6 +66,10 @@
     {
       "pr": 807,
       "note": "joined in 18.5.0"
+    },
+    {
+      "pr": 818,
+      "note": "verified on main and closed"
     }
   ],
   "areas": [

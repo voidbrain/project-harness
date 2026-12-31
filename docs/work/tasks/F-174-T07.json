@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-174-T07",
+  "parent": "F-174",
+  "title": "A repository beside this one is named the same way from every working copy",
+  "goal": "A repository beside this one is named the same way from every working copy",
+  "status": "planned",
+  "acceptance": [
+    "guard.repositories takes a path beside the project's main checkout, and it means the same folder from the main checkout and from each worktree; the path of one computer is no longer needed in a public repository",
+    "A path that would open the folder above all projects is refused",
+    "The projects upgraded to 18.5.0 take the new form at their next upgrade",
+    "Test: tools/test-guard.mjs, committed failing first, with invented projects; an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/guard.mjs",
+    "tools/guard.mjs",
+    "tools/test-guard.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

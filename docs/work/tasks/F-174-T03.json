@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-174-T03",
+  "parent": "F-174",
+  "title": "A step's change of status in a train is judged before it lands",
+  "goal": "A step's change of status in a train is judged before it lands",
+  "status": "planned",
+  "acceptance": [
+    "A pull request with records only joins a train without a round of its own only when its step keeps a known status that needs no proof; a change to verified or closed, and any change on a step of the owner, waits for its own checks",
+    "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
+    "Test: tools/test-one-train.mjs, committed failing first, with invented projects; an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/landing-service.mjs",
+    "core/tools/merge-when-green.mjs",
+    "tools/landing-service.mjs",
+    "tools/merge-when-green.mjs",
+    "tools/test-one-train.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
