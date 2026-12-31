@@ -4,14 +4,15 @@
   "parent": "F-173",
   "title": "Before a release each changed tool is tried on every project, read only",
   "goal": "A new check helps and does not stand in the way",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 44 checks never ran or proved less than they said, 35 refused right work, 29 shared scripts stopped on a valid case",
     "Before a release each changed tool runs on all projects of the live index, read only; what changes for each is in the release notes",
     "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
     "The run changes nothing in a project: its files, its Git state and its installs are the same afterwards, and a project that cannot be read is named and never counted as fine. Test: tools/test-try-release.mjs",
     "2026-12-30, built on coding/f-173-t50-65e5608f: tools/try-release.mjs (npm run try:release) reads the projects from the live index, copies origin/main of each into a temporary folder and runs the check scripts that a changed tool reaches, before and after the release. The copy has no network, no home folder and no secret of the session; every file of the project is compared afterwards. docs/agents/releasing.md says it. Changed tools that no check script starts (the lander, the guard) are named as not tried, because they act. Test: tools/test-try-release.mjs. Not done here: the first run on the real projects, by whoever makes the next release, because a job reads neither the live index nor the other checkouts; and the approval of docs/agents/releasing.md by an independent reader",
-    "2026-12-30, joined in 18.5.0: fetch gets no answer in a try-out, and the public changelog gets numbers, never the name of a private project. Test: tools/test-try-release.mjs. Left: CI"
+    "2026-12-30, joined in 18.5.0: fetch gets no answer in a try-out, and the public changelog gets numbers, never the name of a private project. Test: tools/test-try-release.mjs. Left: CI",
+    "2026-12-31, verified on main by a reader who did not build it: the trial ran before 18.5.0 (F-173-T72, CHANGELOG.md), and once more on this day: 10 projects were tried, and the two that other sessions changed meanwhile were named and not counted as fine; the failing test 33683634 stands before ecdfd98b; the independent reading of 18.5.0 approved the release with docs/agents/releasing.md (commit 6a0cc0847), so both open points of the note of #809 are answered. CI: green for project-harness #807 at 6a0cc0847, run 52861898801 (job check, which runs tools/test-try-release.mjs); merged as 292432e34 and released in 18.5.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -42,7 +43,7 @@
   "effort": {
     "size": "medium",
     "estimate": "0 h left",
-    "basis": "Split on 2026-12-30: 5 h were estimated for the whole step, 1.5 h are for this part. Not a measurement.",
+    "basis": "Split on 2026-12-30: 5 h were estimated for the whole step, 1.5 h are for this part. Not a measurement. Closed 2026-12-31. No actual: built in one release with other steps, not measured apart.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 5,
@@ -65,6 +66,10 @@
     {
       "pr": 809,
       "note": "opened by NERV from coding/f-173-t50-20204df0"
+    },
+    {
+      "pr": 818,
+      "note": "verified on main and closed"
     }
   ],
   "areas": [
