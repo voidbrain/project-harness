@@ -42,6 +42,8 @@
     "docs/agents/maintenance.md": "core/docs/agents/maintenance.md",
     "tools/maintenance.mjs": "core/tools/maintenance.mjs",
     ".github/workflows/maintenance.yml": "core/.github/workflows/maintenance.yml",
+    ".github/workflows/other-day.yml": "core/.github/workflows/other-day.yml",
+    "tools/other-day.mjs": "core/tools/other-day.mjs",
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml",
     ".github/dependabot.yml": "core/.github/dependabot.yml",
     "tools/check-audits.mjs": "core/tools/check-audits.mjs",
@@ -53,6 +55,7 @@
     "tools/inside-only.mjs": "core/tools/inside-only.mjs",
     "tools/job-folder.mjs": "core/tools/job-folder.mjs",
     "tools/repair-lines.mjs": "core/tools/repair-lines.mjs",
+    "tools/cut-lists.mjs": "core/tools/cut-lists.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/check-switches.mjs": "core/tools/check-switches.mjs",
     "tools/tighter.mjs": "core/tools/tighter.mjs",
@@ -61,6 +64,7 @@
     "tools/check-unused.mjs": "core/tools/check-unused.mjs",
     "tools/landing-service.mjs": "core/tools/landing-service.mjs",
     "tools/left-processes.mjs": "core/tools/left-processes.mjs",
+    "tools/nothing-left.mjs": "core/tools/nothing-left.mjs",
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
     "tools/check-instructions.mjs": "core/tools/check-instructions.mjs",
     "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
@@ -68,6 +72,7 @@
     "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
     "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
+    "tools/check-fast.mjs": "core/tools/check-fast.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
     "tools/harness-files.json": "core/tools/harness-files.json",
     "docs/agents/change-impact.md": "core/docs/agents/change-impact.md",
@@ -85,6 +90,7 @@
     "tools/finished-steps.mjs": "core/tools/finished-steps.mjs",
     "tools/work-items.mjs": "core/tools/work-items.mjs",
     "tools/new.mjs": "core/tools/new.mjs",
+    "tools/brief-rules.mjs": "core/tools/brief-rules.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
     "tools/overlap.mjs": "core/tools/overlap.mjs",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",
@@ -227,10 +233,18 @@
   "sourceSize": {
     "maxLines": 600
   },
+  "checkFast": {
+    "notHere": {
+      "check:pr-record": "It reads the number of the pull request, which only CI has.",
+      "check:freshness": "It reads GitHub's runs and branches, and names what the day made due; the session start runs it.",
+      "check:audits": "Only the event of a CI run tells it that a change is judged, not the day; the session start asks for a due audit."
+    }
+  },
   "mainWorkflows": [
     "backlog-views.yml",
     "ci.yml",
-    "maintenance.yml"
+    "maintenance.yml",
+    "other-day.yml"
   ],
   "reviews": {
     "token": {

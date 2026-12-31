@@ -1,3 +1,6 @@
+// F-173-T62: such a PR has no round of its own while it is in a train, and the lander says where each PR stands: at the
+// end of this file. Code waits for its own checks, also when it is approved: check:pr-record is asked there, not of a train.
+// F-174-T09: a step that is closed, and a B- step that is finished, waits for its own checks.
 // F-173-T45: a PR that changes only records joins the next train before its own checks have passed; the train's run is its
 // check (core/tools/landing-service.mjs chooses, merge-when-green.mjs lands). The fixture is that of the train tests; the
 // approval a project's own service gives is in test-merge-check.mjs. Run with: npm run test:tools.
@@ -105,8 +108,9 @@ test('merge-when-green: a changed step joins unchecked when only what is allowed
   const was = { ...step(1), status: 'planned', acceptance: ['It is built'], prs: [{ pr: 1, note: 'recorded' }] };
   const prs = [...was.prs, { pr: 8, note: 'recorded' }];
   for (const [now, joins] of [
-    [{ ...was, status: 'closed', prs }, true],
-    [{ ...was, status: 'closed', prs, acceptance: ['It is half built'] }, false],
+    [{ ...was, status: 'implemented', prs }, true],
+    [{ ...was, status: 'implemented', prs, acceptance: ['It is half built'] }, false],
+    [{ ...was, status: 'closed', prs }, false],
   ]) {
     const branches = { 7: note(7), 8: { [path]: now } };
     const f = setup(t, branches, { files: { [path]: was } });
@@ -171,7 +175,7 @@ test('the allowed changes of a step, a review date of a record and a new note ar
   const line = "2026-12-30, built and tested; the lander's run is the check.";
   for (const change of [
     {},
-    { status: 'closed' },
+    { status: 'implemented' },
     { prs: base.prs, history: [{ date: '2026-12-30', text: 'landed', train: 7 }] },
     { effort: { ...base.effort, agentHours: 0, estimate: '0 h left' } },
     { acceptance: [...base.acceptance, line] },
@@ -184,6 +188,18 @@ test('the allowed changes of a step, a review date of a record and a new note ar
   assert.equal(at({ reviewed: '2026-12-30' }), true);
   for (const change of [{ title: 'Another' }, { priority: 'P3' }, { reviewed: 'never' }, { status: 'closed' }])
     assert.equal(at(change), false, JSON.stringify(change));
+});
+
+test('a step that is closed waits for its own checks, and so does a B- step that is finished (F-174-T09)', () => {
+  assert.equal(step7({ status: 'closed' }), false);
+  // what a closed step gains later is a record as before
+  const shut = { ...base, status: 'closed' };
+  assert.equal(plain(changed(TASK, shut, { ...shut, prs })), true);
+  // check:pr-record asks the pull request of a repair for its eight lines, and it does not ask a train (F-173-T55)
+  const bug = { ...base, id: 'B-001-T01' };
+  const repair = (status) => plain(changed('docs/work/tasks/B-001-T01.json', bug, { ...bug, prs, status }));
+  for (const status of ['implemented', 'verified', 'closed']) assert.equal(repair(status), false, status);
+  assert.equal(repair('ready'), true);
 });
 
 test('an acceptance line deleted waits for its own checks', () => {
@@ -289,9 +305,9 @@ test('what GitHub does not show whole, moves, deletes or leaves without its numb
   ])
     assert.equal(plain(one), false, JSON.stringify(one));
   for (const more of [{ patch: undefined }, { deletions: 9 }, { previous_filename: 'docs/work/tasks/F-001-T02.json' }])
-    assert.equal(step7({ status: 'closed' }, more), false, JSON.stringify(more));
+    assert.equal(step7({ status: 'implemented' }, more), false, JSON.stringify(more));
   // where check:pr-record would not find it: no entry added, or only a sentence with the number
-  assert.equal(step7({ prs: base.prs, status: 'closed' }), false);
+  assert.equal(step7({ prs: base.prs, status: 'implemented' }), false);
   assert.equal(step7({ prs: base.prs, ...{ acceptance: [...base.acceptance, '2026-12-30, built in #7'] } }), false);
   assert.throws(() =>
     plainRecords(() => {
@@ -328,4 +344,89 @@ test('merge-when-green: a check of its own that fails, or a review that asks for
     assert.equal(f.saved().prs[8].state, 'OPEN');
     assert.ok(!f.log().includes('merge 101'), f.log().join());
   }
+});
+
+// ------------------------------------------------------------------------------------------------ F-173-T62
+const run = (pr, more = {}) => ({ pr, status: 'queued', jobs: ['queued'], ...more });
+/** Where the lander said that a PR stands, in order. */
+const stood = (out, n) => [...out.matchAll(new RegExp(`^#${n} stands: (.*)$`, 'gm'))].map((m) => m[1]);
+
+test('merge-when-green: a run of its own that had not begun is withdrawn when its PR is in a train; one that began goes on', (t) => {
+  for (const eight of [
+    { status: 'in_progress', jobs: ['in_progress'] },
+    { status: 'queued', jobs: ['completed', 'queued'] },
+  ]) {
+    const f = setup(t, records);
+    f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting) }, [], [], {
+      files: listed(records),
+      runs: { 71: run(7), 81: run(8, eight) },
+    });
+    const r = f.run(['7', '8'], f.dir, 20000);
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(f.log(), ['create 101 train/7-8 Merge train: #7, #8', 'cancel 71', 'merge 101']);
+    for (const n of [7, 8]) assert.deepEqual(stood(r.out, n), ['in train #101', 'merged in train #101']);
+  }
+});
+
+test('merge-when-green: a run that another PR on the same commit shares goes on', (t) => {
+  const f = setup(t, records);
+  f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting) }, [], [], {
+    files: listed(records),
+    runs: { 71: run(7, { also: [9] }), 81: run(8) },
+  });
+  const r = f.run(['7', '8'], f.dir, 20000);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(
+    f.log().filter((l) => l.startsWith('cancel')),
+    ['cancel 81'],
+  );
+});
+
+test('merge-when-green: after a failed train a withdrawn run starts again, and only its own green check merges the PR', (t) => {
+  const f = setup(t, records);
+  f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting) }, [8], [], {
+    files: listed(records),
+    runs: { 71: run(7), 81: run(8, { again: 'FAILURE' }) },
+  });
+  const r = f.run(['7', '8'], f.dir, 30000);
+  assert.equal(r.code, 3, r.out);
+  assert.deepEqual(f.log(), [
+    'create 101 train/7-8 Merge train: #7, #8',
+    'cancel 71',
+    'cancel 81',
+    'close 101 --delete-branch --repo octocat/hello-world',
+    'rerun 71',
+    'merge 7',
+    'rerun 81',
+  ]);
+  assert.equal(stood(r.out, 7).at(-1), 'merged');
+  assert.equal(stood(r.out, 8).at(-1), 'back to its owner: a check failed');
+});
+
+test('merge-when-green: a lander that ends without merging a PR starts its withdrawn run again, but none of an old head', (t) => {
+  const f = setup(t, records);
+  f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting) }, [], [], {
+    files: listed(records),
+    runs: { 71: run(7), 81: run(8) },
+    turn: { 8: [2, { headRefOid: 'b'.repeat(40) }] },
+  });
+  const r = f.run(['7', '8'], f.dir, 20000);
+  assert.equal(r.code, 6, r.out);
+  assert.deepEqual(
+    f.log().filter((l) => /^(rerun|merge)/.test(l)),
+    ['rerun 71'],
+  );
+  assert.match(stood(r.out, 7).at(-1), /^back to its owner: the lander ended before it landed \(exit 6\)/);
+  assert.equal(stood(r.out, 8).at(-1), 'back to its owner: it changed during the train');
+});
+
+test('merge-when-green: approved code still waits for its own checks: a train is not asked what check:pr-record asks', (t) => {
+  const code = { 7: { ...note(7), 'a.mjs': 'seven\n' }, 8: { ...note(8), 'b.mjs': 'eight\n' } };
+  const f = setup(t, code);
+  const eight = f.pr(8, { ...waiting, reviewDecision: 'APPROVED' });
+  f.state({ 7: f.pr(7), 8: eight }, [], [], { files: listed(code), runs: { 81: run(8) } });
+  const r = f.run(['7', '8'], f.dir, 4000);
+  assert.ok(!f.log().some((l) => /cancel|train/.test(l)), r.out);
+  assert.equal(f.saved().prs[8].state, 'OPEN');
+  assert.equal(stood(r.out, 8)[0], 'waits: for its own checks');
 });

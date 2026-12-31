@@ -53,6 +53,17 @@ test('the night script puts its work copy in the job folder: the default, then t
   assert.ok(!text.includes('.worktrees'));
 });
 
+test('the log of a night run stands in the job folder unless --log names one', (t) => {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), 'job setting ')));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const root = join(base, 'app');
+  mkdirSync(root);
+  const text = night(nightArgs(root));
+  assert.ok(text.includes(`LOG="${join(base, 'jobs', 'app')}/night-night-01.log"`));
+  assert.ok(text.indexOf('mkdir -p "$(dirname "$LOG")"') < text.indexOf('log "night night-01: queued"'));
+  assert.ok(night([...nightArgs(root), '--log', 'my.log']).includes(`LOG='my.log'`));
+});
+
 test('the sweep knows a job only in the job folder', (t) => {
   const { base, root, home, git } = project(t);
   const out = () => {
