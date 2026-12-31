@@ -13,6 +13,7 @@
 // `slowClose`: closing a PR takes two seconds, and is logged when it begins.
 // `runs` (run → { pr, status, jobs: [status], again }): the PRs' own CI runs; a cancelled one leaves a cancelled check on
 // its PR, and one started again leaves the check `again` (green when unset).
+// `mainChecks` (commit → { check: conclusion, null while it runs }): the checks GitHub has for a commit of main (F-174-T08).
 // `churn` (PR → views) gives a PR a new head with running checks at each view, then green ones after that many (B-184).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -171,11 +172,16 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   const sha = a[1].split('/').pop(), p = Object.values(st.prs).find((x) => x.headRefOid === sha);
   const parents = p && p.updatedFrom ? [p.updatedFrom, st.forge?.second ?? p.updatedBase] : [st.other ?? 'f'.repeat(40)];
   console.log(JSON.stringify({ sha, parents: parents.map((x) => ({ sha: x })), committer: { login: st.forge?.login ?? 'web-flow' } }));
+} else if (a[0] === 'api' && /\\/commits\\/\\w+\\/check-runs/.test(a[1])) {
+  if (!st.mainChecks) { process.stderr.write('HTTP 502: Bad Gateway'); process.exit(1); }
+  const own = Object.entries(st.mainChecks[/commits\\/(\\w+)/.exec(a[1])[1]] ?? {});
+  console.log(JSON.stringify({ total_count: own.length, check_runs: own.map(([name, conclusion]) => ({ name, conclusion, status: conclusion ? 'completed' : 'in_progress' })) }));
 } else if (a[0] === 'api') {
   const sha = a[1].split('...').pop();
-  let behind = 0;
+  let behind = 0, base;
+  try { base = rgit('merge-base', 'refs/heads/main', sha); } catch { /* an updated head in this fake is no commit */ }
   if (!sha.startsWith('u')) try { rgit('merge-base', '--is-ancestor', 'refs/heads/main', sha); } catch { behind = 1; }
-  console.log(JSON.stringify({ behind_by: behind, base_commit: { sha: rgit('rev-parse', 'refs/heads/main') } }));
+  console.log(JSON.stringify({ behind_by: behind, base_commit: { sha: rgit('rev-parse', 'refs/heads/main') }, merge_base_commit: { sha: base } }));
 } else if (a[1] === 'create') {
   const n = String(101 + trains() + (st.race ? 1 : 0));
   const members = opt('--head').split('/')[1].split('-').map(Number);
