@@ -68,8 +68,11 @@ export function readRepairLines(text, labels = LABELS, asks = ASKS) {
 // F-173-T58: what a record closes with. The words of a merge, a release and a green run say nothing about the fault
 const MERGED =
   /\b(?:merged?|merges|landed|released?|pull request|PR|train|commit|branch|main|CI|checks?|tests?|suite|runs?|green|passed|closed|all|and|as|at|by|in|is|it|its|of|on|the|to|was|were|with)\b|\b[0-9a-f]{7,40}\b/gi;
+const TO_COME =
+  /\bnot (?:yet\b|(?:been )?(?:seen|shown|proven|tried|looked at)[\s,]+(?:so far|yet)\b)|\b(?:still|yet) to (?:be|see|show|come|do)\b/i;
 const CLOSING = {
   'Proof seen': [
+    [{ test: (line) => !TO_COME.test(line) }, 'what was seen: this one says that it is not there yet'],
     [/\b20\d\d-\d\d-\d\d\b/, 'the day it was seen (YYYY-MM-DD)'],
     [
       { test: (line) => (line.replace(MERGED, ' ').match(/\p{L}{2,}/gu) ?? []).length >= 3 },

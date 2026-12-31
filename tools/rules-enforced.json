@@ -3449,7 +3449,7 @@
       "by": "judgement",
       "who": "the independent reviewer of the pull request"
     },
-    "07af88b4": {
+    "e97e3a7f": {
       "rule": "`check:pr-record` refuses a PR without the eight lines, in its description, its ",
       "by": "check",
       "check": "tools/check-pr-record.mjs",
@@ -3463,7 +3463,7 @@
       "rest": "whether a repair without a pull request left its note",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "4b49f879": {
+    "b23314db": {
       "rule": "- **Built and never reached.** `check:unused` also names a route that no page or",
       "by": "check",
       "check": "tools/check-unused.mjs"

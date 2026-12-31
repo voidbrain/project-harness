@@ -91,9 +91,15 @@ const FINISHED = ['implemented', 'done', 'verified', 'closed'];
 /**
  * F-173-T26: what a pull request says about itself. `said`: its body, its commit messages and what its records say, so
  * a push repairs a missing line. `changed`: [{ path, lines }]; `reconciles`: it moves the project to another release.
+ * `finishesB`: it ends a repair; `known`: what the records of the steps it finishes said before. A copy of this file
+ * that does not work these two out took half of the change, and is refused.
  */
-export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB = false }) {
-  const problems = [];
+export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB, known }) {
+  const problems = Object.entries({ finishesB, known })
+    .filter(([, value]) => value === undefined)
+    .map(
+      ([name]) => `It is not worked out here: ${name}. Take change() and finishedBugs() of check-pr-record.mjs too.`,
+    );
   const main = stamp.defaultBranch ?? 'main',
     template = stamp.template?.path === '.',
     text = `${pull.body ?? ''}\n${said}`;
@@ -127,7 +133,7 @@ export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB
     if (none && finishesB)
       problems.push('It finishes a B- step, which is a repair: answer the eight lines, not "No repair:".');
     else if (!none) {
-      const { problems: missing } = readRepairLines(text);
+      const { problems: missing } = readRepairLines(`${text}\n${known ?? ''}`);
       if (missing.length)
         problems.push(
           `A repair answers the eight lines (docs/agents/repairs.md), or says "No repair: <what it is>" when it repairs nothing: ${missing.join('; ')}.`,
@@ -147,7 +153,20 @@ const plain = (line) => {
   }
 };
 
-/** The B- steps that the branch finishes: whether each was built, and what it, its record and their notes say. */
+/** The lines that a change adds under these paths; one that only moved, or got a comma, is not new. */
+function added(git, from, to, paths) {
+  const lines = (git('diff', '--unified=0', '--no-renames', from, to, '--', ...paths) ?? '').split('\n');
+  const of = (sign) =>
+    lines.filter((l) => l[0] === sign && !l.startsWith(sign.repeat(3))).map((l) => plain(l.slice(1)));
+  const gone = new Set(of('-'));
+  return of('+')
+    .filter((l) => !gone.has(l))
+    .map(apart)
+    .join('\n');
+}
+
+/** The B- steps that the branch finishes: whether each was finished before, whether it closes, and what it, its record and
+ * their notes say (`text`) and gained in this change (`adds`). */
 function finishedBugs(git, from, to, notes) {
   const step = (at, path) => {
     try {
@@ -160,9 +179,9 @@ function finishedBugs(git, from, to, notes) {
   return changed
     .split('\n')
     .filter(Boolean)
-    .map((path) => [step(from, path), step(to, path)])
+    .map((path) => [step(from, path), step(to, path), path])
     .filter(([was, is]) => was.status !== is.status && FINISHED.includes(is.status))
-    .map(([was, is]) => {
+    .map(([was, is, path]) => {
       const lists = ['acceptance', 'evidence', 'history'].flatMap((k) => (Array.isArray(is[k]) ? is[k] : []));
       const own = [join(notes, is.parent ?? ''), join(notes, '..', 'records', `${is.parent}.md`)];
       const files = (is.parent && git('ls-tree', '-r', '--name-only', to, '--', ...own)) || '';
@@ -171,8 +190,8 @@ function finishedBugs(git, from, to, notes) {
         .filter(Boolean)
         .map((file) => git('show', `${to}:${file}`));
       const text = [...lists.map((e) => apart(String(e?.text ?? e))), ...said].join('\n');
-      const before = FINISHED.includes(was.status);
-      return { before, built: is.status !== 'closed' || before, text };
+      const adds = added(git, from, to, [path, ...(is.parent ? own : [])]);
+      return { before: FINISHED.includes(was.status), closes: is.status === 'closed', text, adds };
     });
 }
 
@@ -194,16 +213,8 @@ function change(root, base, head) {
     .filter(Boolean)
     .map((l) => l.split('\t'))
     .map(([more, less, path]) => ({ path, lines: (Number(more) || 0) + (Number(less) || 0) }));
-  const added = git('diff', '--unified=0', from, to, '--', 'docs/work') ?? '';
   const bugs = finishedBugs(git, from, to, notesFolder(''));
-  const said = [
-    git('log', '--format=%B', `${from}..${to}`),
-    ...added
-      .split('\n')
-      .filter((l) => /^\+(?!\+\+)/.test(l))
-      .map((l) => apart(plain(l.slice(1)))),
-    ...bugs.map((b) => b.text),
-  ].join('\n');
+  const said = [git('log', '--format=%B', `${from}..${to}`), added(git, from, to, ['docs/work'])].join('\n');
   const records = changed.every((c) => RECORDS_ONLY.test(c.path));
   const version = (text) => {
     try {
@@ -216,9 +227,10 @@ function change(root, base, head) {
   return {
     changed,
     said,
-    // one that was never built, and says in its record why it ends, is none; one that was finished before was asked then,
-    // so a change of records only that closes it (a daily sweep) is not asked again
-    finishesB: bugs.some((b) => (b.built ? !(records && b.before) : !NO_REPAIR.test(b.text))),
+    known: bugs.map((b) => b.text).join('\n'),
+    // a change of records only repairs nothing itself: a step that was finished before was asked then (a daily sweep
+    // closes it), and one that was never built says why it closes, in this change. With code beside it, it is a repair
+    finishesB: bugs.some((b) => !(records && (b.before || (b.closes && NO_REPAIR.test(b.adds))))),
     reconciles: was !== undefined && was !== version(git('show', `${to}:.harness.json`)),
   };
 }

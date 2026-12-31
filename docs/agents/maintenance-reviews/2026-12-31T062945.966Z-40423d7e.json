@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-31T06:29:45.966Z",
+  "inputs": {
+    "core/tools/check-freshness.mjs": "a074165a9ec47c5ceeca7eb849e9eeecfec9033797b14a16addcb98836547f38",
+    "docs/agents/change-impact.md": "44aec54a6d40439aa4e3a854812ddd4877be02586cda0bd776e370b4ba94a8ef"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/change-impact.md",
+      "evidence": "The page says that the search for routes has met invented projects only (F-173-T76). Test: tools/test-never-reached.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/check-freshness.mjs",
+      "evidence": "A main workflow is late by its own schedule, one without a schedule after a day (F-173-T66). Test: tools/test-due.mjs"
+    }
+  ]
+}

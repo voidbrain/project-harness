@@ -228,7 +228,9 @@ export const ownRounds = ({ gh, repo, runJobs, outcome, patient, sleep }) => {
     if (!m.unchecked) return;
     try {
       const { workflow_runs: runs = [] } = JSON.parse(gh('api', `${at}?head_sha=${m.headRefOid}&per_page=100`));
-      for (const { id, event, status } of runs) {
+      for (const { id, event, status, pull_requests: prs } of runs) {
+        // a run of another PR on the same commit, or one that GitHub gives to no PR, is not this member's to withdraw
+        if (!prs?.length || prs.some((p) => p.number !== Number(m.n))) continue;
         // a run between two of its jobs reads queued too: only its jobs say that none began
         if (event !== 'pull_request' || !notBegun(status) || !runJobs(id).every((j) => notBegun(j.status))) continue;
         gh('api', `${at}/${id}/cancel`, '-X', 'POST');
