@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.1, 2026-12-31
+
+- **The name of a font file is no hand-built look** (B-238): `check:conventions` counted the `font-family` line of an `@font-face` rule, which draws nothing. It is let through there and nowhere else. An Angular project copies `tools/check-conventions.mjs`, every project `tools/harness-files.json`; one that has such a rule in its own styles then runs `node tools/check-conventions.mjs --baseline` once and commits the lower list, or the check is red. Of the 8 projects with such a list one has that rule: its count goes from 2 to 1. `npm run try:release` could not try this check on any project, because its copies have no installed packages.
+- **The upgrade page of 18.6.0 says four things it left out**: the line for the style guide, that the count of hand-built interface goes down at this upgrade too, that a maintenance review is needed, and what to do when the weekly tests need more than the Node packages.
+- Upgrade notes: [upgrades/18-6.md](docs/apply/upgrades/18-6.md), "18.6.1". Skills to re-read: none; no published skill changed. Patch.
+
 ## 18.6.0, 2026-12-31
 
 Every project copies the changed files and six new ones, takes one line of `AGENTS.md` and one paragraph of `docs/backlog/closure.md`, completes its `check:fast`, and adds `other-day.yml` to `mainWorkflows`. From then on every pull request answers the eight lines of a repair or says `No repair: <what it is>`.

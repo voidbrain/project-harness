@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 107.75 h across 90 open steps of 10 features and 8 other records. Generated from the task files.
+**Remaining effort:** 112.25 h across 94 open steps of 10 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -164,7 +164,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 9.25 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 13.75 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-174-T01 — A comment excuses a dropped error only when it speaks of the failure (Planned).
 
@@ -189,7 +189,10 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-174-t09"></a>F-174-T09 — What AGENTS says about a merge and what the lander does agree | 0.75 h | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #827 recorded; PR #830 joined in 18.6.0 |
 | 🟢 Small | <a id="f-174-t10"></a>F-174-T10 — A Python test run by marker proves nothing about the tests it leaves out | — | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #830 joined in 18.6.0 |
 | 🟡 Medium | <a id="f-174-t11"></a>F-174-T11 — The findings of the first run on another day are judged one by one | — | 0 h | 1.5 h | Planned | rules-enforced | — |
-| 🟣 Very large | **Total** | 1.75 h (2 of 11 steps) | 0 h (0 of 11 steps recorded) | 9.25 h | 0 of 11 completed | | |
+| 🟡 Medium | <a id="f-174-t15"></a>F-174-T15 — A project with one or two hand-built parts left says honestly at an upgrade why none goes | — | 0 h | 1.5 h | Planned | rules-enforced | — |
+| 🟡 Medium | <a id="f-174-t16"></a>F-174-T16 — The weekly run on another day has a place for a setup step | — | 0 h | 1.5 h | Planned | rules-enforced | — |
+| 🟡 Medium | <a id="f-174-t17"></a>F-174-T17 — new note and work:pr work on a record that is still Markdown | — | 0 h | 1.5 h | Planned | rules-enforced | — |
+| 🟣 Very large | **Total** | 1.75 h (2 of 14 steps) | 0 h (0 of 14 steps recorded) | 13.75 h | 0 of 14 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -926,6 +929,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-30 |
 | Verification | Pending |
 | Reviewed | 2026-12-30 |
+
+</details>
+
+---
+
+### <a id="b-238"></a>[🐞 B-238](#top)
+
+**check:conventions counts the font file that @font-face names as a hand-built look**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-238-T01 — The font-family of an @font-face rule is not counted (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | In a project with the shared UI library, the font-family line of an @font-face rule counts as one hand-built look. That line names a font file; it draws nothing. A project whose last items are such lines cannot lower its count, and check:freshness then refuses its upgrade. |
+| **Reproduce** | Put one @font-face rule with font-family and src in src/styles.css and run node tools/check-conventions.mjs: 1 hand-built look. |
+| **Check** | The rule is not counted; font-family in any other rule still is. Test: tools/test-hand-built-parts.mjs, committed failing first. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-238-t01"></a>B-238-T01 — The font-family of an @font-face rule is not counted (failing test first) | — | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #840 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-238.md) · [Notes](work/notes/B-238/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-238-T01: PR #840 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
 
 </details>
 

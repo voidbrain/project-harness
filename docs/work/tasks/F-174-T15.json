@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-174-T15",
+  "parent": "F-174",
+  "title": "A project with one or two hand-built parts left says honestly at an upgrade why none goes",
+  "goal": "A project whose last hand-built parts no shared part replaces has a true answer, and the count still goes down everywhere else",
+  "status": "planned",
+  "acceptance": [
+    "Such a project names, for each part left, the part that is missing in Bricks and the Bricks step that builds it; the form is decided with the owner before it is built, and the rule that the count goes down at an upgrade is not loosened",
+    "A step that is closed, or that does not exist, is no answer: once the Bricks part is there, the count must go down",
+    "Decided together with F-174-T05, which asks when a lower count is asked for at all",
+    "First case: an app header with a page title and a language switch (FPVBuddy F-117-T23)",
+    "Test in tools/test-hand-built-parts.mjs, committed failing first; docs/apply/reconcile.md says it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular/tools/check-conventions.mjs",
+    "core/tools/check-freshness.mjs",
+    "docs/apply/reconcile.md",
+    "tools/test-hand-built-parts.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
