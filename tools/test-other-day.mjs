@@ -78,6 +78,23 @@ test('a test that holds a home folder fails in another one', () => {
   assert.equal(run(dir, { home: home(false) }).ok, false);
 });
 
+test('on another day the clock is still a whole Date: called without new, compared, and read from a text', () => {
+  const dir = made({
+    'shop.test.mjs': suite(
+      `test('a shop', () => {
+  const now = new Date();
+  assert.ok(now instanceof Date && now.constructor === Date && Math.abs(now - Date.now()) < 1000);
+  assert.equal(typeof Date(), 'string');
+  assert.equal(new Date('2001-02-03T00:00:00Z').getTime(), Date.UTC(2001, 1, 3));
+  assert.equal(Date.parse('2001-02-03T00:00:00Z'), Date.UTC(2001, 1, 3));
+  class Day extends Date {}
+  assert.ok(new Day() instanceof Day && new Day() - Date.now() < 1000);
+});`,
+    ),
+  });
+  assert.equal(run(dir, { days: 40 }).output, '');
+});
+
 test('the command line runs the command of the project with the plan it is given', () => {
   const dir = made({
     'shop.test.mjs': suite(`test('a shop', () => {\n  assert.equal(new Date().getFullYear(), 2001);\n});`),
