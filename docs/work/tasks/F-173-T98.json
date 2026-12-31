@@ -42,6 +42,10 @@
     {
       "pr": 807,
       "note": "built in 18.5.0"
+    },
+    {
+      "pr": 818,
+      "note": "verified on main and closed"
     }
   ],
   "areas": [
