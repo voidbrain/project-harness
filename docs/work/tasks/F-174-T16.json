@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-174-T16",
+  "parent": "F-174",
+  "title": "The weekly run on another day has a place for a setup step",
+  "goal": "A project whose unit tests need more than the Node packages runs them in other-day.yml without a workaround",
+  "status": "planned",
+  "acceptance": [
+    "A setting beside otherDay.command names what runs first, such as the install of the locked Python packages; other-day.yml stays the same file in every project",
+    "The setup runs on the ordinary clock; only the tests run on the other day",
+    "A setup that fails is named as such, and not as a finding of the tests",
+    "Test in tools/test-other-day.mjs, committed failing first; the upgrade page and the page of the setting say it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/.github/workflows/other-day.yml",
+    "core/tools/other-day.mjs",
+    "docs/apply/upgrades",
+    "tools/test-other-day.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
