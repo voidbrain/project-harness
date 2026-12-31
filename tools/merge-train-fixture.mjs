@@ -11,6 +11,8 @@
 // (PR → changed files, as GitHub lists them) what a PR changes (B-206).
 // `gone`: a file that goes when a train opens.
 // `slowClose`: closing a PR takes two seconds, and is logged when it begins.
+// `runs` (run → { pr, status, jobs: [status], again }): the PRs' own CI runs; a cancelled one leaves a cancelled check on
+// its PR, and one started again leaves the check `again` (green when unset).
 // `churn` (PR → views) gives a PR a new head with running checks at each view, then green ones after that many (B-184).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -132,6 +134,20 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
 } else if (a[0] === 'api' && a[1].includes('/contents/docs/')) {
   const [, path, sha] = /contents\\/(.*)\\?ref=(\\w+)$/.exec(a[1]);
   console.log(JSON.stringify({ encoding: 'base64', content: execFileSync('git', ['--git-dir', remote, 'show', sha + ':' + path]).toString('base64') }));
+} else if (a[0] === 'api' && /\\/actions\\/runs\\?head_sha=/.test(a[1])) {
+  const sha = /head_sha=(\\w+)/.exec(a[1])[1];
+  const own = Object.entries(st.runs ?? {}).filter(([, r]) => st.prs[r.pr].headRefOid === sha);
+  console.log(JSON.stringify({ workflow_runs: own.map(([id, r]) => ({ id: Number(id), event: 'pull_request', status: r.status })) }));
+} else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+\\/jobs/.test(a[1])) {
+  const jobs = st.runs[/runs\\/(\\d+)/.exec(a[1])[1]].jobs.map((status, id) => ({ id, status }));
+  console.log(JSON.stringify({ jobs, total_count: jobs.length }));
+} else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+\\/(cancel|rerun)$/.test(a[1])) {
+  const [, id, what] = /(\\d+)\\/(\\w+)$/.exec(a[1]), r = st.runs[id];
+  log(what + ' ' + id);
+  const conclusion = what === 'cancel' ? 'CANCELLED' : (r.again ?? 'SUCCESS');
+  r.status = 'completed';
+  st.prs[r.pr].statusCheckRollup = [{ name: 'check', status: 'COMPLETED', conclusion, detailsUrl: 'https://github.com/octocat/hello-world/actions/runs/' + id + '/job/1' }];
+  save();
 } else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+$/.test(a[1])) {
   // run 5 is CI's; any other is another workflow's; run 9 cannot be read
   const id = a[1].split('/').pop();

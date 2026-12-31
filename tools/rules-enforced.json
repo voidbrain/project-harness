@@ -195,6 +195,11 @@
       "by": "text",
       "why": "Introductory explanation of the procedure discovery index's role and its relationship to AGENTS.md and authoritative procedures."
     },
+    "16748937": {
+      "rule": "Agents build in parallel; they land one at a time: each merge puts every other",
+      "by": "text",
+      "why": "Rationale and historical incident explaining why parallel PRs land sequentially instead of simultaneously."
+    },
     "18348359": {
       "rule": "For each material choice record:",
       "by": "text",
@@ -944,11 +949,6 @@
       "by": "text",
       "why": "Navigation note stating when to read the page and where it was moved from."
     },
-    "720e137c": {
-      "rule": "Agents build in parallel; they land one at a time. Landing several PRs at once m",
-      "by": "text",
-      "why": "Rationale and historical incident explaining why parallel PRs land sequentially instead of simultaneously."
-    },
     "7a9fec09": {
       "rule": "- **Each worktree installs its own dependencies.** Run `npm run deps:install` (`",
       "by": "check",
@@ -961,7 +961,7 @@
       "rest": "whether a waiting pull request is left to the lander, and whether the fast checks ran before the push",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "e8f0e199": {
+    "34de4545": {
       "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
       "by": "check",
       "check": "tools/merge-when-green.mjs",
@@ -3344,7 +3344,7 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "66247c9f": {
+    "93c6456e": {
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"

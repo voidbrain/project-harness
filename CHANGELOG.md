@@ -11,6 +11,8 @@ Versioning: **major** when a project must change its own files to keep passing (
 Every project copies `tools/nothing-left.mjs` (new) and `docs/agents/parallel-work-tasks.md`. Nothing else changes.
 
 - **After a whole test run nothing of it is left** (F-173-T68): `tools/nothing-left.mjs` names the folder, the server and the headless browser a run left; `docs/agents/parallel-work-tasks.md` says it. No check runs it yet.
+- **A pull request in a train has no round of its own** (F-173-T62). The lander withdraws a run of a member that had not begun, and starts it again when the pull request does not merge; a run that began goes on. Code joins a train before its own checks have passed once its reader approved it (approved on GitHub, or a yes of landing.mergeCheck), with nothing beside it but the changes a record may make. The lander says where each pull request stands, one line whenever that changes: it waits, in which train, merged, or back to its owner with the reason. Tried against a stand-in for GitHub only.
+- Upgrade notes: [upgrades/18-5.md](docs/apply/upgrades/18-5.md), "18.6.0". Skills to re-read: none. Minor.
 
 ## 18.5.0, 2026-12-30
 
