@@ -68,6 +68,7 @@
     "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
     "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
+    "tools/check-fast.mjs": "core/tools/check-fast.mjs",
     "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
     "tools/harness-files.json": "core/tools/harness-files.json",
@@ -120,6 +121,13 @@
   "forked": {},
   "sourceSize": {
     "maxLines": 600
+  },
+  "checkFast": {
+    "notHere": {
+      "check:pr-record": "It reads the number of the pull request, which only CI has.",
+      "check:freshness": "It reads GitHub's runs and branches, and names what the day made due; the session start runs it.",
+      "check:audits": "Only the event of a CI run tells it that a change is judged, not the day; the session start asks for a due audit."
+    }
   },
   "private": {
     "places": [

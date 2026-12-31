@@ -149,6 +149,8 @@ jobs:
         run: npm run check:switches
       - name: No export or file that nothing uses (F-173)
         run: npm run check:unused
+      - name: check:fast runs every light check of this workflow (F-173)
+        run: npm run check:fast-parts
 
       - name: Main's version is tagged within a day; no branch from a stale clone (F-173)
         run: npm run check:release
