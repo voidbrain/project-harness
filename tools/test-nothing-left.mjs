@@ -68,6 +68,11 @@ test('the command line: exit 1 and the names when a folder is left, 0 when none 
     assert.equal(dirty.status, 1);
     assert.match(dirty.stdout, /run-folder/);
     rmSync(leftover, { recursive: true });
+    // started in the project itself, as CI does, neither tool names the program it asks
+    for (const name of ['nothing-left.mjs', 'left-processes.mjs']) {
+      const inside = spawnSync('node', [join(tool, '..', name)], { cwd: project, encoding: 'utf8' });
+      assert.equal(inside.status, 0, inside.stdout);
+    }
     const clean = spawnSync('node', [tool, project, leftover], { encoding: 'utf8' });
     assert.equal(clean.status, 0);
     assert.match(clean.stdout, /Nothing left/);
