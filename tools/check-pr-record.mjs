@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readRepairLines } from './repair-lines.mjs';
 
 /** Where a PR may name itself: a record, a task's `prs` entry, an authored ledger, or the archive and its log. */
 export const PLACES = [
@@ -84,11 +85,13 @@ const RAN = /Behaviour run:(?![\s*_]*(?:none|no|not|skipped|pending|later|todo)\
 // a review that is still to come, or that says "not ready", is none
 const REVIEWED =
   /\bNo review:[\s*_]*\S+ \S+|(?<!No )\bReview:(?![\s*_]*(?:pending|(?:still )?open|not (?:yet|done)|to (?:do|come)|todo|later|waiting|none)\b)(?!.*\bnot (?:yet )?ready\b)[\s*_]*\S+ \S+/i;
+const RECORDS_ONLY = /^docs\/(?:work\/|archive\/|BACKLOG\.md$)/;
+const NO_REPAIR = /\bNo repair:[\s*_]*\S+ \S+/i;
 /**
  * F-173-T26: what a pull request says about itself. `said`: its body, its commit messages and what its records say, so
  * a push repairs a missing line. `changed`: [{ path, lines }]; `reconciles`: it moves the project to another release.
  */
-export function pullProblems({ pull, stamp, changed, said, reconciles }) {
+export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB = false }) {
   const problems = [];
   const main = stamp.defaultBranch ?? 'main',
     template = stamp.template?.path === '.',
@@ -117,6 +120,19 @@ export function pullProblems({ pull, stamp, changed, said, reconciles }) {
     problems.push(
       `It changes ${ours[0].path}, which every project gets: name the review by somebody who did not write it ("Review: …"), or why it has none ("No review: …").`,
     );
+  // F-173-T55: a repair answers the eight lines (docs/agents/repairs.md); a change of records only that finishes no B- step needs none
+  if (finishesB || !changed.every((c) => RECORDS_ONLY.test(c.path))) {
+    const none = NO_REPAIR.test(text);
+    if (none && finishesB)
+      problems.push('It finishes a B- step, which is a repair: answer the eight lines, not "No repair:".');
+    else if (!none) {
+      const { problems: missing } = readRepairLines(text);
+      if (missing.length)
+        problems.push(
+          `A repair answers the eight lines (docs/agents/repairs.md), or says "No repair: <what it is>" when it repairs nothing: ${missing.join('; ')}.`,
+        );
+    }
+  }
   return problems;
 }
 
@@ -151,7 +167,15 @@ function change(root, base, head) {
     }
   };
   const was = version(git('show', `${from}:.harness.json`));
-  return { changed, said, reconciles: was !== undefined && was !== version(git('show', `${to}:.harness.json`)) };
+  const finishesB = /^\+\s*"status":\s*"(?:implemented|done)"/m.test(
+    git('diff', '--unified=0', from, to, '--', 'docs/work/tasks/B-*.json') ?? '',
+  );
+  return {
+    changed,
+    said,
+    finishesB,
+    reconciles: was !== undefined && was !== version(git('show', `${to}:.harness.json`)),
+  };
 }
 
 function main(argv, env) {

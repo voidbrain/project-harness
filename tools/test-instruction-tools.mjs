@@ -39,7 +39,8 @@ const ask = (more = {}) =>
     pull: { base: { ref: 'main' }, head: { ref: 'fix/a' }, body: '', ...more.pull },
     stamp: { defaultBranch: 'main', version: '1.0.0', forked: { 'tools/own.mjs': 'ours' }, ...more.stamp },
     changed: more.changed ?? [],
-    said: more.said ?? '',
+    // these tests ask other rules: the repair rule (tools/test-repair-pull.mjs) is answered
+    said: `No repair: these tests ask other rules.\n${more.said ?? ''}`,
     reconciles: more.reconciles ?? false,
   }).join('\n');
 
@@ -116,7 +117,7 @@ test('the check reads the change and what its commits and records say', (t) => {
   writeFileSync(join(dir, 'docs/work/records/F-001.md'), 'In #42.\n');
   writeFileSync(join(dir, 'AGENTS.md'), 'b\n');
   git('add', '-A');
-  git('commit', '-qm', 'docs: a rule');
+  git('commit', '-qm', 'docs: a rule\n\nNo repair: a rule page.');
   const event = join(dir, 'event.json');
   const says = (head) =>
     writeFileSync(event, JSON.stringify({ pull_request: { number: 42, body: null, base, head, user: {} } }));
