@@ -9,7 +9,8 @@
     "The time of the Stop hook is measured on invented transcripts of 1, 50 and 200 MB, and the numbers stand here",
     "Where it takes more than a second, it reads less for the same answer; the tests of tools/test-inside-only.mjs pass unchanged",
     "2026-12-31, measured: the whole hook process on invented transcripts of 1, 50 and 200 MB, median seconds on one Mac, before -> after. Ordinary mix (large tool results), the slowest of four cases (5 runs each, old and new in turn): 0.18 -> 0.15, 0.40 -> 0.38, 0.59 -> 0.61; at 200 MB with many turns and no file outside 0.59 -> 0.26. Harder shapes (3 runs each, before and after apart): many short entries 0.20 -> 0.23, 0.67 -> 0.22, 2.25 -> 0.52; text that is not Latin 0.20 -> 0.12, 0.34 -> 0.23, 0.92 -> 0.27; one line of the owner with 2,000 paths 5.17 -> 0.20, 5.58 -> 0.23, 5.79 -> 0.17; owner pastes with a path on every line 0.32 -> 0.15, 1.31 -> 0.49, 3.93 -> 1.15; one turn of short answers that each name a document 0.14 -> 0.15, 0.78 -> 0.64, 3.46 -> 1.95",
-    "2026-12-31, built on coding/f-173-t94-080a71e4, with 18.5.1 prepared (check:rules asks for a new version when a copied tool changes; the tag comes after the merge): the hook reads the transcript from its end and stops at the last message of the owner, searches the rest only when the answer points outside, and leaves a path as soon as its folder does not exist. Two invented shapes of 200 MB stay above a second (the last two above: 3.6 million pasted paths, 1.1 million answers in one turn), because each path has to be looked at for the same answer. Old and new gave the same answer on 1,500 random transcripts (a trial, not committed). Test: tools/test-inside-only.mjs, unchanged: 17 of 18 pass here; the one that writes in /tmp cannot run in the sandbox of the job, before the change either. The change is in core/, so an independent reader reads it before the merge. Left: CI"
+    "2026-12-31, built on coding/f-173-t94-080a71e4, with 18.5.1 prepared (check:rules asks for a new version when a copied tool changes; the tag comes after the merge): the hook reads the transcript from its end and stops at the last message of the owner, searches the rest only when the answer points outside, and leaves a path as soon as its folder does not exist. Two invented shapes of 200 MB stay above a second (the last two above: 3.6 million pasted paths, 1.1 million answers in one turn), because each path has to be looked at for the same answer. Old and new gave the same answer on 1,500 random transcripts (a trial, not committed). Test: tools/test-inside-only.mjs, unchanged: 17 of 18 pass here; the one that writes in /tmp cannot run in the sandbox of the job, before the change either. The change is in core/, so an independent reader reads it before the merge.",
+    "2026-12-31, joined in 18.6.0, not as 18.5.1. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,7 +37,12 @@
     "baselineAgentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

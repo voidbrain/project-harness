@@ -8,7 +8,8 @@
   "acceptance": [
     "Without a pull request the eight lines are a note in its own file (`npm run new -- note`), which asks for them when the note is of a repair",
     "Test: tools/test-repair-note.mjs, committed failing first, with invented projects",
-    "2026-12-31, Implemented: npm run new -- note <RECORD> --kind repair --text … refuses a note without the eight lines (reader core/tools/repair-lines.mjs), documented in repairs.md. Test: tools/test-repair-note.mjs, committed failing first."
+    "2026-12-31, Implemented: npm run new -- note <RECORD> --kind repair --text … refuses a note without the eight lines (reader core/tools/repair-lines.mjs), documented in repairs.md. Test: tools/test-repair-note.mjs, committed failing first.",
+    "2026-12-31, joined in 18.6.0. Left: CI"
   ],
   "dependsOn": [
     "F-173-T46"
@@ -40,6 +41,10 @@
     {
       "pr": 824,
       "note": "opened by NERV from coding/f-173-t57-78f86015"
+    },
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
     }
   ],
   "areas": [

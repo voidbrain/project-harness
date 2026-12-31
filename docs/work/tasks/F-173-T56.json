@@ -8,7 +8,8 @@
   "acceptance": [
     "A bug record names its kind from one shared list of causes; a kind that is missing is added there. `npm run new -- record` proposes it and shows the earlier records of that kind with their repairs",
     "Test: tools/test-fault-kinds.mjs, committed failing first, with invented projects",
-    "The kinds are data in one file of the harness, and an independent reader approves the list and its page"
+    "The kinds are data in one file of the harness, and an independent reader approves the list and its page",
+    "2026-12-31, draft #805 is not in 18.6.0: 306 lines and no small join, and its signs are plain words (order, empty) that match nearly every record. To build: signs that point to one kind, tried on the closed bug records of the projects"
   ],
   "dependsOn": [],
   "resources": [

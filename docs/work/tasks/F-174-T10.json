@@ -9,7 +9,8 @@
     "Found by NERV's own review of #3235: `pytest -m <marker>` runs some tests, and check:rules counted every Python test of the project as run in CI. `-k` was refused for the same reason. No project runs its tests so today (looked for in the workflows and scripts of all 14)",
     "-m and -k, also written in one word with their value, prove nothing; `python -m pytest` still counts",
     "Test: tools/test-rules-enforced.mjs, committed failing first",
-    "Changed on purpose: two lines of the test of F-173-T95 took `pytest -m unit` as a proof, with no reason written; they stand among the refused ones now"
+    "Changed on purpose: two lines of the test of F-173-T95 took `pytest -m unit` as a proof, with no reason written; they stand among the refused ones now",
+    "2026-12-31, joined in 18.6.0. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,7 +38,12 @@
     "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

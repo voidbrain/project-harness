@@ -10,7 +10,8 @@
     "The loop of a repair (F-173-T46): It ends with the proof and not with the merge; when the proof fails, or whenever the trouble comes back, the same record opens again; until F-154-T02, one that is already in the archive gets a new record that links it and counts as its return.",
     "Test: tools/test-repair-closed.mjs, committed failing first, with invented projects",
     "docs/backlog/closure.md says it, and an independent reader approves it",
-    "2026-12-31, built on branch coding/job-f-173-t58-c8e3d53b: the rule repair-closed in core/tools/instruction-records.mjs, read by the one reader core/tools/repair-lines.mjs (closingProblems); docs/backlog/closure.md says it; 18.6.0 prepared. Test: tools/test-repair-closed.mjs, failing first in f32b1da8. The pull request waits for an independent reader, who approves docs/backlog/closure.md."
+    "2026-12-31, built on branch coding/job-f-173-t58-c8e3d53b: the rule repair-closed in core/tools/instruction-records.mjs, read by the one reader core/tools/repair-lines.mjs (closingProblems); docs/backlog/closure.md says it; 18.6.0 prepared. Test: tools/test-repair-closed.mjs, failing first in f32b1da8.",
+    "2026-12-31, joined in 18.6.0. Left: CI"
   ],
   "dependsOn": [
     "F-173-T46"
@@ -42,7 +43,12 @@
     "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
