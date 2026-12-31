@@ -243,7 +243,7 @@
     "core/tools/mcp.mjs": "43e13e195648a3bf",
     "core/tools/merge-backlog.mjs": "5d7e179852e788c2",
     "core/tools/merge-when-green.mjs": "fcbfcacd098d6b8d",
-    "core/tools/new.mjs": "05d37ed2a3b81b4c",
+    "core/tools/new.mjs": "ba224c8aab04243e",
     "core/tools/overlap.mjs": "b2d01fd18b197b57",
     "core/tools/own-notes.mjs": "e711f9f331072516",
     "core/tools/passed-tree.mjs": "47fd6a8491a91e2c",
