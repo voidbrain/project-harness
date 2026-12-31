@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "A shared check that does not run here is called open, with the step that brings it",
   "goal": "A shared check that does not run here is called open, with the step that brings it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "In a project, an answer 'open' with an unfinished step and a reason may stand over a shared 'check' while that check does not run there: its tool is not there, CI does not run it, or its rule says that it looks at nothing",
     "openProcedures rises by exactly those; check:rules refuses the answer once the check runs or the step is finished, and its count shows them as open",
     "Test: tools/test-procedures.mjs, failing first in its own commit",
-    "2026-12-30, built in 18.5.0; a rule that looks at nothing says so itself (idle in tools/instruction-angular.mjs). Test: tools/test-procedures.mjs. Left: CI"
+    "2026-12-30, built in 18.5.0; a rule that looks at nothing says so itself (idle in tools/instruction-angular.mjs). Test: tools/test-procedures.mjs. Left: CI",
+    "2026-12-31, verified on main by a reader who did not build it: \"open\" stands over a shared check only while that does not run, with an unfinished step, and the number rises by exactly those; the failing test 2b499907 stands before 5d0af4d7. CI: green for project-harness #807 at 6a0cc0847, run 52861898801 (job check, which runs tools/test-procedures.mjs); merged as 292432e34 and released in 18.5.0"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,7 +35,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-31. No actual: built in one release with other steps, not measured apart.",
     "reviewed": "2026-12-30",
     "agentHours": 0
   },
