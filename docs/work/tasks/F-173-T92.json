@@ -43,7 +43,12 @@
     "estimateAgentHours": 0.75
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 834,
+      "note": "opened by NERV from coding/f-173-t92-71d7a529"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
