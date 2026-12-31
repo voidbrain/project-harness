@@ -7,6 +7,8 @@
   "status": "planned",
   "acceptance": [
     "Joining the same markup in one template does not lower the count; replacing it with a Bricks part, or removing it from the page, does. The refusal says so",
+    "Joining two equal rules in one, which makes the built styles smaller, is accepted; today it is refused as a new hand-built rule, while a mixin that leaves the built styles as they were passes",
+    "An upgrade of the harness alone, with no new version of Bricks, says plainly whether a lower count is asked of it, and why",
     "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
     "Test: tools/test-hand-built-parts.mjs, committed failing first, with invented projects; an independent reader approves it"
   ],
