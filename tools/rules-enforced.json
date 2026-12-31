@@ -125,12 +125,6 @@
       "check": "check:private",
       "proof": "harness"
     },
-    "ee0e8b53": {
-      "rule": "On its own: branch from `main` in a separate `git worktree` (every task, single ",
-      "by": "check",
-      "check": "check:switches",
-      "proof": "harness"
-    },
     "1d71ba1b": {
       "rule": "Optional push guard: `node tools/guard.mjs install` makes git refuse a push to `",
       "by": "check",
@@ -180,6 +174,12 @@
     },
     "078a56d3": {
       "rule": "NERV first: a decision, rule, document or plan is written in NERV, or in the one",
+      "by": "check",
+      "check": "check:switches",
+      "proof": "harness"
+    },
+    "c0b32c36": {
+      "rule": "On its own: branch from `main` in a separate `git worktree` (every task, single ",
       "by": "check",
       "check": "check:switches",
       "proof": "harness"
@@ -278,8 +278,7 @@
     "e8733661": {
       "rule": "A test that depends on the clock or the machine passes for weeks and fails on th",
       "by": "check",
-      "check": "test:tools",
-      "proof": "tools/test-other-day.mjs"
+      "check": "tools/other-day.mjs"
     },
     "343f9540": {
       "rule": "The command is `otherDay.command` in `.harness.json` (a project that runs its un",
@@ -973,11 +972,6 @@
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
-    "d646e52f": {
-      "rule": "- **A real failure goes back.** A failure that is not a known flake takes the PR",
-      "by": "judgement",
-      "who": "the agent that does the work, and the reviewer after it"
-    },
     "1793069f": {
       "rule": "Read when a feature plan splits work across parallel steps. Moved from [parallel",
       "by": "text",
@@ -1145,11 +1139,6 @@
       "check": "tools/check-freshness.mjs",
       "rest": "whether the sweep ran after the batch",
       "who": "the agent that does the work, and the reviewer after it"
-    },
-    "fbbd4686": {
-      "rule": "Moved to [landing queue](parallel-work-landing.md): \"Landing queue\" (F-133).",
-      "by": "text",
-      "why": "Redirect pointer to where the Landing queue section moved."
     },
     "0028d26f": {
       "rule": "Moved to [queues and handover](parallel-work-queues.md): \"Where a queue lives\" (",
@@ -3344,11 +3333,6 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "93c6456e": {
-      "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
-      "by": "check",
-      "check": "tools/merge-when-green.mjs"
-    },
     "fb204a46": {
       "rule": "All worktrees of a repository share one `git stash`: its newest entry may be ano",
       "by": "check",
@@ -3442,6 +3426,47 @@
       "check": "tools/check-instructions.mjs",
       "rest": "whether the proof and the search are true, and whether trouble that came back opened its record again",
       "who": "the reviewer of the pull request, who did not build it"
+    },
+    "19442ea6": {
+      "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
+    },
+    "0b1537ba": {
+      "rule": "- **A real failure goes back.** A failure that is not a known flake takes the PR",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs",
+      "rest": "whether a failure is the flake of a record, and its repair",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
+    "4d9893d7": {
+      "rule": "[Landing queue](parallel-work-landing.md): the run that must be green is the tra",
+      "by": "text",
+      "why": "Redirect pointer to where the Landing queue section moved."
+    },
+    "c4658b36": {
+      "rule": "A test takes only a server it started itself, in folders of its own; it never me",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "2f48c94f": {
+      "rule": "`check:pr-record` refuses a PR without the eight lines, in its description, its ",
+      "by": "check",
+      "check": "tools/check-pr-record.mjs",
+      "rest": "whether what a line says is true",
+      "who": "the second model that reads the pull request"
+    },
+    "382f6a8a": {
+      "rule": "A repair without a pull request writes the eight lines as a note of its own: `np",
+      "by": "check",
+      "check": "tools/new.mjs",
+      "rest": "whether a repair without a pull request left its note",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
+    "4b49f879": {
+      "rule": "- **Built and never reached.** `check:unused` also names a route that no page or",
+      "by": "check",
+      "check": "tools/check-unused.mjs"
     }
   }
 }

@@ -108,7 +108,7 @@ export function unused(files, { pkg = {}, skip = [], copied = [], allow = [] } =
 
 const ROUTE = /\b(?:app|router|server|api)\.(?:get|post|put|patch|delete|all)\(\s*['"`](\/[^'"`]*)['"`]/g;
 const PART = /selector:\s*['"]([\w-]+)['"][^]*?\bclass\s+(\w+)/g;
-const LISTS = /^(?:package\.json|\.harness\.json|\.github\/.*|(?!docs\/(?:work|archive)\/).*\.md)$/; // scripts, workflows, settings, guides
+const LISTS = /^(?!docs\/(?:work|archive)\/)(?:\.github\/.*|.*\.(?:json|md))$/; // scripts, workflows, settings, guides
 
 /**
  * F-173-T76: what is built and never reached, which the export and file-name checks above cannot see: a route no page
