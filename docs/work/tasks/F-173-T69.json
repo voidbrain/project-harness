@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "check:fast and the light checks of CI are compared in each project",
   "goal": "A change that passes check:fast is not refused by a light check of CI",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check:fast runs what the project's CI runs that is light; a check compares the two in each project (bricks B-145 is the first)",
     "The bundle stands in core/package-scripts.json; this repository has none in its package.json and gets it",
@@ -15,7 +15,8 @@
     "Only this repository is changed here; bricks B-145 and the other projects take it with the next release",
     "The independent reading is NERV's own review of the pull request, or the coordinator's reader: a job builds everything, leaves the step implemented and does not wait for it",
     "2026-12-31: built on branch coding/job-f-173-t69-474bd4e7: core/tools/check-fast.mjs, run as check:fast-parts in CI and in check:fast; the bundle in core/package-scripts.json is completed and this repository has it. The independent reading comes with the review of the pull request.",
-    "2026-12-31, joined in 18.6.0. Left: CI"
+    "2026-12-31, joined in 18.6.0. Left: CI",
+    "2026-12-31, read on main by a reader who did not build it, closed: #827 and #830 are merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green. tools/test-check-fast.mjs holds both sides, spread out, and the exception with its reason; check:fast-parts runs in CI. docs/apply/write-tools.md, \"check:fast\": read and approved."
   ],
   "dependsOn": [],
   "resources": [
@@ -38,9 +39,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Split from F-173-T47 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "estimate": "0 remaining",
+    "basis": "Split from F-173-T47 on 2026-12-30, at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0
   },
   "category": "code",
@@ -52,6 +53,10 @@
     {
       "pr": 830,
       "note": "joined in 18.6.0"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [

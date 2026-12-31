@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "The pull request of a repair is refused without its eight lines",
   "goal": "No repair lands with only its own place repaired",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The pull request of a repair is refused by check:pr-record without these lines or a record that has them. A change that repairs nothing says `No repair: <what it is>`, refused when the branch finishes a B- step. Not asked of a bot, a merge train, a move to another release in a project that takes the harness, or a change of records only that finishes no B- step. What the check cannot judge, whether the cause is the real one and whether \"No repair\" is true, the second model that reads the pull request answers",
     "Test: tools/test-repair-pull.mjs, committed failing first, with invented projects",
     "The page of F-173-T46 names this check, and an independent reader approves it",
-    "2026-12-31, built, joined in 18.6.0. A B- step counts when it becomes implemented, verified or closed; the lines may stand in the description, a commit or what the branch adds to a record; a B- step never built closes with No repair and its reason in its record. new.mjs pr writes them (--repair, --no-repair). The rules of the brief moved to tools/brief-rules.mjs, because new.mjs is at its size. Left: CI"
+    "2026-12-31, built, joined in 18.6.0. A B- step counts when it becomes implemented, verified or closed; the lines may stand in the description, a commit or what the branch adds to a record; a B- step never built closes with No repair and its reason in its record. new.mjs pr writes them (--repair, --no-repair). The rules of the brief moved to tools/brief-rules.mjs, because new.mjs is at its size. Left: CI",
+    "2026-12-31, read on main by a reader who did not build it, closed: #826 and #830 are merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green. tools/test-repair-pull.mjs refuses a missing line, an empty one and \"No repair\" for a finished B- step. docs/agents/repairs.md names check:pr-record and what it refuses: read and approved."
   ],
   "dependsOn": [
     "F-173-T46"
@@ -31,8 +32,8 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "0 h left",
-    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
     "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 0.2
@@ -46,6 +47,10 @@
     {
       "pr": 830,
       "note": "joined in 18.6.0"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [

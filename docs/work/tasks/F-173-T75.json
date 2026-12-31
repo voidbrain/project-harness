@@ -4,13 +4,14 @@
   "parent": "F-173",
   "title": "A list that was cut says how many are left",
   "goal": "A part is never shown as the whole",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A list that was cut says so with the number that is left",
     "One shared test that a project points at its own lists, as for the unknown fields (F-173-T74)",
     "Test: tools/test-cut-lists.mjs, committed failing first, with invented projects",
     "docs/STYLE-GUIDE.md says it, and an independent reader approves it",
-    "2026-12-31, built, joined in 18.6.0: cut, cutLine and cutListProblems in core/tools/cut-lists.mjs. A project points the test at its lists itself; no check asks for it. Left: CI"
+    "2026-12-31, built, joined in 18.6.0: cut, cutLine and cutListProblems in core/tools/cut-lists.mjs. A project points the test at its lists itself; no check asks for it. Left: CI",
+    "2026-12-31, read on main by a reader who did not build it, closed: #830 is merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green. tools/test-cut-lists.mjs names a list that is cut in silence or without its number, and a project points it at its own lists. docs/STYLE-GUIDE.md says it: read and approved."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,8 +33,8 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "0 h left",
-    "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
     "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 0.3
@@ -43,6 +44,10 @@
     {
       "pr": 830,
       "note": "joined in 18.6.0"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [

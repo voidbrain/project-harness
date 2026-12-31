@@ -4,13 +4,14 @@
   "parent": "F-173",
   "title": "Small runs go beside the big one while the machine has room",
   "goal": "Agents do not wait an hour for a type check on a computer that is half idle",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Measured on 2026-12-30: 31 runs waited, the first for 38 minutes, while the processors were 45 to 50 % busy and 84 % of the memory was free",
     "One place for every run, as before; at most two more for small runs, only when over two seconds the processors are at most 65 % busy and 40 % of the memory is free; a browser, a build and a script are never small; where the memory cannot be read one runs at a time",
     "A dispatcher of an older version keeps its place and its turn beside this one; --list names what runs beside",
     "Small is read from what a command really runs, one level of npm scripts deep; what nobody can tell is big; a big run inside a small one takes the big place; what a killed small run left is named and ended",
-    "Test: tools/test-heavy.mjs, tools/test-heavy-small.mjs"
+    "Test: tools/test-heavy.mjs, tools/test-heavy-small.mjs",
+    "2026-12-31, read on main by a reader who did not build it, closed: #750 is merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green. tools/test-heavy.mjs and tools/test-heavy-small.mjs hold the two small places, the room that is asked for, an older dispatcher and what a killed run left; the runs of this reading waited in that line."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,9 +30,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Built 2026-12-30.",
-    "reviewed": "2026-12-30",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-30. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0
   },
   "category": "code",
@@ -42,6 +43,10 @@
     {
       "pr": 750,
       "note": "built"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ]
 }

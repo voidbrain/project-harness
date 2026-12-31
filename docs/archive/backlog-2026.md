@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 12 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 14 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
@@ -10890,6 +10890,78 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-237
+
+**A step can take three minutes: hours in steps of 0.05**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: B-237-T01 is on main (#751, #792) and in 18.2.0 and later. Test: tools/test-hour-steps.mjs, run on 2026-12-31.
+
+| | |
+|---|---|
+| **Issue** | Measured on 238 closed steps of the solution, most work takes 3 to 10 minutes. The check of a step's effort takes quarter hours only, so new estimates and real hours from measured work cannot be written, or are up to five times too high. |
+| **Reproduce** | Set effort.agentHours to 0.05 in an open step and run node tools/work-items.mjs check: Invalid task effort. |
+| **Check** | tools/test-hour-steps.mjs: 0.05, 0.3 and 1.15 h pass in all five hour fields, 0.07 h does not. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: B-237-T01 is on main (#751, #792) and in 18.2.0 and later. Test: tools/test-hour-steps.mjs, run on 2026-12-31. 2026-12-30: opened; first step B-237-T01. 2026-12-30: B-237-T01 verified on main after PR #751: `core/tools/work-items.mjs:238-240` accepts steps of 0.05 h, `:376` rounds sums, and `tools/test-hour-steps.mjs` passes both tests (0.05, 0.3 and 1.15 h in all five fields, 0.07 h refused; totals, record size and done plus left rounded). In 18.2.0 (CHANGELOG). Job branch: coding/job-b-237-t01-225d3d95. Nothing is left to check.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
+
+</details>
+
+---
+
+### B-238
+
+**check:conventions counts the font file that @font-face names as a hand-built look**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: B-238-T01 is on main (#840) and in 18.6.1. Test: tools/test-hand-built-parts.mjs, run on 2026-12-31, and tried on FPVBuddy.
+
+| | |
+|---|---|
+| **Issue** | In a project with the shared UI library, the font-family line of an @font-face rule counts as one hand-built look. That line names a font file; it draws nothing. A project whose last items are such lines cannot lower its count, and check:freshness then refuses its upgrade. |
+| **Reproduce** | Put one @font-face rule with font-family and src in src/styles.css and run node tools/check-conventions.mjs: 1 hand-built look. |
+| **Check** | The rule is not counted; font-family in any other rule still is. Test: tools/test-hand-built-parts.mjs, committed failing first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: B-238-T01 is on main (#840) and in 18.6.1. Test: tools/test-hand-built-parts.mjs, run on 2026-12-31, and tried on FPVBuddy. 2026-12-31: opened; first step B-238-T01. 2026-12-31: Trouble: check:conventions counts the font-family line of an @font-face rule as a hand-built look, so a project cannot lower its count. Who handles it: the agent of this pull request; when it does not move in a day, NERV takes over. Cause: the check reads every declaration that gives a look and did not ask in which rule it stands; @font-face only names a font file. Repair: font-family is let through in @font-face and nowhere else. If it fails: after one failed try the owner is told. Proof: by the agent of FPVBuddy, in the pull request that brings it 18.6.1: check:conventions counts 1 there and not 2, by 2027-01-02. Looked for elsewhere: @font-face in the styles of the 8 projects with a list of hand-built parts; 1 has it counted, 7 have none counted. Kept away by: the check test:tools in CI, with tools/test-hand-built-parts.mjs.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
 
 </details>
 

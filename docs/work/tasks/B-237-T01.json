@@ -4,11 +4,15 @@
   "parent": "B-237",
   "title": "A step can take three minutes: hours in steps of 0.05",
   "goal": "A step can take three minutes: hours in steps of 0.05",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Test: tools/test-hour-steps.mjs: 0.05, 0.3 and 1.15 h pass in all five hour fields, 0.07 h does not.",
     "Sums of hours are rounded to these steps before they are compared: totals, the size of a record, done plus left. Test: tools/test-hour-steps.mjs",
-    "2026-12-30, built, test first, in 18.2.0. npm run new still takes quarters: a hand-made estimate stays a round figure"
+    "2026-12-30, built, test first, in 18.2.0. npm run new still takes quarters: a hand-made estimate stays a round figure",
+    "2026-12-31, read on main by a reader who did not build it, closed: #751 and #792 are merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green.",
+    "Proof seen: 2026-12-31, on the Mac, in a copy of this backlog: check:work takes a step of 0.05 h and refuses the same step with 0.07 h (\"Invalid task effort\")",
+    "Looked for elsewhere: the copied tools of 12 projects that follow the harness; found the new steps of hours in all 12, since each is on 18.3.0 or newer",
+    "Kept away by: the check test:tools in CI, with tools/test-hour-steps.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,9 +33,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 0.5
   },
@@ -47,6 +51,10 @@
     {
       "pr": 792,
       "note": "recorded"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [
