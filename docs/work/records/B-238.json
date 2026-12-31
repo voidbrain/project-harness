@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-238",
+  "kind": "bug",
+  "title": "check:conventions counts the font file that @font-face names as a hand-built look",
+  "priority": "P3",
+  "opened": "2026-12-31",
+  "reviewed": "2026-12-31"
+}

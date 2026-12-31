@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-238-T01",
+  "parent": "B-238",
+  "title": "The font-family of an @font-face rule is not counted (failing test first)",
+  "goal": "The font-family of an @font-face rule is not counted (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "The rule is not counted; font-family in any other rule still is. Test: tools/test-hand-built-parts.mjs, committed failing first."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular/tools/check-conventions.mjs",
+    "tools/test-hand-built-parts.mjs",
+    "docs/apply/upgrades/18-6.md",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Built 2026-12-31. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 840,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

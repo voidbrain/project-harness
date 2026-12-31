@@ -580,7 +580,9 @@ function handBuilt(mapped) {
     for (const { selector, lines } of rules) {
       for (const line of lines) {
         const [name = '', value = ''] = line.split(/:\s*/, 2);
-        if (LOOK.test(name) && !NO_LOOK.test(value)) add('look');
+        // B-238: in @font-face the family names a font file, and draws nothing
+        const names = name === 'font-family' && /^@font-face$/i.test(selector.trim());
+        if (LOOK.test(name) && !NO_LOOK.test(value) && !names) add('look');
       }
       if (sheet && globalSheet(file))
         for (const one of selector.split(','))
