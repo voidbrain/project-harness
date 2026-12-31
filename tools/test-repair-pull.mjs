@@ -141,9 +141,20 @@ test('a B- step that becomes implemented, verified or closed is a repair that en
 test('what the record of a finished B- step says already is not asked twice', (t) => {
   const built = bug({ status: 'implemented' });
   const base = { [STEP]: built, 'docs/work/notes/B-005/2026-01-02-0900-a.md': `${lines}\n` };
-  assert.equal(checked(t, { [STEP]: bug({ status: 'closed' }) }, { base }), '');
+  assert.equal(checked(t, { ...fix, [STEP]: bug({ status: 'closed' }) }, { base }), '');
   const other = { [STEP]: built, 'docs/work/notes/B-006/2026-01-02-0900-a.md': `${lines}\n` };
-  assert.match(checked(t, { [STEP]: bug({ status: 'closed' }) }, { base: other }), /eight lines/);
+  assert.match(checked(t, { ...fix, [STEP]: bug({ status: 'closed' }) }, { base: other }), /eight lines/);
+});
+
+test('a records-only change that closes what was finished before is no repair: its own pull request was asked', (t) => {
+  for (const status of ['implemented', 'verified']) {
+    const base = { [STEP]: bug({ status }) };
+    assert.equal(checked(t, { [STEP]: bug({ status: 'closed' }) }, { base }), '', status);
+    // with code beside it, it may be the repair itself
+    assert.match(checked(t, { ...fix, [STEP]: bug({ status: 'closed' }) }, { base }), /eight lines/, status);
+  }
+  // one that goes from planned to closed was asked nowhere
+  assert.match(checked(t, { [STEP]: bug({ status: 'closed' }) }, { base: { [STEP]: bug() } }), /eight lines/);
 });
 
 test('a B- step that was never built closes with the reason in its record', (t) => {
@@ -151,7 +162,7 @@ test('a B- step that was never built closes with the reason in its record', (t) 
   assert.equal(checked(t, { [STEP]: bug({ status: 'closed', acceptance: why }) }, { base: { [STEP]: bug() } }), '');
   // one that was built is a repair
   const base = { [STEP]: bug({ status: 'implemented' }) };
-  assert.match(checked(t, { [STEP]: bug({ status: 'closed', acceptance: why }) }, { base }), /B- step/);
+  assert.match(checked(t, { ...fix, [STEP]: bug({ status: 'closed', acceptance: why }) }, { base }), /B- step/);
 });
 
 test('new.mjs pr writes what the check asks', () => {
