@@ -4,6 +4,11 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.0, 2026-12-31
+
+- **A pull request in a train has no round of its own** (F-173-T62). The lander withdraws a run of a member that had not begun, and starts it again when the pull request does not merge; a run that began goes on. Code joins a train before its own checks have passed once its reader approved it (approved on GitHub, or a yes of landing.mergeCheck), with nothing beside it but the changes a record may make. The lander says where each pull request stands, one line whenever that changes: it waits, in which train, merged, or back to its owner with the reason. Tried against a stand-in for GitHub only.
+- Upgrade notes: [upgrades/18-5.md](docs/apply/upgrades/18-5.md), "18.6.0". Skills to re-read: none. Minor.
+
 ## 18.5.0, 2026-12-30
 
 Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.
