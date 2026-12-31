@@ -13,7 +13,10 @@ const tool = fileURLToPath(new URL('../core/tools/nothing-left.mjs', import.meta
 const tree = '/work/shop.worktrees/job-1';
 
 test('a clean run leaves nothing', () => {
-  assert.deepEqual(whatIsLeft({ tree, folders: [], processes: [{ pid: 5, parent: 1, cwd: '/elsewhere', command: 'zsh' }] }), []);
+  assert.deepEqual(
+    whatIsLeft({ tree, folders: [], processes: [{ pid: 5, parent: 1, cwd: '/elsewhere', command: 'zsh' }] }),
+    [],
+  );
 });
 
 test('a folder of the run that is still there is named', () => {
@@ -27,7 +30,11 @@ test('a folder that is gone is not named', () => {
 });
 
 test('a server in the project folder is named by PID', () => {
-  const left = whatIsLeft({ tree, folders: [], processes: [{ pid: 77, parent: 1, cwd: `${tree}/web`, command: 'node' }] });
+  const left = whatIsLeft({
+    tree,
+    folders: [],
+    processes: [{ pid: 77, parent: 1, cwd: `${tree}/web`, command: 'node' }],
+  });
   assert.equal(left.length, 1);
   assert.match(left[0], /process 77 node/);
 });

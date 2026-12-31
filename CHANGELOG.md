@@ -4,6 +4,12 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.0, 2026-12-31
+
+Every project copies `tools/nothing-left.mjs` (new) and `docs/agents/parallel-work-tasks.md`. Nothing else changes.
+
+- **After a whole test run nothing of it is left** (F-173-T68): `tools/nothing-left.mjs` names the folder, the server and the headless browser a run left; `docs/agents/parallel-work-tasks.md` says it. No check runs it yet.
+
 ## 18.5.0, 2026-12-30
 
 Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.
