@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "F-173-T51",
+  "parent": "F-173",
+  "title": "An error that is dropped without a word is refused in new code",
+  "goal": "A program says what it could not do",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 25 errors were swallowed, 20 wrong or misspelt inputs were accepted, 13 cut lists were shown as whole, 17 said \"done\" and it was not, 19 late answers landed in the next item, 8 stopped halfway, 7 saved over a change of somebody else, 15 were built and could not be reached",
+    "An error that is dropped without a word is refused in new code; those that stand are counted and only become fewer (164 in nerv on that day)",
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "The count stands in docs/instruction-counts.json; an error left out on purpose says why in its place and is not counted. Test: tools/test-lost-errors.mjs",
+    "2026-12-30, joined in 18.5.0: more ways to drop an error are seen, a reason on the same line counts, copied files are judged in the harness. Test: tools/test-lost-errors.mjs. Left: CI",
+    "2026-12-31, verified on main by a reader who did not build it: a new dropped error is refused, one that stands is counted, a reason in its place is not, also in copies of the 12 projects; docs/STYLE-GUIDE.md says it; the failing test bdf64f45 stands before d1f3eecc; the independent reading of 18.5.0 by an agent that built none of it approved the release with this page (commit 6a0cc0847). CI: green for project-harness #807 at 6a0cc0847, run 52861898801 (job check, which runs tools/test-lost-errors.mjs); merged as 292432e34 and released in 18.5.0"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/instruction-code.mjs",
+    "tools/instruction-code.mjs",
+    "core/tools/check-instructions.mjs",
+    "tools/check-instructions.mjs",
+    "core/docs/STYLE-GUIDE.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/instruction-counts.json",
+    "tools/test-lost-errors.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-31",
+      "text": "Landed in a merge train",
+      "pr": 818,
+      "train": 822,
+      "commit": "9ad4b10321ed8affc8fd9721f79859e793fd6519"
+    }
+  ],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 h left",
+    "basis": "Split on 2026-12-30: 8 h were estimated for the whole step, 2 h are for this part. Not a measurement. Closed 2026-12-31. No actual: built in one release with other steps, not measured apart.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 8,
+    "estimateAgentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 776,
+      "note": "recorded"
+    },
+    {
+      "pr": 795,
+      "note": "opened by NERV from coding/f-173-t51-5da10c8a"
+    },
+    {
+      "pr": 807,
+      "note": "joined in 18.5.0"
+    },
+    {
+      "pr": 818,
+      "note": "verified on main and closed"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

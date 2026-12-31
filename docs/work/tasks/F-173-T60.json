@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-173-T60",
+  "parent": "F-173",
+  "title": "The live index counts each kind of fault and its returns",
+  "goal": "NERV can show whether a kind comes back",
+  "status": "planned",
+  "acceptance": [
+    "The kinds and their returns are counted in the live index, for nerv F-256-T51",
+    "A return within thirty days is counted apart, as a repair that did not hold",
+    "Test: tools/test-kinds-counted.mjs, committed failing first, with invented projects"
+  ],
+  "dependsOn": [
+    "F-173-T56"
+  ],
+  "resources": [
+    "core/tools/backlog-index.mjs",
+    "tools/backlog-index.mjs",
+    "tools/test-kinds-counted.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

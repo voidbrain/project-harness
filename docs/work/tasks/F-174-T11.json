@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-174-T11",
+  "parent": "F-174",
+  "title": "The findings of the first run on another day are judged one by one",
+  "goal": "The weekly run of this repository names only what is wrong",
+  "status": "planned",
+  "acceptance": [
+    "Seen 2026-12-31, on a Mac, 28 days ahead in Australia/Lord_Howe with an empty home folder: 11 of 1,466 tests of test:tools fail that pass on the ordinary clock. In test-worktree-sweep (2), the sweep of leftovers (2, F-151-T03) and the start time that ps gives (1), the test compares the shifted clock with a time that the system wrote; four of check-freshness and one of F-173-T06 build a history by the clock; one reads a home folder behind a link",
+    "Each is judged: a fault of the tool gets its bug record and repair; a test that only lacks a time of its own gets one (utimes, a given date); none is left out of the run without its reason",
+    "The weekly run on GitHub is green, or each red test has its record"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

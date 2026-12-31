@@ -84,6 +84,29 @@ test('join-checklist: refuses a folder that is not a git repository or has no Gi
   assert.match(r.stderr, /No GitHub origin remote/);
 });
 
+// F-173-T33: GitHub names a job by its `name:` or its id; a `name:` deeper in the job (a step's `with:`) is not the job's.
+test('join-checklist: a job without a name of its own keeps its id, whatever a step below it names (F-173-T33)', (t) => {
+  const root = repo(t, {
+    '.github/workflows/ci.yml':
+      'on:\n  pull_request:\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/upload-artifact@v4\n        with:\n          name: dependency-sbom\n          path: sbom.json\n  build:\n    name: Build it\n    runs-on: ubuntu-latest\n    steps:\n      - name: Step name\n        run: npm test\n',
+  });
+  const r = run(root);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /required checks: `check`, `Build it`\./);
+  assert.doesNotMatch(r.stdout, /dependency-sbom|Step name/);
+});
+
+// F-173-T33: started from a worktree, the NERV entry names the primary checkout, not the worktree.
+test('join-checklist: from a worktree it writes the path of the primary checkout (F-173-T33)', (t) => {
+  const root = repo(t, { 'README.md': '' });
+  const wt = join(root, '..', 'job-sample-app-1');
+  execFileSync('git', ['-C', root, 'worktree', 'add', '-q', '--detach', wt], { stdio: 'ignore' });
+  const r = run(wt);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes(JSON.stringify({ id: 'sample-app', localPath: root, defaultBranch: 'main' })), r.stdout);
+  assert.doesNotMatch(r.stdout, /job-sample-app-1/);
+});
+
 test('join-checklist: comments, other indents, a dotted name, no origin/HEAD and Bricks one folder down (review of #516)', (t) => {
   const root = repo(t, {
     'web/package.json': JSON.stringify({ dependencies: { '@voidbrain/bricks': '^0.20.0' } }),

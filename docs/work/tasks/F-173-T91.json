@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-173-T91",
+  "parent": "F-173",
+  "title": "The sweep reads the old and the new folder of work copies, and names loose files in both",
+  "goal": "No work copy and no file is forgotten while the folders change",
+  "status": "planned",
+  "acceptance": [
+    "Copies in the old <project>.worktrees folder are still read, swept and guarded until it is empty; nothing at work is moved",
+    "The sweep says for each copy it keeps why, and names loose files in both places",
+    "The sweep already says for each copy why it is kept (core/tools/worktree-sweep.mjs, judgeOne). It takes the copies from Git, but knows a coding job's by the old folder alone (jobId): that and the loose files are left",
+    "Test: tools/test-two-job-folders.mjs, committed failing first, with invented projects; macOS, Linux and Windows"
+  ],
+  "dependsOn": [
+    "F-173-T28"
+  ],
+  "resources": [
+    "core/tools/worktree-sweep.mjs",
+    "tools/worktree-sweep.mjs",
+    "tools/test-two-job-folders.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T28 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

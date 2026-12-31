@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-174-T09",
+  "parent": "F-174",
+  "title": "What AGENTS says about a merge and what the lander does agree",
+  "goal": "What AGENTS says about a merge and what the lander does agree",
+  "status": "implemented",
+  "acceptance": [
+    "From the reading of NERV's 18.5.0 (nerv #3235): AGENTS says never to merge with a pending check and to land only once every check of a PR has passed; since F-173-T45 a train takes a PR of records before its own checks have ended. Nothing merges before the train's own run is green, so the result is safe, and the words are not true",
+    "AGENTS, core/AGENTS.md and the page on parallel work say it in one line: the run that must be green is the train's. No protection is taken out",
+    "A change of a step's status to closed does not go this short way: such a PR waits for its own checks. Failing test first in tools/test-merge-train.mjs",
+    "2026-12-31, built, joined in 18.6.0: the line in both AGENTS and in the pages on parallel work; a step set to closed, and a B- step that is finished, waits for its own checks. Test: tools/test-one-train.mjs, committed failing first, because tools/test-merge-train.mjs is at its size. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "core/AGENTS.md",
+    "core/docs/agents/parallel-work.md",
+    "docs/agents/parallel-work.md",
+    "core/tools/landing-service.mjs",
+    "tools/landing-service.mjs",
+    "tools/test-merge-train.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0,
+    "baselineAgentHours": 0.75
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 827,
+      "note": "recorded"
+    },
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

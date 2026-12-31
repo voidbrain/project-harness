@@ -4,11 +4,14 @@
   "parent": "F-173",
   "title": "The first pull request of a new project can be green",
   "goal": "A new project starts without a red check that nobody can turn green yet",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-30 in the first project that adopted 18.0.1 from nothing: check:switches fails until main is protected, main can be protected only after the check has run once, and check:rules refuses the continue-on-error that docs/apply/write-ci.md advises for this",
     "The template says one way that works: check:switches in a job of its own, which is not a required check until the owner has switched the protection on; the project that found it does so",
-    "A test applies the template to an empty repository and names each check that cannot pass on the first pull request; the list is empty"
+    "A test applies the template to an empty repository and names each check that cannot pass on the first pull request; the list is empty",
+    "2026-12-30, built from draft #761: `switches` is a job of its own in both workflows, and docs/apply/write-ci.md says one order. Test: tools/test-core-stamp.mjs runs each command of the job `check` in an empty repository that took the template; left out by name are the install, the audit and SBOM (network), the lint and formatter (the project's packages) and the clone of the template. tools/test-check-switches.mjs holds the job",
+    "2026-12-30, the same test sends the event of a real pull request: without its description and without a record that names it only the check of the pull request record is red, and with what docs/apply/adopt.md (\"The first pull request\") says none is",
+    "2026-12-30, checked on main: the job `switches` is in core/.github/workflows/ci.yml:180 and angular/.github/workflows/ci.yml:182, docs/apply/write-ci.md:9 gives the one order, tools/test-check-switches.mjs:27 and tools/test-core-stamp.mjs:128 test it. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,16 +31,29 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it. No actual: the job's own time was not recorded when it was built.",
     "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "agentHours": 0,
+    "baselineAgentHours": 1.5
   },
   "category": "code",
   "prs": [
     {
       "pr": 753,
       "note": "planned"
+    },
+    {
+      "pr": 767,
+      "note": "built"
+    },
+    {
+      "pr": 778,
+      "note": "opened by NERV from coding/f-173-t32-d17fa856"
+    },
+    {
+      "pr": 782,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -15,7 +15,7 @@ function home(t) {
     shop = join(all, 'Shop'),
     memory = join(dir, '.claude/projects/-Projects/memory');
   write(all, {
-    'Shop/.harness.json': '{}',
+    'Shop/.harness.json': '{"guard":{"privateFolder":"~"}}', // F-173-T44: a document in this home is inside
     'Shop/docs/decisions/prices.md': '# Prices\n',
     'NERV/.harness.json': '{}',
     'NERV/docs/decisions/standing-decisions.md': '# Standing decisions\n',
@@ -23,7 +23,7 @@ function home(t) {
     'Shop/docs/archive/backlog-2026.md': '# Closed\n\n### B-001\n\nDone.\n',
     'bricks/.harness.json': '{}',
   });
-  for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs', 'own-notes.mjs'])
+  for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs', 'own-notes.mjs', 'inside-only.mjs'])
     cpSync(join(core, f), join(shop, 'tools', f));
   const say = (tool_name, tool_input, extra = {}, cwd = shop) =>
     guard(shop, ['claude'], JSON.stringify({ tool_name, tool_input, cwd }), { ...env, HOME: dir, ...extra });
@@ -119,6 +119,8 @@ test('a shell command that writes a note is judged the same way', (t) => {
     `node make.mjs > ${at}/a.md`,
     `bash -c "echo closed > ${at}/a.md"`,
     `echo '- Shop closes' >> ${at}/MEMORY.md`,
+    `echo closed > ${at}/a.md # docs/decisions/prices.md`,
+    `> ${at}/a.md echo closed`,
   ])
     refused(bash(command));
   for (const command of [

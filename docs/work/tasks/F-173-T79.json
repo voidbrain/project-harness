@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T79",
+  "parent": "F-173",
+  "title": "check:rules refuses a changed tool, route or setting whose page stays as it was",
+  "goal": "The page moves with the code, by a check and not only by a rule",
+  "status": "planned",
+  "acceptance": [
+    "Pull request #783 (F-173-T49) writes this as a rule in docs/backlog/documentation.md; nothing refuses a breach yet",
+    "A branch that renames, removes or changes the options of a tool, route or setting which a page names, and leaves that page as it was, is refused with the page and the line; a repair inside it that no page speaks of passes, and so does a line that says why the page stays true. Test: tools/test-page-follows.mjs",
+    "Test: tools/test-page-follows.mjs, committed failing first, with invented projects",
+    "An independent reader approves it",
+    "2026-12-31: no longer waits for F-173-T49, which is built and on main; that step waits for this one instead"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/page-follows.mjs",
+    "tools/page-follows.mjs",
+    "core/tools/check-instructions.mjs",
+    "tools/check-instructions.mjs",
+    "tools/test-page-follows.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T49 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

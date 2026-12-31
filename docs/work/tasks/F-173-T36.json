@@ -4,10 +4,12 @@
   "parent": "F-173",
   "title": "A review dated with the local day is not lost after midnight",
   "goal": "A review made between midnight here and midnight UTC counts",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-30 at 00:30 local time: a review file dated with the local day is in the future for the tools, which work in UTC, and check:freshness ignores it with a warning",
-    "A date at most one day ahead counts, or the tool that writes the file gives it the day; a date further ahead still fails; a failing test first"
+    "A date at most one day ahead counts, or the tool that writes the file gives it the day; a date further ahead still fails; a failing test first",
+    "2026-12-30, built from draft #766: one day ahead counts as today, two days ahead is ignored with its warning. maintenance.mjs writes a full time in UTC, so it has no such day. Test: tools/test-due.mjs",
+    "2026-12-30, verified on main after PR #753 and #767: tools/check-freshness.mjs:643-648 counts a date one day ahead as today and warns about one two days ahead; tools/test-due.mjs:261 tests both. CHANGELOG.md:15 names it. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,16 +28,29 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30, read on main by a job that did not build it. No actual: the job's own time was not recorded when it was built.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.5
+    "agentHours": 0,
+    "baselineAgentHours": 0.5
   },
   "category": "code",
   "prs": [
     {
       "pr": 753,
       "note": "planned"
+    },
+    {
+      "pr": 767,
+      "note": "built"
+    },
+    {
+      "pr": 781,
+      "note": "opened by NERV from coding/f-173-t36-c41d1675"
+    },
+    {
+      "pr": 782,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -244,6 +244,11 @@
     "ae693b13": "Kept in this repository by its own CI step \"Format, lint and tooling\"; the line is in \"Checks before you finish\" of the template only"
   },
   "procedures": {
+    "11722180": {
+      "rule": "| write the instruction and doc files (step 3) | [write-docs.md](docs/apply/writ",
+      "by": "text",
+      "why": "It says which page to read, and for what"
+    },
     "1b4c9add": {
       "rule": "The procedure an agent follows. Template root: `~/Projects/project-harness` (`co",
       "by": "text",
@@ -266,11 +271,6 @@
     },
     "c1303e8b": {
       "rule": "| apply the harness: steps 0–2, 4 and 5 | [adopt.md](docs/apply/adopt.md) |",
-      "by": "text",
-      "why": "It says which page to read, and for what"
-    },
-    "11722180": {
-      "rule": "| write the instruction and doc files (step 3) | [write-docs.md](docs/apply/writ",
       "by": "text",
       "why": "It says which page to read, and for what"
     },
@@ -389,11 +389,6 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "8066c5a1": {
-      "rule": "- Keep docs current and free of backlog IDs or \"not yet shipped / planned\" lists",
-      "by": "judgement",
-      "who": "the reviewer of the pull request, who did not build it"
-    },
     "add4e1a0": {
       "rule": "Optional `.harness.json` setting: `\"workQueue\": {\"roadmap\": \"docs/ROADMAP.md\"}`.",
       "by": "text",
@@ -434,15 +429,25 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "0a69bac0": {
-      "rule": "| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then",
-      "by": "text",
-      "why": "It says which page to read, and for what"
-    },
     "5daf55ea": {
       "rule": "This is the authoritative update and review procedure for the [Project harness b",
       "by": "text",
       "why": "It says what the page is for"
+    },
+    "b4b98484": {
+      "rule": "**Try it on every project first** (F-173-T50), when a tool changed: `npm run try",
+      "by": "judgement",
+      "who": "the independent reviewer of the release's pull request"
+    },
+    "b0ec8b4d": {
+      "rule": "Read each new refusal. Right work that is refused is a fault of the tool: repair",
+      "by": "judgement",
+      "who": "the independent reviewer of the release's pull request"
+    },
+    "c4e6582b": {
+      "rule": "| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then",
+      "by": "text",
+      "why": "It says which page to read, and for what"
     }
   }
 }

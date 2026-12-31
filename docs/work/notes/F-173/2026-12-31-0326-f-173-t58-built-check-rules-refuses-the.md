@@ -1,0 +1,1 @@
+F-173-T58 built: check:rules refuses the closing of a bug record without the proof that was seen, the search elsewhere and what keeps it away (tools/test-repair-closed.mjs). An independent reader still has to approve docs/backlog/closure.md. An automatic closing that names only the merge is refused from 18.6.0 on.

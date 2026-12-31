@@ -15,6 +15,7 @@
 
 node_modules
 dist/
+page-pictures/
 
 # The complete test report the quiet reporter pairs with (tools/quiet-reporter.mjs).
 .test-report.txt

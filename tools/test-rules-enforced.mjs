@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ruleId } from '../core/tools/check-rules.mjs';
-import { CI, ON, SAFETY, WAITS, agents, check, judged, names, stamp, step } from './rules-fixture.mjs';
+import { runsPython } from '../core/tools/ci-commands.mjs';
+import { CI, ON, SAFETY, WAITS, agents, check, judged, names, stamp, step, PACKAGE } from './rules-fixture.mjs';
 
 test('a rule with a check that CI runs, and a test that shows the refusal, passes', (t) => {
   const r = check(t, { entry: names });
@@ -73,6 +74,135 @@ test('a check that does not exist, or that no test has seen refusing, is refused
     check(t, { entry: { ...names, proof: 'tools/check-lost.mjs' } }).out,
     /tools\/check-lost\.mjs never runs in CI/,
   );
+});
+
+test('a pytest file is a proof when a package script CI runs reaches it, and not when nothing runs it', (t) => {
+  const proof = 'api/tests/test_names.py';
+  const scripts = (extra) => JSON.stringify({ scripts: { ...PACKAGE.scripts, ...extra } });
+  const ci = CI + '      - run: npm run test:py\n';
+  const files = (script) => ({
+    [proof]: '',
+    'package.json': scripts(script),
+    '.github/workflows/ci.yml': ci,
+  });
+  const entry = { ...names, proof };
+  assert.equal(check(t, { entry, files: files({ 'test:py': 'python -m pytest api' }) }).code, 0);
+  assert.equal(check(t, { entry, files: files({ 'test:py': `pytest ${proof}` }) }).code, 0);
+  assert.equal(check(t, { entry, files: files({ 'test:py': 'pytest' }) }).code, 0);
+  const lost = check(t, { entry, files: files({ 'test:py': 'pytest other' }) });
+  assert.match(lost.out, /api\/tests\/test_names\.py never runs in CI/);
+  assert.match(check(t, { entry, files: { [proof]: '' } }).out, /never runs in CI/);
+  // a Python file that is no test is no proof
+  assert.match(
+    check(t, { entry: { ...names, proof: 'api/names.py' }, files: { 'api/names.py': '' } }).out,
+    /a check is no proof of itself/,
+  );
+});
+
+test('a pytest or unittest command in a CI step is a proof too; naming pytest without a run of tests is not', (t) => {
+  const proof = 'api/tests/test_names.py';
+  const entry = { ...names, proof };
+  const step = (run) => ({ [proof]: '', '.github/workflows/ci.yml': `${CI}      - run: ${run}\n` });
+  const script = (run) => ({
+    ...step('npm run test:py'),
+    'package.json': JSON.stringify({ scripts: { ...PACKAGE.scripts, 'test:py': run } }),
+  });
+  for (const run of [
+    'pytest',
+    'pytest api',
+    `pytest -q ${proof}`,
+    'python -m pytest api',
+    'python3 -m unittest api/tests/test_names.py',
+    '.venv/bin/pytest api',
+    'uv run pytest api',
+    'poetry run python -m pytest api',
+    'coverage run -m pytest api',
+  ])
+    for (const files of [step(run), script(run)]) assert.equal(check(t, { entry, files }).code, 0, run);
+  for (const run of [
+    'pip install pytest',
+    'python -m pip install pytest',
+    'uv pip install pytest',
+    'uv add pytest',
+    'pytest --version',
+    'pytest --collect-only api',
+    'pytest other',
+    'pytest api || true',
+  ])
+    for (const files of [step(run), script(run)])
+      assert.match(check(t, { entry, files }).out, /test_names\.py never runs in CI/, run);
+});
+
+// F-173-T95: the options of a Python test command are told from its paths, and the folder it runs in counts.
+test('a Python test command is read with its options, its paths and its folder', () => {
+  const file = 'api/tests/test_names.py';
+  for (const run of [
+    'pytest --cov=src',
+    'pytest --cov src',
+    'python -m pytest api',
+    'pytest -n 4 --maxfail=2 -p no:cacheprovider ./api/tests/',
+    'pytest api --ignore=api/old',
+    'pytest api/tests/test_names.py::test_one',
+    'pytest api # all of them',
+    'pytest api > out.txt',
+    'cd api && pytest',
+    'cd api && pytest tests',
+    'cd ./api/tests && python -m pytest test_names.py',
+    'uv run --directory api --locked pytest',
+    'uv run --locked --extra dev python -m pytest api',
+    'poetry -C api run pytest tests',
+    'python -W error -m pytest api',
+    'coverage run --source=api -m pytest',
+    'python -m unittest discover -s api/tests -p "test_*.py"',
+  ])
+    assert.equal(runsPython(run, file), true, run);
+  for (const run of [
+    'pytest other --cov=api',
+    'pytest other --cov api',
+    'pytest --ignore=api/tests',
+    `pytest --ignore ${file}`,
+    'pytest api --ignore-glob=api/tests/*',
+    'pytest other --rootdir=api',
+    'pytest other # api',
+    'cd other && pytest',
+    'cd other && pytest api',
+    'cd api && cd ../other && pytest',
+    'cd "$PLACE" && pytest',
+    'cd .. && pytest',
+    'pytest --fixtures api',
+    'pytest --markers',
+    'pytest --setup-plan api',
+    'pytest -k other',
+    'pytest -m "not slow"',
+    'pytest -m unit',
+    "pytest -m 'unit and not slow' api",
+    'uv run pytest -m smoke tests',
+    'pytest -mslow',
+    `pytest --deselect ${file}`,
+    'uv run --directory other pytest',
+    'uv run --directory other pytest api',
+    'pytest --strict-markers other',
+  ])
+    assert.equal(runsPython(run, file), false, run);
+  for (const run of ['pip install pytest', 'node tools/pytest.mjs', 'ruff check api'])
+    assert.equal(runsPython(run, file), null, run);
+});
+test('a workflow step or a package script that changes the folder is followed, and a listed test file is not a run', (t) => {
+  const proof = 'api/tests/test_names.py';
+  const entry = { ...names, proof };
+  const flow = (text) => check(t, { entry, files: { [proof]: '', '.github/workflows/ci.yml': CI + text } });
+  for (const good of [
+    '      - run: pytest\n        working-directory: api\n',
+    '      - run: |\n          cd api\n          pytest tests\n',
+  ])
+    assert.equal(flow(good).code, 0, good);
+  for (const bad of [
+    '      - run: pytest\n        working-directory: other\n',
+    '      - run: |\n          cd other\n          pytest\n',
+    `      - run: pytest --ignore=${proof}\n`,
+    `      - run: pytest other # ${proof}\n`,
+  ])
+    assert.match(flow(bad).out, /test_names\.py never runs in CI/, bad);
 });
 
 test('a check behind a setting is refused where the project lacks the setting', (t) => {
@@ -314,13 +444,37 @@ test('F-173-T03: a check that a step calls by its command runs; one with another
 // c8a2ddf5: a copied tool is verified with this repository's own fixtures.
 // a489f016, F-173-T05: the lists a project compares itself with are this release's.
 test('the hashes and the rule lists that projects copy are fresh', async () => {
-  const { harnessLists } = await import('./harness-files.mjs');
-  for (const [path, text] of Object.entries(harnessLists()))
-    assert.equal(
-      readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
-      text,
+  const { harnessLists, isCurrent } = await import('./harness-files.mjs');
+  const lists = Object.entries(harnessLists());
+  for (const [path, text] of lists)
+    assert.ok(
+      isCurrent(path, readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'), text),
       `${path}: node tools/harness-files.mjs`,
     );
+  // a moved pin may wait for the release; a workflow without its hash may not
+  const [path, text] = lists.find(([p]) => /harness-files/.test(p));
+  const flow = Object.keys(JSON.parse(text).pinned)[0];
+  const changed = (change) => {
+    const list = JSON.parse(text);
+    change(list.files);
+    return isCurrent(path, JSON.stringify(list, null, 2), text);
+  };
+  assert.equal(
+    changed((files) => (files[flow] = 'a'.repeat(16))),
+    true,
+  );
+  assert.equal(
+    changed((files) => delete files[flow]),
+    false,
+  );
+  assert.equal(
+    changed((files) => (files[flow] = '')),
+    false,
+  );
+  assert.equal(
+    changed((files) => (files['core/tools/new.mjs'] = 'a'.repeat(16))),
+    false,
+  );
 });
 
 // F-173-T21: script first.

@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "F-173-T46",
+  "parent": "F-173",
+  "title": "The eight lines of a repair: cause, repair, looked for everywhere, kept away by, in one page with one reader",
+  "goal": "A repaired fault does not come back in another place or another project",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-30: \"its months we work on it. we know what possible problems are. we have all the data and clues.\" 1,225 recorded faults of all projects were sorted by cause that day; the counts here come from that reading: 40 of 45 kinds of the solution's core and 28 records of the other projects came back, mostly because the repair and its test cover only the place that broke",
+    "Owner 2026-12-30: \"see there is a problem -> find cause -> solve -> check if already / other projects -> think if needs / can apply a permanent solution: a check, script, a rule, a procedure ... this is what i think continous improvement\". These are the loop, the order of the answers and not of the commits (the failing test still comes first), for every trouble and not only for a bug record: a repair made in passing, a finding of a role, a queue that stood, a word of the owner that something is wrong",
+    "Each repair answers eight short lines: Trouble; Who handles it: the name of the role, never of a person, and who takes over when it does not move in its time; Cause, as measured and not guessed, or \"not known\" with who looks further; Repair; If it fails: how it is undone or stopped, after how many tries, and who is told; Proof: in the pull request, how it will be proved, by whom and by when; the record closes with what was seen, where and when, on the thing itself (for a tool or a check, one run on the real case that failed; core/docs/backlog/review.md, which takes the green CI run today, changes in this step). For a repair without a record of its own the proof goes as a note on the record that the pull request names; Looked for elsewhere; Kept away by. The last one names the first of these that can do it: a check that refuses it, a script or skill that does it right, a role that sees it, a rule or a procedure with who judges; or \"nothing\", with why no machine can and who judges. \"Looked for elsewhere\" needs the search, the places and the number found; \"Kept away by\" needs a check, script, role or page that exists, or \"nothing\" as above. This repository is public: how many projects, and the names of private ones stay in NERV.",
+    "Owner 2026-12-30: \"my ci loop must also ask who handles it, what in case of fail, etc\". A trouble without a name is a hole and red in the table of roles (nerv F-256-T51).",
+    "The owner ordered it on 29 December (\"a repair closes the door\"); this is what enforces the \"everywhere\"",
+    "Failing tests first, committed first, with invented projects; the rule is in the page that jobs read, and an independent reader approves it",
+    "The eight lines are read by one reader, core/tools/repair-lines.mjs, which the checks of F-173-T55, F-173-T57 and F-173-T58 use: it names each line that is missing, empty or without what it asks. Test: tools/test-repair-lines.mjs",
+    "2026-12-30, Implemented: reader core/tools/repair-lines.mjs with tools/test-repair-lines.mjs (failing test committed first), rule in pull-requests.md, Proof wording in review.md. Left: an independent reader approves the rule; the checks of F-173-T55, T57, T58 use the reader.",
+    "2026-12-30, joined in 18.5.0: the answers for the page go to every project, \"nothing\" under \"Kept away by\" needs who judges, and a line nobody filled in is empty. Test: tools/test-repair-lines.mjs. Left: CI",
+    "2026-12-31, verified on main by a reader who did not build it: the eight lines stand in docs/agents/repairs.md, linked from docs/agents/pull-requests.md; core/tools/repair-lines.mjs is their one reader; docs/backlog/review.md asks for what was seen on the thing itself; the failing test 2d6cff46 stands before a650e16c; the independent reading of 18.5.0 by an agent that built none of it approved the release with this page (commit 6a0cc0847), so the open point of the note of #808 is answered. The checks that will use the reader are F-173-T55, F-173-T57 and F-173-T58. CI: green for project-harness #807 at 6a0cc0847, run 52861898801 (job check, which runs tools/test-repair-lines.mjs); merged as 292432e34 and released in 18.5.0"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/repair-lines.mjs",
+    "tools/repair-lines.mjs",
+    "core/docs/BACKLOG-RULES.md",
+    "docs/BACKLOG-RULES.md",
+    "core/docs/agents/pull-requests.md",
+    "docs/agents/pull-requests.md",
+    "core/docs/backlog/review.md",
+    "docs/backlog/review.md",
+    "tools/test-repair-lines.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-31",
+      "text": "Landed in a merge train",
+      "pr": 808,
+      "train": 812,
+      "commit": "77549b6303daa54f12074bcf647d4d133b9c2483"
+    },
+    {
+      "date": "2026-12-31",
+      "text": "Landed in a merge train",
+      "pr": 818,
+      "train": 822,
+      "commit": "9ad4b10321ed8affc8fd9721f79859e793fd6519"
+    }
+  ],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 h left",
+    "basis": "Split on 2026-12-30: 10 h were estimated for the whole step, 2 h are for this part. Not a measurement. Closed 2026-12-31. No actual: built in one release with other steps, not measured apart.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 10,
+    "estimateAgentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 776,
+      "note": "recorded"
+    },
+    {
+      "pr": 786,
+      "note": "widened"
+    },
+    {
+      "pr": 797,
+      "note": "opened by NERV from coding/f-173-t46-12cb48e4"
+    },
+    {
+      "pr": 807,
+      "note": "joined in 18.5.0"
+    },
+    {
+      "pr": 808,
+      "note": "opened by NERV from coding/f-173-t46-291d4a89"
+    },
+    {
+      "pr": 818,
+      "note": "verified on main and closed"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

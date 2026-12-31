@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "F-174-T08",
+  "parent": "F-174",
+  "title": "A red change whose repair is already on main is brought up to date",
+  "goal": "A red change whose repair is already on main is brought up to date",
+  "status": "implemented",
+  "acceptance": [
+    "Seen in Grover #268 on 2026-12-31: its check failed on a fault that main had repaired since; the lander leaves a red change alone, the guard lets nobody else update it, and the second reader reads only green ones, so it stood still for ever",
+    "The lander joins main into such a change once, when the check that failed is green on main and was red or absent there before; it stays red when it fails again, and says so",
+    "Test: tools/test-merge-train.mjs, committed failing first, with an invented repository; an independent reader approves it",
+    "2026-12-31, built, joined in 18.6.0 (repairedOnMain and joinBase in core/tools/landing-service.mjs). It joins main in when every check that failed is green on main now and was red or absent where the branch left it; a fork, a fault of its own or an answer that is missing is left alone. Test: tools/test-red-repaired.mjs, committed failing first, because tools/test-merge-train.mjs is at its size. Tried against a stand-in for GitHub only. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/merge-when-green.mjs",
+    "core/tools/landing-service.mjs",
+    "tools/merge-when-green.mjs",
+    "tools/landing-service.mjs",
+    "tools/test-merge-train.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0,
+    "baselineAgentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 823,
+      "note": "recorded"
+    },
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    },
+    {
+      "pr": 837,
+      "note": "opened by NERV from coding/f-174-t08-67a7d59c"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

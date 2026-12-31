@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-173-T70",
+  "parent": "F-173",
+  "title": "Every check is shown failing once, and says what it did not read",
+  "goal": "A green check proves what it says",
+  "status": "planned",
+  "acceptance": [
+    "Every check is shown failing once in its test, and says what it did not read; \"not read\" is never \"ok\"",
+    "Test: tools/test-checks-proven.mjs, committed failing first, with invented projects",
+    "docs/agents/adding-things.md says it, and an independent reader approves it",
+    "Made plain 2026-12-31, after a job left it: a check is every script check:* of core/package-scripts.json and of this repository's package.json. tools/checks-proven.mjs finds, for each, a test in tools/test-*.mjs that runs its tool or its exported function and asserts a refusal (an exit code of 1, or a problem list that is not empty). One without is named; those that stand on the first day are counted in the tool's own list and only become fewer",
+    "What a check did not read: a file it cannot open or parse, or an empty list of files where the project has some, is a problem it prints, with exit code 1; never silence and never \"ok\". The first count of the checks that do not do so stands in the same list",
+    "This step brings the tool, its test and the first counts; it repairs none of the checks it finds",
+    "The independent reading is NERV's own review of the pull request, or the coordinator's reader: a job builds everything, leaves the step implemented and does not wait for it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/checks-proven.mjs",
+    "tools/test-checks-proven.mjs",
+    "docs/agents/adding-things.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T50 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 827,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

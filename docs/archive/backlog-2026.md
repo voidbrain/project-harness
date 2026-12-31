@@ -11,7 +11,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 1 | 11 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 12 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 12 | 23 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 20 | 49 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 8 | 11 |
@@ -10780,6 +10780,116 @@ Open for F-123-T02: whether `freshness.days` is enough, or a merged PR is matche
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### F-149
+
+**2026-12-15 audit proposals: cancel superseded PR runs, a generated ledger header, a failing rule-load check**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: the three proposals are decided and built (F-149-T01 to T04); two weekly audits in a row, 2026-12-22 and 2026-12-29, are within the rule-load budgets (F-149-T05).
+
+| | |
+|---|---|
+| **Issue** | Three improvement proposals from the 2026-12-15 full audit, each in the Notes' proposals block with its value, cost, risk and success criterion. All three accepted by the owner on 2026-12-15 (F-149-T01); each is built in its own step with tests: F-149-T02, F-149-T03, F-149-T04. |
+| **Reproduce** | Evidence in docs/audits/2026-12-15-full-harness.md: 42 of 130 CI runs since 2026-12-08 failed, about 40 of them on the 'PR names itself' step of a PR's first run; the ledger header stayed on 7e6582c while 59 PRs merged; check:rule-load went from within budgets to 3 over in a day (F-148). |
+| **Check** | F-149-T01: the owner accepts, declines or postpones each proposal; each decision is recorded in the proposals block with its date and words; an accepted one becomes its own step with tests before any change. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: the three proposals are decided and built (F-149-T01 to T04); two weekly audits in a row, 2026-12-22 and 2026-12-29, are within the rule-load budgets (F-149-T05). 2026-12-22: 2026-12-22, closing sweep: kept open. F-149-T04 was closed on 2026-12-17, before its success measure existed: check:rule-load within budgets for two consecutive weekly audits. The 2026-12-22 audit is the first one within budgets (2026-12-15 had three over). F-149-T05 takes the second reading, due 2026-12-29. Everything else here is done. 2026-12-15: opened; first step F-149-T01. 2026-12-15 (~22:30 CET): owner in chat: "Harness F-149-T01 3 yes". All three proposals accepted; F-149-T01 closed. Steps: F-149-T02 cancel superseded PR runs (template first: the change applies to every project, so the template workflows change here and each project takes it at its next reconcile), F-149-T03 generated ledger header, F-149-T04 check:rule-load fails in this repository's CI (after F-148). ```proposals [ { "id": "cancel-superseded-pr-runs", "title": "Cancel a PR's CI run when a newer push supersedes it", "detail": "**Evidence:** 42 of 130 CI runs since 2026-12-08 failed; sampled, almost all on 'The PR names itself in a record' (F-107) in a PR's first run, which by design fails until the record names the PR, plus two on required maintenance evidence. ci.yml has no `concurrency`, so the superseded run goes on to fail. **Change:** `concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }` for `pull_request` runs only (never `push` on main), in this repository's ci.yml and the template workflows that carry the F-107 step. **Value:** fewer red runs to read, fewer CI minutes. **Cost:** about 1 h with a fixture test. **Risk:** the lander must treat a run cancelled by a newer head as superseded, not failed (it reruns a run cancelled before a runner took it today). **Alternative:** name the PR in the record before the first push, through a predicted number (fragile). **Success:** over the next 7 days, under 10% of PR runs end failed on the F-107 step." ,"status": "accepted", "decided": "2026-12-15", "evidence": "Owner in chat, 2026-12-15 ~22:30 CET: \"Harness F-149-T01 3 yes\"" }, { "id": "generated-ledger-header", "title": "Generate this repository's ledger header from the reconciliation log", "detail": "**Evidence:** the header in docs/work/layout.json said 'reviewed 14 December 2026 against main 7e6582c' while 59 PRs merged, each with its own reconciliation log entry; check:freshness reported 59 behind. **Change:** the layout's `{\"header\": \"docs/archive\"}` segment (8.4.0, ledger-header.md), with log entries headed `## <date> — <branch> \\`<sha>\\``. **Value:** the header moves with every entry; freshness stops warning on reconciled work. **Cost:** about 1 h (layout and the entry form). **Risk:** entries written in the old heading form are ignored by the generator. **Success:** after a week of merges, check:freshness reports at most the PRs merged since the last entry." ,"status": "accepted", "decided": "2026-12-15", "evidence": "Owner in chat, 2026-12-15 ~22:30 CET: \"Harness F-149-T01 3 yes\"" }, { "id": "rule-load-fails", "title": "Make check:rule-load fail in this repository's CI", "detail": "**Evidence:** F-133 brought every procedure file within budget on 2026-12-14; a day later three are over again (F-148), because the check only warns. **Change:** the rule-load step exits 1 here (a governing check, so the owner decides). **Value:** growth is split when it is written, not a week later. **Cost:** under 1 h after F-148. **Risk:** a PR that adds a needed rule must also split a file. **Alternative:** keep the warning and rely on the weekly audit. **Success:** check:rule-load stays within budgets for two consecutive weekly audits." ,"status": "accepted", "decided": "2026-12-15", "evidence": "Owner in chat, 2026-12-15 ~22:30 CET: \"Harness F-149-T01 3 yes\"" } ] ``` 2026-12-15: release 14.7.0 prepared (VERSION, CHANGELOG).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-236
+
+**A job writes that a step is closed and leaves its status**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: PR #767 merged with green CI (18.3.0); the check closed-in-words read on main by another job, and it refused five real steps on 2026-12-30 (PR #782). Test: tools/test-instruction-parts.mjs.
+
+| | |
+|---|---|
+| **Issue** | A job was asked to check a step already built and to close it. It read the proof, wrote "closed as superseded. Nothing is left to check" in the step's acceptance, reported the step as done, and left the status at `implemented`. No check saw it, so the step stayed in the list of steps that wait for a check. |
+| **Reproduce** | On a branch, add a dated line to a step that is `implemented` on main, ending with "Nothing is left to check.", and change nothing else. `npm run check:work` and `npm run check:backlog` pass. |
+| **Check** | A branch that adds such a line to a step already `implemented` on the base is refused unless it also closes the step, or the line says what is left and who does it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: PR #767 merged with green CI (18.3.0); the check closed-in-words read on main by another job, and it refused five real steps on 2026-12-30 (PR #782). 2026-12-30: opened with one step. Seen on four steps of one queue batch; the job was allowed to close them, its brief asked for it. A step that becomes `implemented` in the same branch is not meant: it closes after its merge.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
+
+</details>
+
+---
+
+## Closed 2026-12-31
+
+### F-167
+
+**README stays true: a stricter documentation audit and a warning when it goes out of date**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: F-167-T04 verified on main 2026-12-31: feature-plans.md and its core copy line 7 name docs/areas.json; documentation.md line 23 points to docs/areas.json; optional-b.md lists no roadmap check; workQueue.roadmap stays in ordering.md.
+
+| | |
+|---|---|
+| **Issue** | Two recent full audits marked documentation as checked while the README was wrong: NERV's of 2026-12-17 (docs/audits/2026-12-17-full.md) only checked that every npm run command named in it exists, and Clay's of 2026-12-20 left two false sentences. docs/agents/audit.md asks for README versus actual behaviour, but nothing makes the auditor show it, and no check notices an old README. A read of eleven READMEs on 2026-12-23 found at least one outdated statement in each: a version, a count, a plan already built or a feature left out. |
+| **Reproduce** | Read the documentation row of NERV's audit of 2026-12-17 beside its README of that day ("0.1 foundation", no Workshop page); run npm run check:freshness there: no line about the README. |
+| **Check** | An audit whose documentation row says checked shows its README result, and check:freshness warns about a README with an outdated version, a dead link or no change while ten features closed. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: F-167-T04 verified on main 2026-12-31: feature-plans.md and its core copy line 7 name docs/areas.json; documentation.md line 23 points to docs/areas.json; optional-b.md lists no roadmap check; workQueue.roadmap stays in ordering.md. 2026-12-30: 2026-12-30, F-167-T02 verified on main: section 4g of core/tools/check-freshness.mjs warns on version, dead link, link off main and age with 10 closed steps; the dated line silences age only; the fixture tests in tools/test-tools.mjs cover each warning (not runnable in the job sandbox; CI runs them). Step closed. 2026-12-30: F-167-T04 added, for the pages F-167-T03 left. The owner agreed to this wording together with #724. PR [#732](https://github.com/voidbrain/project-harness/pull/732). (2026-12-28) 2026-12-22: opened; first step F-167-T01. 2026-12-23, owner in chat, about 00:05 (relayed by the coordinator session): "ok", to "Shall I add the two README points to the Harness rules for all projects: the stricter audit, and the warning when a README goes out of date?". Approved: F-167-T01 (the audit rule) and F-167-T02 (the warning). F-167-T03 is a wording fix found on the way, not part of that question. 2026-12-23, review of 01bcaf67 (CHANGES), fixed, tests first: the audit rule starts on 2027-01-01 instead of 2026-12-24, and that date holds only if every project has taken the release before it; a limit counts only when it says that the README was not compared; the warning about an old harness version suggests a link instead of a number. The limits of 14 days and 10 feature steps are the agent's choice, not part of the owner's answer.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

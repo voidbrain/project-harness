@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-173-T62",
+  "parent": "F-173",
+  "title": "A change that waits in a train starts no round of its own, and the lander says where each one stands",
+  "goal": "A change is checked once, and its owner sees where it is",
+  "status": "planned",
+  "acceptance": [
+    "a pull request that waits in a train starts no round of its own, and one it had not begun is withdrawn; a code change keeps its own checks until its reader has approved it, then joins too. Test: tools/test-one-train.mjs",
+    "the lander says in one line for each change where it stands: waits, in which train, merged, or back to its owner with the reason. Test: tools/test-one-train.mjs",
+    "The page for landing says it; an independent reader approves it",
+    "Not at the same time as F-173-T45, F-173-T63 and F-173-T64: they change the same tool and the same test file. The order between them is free, except that this one comes after F-173-T45",
+    "2026-12-31, joined in 18.6.0 in part: a run that no runner had begun is withdrawn, also at the end of a wait, and the line `#<PR> stands: …` says where each one is. Tried against a stand-in for GitHub only. Left out: approved code that joins before its own checks. A train is not asked what check:pr-record asks of one pull request (the eight lines, the review), and in NERV the second reader reads only green ones, so nobody would gain. To build: a train that asks each member those questions, then the short way for approved code"
+  ],
+  "dependsOn": [
+    "F-173-T45"
+  ],
+  "resources": [
+    "core/tools/merge-when-green.mjs",
+    "tools/merge-when-green.mjs",
+    "core/tools/landing-service.mjs",
+    "tools/landing-service.mjs",
+    "tools/merge-train-fixture.mjs",
+    "core/docs/agents/parallel-work-landing.md",
+    "docs/agents/parallel-work-landing.md",
+    "tools/test-one-train.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1 h agent left",
+    "basis": "Split from F-173-T45 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-30T21:20:33.119Z",
+  "inputs": {
+    "APPLY.md": "f47dae979a6ed51d21ae21cae5fc6f64b75967b461bf087ac8ef422f4f2ef0ef",
+    "core/tools/check-rules.mjs": "dd765914460d54792f5b162ae07856a484861664cdf9f456d354f376f1261cfe",
+    "docs/agents/parallel-work-landing.md": "3d80b99dedcd2c2dedd89d12ed9c5318a171b3f54c2577f2e2bbc23c99d15d77",
+    "docs/agents/parallel-work.md": "1491c995ef38e8a1aae6211a883986a29c2b041a3a441816056c967207757eb8",
+    "docs/agents/rule-review.md": "0d8395882084f8f4116eb44731460684ea4d71428cd28da5a97df1d78679482f",
+    "docs/apply/reconcile.md": "8b13ddddb4d68216c47cfd514490a0e4771e0ac2e75c7aeb6fca80a79025e89e",
+    "docs/apply/write-disk.md": "07c876b61176ed5e98a386d2d39113f5250465325c0f4cf065253d9f59ee778e",
+    "docs/backlog/review.md": "6d36ce930fb2ab88997e8ac7970da2244e2e9aececbd8ee407196ef523e8027f"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/landing-service.mjs",
+      "evidence": "F-173-T45 in 18.5.0: only steps, records and new notes that name their pull request join a train before their own checks; tools/test-one-train.mjs holds each kind of file and line that waits."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-rules.mjs",
+      "evidence": "F-173-T95, T97 and T98 in 18.5.0: Python commands are read as they run, a shared check that does not run here is open with its step, and an answer without its tool is counted as not here; tools/test-rules-enforced.mjs, tools/test-procedures.mjs."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/repairs.md",
+      "evidence": "F-173-T46 in 18.5.0: the eight lines of a repair have a page of their own, so the pages that every change reads stay within their budgets; tools/test-repair-lines.mjs."
+    }
+  ]
+}

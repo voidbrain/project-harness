@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-31T04:45:57.287Z",
+  "inputs": {
+    "AGENTS.md": "d73a04cb76429ee7419e77d9e100c3c55fa3907113da4d272b0cc5d2abd88846",
+    "APPLY.md": "d2e12d80c7a70c9fa65e0ad9245bcbde4c0c2cd5e3d314f3b3d3a89d2ebad9c5",
+    "core/AGENTS.md": "c3ffddbd0fd9d520efe18642a091398da4e14959ab4849250ad286ffeaf89092",
+    "docs/agents/change-impact.md": "201284abca99b70b59820d287a9ae49ab605e7ab566306b6b665f91901ed3e3b",
+    "docs/agents/parallel-work-landing.md": "6c10caff0f06613c7c0da15edc5c2601e6cf761a6f0359751e1d2fe625f7f7a1",
+    "docs/agents/parallel-work-tasks.md": "5af46dec61a51904691cb18c537a74f72386376c62c4ace74a1b093748f2531a",
+    "docs/agents/parallel-work.md": "d90a8dfb021f55aa345c67fd8ca803d02b8171162c3acc09c8bc6c7db2fae6e1",
+    "docs/apply/reconcile.md": "5ce2967616beaf0a578fc489507e61583c09bf74cd023b49a6ce538764afae06",
+    "docs/apply/write-tools.md": "187dea369355b3f2f6245442c56493e490d775db83f71f1cf61c685c176c3f0e",
+    "docs/backlog/closure.md": "a422b95a4f20b5d465faaac303b5880e747e61258e0bbc8dd9bf078cda1e242c"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "On its own: the run that must be green is the train's (F-174-T09). Test: tools/test-one-train.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/parallel-work-landing.md",
+      "evidence": "A member of a train has no round of its own, a red pull request gets the repair of main once, and a closed step or a finished B- step waits for its own checks (F-173-T62, F-174-T08, F-174-T09). Tests: tools/test-one-train.mjs, tools/test-red-repaired.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/parallel-work-tasks.md",
+      "evidence": "The look after a test run names only what works in the project or a folder of the run (F-173-T68). Test: tools/test-nothing-left.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/change-impact.md",
+      "evidence": "check:unused names a route, a tool and a part that nothing reaches (F-173-T76). Test: tools/test-never-reached.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/backlog/closure.md",
+      "evidence": "A bug record closes with its proof (F-173-T58). Test: tools/test-repair-closed.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/write-tools.md",
+      "evidence": "check:fast holds the light checks of CI, and check:fast-parts compares the two (F-173-T69). Test: tools/test-check-fast.mjs"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/reconcile.md",
+      "evidence": "The upgrade page of 18.6 is linked here and in APPLY.md. Check: tools/check-template.mjs"
+    }
+  ]
+}

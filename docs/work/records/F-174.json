@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-174",
+  "kind": "feature",
+  "title": "What the checks of 18.5.0 still let through is refused",
+  "priority": "P1",
+  "opened": "2026-12-31",
+  "reviewed": "2026-12-31"
+}

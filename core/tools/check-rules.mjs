@@ -31,10 +31,18 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { instructionProblems } from './check-instructions.mjs';
+import { idleRules, instructionProblems } from './check-instructions.mjs';
 import { procedureAnswers } from './procedures.mjs';
-import { decision, hiddenCopies, loosened, prose as looseRules, changedCopies, putOff } from './tighter.mjs';
-import { reached, triggers } from './ci-commands.mjs';
+import {
+  decision,
+  hiddenCopies,
+  loosened,
+  prose as looseRules,
+  changedCopies,
+  putOff,
+  stopsLanders,
+} from './tighter.mjs';
+import { reached, runsPython, triggers } from './ci-commands.mjs';
 
 export const START = '<!-- safety:start -->',
   END = '<!-- safety:end -->';
@@ -115,7 +123,8 @@ const json = (path) => {
   }
 };
 
-const TEST_FILE = /(?:^|\/)(?:tests?|e2e|specs?|__tests__)\/|[._-](?:test|spec|browser|e2e)\.|(?:^|\/)test-/i;
+const TEST_FILE =
+  /(?:^|\/)(?:tests?|e2e|specs?|__tests__)\/|[._-](?:test|spec|browser|e2e)\.|(?:^|\/)test-|(?:^|\/)test_[^/]*\.py$|_test\.py$/i;
 const FINISHED = ['implemented', 'verified', 'closed'];
 /** A reason or a name in words, not a mark that fills the field. */
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
@@ -167,8 +176,16 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
   const problems = [],
     list = [],
     seen = new Set();
+  const named = (path) =>
+    Object.entries(stamp.rules?.tests ?? {}).some(([folder, script]) => path.startsWith(folder) && names.has(script));
   const runs = (path) => {
     if (path in scripts) return names.has(path);
+    // a Python test file: what a run of pytest or unittest takes, from the folder it runs in (F-173-T95)
+    if (/\.py$/.test(path))
+      return (
+        named(path) ||
+        run.split('\n').some((line) => runsPython(line, path) ?? line.replace(/\s#.*$/, '').includes(path))
+      );
     if (run.includes(path)) return true;
     const patterns = [...run.matchAll(/[\w./-]*\*[\w./*-]*/g)].map(([p]) => p.replace(/^\.\//, ''));
     const glob = (p) =>
@@ -180,9 +197,7 @@ export function enforced(root, stamp = {}, agentsPath = 'AGENTS.md') {
           .replaceAll('\u0000', '.*')}$`,
       );
     if (patterns.some((p) => glob(p).test(path))) return true;
-    return Object.entries(stamp.rules?.tests ?? {}).some(
-      ([folder, script]) => path.startsWith(folder) && names.has(script),
-    );
+    return named(path);
   };
   const setting = (key) => key.split('.').reduce((at, k) => at?.[k], stamp) !== undefined;
   for (const file of files) {
@@ -425,9 +440,9 @@ export function bugsWithoutTest(root, branch = 'main') {
 export function checkRules(root) {
   let stamp = {};
   try {
-    stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
+    stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')) ?? {};
   } catch {
-    /* no stamp: defaults */
+    /* no stamp: defaults; one that is no JSON is refused below */
   }
   const cfg = stamp.rules ?? {},
     agentsPath = cfg.agents ?? 'AGENTS.md',
@@ -495,6 +510,7 @@ export function checkRules(root) {
     ),
     ...(existsSync(join(root, '.harness.json'))
       ? [
+          ...stopsLanders(root),
           ...dormant(root, stamp),
           ...changedCopies(root, stamp),
           ...hiddenCopies(root, stamp, Object.keys(json(join(root, 'tools/harness-files.json'))?.files ?? {})),
@@ -519,6 +535,7 @@ export function checkRules(root) {
     beforeShared: onMain(root, 'core/tools/rules-enforced.json', stamp.defaultBranch),
     isNew: (page) => git(root, 'cat-file', '-e', `origin/${stamp.defaultBranch ?? 'main'}:./${page}`).status !== 0,
     runs,
+    idle: idleRules(root, stamp),
   });
   unanswered.push(...steps.problems, ...instructionProblems(root, stamp, { warn: (w) => warnings.push(w) }));
   return { problems, unanswered, list, summary, warnings, procedures, steps };
@@ -569,7 +586,7 @@ if (direct) {
   }
   const n = steps.count;
   console.log(
-    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.part} in part, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction.`,
+    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.part} in part, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction${n.away ? `, ${n.away} not here (its tool is not in this project)` : ''}.`,
   );
   if (process.exitCode) process.exit();
   console.log(

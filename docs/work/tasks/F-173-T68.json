@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-173-T68",
+  "parent": "F-173",
+  "title": "After a whole test run nothing of it is left",
+  "goal": "No test meets the server, folder or browser of another run",
+  "status": "implemented",
+  "acceptance": [
+    "A test takes only a server it started itself; after a whole run nothing of it is left: no folder, no process, no browser",
+    "This repository already keeps the folders of a run in one that goes away (tools/temp-folder.mjs), and tools/left-processes.mjs names processes; what is missing is the look after the run, in every project",
+    "Test: tools/test-nothing-left.mjs, committed failing first, with invented projects",
+    "docs/agents/parallel-work-tasks.md says it, and an independent reader approves it",
+    "2026-12-31, built, joined in 18.6.0, mended first: its test stood in no list; only a process whose folder is the project or a folder of the run is named, because what is named gets stopped and a browser elsewhere is another run's; it does not name the program it asks. This repository runs it in CI after the tests; a project calls it itself. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/left-processes.mjs",
+    "tools/left-processes.mjs",
+    "core/docs/agents/parallel-work-tasks.md",
+    "docs/agents/parallel-work-tasks.md",
+    "tools/test-nothing-left.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Split from F-173-T47 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 830,
+      "note": "joined in 18.6.0"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

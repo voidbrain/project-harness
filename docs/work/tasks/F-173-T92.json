@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-173-T92",
+  "parent": "F-173",
+  "title": "A page or folder put loose in docs/design is refused",
+  "goal": "Design pages stay in the folder of their subject",
+  "status": "planned",
+  "acceptance": [
+    "A check refuses a page or folder put loose in docs/design, and one that no record names; the setting names the subjects",
+    "A folder that no record or page names is already counted (core/tools/instruction-records.mjs, mock-named). Left: the loose page, the page no record names, and the subjects as a setting",
+    "Test: tools/test-design-folders.mjs, committed failing first, with invented projects",
+    "docs/backlog/feature-plans.md says it, and an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/design-folders.mjs",
+    "tools/design-folders.mjs",
+    "core/tools/check-instructions.mjs",
+    "tools/check-instructions.mjs",
+    "core/.harness.json",
+    "core/docs/backlog/feature-plans.md",
+    "docs/backlog/feature-plans.md",
+    "tools/test-design-folders.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Split from F-173-T28 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

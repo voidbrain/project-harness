@@ -13,6 +13,7 @@ import {
   changedCopies,
   closedWithoutProof,
   decision,
+  hashOf,
   hiddenCopies,
   looser,
   prose,
@@ -269,4 +270,115 @@ test('F-173-T05: "copied" names a file the harness has', (t) => {
   const says = (source) => changedCopies(dir, { version: '1.0.0', copied: { 'tools/x.mjs': source } }).join('\n');
   assert.equal(says('core/tools/x.mjs'), '');
   assert.match(says('core/tools/xx.mjs'), /the harness has no such file/);
+});
+
+// R2 of the review of #767: a moved pin is Dependabot's only when it is the commit that its version names on GitHub
+test('F-173-T34: a newer pin of an action passes when GitHub says it is that version, and only then', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'harness-pins-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: join(dir, 'gitconfig') };
+  // GitHub, as a folder of this test
+  const remote = join(dir, 'github/actions/checkout');
+  mkdirSync(remote, { recursive: true });
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
+      cwd: remote,
+      env: { ...env, GIT_CONFIG_GLOBAL: '/dev/null' },
+      encoding: 'utf8',
+    }).trim();
+  git('init', '-q');
+  const release = (...tag) => {
+    git('commit', '-q', '--allow-empty', '-m', tag.join(' '));
+    git('tag', ...tag);
+    return git('rev-parse', 'HEAD');
+  };
+  const [old, newer, annotated] = [release('v4.1.0'), release('v4.2.0'), release('-a', 'v5.0.0', '-m', 'five')];
+  const online = `[url "file://${join(dir, 'github')}/"]\n\tinsteadOf = https://github.com/\n`;
+  writeFileSync(env.GIT_CONFIG_GLOBAL, online);
+  const before = process.env.GIT_CONFIG_GLOBAL;
+  process.env.GIT_CONFIG_GLOBAL = env.GIT_CONFIG_GLOBAL;
+  t.after(() =>
+    before === undefined ? delete process.env.GIT_CONFIG_GLOBAL : (process.env.GIT_CONFIG_GLOBAL = before),
+  );
+
+  const flow = (pin) => `on: push\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@${pin}\n      - run: ls\n`;
+  const source = 'core/.github/workflows/maintenance.yml';
+  const known = flow(`${old} # v4.1.0`);
+  mkdirSync(join(dir, 'tools'));
+  writeFileSync(
+    join(dir, 'tools/harness-files.json'),
+    JSON.stringify({
+      version: '1.0.0',
+      core: [],
+      files: { [source]: hashOf(known) },
+      pinned: { [source]: hashOf(known, true) },
+    }),
+  );
+  const says = (text) => {
+    writeFileSync(join(dir, 'maintenance.yml'), text);
+    return changedCopies(dir, { version: '1.0.0', copied: { 'maintenance.yml': source } }).join('\n');
+  };
+  assert.equal(says(known), '');
+  assert.equal(says(flow(`${newer} # v4.2.0`)), '', 'what Dependabot writes');
+  assert.equal(says(flow(`${annotated} # v5.0.0`)), '', 'a tag with a message of its own');
+  const refused = [
+    [flow(newer), /no version behind it/],
+    [flow(`${newer} # latest`), /no version behind it/],
+    [flow(`${newer} # v5.0.0`), /is not v5\.0\.0/],
+    [flow(`${old} # v4.2.0`), /is not v4\.2\.0/],
+    [flow(`${newer} # v9.9.9`), /has no version v9\.9\.9/],
+    [flow('v5'), /was changed here/],
+    [flow(`${newer} # v4.2.0`).replace('actions/checkout', 'actions/other'), /was changed here/],
+    [flow(`${newer} # v4.2.0`).replace('run: ls', 'run: ls -a'), /was changed here/],
+  ];
+  for (const [text, why] of refused) assert.match(says(text), why, text);
+  assert.match(says(flow(newer)), /Take the commit and its version from the action's releases/, 'what to do');
+  // no answer is no yes
+  writeFileSync(env.GIT_CONFIG_GLOBAL, online.replace('github/"', 'nobody/"'));
+  assert.match(says(flow(`${newer} # v4.2.0`)), /GitHub gave no answer.*run it again/);
+  assert.equal(says(known), '', 'an unchanged copy asks nobody');
+});
+
+test("F-173-T34: Dependabot settings of the project's own are there and keep the actions, and taking them is not looser", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'harness-dependabot-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const f of ['tools', '.github']) mkdirSync(join(dir, f));
+  const [path, source] = ['.github/dependabot.yml', 'core/.github/dependabot.yml'];
+  writeFileSync(
+    join(dir, 'tools/harness-files.json'),
+    JSON.stringify({ version: '1.0.0', core: [source], files: { [source]: 'x' } }),
+  );
+  const own = { version: '1.0.0', adapted: { [path]: source } };
+  const says = (text) => {
+    if (text !== undefined) writeFileSync(join(dir, path), text);
+    return changedCopies(dir, own).join('\n');
+  };
+  assert.match(says(), /dependabot\.yml.*github-actions/, 'absent');
+  for (const text of [
+    '',
+    'version: 2\nupdates: []\n',
+    '# package-ecosystem: github-actions\n',
+    'updates:\n  - package-ecosystem: npm\n',
+  ])
+    assert.match(says(text), /dependabot\.yml.*github-actions/, text);
+  assert.equal(
+    says(
+      'version: 2\nupdates:\n  - package-ecosystem: "github-actions"\n    directory: /\n  - package-ecosystem: npm\n',
+    ),
+    '',
+  );
+  const copied = side({ copied: { ...stamp.copied, [path]: source } });
+  assert.deepEqual(looser(copied, side({ adapted: { [path]: source } })), []);
+  assert.match(looser(copied, side())[0], /^copied \.github\/dependabot\.yml/);
+});
+
+test('F-173-T31: the merge check of the lander is taken away only by a decision', () => {
+  const asks = (landing) => side({ landing });
+  const url = 'http://127.0.0.1:9/may-merge';
+  assert.match(looser(asks({ mergeCheck: url }), side())[0], /^landing\.mergeCheck: /);
+  assert.match(looser(asks({ mergeCheck: url }), asks({ waitService: url }))[0], /^landing\.mergeCheck: /);
+  assert.deepEqual(looser(asks({ mergeCheck: url }), asks({ mergeCheck: 'http://127.0.0.1:8/may-merge' })), []);
+  assert.deepEqual(looser(side(), asks({ mergeCheck: url })), []);
+  const loosened = { 'landing.mergeCheck': { reason: 'the service is gone now', decided: '2026-12-30, the owner' } };
+  assert.deepEqual(looser(asks({ mergeCheck: url }), side({ loosened })), []);
 });

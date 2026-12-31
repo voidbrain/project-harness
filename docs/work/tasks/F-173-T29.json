@@ -2,23 +2,24 @@
   "version": 1,
   "id": "F-173-T29",
   "parent": "F-173",
-  "title": "The guard sees the remaining forms of a heavy run, a linked install and an empty review line",
+  "title": "The guard sees the remaining forms of a heavy run and a linked install",
   "goal": "What the guard and the pull request check promise holds for every way a command or a line can be written, or the page says where it ends",
   "status": "planned",
   "acceptance": [
     "Each form in the private note of the independent review of pull request 750 has a test that fails without the repair, or the guard's page names it as a known limit, in neutral words",
-    "The pull request record check refuses a review line that says the review is not done",
-    "No false refusals: tried on the commands of a normal day and on the open pull requests of three projects",
-    "Failing tests first; macOS, Linux and Windows"
+    "Failing tests first; macOS, Linux and Windows",
+    "Not for a job in a sandbox: the note is private and stands outside the repository. A session that may read it does it, or gives a job each form in neutral words"
   ],
   "dependsOn": [
     "F-173-T26"
   ],
   "resources": [
     "core/tools/guard.mjs",
+    "tools/guard.mjs",
     "core/tools/shell-words.mjs",
+    "tools/shell-words.mjs",
     "core/tools/heavy.mjs",
-    "core/tools/check-pr-record.mjs",
+    "tools/heavy.mjs",
     "docs/apply/write-ci.md",
     "tools/test-guard.mjs"
   ],
@@ -34,11 +35,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-30: about ten forms, each a test and a small repair or a line in the page. Not a measurement.",
+    "estimate": "2 h agent",
+    "basis": "Split on 2026-12-30: 4 h were estimated for the whole step, 2 h are for this part. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 4,
-    "baselineAgentHours": 4
+    "agentHours": 2,
+    "baselineAgentHours": 4,
+    "estimateAgentHours": 2
   },
   "category": "code",
   "prs": [

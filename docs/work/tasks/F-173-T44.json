@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "F-173-T44",
+  "parent": "F-173",
+  "title": "A document or drawing outside the project is refused when it is saved, and when an answer points the owner to it",
+  "goal": "What the owner is given to read or see always stands in NERV or in its project",
+  "status": "closed",
+  "acceptance": [
+    "saving a document, drawing or picture outside every repository of the solution and outside the folder the project names for private notes is refused, and the refusal names the right place: docs/design/<record>/, docs/decisions/, the record, or the private folder. Test: tools/test-inside-only.mjs",
+    "an answer to the owner that names such a file by its path is stopped before it ends, once, with what to do; after the file is moved the answer goes out. Test: tools/test-inside-only.mjs",
+    "throwaway files of a job stay allowed in the temporary folder as long as no answer points to them; a file the owner put or named there is no finding. Test: tools/test-inside-only.mjs",
+    "the guard says it cannot tell, and lets the work go on, when it cannot read the answer or the settings; it never stops an answer twice for the same file. Test: tools/test-inside-only.mjs",
+    "the folder for private notes and the repositories of the solution are project settings; without them the rule covers the project alone. Test: tools/test-inside-only.mjs",
+    "Test: tools/test-inside-only.mjs, committed failing first",
+    "Owner 2026-12-30: \"still using out of nerv folders\", then \"alert and stop if outside?\" A decision row and a daily look existed or were planned; an agent had still shown the owner a picture from a temporary folder an hour after agreeing not to.",
+    "The daily look of nerv:F-256-T47 finds what passes here. NERV's own private folder is ~/.nerv/private-notes, never in Git.",
+    "2026-12-31, verified on main by a reader who did not build it: saving, an answer that points outside, throwaway files, unreadable settings or answers and the two settings each have their cases, and the failing test dc8d689c stands before 998e78a8. CI: green for project-harness #807 at 6a0cc0847, run 52861898801 (job check, which runs tools/test-inside-only.mjs); merged as 292432e34 and released in 18.5.0"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/guard.mjs",
+    "core/tools/inside-only.mjs",
+    "tools/guard.mjs",
+    "tools/test-inside-only.mjs",
+    "core/docs/agents/skills.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-31",
+      "text": "Landed in a merge train",
+      "pr": 818,
+      "train": 822,
+      "commit": "9ad4b10321ed8affc8fd9721f79859e793fd6519"
+    }
+  ],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-31. No actual: built in one release with other steps, not measured apart.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 771,
+      "note": "recorded"
+    },
+    {
+      "pr": 774,
+      "note": "opened by NERV from coding/f-173-t44-80de1d32"
+    },
+    {
+      "pr": 792,
+      "note": "recorded"
+    },
+    {
+      "pr": 818,
+      "note": "verified on main and closed"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

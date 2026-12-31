@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join, posix, sep } from 'node:path';
 import { architectureProblems, architectureTouched, couplingsTouched, describe, plan } from './impact-map.mjs';
-import { byChange, due, elsewhere, unnamed, unsettled } from './due.mjs';
+import { byChange, due, elsewhere, noRunSince, unnamed, unsettled } from './due.mjs';
 
 const github = process.argv.includes('--github');
 // Quiet by default: findings, then one line for the maintenance evidence; --verbose prints its full JSON.
@@ -640,12 +640,12 @@ if (stamp.reviews !== undefined) {
           warn(`Review "${name}" (${path}) has an invalid date (${dateStr}); ignored.`);
           return;
         }
-        const age = Math.floor((today - parsed) / 86400000);
-        if (age < 0) {
+        const age = Math.floor((today - parsed) / 86400000); // -1: past midnight here, not yet in UTC
+        if (age < -1) {
           warn(`Review "${name}" (${path}) has a future date (${dateStr}); ignored.`);
           return;
         }
-        candidates.push({ date: dateStr, path, age });
+        candidates.push({ date: dateStr, path, age: Math.max(age, 0) });
       };
       if (existsSync(subDir)) {
         for (const entry of readdirSync(subDir, { withFileTypes: true })) {
@@ -890,13 +890,12 @@ if (existsSync(readmeFile)) {
 }
 
 // 4e. F-146-T01: workflows that run on the default branch after a merge or on a schedule (mainWorkflows in
-// .harness.json, file names). Listed when the last finished run there is red, or when none ran in the last day.
+// .harness.json, file names). Listed when the last finished run there is red, or none ran since its schedule asked (or in a day).
 const mainWorkflows = stamp.mainWorkflows;
 const mainListValid = Array.isArray(mainWorkflows) && mainWorkflows.every((w) => typeof w === 'string' && w.trim());
 if (mainWorkflows !== undefined && !mainListValid)
   warn('mainWorkflows in .harness.json must be a list of workflow file names; ignored.');
 if (mainListValid) {
-  const now = new Date(process.env.FRESHNESS_TODAY ?? Date.now());
   for (const workflow of mainWorkflows) {
     const listed = gh(
       'run',
@@ -922,9 +921,10 @@ if (mainListValid) {
       warn(
         `${workflow}'s last run on ${branch} failed (${done.createdAt}): read ${done.url}, then fix it or record why.`,
       );
-    if (!runs.length || now - new Date(runs[0].createdAt) > 86_400_000)
+    const missed = noRunSince(`.github/workflows/${workflow}`, runs[0]?.createdAt);
+    if (missed)
       warn(
-        `${workflow} has no run on ${branch} in the last day (last: ${runs[0]?.createdAt ?? 'none'}): check its trigger and its runs (gh run list --workflow ${workflow}).`,
+        `${workflow} has no run on ${branch} ${missed} (last: ${runs[0]?.createdAt ?? 'none'}): check its trigger and its runs (gh run list --workflow ${workflow}).`,
       );
   }
 }

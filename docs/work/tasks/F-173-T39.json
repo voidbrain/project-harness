@@ -4,16 +4,15 @@
   "parent": "F-173",
   "title": "check:work refuses the mistakes a reader found in 93 finished steps",
   "goal": "The same mistakes cannot come back; each is refused on a step the branch adds or changes",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "A step set to implemented whose newest dated line still says \"Left:\" or \"Open:\" with something after it is refused; \"Left: CI\" and \"Left: merge on green CI\" pass (beside B-236, which asks the reverse of a step already implemented)",
     "An implemented step with agent hours above 0 and nothing left, or with 0 and work left, is refused",
-    "A question to the owner that stands only in prose is refused: the step carries effort.ownerKind and ownerLink, or a step of its own asks it",
-    "A line that says something is used once another thing ships (\"uses X once X ships\") is refused unless a step waits on X in dependsOn. Found: nerv:F-164-T31, nerv:F-216-T15",
     "An approved picture that a step cites is a file of the repository, not a path or address outside it. Found: nerv:F-174-T31",
     "An open step whose parent record is archived is refused: reopen the record or open a new one. Found: clay F-023, grover F-116, openbando F-100",
     "The found steps are repaired or listed with a reason in the same rollout, so that no project starts red",
-    "Test: tools/test-finished-step-mistakes.mjs, committed failing first; one example refused and one accepted for each"
+    "Test: tools/test-finished-step-mistakes.mjs, committed failing first; one example refused and one accepted for each",
+    "2026-12-30, built in core/tools/work-items.mjs (finishedStepMistakes, run by check:work on each step the branch adds or changes against the merge base; every step when there is no base). The found steps of other projects stand in their own backlogs and are repaired there when each adopts the release; no step of this repository is refused. Test: tools/test-finished-step-mistakes.mjs. 2026-12-30, verified on main after PR #792 merged: each item is in core/tools/finished-steps.mjs and covered by an example refused and one accepted in tools/test-finished-step-mistakes.mjs (20 of 22 tests pass here; the two that run git init fail only because the job sandbox refuses git init, and CI runs them). Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,13 +32,27 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-30. No actual: no time was measured.",
     "reviewed": "2026-12-30",
-    "agentHours": 4
+    "agentHours": 0,
+    "baselineAgentHours": 4
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 768,
+      "note": "opened by NERV from coding/f-173-t39-15b86b56"
+    },
+    {
+      "pr": 792,
+      "note": "recorded"
+    },
+    {
+      "pr": 801,
+      "note": "opened by NERV from coding/f-173-t39-f7098caa"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

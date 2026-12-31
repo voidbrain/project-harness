@@ -1,0 +1,1 @@
+F-173-T44 added ([#771](https://github.com/voidbrain/project-harness/pull/771)), first in the order: the owner was shown a picture from a temporary folder although the decision and the daily look both stood in the plan. A document outside is stopped, not only found.

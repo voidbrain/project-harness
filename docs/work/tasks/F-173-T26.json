@@ -12,7 +12,9 @@
     "The breaking fixtures: tools/test-instructions.mjs, tools/test-instruction-tools.mjs, tools/test-due.mjs, tools/test-heavy.mjs",
     "A check for a part has `rest`, what is left to judge, and `who` judges it; check:rules counts it apart. Of the 88: 43 checked in full, 42 in part, 2 judged by the reviewer, 1 removed",
     "NERV first (owner, 2026-12-30): an assistant's own note links to the decision; the guard refuses one that does not (tools/own-notes.mjs; tools/test-own-notes.mjs). A private fact stays in the note and goes into no repository",
-    "What becomes true without a change in the branch turns no branch, pull request or push red: tools/test-due.mjs, tools/test-audits.mjs, tools/test-enforcement.mjs, tools/test-check-release.mjs, tools/test-instruction-parts.mjs"
+    "What becomes true without a change in the branch turns no branch, pull request or push red: tools/test-due.mjs, tools/test-audits.mjs, tools/test-enforcement.mjs, tools/test-check-release.mjs, tools/test-instruction-parts.mjs",
+    "2026-12-30, each of the 88 answers read again: every rule of check-instructions has a breach of its own in the tests. Of the two answers that were \"judged\", where a pull request goes has a check for that part now (tools/check-pr-record.mjs). The method and result of a verification stay with the reviewer of the pull request: a script finds no form to read, for the 9 projects read write that row in free words, mostly in archives, and JSON records have none. So 43 in full, 43 in part, 1 judged, 1 removed. Test: tools/test-instructions.mjs, tools/test-instruction-tools.mjs",
+    "2026-12-30, measured in copies of two projects at 18.0.1: Clay 85 without an answer, blocks 80; with this release and its reworded lines 0 in both. A project keeps its number until it takes the release"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,10 +37,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "6 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-29 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 6
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "baselineAgentHours": 6
   },
   "category": "code",
   "prs": [
@@ -49,6 +52,10 @@
     {
       "pr": 750,
       "note": "built"
+    },
+    {
+      "pr": 767,
+      "note": "one judged answer has a check"
     }
   ],
   "areas": [

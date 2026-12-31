@@ -34,10 +34,14 @@ function project(t, files) {
     'check-rules.mjs',
     'ci-commands.mjs',
     'tighter.mjs',
+    'landing-service.mjs',
     'procedures.mjs',
     'check-instructions.mjs',
     'instruction-pages.mjs',
     'instruction-records.mjs',
+    'instruction-code.mjs',
+    'instruction-tests.mjs',
+    'repair-lines.mjs',
   ])
     cpSync(join(core, 'tools', f), join(dir, 'tools', f));
   const all = {

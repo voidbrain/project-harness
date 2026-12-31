@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-174-T01",
+  "parent": "F-174",
+  "title": "A comment excuses a dropped error only when it speaks of the failure",
+  "goal": "A comment excuses a dropped error only when it speaks of the failure",
+  "status": "planned",
+  "acceptance": [
+    "A comment beside a dropped error excuses it only when it says what is done with the failure or why it may be dropped; a note for another tool or a plan does not",
+    "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
+    "Test: tools/test-lost-errors.mjs, committed failing first, with invented projects; an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/instruction-code.mjs",
+    "tools/instruction-code.mjs",
+    "tools/test-lost-errors.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0.75
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

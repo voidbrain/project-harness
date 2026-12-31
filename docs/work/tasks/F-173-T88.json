@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-173-T88",
+  "parent": "F-173",
+  "title": "NERV uses the harness's own tools, or says why not",
+  "goal": "NERV gets each new check as the other projects do",
+  "status": "planned",
+  "acceptance": [
+    "NERV's own copies of the harness's tools go back to the harness's, or say why",
+    "NERV: its forks of check-conventions and check-source-sizes keep it outside F-173-T01 and T08 until they end",
+    "Read on 2026-12-30: NERV runs 18.0.1, the others 18.3.0. Its stamp no longer lists the two forks named above; three are left with their reason (check-pr-record, install-deps, test-timing-reporter), the oldest from 14.0.0. Each is tried again: it goes back, what NERV needs of it comes into the harness, or its reason is still true",
+    "Not for a job in a sandbox: it changes NERV. A session does it there"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-pr-record.mjs",
+    "tools/check-pr-record.mjs",
+    "core/tools/install-deps.mjs",
+    "tools/install-deps.mjs",
+    "core/tools/test-timing-reporter.mjs",
+    "tools/test-timing-reporter.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Split from F-173-T10 on 2026-12-30, at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

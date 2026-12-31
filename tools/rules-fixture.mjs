@@ -78,10 +78,14 @@ export function check(t, { rule = 'Names are plain words.', entry, open = 0, fil
     'check-rules.mjs',
     'ci-commands.mjs',
     'tighter.mjs',
+    'landing-service.mjs',
     'procedures.mjs',
     'check-instructions.mjs',
     'instruction-pages.mjs',
     'instruction-records.mjs',
+    'instruction-code.mjs',
+    'instruction-tests.mjs',
+    'repair-lines.mjs',
   ])
     cpSync(join(dirname(tool), f), join(dir, 'tools', f));
   const r = tooled(dir, args);

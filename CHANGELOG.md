@@ -4,6 +4,77 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.0, 2026-12-31
+
+Every project copies the changed files and six new ones, takes one line of `AGENTS.md` and one paragraph of `docs/backlog/closure.md`, completes its `check:fast`, and adds `other-day.yml` to `mainWorkflows`. From then on every pull request answers the eight lines of a repair or says `No repair: <what it is>`.
+
+- **The pull request of a repair is refused without its eight lines** (F-173-T55): `check:pr-record` reads them in the description, the commits and what the branch adds to its records. A change that repairs nothing says `No repair: <what it is>`, which is refused when the branch finishes a B- step: one that becomes implemented, verified or closed. A change of records only may close one that was finished before, or one that was never built with its reason. `npm run new -- pr` writes either.
+- **A repair without a pull request leaves the lines as a note** (F-173-T57): `npm run new -- note <ID> --kind repair` refuses the note while a line is missing.
+- **A bug record closes only with its proof** (F-173-T58): the day and what was seen, where else it was looked for and in how many projects, and what keeps it away. A merge and a green run are no proof. What is closed already is not asked.
+- **A red pull request gets the repair of `main`** (F-174-T08): when every check that failed is green on `main` now, and was red or absent where the branch left it, the lander joins `main` in, once. When it fails again it goes back to its owner, and the lander says so.
+- **A member of a train has no round of its own** (F-173-T62): a run that no runner had begun is withdrawn, and starts again when the pull request does not merge. One line, `#<PR> stands: …`, says where each one is whenever that changes. Approved code still waits for its own checks. Tried against a stand-in for GitHub only.
+- **What AGENTS says about a merge and what the lander does agree** (F-174-T09): the run that must be green is the train's. A step that is set to closed, and a B- step that is finished, waits for its own checks.
+- **`check:fast` runs every light check that CI runs** (F-173-T69): `check:fast-parts`, in CI and in the bundle, names one that only CI runs. One that needs CI's data stands in `checkFast.notHere` with its reason. Tried on the 12 projects: each lacks 4 to 9 today, besides the three that need CI's data; the upgrade adds them.
+- **What is built and never reached is named** (F-173-T76): `check:unused` also names a tool that no script, workflow, settings file or guide offers, an Angular part that no page shows, and a route written as `app.get('/x')` that nothing calls. Tried on the 12 projects: none is refused. None of them writes a route that way.
+- **A list that was cut says how many are left** (F-173-T75): `cut`, `cutLine` and `cutListProblems` in `tools/cut-lists.mjs`; a project points a test at its own lists.
+- **The Stop hook stays quick on a long session** (F-173-T94): it reads the transcript from its end, and the rest only when the answer points outside. On invented transcripts of 200 MB in hard shapes it took up to 5.8 seconds and takes 0.2 to 2.0; an ordinary one takes the same 0.6. What it stops is the same.
+- **The unit tests run once a week on another day** (F-173-T66), at another hour, in another time zone and an empty home folder: `other-day.yml` and `tools/other-day.mjs`. What fails is a finding, never a gate. `check:freshness` measures a workflow against its own schedule, so a weekly one is late after its week and not after a day; one that a push starts too keeps its day.
+- **What a test run left is named** (F-173-T68): `tools/nothing-left.mjs` names each server and browser that still works in the project, and each folder it is given that is still there. This repository runs it in CI, without a folder; a project calls it itself.
+- **A Python test run by marker proves nothing about the others** (F-174-T10): `pytest -m` counts no more for `check:rules` than `-k` did.
+- **The log of a night run stands in its job folder** (F-173-T28), unless `--log` names a place.
+- The rules a sub-agent is told stand in a file of their own (`tools/brief-rules.mjs`); their words are the same.
+- Tried on copies of 11 projects with `npm run try:release`: `check:rules`, `check:freshness` and `check:fast-parts` fail until the upgrade is done, for what the upgrade page lists. Nothing else fails that did not before, on a project that is on 18.5.0.
+- Upgrade notes: [upgrades/18-6.md](docs/apply/upgrades/18-6.md). Skills to re-read: apply-harness. Minor.
+
+## 18.5.0, 2026-12-30
+
+Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.
+
+- **A repair is written in eight lines** (F-173-T46): trouble, who handles it and who takes over, cause as measured, repair, if it fails, proof, looked for elsewhere, kept away by. `docs/agents/repairs.md` (new) says what each holds; `tools/repair-lines.mjs` reads them and names a line that is missing, empty or not filled in. No check asks for them yet (F-173-T55, T57, T58).
+- **Records join a train before their own checks have passed** (F-173-T45) when all they do is on a short list: add notes; in a step change the status, add entries to `prs` or `history`, add dated lines at the end of the acceptance, set the hours to 0; in a record change the review date. What they add quotes nobody and does not speak of the owner, they name their pull request, no check of theirs has failed, no review is missing, and another pull request of records is in the train. The train's full run is their check, and nothing merges before it is green; a check of their own that fails meanwhile, or a review that asks for changes, stops it. Everything else waits for its own checks, as before.
+- **Work copies stand in one folder** (F-173-T28): `jobFolder` in `.harness.json`, by default `../jobs/<project>`, for the night script and `worktree:sweep`. The sweep still knows the jobs in `<repo>.worktrees`, and asks the job database about every copy named `job-<id>` before it removes one, wherever it stands. Settings that cannot be read stop both; they were taken for the defaults.
+- **An error that is dropped without a word is found** (F-173-T51), in JavaScript and TypeScript: an empty `catch` with no reason beside it. What stands is counted (`lost-error`) and only goes down.
+- **A test that waits a fixed time is found** (F-173-T47), in the same way (`fixed-wait`): wait for what the test needs, with a limit.
+- **An app whose routes are not found is a finding, never 0** (F-173-T93): `pageCheck.routesIn` names the file when it is not `app.routes.ts`, and a route that is not written out in its list is named with its line (`routes-read`).
+- **A project can say that a check of the harness does not run there yet** (F-173-T97): the answer `open`, with an unfinished step, over the shared `check`. `openProcedures` rises by exactly those. A shared answer whose tool the project does not have is counted as "not here", never as checked (F-173-T98); `procedureAnswers` marks it in its list (`away`), and a reader in another folder passes `has`, which says what tools there are.
+- **`check:rules` reads a Python test command as it runs** (F-173-T95): its options, its paths and its folder, `working-directory` too.
+- **Three faults of 18.4.0** (F-173-T96): "left:" in small letters is read, and the refusal says what to do; a page that is built and never committed is not called gone; the upgrade notes showed a path for `guard.repositories` that a worktree reads as another place.
+- **For the harness itself**: `npm run try:release` tries a release on a copy of every project before it is tagged (F-173-T50). Tried for this one (F-173-T72): all 12 projects were read. `check:rules`, `check:maintenance` and `check:freshness` fail on all 12 as long as the upgrade is not finished. With the upgrade pages followed in a copy, `check:rules` passes in 11; one project that is four releases behind was not taken through its upgrade. Two changed tools (`merge-when-green.mjs`, `repair-lines.mjs`) are started by no check and were not tried.
+- **What the trial saw refused although it was right** (F-173-T72) passes now: a wait inside a text; a program named `fake-…`, `stub-…` or `mock-…` that is slow on purpose; a reason in the comment line above a promise that is let go; `npm run -s <script>`; `tools/list` and `tools/call`, which are methods of MCP; a path below an inner folder, when the project has no such folder at its top.
+- Upgrade notes: [upgrades/18-5.md](docs/apply/upgrades/18-5.md). Skills to re-read: apply-harness. Minor.
+
+## 18.4.0, 2026-12-30
+
+Every project copies the changed files and three new ones, and runs `node tools/check-instructions.mjs --write` once. A Claude Code session also needs the new Stop hook. Angular projects set `pageCheck` and write one browser test.
+
+- **One check of every page** (F-173-T48), for Angular projects: `tools/page-check.mjs` opens each route in each language at 390, 768 and 1440 px, light and dark, also with long words, and fails on a part that is wider than the page, cut or covered, on a lost keyboard or focus, on a colour token nobody declares, on a pair of the theme without its contrast, and on the number of a record or a name of the code in a text. Its settings are `pageCheck` in `.harness.json`; a route left out has its reason, and `check:rules` names one that has none. Its pictures are the CI artifact `page-pictures`. It was tested on invented pages in jsdom, not yet in a real browser (F-173-T73).
+- **A document, a drawing or a picture stays in the project** (F-173-T44): the guard refuses to save one outside the project, the repositories in `guard.repositories` (a list) and the folder in `guard.privateFolder`, and says when one of these settings has a wrong value. With the Stop hook, an answer that points the owner to such a file is stopped once, with the place where it belongs. The temporary folder, on a Mac also `/tmp`, stays free for trials.
+- **`check:work` refuses six mistakes in finished steps** (F-173-T39), only in steps that the branch adds or changes: work left under "Left:" or "Open:", hours that do not fit what is left, a question to the owner in prose, a wait that no step names, an approved picture that is no file of the repository, and an open step under an archived record.
+- **A page that names a path, a link or an `npm run` script that is gone is found** (F-173-T49): `check:rules` names the page and the line (`page-names-exist`), on a project's own and adapted pages; what stands today is counted in `docs/instruction-counts.json` and only goes down.
+- **The lander asks again while GitHub's merge queue waits** (F-173-T42): a no from `landing.mergeCheck` takes the pull request out of the queue (exit 6), with the reason. Tried against a stand-in for GitHub, not a real queue.
+- **`check:rules` takes a Python test as proof** (F-173-T37): a `test_*.py` or `*_test.py` that pytest or unittest runs in CI, called by a step itself or by a package script a step runs. A command that only names pytest (`pip install pytest`) or lists its tests runs none.
+- **The last pages that said roadmap name the areas** (F-167-T04): `docs/backlog/feature-plans.md` points to `docs/areas.json`, as `check:freshness` does.
+- Upgrade notes: [upgrades/18-3.md](docs/apply/upgrades/18-3.md), "18.4.0". Skills to re-read: apply-harness. Minor.
+
+## 18.3.0, 2026-12-30
+
+- **A new project can start green** (F-173-T32, T34, T35): `core/.github/workflows/ci.yml` is the CI of a project without Angular, and `check:template` keeps its checks and the Angular one's alike. `check:switches` runs in a job of its own, which becomes a required check once `main` is protected; both workflows run `check:source-sizes`, which they left out. `core/.harness.json` lists every file a project receives and switches its checks on. A test takes the template into an empty repository and runs each command of its first pull request.
+- **A line that says a step is closed goes with its status** (B-236): `check:rules` refuses a branch that writes "closed as …", "superseded" or "Nothing is left to check." in a step that was implemented already and leaves it so.
+- **Where a pull request goes has a check** (F-173-T26), where it was only judged; a reader keeps the rest.
+- **A `landing` section that would stop every lander is refused before it is on `main`** (F-173-T31), and the lander says the way out for one that is there: the owner merges the repair by hand. Taking `landing.mergeCheck` away needs a decision.
+- **The guard refuses a stash without a name** (F-173-T43): all worktrees of a repository share one stash, and two agents took each other's work from it. `git stash list`, `show`, `apply <sha>` and a named entry stay allowed. No rule of the guard takes a redirection or a comment for an argument any more.
+- A pin that Dependabot moved in a copied workflow passes when GitHub says that the commit is the version beside it (F-173-T34).
+- `npm run new -- record` and `step` name the scripts, tools, skills and agents that may do it already (F-173-T21). A review dated one day ahead of UTC counts (F-173-T36). `worktree:sweep` says when jobs leave folders and no job database is there (F-173-T07). The join checklist names a job as GitHub does, and the primary checkout when it runs in a worktree (F-173-T33).
+- Upgrade notes: [upgrades/18-3.md](docs/apply/upgrades/18-3.md). Skills to re-read: apply-harness. Minor.
+
+## 18.2.0, 2026-12-30
+
+- **The lander asks before it merges** (F-173-T31, asked by NERV): with `landing.mergeCheck` set to a local service, `merge-when-green.mjs` asks it of every pull request just before each merge. A no, or no answer, keeps that one out with its reason (exit 6), and the others land. The base branch's setting counts, wherever the lander starts; settings it cannot read stop it. Unset, it says so once and merges as before.
+- **A stopped lander closes the train it opened**, and no other: its branch no longer stops the next run with exit 9.
+- **Hours in steps of three minutes** (B-237): `check:work` takes all five hour fields of a step in steps of 0.05 h, where it took quarters only. Most measured work takes 3 to 10 minutes; quarters made it up to five times too long. What passed before still passes, and sums of hours are rounded to these steps.
+- **A review that says "not ready"** is none for `check:pr-record`.
+- The local services a lander asks are in `tools/landing-service.mjs` (new, copied). Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.2.0". Skills to re-read: none. Minor.
+
 ## 18.1.0, 2026-12-29
 
 - **No instruction exists only as text** (F-173-T26): of the 88 that were open, each has a check, a check for a part and a named reader for the rest, a named reader alone, or is gone; `check:rules` counts them apart. Most are rules of `tools/check-instructions.mjs` (new), which `check:rules` runs. What breaks one today is counted per file in `docs/instruction-counts.json`; a higher count is refused, a lower one is a warning. Upgrade notes: [upgrades/18.md](docs/apply/upgrades/18.md), "18.1.0". Skills to re-read: none. Minor.

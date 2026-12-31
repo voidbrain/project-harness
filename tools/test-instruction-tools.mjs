@@ -39,8 +39,11 @@ const ask = (more = {}) =>
     pull: { base: { ref: 'main' }, head: { ref: 'fix/a' }, body: '', ...more.pull },
     stamp: { defaultBranch: 'main', version: '1.0.0', forked: { 'tools/own.mjs': 'ours' }, ...more.stamp },
     changed: more.changed ?? [],
-    said: more.said ?? '',
+    // these tests ask other rules: the repair rule (tools/test-repair-pull.mjs) is answered
+    said: `No repair: these tests ask other rules.\n${more.said ?? ''}`,
     reconciles: more.reconciles ?? false,
+    finishesB: false,
+    known: '',
   }).join('\n');
 
 test('a pull request goes to the default branch; a draft on top of another one may wait there', () => {
@@ -87,9 +90,14 @@ test('a changed harness file cites its review by somebody else, or why it has no
     'Review: pending, a second reader',
     'Review: not yet done',
     '**Review:** to do later',
+    'Review: second reader, NOT READY, four findings',
+    'Review: not yet ready',
   ])
     assert.match(ask({ changed: tool, stamp: template, said }), /Review:/, said);
   assert.equal(ask({ changed: tool, stamp: template, said: 'Review: no findings by a second session' }), '');
+  // the reader looked again
+  const again = 'Review: second reader, NOT READY\nReview: second reader, ready at abc1234';
+  assert.equal(ask({ changed: tool, stamp: template, said: again }), '');
   assert.equal(ask({ changed: [{ path: 'core/tools/a.mjs', lines: 4 }], stamp: template }), '');
   assert.equal(ask({ changed: [{ path: 'core/docs/a.md', lines: 40 }], stamp: template }), '');
   assert.match(ask({ changed: [{ path: 'tools/own.mjs', lines: 40 }] }), /Review:/);
@@ -111,7 +119,7 @@ test('the check reads the change and what its commits and records say', (t) => {
   writeFileSync(join(dir, 'docs/work/records/F-001.md'), 'In #42.\n');
   writeFileSync(join(dir, 'AGENTS.md'), 'b\n');
   git('add', '-A');
-  git('commit', '-qm', 'docs: a rule');
+  git('commit', '-qm', 'docs: a rule\n\nNo repair: a rule page.');
   const event = join(dir, 'event.json');
   const says = (head) =>
     writeFileSync(event, JSON.stringify({ pull_request: { number: 42, body: null, base, head, user: {} } }));

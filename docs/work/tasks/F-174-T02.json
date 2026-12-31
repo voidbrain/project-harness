@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-174-T02",
+  "parent": "F-174",
+  "title": "A fixed wait is counted wherever a test writes it",
+  "goal": "A fixed wait is counted wherever a test writes it",
+  "status": "planned",
+  "acceptance": [
+    "A wait of a fixed time in a test is counted in every place the reading of 18.5.0 named, and a helper file is no way round it",
+    "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
+    "Test: tools/test-fixed-waits.mjs, committed failing first, with invented projects; an independent reader approves it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/instruction-tests.mjs",
+    "tools/instruction-tests.mjs",
+    "tools/test-fixed-waits.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -1617,9 +1617,10 @@ test('F-163-T01: new.mjs accept appends the dated line, the prs entry and the st
   const root = copy(t, { git: false }); // accept reads and writes one step file: no repository needed
   const step = 'F-008-T01';
   const file = join(root, `docs/work/tasks/${step}.json`);
+  // an implemented step has no hours left (F-173-T39)
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/"agentHours": 1\b/, '"agentHours": 0'));
   const before = readFileSync(file, 'utf8');
-  const unchanged = () => assert.equal(readFileSync(file, 'utf8'), before);
-  // refused before anything is written
+  const unchanged = () => assert.equal(readFileSync(file, 'utf8'), before); // refused before anything is written
   assert.throws(() => accept(root, 'F-999-T01', ['--text', 'x'], '2099-01-02'), /No step F-999-T01/);
   assert.throws(() => accept(root, 'F-008', ['--text', 'x'], '2099-01-02'), /No step F-008/);
   assert.throws(() => accept(root, step, ['--text', 'x', '--status', 'done'], '2099-01-02'), /--status is one of/);
@@ -1647,8 +1648,7 @@ test('F-163-T01: new.mjs accept appends the dated line, the prs entry and the st
   assert.equal(work.status, 0, work.stderr + work.stdout);
   const backlog = node(root, 'tools/check-backlog.mjs');
   assert.equal(backlog.status, 0, backlog.stdout + backlog.stderr);
-  // the command line and its help name both accept and note
-  const help = node(root, 'tools/new.mjs');
+  const help = node(root, 'tools/new.mjs'); // it names both accept and note
   assert.match(help.stdout, /accept <STEP>/);
   assert.match(help.stdout, /note <ID>/);
   const cli = node(root, 'tools/new.mjs', 'accept', step, '--text', 'From the command line.');
