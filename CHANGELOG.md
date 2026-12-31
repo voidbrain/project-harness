@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.6.0, 2026-12-31
 
-Every project copies the changed files and four new ones, takes one line of `AGENTS.md` and one paragraph of `docs/backlog/closure.md`, and adds `other-day.yml` to `mainWorkflows`. From then on every pull request answers the eight lines of a repair or says `No repair: <what it is>`.
+Every project copies the changed files and six new ones, takes one line of `AGENTS.md` and one paragraph of `docs/backlog/closure.md`, completes its `check:fast`, and adds `other-day.yml` to `mainWorkflows`. From then on every pull request answers the eight lines of a repair or says `No repair: <what it is>`.
 
 - **The pull request of a repair is refused without its eight lines** (F-173-T55): `check:pr-record` reads them in the description, the commits and what the branch adds to its records. A change that repairs nothing says `No repair: <what it is>`, which is refused when the branch finishes a B- step: one that becomes implemented, verified or closed. `npm run new -- pr` writes either.
 - **A repair without a pull request leaves the lines as a note** (F-173-T57): `npm run new -- note <ID> --kind repair` refuses the note while a line is missing.
@@ -14,6 +14,10 @@ Every project copies the changed files and four new ones, takes one line of `AGE
 - **A red pull request gets the repair of `main`** (F-174-T08): when every check that failed is green on `main` now, and was red or absent where the branch left it, the lander joins `main` in, once. When it fails again it goes back to its owner, and the lander says so.
 - **A member of a train has no round of its own** (F-173-T62): a run that no runner had begun is withdrawn, and starts again when the pull request does not merge. One line, `#<PR> stands: …`, says where each one is whenever that changes. Approved code still waits for its own checks. Tried against a stand-in for GitHub only.
 - **What AGENTS says about a merge and what the lander does agree** (F-174-T09): the run that must be green is the train's. A step that is set to closed, and a B- step that is finished, waits for its own checks.
+- **`check:fast` runs every light check that CI runs** (F-173-T69): `check:fast-parts`, in CI and in the bundle, names one that only CI runs. One that needs CI's data stands in `checkFast.notHere` with its reason. Tried on the 12 projects: each lacks 4 to 9 today, besides the three that need CI's data; the upgrade adds them.
+- **What is built and never reached is named** (F-173-T76): `check:unused` also names a tool that no script, workflow, settings file or guide offers, an Angular part that no page shows, and a route written as `app.get('/x')` that nothing calls. Tried on the 12 projects: none is refused. None of them writes a route that way.
+- **A list that was cut says how many are left** (F-173-T75): `cut`, `cutLine` and `cutListProblems` in `tools/cut-lists.mjs`; a project points a test at its own lists.
+- **The Stop hook stays quick on a long session** (F-173-T94): it reads the transcript from its end, and the rest only when the answer points outside. On invented transcripts of 200 MB in hard shapes it took up to 5.8 seconds and takes 0.2 to 2.0; an ordinary one takes the same 0.6. What it stops is the same.
 - **The unit tests run once a week on another day** (F-173-T66), at another hour, in another time zone and an empty home folder: `other-day.yml` and `tools/other-day.mjs`. What fails is a finding, never a gate.
 - **What a test run left is named** (F-173-T68): `tools/nothing-left.mjs` names each folder, server and browser of the run that is still there. This repository runs it in CI; a project calls it itself.
 - **A Python test run by marker proves nothing about the others** (F-174-T10): `pytest -m` counts no more for `check:rules` than `-k` did.
