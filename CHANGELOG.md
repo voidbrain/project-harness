@@ -4,6 +4,14 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.0, 2026-12-31
+
+Every project copies the changed files and one new one, adds a script and runs it in CI.
+
+- **`check:fast` runs every light check that CI runs** (F-173-T69), so a change that passes it is not refused there by one of them. The new `check:fast-parts` (`tools/check-fast.mjs`), in CI and in `check:fast`, compares the two through the scripts they call and names what only CI runs. `checkFast.notHere` in `.harness.json` holds the checks that need CI's data, each with its reason; one that is not needed is refused.
+- Not yet tried on the projects (`npm run try:release`).
+- Upgrade notes: [upgrades/18-5.md](docs/apply/upgrades/18-5.md), "18.6.0". Skills to re-read: apply-harness, docs-hygiene. Minor.
+
 ## 18.5.0, 2026-12-30
 
 Every project copies the changed files and five new ones, and runs `node tools/check-instructions.mjs --write` once. The upgrade moves and deletes no work copy.

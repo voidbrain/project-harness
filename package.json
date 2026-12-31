@@ -1,6 +1,6 @@
 {
   "name": "project-harness",
-  "version": "18.5.0",
+  "version": "18.6.0",
   "private": true,
   "license": "MIT",
   "description": "Versioned agent harness template: AGENTS, backlog, style guide, checks",
@@ -41,6 +41,8 @@
     "try:release": "node tools/try-release.mjs",
     "check:release": "node tools/check-release.mjs",
     "check:tooling": "node tools/check-tooling.mjs",
+    "check:fast": "npm run format:check && npm run lint && npm run check:work && npm run check:template && npm run check:skills && npm run check:backlog && npm run check:dependencies && npm run check:queue && npm run check:overlap && npm run check:archive-recap && npm run check:rules && npm run check:rule-load && npm run check:switches && npm run check:tooling && npm run check:integrations && npm run check:maintenance && npm run check:source-sizes && npm run check:private && npm run check:unused && npm run check:conflict-markers && npm run check:fast-parts",
+    "check:fast-parts": "node tools/check-fast.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint -c eslint.config.mjs .",
