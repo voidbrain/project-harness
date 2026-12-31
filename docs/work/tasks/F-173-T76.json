@@ -4,13 +4,14 @@
   "parent": "F-173",
   "title": "A route, a tool or a part that nothing calls is named",
   "goal": "Nothing is built and never reached",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A route, a tool or a part that nothing calls is named",
     "Exports and files that nobody names are already refused (core/tools/check-unused.mjs, F-173-T14); left are the route no page or program calls, the tool no list offers and the part no page shows",
     "Test: tools/test-never-reached.mjs, committed failing first, with invented projects",
     "docs/agents/change-impact.md says it, and an independent reader approves it",
-    "2026-12-31, built, joined in 18.6.0, mended first: a settings file that names a tool is a list too. Tried on main of the 12 projects: nothing false after that. No project writes a route in the shape it reads (app.get('/x')), so that part has met only invented projects. Left: CI"
+    "2026-12-31, built, joined in 18.6.0, mended first: a settings file that names a tool is a list too. Tried on main of the 12 projects: nothing false after that. No project writes a route in the shape it reads (app.get('/x')), so that part has met only invented projects. Left: CI",
+    "2026-12-31, read on main by a reader who did not build it, closed: #829 and #830 are merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green. tools/test-never-reached.mjs names a route, a tool and a part that nothing reaches. docs/agents/change-impact.md says it, and says too that the search for routes has met invented projects only: read and approved."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,8 +33,8 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "0 h left",
-    "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
     "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 1.5
@@ -47,6 +48,10 @@
     {
       "pr": 830,
       "note": "joined in 18.6.0"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [

@@ -9,7 +9,8 @@
     "Seen in Grover #268 on 2026-12-31: its check failed on a fault that main had repaired since; the lander leaves a red change alone, the guard lets nobody else update it, and the second reader reads only green ones, so it stood still for ever",
     "The lander joins main into such a change once, when the check that failed is green on main and was red or absent there before; it stays red when it fails again, and says so",
     "Test: tools/test-merge-train.mjs, committed failing first, with an invented repository; an independent reader approves it",
-    "2026-12-31, built, joined in 18.6.0 (repairedOnMain and joinBase in core/tools/landing-service.mjs). It joins main in when every check that failed is green on main now and was red or absent where the branch left it; a fork, a fault of its own or an answer that is missing is left alone. Test: tools/test-red-repaired.mjs, committed failing first, because tools/test-merge-train.mjs is at its size. Tried against a stand-in for GitHub only. Left: CI"
+    "2026-12-31, built, joined in 18.6.0 (repairedOnMain and joinBase in core/tools/landing-service.mjs). It joins main in when every check that failed is green on main now and was red or absent where the branch left it; a fork, a fault of its own or an answer that is missing is left alone. Test: tools/test-red-repaired.mjs, committed failing first, because tools/test-merge-train.mjs is at its size. Tried against a stand-in for GitHub only. Left: CI",
+    "2026-12-31, read on main by a reader who did not build it, stays implemented. Missing: one real red pull request that the lander brings up to date: repairedOnMain has met only a stand-in for GitHub, and no open step holds that look. tools/test-red-repaired.mjs is green here, 4 of 4."
   ],
   "dependsOn": [],
   "resources": [
@@ -31,8 +32,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement. Read 2026-12-31: nothing left for a builder.",
     "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 1
@@ -50,6 +51,10 @@
     {
       "pr": 837,
       "note": "opened by NERV from coding/f-174-t08-67a7d59c"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [

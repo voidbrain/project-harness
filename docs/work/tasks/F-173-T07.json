@@ -4,11 +4,12 @@
   "parent": "F-173",
   "title": "A finished job without a commit gives its folder back after two days",
   "goal": "The automatic clean-up frees what finished jobs hold",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Test: tools/test-worktree-sweep.mjs",
     "2026-12-30, read on main by a reader who did not build it, back to planned. Missing: a check that says when a project with job folders has no worktreeSweep.jobsDatabase. The sweep works (tools/test-worktree-sweep.mjs:278), but only NERV sets it, so in the other eleven projects a finished job keeps its folder",
-    "2026-12-30, built from draft #757: the sweep says so when there are job folders and no job database, neither the setting nor the usual place. Test: tools/test-job-folders.mjs"
+    "2026-12-30, built from draft #757: the sweep says so when there are job folders and no job database, neither the setting nor the usual place. Test: tools/test-job-folders.mjs",
+    "2026-12-31, read on main by a reader who did not build it, closed: #735, #767 and #792 are merged. Run here on 2026-12-31 on b1edeae2: the 31 named test files, 467 of 467. CI ran every tool test on the same tree (pull request #840, job check, \"Copied tools against fixtures\") and main run 52937100337 is green. tools/test-worktree-sweep.mjs shows the folder that goes after two days, tools/test-job-folders.mjs the words when there are job folders and no job database."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,9 +27,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h left",
-    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 at agent speed. Not a measurement. 2026-12-30: what is left, estimated at agent speed. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 0.5
   },
@@ -57,6 +58,10 @@
     {
       "pr": 792,
       "note": "recorded"
+    },
+    {
+      "pr": 842,
+      "note": "read on main"
     }
   ],
   "areas": [
