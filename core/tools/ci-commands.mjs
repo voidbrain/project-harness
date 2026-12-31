@@ -112,7 +112,7 @@ const VALUE = {
 };
 // it lists, explains or prepares, or takes some tests by name: nobody can say that it runs this one
 const NO_RUN =
-  /^(?:--(?:version|help|co|collect-only|fixtures|fixtures-per-test|funcargs|markers|setup-plan|setup-only|cache-show|deselect)|-[hVk])(?:=|$)/;
+  /^(?:--(?:version|help|co|collect-only|fixtures|fixtures-per-test|funcargs|markers|setup-plan|setup-only|cache-show|deselect)(?:=|$)|-[hV]$|-[km])/;
 /** The words of a command, without quotes, a comment at its end and what it writes to. */
 function wordsOf(command) {
   const out = [];

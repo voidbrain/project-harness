@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-174-T10",
+  "parent": "F-174",
+  "title": "A Python test run by marker proves nothing about the tests it leaves out",
+  "goal": "A Python test run by marker proves nothing about the tests it leaves out",
+  "status": "implemented",
+  "acceptance": [
+    "Found by NERV's own review of #3235: `pytest -m <marker>` runs some tests, and check:rules counted every Python test of the project as run in CI. `-k` was refused for the same reason. No project runs its tests so today (looked for in the workflows and scripts of all 14)",
+    "-m and -k, also written in one word with their value, prove nothing; `python -m pytest` still counts",
+    "Test: tools/test-rules-enforced.mjs, committed failing first",
+    "Changed on purpose: two lines of the test of F-173-T95 took `pytest -m unit` as a proof, with no reason written; they stand among the refused ones now"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/ci-commands.mjs",
+    "tools/ci-commands.mjs",
+    "core/tools/harness-files.json",
+    "tools/harness-files.json",
+    "tools/test-rules-enforced.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
