@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.7.0, 2026-12-31
+
+- **A comment excuses a dropped error only when it speaks of the failure** (F-174-T01): `check:rules` no longer takes a note for another tool (a linter, the compiler, a coverage tool) or a plan (a TODO, or what somebody is to do later) for the reason why an error is dropped. A reason that the note itself gives after ` -- ` or `: ` counts, and so does one in the `//` lines above a note. A project copies the changed files. Where only such a note stood beside a dropped error, the check now refuses it: answer the error or write the reason. Not tried on the projects yet.
+
 ## 18.6.0, 2026-12-31
 
 Every project copies the changed files and six new ones, takes one line of `AGENTS.md` and one paragraph of `docs/backlog/closure.md`, completes its `check:fast`, and adds `other-day.yml` to `mainWorkflows`. From then on every pull request answers the eight lines of a repair or says `No repair: <what it is>`.

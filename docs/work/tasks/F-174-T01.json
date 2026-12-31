@@ -28,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement. Built; left: compare the cases with the owner's private notes, try it on a copy of every project, the independent reader.",
     "reviewed": "2026-12-31",
-    "agentHours": 0.75
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [],
