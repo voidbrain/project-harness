@@ -8,7 +8,11 @@
   "acceptance": [
     "Every check is shown failing once in its test, and says what it did not read; \"not read\" is never \"ok\"",
     "Test: tools/test-checks-proven.mjs, committed failing first, with invented projects",
-    "docs/agents/adding-things.md says it, and an independent reader approves it"
+    "docs/agents/adding-things.md says it, and an independent reader approves it",
+    "Made plain 2026-12-31, after a job left it: a check is every script check:* of core/package-scripts.json and of this repository's package.json. tools/checks-proven.mjs finds, for each, a test in tools/test-*.mjs that runs its tool or its exported function and asserts a refusal (an exit code of 1, or a problem list that is not empty). One without is named; those that stand on the first day are counted in the tool's own list and only become fewer",
+    "What a check did not read: a file it cannot open or parse, or an empty list of files where the project has some, is a problem it prints, with exit code 1; never silence and never \"ok\". The first count of the checks that do not do so stands in the same list",
+    "This step brings the tool, its test and the first counts; it repairs none of the checks it finds",
+    "The independent reading is NERV's own review of the pull request, or the coordinator's reader: a job builds everything, leaves the step implemented and does not wait for it"
   ],
   "dependsOn": [],
   "resources": [

@@ -9,7 +9,11 @@
     "check:fast runs what the project's CI runs that is light; a check compares the two in each project (bricks B-145 is the first)",
     "The bundle stands in core/package-scripts.json; this repository has none in its package.json and gets it",
     "Test: tools/test-check-fast.mjs, committed failing first, with invented projects",
-    "docs/apply/write-tools.md, \"check:fast\", says it, and an independent reader approves it"
+    "docs/apply/write-tools.md, \"check:fast\", says it, and an independent reader approves it",
+    "Made plain 2026-12-31, after a job left it: the tool is new, core/tools/check-fast.mjs, with its copy in tools/. It reads the npm scripts named in the jobs of .github/workflows/*.yml (`npm run <name>` and `npm run -s <name>`) and the script check:fast of package.json, both spread out through the scripts they call",
+    "Light is what is in the harness's list of light checks: every check:* script of core/package-scripts.json, format:check, lint and typecheck. A test, a build, a browser run and an install are not. A light check that CI runs and check:fast does not is named and refused; one that needs CI's data has an entry in .harness.json, checkFast.notHere: {name: why}",
+    "Only this repository is changed here; bricks B-145 and the other projects take it with the next release",
+    "The independent reading is NERV's own review of the pull request, or the coordinator's reader: a job builds everything, leaves the step implemented and does not wait for it"
   ],
   "dependsOn": [],
   "resources": [

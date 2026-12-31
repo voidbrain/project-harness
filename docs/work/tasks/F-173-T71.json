@@ -8,15 +8,21 @@
   "acceptance": [
     "When work that was right is refused, one command writes it down; twice the same is a finding of the harness",
     "Test: tools/test-refused-work.mjs, committed failing first, with invented projects",
-    "docs/agents/rule-review.md says it, and an independent reader approves it"
+    "docs/agents/rule-review.md says it, and an independent reader approves it",
+    "Made plain 2026-12-31, after a job left it: `npm run new -- refused --check <name> --rule <id or words> --why \"<why the work was right>\"` writes one file, docs/work/refused/<date>-<check>-<hash>.json, with the check, the rule, the reason, the repository and the version of the harness; no text of the refused work and no path outside the repository",
+    "The same refusal is the same check with the same rule. At the second one the command says so and names the file to bring to the harness; the count over all projects is NERV's to read (a reading of the harness keeper), and is not built here",
+    "The command is part of core/tools/new.mjs or a file it calls; core/tools/refused-work.mjs holds the logic",
+    "The independent reading is NERV's own review of the pull request, or the coordinator's reader: a job builds everything, leaves the step implemented and does not wait for it"
   ],
   "dependsOn": [],
   "resources": [
-    "core/tools/refused-work.mjs",
-    "tools/refused-work.mjs",
-    "core/package-scripts.json",
     "core/docs/agents/rule-review.md",
+    "core/package-scripts.json",
+    "core/tools/new.mjs",
+    "core/tools/refused-work.mjs",
     "docs/agents/rule-review.md",
+    "tools/new.mjs",
+    "tools/refused-work.mjs",
     "tools/test-refused-work.mjs"
   ],
   "capabilities": [
