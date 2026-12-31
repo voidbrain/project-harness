@@ -37,6 +37,20 @@ const CASES = {
     { 'docs/archive/plans/old.md': '# Old\n' },
   ],
   'note-in-its-file': [{ [`${R}/F-001.md`]: '# F-001\n\n## Notes\n\n2026-01-03: more.\n\n2026-01-02: opened.\n' }],
+  // F-173-T54: the cases of both are in test-step-hours.mjs; here each has one breach
+  'step-hours': [
+    {
+      '.harness.json': json({
+        ...STAMP,
+        verification: { fullJob: 'full' },
+        rules: { stepHours: { limit: 3, measure: 'm' } },
+      }),
+      [`${T}/F-001-T02.json`]: step('F-001-T02', { status: 'planned', ...effort({ agentHours: 4 }) }),
+    },
+  ],
+  'step-hours-list': [
+    { '.harness.json': json({ ...STAMP, verification: { fullJob: 'full' }, rules: { stepHours: { limit: 3 } } }) },
+  ],
   'record-size': [{ [`${R}/F-001.md`]: `# F-001\n\n${'word '.repeat(1400)}\n` }],
   'record-links': [
     { [`${R}/F-001.md`]: '# F-001\n\n[gone](gone.md)\n' },

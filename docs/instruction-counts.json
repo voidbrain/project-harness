@@ -60,5 +60,10 @@
   "record-links": {},
   "record-size": {},
   "skill-source": {},
-  "step-area": {}
+  "step-area": {},
+  "step-hours": {
+    "docs/work/tasks/F-151-T04.json": 6,
+    "docs/work/tasks/F-168-T01.json": 4,
+    "docs/work/tasks/F-173-T52.json": 6
+  }
 }

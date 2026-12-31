@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "check:work refuses a planned step of a job that is larger than three hours, and says how to split it",
   "goal": "No step stands in the order that a queue job cannot finish",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A planned or ready step of the kinds code, docs and research with more than 3 agent hours is refused; one of exactly 3, one of the owner, and one that is implemented or closed pass. Test: tools/test-step-hours.mjs",
     "A step without a category is treated as a job's step, so it is refused when it is over 3 hours. Test: tools/test-step-hours.mjs",
@@ -44,7 +44,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
