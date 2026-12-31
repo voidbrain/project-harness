@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "A Python test counts as proof of a rule only when the command really runs it",
   "goal": "A Python test counts as proof of a rule only when the command really runs it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "From the independent reading of 18.4.0: the reading of a Python test command tells its options from its paths and follows the folder it is run in; the forms are in the owner's private notes",
     "A command that runs the named test is accepted, also through a runner with a folder of its own; one that leaves it out, only lists it or runs elsewhere is not",
@@ -30,7 +30,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. Closed 2026-12-31. No actual: a records-only verification, not measured.",
     "reviewed": "2026-12-30",
     "agentHours": 0
   },
