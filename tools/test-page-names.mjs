@@ -148,6 +148,24 @@ test('a setting is read only on a line about .harness.json, and a file name is n
   assert.deepEqual(find({ ...BASE, ...CODE, 'README.md': page }), []);
 });
 
+test('a line that says it is an example, history or optional, a pattern and a made folder are no names that are gone', () => {
+  const at = (line, more = {}, stamp = {}) =>
+    find({ ...BASE, ...more, 'README.md': `${line}\n` }, undefined, stamp).map(([, what]) => what);
+  assert.deepEqual(at('Such as `docs/gone.md`. Until 5.4 it wrote `docs/old.md`, e.g. `docs/x.md`. Optional: `docs/y.md`'), []);
+  assert.deepEqual(at('`docs/audits/YYYY-MM-DD-topic.md` and `docs/work/records/ID.md`'), []);
+  assert.deepEqual(at('put `.claude/worktrees/` aside; "docs/BACKLOG.md"], `docs/SOLUTION.md` is the coordinator\'s'), []);
+  assert.deepEqual(at('Read `docs/gone.md`, it is not an example'), ['line 1 names docs/gone.md, which is gone']);
+});
+
+test('a page copied from a stack is judged with that stack, and a link to a page of the stack is not gone', () => {
+  const files = { ...BASE, 'docs/agents/p.md': '`docs/agents/refresh.md`, `docs/agents/gone.md`\n' };
+  const stack = { 'solution/docs/agents/p.md': 'x\n', 'solution/docs/agents/refresh.md': 'x\n' };
+  const stamp = { copied: { 'docs/agents/p.md': 'solution/docs/agents/p.md' }, template: { path: '.' } };
+  assert.deepEqual(find({ ...files, ...stack }, undefined, stamp), [
+    ['docs/agents/p.md', 'line 1 names docs/agents/gone.md, which is gone'],
+  ]);
+});
+
 test('an option of npm, a method of a protocol and a path below an inner folder are no names that are gone', () => {
   const at = (line, more = {}) => find({ ...BASE, ...more, 'README.md': `${line}\n` }).map(([, what]) => what);
   assert.deepEqual(at('`npm run -s test`, `npm run --silent test`, `tools/list`, `tools/call`'), []);
