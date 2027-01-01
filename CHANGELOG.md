@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.11.1, 2027-01-01
+
+- **An owner's answer settles a question by all its words** (F-174). Words of three letters count when a question and the owner's answer are compared, and an answer that says the matter is still open settles nothing (F-174-T24). Every project copies tools/finished-steps.mjs and tools/harness-files.json; no other action.
+
 ## 18.11.0, 2027-01-01
 
 Eight steps and two records in one release: a record is closed with its proof, and the same fact no longer stands in two pages. Every project copies the changed files and three new ones and adds one script and one CI step ([upgrade notes](docs/apply/upgrades/18-11.md)).

@@ -46,13 +46,14 @@ const GAVE =
 const NOT_GIVEN =
   /n['’]t\b|\b(?:not|never|no|nobody|nothing|none|neither|without|yet|until|unless|once|when|if|whether|before|after|as soon as|will|would|should|must|may|might|can|could|wait(?:s|ing)?|what|which)\b/i;
 const NO_MATTER = new Set(
-  'about answer answered question owner does should would could want wants wanted need needs have this that these those with from what which when where whether there then than them they will first also only skipped built missing'.split(
+  'about answer answered question owner does should would could want wants wanted need needs have this that these those with from what which when where whether there then than them they will first also only skipped built missing the and for but not are was has had its can did yes who how why'.split(
     ' ',
   ),
 );
 /** The words of a sentence that say what it is about. */
 const matter = (sentence) =>
-  new Set((sentence.toLowerCase().match(/\p{L}{4,}/gu) ?? []).filter((w) => !NO_MATTER.has(w)));
+  new Set((sentence.toLowerCase().match(/\p{L}{3,}/gu) ?? []).filter((w) => !NO_MATTER.has(w)));
+const STILL_OPEN = /\b(?:still|yet) (?:open|undecided|unanswered|unsettled)\b/i;
 /** Is a later line the owner's answer to this question: a sentence that says so, and that names the question's day or
  * two of the words it is about (one, when it has no more). What the answer means is for the reader. */
 const answers = (line, question, asked) =>
@@ -61,7 +62,7 @@ const answers = (line, question, asked) =>
     .split(/(?<=[.?!])\s+/)
     .some((s) => {
       const before = GAVE.exec(s)?.[1];
-      if (before === undefined || NOT_GIVEN.test(before) || /\?\s*$/.test(s)) return false;
+      if (before === undefined || NOT_GIVEN.test(before) || /\?\s*$/.test(s) || STILL_OPEN.test(s)) return false;
       const about = matter(question);
       const shared = [...matter(s)].filter((w) => about.has(w)).length;
       return s.includes(asked) || (about.size > 0 && shared >= Math.min(2, about.size));

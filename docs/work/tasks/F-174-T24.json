@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "An answer of the owner settles a question by all its words, and not when it says still open",
   "goal": "An answer of the owner settles a question by all its words, and not when it says still open",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "P2, from the second reading of pull request 854; core/tools/finished-steps.mjs",
     "Words under four letters count too when a question and an answer are compared (\"red\", \"key\")",
@@ -31,7 +31,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
     "reviewed": "2027-01-01",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
