@@ -2503,8 +2503,7 @@ export function nameRecordPr(root, config, ids, number, repository, stale = [], 
     if (!existsSync(file)) throw Error(`No active record ${recordId} in ${config.records}`);
     const isJson = existsSync(local(root, `${config.records}/${recordId}.json`));
     if (stepSuffix) {
-      // F-174-T17: a step with a file of its own is named also when its record is still Markdown (the catalog
-      // refuses such a record, so the step file is read as it is)
+      // F-174-T17: a step with a file of its own is named also when its record is still Markdown
       const stepFile = local(root, `${config.tasks}/${id}.json`);
       const step = isJson
         ? taskCatalog(root, config).tasks.find((t) => t.id === id)
@@ -2732,6 +2731,15 @@ export async function openPr(
     git(['commit', '-m', trailers.length ? `${message}\n\n${trailers.join('\n')}` : message]);
     return true;
   };
+  // F-174-T17: a ledger that cannot be built refuses here, before a step or a record is written
+  try {
+    renderLedger(root, config);
+  } catch (e) {
+    const half = /^Record identity mismatch: ([BF]-\d{3})\.md$/.exec(e.message)?.[1];
+    throw Error(
+      `${e.message}. Nothing was written. ${half ? `${half}.md is no whole Markdown record: where it was moved, bring ${half}.json back. ` : ''}A record kept as Markdown moves to JSON with node tools/work-items.mjs migrate`,
+    );
+  }
   const predicted = nextNumber(root, repository, gh);
   const { changed } = nameRecordPr(root, config, ids, predicted, repository, stale, { allSteps });
   commit(changed, `docs(${label}): name PR #${predicted}`);
