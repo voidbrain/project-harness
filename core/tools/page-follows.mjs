@@ -9,6 +9,7 @@ import { named, TELLS } from './instruction-pages.mjs';
 const OPTION = /(?<![\w-])--[a-z][\w-]*/g;
 // what has options of its own: a program, and of TypeScript only one that stands with the tools
 const PROGRAM = /\.(?:[cm]?js|py|sh)$|(?:^|\/)(?:tools|scripts)\/.+\.[cm]?ts$/;
+const TEST = /(?:^|\/)test-[^/]*$|\.(?:test|spec)\.[^/]*$/;
 // not the tool's own: a comment; a command line of another program in a string; the arguments of a call, or a list, whose
 // first word is no option (`git('log', '--x')`, `['status', '--x']`); a colour or size of a page
 const OTHERS = [
@@ -44,7 +45,7 @@ export const PAGE_FOLLOWS = [
             const options = moved(...[was[name], now[name]].map((s) => String(s).replace(RUNNER, '')));
             if (options.length) given.set(`npm run ${name}`, options);
           }
-        } else if (PROGRAM.test(file)) {
+        } else if (PROGRAM.test(file) && !TEST.test(file)) {
           const options = moved(own(here.was(file)), own(here.read(file)));
           if (options.length) given.set(file, options);
         }

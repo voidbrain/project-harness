@@ -13,7 +13,8 @@
     "The same refusal is the same check with the same rule. At the second one the command says so and names the file to bring to the harness; the count over all projects is NERV's to read (a reading of the harness keeper), and is not built here",
     "The command is part of core/tools/new.mjs or a file it calls; core/tools/refused-work.mjs holds the logic",
     "The independent reading is NERV's own review of the pull request, or the coordinator's reader: a job builds everything, leaves the step implemented and does not wait for it",
-    "2026-12-31, Built on branch coding/job-f-173-t71-82a24c8c: the command, its test and rule-review.md; the independent reading is NERV's review of the pull request."
+    "2026-12-31, Built on branch coding/job-f-173-t71-82a24c8c: the command, its test and rule-review.md; the independent reading is NERV's review of the pull request.",
+    "2027-01-01, joined in 18.9.0 and mended: a route of the program in the reason is no path outside the repository, and a path that starts above it is. An independent reading is still to be done. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,9 +39,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T50 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "reviewed": "2027-01-01",
     "agentHours": 0
   },
   "category": "code",

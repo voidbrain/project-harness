@@ -4,13 +4,14 @@
   "parent": "F-173",
   "title": "A page or folder put loose in docs/design is refused",
   "goal": "Design pages stay in the folder of their subject",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A check refuses a page or folder put loose in docs/design, and one that no record names; the setting names the subjects",
     "A folder that no record or page names is already counted (core/tools/instruction-records.mjs, mock-named). Left: the loose page, the page no record names, and the subjects as a setting",
     "Test: tools/test-design-folders.mjs, committed failing first, with invented projects",
     "docs/backlog/feature-plans.md says it, and an independent reader approves it",
-    "2026-12-31, job coding/job-f-173-t92-71d7a529: rule design-folders (core/tools/design-folders.mjs, run by check-instructions.mjs) refuses a page a branch adds loose in docs/design, and with designSubjects in .harness.json a folder it does not name; feature-plans.md says it; test tools/test-design-folders.mjs was committed failing first. Left: an independent reader's approval of the page text. check:rules here still says tools/harness-files.json changed at 18.5.0 (a copied tool changed; the hash list is regenerated): the next release carries it. The git-based fixture tests could not run in the job's sandbox (git init refused); CI runs them."
+    "2026-12-31, job coding/job-f-173-t92-71d7a529: rule design-folders (core/tools/design-folders.mjs, run by check-instructions.mjs) refuses a page a branch adds loose in docs/design, and with designSubjects in .harness.json a folder it does not name; feature-plans.md says it; test tools/test-design-folders.mjs was committed failing first. Left: an independent reader's approval of the page text. check:rules here still says tools/harness-files.json changed at 18.5.0 (a copied tool changed; the hash list is regenerated): the next release carries it. The git-based fixture tests could not run in the job's sandbox (git init refused); CI runs them.",
+    "2027-01-01, joined in 18.9.0 and mended: README and index may stand in docs/design, and a loose page that only gets another name is not refused; the rule has its answer in the file that projects copy. A page in a folder that no record names is refused by mock-named, which counts the folder. An independent reading is still to be done. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,12 +36,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h left",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T28 on 2026-12-30, at agent speed; the reader's approval is left. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 0.25,
-    "baselineAgentHours": 1,
-    "estimateAgentHours": 0.75
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
   "prs": [

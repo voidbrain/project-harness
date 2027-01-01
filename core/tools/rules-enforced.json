@@ -1,5 +1,5 @@
 {
-  "version": "18.8.0",
+  "version": "18.9.0",
   "open": 0,
   "safety": [
     "c0b32c36",
@@ -1326,7 +1326,7 @@
       "rest": "whether the kind that is named is the true one, and whether the run was made",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "d710eb7b": {
+    "42cb56f9": {
       "rule": "- **Independent review.** A PR that closes a P1 record or changes a harness file",
       "by": "check",
       "check": "tools/check-pr-record.mjs",
@@ -1373,13 +1373,13 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "0b460dc5": {
+    "9893b9b4": {
       "rule": "Measurement is local, not background telemetry. Adoption/reconciliation starts w",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "551dd7c8": {
-      "rule": "The numbers above are examples, not a baseline. Omitted counters are unknown, ne",
+    "3034a514": {
+      "rule": "The numbers are examples, not a baseline. Counters are observed; an omitted one i",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
@@ -1393,7 +1393,7 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "8f9caf69": {
+    "e090403e": {
       "rule": "Run when `reviews.token.days` triggers (or on demand) and write `docs/reviews/to",
       "by": "check",
       "check": "tools/check-instructions.mjs",
@@ -3338,7 +3338,7 @@
       "by": "check",
       "check": "tools/check-rules.mjs"
     },
-    "676fe309": {
+    "ab295235": {
       "rule": "`.harness/friction.jsonl` is append-only local data, ignored by default. It live",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
@@ -3437,7 +3437,7 @@
       "rest": "whether the proof and the search are true, and whether trouble that came back opened its record again",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "7893f0b8": {
+    "8830d1d8": {
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
@@ -3477,6 +3477,23 @@
       "rule": "- **Built and never reached.** `check:unused` also names a route that no page or",
       "by": "check",
       "check": "tools/check-unused.mjs"
+    },
+    "4d5a5087": {
+      "rule": "Write it down: `npm run new -- refused --check <name> --rule <id or words> --why",
+      "by": "check",
+      "check": "tools/refused-work.mjs",
+      "rest": "whether right work that was refused is written down",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
+    "ac2526ac": {
+      "rule": "- A question to the owner never stands only in a step's dated line, open or fini",
+      "by": "check",
+      "check": "tools/work-items.mjs"
+    },
+    "32a35a67": {
+      "rule": "- **Where a design page stands:** in the folder of its subject, never loose in `docs/de",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
     }
   }
 }

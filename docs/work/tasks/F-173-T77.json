@@ -4,11 +4,12 @@
   "parent": "F-173",
   "title": "The reviewer's list asks for a late answer, a stop halfway, two who save at once and \"done\" without a look",
   "goal": "What no check can see is asked by a reader",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The reviewer's list asks for the rest, each with one question: a late answer, a stop halfway, two who save at once, \"done\" without a look",
     "Both reviewers and the page name the four questions, and one that is missing is refused. Test: tools/test-reviewer-questions.mjs",
-    "An independent reader approves the four questions"
+    "An independent reader approves the four questions",
+    "2027-01-01, joined in 18.9.0: the page and both reviewers, in core/ and here, name the four questions. Test: tools/test-reviewer-questions.mjs, committed failing first. An independent reading is still to be done. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +33,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 1
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "docs",
   "prs": [

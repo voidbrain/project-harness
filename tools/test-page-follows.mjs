@@ -158,6 +158,12 @@ test('a file that is no program has no options, and the test runner of an npm sc
   assert.deepEqual(find(is(':root { --a: 1px; }\n', was), is(':root { --b: 1px; }\n', now)), []);
 });
 
+test('a test has no options of its own, whatever it hands to the tool', () => {
+  const page = '# Invented\n\nIts cases are in `tools/test-a.mjs`.\n';
+  const is = (text) => ({ 'tools/test-a.mjs': text, 'README.md': page });
+  assert.deepEqual(find(is(TOOL()), is(TOOL(", '--all'"))), []);
+});
+
 test("a copied tool's options are the harness's: the upgrade that brings it is not refused", () => {
   const files = [
     { 'tools/a.mjs': TOOL(), 'README.md': PAGE },

@@ -244,12 +244,6 @@
     "ae693b13": "Kept in this repository by its own CI step \"Format, lint and tooling\"; the line is in \"Checks before you finish\" of the template only"
   },
   "procedures": {
-    "32a35a67": {
-      "rule": "- **Where a design page stands:** in the folder of its subject, never loose in `docs/de",
-      "by": "check",
-      "check": "tools/check-rules.mjs",
-      "proof": "tools/test-design-folders.mjs"
-    },
     "11722180": {
       "rule": "| write the instruction and doc files (step 3) | [write-docs.md](docs/apply/writ",
       "by": "text",
@@ -330,7 +324,7 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "95292c6a": {
+    "bdc4effb": {
       "rule": "- **A check**: the script in `core/tools/` (copied) reading its settings from `.",
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
@@ -450,7 +444,7 @@
       "by": "judgement",
       "who": "the independent reviewer of the release's pull request"
     },
-    "c4e6582b": {
+    "41c24f7e": {
       "rule": "| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then",
       "by": "text",
       "why": "It says which page to read, and for what"

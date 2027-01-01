@@ -4,11 +4,12 @@
   "parent": "F-174",
   "title": "A comment excuses a dropped error only when it speaks of the failure",
   "goal": "A comment excuses a dropped error only when it speaks of the failure",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A comment beside a dropped error excuses it only when it says what is done with the failure or why it may be dropped; a note for another tool or a plan does not",
     "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
-    "Test: tools/test-lost-errors.mjs, committed failing first, with invented projects; an independent reader approves it"
+    "Test: tools/test-lost-errors.mjs, committed failing first, with invented projects; an independent reader approves it",
+    "2027-01-01, joined in 18.9.0 and mended: beside or above a .catch a sentence that only says what the call does is no reason either. Compared with the private notes by the one who joined it. On 13 projects it newly counts 2 places, in one of them, and no reason that was written for a failure. An independent reading is still to be done. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement. Built; left: compare the cases with the owner's private notes, try it on a copy of every project, the independent reader.",
-    "reviewed": "2026-12-31",
-    "agentHours": 0.25
+    "estimate": "0 h left",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 0.25
   },
   "category": "code",
   "prs": [

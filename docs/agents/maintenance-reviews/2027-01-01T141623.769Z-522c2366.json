@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T14:16:23.769Z",
+  "inputs": {
+    "APPLY.md": "f3e7b6a8f248d60c2a73f9f0343fb8328babf0c4c54246ab4b7f4273825f1463",
+    "docs/apply/reconcile.md": "657403fbdc9f05b40d6aeeb58b0e0799eedc0917714392e9aaf9aa03e7fb773f"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/reconcile.md",
+      "evidence": "18.9.0: APPLY.md and docs/apply/reconcile.md link the new page docs/apply/upgrades/18-8.md; nothing else of them changed. Check: tools/check-template.mjs reads the links."
+    }
+  ]
+}

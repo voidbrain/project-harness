@@ -10,7 +10,8 @@
     "A line that says something is used once another thing ships (\"uses X once X ships\") is refused unless a step waits on X in dependsOn. Found: nerv:F-164-T31, nerv:F-216-T15",
     "Pull request #768 (F-173-T39) builds a part of both: it reads only dated lines of a finished step, takes ownerKind or ownerLink alone for enough, and any dependsOn for the right one. Left are the open steps, both fields, a step of its own that asks the question, and that the step waits on the thing the line names",
     "Test: tools/test-owner-question.mjs, committed failing first, with invented projects; one example refused and one accepted for each",
-    "docs/backlog/human-action.md says it, and an independent reader approves it"
+    "docs/backlog/human-action.md says it, and an independent reader approves it",
+    "2027-01-01, joined in 18.9.0 and mended, because on the steps of 12 projects it also refused right work: the words of the owner in quotation marks, a question that a later line answers, and a dependsOn in another repository are let through. Test: tools/test-owner-question.mjs. An independent reading is still to be done. Left: CI"
   ],
   "dependsOn": [
     "F-173-T39"
@@ -34,9 +35,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-30: what #768 leaves of F-173-T39. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "reviewed": "2027-01-01",
     "agentHours": 0
   },
   "category": "code",

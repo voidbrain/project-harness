@@ -4,6 +4,22 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.9.0, 2027-01-01
+
+Twelve steps in one release. Every project copies the changed files and three new ones, takes one new line in each of three adapted pages, and adds one step to its CI when that runs tests.
+
+- **A test run is looked after in CI** (F-174-T19): the template's `ci.yml` runs `tools/nothing-left.mjs` after the tests, also when they fail, and `check:rules` refuses a `ci.yml` with a job that runs tests (`npm test`, `npm run test…`, `ng test`) and no such step after them. A project whose CI runs none is not asked.
+- **A changed tool takes its page along** (F-173-T79): `check:rules` refuses a branch that gives a tool or an npm script other options while a page that names it stays as it was. A line `page stays true: <name> …` says why it may stay. Comments, options for another program, tests, and copied tools in a project are not read. Routes and settings are not looked at yet.
+- **A design page stands in the folder of its subject** (F-173-T92): `check:rules` refuses a page that a branch puts loose in `docs/design`, other than `README` or `index`. What stands there today is not judged. `designSubjects` in `.harness.json`, optional, lists the folders that may get pages.
+- **A question to the owner never stands only in prose** (F-173-T84): `check:work` refuses it on open steps too, unless the step has both `effort.ownerKind` and `ownerLink`, a step of the same record asks it, or a later line has the owner's answer. The owner's own quoted words are no question. "Once X ships" needs the step that builds X in `dependsOn`, not any step.
+- **A comment excuses a dropped error only when it speaks of the failure** (F-174-T01): a note for a linter, the compiler or a coverage tool, and a plan (a TODO), no longer count; beside or above a `.catch`, nor does a sentence that only says what the call does.
+- **A step's change of status is judged before it lands** (F-174-T03): a pull request of records joins a train before its own checks have passed only when it sets a step to planned, ready or implemented. A step set to verified or closed, an unknown status, any change on a step of the owner, and words that claim a decision or an approval wait for their own checks.
+- **Right work that a check refused is written down with one command** (F-173-T71): `npm run new -- refused --check … --rule … --why …`; at the second same refusal it names the file to bring to the harness.
+- **The reviewer asks four questions no check can answer** (F-173-T77): a late answer, a stop halfway, two who save at once, "done" without a look.
+- **The night script's paths hold on Windows** (F-174-T18): this repository runs the test of the job folder on Windows now. There the worktree sweep removes nothing, because it cannot see who uses a copy; it says so (B-239).
+- In this repository only: `tools/checks-proven.mjs` names a check that no test shows refusing (1 of 25), or that no test shows refusing what it could not read (6 of 25) (F-173-T70). F-174-T09 and F-174-T10 are closed.
+- Upgrade notes: [upgrades/18-8.md](docs/apply/upgrades/18-8.md), "18.9.0". Skills to re-read: apply-harness, docs-hygiene (they name changed files); no published skill changed. Minor.
+
 ## 18.8.0, 2027-01-01
 
 - **A busy GitHub gets one train** (F-173). Setting `lander.queueLimit` in `.harness.json`: while GitHub holds more queued workflow runs of the repository than that, the lander puts the PRs that could join a train, records and code together, on one, up to 30, whatever `--train` says (F-173-T63). A value that is no whole number above 0 is refused by check:rules and stops the lander. Opt-in; unset, nothing changes. Skills to re-read: none; no published skill changed. Minor.

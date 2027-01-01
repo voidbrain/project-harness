@@ -37,7 +37,7 @@ const asksOwner = (line) =>
   line
     .replace(QUOTED, (q, at) => (TO_OWNER.test(line.slice(0, at)) ? q : ' '))
     .split(/(?<=[.?!])\s+/)
-    .some((s) => /\bowner\b/i.test(s) && /\?/.test(s));
+    .some((s) => /\bowner\b/i.test(s) && /\?["”'’)\]]*(?:\s|$)/.test(s));
 const ANSWERED = /\bowner\b.*?\b(?:answer(?:ed|s)|said|says|decided|chose|approved|confirmed)\b/i;
 export function finishedStepMistakes(t, ctx = {}) {
   const found = [];

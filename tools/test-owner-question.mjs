@@ -59,6 +59,7 @@ test("the owner's own words, and a question that was answered, are no question t
     '2026-12-30, the owner: "why is the door blue?" It is green now.',
     '2026-12-30, the owner asked “is it done?” and it is.',
     '2026-12-30, the owner answered "green" to the question "Should the door be green?".',
+    '2026-12-30, built: the owner reads a note with GET /notes?ref=F-001.',
     '2026-12-30, built for the owner. Does the door close? Yes, seen.',
   ])
     assert.deepEqual(mistakes(step({}, line)), [], line);
