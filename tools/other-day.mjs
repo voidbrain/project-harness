@@ -6,7 +6,8 @@
 //   node tools/other-day.mjs [--days=N] [--hours=N] [--tz=Zone] [-- command…]
 //
 // The command is `otherDay.command` in .harness.json, or `npm test`. `otherDay.setup` runs first, on the ordinary
-// clock (the install of packages the tests need beyond Node's); when it fails the output says "Setup failed". The plan of the week is the default.
+// clock and in the real home folder (the install of packages the tests need beyond Node's); when it fails the output
+// says "Setup failed". The plan of the week is the default.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -39,7 +40,10 @@ globalThis.Date = Shifted;
 const tailOf = (done) =>
   `${done.stdout ?? ''}${done.stderr ?? ''}${done.error ?? ''}`.split('\n').slice(-60).join('\n');
 
-/** Runs `setup` (when there is one) on the ordinary clock, then `command` in `cwd` under `plan`; the output holds the finding, or the failed setup. */
+/**
+ * Runs `setup` (when there is one) on the ordinary clock, then `command` in `cwd` under `plan`; the output holds the
+ * finding, or the failed setup.
+ */
 export function otherDay({ cwd, command, setup, plan: p }) {
   if (setup?.length) {
     const first = spawnSync(setup[0], setup.slice(1), { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -81,10 +85,15 @@ function main(argv) {
     : {};
   if (!command.length && settings.command) command = settings.command.split(' ');
   if (!command.length) command = ['npm', 'test'];
+  const { setup } = settings;
+  if (setup !== undefined && (typeof setup !== 'string' || !setup.trim())) {
+    console.log(`Setup failed: "otherDay.setup" in .harness.json is one command, not ${JSON.stringify(setup)}.`);
+    return 1;
+  }
   const result = otherDay({
     cwd: process.cwd(),
     command,
-    setup: settings.setup?.split(' '),
+    setup: setup?.trim().split(/\s+/),
     plan: {
       days: Number(get('days') ?? week.days),
       hours: Number(get('hours') ?? week.hours),
