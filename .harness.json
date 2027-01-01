@@ -161,7 +161,8 @@
     "ci.yml",
     "release-check.yml",
     "maintenance.yml",
-    "other-day.yml"
+    "other-day.yml",
+    "windows.yml"
   ],
   "coverage": {
     "summary": "coverage/coverage-summary.json",
