@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "When GitHub's queue is over the limit, a train takes every change that is ready",
   "goal": "A busy GitHub gets one round instead of many",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "when GitHub's queue is over the project's limit, a train takes every change that is ready, not only a few; the limit is a setting. Test: tools/test-one-train.mjs",
     "F-159-T01 already keeps records and code in separate trains; that stays unless the queue is over the limit.",
@@ -35,7 +35,7 @@
     "estimate": "0.75 h agent",
     "basis": "Split from F-173-T45 on 2026-12-30, at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 0.75
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],

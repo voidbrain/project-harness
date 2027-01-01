@@ -502,6 +502,23 @@ export const workflowNeeds = (text) => {
 
 /** GitHub's merge queue, asked through the lander's `gh`. */
 export const mergeQueue = ({ gh, owner, name }) => ({
+  /** F-173-T63: whether GitHub holds more queued workflow runs than `lander.queueLimit` in .harness.json (unset: never). */
+  busy: () => {
+    let limit;
+    try {
+      limit = JSON.parse(readFileSync('.harness.json', 'utf8')).lander?.queueLimit;
+    } catch {
+      return false;
+    }
+    if (limit === undefined) return false;
+    if (!Number.isInteger(limit) || limit < 1)
+      stopFor(`.harness.json lander.queueLimit must be a whole number above 0, not ${JSON.stringify(limit)}`);
+    try {
+      return JSON.parse(gh('api', `repos/${owner}/${name}/actions/runs?status=queued&per_page=1`)).total_count > limit;
+    } catch {
+      return false; // GitHub does not answer: the train keeps its size
+    }
+  },
   /** Whether the PR's base branch has a merge queue and whether the PR is in it; throws when GitHub does not answer. */
   queueOf: (pr) => {
     const query =

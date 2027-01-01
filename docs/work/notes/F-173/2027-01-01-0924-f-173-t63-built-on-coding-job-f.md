@@ -1,0 +1,1 @@
+F-173-T63 built on coding/job-f-173-t63-43238fdd: lander.queueLimit in .harness.json; while GitHub holds more queued workflow runs than that, a train takes every ready PR, records and code together (F-159-T01 separation stays otherwise). Test: tools/test-one-train.mjs; the page for landing names the setting. An independent reader's approval of that page is still to come.
