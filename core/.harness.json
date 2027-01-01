@@ -54,6 +54,7 @@
     "tools/own-notes.mjs": "core/tools/own-notes.mjs",
     "tools/inside-only.mjs": "core/tools/inside-only.mjs",
     "tools/job-folder.mjs": "core/tools/job-folder.mjs",
+    "tools/design-folders.mjs": "core/tools/design-folders.mjs",
     "tools/repair-lines.mjs": "core/tools/repair-lines.mjs",
     "tools/cut-lists.mjs": "core/tools/cut-lists.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
