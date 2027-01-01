@@ -10,6 +10,29 @@ const HANDLER =
 const COMMENT = /\/\*[\s\S]*?\*\/|\/\/.*/g;
 // a reason is a sentence: one word ("ignore") says nothing
 const REASON = 3;
+const COMMENT_LINE = /^\s*(?:\/\/|\/?\*)/;
+// F-174-T01: a note for another tool, up to the reason it may give after ` -- ` or `: `; the compiler's is about types
+const NOTE =
+  /@ts-.*|(?:(?:es|ox)lint-(?:disable|enable|env)|tslint:|biome-ignore|deno-lint-ignore|prettier-ignore|istanbul ignore|[cv]8 ignore|cspell:|NOSONAR|noinspection)(?:.*?(?:\s--\s|:\s)|.*)/g;
+// a plan, to the end of the comment: its mark, or what somebody is to do later
+const PLAN = /\b(?:(?:TODO|FIXME|XXX|HACK)\b|(?:[Tt]odo|[Ff]ixme|[Hh]ack)\s*[:(])[\s\S]*/;
+const LATER =
+  /^\W*(?:we (?:should|will|must|need to) )?(?:handle|fix|log|report|show|add|implement|improve)\b.*\blater\b[\s\S]*/im;
+
+/** Whether comments say what is done with the failure, or why it may be dropped. */
+const givesReason = (comments) =>
+  comments
+    .replace(NOTE, '')
+    .replace(PLAN, '')
+    .replace(LATER, '')
+    .match(/\p{L}{2,}/gu)?.length >= REASON;
+
+/** The `//` lines directly above a place in the text, or the one line of another comment there. */
+function commentAbove(text, index) {
+  const lines = text.slice(0, index).split('\n').slice(0, -1);
+  const run = lines.slice(lines.findLastIndex((l) => !/^\s*\/\//.test(l)) + 1);
+  return run.join('\n') || (COMMENT_LINE.test(lines.at(-1)) ? lines.at(-1) : '');
+}
 
 /** Whether a file is the project's own: a copied one is judged, and repaired, in the harness. */
 export const isOwn = (here) => (file) =>
@@ -22,13 +45,11 @@ export function lostErrors(text) {
     const body = m[1] ?? m[2] ?? '';
     if (body.replace(COMMENT, '').trim()) continue;
     // one that a comment shows is no code
-    if (/^\s*(?:\/\/|\/?\*)/.test(text.slice(text.lastIndexOf('\n', m.index) + 1))) continue;
+    if (COMMENT_LINE.test(text.slice(text.lastIndexOf('\n', m.index) + 1))) continue;
     const beside = text.slice(m.index + m[0].length).split('\n', 1)[0];
-    if ((`${body}\n${beside}`.match(COMMENT) ?? []).join(' ').match(/\p{L}{2,}/gu)?.length >= REASON) continue;
-    // a promise that is let go has its reason on the comment line above, too
-    const above = text.slice(0, m.index).split('\n').at(-2) ?? '';
-    if (m[0].startsWith('.') && /^\s*(?:\/\/|\/?\*)/.test(above) && above.match(/\p{L}{2,}/gu)?.length >= REASON)
-      continue;
+    if (givesReason((`${body}\n${beside}`.match(COMMENT) ?? []).join('\n'))) continue;
+    // a promise that is let go has its reason in the comment above, too
+    if (m[0].startsWith('.') && givesReason(commentAbove(text, m.index))) continue;
     n++;
   }
   return n;
