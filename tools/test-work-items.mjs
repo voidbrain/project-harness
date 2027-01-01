@@ -2541,7 +2541,10 @@ test('F-091: a second close on the same day shares its heading and the weekly in
       .replace('🔶 P2', '🔶 P1'),
   );
   await closeRecord(root, config, 'F-001', closeOptions);
-  await closeRecord(root, config, 'B-001', closeOptions);
+  await closeRecord(root, config, 'B-001', {
+    ...closeOptions,
+    evidence: `${closeOptions.evidence}. No test: a fixture. Review: fresh context, 2026-11-24`,
+  });
   const archive = readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8');
   assert.equal(archive.match(/^## Closed 2026-11-24$/gm).length, 1);
   assert.match(archive, /\| ◻️ P1 \| Closed \|/);

@@ -111,7 +111,10 @@ test('F-173-T41: every line that says Test: or Review: is read, a title with "te
   const record = (...lines) =>
     `### B-024\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔵 | ◻️ P1 | Closed | small |\n\n${lines.join('\n')}\n`;
   const closed = (...lines) => closedWithoutProof('', record(...lines), () => true).length;
-  assert.equal(closed('**Flaky browser test: the tabs**', 'Test: test/tabs.test.mjs. Review: fresh context, 2026-12-29'), 0);
+  assert.equal(
+    closed('**Flaky browser test: the tabs**', 'Test: test/tabs.test.mjs. Review: fresh context, 2026-12-29'),
+    0,
+  );
   assert.equal(closed('Review: to do', 'Test: test/a.test.mjs', 'Review: fresh context, 2026-12-29'), 0);
   assert.equal(closed('**Flaky browser test: the tabs**', 'Review: fresh context, 2026-12-29'), 1);
 });

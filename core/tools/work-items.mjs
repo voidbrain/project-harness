@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { refuseMistakes } from './finished-steps.mjs';
+import { closedWithoutProof } from './tighter.mjs';
 export { finishedStepMistakes } from './finished-steps.mjs';
 export const TASK = /^[BF]-\d{3}-T\d{2}$/;
 /** F-127-T01: the kinds of work a step can be (nerv docs/decisions/workshop-v2.md §1). */
@@ -2355,6 +2356,16 @@ export async function closeRecord(
   const rowEnd = text.indexOf('\n', rowStart);
   const row = summary.exec(text.slice(rowStart, rowEnd));
   if (!row) throw Error(`${id}: unexpected summary row`);
+  // F-173-T41: what check:rules asks of the archive later is asked here, once: a bug its test, a P1 its review.
+  const lacking = closedWithoutProof(
+    '',
+    `### ${id}\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔵 | ◻️ ${row[2]} | Closed | ${row[3]} |\n\n${evidence}\n`,
+    (path) => existsSync(local(root, path)),
+  );
+  if (lacking.length)
+    throw Error(
+      `${lacking.join('; ')}: give "Test: <path>" or "No test: why none can show the bug", and for a P1 "Review: …" or "No review: why", in --evidence`,
+    );
   text = text.slice(0, rowStart) + `| 🔵 | ◻️ ${row[2]} | Closed | ${row[3]} |` + text.slice(rowEnd);
   // Function replacers: evidence is text, never a replacement pattern ($&, $1, $' would corrupt archive lines).
   const said = release ? `released in ${release}` : evidence.trim().replace(/\.$/, '');
