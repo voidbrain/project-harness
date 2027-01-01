@@ -114,13 +114,13 @@ test('the upgrade page shows the folder of the repositories from the home folder
 // F-173-T80: the settings of .harness.json and the options of a tool that a page names are read from the tools' code
 const CODE = {
   'tools/run.mjs':
-    "const q = cfg.lander?.queueLimit;\nconst { minFreeGB } = cfg.disk;\nif (args.includes('--train')) go();\nconst { values } = parseArgs({ options: { 'dry-run': { type: 'boolean' } } });\n",
+    "const q = cfg.lander?.queueLimit;\nconst { minFreeGB } = cfg.disk;\nif (args.includes('--train')) go();\nconst { values } = parseArgs({ options: { 'dry-run': { type: 'boolean' } } });\nconst m = arg.match(/^--(template|to|json)$/);\n",
 };
 
 test('a setting and an option that the tools read are not found', () => {
   const page = [
     'With `lander.queueLimit` in `.harness.json`, and `disk.minFreeGB` (`.harness.json`, default 10).',
-    'Run `node tools/run.mjs --train --dry-run`, `node tools/run.mjs --train=3`, `git log --oneline`,',
+    'Run `node tools/run.mjs --train --dry-run`, `node tools/run.mjs --train=3 --to=v1 --json`,`git log --oneline`,',
     '`docs/a.md` in `.harness.json`, `npm run test -- --watch` and `node tools/run.mjs <path>`.',
   ].join('\n');
   assert.deepEqual(find({ ...BASE, ...CODE, 'README.md': page }), []);
