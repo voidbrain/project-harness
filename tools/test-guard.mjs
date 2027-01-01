@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startOf, words } from '../core/tools/shell-words.mjs';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { archive, commit, core, env, git, guard, project, tryGit, write } from './guard-fixture.mjs';
 
@@ -475,4 +475,177 @@ test('shell-words.mjs: the commands of a line, with what stands in front of them
   ]);
   assert.equal(startOf(['nice', '-n', '5', 'git', 'push']), 3);
   assert.ok(words('bash -c "git push origin main"').some((w) => w.join(' ') === 'git push origin main'));
+});
+
+// F-173-T29, F-174-T04: an invented garden project whose helper scripts start its tests.
+const helpers = {
+  'run.sh': '#!/bin/sh\ncd web\nnpm test\n',
+  'outer.sh': '#!/usr/bin/env bash\n./run.sh\n',
+  'late.sh': 'export GITHUB_ACTIONS=1\nnode tools/heavy.mjs -- npm test\n',
+  'line.sh': '#!/bin/sh\nnode tools/heavy.mjs -- npm test\n',
+  'dig.sh': '#!/bin/sh\n# npm test comes later\necho "npm test"\ngit status\n',
+  'go.mjs':
+    "import { spawnSync } from 'node:child_process';\nspawnSync('npm', ['run', 'build'], { stdio: 'inherit' });\n",
+  'win.mjs':
+    "const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';\nspawnSync(npm, ['run', 'build']);\nlog('done');\n",
+  'self.mjs': "spawnSync(process.execPath, ['--test'], {});\n",
+  'say.mjs': "// spawnSync('npm', ['test'])\nconsole.log('run npm test');\nspawnSync('git', ['status']);\n",
+  'queue.mjs': "spawnSync('node', ['tools/heavy.mjs', '--', 'npm', 'test']);\n",
+  'go.py': 'import subprocess\nsubprocess.run(["npm", "test"], check=True)\n',
+  'link.sh': 'ln -s ../shed/node_modules .\n',
+  'link.mjs': "fs.symlinkSync('../shed/node_modules', 'node_modules');\n",
+  'package.json': JSON.stringify({
+    scripts: { all: 'bash run.sh', smoke: 'playwright test', tidy: 'prettier --check .', 'pre-dig': 'bash dig.sh' },
+  }),
+};
+const asks = (t) => {
+  const dir = project(t);
+  write(dir, helpers);
+  for (const f of Object.keys(helpers)) chmodSync(join(dir, f), 0o755);
+  return (command, more = {}) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: dir, ...more }));
+};
+const QUEUED = 'node tools/heavy.mjs -- npm test';
+
+test('F-174-T04: a script that starts a heavy run is refused with the command to use', (t) => {
+  const call = asks(t);
+  for (const command of [
+    'bash run.sh',
+    './run.sh',
+    'sh -x outer.sh',
+    'bash -o pipefail run.sh',
+    '. ./run.sh',
+    'source run.sh',
+    'cd .. && cd work && ./run.sh',
+    'bash late.sh',
+    'node go.mjs',
+    'node win.mjs',
+    'node self.mjs',
+    'python3 go.py',
+    'npm run all',
+    'npm run smoke',
+    'cat > new.sh <<EOF\nnpm test\nEOF\nbash new.sh',
+    "printf 'npm test' > new.sh && sh new.sh",
+  ]) {
+    const r = call(command);
+    assert.equal(r.code, 2, command);
+    assert.match(r.out, /HARNESS_GUARD_ALLOW=heavy-run/, command);
+  }
+  assert.match(call('bash run.sh').out, /`bash run\.sh` starts `npm test`.*: node tools\/heavy\.mjs -- bash run\.sh/);
+  assert.match(call('source run.sh').out, /node tools\/heavy\.mjs -- bash run\.sh/);
+  for (const command of [
+    'node tools/heavy.mjs -- bash run.sh',
+    'HARNESS_GUARD_ALLOW=heavy-run bash run.sh',
+    'bash line.sh',
+    'bash dig.sh',
+    'node say.mjs',
+    'node queue.mjs',
+    'npm run tidy',
+    'npm run pre-dig',
+    'cat run.sh',
+    'git add run.sh',
+    'bash gone.sh',
+    'cat > new.sh <<EOF\nnpm test\nEOF',
+    'git status',
+    'npm run format:check',
+    'node --test test/a.test.mjs',
+  ])
+    assert.equal(call(command).code, 0, `${command}: ${call(command).out}`);
+});
+
+test('F-173-T29: a heavy run is seen in each way a shell or a program takes a command as text', (t) => {
+  const call = asks(t);
+  for (const command of [
+    'env -S "npm test"',
+    'env -S"npm test"',
+    "env -i --split-string='npm test'",
+    'bash <<< "npm test"',
+    'echo "npm test" | bash',
+    "printf 'cd web\\nnpm test\\n' | sh -s",
+    'bash <<EOF\nnpm test\nEOF',
+    'cat <<EOF | sh\nnpm test\nEOF',
+    'cat run.sh | bash',
+    'bash < run.sh',
+    `node -e "require('child_process').execSync('npm test')"`,
+    `node -e 'require("node:child_process").spawnSync("npm", ["test"])'`,
+    `node --input-type=module -e "import { execSync } from 'node:child_process'; execSync(\\"npm run build\\")"`,
+    `python3 -c "import os; os.system('npm test')"`,
+    `python3 -c 'import subprocess as s; s.run(["npm", "test"])'`,
+    'T="npm test"; $T',
+    'T="npm test"; bash -c "$T"',
+    'NOTE="a b" npm test',
+    'lockf /tmp/l npm test',
+    'lockf -t 5 /tmp/l npm test',
+    'flock -w 5 /tmp/l npm test',
+  ]) {
+    const r = call(command);
+    assert.equal(r.code, 2, command);
+    assert.match(r.out, /HARNESS_GUARD_ALLOW=heavy-run/, command);
+  }
+  for (const command of [
+    'echo "npm test" | cat',
+    'echo "npm test" | bash tools/read.sh',
+    'cat <<EOF > notes.txt\nnpm test\nEOF',
+    `node -e "console.log('npm test')"`,
+    `node -e "console.log(/npm/.exec('npm test'))"`,
+    `python3 -c "print('npm test')"`,
+    'T="npm test"; echo "$T"',
+    'T="npm test"; git commit -m \'say $T\'',
+    'lockf /tmp/l git fetch',
+    'env -S "git status"',
+    'echo "git status" | bash',
+  ])
+    assert.equal(call(command).code, 0, `${command}: ${call(command).out}`);
+});
+
+test('F-173-T29: the other rules read those ways too, and a folder or a target that the line names itself', (t) => {
+  const call = asks(t);
+  for (const [command, rule] of [
+    ['env -S "gh pr merge 12"', 'manual-merge'],
+    ['echo "gh pr merge 12" | bash', 'manual-merge'],
+    ['N=12; gh pr merge $N', 'manual-merge'],
+    ['B=main; git push origin $B', 'default-branch'],
+    ['B="HEAD:main"; git push origin "${B}"', 'default-branch'],
+    ['lockf /tmp/l gh pr merge 12', 'manual-merge'],
+  ])
+    assert.match(call(command).out, new RegExp(`HARNESS_GUARD_ALLOW=${rule}`), command);
+  assert.equal(call('B=shed; git push origin $B').code, 0);
+  assert.equal(call('B=main; git log $B').code, 0);
+});
+
+test('F-173-T29: a variable that skips the line is seen however it is set', (t) => {
+  const call = asks(t);
+  for (const command of [
+    `set -a; GITHUB_ACTIONS=1; ${QUEUED}`,
+    `set -o allexport; HARNESS_HEAVY=1-2; ${QUEUED}`,
+    `GITHUB_ACTIONS+=1 ${QUEUED}`,
+    `export GITHUB_ACTIONS+=1; ${QUEUED}`,
+    `env -S "GITHUB_ACTIONS=1 ${QUEUED}"`,
+  ])
+    assert.match(call(command).out, /would skip the line of heavy runs/, command);
+  for (const command of [`set -e; ${QUEUED}`, `set -a; SHED=1; ${QUEUED}`, `SHED+=1 ${QUEUED}`])
+    assert.equal(call(command).code, 0, command);
+});
+
+test('F-173-T29: a linked install is seen through a variable and in a program', (t) => {
+  const call = asks(t);
+  for (const command of [
+    'M=../shed/node_modules; ln -s $M .',
+    'M=../shed/node_modules && ln -s "${M}" .',
+    'N=node_modules; ln -s ../shed/$N web',
+    `node -e "require('fs').symlinkSync('../shed/node_modules', 'node_modules')"`,
+    `node -e "const a = '../shed/node_modules'; fs.promises.symlink(a, b)"`,
+    `python3 -c "import os; os.symlink('../shed/node_modules', 'node_modules')"`,
+    'bash link.sh',
+    'node link.mjs',
+  ])
+    assert.match(call(command).out, /HARNESS_GUARD_ALLOW=linked-install/, command);
+  for (const command of [
+    'M=../shed/notes.txt; ln -s $M .',
+    `node -e "fs.symlinkSync('../shed/notes', 'notes')"`,
+    `node -e "fs.symlinkSync(real('node_modules/typescript'), at('node_modules/typescript'))"`,
+    `node -e "fs.readdirSync('node_modules')"`,
+    'node --test test/link.test.mjs',
+  ])
+    assert.equal(call(command).code, 0, `${command}: ${call(command).out}`);
 });

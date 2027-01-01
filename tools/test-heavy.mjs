@@ -412,3 +412,19 @@ test('stopping the run stops what it runs', async (t) => {
   assert.throws(() => process.kill(pid, 0), 'what it ran has ended');
   assert.equal(existsSync(join(dir, 'lock', 'now')), false);
 });
+
+test('F-173-T29: nobody keeps the machine longer than an hour', (t) => {
+  const dir = folder(t);
+  const r = spawnSync(process.execPath, [resolve('core/tools/heavy.mjs'), '--', process.execPath, '-e', '1'], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      GITHUB_ACTIONS: '',
+      HARNESS_HEAVY: '',
+      HARNESS_HEAVY_LOCK: dir,
+      HARNESS_HEAVY_MINUTES: '61',
+    },
+  });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, /HARNESS_HEAVY_MINUTES.*60/);
+});
