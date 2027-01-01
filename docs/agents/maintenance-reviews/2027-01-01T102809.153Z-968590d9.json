@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2027-01-01T10:13:13.654Z",
+  "reviewed": "2027-01-01T10:28:09.153Z",
   "inputs": {
-    "docs/agents/parallel-work-landing.md": "bd200390f49a5af8b2c630efe7457071cadc67b3ba9805aa907e4e19415bd748"
+    "docs/agents/parallel-work-landing.md": "bd843bc429997658c93df5703bc4f3f0ee135811dd2550a69ae598e381aaae33"
   },
   "measurements": {
     "samples": 3,
