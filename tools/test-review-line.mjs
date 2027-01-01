@@ -192,3 +192,12 @@ test('a line that begins as open is none, whatever is fixed, and a verdict that 
   ])
     assert.match(ask(line), /name the review/, line);
 });
+
+test('a review that found something, which is repaired, is one while something else is awaited', () => {
+  assert.equal(ask('Review: a fresh reader found a loose hinge; all fixed and tried. Awaiting the paint'), '');
+  for (const line of [
+    'Review: read by the gardener, approval pending; the hinge is fixed',
+    'Review: a reader found a loose hinge; none fixed, pending',
+  ])
+    assert.match(ask(line), /name the review/, line);
+});
