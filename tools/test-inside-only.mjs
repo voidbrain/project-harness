@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { core, env, guard, write } from './guard-fixture.mjs';
+import { commit, core, env, git, guard, write } from './guard-fixture.mjs';
 
 /** An invented home: the project Shop, its solution sibling Other, a private folder, a folder outside, a temp folder. */
 function home(t, settings = { guard: { repositories: ['../Other'], privateFolder: '../../private' } }) {
@@ -225,6 +225,45 @@ test('on a Mac /tmp and /private/tmp are temporary too: a trial may be saved the
     const file = join(folder, 'harness-invented/trial.png'); // never written: the guard only judges the call
     assert.equal(save(file).code, 0, file);
     assert.equal(say('Bash', { command: `cp trial.png ${file}` }).code, 0, file);
+  }
+});
+
+// ------------------------------------------------------------------- a repository beside the project (F-174-T07)
+/** The project Shop as a Git repository with a worktree Shop.worktrees/lane: the guard asked from either. */
+function withWorktree(t, settings) {
+  const h = home(t, settings);
+  git(h.shop, 'init', '-q', '-b', 'main');
+  commit(h.shop, 'start');
+  const lane = join(h.dir, 'Projects/Shop.worktrees/lane');
+  git(h.shop, 'worktree', 'add', '-q', '-b', 'lane', lane);
+  const extra = { ...env, HOME: h.dir, TMPDIR: h.temp, CLAUDE_CONFIG_DIR: join(h.dir, '.claude') };
+  const saveFrom = (root, file) =>
+    guard(
+      root,
+      ['claude'],
+      JSON.stringify({ tool_name: 'Write', tool_input: { file_path: file, content: 'x' }, cwd: root }),
+      extra,
+    );
+  return { ...h, lane, saveFrom };
+}
+
+test('F-174-T07: a path of guard.repositories means the same folder from the main checkout and from a worktree', (t) => {
+  const { dir, shop, lane, saveFrom } = withWorktree(t, { guard: { repositories: ['../Other'] } });
+  for (const root of [shop, lane]) {
+    const ok = saveFrom(root, join(dir, 'Projects/Other/docs/a.md'));
+    assert.equal(ok.code, 0, `${root}: ${ok.out}`);
+    assert.equal(saveFrom(root, join(dir, 'Elsewhere/a.md')).code, 2, root);
+    assert.equal(saveFrom(root, join(dir, 'Projects/Shop.worktrees/Other/a.md')).code, 2, root);
+  }
+});
+
+test('F-174-T07: a path that opens the folder above all projects is refused and told', (t) => {
+  const { dir, shop, lane, saveFrom } = withWorktree(t, { guard: { repositories: ['..', '../Other'] } });
+  for (const root of [shop, lane]) {
+    const r = saveFrom(root, join(dir, 'Projects/Stray/a.md'));
+    assert.equal(r.code, 2, `${root}: ${r.out}`);
+    assert.match(r.out, /"guard\.repositories" in \.harness\.json/);
+    assert.equal(saveFrom(root, join(dir, 'Projects/Other/a.md')).code, 0, root);
   }
 });
 
