@@ -2,7 +2,7 @@
 // pushes; the shared main folder is in test-guard-primary.mjs. Run with: npm run test:tools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startOf, words } from '../core/tools/shell-words.mjs';
+import { spelled, startOf, words } from '../core/tools/shell-words.mjs';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -663,4 +663,11 @@ test('F-174-T04: a program that runs the files it is given, and a list of tests,
   for (const command of ['node touched.mjs', 'node some.mjs', 'node list.mjs', 'npx playwright test --list'])
     assert.equal(call(command), 0, command);
   assert.equal(call('node whole.mjs'), 2);
+});
+
+test('shell-words.mjs: a long row of assignments is read at once', () => {
+  const at = performance.now();
+  spelled(`${'0='.repeat(26)}"`);
+  assert.ok(performance.now() - at < 1000, `${Math.round(performance.now() - at)} ms`);
+  assert.equal(spelled('A=1 B="two beds"; dig $A "$B"'), 'A=1 B="two beds"; dig 1 "two beds"');
 });
