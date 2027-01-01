@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T10:13:13.654Z",
+  "inputs": {
+    "docs/agents/parallel-work-landing.md": "bd200390f49a5af8b2c630efe7457071cadc67b3ba9805aa907e4e19415bd748"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/merge-when-green.mjs",
+      "evidence": "F-173-T63: docs/agents/parallel-work-landing.md says that over lander.queueLimit one train takes the ready PRs, records and code together, up to 30. An independent reader compared the page with main word by word on 2027-01-01, had the lost words put back, and approved it. Check: tools/test-one-train.mjs."
+    }
+  ]
+}
