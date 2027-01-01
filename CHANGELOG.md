@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.11.0, 2027-01-01
+
+- **HEADLINE** (F-174). SUMMARY
+
 ## 18.10.0, 2027-01-01
 
 Six steps in one release: the guard and four checks read what is started, drawn or switched on, and not only the words of a line. Every project copies the changed files and one new one, an Angular project two and one reworded line. **The owner then adds `NotebookEdit` to the guard's hook by hand, on each machine: until then `check:switches` is red there.**
