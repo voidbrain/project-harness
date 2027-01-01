@@ -10,7 +10,7 @@ A test never waits a fixed time (`waitForTimeout(500)`, `await sleep(100)`): on 
 
 ## A tool or route refuses a field it does not know
 
-A misspelt field (`titel` for `title`) is never taken in silence: a tool, a command line or a route that reads named fields refuses any it does not list, and says which (`refuseUnknownFields(input, known, where)` in `tools/unknown-fields.mjs`). Its test points the shared `assertRefusesUnknownFields(run, { known, valid })` at the tool's own list: it runs `valid`, then `valid` plus a misspelling of each known field, and fails when one is taken. A field the tool reads but the list leaves out is a gap in the list, so the tool and its test read the same one.
+A misspelt field (`titel` for `title`) is never taken in silence: a tool, a command line or a route that reads named fields refuses any it does not list, and says which (`refuseUnknownFields(input, known, where)` in `tools/unknown-fields.mjs`). Its test points the shared `assertRefusesUnknownFields(run, { known, valid })` at the tool's own list: it runs `valid`, then `valid` plus a misspelling of each known field, and fails when one is taken, or refused without its name. A route may answer with a status of 400 or more, a command line with its exit code. A field the tool reads but the list leaves out is a gap in the list, so the tool and its test read the same one.
 
 ## Browser and combined coverage (optional)
 

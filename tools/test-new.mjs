@@ -1603,6 +1603,19 @@ test('B-189-T03: new.mjs note writes one fragment per note and leaves the record
   assert.equal(work.status, 0, work.stderr);
   assert.match(readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8'), new RegExp(`\\[Notes\\]\\(work/notes/${rec}/\\)`));
 });
+test('F-173-T74: new.mjs note refuses an option it does not know (the shared test, pointed at a tool of this repository)', async (t) => {
+  const { note } = await import('../core/tools/new.mjs');
+  const { assertRefusesUnknownFields } = await import('../core/tools/unknown-fields.mjs');
+  const root = copy(t);
+  const rec = readdirSync(join(root, 'docs/work/records')).find((f) => /^[BF]-\d+\.json$/.test(f));
+  const run = (input) =>
+    note(
+      root,
+      rec.slice(0, -5),
+      Object.entries(input).flatMap(([option, value]) => [`--${option}`, String(value)]),
+    );
+  await assertRefusesUnknownFields(run, { known: ['text', 'kind'], valid: { text: 'An invented note.' } });
+});
 test('B-189-T03: new.mjs note refuses a record still kept as Markdown', async (t) => {
   const { note } = await import('../core/tools/new.mjs');
   const root = copy(t);

@@ -292,7 +292,7 @@
       "by": "check",
       "check": "tools/other-day.mjs"
     },
-    "7c5f8218": {
+    "ccb118bc": {
       "rule": "The command is `otherDay.command` in `.harness.json` (a project that runs its un",
       "by": "judgement",
       "who": "the independent reviewer of the pull request that adds the setting or the weekly finding"
@@ -3370,7 +3370,7 @@
       "rest": "whether a wait behind a name of its own, or in another form, is a fixed one",
       "who": "the agent that writes the test, and the reviewer after it"
     },
-    "e69dc10a": {
+    "5f7c7e9b": {
       "rule": "A misspelt field (`titel` for `title`) is never taken in silence: a tool, a comm",
       "by": "judgement",
       "who": "the agent that writes the tool, and the reviewer after it"
@@ -3442,7 +3442,7 @@
       "rest": "whether the proof and the search are true, and whether trouble that came back opened its record again",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "8830d1d8": {
+    "9b12688b": {
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
