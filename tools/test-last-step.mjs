@@ -1,0 +1,152 @@
+// F-173-T40: whoever closes the last open step of a record decides on the record in the same change: closes it, adds a
+// step, or writes a note of that day that says why it stays open and who decides. Everything here is invented.
+// Run with: npm run test:tools.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import {
+  lastStepMistakes,
+  checkWorkItems,
+  closeRecord,
+  migrateLedger,
+  renderLedger,
+} from '../core/tools/work-items.mjs';
+
+const DAY = '2026-12-30';
+const steps = (...status) => status.map((s, i) => ({ id: `F-001-T0${i + 1}`, parent: 'F-001', status: s }));
+/** The branch closed T02, the last open step; main had it ready. */
+const ask = (over = {}) =>
+  lastStepMistakes({
+    tasks: steps('closed', 'closed'),
+    before: new Map([
+      ['F-001-T01', 'closed'],
+      ['F-001-T02', 'ready'],
+    ]),
+    active: new Set(['F-001']),
+    notes: [],
+    today: DAY,
+    ...over,
+  });
+
+test('a branch that closes the last open step and leaves the record open without a word is refused', () => {
+  assert.match(ask().join('\n'), /F-001.*last open step.*work:close/);
+});
+
+test('the record may get a new open step instead', () => {
+  assert.deepEqual(ask({ tasks: steps('closed', 'closed', 'planned') }), []);
+});
+
+test('a record closed in the same change is no question', () => {
+  assert.deepEqual(ask({ active: new Set() }), []);
+});
+
+test('a note of that day that says why it stays open and who decides lets it stay', () => {
+  const note = { date: DAY, text: 'F-001 stays open: the owner decides whether the second form is wanted.' };
+  assert.deepEqual(ask({ notes: [note] }), []);
+  assert.match(ask({ notes: [{ ...note, date: '2026-12-29' }] }).join('\n'), /F-001/);
+  assert.match(ask({ notes: [{ date: DAY, text: 'Built the form.' }] }).join('\n'), /F-001/);
+});
+
+test('an owner, a device or a live check that the note names keeps the record open', () => {
+  for (const who of ['the owner', 'a device', 'a live check'])
+    assert.deepEqual(ask({ notes: [{ date: DAY, text: `Stays open until ${who} has looked.` }] }), [], who);
+});
+
+test('a record that was already all closed on main is named as today and refuses nothing', () => {
+  const before = new Map([
+    ['F-001-T01', 'closed'],
+    ['F-001-T02', 'closed'],
+  ]);
+  assert.deepEqual(ask({ before }), []);
+});
+
+test('a record whose steps are not all closed, or a branch without a base, refuses nothing', () => {
+  assert.deepEqual(ask({ tasks: steps('closed', 'implemented') }), []);
+  assert.deepEqual(ask({ before: undefined }), []);
+});
+
+/** An invented project whose main holds F-001 with one ready step, and whose branch closes it. */
+function project(t) {
+  const root = mkdtempSync(join(tmpdir(), 'last step '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (p, v) => {
+    mkdirSync(join(root, p, '..'), { recursive: true });
+    writeFileSync(join(root, p), typeof v === 'string' ? v : JSON.stringify(v));
+  };
+  const config = {
+    enabled: true,
+    layout: 'docs/work/layout.json',
+    records: 'docs/work/records',
+    tasks: 'docs/work/tasks',
+    profiles: 'docs/agents/model-profiles.json',
+    views: 'committed',
+    viewsReason: 'Fixture',
+  };
+  write('.harness.json', { workItems: config });
+  write('docs/agents/model-profiles.json', { version: 1, profiles: [] });
+  write(
+    'docs/BACKLOG.md',
+    '# Work\n\n<!-- recap:start -->\nDerived\n<!-- recap:end -->\n\n## Bugs\n\n### B-001\n\nBug\n\n---\n\n## Features\n\n### F-001\n\nFeature\n\n---\n\n',
+  );
+  migrateLedger(root, config);
+  const put = (status) => {
+    write('docs/work/tasks/F-001-T01.json', {
+      version: 1,
+      id: 'F-001-T01',
+      parent: 'F-001',
+      title: 'T',
+      goal: 'G',
+      status,
+      acceptance: ['Observable', '2026-12-30, built. Test: tools/test-x.mjs'],
+      dependsOn: [],
+      resources: ['src/a.ts'],
+      capabilities: ['x'],
+      privacy: 'local-only',
+      validation: ['v'],
+      escalation: ['e'],
+      effort: { size: 'small', estimate: '0 h left', basis: 'Fixture', reviewed: DAY, agentHours: 0 },
+    });
+    write('docs/BACKLOG.md', renderLedger(root, config));
+  };
+  put('ready');
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
+      cwd: root,
+      stdio: 'ignore',
+    });
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'main');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  return { root, config, write, put };
+}
+
+test('check:work refuses the branch that closes the last step, and takes a note of the day', (t) => {
+  const { root, write, put } = project(t);
+  assert.doesNotThrow(() => checkWorkItems(root));
+  put('closed');
+  assert.throws(() => checkWorkItems(root), /F-001.*last open step/);
+  const today = new Date();
+  const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  write(`docs/work/notes/F-001/${day}-0900-stays-open.md`, 'F-001 stays open: the owner decides on the second form.\n');
+  assert.doesNotThrow(() => checkWorkItems(root));
+});
+
+test('work:close with --step closes the last step and its record in one command', async (t) => {
+  const { root, config } = project(t);
+  const done = await closeRecord(root, config, 'F-001', {
+    step: 'F-001-T01',
+    evidence: 'Merged in #9 with green CI',
+    date: DAY,
+  });
+  assert.deepEqual(done.steps, ['F-001-T01']);
+  assert.ok(!existsSync(join(root, 'docs/work/records/F-001.json')));
+  assert.match(readFileSync(join(root, 'docs/work/tasks/F-001-T01.json'), 'utf8'), /"status": "closed"/);
+  await assert.rejects(
+    closeRecord(project(t).root, config, 'F-001', { step: 'F-002-T01', evidence: 'x', date: DAY }),
+    /F-002-T01/,
+  );
+});
