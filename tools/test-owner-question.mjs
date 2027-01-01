@@ -53,3 +53,30 @@ test('"uses X once X ships" is refused unless a step that waits on X is in depen
   const byId = '2026-12-30, built. Uses the check once F-001-T00 ships.';
   assert.deepEqual(mistakes(step({ dependsOn: ['F-001-T00'] }, byId), { tasks }), []);
 });
+
+test("the owner's own words, and a question that was answered, are no question to the owner", () => {
+  for (const line of [
+    '2026-12-30, the owner: "why is the door blue?" It is green now.',
+    '2026-12-30, the owner asked “is it done?” and it is.',
+    '2026-12-30, the owner answered "green" to the question "Should the door be green?".',
+    '2026-12-30, built for the owner. Does the door close? Yes, seen.',
+  ])
+    assert.deepEqual(mistakes(step({}, line)), [], line);
+  const settled = step({ acceptance: ['Observable result', ASK, '2026-12-31: the owner answered: no second form.'] });
+  assert.deepEqual(mistakes(settled), []);
+  for (const line of [
+    '2026-12-30. Owner question: is this step met by the other one?',
+    '2026-12-30, skipped. Question to the owner: "Which door was open?"',
+    "2026-12-30. Missing: only the owner's answer: does the door close: yes or no?",
+  ])
+    assert.match(mistakes(step({}, line)).join('\n'), /owner/, line);
+});
+
+test('a line whose thing has no name here, or a step of another repository, keeps any dependsOn', () => {
+  const line = (x) => `2026-12-30, built. Used once ${x} ships.`;
+  assert.deepEqual(mistakes(step({ dependsOn: ['F-001-T01'] }, line('it'))), []);
+  assert.deepEqual(mistakes(step({ dependsOn: ['parts:F-002-T01'] }, line('the new table'))), []);
+  assert.match(mistakes(step({}, line('it'))).join('\n'), /once/);
+  const two = '2026-12-30: build it once there and take it here, or keep this test until F-009 ships.';
+  assert.deepEqual(mistakes(step({}, two)), []);
+});

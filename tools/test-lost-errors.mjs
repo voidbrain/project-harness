@@ -66,6 +66,8 @@ for (const [what, code] of [
   ['a plan in small letters', 'save().catch(() => {\n  /* todo: show the error to the user */\n});\n'],
   ['a plan in plain words', 'try {\n  save();\n} catch {\n  // we should handle this one later\n}\n'],
   ['a plan behind a note', `// eslint-disable-next-line no-empty -- TODO show the error to the user\n${DROP}\n`],
+  ['a sentence above it that says what is done', `// load the newest prices from the server\n${DROP}\n`],
+  ['a sentence beside it that says what is done', `${DROP} // load the newest prices from the server\n`],
 ])
   test(`${what} is no reason`, () => {
     assert.equal(dropped(code), 1);
@@ -82,6 +84,8 @@ for (const [what, code] of [
   ['a reason before a plan', 'try {\n  drop();\n} catch {\n  // the file may be gone already. TODO: count them\n}\n'],
   ['a reason that names a list of things to do', `// the todo list may be empty\n${DROP}\n`],
   ['a reason that says who tries again', `// the next round tries it again later\n${DROP}\n`],
+  ['a reason that says what the page keeps', `// the last list stays\n${DROP}\n`],
+  ['a reason that says who is not served', `// an aborted call has nobody waiting for its answer\n${DROP}\n`],
 ])
   test(`${what} counts`, () => {
     assert.equal(dropped(code), 0);

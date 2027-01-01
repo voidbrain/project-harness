@@ -1,5 +1,5 @@
 // F-173-T71: `new.mjs refused` writes down work that was right and a check refused, one file per refusal, and says so
-// at the second identical one. Invented projects.
+// at the second identical one (core/tools/refused-work.mjs). Invented projects.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -100,6 +100,19 @@ test('refuses a missing option, a path outside the repository and a second line,
       assert.notEqual(r.status, 0, bad.join(' '));
     }
     assert.deepEqual(files(dir), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a route of the program is no path outside the repository, a folder above it is', () => {
+  const dir = project();
+  try {
+    const why = (text) => run(dir, '--check', 'check:x', '--rule', 'r', '--why', text).status;
+    assert.equal(why('The route /api/items/ is called from a worker'), 0);
+    assert.notEqual(why('See ../other-shop/list.txt'), 0);
+    assert.notEqual(why('See ~/list.txt'), 0);
+    assert.notEqual(why('See (/home/someone/list.txt)'), 0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

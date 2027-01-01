@@ -17,6 +17,13 @@ test('a page put loose in docs/design is refused', () => {
   assert.match(found[0][1], /folder of its subject/);
 });
 
+test('the page that lists the folder, and a loose page that only gets another name, are accepted', () => {
+  assert.deepEqual(rule.find(here(['docs/design/README.md', 'docs/design/index.html'])), []);
+  const renamed = (from) => ({ ...here(['docs/design/new.md']), moved: new Map([['docs/design/new.md', from]]) });
+  assert.deepEqual(rule.find(renamed('docs/design/old.md')), []);
+  assert.equal(rule.find(renamed('docs/design/orchard/old.md')).length, 1, 'a page that leaves its folder');
+});
+
 test('a page in the folder of its subject is accepted', () => {
   assert.deepEqual(rule.find(here(['docs/design/orchard/plan.md', 'docs/design/orchard/deep/mock.png'])), []);
 });

@@ -134,3 +134,36 @@ test('a page that is not one that tells of the code, or is a copy of the harness
   ];
   assert.deepEqual(find(...files, { copied, template: { path: '~/Projects/project-harness' } }), []);
 });
+
+test('an option the tool gives to another program, one in a comment and a colour of a page are not its options', () => {
+  const more = (line) =>
+    find({ 'tools/a.mjs': TOOL(), 'README.md': PAGE }, { 'tools/a.mjs': `${TOOL()}${line}\n`, 'README.md': PAGE });
+  for (const line of [
+    "git('log', '--format=%H');",
+    "spawnSync('git', ['worktree', 'list', '--porcelain'], { cwd });",
+    "run(['status', '--short']);",
+    "const list = 'git diff --name-only';",
+    '// git log --follow shows where it came from',
+    "box.style.setProperty('--edge', 'red');",
+  ])
+    assert.deepEqual(more(line), [], line);
+  for (const line of ["if (process.argv.includes('--all')) all();", "console.log('usage: a.mjs [--all]');"])
+    assert.equal(more(line).length, 1, line);
+});
+
+test('a file that is no program has no options, and the test runner of an npm script is not the script', () => {
+  const page = '# Invented\n\nThe colours are in `src/a.css`; test with `npm run test:x`.\n';
+  const is = (css, x) => ({ 'src/a.css': css, 'package.json': scripts({ 'test:x': x }), 'README.md': page });
+  const [was, now] = ['node --test a.mjs', 'node --test --test-timeout=9 a.mjs'];
+  assert.deepEqual(find(is(':root { --a: 1px; }\n', was), is(':root { --b: 1px; }\n', now)), []);
+});
+
+test("a copied tool's options are the harness's: the upgrade that brings it is not refused", () => {
+  const files = [
+    { 'tools/a.mjs': TOOL(), 'README.md': PAGE },
+    { 'tools/a.mjs': TOOL(", '--all'"), 'README.md': PAGE },
+  ];
+  const copied = { 'tools/a.mjs': 'core/tools/a.mjs' };
+  assert.deepEqual(find(...files, { copied, template: { path: '~/Projects/project-harness' } }), []);
+  assert.equal(find(...files, { copied, template: { path: '.' } }).length, 1);
+});

@@ -223,6 +223,26 @@ test('any change on a step of the owner waits for its own checks (F-174-T03)', (
   }
 });
 
+test('words that claim a decision wait for their own checks, in a line, an entry and a note (F-174-T03)', () => {
+  for (const line of [
+    '2026-12-30: it was decided that the door is green.',
+    '2026-12-30: approved, the door is green.',
+    '2026-12-30, agreed in the chat: a green door.',
+    '2026-12-30: he chose the green door.',
+    '2026-12-30: permission given to paint the door.',
+  ]) {
+    assert.equal(step7({ acceptance: [...base.acceptance, line] }), false, line);
+    assert.equal(step7({ prs: [...base.prs, { pr: 7, note: line }] }), false, line);
+    assert.equal(plain(file('docs/work/notes/F-001/a.md', [`#7: ${line}`])), false, line);
+  }
+  // what was built and what is left is no decision
+  for (const line of [
+    '2026-12-30, built; the door closes. Left: CI',
+    '2026-12-30, skipped: the paint is not there yet.',
+  ])
+    assert.equal(step7({ acceptance: [...base.acceptance, line] }), true, line);
+});
+
 test('an acceptance line deleted waits for its own checks', () => {
   assert.equal(step7({ acceptance: base.acceptance.slice(1) }), false);
   assert.equal(step7({ acceptance: base.acceptance.slice(0, -1) }), false);

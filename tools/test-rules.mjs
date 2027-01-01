@@ -212,6 +212,12 @@ test('check-rules: a ci.yml with a test step and no look after it, also on failu
   assert.match(without.out, /run: node tools\/nothing-left\.mjs \./);
   const plain = project(t, files(ci(checkout, tests, look(''))));
   assert.notEqual(plain.code, 0, 'a look that a failed test skips is no look');
+  const onlyRed = project(t, files(ci(checkout, tests, look('        if: failure()\n'))));
+  assert.notEqual(onlyRed.code, 0, 'a look that only a failed test starts leaves the others out');
+  for (const on of ['${{ !cancelled() }}', 'success() || failure()']) {
+    const r = project(t, files(ci(checkout, tests, look(`        if: ${on}\n`))));
+    assert.equal(r.code, 0, `${on}: ${r.out}`);
+  }
   const before = project(t, files(ci(checkout, look(), tests)));
   assert.notEqual(before.code, 0, 'a look before the tests sees nothing of them');
   const with_ = project(t, files(ci(checkout, tests, look())));
