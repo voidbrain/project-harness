@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // F-173-T78: the same fact in two pages is named, so that the second page links to the first. The pages are AGENTS.md and
 // docs/agents/*.md. A fact is a sentence of twelve words or more that stands word for word, apart from capitals, spaces
-// and marks, in two of them. The doubles of today are counted in .harness.json ("facts": { "twice": N }) and may only
-// fall: more than N fails. A template's own copy under core/ is not read. F-173-T20 does the same for rules.
+// and marks, in two of them. None is allowed; a project that had some when the check came counts them in
+// .harness.json ("facts": { "twice": N }), and the count may only fall (tighter.mjs): more than N fails. A template's own copy under core/ is not read. F-173-T20 does the same for rules.
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +38,8 @@ export function factsTwice(root) {
 }
 
 export function check(root) {
+  if (!pagesOf(root).length)
+    return { ok: false, lines: ['check:facts: no page was read: AGENTS.md and docs/agents/*.md are not there.'] };
   const found = factsTwice(root);
   const given = existsSync(join(root, '.harness.json'))
     ? JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')).facts?.twice

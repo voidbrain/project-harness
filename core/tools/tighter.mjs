@@ -103,6 +103,10 @@ export function looser(before, now) {
     if (is !== undefined && is > (was ?? (key === 'sourceSize.maxLines' ? 1000 : 90)))
       say(key, `was ${was ?? 'not set'}, is ${is}`);
   }
+  // F-173-T78: none is allowed where no count is set; a project writes its first count with the change that brings the check
+  const [facts, factsNow] = [before, now].map(({ stamp }) => at(stamp, 'facts.twice') ?? 0);
+  if ('check:facts' in before.scripts && factsNow > facts)
+    say('facts.twice', `was ${at(before.stamp, 'facts.twice') ?? 'not set'}, is ${factsNow}`);
   const [hours, hoursNow] = [before, now].map(({ stamp }) => at(stamp, 'rules.stepHours.limit'));
   if (Number.isFinite(hours) && !(Number.isFinite(hoursNow) && hoursNow <= hours))
     say('rules.stepHours.limit', `was ${hours}, is ${JSON.stringify(hoursNow) ?? 'gone'}`);

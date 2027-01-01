@@ -5,9 +5,6 @@
   },
   "version": "18.10.0",
   "protectedTags": "v*",
-  "facts": {
-    "twice": 1
-  },
   "stacks": [
     "core"
   ],

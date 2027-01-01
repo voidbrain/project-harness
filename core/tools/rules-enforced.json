@@ -750,10 +750,10 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "b55becd0": {
+    "e6867d48": {
       "rule": "How this project reads and maintains its coverage page, and the optional browser",
       "by": "text",
-      "why": "Page introduction stating scope, move history from AGENTS.md, and link to maintenance.md."
+      "why": "Page introduction stating scope and where to look further."
     },
     "d9686b42": {
       "rule": "`docs/agents/coverage.md` shows, per folder, how much of the code the unit tests",
@@ -1732,7 +1732,7 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
-    "0a8b3bc4": {
+    "1f035bd6": {
       "rule": "A fact stands in one page; the others link to it. A fact is a sentence of twelve words or more that stands wor",
       "by": "check",
       "check": "tools/fact-twice.mjs"
