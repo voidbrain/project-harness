@@ -6,7 +6,7 @@ Copy `tools/guard.mjs` with the other tools. `npm run guard:install` installs it
 
 A heavy run or a linked install is refused too when a script starts it (F-174-T04): a shell script, a script of `package.json`, a command handed to a shell as text, a call in a node or Python program. The refusal names the command to use, `node tools/heavy.mjs -- <command>`.
 
-Known limits: the guard reads and runs nothing, so it does not see a command that a program puts together while it runs, a program in another language, a program handed to its interpreter as input, or a folder that only the running shell knows. A program that runs `node --test` with files that only the running program knows is let through, also when they are the whole suite. A program that links an install inside a temporary folder it makes itself is left alone.
+Known limits: the guard reads and runs nothing, so it does not see a command that a program puts together while it runs, a program in another language, a program handed to its interpreter as input, a file of 300 KB or more, or a folder that only the running shell knows. A program that runs `node --test` with files that only the running program knows is let through, also when they are the whole suite. A program that makes a temporary folder is left alone as a whole when it links an install, wherever the link goes. Reading what a line starts takes three seconds at most: after that a note says what was not read, and the other rules stand.
 
 A watcher, or a build with a server behind it, has no turn in the line: it would hold the one place and be ended after 30 minutes. Build once, or let the person start the watcher in their own terminal.
 

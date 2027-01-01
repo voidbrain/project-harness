@@ -117,10 +117,17 @@ export function parts(line, plain = false) {
       // skip each body up to its closing line
       let at = i + 1;
       for (const { end, of } of heredocs) {
-        const lines = line.slice(at).split('\n');
-        const n = lines.findIndex((l) => l.trim() === end);
-        out[of].body = lines.slice(0, n < 0 ? undefined : n).join('\n');
-        at = n < 0 ? line.length : at + lines.slice(0, n + 1).join('\n').length + 1;
+        const from = at;
+        out[of].body = line.slice(from);
+        for (let to = -1; to < 0 && at < line.length;) {
+          const stop = line.indexOf('\n', at),
+            next = stop < 0 ? line.length : stop;
+          if (line.slice(at, next).trim() === end) {
+            to = at;
+            out[of].body = line.slice(from, Math.max(from, to - 1));
+          }
+          at = Math.min(next + 1, line.length);
+        }
       }
       heredocs = [];
       i = at - 1;
@@ -151,7 +158,9 @@ function withoutRedirections(part) {
       i = end;
     } else if (c === '<' || c === '>') {
       const [all] = /^[<>]+[&|]?\s*(?:"[^"]*"|'[^']*'|\\.|[^\s<>"'\\])*/.exec(part.slice(i));
-      out = `${out.replace(/(^|\s)\d+$|&$/, '$1')} `;
+      // the number of a stream, or &, stands right before the mark
+      const last = out.length - 20;
+      out = `${out.slice(0, Math.max(0, last))}${out.slice(Math.max(0, last)).replace(/(^|\s)\d+$|&$/, '$1')} `;
       i += all.length - 1;
     } else out += c;
   }

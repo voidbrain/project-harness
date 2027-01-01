@@ -11,10 +11,22 @@ import { located, QUEUE, scriptOf, startOf, words, written } from './shell-words
 const CALL =
   /(?:\b(?:execSync|execFileSync|execFile|spawnSync|spawn|check_call|check_output|Popen|popen|system)|(?<![.\w])exec|child_process['"]\)\.exec|\b\w+\.(?:run|call)(?=\(\s*\[))\(\s*/g;
 const TEXT = /^\s*,?\s*\[?\s*(?:"((?:\\.|[^"\\\n])*)"|'((?:\\.|[^'\\\n])*)'|`([^`$]*)`)\s*/;
+/** The text of a program without its lines of comment, and without one that follows code. */
+const uncommented = (text) => text.replace(/^[ \t]*(?:\/\/|\*|#).*$/gm, '').replace(/(?<=[;,{}()][ \t]*)\/\/.*$/gm, '');
+/** What a program sets a name to, where it does so first; each name is looked for once. */
+function setsOf(code) {
+  const known = new Map();
+  return (name) => {
+    if (!known.has(name)) known.set(name, new RegExp(`(?<![.\\w])${name} *= *([^;\\n]*)`).exec(code)?.[1] ?? '');
+    return known.get(name);
+  };
+}
 /** The commands that the text of a program starts by name. */
-function callsOf(text) {
-  const code = text.replace(/^\s*(?:\/\/|\*|#).*$/gm, '');
+function callsOf(text, look) {
+  const code = uncommented(text);
+  const sets = setsOf(code);
   return [...code.matchAll(CALL)].flatMap(({ 0: call, index }) => {
+    look.inTime();
     let rest = code.slice(index + call.length, index + call.length + 2000);
     const list = [];
     const own = /^\[?\s*(?:process\.execPath|sys\.executable)\b/.exec(rest);
@@ -22,7 +34,7 @@ function callsOf(text) {
     if (own) list.push('node');
     else if (name) {
       // const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-      const set = new RegExp(`\\b${name[1]}\\s*=\\s*([^;\\n]*)`).exec(code)?.[1] ?? '';
+      const set = sets(name[1]);
       const said = [...set.matchAll(/['"]([\w./-]+)['"]/g)].at(-1)?.[1];
       if (!said) return [];
       list.push(said);
@@ -39,8 +51,8 @@ function callsOf(text) {
   });
 }
 /** What a command starts that stands elsewhere than in the line: the commands of a script, of a package's script, or of
- * the text of a program (`code`), as far as it can be read. `made`: files that the line itself writes first. */
-function startedBy({ w, dir, reads }, made) {
+ * the text of a program (`code`), as far as it can be read. `look`: one look at a line, see lookFor(). */
+function startedBy({ w, dir, reads }, look) {
   const at = startOf(w),
     tool = w[at]?.split('/').pop() ?? '',
     rest = w.slice(at + 1),
@@ -49,16 +61,10 @@ function startedBy({ w, dir, reads }, made) {
   const file = (name) => {
     const path = name && resolve(dir, name);
     if (!path) return '';
-    if (made.has(path)) return made.get(path);
-    try {
-      const size = statSync(path, { throwIfNoEntry: false });
-      return size?.isFile() && size.size < 1_000_000 ? readFileSync(path, 'utf8') : '';
-    } catch {
-      return ''; // a text that is no name of a file, or a file this session may not read
-    }
+    return look.text(path);
   };
   const script = (text) => ({ commands: located(text, dir), code: '' });
-  const program = (text) => ({ commands: callsOf(text).map((x) => ({ w: x, dir })), code: text });
+  const program = (text) => ({ commands: callsOf(text, look).map((x) => ({ w: x, dir })), code: text });
   if (reads) return script(file(reads));
   if (/^(?:source|\.)$/.test(w[at])) return script(file(rest[0]));
   // one word handed over is a command by itself: bash -c ./run.sh
@@ -88,37 +94,62 @@ function startedBy({ w, dir, reads }, made) {
     by = /^#!.*?\b(node|python|sh|bash|zsh|dash|ksh)\b/.exec(text)?.[1];
   return /^(?:node|python)$/.test(by) ? program(text) : by || /\.sh$/.test(tool) ? script(text) : none;
 }
-/** The first command that `finds` names among those that a command starts out of sight, or undefined. `finds` is asked
- * with the words of one, and with the text of a program. */
-function outOfSight(command, finds, made, depth = 0) {
-  const { commands, code } = startedBy(command, made);
-  if (code && finds.code?.(code)) return command.w;
-  const skips = finds.line?.(commands.map((c) => c.w));
-  if (skips) return skips;
+/** One look at a line: the files it writes itself (`made`), each file read once, and an end after `limit` ms in all. */
+function lookFor(made, limit) {
+  const end = performance.now() + limit;
+  const texts = new Map(made);
+  const inTime = () => {
+    if (performance.now() >= end) throw Error(SLOW);
+  };
+  const text = (path) => {
+    inTime();
+    if (!texts.has(path)) texts.set(path, '');
+    else return texts.get(path);
+    try {
+      const size = statSync(path, { throwIfNoEntry: false });
+      if (size?.isFile() && size.size < 300_000) texts.set(path, readFileSync(path, 'utf8'));
+    } catch {
+      /* a text that is no name of a file, or a file this session may not read */
+    }
+    return texts.get(path);
+  };
+  return { inTime, text };
+}
+const SLOW = 'the reading took too long and was ended';
+/** What a command starts out of sight, each once: into `all.commands`, `all.lists` (those of one script) and `all.links`
+ * (a program that links an install). What is in there when a reading fails stands. */
+function gather(command, look, all, seen = new Set()) {
+  const key = [command.dir, command.reads, ...command.w].join('\0');
+  if (seen.has(key)) return;
+  seen.add(key);
+  look.inTime();
+  const { commands, code } = startedBy(command, look);
+  if (commands.length) all.lists.push(commands.map((c) => c.w));
   for (const c of commands) {
-    const found = finds.words(c.w) ? c.w : depth < 4 && outOfSight(c, finds, made, depth + 1);
-    if (found) return found;
+    all.commands.push(c.w);
+    gather(c, look, all, seen);
   }
-  return undefined;
+  if (code && linksOne(code, look)) all.links.push(command.w);
 }
 const LINK = /\bsymlink(?:Sync|_to)?\s*\(/g;
-const INSTALL = /(?:^|[/'"`])node_modules\/?['"`]/;
-/** Whether the text of a program links an install: a call that makes a link names one itself, or a name that the program
- * gives to one. A program that makes a temporary folder of its own tries something there, and is left alone. */
-function linksOne(code) {
-  if (/\bmkdtemp/.test(code)) return false;
+const INSTALL = /(?:^|[/'"`])node_modules\/?['"`][\s)]*$/;
+/** Whether the text of a program links an install: one of the things that a link is given ends in one, or is a name that
+ * the program sets to one. A program that makes a temporary folder is left alone as a whole. */
+function linksOne(text, look) {
+  const code = uncommented(text);
+  if (/\b(?:mkdtemp(?:Sync)?|TemporaryDirectory)\s*\(/.test(code)) return false;
+  const sets = setsOf(code);
   return [...code.matchAll(LINK)].some(({ 0: call, index }) => {
+    look.inTime();
+    const given = [''];
     const from = index + call.length;
-    let to = from;
-    for (let deep = 1; to < code.length && to < from + 1000; to++) {
-      if (code[to] === '(') deep++;
-      else if (code[to] === ')' && !--deep) break;
+    for (let i = from, deep = 1; i < code.length && i < from + 1000; i++) {
+      if (/[([{]/.test(code[i])) deep++;
+      else if (/[)\]}]/.test(code[i]) && !--deep) break;
+      if (code[i] === ',' && deep === 1) given.push('');
+      else given[given.length - 1] += code[i];
     }
-    const given = code.slice(from, to);
-    const named = (given.match(/(?<![.\w'"`/])[A-Za-z_]\w*(?!\s*\()/g) ?? []).some((name) =>
-      INSTALL.test(new RegExp(`(?<![.\\w])${name}\\s*=\\s*([^;\\n[{]*)`).exec(code)?.[1] ?? ''),
-    );
-    return named || INSTALL.test(given);
+    return given.some((x) => INSTALL.test(/^\s*[A-Za-z_]\w*\s*$/.test(x) ? sets(x.trim()) : x));
   });
 }
 const SERVER = /(?:^|[/.-])(?:serve|server)\.[cm]?[jt]s$|^http\.server$/;
@@ -134,24 +165,32 @@ export function stays(w) {
   }
   if (tool === 'ng') return rest[0] === 'serve';
   return (
-    /^(?:vite|nodemon|http-server|serve)$/.test(tool) ||
+    /^(?:nodemon|http-server|serve)$/.test(tool) ||
+    (tool === 'vite' && /^(?:dev|serve|preview)?$/.test(rest.find((x) => !x.startsWith('-')) ?? '')) ||
     (/^(?:node|python[\d.]*)$/.test(tool) && rest.some((x) => SERVER.test(x)))
   );
 }
 /** Of a command line: each command that starts a heavy run, or links an install, out of sight: { w, heavy, links, waits }.
- * `failed` takes the commands that could not be read, and why: one failed reading leaves the others as they are. */
-export function hidden(line, cwd, linksInstall, failed = []) {
-  const all = located(line, cwd),
-    made = written(all);
-  return all.flatMap((c) => {
+ * `failed` takes the commands that could not be read, and why: one failed reading leaves the others as they are. All
+ * together take `limit` ms at most: the hook has an end of its own, and with it every rule would be off. */
+export function hidden(line, cwd, linksInstall, failed = [], limit = 3000) {
+  const found = [],
+    lines = located(line, cwd),
+    look = lookFor(written(lines), limit);
+  for (const c of lines) {
+    const all = { commands: [], lists: [], links: [] };
+    let why = '';
     try {
-      const heavy = isHeavy(c.w) ? undefined : outOfSight(c, { words: isHeavy, line: skipsLine }, made);
-      const links = outOfSight(c, { words: linksInstall, code: linksOne }, made);
-      const waits = Boolean(heavy && outOfSight(c, { words: stays }, made));
-      return heavy || links ? [{ w: c.w, heavy, links, waits }] : [];
+      gather(c, look, all);
     } catch (e) {
-      failed.push([c.w, e.message]);
-      return [];
+      why = e.message;
+      failed.push([c.w, why]);
     }
-  });
+    const skips = () => all.lists.map(skipsLine).find(Boolean);
+    const heavy = isHeavy(c.w) ? undefined : (all.commands.find(isHeavy) ?? skips());
+    const links = all.links[0] ?? all.commands.find(linksInstall);
+    if (heavy || links) found.push({ w: c.w, heavy, links, waits: Boolean(heavy && all.commands.some(stays)) });
+    if (why === SLOW) break;
+  }
+  return found;
 }
