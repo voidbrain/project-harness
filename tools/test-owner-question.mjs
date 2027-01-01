@@ -106,6 +106,18 @@ test('a later line is an answer only when the owner gave one, and to this questi
     assert.deepEqual(mistakes(later(line)), [], line);
 });
 
+test('an answer settles by all its words, and not when it says still open', () => {
+  const ask = '2026-12-30. Does the owner want the red key?';
+  const later = (line) => step({ acceptance: ['Observable result', ask, line] });
+  // words under four letters count: "red key" is the whole matter of the question
+  assert.deepEqual(mistakes(later('2026-12-31: the owner said that the red key is built.')), []);
+  assert.match(mistakes(later('2026-12-31: the owner said that the blue door is built.')).join('\n'), /owner/);
+  const button = '2026-12-30. Does the owner want the blue or red button?';
+  const about = (line) => mistakes(step({ acceptance: ['Observable result', button, line] })).join('\n');
+  assert.match(about('2026-12-31: the owner said that the blue or red button is still open.'), /asks the owner/);
+  assert.equal(about('2026-12-31: the owner said that the red button is built.'), '');
+});
+
 test('an answer to one question settles no other one', () => {
   const two = '2026-12-30. Does the owner want the second form? Should the owner see the green gate first?';
   const is = (...more) => mistakes(step({ acceptance: ['Observable result', two, ...more] })).join('\n');
