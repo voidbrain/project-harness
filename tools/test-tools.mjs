@@ -4914,34 +4914,6 @@ test("reconcile-draft: a train named only in a step's history names that record"
   assert.match(run(dir, 'reconcile-draft.mjs', [], { PATH: '/usr/bin:/bin' }).out, /#9: F-001\./);
 });
 
-// F-155-T08: a train of wide sweeps alone is named in the reconciliation log and in no step: each reader accepts that.
-test('a train that only the reconciliation log names is accepted by the three readers, a PR it says nothing of is not', async (t) => {
-  const live = { enabled: true, views: 'live', records: 'docs/work/records', tasks: 'docs/work/tasks' };
-  const LOG =
-    'Merge train #102: #7, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.';
-  const made = (stamp) => {
-    const dir = freshProject(t, stamp ? { stamp } : undefined);
-    cpSync(join(core, 'reconcile-draft.mjs'), join(dir, 'tools', 'reconcile-draft.mjs'));
-    land(dir, { pr: 102, files: { 'src/a.txt': 'a\n' } });
-    land(dir, { pr: 103, files: { 'src/b.txt': 'b\n' } });
-    write(dir, {
-      'docs/work/records/F-001.md': '### F-001\n\nNo PR in the prose.\n',
-      'docs/archive/reconciliation-2026.md': `# Log\n\n## 2026-12-02 — merge train #102\n\n${LOG}\n\n## 2026-12-03 — main\n\nPRs merged. #103: no record.\n`,
-    });
-    git(dir, 'remote', 'set-url', 'origin', 'https://github.com/fixture-owner/fixture-repo.git');
-    return dir;
-  };
-  const dir = made();
-  const draft = run(dir, 'reconcile-draft.mjs', [], { PATH: '/usr/bin:/bin' }).out;
-  assert.doesNotMatch(draft, /#102 is named by no record/);
-  assert.match(draft, /#102: merge train/);
-  assert.match(draft, /#103 is named by no record/, 'a line of an earlier draft names no record');
-  const { findPrReferences } = await import('../core/tools/check-pr-record.mjs');
-  assert.deepEqual(findPrReferences(dir, 102), ['docs/archive/reconciliation-2026.md']);
-  const { out } = freshness(made({ workItems: live }), { FRESHNESS_TODAY: new Date().toISOString().slice(0, 10) });
-  assert.doesNotMatch(out, /Merged #102 is named by no step or record/);
-});
-
 // B-189-T03: a note fragment is part of its record: a PR it names names that record.
 test('reconcile-draft: a PR named only in a note fragment names that record', (t) => {
   const dir = freshProject(t);

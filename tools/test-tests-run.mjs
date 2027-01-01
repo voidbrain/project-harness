@@ -21,11 +21,7 @@ test('every test file of the harness is run by a script', () => {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const scripts = Object.values(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts);
   const left = readdirSync(join(root, 'tools')).filter((f) => /^test-.*\.mjs$/.test(f) && !/test-timing/.test(f));
-  assert.deepEqual(
-    notRun(left, scripts),
-    [],
-    'add it to test:tools (package.json)',
-  );
+  assert.deepEqual(notRun(left, scripts), [], 'add it to test:tools (package.json)');
 });
 
 test('every tool of the harness is named by a test', () => {

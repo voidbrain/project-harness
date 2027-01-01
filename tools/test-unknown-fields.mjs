@@ -2,7 +2,11 @@
 // project points at its own list of fields; here it is run against invented tools, one that refuses and one that takes
 // a misspelt field in silence.
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
+import { note } from '../core/tools/new.mjs';
 import { assertRefusesUnknownFields, refuseUnknownFields, unknownFields } from './unknown-fields.mjs';
 
 const KNOWN = ['title', 'colour', 'size'];
@@ -121,4 +125,26 @@ test('F-173-T74: an empty list of fields is refused, because nothing would be tr
     check((input) => refuseUnknownFields(input, [], 'make'), [], {}),
     /no known field/,
   );
+});
+
+test('F-173-T74: new.mjs note, a tool of this repository, refuses an option it does not know', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'unknown fields '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'docs/work/records'), { recursive: true });
+  const workItems = {
+    enabled: true,
+    layout: 'docs/work/layout.json',
+    records: 'docs/work/records',
+    tasks: 'docs/work/tasks',
+    profiles: 'docs/agents/model-profiles.json',
+  };
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems }));
+  writeFileSync(join(root, 'docs/work/records/F-001.json'), '{}');
+  const run = (input) =>
+    note(
+      root,
+      'F-001',
+      Object.entries(input).flatMap(([option, value]) => [`--${option}`, String(value)]),
+    );
+  await assertRefusesUnknownFields(run, { known: ['text', 'kind'], valid: { text: 'An invented note.' } });
 });
