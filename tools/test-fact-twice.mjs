@@ -3,7 +3,7 @@
 // Run with: npm run test:tools. The projects are invented.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { check, factsTwice } from '../core/tools/fact-twice.mjs';
@@ -66,4 +66,18 @@ test('doubles are counted: more than the count in .harness.json fails, fewer or 
   const more = project(pages, { facts: { twice: 0 } });
   assert.equal(check(more).ok, false);
   gone(more);
+});
+
+test('a project whose pages cannot be read is refused, not counted as one without doubles', () => {
+  const root = project({ 'docs/other.md': `${FACT}\n` });
+  const r = check(root);
+  assert.equal(r.ok, false);
+  assert.match(r.lines.join('\n'), /no page was read/);
+  gone(root);
+});
+
+test('the pages a new project gets hold no fact twice, and this repository allows itself none', () => {
+  assert.deepEqual(factsTwice('core'), []);
+  assert.deepEqual(factsTwice('.'), []);
+  assert.equal(JSON.parse(readFileSync('.harness.json', 'utf8')).facts, undefined);
 });

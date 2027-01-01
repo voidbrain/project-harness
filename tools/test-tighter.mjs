@@ -119,6 +119,18 @@ test('F-173-T41: every line that says Test: or Review: is read, a title with "te
   assert.equal(closed('**Flaky browser test: the tabs**', 'Review: fresh context, 2026-12-29'), 1);
 });
 
+test('F-173-T78: the number of facts said twice may only fall; the first count may be written when the check is new', () => {
+  const at = (twice, scripts = { 'check:facts': 'node tools/fact-twice.mjs' }) => ({
+    stamp: { version: '1.0.0', ...(twice === undefined ? {} : { facts: { twice } }) },
+    scripts,
+  });
+  assert.match(looser(at(1), at(2)).join(), /facts\.twice.*was 1, is 2/);
+  assert.match(looser(at(undefined), at(1)).join(), /facts\.twice.*was not set, is 1/);
+  assert.deepEqual(looser(at(2), at(1)), []);
+  assert.deepEqual(looser(at(1), at(undefined)), []);
+  assert.deepEqual(looser(at(undefined, {}), at(7)), [], 'the check came with this change');
+});
+
 test('F-173-T41: an answer that is put off is not hidden by prose on another line', () => {
   const closed = (...lines) =>
     closedWithoutProof(
