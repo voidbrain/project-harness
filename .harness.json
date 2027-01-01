@@ -5,6 +5,9 @@
   },
   "version": "18.9.0",
   "protectedTags": "v*",
+  "facts": {
+    "twice": 1
+  },
   "stacks": [
     "core"
   ],
@@ -91,6 +94,7 @@
     "tools/brief-rules.mjs": "core/tools/brief-rules.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
     "tools/overlap.mjs": "core/tools/overlap.mjs",
+    "tools/fact-twice.mjs": "core/tools/fact-twice.mjs",
     "tools/refused-work.mjs": "core/tools/refused-work.mjs",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",

@@ -113,6 +113,9 @@ jobs:
       - name: Steps added or reworded are not near-copies of open steps (F-129)
         run: npm run check:overlap
 
+      - name: A fact stands in one page of the instructions, not two (F-173-T78)
+        run: npm run check:facts
+
       - name: The PR names itself in a record (skips pushes and bots)
         run: npm run check:pr-record
 

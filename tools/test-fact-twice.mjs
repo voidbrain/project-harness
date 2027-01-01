@@ -34,7 +34,7 @@ test('a sentence of twelve words in two pages is a fact said twice, named with b
 });
 
 test('eleven words, one page said twice, and a sentence outside the pages are no double', () => {
-  const short = 'The orchard gate stays shut after dusk, and the keeper logs who walked.';
+  const short = 'The orchard gate stays shut after dusk, and the keeper logs.';
   const root = project({
     'AGENTS.md': `${short}\n\n${FACT}\n\n${FACT}\n`,
     'docs/agents/gate.md': `${short}\n`,

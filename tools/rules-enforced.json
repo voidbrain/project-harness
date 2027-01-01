@@ -1732,6 +1732,11 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
+    "0a8b3bc4": {
+      "rule": "A fact stands in one page; the others link to it. A fact is a sentence of twelve words or more that stands wor",
+      "by": "check",
+      "check": "tools/fact-twice.mjs"
+    },
     "1337ca63": {
       "rule": "An optional `order` in `.solution.json` names a coordinator JSON file (for examp",
       "by": "check",
