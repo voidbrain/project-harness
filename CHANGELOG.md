@@ -4,6 +4,11 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.6.2, 2027-01-01
+
+- **A step's change of status in a train is judged before it lands** (F-174-T03): a pull request of records joins a train before its own checks have passed only when the step it changes is given the status planned, ready or implemented, or keeps one that is known. A step set to verified or closed, a status that no check knows, and any change on a step of the owner (runner owner, an ownerKind, or owner hours left) wait for their own checks.
+- Upgrade notes: [upgrades/18-6.md](docs/apply/upgrades/18-6.md), "18.6.2". Skills to re-read: none; of what they name only the version in `.harness.json` changed. Patch.
+
 ## 18.6.1, 2026-12-31
 
 - **The name of a font file is no hand-built look** (B-238): `check:conventions` counted the `font-family` line of an `@font-face` rule, which draws nothing. It is let through there and nowhere else. An Angular project copies `tools/check-conventions.mjs`, every project `tools/harness-files.json`; one that has such a rule in its own styles then runs `node tools/check-conventions.mjs --baseline` once and commits the lower list, or the check is red. Of the 8 projects with such a list one has that rule: its count goes from 2 to 1. `npm run try:release` could not try this check on any project, because its copies have no installed packages.

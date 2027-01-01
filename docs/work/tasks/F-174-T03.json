@@ -4,11 +4,12 @@
   "parent": "F-174",
   "title": "A step's change of status in a train is judged before it lands",
   "goal": "A step's change of status in a train is judged before it lands",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A pull request with records only joins a train without a round of its own only when its step keeps a known status that needs no proof; a change to verified or closed, and any change on a step of the owner, waits for its own checks",
     "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
-    "Test: tools/test-one-train.mjs, committed failing first, with invented projects; an independent reader approves it"
+    "Test: tools/test-one-train.mjs, committed failing first, with invented projects; an independent reader approves it",
+    "2027-01-01, built on coding/f-174-t03-4edfc041: a step joins unchecked only when its status becomes planned, ready or implemented, or stays one that is known; nothing of a step of the owner does (runner owner, effort.ownerKind, or owner hours left). Test: tools/test-one-train.mjs, committed failing first. 18.6.2 is prepared with it, not tagged. The maintenance review of the landing page could not be recorded from the job (note under F-174). Built from the words of this step alone: the private notes could not be read from the job, so the independent reader compares it with the forms there before the step closes. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,10 +31,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1.5
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5
   },
   "category": "code",
   "prs": [],

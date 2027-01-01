@@ -1,5 +1,5 @@
 {
-  "version": "18.6.1",
+  "version": "18.6.2",
   "core": [
     "core/.claude/agents/design-reviewer.md",
     "core/.claude/agents/mechanical-reviewer.md",
@@ -183,7 +183,7 @@
     "core/docs/agents/maintenance.md": "f3019b2189271756",
     "core/docs/agents/mcp-commands.md": "747e0c0445e6e859",
     "core/docs/agents/mcp.md": "ca4f11acfa11a62a",
-    "core/docs/agents/parallel-work-landing.md": "6c10caff0f06613c",
+    "core/docs/agents/parallel-work-landing.md": "ffe58d52afcea569",
     "core/docs/agents/parallel-work-plans.md": "49557bb1b2338158",
     "core/docs/agents/parallel-work-queues.md": "8bc66cee0415bc5f",
     "core/docs/agents/parallel-work-tasks.md": "5af46dec61a51904",
@@ -246,7 +246,7 @@
     "core/tools/instruction-records.mjs": "34379fcb17590efa",
     "core/tools/instruction-tests.mjs": "d9952aa553da5f10",
     "core/tools/job-folder.mjs": "39d8df0fe7fb0bb0",
-    "core/tools/landing-service.mjs": "8708ef857c0c5415",
+    "core/tools/landing-service.mjs": "9f5d9680ff3d4cef",
     "core/tools/lcov-summary.mjs": "5050284f724cf088",
     "core/tools/left-processes.mjs": "dfc727b04c26d9bc",
     "core/tools/maintenance.mjs": "a8684561605c1d1e",
@@ -266,7 +266,7 @@
     "core/tools/reconcile-preview.mjs": "fade3079354fda82",
     "core/tools/repair-lines.mjs": "35e3d83fe2202b16",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "8f140f57ce5c5830",
+    "core/tools/rules-enforced.json": "b628fa4615fb1b65",
     "core/tools/shell-words.mjs": "2c1d9521d3023134",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",
