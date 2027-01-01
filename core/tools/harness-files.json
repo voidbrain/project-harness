@@ -244,7 +244,7 @@
     "core/tools/instruction-code.mjs": "4313106e18f2353d",
     "core/tools/instruction-pages.mjs": "07e8e83df8b23f00",
     "core/tools/instruction-records.mjs": "164799548ee4f74e",
-    "core/tools/instruction-tests.mjs": "d9952aa553da5f10",
+    "core/tools/instruction-tests.mjs": "65b2958f0fd1f2b3",
     "core/tools/job-folder.mjs": "39d8df0fe7fb0bb0",
     "core/tools/landing-service.mjs": "464bdf4d464ba0ab",
     "core/tools/lcov-summary.mjs": "5050284f724cf088",
