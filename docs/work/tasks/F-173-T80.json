@@ -10,7 +10,8 @@
     "A setting, an option or a route that is gone is named with the page and the line. Test: tools/test-page-names.mjs",
     "The 36 names on 17 pages which #783 counts in docs/instruction-counts.json are corrected, or say in their line that they are an example or history",
     "Test: tools/test-page-names.mjs, committed failing first, with invented projects; an independent reader approves it",
-    "2026-12-31: no longer waits for F-173-T49, which is built and on main; that step waits for this one instead"
+    "2026-12-31: no longer waits for F-173-T49, which is built and on main; that step waits for this one instead",
+    "2026-12-31, made exact after a job skipped it: the settings read are the keys that the harness's own tools read from .harness.json, taken from their code, and the options those a tool names in its own code. The number to repair is what docs/instruction-counts.json holds when the work starts, not 36. The reader's approval comes after the job and is no reason to skip"
   ],
   "dependsOn": [],
   "resources": [
