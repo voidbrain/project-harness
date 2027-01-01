@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "A bug's step keeps its file when its record closes, and the late-workflow check says when it cannot read a schedule",
   "goal": "A bug's step keeps its file when its record closes, and the late-workflow check says when it cannot read a schedule",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "From the reading of 18.6.0 (pull request #830). check:pr-record reads a step that leaves docs/work/tasks like one that closes; a renumbered step passes",
     "core/tools/due.mjs: one schedule it cannot read makes the whole file count as not read; a time zone beside the schedule and a quoted key are read",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1.5
+    "estimate": "0 h agent",
+    "basis": "Built 2027-01-01. No actual: not measured. An independent reader's approval of the release is left.",
+    "reviewed": "2027-01-01",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],

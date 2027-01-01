@@ -54,21 +54,13 @@ const LATE = 12; // hours: GitHub started the daily runs of our projects 7 to 8 
  *  is late after its own rhythm, not after a day. */
 export function lastAsked(workflow, now) {
   if (/^\s+push:/m.test(workflow)) return null; // every push starts it too: it keeps its day
-  const limit = now.getTime() - LATE * 3_600_000;
-  const times = [...workflow.matchAll(/^\s*-\s*cron:\s*(['"]?)([^'"#\n]+)\1/gm)].flatMap(([, , line]) => {
-    const [minute, hour, date, month, day, ...more] = line.trim().split(/\s+/);
-    if (!day || more.length) return [];
-    const [minutes, hours, dates, months, days] = [
-      field(minute, 0, 59),
-      field(hour, 0, 23),
-      field(date, 1, 31),
-      field(month, 1, 12, NAMES),
-      field(day, 0, 7, DAYS),
-    ];
-    if (![minutes, hours, dates, months, days].every(Boolean)) return [];
-    if (days.has(7)) days.add(0);
-    // both a day of the month and one of the week: either will do
-    const either = !date.startsWith('*') && !day.startsWith('*');
+  const schedules = schedulesOf(workflow);
+  if (schedules.some((s) => !s.fields)) return null; // one that cannot be read: the file counts as not read
+  const times = schedules.flatMap(({ fields, zone }) => {
+    const { minutes, hours, dates, months, days, either } = fields;
+    // a time zone: look at the wall clock there, as if it were UTC, then shift the answer back
+    const shift = zone ? offset(zone, now) : 0;
+    const limit = now.getTime() + shift - LATE * 3_600_000;
     for (let back = 0; back < 1500; back++) {
       const at = new Date(limit - back * 86_400_000);
       const [inMonth, inWeek] = [dates.has(at.getUTCDate()), days.has(at.getUTCDay())];
@@ -76,11 +68,65 @@ export function lastAsked(workflow, now) {
       const found = [...hours]
         .flatMap((h) => [...minutes].map((m) => at.setUTCHours(h, m, 0, 0)))
         .filter((time) => time <= limit);
-      if (found.length) return [Math.max(...found)];
+      if (found.length) return [Math.max(...found) - shift];
     }
     return [];
   });
   return times.length ? new Date(Math.max(...times)) : null;
+}
+
+/** Whether a workflow has a schedule that this cannot read: then it is judged by the last day, and says so. */
+export const unreadSchedule = (workflow) => schedulesOf(workflow).some((s) => !s.fields);
+
+/** The `cron` entries of a workflow: each with its fields (null when unreadable) and the `timezone` beside it, if any. */
+function schedulesOf(workflow) {
+  const lines = workflow.split('\n');
+  const key = (name) => new RegExp(`^(\\s*)(?:-\\s*)?(['"]?)${name}\\2\\s*:\\s*(.*)$`);
+  const value = (text) => /^(['"])(.*?)\1/.exec(text.trim())?.[2] ?? text.replace(/\s#.*$/, '').trim();
+  return lines.flatMap((line, at) => {
+    const found = /^(\s*)-\s*(['"]?)cron\2\s*:\s*(.*)$/.exec(line);
+    if (!found) return [];
+    const indent = found[1].length;
+    let zone = '';
+    for (const next of lines.slice(at + 1)) {
+      const [, spaces = ''] = /^(\s*)\S/.exec(next) ?? [];
+      if (!next.trim() || next.trim().startsWith('#')) continue;
+      if (spaces.length <= indent) break; // the next entry, or the end of the list
+      const z = key('timezone').exec(next);
+      if (z) zone = value(z[3]);
+    }
+    return [{ fields: fieldsOf(value(found[3])), zone }];
+  });
+}
+
+/** The fields of a cron line, or null when it is none. */
+function fieldsOf(line) {
+  const [minute, hour, date, month, day, ...more] = line.trim().split(/\s+/);
+  if (!day || more.length) return null;
+  const [minutes, hours, dates, months, days] = [
+    field(minute, 0, 59),
+    field(hour, 0, 23),
+    field(date, 1, 31),
+    field(month, 1, 12, NAMES),
+    field(day, 0, 7, DAYS),
+  ];
+  if (![minutes, hours, dates, months, days].every(Boolean)) return null;
+  if (days.has(7)) days.add(0);
+  // both a day of the month and one of the week: either will do
+  return { minutes, hours, dates, months, days, either: !date.startsWith('*') && !day.startsWith('*') };
+}
+
+/** Milliseconds that the wall clock of an IANA time zone is ahead of UTC at this moment; 0 for a name it does not know. */
+function offset(zone, at) {
+  try {
+    const name = new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'longOffset' })
+      .formatToParts(at)
+      .find((p) => p.type === 'timeZoneName')?.value;
+    const [, sign, h, m = '0'] = /GMT([+-])(\d+)(?::(\d+))?/.exec(name) ?? [];
+    return sign ? (sign === '-' ? -1 : 1) * (Number(h) * 60 + Number(m)) * 60_000 : 0;
+  } catch {
+    return 0;
+  }
 }
 
 /** Since when a workflow's run on main is missed, in words, or '' when its last one is recent enough: since its schedule
