@@ -288,6 +288,34 @@ test('merge-when-green --train: records the landing in the history of the steps 
   assert.match(body, /reconciliation-\d{4}\.md names it for #9/);
 });
 
+// F-155-T08: a member that more than five steps name (a closing sweep) gets one entry in the log, not one in each step.
+test('merge-when-green --train: a member that more than five steps name is logged once; one below the limit is written into its steps', (t) => {
+  const step = (id, pr) => ({ version: 1, id, parent: id.slice(0, 5), prs: [{ pr, note: 'the change' }] });
+  const many = (n, pr) =>
+    Object.fromEntries(
+      Array.from({ length: n }, (_, i) => {
+        const id = `F-00${pr}-T0${i + 1}`;
+        return [`docs/work/tasks/${id}.json`, step(id, pr)];
+      }),
+    );
+  const f = setup(
+    t,
+    { 7: { 'a.txt': 'seven\n', ...many(6, 7) }, 8: { 'b.txt': 'eight\n', ...many(5, 8) } },
+    { files: { '.harness.json': { version: '14.13.0' } } },
+  );
+  f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { race: true });
+  const r = f.run(['--train', '5', '7', '8']);
+  assert.equal(r.code, 0, r.out);
+  const landed = (id) => JSON.parse(f.main('show', `main:docs/work/tasks/${id}.json`));
+  for (let i = 1; i <= 6; i++)
+    assert.equal(landed(`F-007-T0${i}`).history, undefined, 'the sweep is not written into its steps');
+  for (let i = 1; i <= 5; i++) assert.equal(landed(`F-008-T0${i}`).history?.length, 1);
+  const date = new Date().toISOString().slice(0, 10);
+  const log = f.main('show', `main:docs/archive/reconciliation-${date.slice(0, 4)}.md`);
+  assert.match(log, /Merge train #102: #7, merged together/);
+  assert.doesNotMatch(log, /#8/);
+});
+
 // Review of #699: one lander lands trains in every repository, and a project on a Harness before 14.13.0 refuses a step
 // with a history (Invalid task identity/status), so its train would fail and its good PRs go back.
 for (const [version, accepts] of [

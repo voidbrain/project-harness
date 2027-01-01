@@ -54,6 +54,7 @@
     "tools/design-folders.mjs": "core/tools/design-folders.mjs",
     "tools/repair-lines.mjs": "core/tools/repair-lines.mjs",
     "tools/cut-lists.mjs": "core/tools/cut-lists.mjs",
+    "tools/merge-steps.mjs": "core/tools/merge-steps.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/check-switches.mjs": "core/tools/check-switches.mjs",
     "tools/tighter.mjs": "core/tools/tighter.mjs",
