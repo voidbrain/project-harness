@@ -68,8 +68,9 @@ test('a record whose steps are not all closed, or a branch without a base, refus
   assert.deepEqual(ask({ before: undefined }), []);
 });
 
-/** An invented project whose main holds F-001 with one ready step, and whose branch closes it. */
-function project(t, withGit = true) {
+/** An invented project whose main holds F-001 with one ready step, and whose branch closes it. The record is JSON and
+ * prose, the only form that takes notes, or with `json: false` still Markdown. */
+function project(t, { withGit = true, json = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'last step '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const write = (p, v) => {
@@ -84,6 +85,7 @@ function project(t, withGit = true) {
     profiles: 'docs/agents/model-profiles.json',
     views: 'committed',
     viewsReason: 'Fixture',
+    ...(json && { featurePlans: true }),
   };
   write('.harness.json', { workItems: config });
   write('docs/agents/model-profiles.json', { version: 1, profiles: [] });
@@ -92,6 +94,22 @@ function project(t, withGit = true) {
     '# Work\n\n<!-- recap:start -->\nDerived\n<!-- recap:end -->\n\n## Bugs\n\n### B-001\n\nBug\n\n---\n\n## Features\n\n### F-001\n\nFeature\n\n---\n\n',
   );
   migrateLedger(root, config);
+  if (json) {
+    rmSync(join(root, 'docs/work/records/B-001.md')); // a record without steps, which a project with step plans refuses
+    write('docs/work/records/F-001.json', {
+      version: 1,
+      id: 'F-001',
+      kind: 'feature',
+      title: 'Feature',
+      priority: 'P2',
+      opened: DAY,
+      reviewed: DAY,
+    });
+    write(
+      'docs/work/records/F-001.md',
+      '# F-001\n\n## Issue\n\nAn invented form.\n\n## Reproduce\n\nx\n\n## Check\n\nx\n\n## Notes\n\nx\n',
+    );
+  }
   const put = (status) => {
     write('docs/work/tasks/F-001-T01.json', {
       version: 1,
@@ -127,19 +145,20 @@ function project(t, withGit = true) {
 }
 
 test('check:work refuses the branch that closes the last step, and takes a note of the day', (t) => {
-  const { root, write, put } = project(t);
+  const { root, config, write, put } = project(t);
   assert.doesNotThrow(() => checkWorkItems(root));
   put('closed');
   assert.throws(() => checkWorkItems(root), /F-001.*last open step/);
   const today = new Date();
   const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   write(`docs/work/notes/F-001/${day}-0900-stays-open.md`, 'F-001 stays open: the owner decides on the second form.\n');
+  write('docs/BACKLOG.md', renderLedger(root, config)); // the view shows the note
   assert.doesNotThrow(() => checkWorkItems(root));
 });
 
 /** The project with F-001 as a record that work:close may close (its human action is "No"). */
 function closable(t) {
-  const made = project(t, false);
+  const made = project(t, { withGit: false, json: false });
   made.write(
     'docs/work/records/F-001.md',
     [
@@ -219,8 +238,8 @@ test('the last open step that is deleted, not closed, is noticed', () => {
 });
 
 /** The project on a branch of its own, with what the branch did committed on `day`. */
-function branch(t) {
-  const made = project(t);
+function branch(t, settings) {
+  const made = project(t, settings);
   const git = (...args) =>
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
       cwd: made.root,
@@ -232,18 +251,21 @@ function branch(t) {
 }
 
 test('the same commit passes on a later day: its note is the one of the closing, not of today', (t) => {
-  const { root, write, put, commit } = branch(t);
+  const { root, config, write, put, commit } = branch(t);
   put('closed');
   commit();
   assert.throws(() => checkWorkItems(root), /F-001.*last open step/);
   write('docs/work/notes/F-001/2026-01-05-0900-stays-open.md', 'F-001 stays open: the owner decides on the form.\n');
+  write('docs/BACKLOG.md', renderLedger(root, config));
   commit();
   assert.doesNotThrow(() => checkWorkItems(root));
 });
 
-test('a word in the record itself counts when this branch adds it', (t) => {
-  const { root, write, put, commit, config } = branch(t);
+test('a record that is still Markdown is asked too, and a word in the record itself counts when this branch adds it', (t) => {
+  const { root, write, put, commit, config } = branch(t, { json: false });
   put('closed');
+  commit();
+  assert.throws(() => checkWorkItems(root), /F-001.*last open step/);
   const file = 'docs/work/records/F-001.md';
   write(file, `${readFileSync(join(root, file), 'utf8').trimEnd()}\n\nF-001 stays open: the owner decides.\n`);
   write('docs/BACKLOG.md', renderLedger(root, config));
@@ -252,7 +274,7 @@ test('a word in the record itself counts when this branch adds it', (t) => {
 });
 
 test('the last open step that the branch deletes is noticed by check:work', (t) => {
-  const { root, config, write, commit } = branch(t);
+  const { root, config, write, commit } = branch(t, { json: false });
   rmSync(join(root, 'docs/work/tasks/F-001-T01.json'));
   write('docs/BACKLOG.md', renderLedger(root, config));
   commit();
