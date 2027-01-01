@@ -15,8 +15,7 @@ import { resolve, join, relative, isAbsolute, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
-import { refuseMistakes } from './finished-steps.mjs';
-import { closedWithoutProof } from './tighter.mjs';
+import { closedWithoutProof, refuseMistakes } from './finished-steps.mjs';
 export { finishedStepMistakes } from './finished-steps.mjs';
 export const TASK = /^[BF]-\d{3}-T\d{2}$/;
 /** F-127-T01: the kinds of work a step can be (nerv docs/decisions/workshop-v2.md §1). */

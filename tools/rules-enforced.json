@@ -292,8 +292,8 @@
       "by": "check",
       "check": "tools/other-day.mjs"
     },
-    "ccb118bc": {
-      "rule": "The command is `otherDay.command` in `.harness.json` (a project that runs its un",
+    "10a65658": {
+      "rule": "The command is `otherDay.command` in `.harness.json` (set it for another runner),",
       "by": "judgement",
       "who": "the independent reviewer of the pull request that adds the setting or the weekly finding"
     },
@@ -2501,7 +2501,7 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "a033988f": {
+    "a1c53825": {
       "rule": "Close fixes after their recorded criteria pass and no action remains; Verified i",
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
@@ -3442,7 +3442,7 @@
       "rest": "whether the proof and the search are true, and whether trouble that came back opened its record again",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "9b12688b": {
+    "815e6c90": {
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"

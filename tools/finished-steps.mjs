@@ -148,3 +148,39 @@ export function refuseMistakes(root, config, tasks) {
   const finished = finishedStepErrors(root, config, tasks);
   if (finished.length) throw Error(finished.join('\n'));
 }
+
+/** An answer that is put off is no answer. */
+export const putOff = (text) => /\b(?:later|todo|tbd|not yet)\b/i.test(text ?? '');
+const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
+
+const heading = /^### (?:<a id="[^"]*"><\/a>)?(?:\[[^\w[]* ?)?([BF]-\d+)(?:\]\(#top\))?\s*$/m;
+/** Records an archive holds in `now` and did not in `before`: a bug names its test, a P1 record its review. */
+export function closedWithoutProof(before, now, exists = () => true) {
+  const blocks = (text) => text.split(/^(?=### )/m).filter((b) => heading.test(b.split('\n')[0]));
+  const name = (b) => heading.exec(b.split('\n')[0])[1];
+  const old = new Set(blocks(before).map(name)); // one that is mended there was closed before
+  const SAYS = String.raw`(?:\*\*)?:(?:\*\*)?\s*\p{L}*[^\s…<]\S*[^\n]*`;
+  // F-173-T41: the answer begins its line or sentence, and every such line is read: one of them holds the proof. Only
+  // where there is none, the first place in the text that says it counts, such as "independent review: …"; so a title
+  // ("Flaky browser test: …") hides no answer, and other prose hides none that is put off.
+  const holds = (block, label, fine) => {
+    const answers = block.match(new RegExp(`(?:^[\\s>*|-]*|[.;(|]\\s*\\**)(?:No )?${label}${SAYS}`, 'gimu'));
+    const said = answers ?? block.match(new RegExp(`(?:^|[\\s;(*|])(?:No )?${label}${SAYS}`, 'iu'))?.slice(0, 1) ?? [];
+    return said.some((text) => (/^\W*No /i.test(text) ? words(text, 5) && !putOff(text) : fine(text)));
+  };
+  const paths = (text) => text.match(/[\w/.-]+\.\w{2,4}\b/g) ?? [];
+  return blocks(now)
+    .filter((b) => !old.has(name(b)))
+    .flatMap((b) => {
+      const id = name(b);
+      const p1 = /^\|[^|\n]*\|[^|\n]*P1[^|\n]*\| Closed \|/m.test(b);
+      return [
+        id.startsWith('B') &&
+          !holds(b, 'Test', (text) => paths(text).some(exists)) &&
+          `${id} is closed without its test: "Test: <path>", or "No test: why none can show the bug", in its evidence`,
+        p1 &&
+          !holds(b, 'Review', (text) => words(text, 3) && !putOff(text)) &&
+          `${id} (P1) is closed without its review: "Review: …", or "No review: why"`,
+      ].filter(Boolean);
+    });
+}

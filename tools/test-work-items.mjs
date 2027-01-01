@@ -4250,7 +4250,10 @@ test('F-125-T04: close archives a JSON record in the Markdown form and removes b
     effort: { size: 'small', estimate: '0 remaining', basis: 'Fixture.', reviewed: '2026-11-20', agentHours: 0 },
   });
   migrateRecords(root, planned);
-  await closeRecord(root, planned, 'F-001', closeOptions);
+  await closeRecord(root, planned, 'F-001', {
+    ...closeOptions,
+    evidence: `${closeOptions.evidence}. Review: fresh context, 2026-11-24`,
+  });
   assert.equal(existsSync(join(root, config.records, 'F-001.json')), false);
   assert.equal(existsSync(join(root, config.records, 'F-001.md')), false);
   const archive = readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8');
@@ -4574,7 +4577,10 @@ test('B-189-T03: close archives the note fragments with the record and removes t
   migrateRecords(root, planned);
   mkdirSync(join(root, 'docs/work/notes/F-001'), { recursive: true });
   writeFileSync(join(root, 'docs/work/notes/F-001/2026-11-22-fragment.md'), 'An invented fragment note.\n');
-  await closeRecord(root, planned, 'F-001', closeOptions);
+  await closeRecord(root, planned, 'F-001', {
+    ...closeOptions,
+    evidence: `${closeOptions.evidence}. Review: fresh context, 2026-11-24`,
+  });
   assert.equal(existsSync(join(root, 'docs/work/notes/F-001')), false);
   assert.match(
     readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8'),

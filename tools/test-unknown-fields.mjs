@@ -90,10 +90,16 @@ test('F-173-T74: a route that answers with a refusal refuses, and one that answe
     return make(unknown.length ? 400 : 200, unknown.length ? `unknown field ${unknown.join(', ')}` : 'made');
   };
   await check(answers((status, text) => ({ status, body: { error: text } })));
-  await check(answers((status, text) => new Response(text, { status })));
+  await check(answers((status, text) => new globalThis.Response(text, { status })));
   await check(answers((status, text) => ({ status: status === 200 ? 0 : 1, stdout: '', stderr: Buffer.from(text) })));
-  await assert.rejects(check(() => ({ status: 200 })), /in silence/);
-  await assert.rejects(check(() => ({ status: 400, body: 'no' })), /refused its valid input/);
+  await assert.rejects(
+    check(() => ({ status: 200 })),
+    /in silence/,
+  );
+  await assert.rejects(
+    check(() => ({ status: 400, body: 'no' })),
+    /refused its valid input/,
+  );
   await assert.rejects(
     check(answers((status) => ({ status, body: 'no' }))),
     /refused the unknown field titlex without naming it/,
@@ -111,5 +117,8 @@ test('F-173-T74: the misspelling of a field is never another field of the list',
 });
 
 test('F-173-T74: an empty list of fields is refused, because nothing would be tried', async () => {
-  await assert.rejects(check((input) => refuseUnknownFields(input, [], 'make'), [], {}), /no known field/);
+  await assert.rejects(
+    check((input) => refuseUnknownFields(input, [], 'make'), [], {}),
+    /no known field/,
+  );
 });
