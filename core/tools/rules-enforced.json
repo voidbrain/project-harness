@@ -2506,7 +2506,7 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "a1c53825": {
+    "6576130c": {
       "rule": "Close fixes after their recorded criteria pass and no action remains; Verified i",
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
@@ -2636,7 +2636,7 @@
       "by": "judgement",
       "who": "the owner, asked once"
     },
-    "e59b0299": {
+    "ee0af048": {
       "rule": "Record scope and task steps must match: whenever either the record's scope/remai",
       "by": "check",
       "check": "tools/check-instructions.mjs"

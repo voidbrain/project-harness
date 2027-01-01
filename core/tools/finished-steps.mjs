@@ -149,6 +149,10 @@ export function refuseMistakes(root, config, tasks) {
   if (finished.length) throw Error(finished.join('\n'));
 }
 
+// a bot closes a step on its green merge: it knows no hours, and may change nothing but the step
+export const byBot = (t) =>
+  /derived closing|closed by NERV \(closing sweep\)/i.test(`${t.effort?.basis} ${(t.acceptance ?? []).join(' ')}`);
+
 /** An answer that is put off is no answer. */
 export const putOff = (text) => /\b(?:later|todo|tbd|not yet)\b/i.test(text ?? '');
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
