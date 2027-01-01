@@ -12,7 +12,7 @@ Each stable task has scope/acceptance, dependencies, status and dated remaining 
 
 Refine routine implementation detail autonomously within the accepted scope. Propose material expansion, a split into distinct delivery outcomes or a material effort increase to the owner before adopting it. Preserve the accepted plan, explain the discovery, proposed difference and revised estimates, and mark the pending decision as human action. Record agreement before changing the baseline; no silent scope growth or deletion of unfinished steps. Splitting for display alone does not authorize extra work.
 
-Record scope and task steps must match: whenever either the record's scope/remaining text or its task steps change (including when the last open step closes), reconcile the other in the same PR — removing stale remaining-scope notes and verifying/closing the parent record when no scope remains (`work-items check` flags non-closed records whose steps are all closed).
+Record scope and task steps must match: whenever either the record's scope/remaining text or its task steps change (including when the last open step closes), reconcile the other in the same PR — removing stale remaining-scope notes and verifying/closing the parent record when no scope remains (`check:work` refuses a branch that closes or deletes the last open step and leaves the record open without a word: [closure](closure.md)).
 
 ## Approved mocks
 

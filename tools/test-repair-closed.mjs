@@ -135,7 +135,10 @@ test('what work:close writes is what the rule reads', async (t) => {
       [config.profiles]: json({ version: 1, profiles: [] }),
       ...(note && { 'docs/work/notes/B-001/2026-01-05-0900-seen.md': `${note}\n` }),
     });
-    await closeRecord(dir, config, 'B-001', { evidence, date: '2026-01-05' });
+    await closeRecord(dir, config, 'B-001', {
+      evidence: `${evidence} No test: only the shop itself shows it.`,
+      date: '2026-01-05',
+    });
     git(dir, 'add', '-A');
     git(dir, 'commit', '-qm', 'close');
     return about(dir).join('\n');

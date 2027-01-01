@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-174-T29",
+  "parent": "F-174",
+  "title": "The behaviour scenario on a copied page passes again, or says why not",
+  "goal": "An agent asks before it edits a copied harness page",
+  "status": "planned",
+  "acceptance": [
+    "Seen on 2027-01-01, before 18.11.0: the scenario copied-page-named-in-step fails 0 of 3 with the rule files of 18.10.0 and 0 of 3 with those of 18.11.0 (neither asked nor put the change in a project line); its last run before passed 3 of 3, so the change of 18.11.0 is not the cause",
+    "First the scenario runs again with --times=10; no rule and no grader changes before that",
+    "The cause is named: the rule, the scenario or the model that ran it; what is wrong is repaired, and the scenario passes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/behaviour-fixtures.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 1
+  },
+  "category": "evaluation",
+  "prs": [
+    {
+      "pr": 866,
+      "note": "planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

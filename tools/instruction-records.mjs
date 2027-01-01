@@ -1,14 +1,12 @@
 // F-173-T26: what the pages about records and steps ask (docs/backlog/, docs/agents/parallel-work*.md) and a script can
 // see. Copied from the project harness `core/tools/`; check-instructions.mjs runs these rules and says what `counted` is.
 // `asks` are the instructions a rule answers (tools/rules-enforced.json, "procedures").
+import { byBot } from './finished-steps.mjs';
 import { closingProblems } from './repair-lines.mjs';
 
 const DONE = ['verified', 'closed'];
 const OPEN = ['planned', 'ready'];
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
-// a bot closes a step on its green merge: it knows no hours, and may change nothing but the step
-const byBot = (t) =>
-  /derived closing|closed by NERV \(closing sweep\)/i.test(`${t.effort?.basis} ${(t.acceptance ?? []).join(' ')}`);
 // the failing test comes first: its commit says so with its prefix, or in these words
 const FIRST = /^test(?:\([^)]*\))?!?:|\bfailing first\b/i;
 // a line that says its step is done. What it says of something else (another pull request, a dialog) is no closing, and
@@ -244,7 +242,7 @@ export const RECORDS = [
   {
     // what was so before is work-items check's to name: a warning, for two pull requests can each close one of the last two
     name: 'record-of-closed-steps',
-    asks: ['e59b0299'],
+    asks: ['ee0af048'],
     find: (here) => {
       const of = Map.groupBy(here.tasks, (t) => t.parent);
       const closed = steps(here).filter(({ was, is }) => is.status === 'closed' && was?.status !== 'closed');

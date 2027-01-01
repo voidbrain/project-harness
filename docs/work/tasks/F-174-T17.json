@@ -4,12 +4,13 @@
   "parent": "F-174",
   "title": "new note and work:pr work on a record that is still Markdown",
   "goal": "A project with an old record can note on it and open its pull request with the same two commands",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen 2026-12-31 in one project: npm run new -- note refuses a record kept as Markdown and work:pr refuses its step (\"keeps no steps\"), although the step has a file of its own",
     "Either both commands take such a record, or the refusal names the one command that moves it to JSON, and the project's records are moved",
     "work:pr with a step ID names that step, also when its record is Markdown",
-    "Test in tools/test-new.mjs and tools/test-work-items.mjs, committed failing first"
+    "Test in tools/test-new.mjs and tools/test-work-items.mjs, committed failing first",
+    "2027-01-01, joined in 18.11.0 after an independent reading, whose findings are mended. The whole of work:pr is tested on a record that is still Markdown; where the ledger cannot be built it refuses before it writes anything, and says what helps. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,13 +31,22 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1.5
+    "reviewed": "2027-01-01",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 862,
+      "note": "opened by NERV from coding/f-174-t17-e28973c9"
+    },
+    {
+      "pr": 866,
+      "note": "joined in 18.11.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

@@ -62,7 +62,7 @@ function settings(root) {
   const list = (key) => {
     const value = typeof guard[key] === 'string' ? [guard[key]] : (guard[key] ?? []);
     const all = Array.isArray(value) ? value : [];
-    if (all !== value || !all.every(isFolder)) say(key, guard[key], 'a list of folders, such as [".."]');
+    if (all !== value || !all.every(isFolder)) say(key, guard[key], 'a list of folders, such as ["../Other"]');
     return all.filter(isFolder);
   };
   const [repositories, fixedFolders] = ['repositories', 'fixedFolders'].map(list);
@@ -101,9 +101,18 @@ function folders(root, home) {
   } catch {
     /* not a git repository: this folder alone */
   }
-  const full = (f) => real(resolve(root, f.replace(/^~(?=\/|$)/, home)));
+  // a relative path starts at the main checkout (the first worktree), so it means one folder from every working copy
+  const main = own[1] ?? root;
+  const full = (f) => real(resolve(main, f.replace(/^~(?=\/|$)/, home)));
+  // a relative path that holds the main checkout would open the folder above all projects
+  const above = (f) => !isAbsolute(f) && !f.startsWith('~') && holds(full(f), main);
+  const beside = repositories.filter((f) => !above(f));
+  for (const f of repositories.filter(above))
+    wrong.push(
+      `"guard.repositories" in .harness.json is a folder beside the project, such as "../Other": ${JSON.stringify(f)} opens the folder above all projects, and counts for nothing`,
+    );
   return {
-    all: [...own.map(real), ...[...repositories, privateFolder].filter(Boolean).map(full)],
+    all: [...own.map(real), ...[...beside, privateFolder].filter(Boolean).map(full)],
     private: privateFolder && full(privateFolder),
     wrong: wrong.filter((line) => !about('fixedFolders')(line)).map(wrongSetting),
   };

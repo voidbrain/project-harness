@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-174-T28",
+  "parent": "F-174",
+  "title": "The page of the guard says that the owner adds its hook by hand",
+  "goal": "No agent changes the settings of its own guard",
+  "status": "planned",
+  "acceptance": [
+    "Seen in 18.10.0: docs/apply/upgrades/18-10.md says it, docs/apply/guard.md does not",
+    "docs/apply/guard.md says that the owner adds or changes the hook in the settings of Claude Code by their own hand, on each machine, and that an agent asks for it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/apply/guard.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 866,
+      "note": "planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -1,18 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  mkdtempSync,
-  mkdirSync,
-  writeFileSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  existsSync,
-  cpSync,
-  symlinkSync,
-} from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync, cpSync, symlinkSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
@@ -38,7 +27,18 @@ import {
   prepareViews,
   publishHooks,
 } from '../core/tools/work-items.mjs';
-import { archiveRecap } from '../core/tools/archive-recap.mjs';
+import {
+  sha,
+  config,
+  dir,
+  json,
+  fixture,
+  task,
+  bugStep,
+  profiles,
+  closable,
+  markdownRecord,
+} from './work-items-fixture.mjs';
 import { maintenance } from '../core/tools/maintenance.mjs';
 import { transition, claimOperation, parseClaimArgs, readyToClaim, openPrState } from '../core/tools/task-claims.mjs';
 // the tools a fixture copies to check a ledger, with what they import; and every tool that reads one
@@ -53,81 +53,6 @@ const LEDGER_READERS = [
   ...LEDGER_CHECKS,
   ...['check-freshness.mjs', 'impact-map.mjs', 'maintenance.mjs', 'friction.mjs', 'reconcile-draft.mjs'],
 ];
-const sha = 'a'.repeat(40),
-  config = {
-    enabled: true,
-    layout: 'docs/work/layout.json',
-    records: 'docs/work/records',
-    tasks: 'docs/work/tasks',
-    profiles: 'docs/agents/model-profiles.json',
-    // F-140-T01 (deliberate change): built views became the default; most fixtures compare a committed ledger.
-    views: 'committed',
-    viewsReason: 'Fixture: these tests compare the committed ledger with the sources',
-  };
-function dir(t) {
-  const p = mkdtempSync(join(tmpdir(), 'harness work items '));
-  t.after(() => rmSync(p, { recursive: true, force: true }));
-  return p;
-}
-function json(path, value) {
-  mkdirSync(resolve(path, '..'), { recursive: true });
-  writeFileSync(path, JSON.stringify(value));
-}
-function fixture(t) {
-  const root = dir(t);
-  mkdirSync(join(root, 'docs'));
-  writeFileSync(
-    join(root, 'docs/BACKLOG.md'),
-    '# Work\n\n<!-- recap:start -->\nDerived\n<!-- recap:end -->\n\n## Bugs\n\n### B-001\n\nBug\n\n---\n\n## Features\n\n### F-001\n\nFeature\n\n---\n\n',
-  );
-  json(join(root, '.harness.json'), { workItems: config });
-  return root;
-}
-function task(id = 'F-001-T01') {
-  return {
-    version: 1,
-    id,
-    parent: 'F-001',
-    title: 'One bounded change',
-    goal: 'Implement an explicit outcome',
-    status: 'ready',
-    acceptance: ['Observable result'],
-    dependsOn: [],
-    resources: ['src/a.ts'],
-    capabilities: ['typescript'],
-    privacy: 'local-only',
-    validation: ['node --test named-fixture'],
-    escalation: ['Stop on contract ambiguity'],
-  };
-}
-// F-059: with feature plans every record has a step; the fixture bug gets a closed one.
-function bugStep(root) {
-  json(join(root, config.tasks, 'B-001-T01.json'), {
-    ...task('B-001-T01'),
-    parent: 'B-001',
-    status: 'closed',
-    effort: { size: 'small', estimate: 'done', basis: 'Fixture', reviewed: '2026-11-12', agentHours: 0 },
-  });
-  const record = join(root, config.records, 'B-001.md');
-  writeFileSync(
-    record,
-    readFileSync(record, 'utf8').replace('Bug', 'Bug\n\n<details>\n<summary>Evidence</summary>\n\nx\n\n</details>'),
-  );
-}
-function profiles(root) {
-  json(join(root, config.profiles), {
-    version: 1,
-    profiles: [
-      {
-        id: 'local-candidate',
-        model: 'unmeasured-local',
-        status: 'candidate',
-        capabilities: ['typescript'],
-        evidence: [],
-      },
-    ],
-  });
-}
 test('record migration is byte-preserving and separate edits regenerate one authoritative ledger', (t) => {
   const root = fixture(t),
     before = readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8');
@@ -2315,63 +2240,6 @@ test('F-095-T01: a step may wait on a step of another repository (repo:STEP-ID):
 });
 
 // F-091: work:close closes a record in one step.
-function closable(t, { status = 'implemented', recap = false } = {}) {
-  const root = fixture(t);
-  migrateLedger(root, config);
-  bugStep(root);
-  profiles(root);
-  writeFileSync(
-    join(root, config.records, 'F-001.md'),
-    [
-      '### F-001',
-      '',
-      '**Feature**',
-      '',
-      '| Signal | Priority | Status | Effort |',
-      '|:---:|---|---|---|',
-      '| 🟡 | 🔶 P2 | Implemented | 🟢 Small |',
-      '',
-      '💻 **→ Human action required: No**<br />Next: ship it.',
-      '',
-      '| | |',
-      '|---|---|',
-      '| **Issue** | Something. See [notes](../../reviews/x.md). |',
-      '| **Reproduce** | Steps. |',
-      '| **Check** | A check. |',
-      '',
-      '<details>',
-      '<summary>Next action, estimates and evidence</summary>',
-      '',
-      '**Next action / closure evidence:** Implemented.',
-      '',
-      '**Estimates:** Small. Not a measurement.',
-      '',
-      '| Field | Value |',
-      '|---|---|',
-      '| PR / evidence | #9 |',
-      '| Opened | 2026-11-20 |',
-      '| Verification | Pending: CI |',
-      '| Reviewed | 2026-11-20 |',
-      '',
-      '</details>',
-      '',
-      '---',
-      '',
-    ].join('\n'),
-  );
-  json(join(root, config.tasks, 'F-001-T01.json'), {
-    ...task(),
-    status,
-    effort: { size: 'small', estimate: '0.25 h', basis: 'Fixture.', reviewed: '2026-11-20', agentHours: 0.25 },
-  });
-  let archive =
-    '# Closed backlog — 2026\n\nClosed records.\n\n## Closed 2026-11-23\n\n### B-000\n\n**Old**\n\n💻 **→ Human action required: No**<br />Closed 2026-11-23: done.\n\n<details>\n<summary>E</summary>\n\n**Next action / closure evidence:** Closed 2026-11-23: done.\n\n</details>\n\n---\n';
-  if (recap) archive = archiveRecap(archive);
-  mkdirSync(join(root, 'docs/archive'), { recursive: true });
-  writeFileSync(join(root, 'docs/archive/backlog-2026.md'), archive);
-  writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
-  return root;
-}
 const closeOptions = { evidence: 'Merged in #9 with green CI', date: '2026-11-24', tagExists: () => true };
 
 test('F-091: close refuses open steps, a missing tag, a pending human action and bad input', async (t) => {
@@ -2406,6 +2274,39 @@ test('F-091: close refuses open steps, a missing tag, a pending human action and
   }
   writeFileSync(record, original);
   assert.ok(existsSync(record), 'a refused close changes nothing');
+});
+
+test('F-173-T41: close asks a bug for its test and a P1 for its review, with the form in the message', async (t) => {
+  const root = closable(t);
+  const bug = join(root, config.records, 'B-001.md');
+  const make = (priority) =>
+    writeFileSync(
+      bug,
+      readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
+        .replace('### F-001', '### B-001')
+        .replace('🔶 P2', priority),
+    );
+  json(join(root, config.tasks, 'B-001-T01.json'), {
+    ...task('B-001-T01'),
+    parent: 'B-001',
+    status: 'implemented',
+    effort: { size: 'small', estimate: '0.25 h', basis: 'Fixture.', reviewed: '2026-11-12', agentHours: 0.25 },
+  });
+  make('🔶 P2');
+  await assert.rejects(closeRecord(root, config, 'B-001', closeOptions), /Test: <path>.*No test: why/);
+  await assert.rejects(
+    closeRecord(root, config, 'B-001', { ...closeOptions, evidence: 'Merged in #9. Test: tools/absent.mjs' }),
+    /Test: <path>/,
+  );
+  make('🔶 P1');
+  await assert.rejects(
+    closeRecord(root, config, 'B-001', { ...closeOptions, evidence: 'Merged. No test: only the printer shows it' }),
+    /Review: ….*No review: why/,
+  );
+  await closeRecord(root, config, 'B-001', {
+    ...closeOptions,
+    evidence: 'Merged. No test: only the printer shows it. Review: fresh context, 2026-11-24',
+  });
 });
 
 test('F-091: close archives the record under its day, closes its steps and rebuilds the ledger', async (t) => {
@@ -2508,7 +2409,10 @@ test('F-091: a second close on the same day shares its heading and the weekly in
       .replace('🔶 P2', '🔶 P1'),
   );
   await closeRecord(root, config, 'F-001', closeOptions);
-  await closeRecord(root, config, 'B-001', closeOptions);
+  await closeRecord(root, config, 'B-001', {
+    ...closeOptions,
+    evidence: `${closeOptions.evidence}. No test: a fixture. Review: fresh context, 2026-11-24`,
+  });
   const archive = readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8');
   assert.equal(archive.match(/^## Closed 2026-11-24$/gm).length, 1);
   assert.match(archive, /\| ◻️ P1 \| Closed \|/);
@@ -2739,6 +2643,51 @@ test('B-175: with JSON records, a record ID is refused naming the step form unle
   assert.equal(f.calls.filter((x) => x[1] === 'commit' || x[1] === 'push').length, 0, 'nothing was written or pushed');
   const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
   assert.equal(step.prs?.length ?? 0, 0);
+});
+test('F-174-T17: a step ID names its step also when its record is still Markdown', (t) => {
+  const { root, planned } = markdownRecord(t);
+  migrateRecords(root, planned);
+  rmSync(join(root, config.records, 'F-001.json'));
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  const { changed } = nameRecordPr(root, c, ['F-001-T01'], 14, 'o/r');
+  assert.deepEqual(changed, [`${config.tasks}/F-001-T01.json`]);
+  assert.throws(() => nameRecordPr(root, c, ['F-001-T99'], 14, 'o/r'), /No step F-001-T99/);
+});
+test('F-174-T17: work:pr opens the PR of a step whose record is still Markdown, with the ledger built', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  const f = fakes(13);
+  const done = await openPr(root, c, ['F-001-T01'], ['--title', 'x'], f);
+  assert.equal(done.number, 13);
+  const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  assert.deepEqual(
+    step.prs.map((p) => p.pr),
+    [13],
+  );
+  assert.ok(
+    f.calls.some((x) => x[1] === 'push'),
+    'pushed',
+  );
+});
+test('F-174-T17: a ledger that cannot be built refuses work:pr before anything is written, and says what helps', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  migrateRecords(root, planned);
+  rmSync(join(root, config.records, 'F-001.json')); // the prose of a moved record without its fields
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  const step = join(root, config.tasks, 'F-001-T01.json'),
+    before = readFileSync(step, 'utf8');
+  const f = fakes(13);
+  await assert.rejects(openPr(root, c, ['F-001-T01'], [], f), (e) => {
+    assert.match(e.message, /nothing was written/i);
+    assert.match(e.message, /F-001\.json/);
+    assert.match(e.message, /work-items\.mjs migrate/);
+    return true;
+  });
+  assert.equal(readFileSync(step, 'utf8'), before);
+  assert.equal(f.calls.filter((x) => x[1] === 'commit' || x[1] === 'push').length, 0);
 });
 test('B-175: with JSON records, a step ID names the PR in that step only', (t) => {
   const { root, planned } = markdownRecord(t);
@@ -3954,61 +3903,6 @@ test("F-125-T03 review: a claim reads a JSON record's hold like the Markdown sta
 
 // F-125-T04: `work-items migrate` on a repository whose records are already files converts each Markdown record to its
 // JSON fields and prose; nothing written by a person is lost, derived values are dropped, and close reads both forms.
-function markdownRecord(t, { status = 'Open', next = 'from tasks.', rows = [], extra = '', cue = 'No' } = {}) {
-  const root = closable(t, { status: 'ready' });
-  const planned = { ...config, featurePlans: true };
-  json(join(root, '.harness.json'), { workItems: planned });
-  // The bug in the shared fixture, written out in full: its only step is closed, so it reads Implemented.
-  writeFileSync(
-    join(root, config.records, 'B-001.md'),
-    readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
-      .replace('### F-001', '### B-001')
-      .replace('**Feature**', '**An invented bug**')
-      .replace('| 🔶 P2 |', '| 🔹 P3 |'),
-  );
-  writeFileSync(
-    join(root, config.records, 'F-001.md'),
-    [
-      '### F-001',
-      '',
-      '**An invented feature | with a bar**',
-      '',
-      '| Signal | Priority | Status | Effort |',
-      '|:---:|---|---|---|',
-      `| 🔴 | 🔺 P1 | ${status} | 🟢 Small |`,
-      '',
-      `${cue === 'No' ? '💻' : '🧑'} **→ Human action required: ${cue}**<br />Next: ${next}`,
-      '',
-      '| | |',
-      '|---|---|',
-      '| **Issue** | Something \\| broken. See [notes](../../reviews/x.md). |',
-      '| **Reproduce** | Invented steps. |',
-      '| **Check** | An invented check. |',
-      '',
-      '<details>',
-      '<summary>Next action, estimates and evidence</summary>',
-      '',
-      '**Next action / closure evidence:** 2026-11-21: waiting on the invented vendor quote.',
-      '',
-      '**Estimates:** Small. Not a measurement.',
-      '',
-      '| Field | Value |',
-      '|---|---|',
-      '| PR / evidence | #9 |',
-      ...rows,
-      '| Opened | 2026-11-20 |',
-      '| Verification | Pending |',
-      '| Reviewed | 2026-11-22 |',
-      '',
-      '</details>',
-      extra,
-      '',
-      '---',
-      '',
-    ].join('\n'),
-  );
-  return { root, planned };
-}
 const recordJson = (root) => JSON.parse(readFileSync(join(root, config.records, 'F-001.json'), 'utf8'));
 const recordProse = (root) => readFileSync(join(root, config.records, 'F-001.md'), 'utf8');
 
@@ -4169,7 +4063,10 @@ test('F-125-T04: close archives a JSON record in the Markdown form and removes b
     effort: { size: 'small', estimate: '0 remaining', basis: 'Fixture.', reviewed: '2026-11-20', agentHours: 0 },
   });
   migrateRecords(root, planned);
-  await closeRecord(root, planned, 'F-001', closeOptions);
+  await closeRecord(root, planned, 'F-001', {
+    ...closeOptions,
+    evidence: `${closeOptions.evidence}. Review: fresh context, 2026-11-24`,
+  });
   assert.equal(existsSync(join(root, config.records, 'F-001.json')), false);
   assert.equal(existsSync(join(root, config.records, 'F-001.md')), false);
   const archive = readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8');
@@ -4493,7 +4390,10 @@ test('B-189-T03: close archives the note fragments with the record and removes t
   migrateRecords(root, planned);
   mkdirSync(join(root, 'docs/work/notes/F-001'), { recursive: true });
   writeFileSync(join(root, 'docs/work/notes/F-001/2026-11-22-fragment.md'), 'An invented fragment note.\n');
-  await closeRecord(root, planned, 'F-001', closeOptions);
+  await closeRecord(root, planned, 'F-001', {
+    ...closeOptions,
+    evidence: `${closeOptions.evidence}. Review: fresh context, 2026-11-24`,
+  });
   assert.equal(existsSync(join(root, 'docs/work/notes/F-001')), false);
   assert.match(
     readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8'),

@@ -12,14 +12,19 @@
     "a record that was already so on main is named as today and refuses nothing. Test: tools/test-last-step.mjs",
     "work:close closes the last step and its record in one command, --step <ID>, with one line of evidence. Test: tools/test-last-step.mjs",
     "Test: tools/test-last-step.mjs, committed failing first",
-    "2026-12-30, where it goes missing today: BACKLOG-RULES and feature-plans.md ask for it in words, the closing sweep of parallel-work-queues.md too, and check:work only warns. The pages for a reader, a queue and a closing sweep name the command; the rule's line in rules-enforced.json (nerv e59b0299) changes from open to enforced. After F-154-T02 the record closes in its place and this check stays the same. The two automatic closings: coordinator:B-056-T05 (done) and NERV's closing sweep (nerv:F-185)."
+    "2026-12-30, where it goes missing today: BACKLOG-RULES and feature-plans.md ask for it in words, the closing sweep of parallel-work-queues.md too, and check:work only warns. The pages for a reader, a queue and a closing sweep name the command; the rule's line in rules-enforced.json (nerv e59b0299) changes from open to enforced. After F-154-T02 the record closes in its place and this check stays the same. The two automatic closings: coordinator:B-056-T05 (done) and NERV's closing sweep (nerv:F-185).",
+    "2027-01-01, built in core/tools/work-items.mjs (lastStepMistakes, work:close --step); test failing first in 847bab51. The pages of NERV and its rules-enforced.json line are NERV's. Left: CI",
+    "2027-01-01, joined in 18.11.0 after an independent reading, whose findings are mended. check:work asks of both forms of a record, notices a step that is deleted, and a note that the branch adds holds on every later day; a bot that closes its step is only named. `--step` closes only a ready, agent's step with no work left. Not met yet: `check:rules` has refused the same branch since 18.4.0 and takes no note, so the third line above holds for check:work alone. To build: the same note counts in record-of-closed-steps (core/tools/instruction-records.mjs), which loosens a rule of today and so needs its decision written with it."
   ],
   "dependsOn": [],
   "resources": [
     "core/tools/work-items.mjs",
     "tools/work-items.mjs",
     "tools/test-last-step.mjs",
-    "core/docs/BACKLOG-RULES.md"
+    "core/docs/BACKLOG-RULES.md",
+    "core/tools/instruction-records.mjs",
+    "tools/instruction-records.mjs",
+    "core/docs/backlog/closure.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -33,16 +38,24 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 2
+    "estimate": "1 h left",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. No actual: not measured.",
+    "reviewed": "2027-01-01",
+    "agentHours": 1
   },
   "category": "code",
   "prs": [
     {
       "pr": 754,
       "note": "recorded"
+    },
+    {
+      "pr": 864,
+      "note": "opened by NERV from coding/f-173-t40-82238303"
+    },
+    {
+      "pr": 866,
+      "note": "joined in 18.11.0"
     }
   ],
   "areas": [

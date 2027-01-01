@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.10.0",
+  "version": "18.11.0",
   "protectedTags": "v*",
   "stacks": [
     "core"
@@ -54,6 +54,7 @@
     "tools/design-folders.mjs": "core/tools/design-folders.mjs",
     "tools/repair-lines.mjs": "core/tools/repair-lines.mjs",
     "tools/cut-lists.mjs": "core/tools/cut-lists.mjs",
+    "tools/merge-steps.mjs": "core/tools/merge-steps.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/check-switches.mjs": "core/tools/check-switches.mjs",
     "tools/tighter.mjs": "core/tools/tighter.mjs",
@@ -70,6 +71,7 @@
     "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
     "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
     "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
+    "tools/unknown-fields.mjs": "core/tools/unknown-fields.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/check-fast.mjs": "core/tools/check-fast.mjs",
     "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
@@ -92,6 +94,7 @@
     "tools/brief-rules.mjs": "core/tools/brief-rules.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
     "tools/overlap.mjs": "core/tools/overlap.mjs",
+    "tools/fact-twice.mjs": "core/tools/fact-twice.mjs",
     "tools/refused-work.mjs": "core/tools/refused-work.mjs",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",
