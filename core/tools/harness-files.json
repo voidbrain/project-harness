@@ -287,7 +287,7 @@
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",
     "core/tools/test-timing-reporter.mjs": "f667f4e7a41c03c5",
-    "core/tools/tighter.mjs": "ce064c8c923a80ac",
+    "core/tools/tighter.mjs": "212dbb6338ae7689",
     "core/tools/unknown-fields.mjs": "1ebf1d19d59a85d4",
     "core/tools/usage-launch.mjs": "f4e77eca2eedddad",
     "core/tools/verification.mjs": "a86aeae795cd2685",
