@@ -10,7 +10,8 @@
     "Pending, open, not done, later and none are already refused. The forms that are left are in the private note of the review; each has a case here, in neutral words, in the commit that refuses it",
     "Test: tools/test-review-line.mjs, committed failing first, with invented projects",
     "A job in a sandbox cannot read that note: a session that may read it does this step, or gives the job the forms",
-    "2027-01-01, built: a review line counts when it says on its own line that somebody read it, and a branch counts as a train only when the lander built it. Test: tools/test-review-line.mjs, committed failing first. An independent reading asked for changes; they are made, and nobody has read them again yet. Left: CI"
+    "2027-01-01, built: a review line counts when it says on its own line that somebody read it, and a branch counts as a train only when its commits have the shape of one. Test: tools/test-review-line.mjs, committed failing first. An independent reading asked for changes; they are made, and nobody has read them again yet.",
+    "2027-01-01, joined in 18.10.0 with what 18.9.0 brought. An independent reading of the whole is still to be done. Left: CI"
   ],
   "dependsOn": [],
   "resources": [

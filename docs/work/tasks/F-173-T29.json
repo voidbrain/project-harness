@@ -9,7 +9,8 @@
     "Each form in the private note of the independent review of pull request 750 has a test that fails without the repair, or the guard's page names it as a known limit, in neutral words",
     "Failing tests first; macOS, Linux and Windows",
     "Not for a job in a sandbox: the note is private and stands outside the repository. A session that may read it does it, or gives a job each form in neutral words",
-    "2027-01-01, built: heavy runs are seen in texts handed to a shell, behind a lock command, through variables and in programs; variables that skip the line in every way of setting them; linked installs through variables and in programs; an edit of a notebook and a commit in the shared main folder. A run keeps the machine at most an hour. Known limits stand in docs/apply/guard.md. Tests: tools/test-guard.mjs, tools/test-guard-primary.mjs, tools/test-heavy.mjs, committed failing first. An independent reading asked for changes; they are made, and nobody has read them again yet. Left: CI"
+    "2027-01-01, built: heavy runs are seen in texts handed to a shell, behind a lock command, through variables and in programs; variables that skip the line in every way of setting them; linked installs through variables and in programs; an edit of a notebook and a commit in the shared main folder. A run keeps the machine at most an hour. Known limits stand in docs/apply/guard.md. Tests: tools/test-guard.mjs, tools/test-guard-primary.mjs, tools/test-heavy.mjs, committed failing first. An independent reading asked for changes; they are made, and nobody has read them again yet.",
+    "2027-01-01, joined in 18.10.0 with what 18.9.0 brought. An independent reading of the whole is still to be done. Left: CI"
   ],
   "dependsOn": [
     "F-173-T26"
