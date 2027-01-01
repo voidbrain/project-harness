@@ -11,7 +11,7 @@
     "An upgrade of the harness alone, with no new version of Bricks, says plainly whether a lower count is asked of it, and why",
     "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
     "Test: tools/test-hand-built-parts.mjs, committed failing first, with invented projects; an independent reader approves it",
-    "2027-01-01, built: markup that is joined and drawn as often as before stays in the count, two equal rules made one are no new rule, and the check says why an upgrade of the harness alone is asked for a lower count. Test: tools/test-hand-built-parts.mjs, committed failing first. Nobody else has read it yet. Left: CI"
+    "2027-01-01, built: markup that is joined and drawn as often as before stays in the count, two equal rules made one are no new rule, and the check says why an upgrade of the harness alone is asked for a lower count. Test: tools/test-hand-built-parts.mjs, committed failing first. An independent reading asked for changes; they are made, and nobody has read them again yet. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -20,7 +20,8 @@
     "angular/tools/hand-built.mjs",
     "core/tools/check-freshness.mjs",
     "tools/check-freshness.mjs",
-    "docs/apply/reconcile.md"
+    "docs/apply/reconcile.md",
+    "docs/apply/upgrades/18-10.md"
   ],
   "capabilities": [
     "bounded-edit"

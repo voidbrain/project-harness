@@ -9,7 +9,7 @@
     "An answer \"by: check\" whose tool is there but has no settings or no test that calls it in the project is open, and names the step that will switch it on; seen with the page check in Clay and Blueprints",
     "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
     "Test: tools/test-rules-enforced.mjs, committed failing first, with invented projects; an independent reader approves it",
-    "2027-01-01, built: an answer \"by: check\" whose tool looks at nothing in the project is open, and asks for the step that switches it on. Tests: tools/test-rules-enforced.mjs, tools/test-procedures.mjs, committed failing first; one expectation of the second named a wrong line number and was corrected in a commit of its own. Nobody else has read it yet. Left: CI"
+    "2027-01-01, built: an answer \"by: check\" whose tool looks at nothing in the project is open, and asks for the step that switches it on. Tests: tools/test-rules-enforced.mjs, tools/test-procedures.mjs, committed failing first; one expectation of the second named a wrong line number and was corrected in a commit of its own. An independent reading asked for changes; they are made, and nobody has read them again yet. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
