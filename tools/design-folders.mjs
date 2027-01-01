@@ -1,13 +1,15 @@
 // F-173-T92: a design page stands in the folder of its subject, docs/design/<subject>/, never loose in docs/design.
 // `designSubjects` in .harness.json, when set, is the list of subject folders allowed. A folder that no record or page
 // names is already counted by mock-named (instruction-records.mjs). Run by check-instructions.mjs: it refuses what a
-// branch adds, so nothing standing today is judged.
+// branch adds, so nothing standing today is judged, also under another name. The page that lists the folder stays there.
 export const DESIGN = [
   {
     name: 'design-folders',
+    asks: ['32a35a67'],
     find: (here) => {
       const found = here
-        .is('A', /^docs\/design\/[^/]+$/)
+        .is('A', /^docs\/design\/(?!(?:README|index)\.\w+$)[^/]+$/i)
+        .filter((f) => !/^docs\/design\/[^/]+$/.test(here.moved?.get(f) ?? ''))
         .map((f) => [f, 'put it in the folder of its subject: docs/design/<subject>/']);
       const subjects = here.stamp.designSubjects;
       if (subjects === undefined) return found;

@@ -108,8 +108,10 @@ export const recordsReader = (list) => (pr) => {
 const NOTE = /^docs\/work\/notes\/[\w-]+\/[\w-]+\.md$/;
 const TASK = /^docs\/work\/tasks\/[\w-]+\.json$/;
 const PLAN = /^docs\/work\/records\/[\w-]+\.json$/;
-// a quotation, or words about the owner: what somebody said is never taken unchecked (an apostrophe in a word is none)
-const SAID = /["“”„‟«»‹›「」『』＂]|(?<![\p{L}\p{N}])['‘’‚‛]|['‘’‛](?![\p{L}\p{N}])|owner|human|priority/iu;
+// a quotation, words about the owner, or a decision somebody took: never taken unchecked (an apostrophe in a word is no
+// quotation)
+const SAID =
+  /["“”„‟«»‹›「」『』＂]|(?<![\p{L}\p{N}])['‘’‚‛]|['‘’‛](?![\p{L}\p{N}])|owner|human|priority|decid|decision|approv|agree|permission|consent|\b(?:cho(?:se|sen|ice)|accepted|said)\b/iu;
 const words = (v) => typeof v === 'string' && !SAID.test(v);
 const day = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const number = (v) => Number.isSafeInteger(v) && v > 0;

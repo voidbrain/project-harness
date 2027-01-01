@@ -18,16 +18,27 @@ const DO =
 const PICTURE = /\b(?:approved|mock)\b[^\n]*?([^\s`'"‘’“”()[\]<>]+\.(?:png|jpe?g|webp|gif|svg))\b/i;
 /** A line where each Markdown link is its target: its text may be the file name alone. */
 const targets = (line) => line.replace(/\[[^\]]*\]\(\s*<?([^\s)>]+)[^)]*\)/g, ' $1 ');
-/** Does the step `id` wait on what the line names: its id stands in the line, or its title holds each word of the thing. */
+/** Does the step `id` wait on what the line names: its id stands in the line, or its title holds each word of the thing.
+ * A step of another repository has no title here, and a thing without a name ("it") fits any: both are taken. */
 function waitsOn(id, thing, line, tasks) {
-  if (line.includes(id)) return true;
+  if (line.includes(id.split(':').at(-1))) return true;
   const title = (tasks ?? []).find((s) => s.id === id)?.title?.toLowerCase();
   const words = thing
     .toLowerCase()
     .split(/\W+/)
     .filter((w) => w.length > 3);
-  return !!title && words.length > 0 && words.every((w) => title.includes(w));
+  return !title || words.every((w) => title.includes(w));
 }
+const QUOTED = /"[^"]*"|“[^”]*”/g;
+const TO_OWNER = /\b(?:owner question|question (?:to|for) the owner|ask(?:s|ed|ing)? the owner)\b[^.?!"“]*$/i;
+/** Does a line ask the owner something: a sentence with the owner in it that is a question. The owner's own words, in
+ * quotation marks, are none; a quotation that a question to the owner opens is one. */
+const asksOwner = (line) =>
+  line
+    .replace(QUOTED, (q, at) => (TO_OWNER.test(line.slice(0, at)) ? q : ' '))
+    .split(/(?<=[.?!])\s+/)
+    .some((s) => /\bowner\b/i.test(s) && /\?/.test(s));
+const ANSWERED = /\bowner\b.*?\b(?:answer(?:ed|s)|said|says|decided|chose|approved|confirmed)\b/i;
 export function finishedStepMistakes(t, ctx = {}) {
   const found = [];
   const lines = (t.acceptance ?? []).filter((a) => /^\d{4}-\d{2}-\d{2}\b/.test(a));
@@ -38,7 +49,8 @@ export function finishedStepMistakes(t, ctx = {}) {
   // F-173-T84: a question to the owner (open steps too) needs both fields, or a step of its own that asks it.
   const asks = (s) => s.effort?.ownerKind && s.ownerLink;
   const askedElsewhere = (ctx.tasks ?? []).some((s) => s.id !== t.id && s.parent === t.parent && asks(s));
-  if (lines.some((l) => /\bowner\b/i.test(l) && /\?/.test(l)) && !asks(t) && !askedElsewhere)
+  const settled = (i) => lines.slice(i + 1).some((l) => ANSWERED.test(l) && !asksOwner(l));
+  if (lines.some((l, i) => asksOwner(l) && !settled(i)) && !asks(t) && !askedElsewhere)
     found.push(
       `${t.id}: asks the owner a question in prose: give the step effort.ownerKind and ownerLink, or a step of its own`,
     );
@@ -55,7 +67,7 @@ export function finishedStepMistakes(t, ctx = {}) {
       found.push(`${t.id}: implemented with 0 agent hours and work left: ${DO}`);
   }
   for (const line of lines) {
-    const once = /\bonce ([^.;"]+?) (?:ships|is shipped)\b/i.exec(line)?.[1];
+    const once = /\bonce ([^.,;"]+?) (?:ships|is shipped)\b/i.exec(line)?.[1];
     if (once && !(t.dependsOn ?? []).some((id) => waitsOn(id, once, line, ctx.tasks)))
       found.push(`${t.id}: says it uses something once that ships, and no step waits on it in dependsOn`);
     const picture = PICTURE.exec(targets(line))?.[1];

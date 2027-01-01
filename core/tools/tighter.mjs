@@ -261,9 +261,12 @@ export function stopsLanders(root) {
   return problem ? [`.harness.json: ${problem}: on main it stops every lander`] : [];
 }
 
+// a step that runs when the tests pass and when they fail
+const ALSO_RED =
+  /^\s*(?:- )?if:.*(?:\balways\(\)|!\s*cancelled\(\)|\bsuccess\(\).*\bfailure\(\)|\bfailure\(\).*\bsuccess\(\))/m;
 /**
  * F-174-T19: a job of ci.yml that runs tests looks after them (tools/nothing-left.mjs), in a step after the last one
- * that runs them, which also runs when they fail. A project whose CI runs no tests is not asked.
+ * that runs them, which runs when they pass and when they fail. A project whose CI runs no tests is not asked.
  */
 export function withoutLook(root) {
   const file = join(root, '.github/workflows/ci.yml');
@@ -285,9 +288,7 @@ export function withoutLook(root) {
     const last = steps.findLastIndex((s) =>
       /\brun:[\s\S]*\b(?:npm (?:run(?:-script)? )?test|ng test)(?![\w-])/.test(s),
     );
-    const looks = steps
-      .slice(last + 1)
-      .some((s) => /\bnode tools\/nothing-left\.mjs\b/.test(s) && /^\s*(?:- )?if:.*(?:always|failure)\(\)/m.test(s));
+    const looks = steps.slice(last + 1).some((s) => /\bnode tools\/nothing-left\.mjs\b/.test(s) && ALSO_RED.test(s));
     if (last >= 0 && !looks)
       problems.push(
         '.github/workflows/ci.yml runs tests and no look after them: add, after the last test step, "- name: Nothing of the tests is left", "if: always()" and "run: node tools/nothing-left.mjs ." (F-174-T19)',

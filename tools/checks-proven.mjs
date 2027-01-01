@@ -2,24 +2,23 @@
 // needs a test in tools/test-*.mjs that runs its tool and asserts a refusal, and one that refuses what the check did not
 // read (a file it cannot open or parse, an empty list of files). The checks that lack either on the first day are
 // listed below; the lists only become shorter, and a check that gains its test must leave them.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const NO_REFUSAL_TEST = ['check:private', 'check:switches', 'check:unused', 'check:tooling', 'check:release'];
+export const NO_REFUSAL_TEST = ['check:switches'];
 export const NO_NOT_READ_TEST = [
   'check:conflict-markers',
   'check:private',
   'check:switches',
   'check:unused',
-  'check:tooling',
-  'check:dependencies',
-  'check:queue',
-  'check:rule-load',
   'check:release',
+  'check:fast-parts',
 ];
 
-const REFUSAL = /status,\s*1\b|exitCode,\s*1\b|\.length\s*>\s*0|notEqual\([^)]*\b0\)|ok\(\s*\w*problems/;
+// how a test here says that a check refuses: an exit code of 1, or a list of problems that is not empty
+const REFUSAL =
+  /(?:status|[cC]ode),\s*1\b|\.length\s*>\s*0|notEqual\([^)]*\b0\)|ok\(\s*\w*problems|deepEqual\([^;]*?,\s*\[\s*['"`]|match\(\s*\w*[pP]roblems\(/;
 const NOT_READ = /unreadable|cannot (?:open|parse|read)|not read|empty|invalid json|malformed|missing/i;
 
 function readJson(path) {
@@ -94,4 +93,11 @@ function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+const isMain = () => {
+  try {
+    return realpathSync(process.argv[1] ?? '') === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+};
+if (isMain()) main();

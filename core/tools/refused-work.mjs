@@ -8,8 +8,10 @@ import { join } from 'node:path';
 
 const FOLDER = 'docs/work/refused';
 const CHECK = /^[a-z0-9]+(?:[:.-][a-z0-9]+)*$/;
-// an absolute path (POSIX, home or Windows drive): a refusal names no place outside the repository
-const OUTSIDE = /(?:^|[\s"'(=])(?:\/[\w.-]+\/|~\/|[A-Za-z]:[\\/])/;
+// a folder of the machine (POSIX, home or Windows drive), or one above the repository: a refusal names no place outside
+// the repository. A route of the program (/api/items/) is none
+const OUTSIDE =
+  /(?:^|[\s"'(=`])(?:\/(?:Users|home|root|tmp|private|var|etc|opt|srv|mnt|media|usr|Volumes|Library|Applications)\/|~[\\/]|\.\.[\\/]|[A-Za-z]:[\\/])/;
 const read = (file) => {
   try {
     return JSON.parse(readFileSync(file, 'utf8'));
