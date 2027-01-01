@@ -1,5 +1,5 @@
 {
-  "version": "18.6.1",
+  "version": "18.7.0",
   "open": 0,
   "safety": [
     "c0b32c36",
@@ -294,6 +294,11 @@
     },
     "fbe08f56": {
       "rule": "The settings are `pageCheck` in `.harness.json`, never a changed copy; `check:rules`",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
+    },
+    "859b6b2c": {
+      "rule": "- A step of a queue job (code, docs, research, or none named yet) is at most `rules.stepHours.limit` agent hou",
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },

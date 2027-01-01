@@ -101,7 +101,56 @@ function deadLinks(here, file) {
     });
 }
 
+// F-173-T54: a step of a queue job (code, docs, research, or no category yet) that is open and larger than the limit
+const JOB_KINDS = ['code', 'docs', 'research'];
+const LIST = 'docs/instruction-counts.json';
+const stepHours = (here) => (Number.isFinite(here.stamp.rules?.stepHours?.limit) ? here.stamp.rules.stepHours : null);
+const tooLarge = (t, limit) =>
+  OPEN.includes(t.status) && (!t.category || JOB_KINDS.includes(t.category)) && (t.effort?.agentHours ?? 0) > limit;
+
 export const RECORDS = [
+  {
+    name: 'step-hours',
+    asks: ['859b6b2c'],
+    counted: true,
+    find: (here) => {
+      const setting = stepHours(here);
+      if (!setting) return null;
+      return here.tasks
+        .filter((t) => tooLarge(t, setting.limit))
+        .map((t) => {
+          const n = t.effort.agentHours;
+          return [
+            t.file,
+            `${t.id} has ${n} h, over the ${setting.limit} h a queue job finishes: split it with npm run new -- step <record> … once for each part, the first part under this ID with fewer hours`,
+            n,
+          ];
+        });
+    },
+  },
+  {
+    name: 'step-hours-list',
+    asks: [],
+    find: (here) => {
+      const setting = stepHours(here);
+      if (!setting)
+        return here.stamp.rules?.stepHours
+          ? [['.harness.json', 'rules.stepHours.limit is no number, so no step is looked at']]
+          : null;
+      const listed = Object.keys(here.parse(here.read(LIST))?.['step-hours'] ?? {});
+      return [
+        ...(setting.measure
+          ? []
+          : [['.harness.json', 'rules.stepHours has a limit and no measure: write beside it what the limit rests on']]),
+        ...listed
+          .filter((f) => !here.tasks.some((t) => t.file === f && tooLarge(t, setting.limit)))
+          .map((f) => [
+            LIST,
+            `${f} excuses nothing: it is not over ${setting.limit} h any more; node tools/check-instructions.mjs --write`,
+          ]),
+      ];
+    },
+  },
   {
     name: 'record-kept',
     asks: ['6a051dce', 'd0f6d97e'],

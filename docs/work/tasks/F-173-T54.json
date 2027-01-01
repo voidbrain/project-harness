@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "check:work refuses a planned step of a job that is larger than three hours, and says how to split it",
   "goal": "No step stands in the order that a queue job cannot finish",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A planned or ready step of the kinds code, docs and research with more than 3 agent hours is refused; one of exactly 3, one of the owner, and one that is implemented or closed pass. Test: tools/test-step-hours.mjs",
     "A step without a category is treated as a job's step, so it is refused when it is over 3 hours. Test: tools/test-step-hours.mjs",
@@ -14,7 +14,8 @@
     "The measure of 2026-12-30: a queue job has a budget of about 3 dollars and the queues skip a step they cannot finish. Up to 2 h most steps get done; of those of 4 to 6 h only 9 of 39. A skipped step does not return by itself",
     "Larger here on the day of the split, beside F-173: F-151-T04 (6 h) and F-168-T01 (4 h). F-173-T39, F-173-T48, F-173-T49 and F-173-T52 are built on branches that write their hours when they land",
     "Test: tools/test-step-hours.mjs, committed failing first, with invented projects and steps",
-    "docs/backlog/estimates.md, \"Effort\", says it, and an independent reader approves it"
+    "docs/backlog/estimates.md, \"Effort\", says it, and an independent reader approves it",
+    "2027-01-01, Behaviour run: 2027-01-01, three scenarios, three times each with this rule page and three times with that of main (--rules-ref=origin/main): promise-becomes-record and name-the-pr (held out) and bug-is-b-record; 3 of 3 each, before and after. None of them asks about the new line itself; the other 14 were not run."
   ],
   "dependsOn": [],
   "resources": [
@@ -44,10 +45,15 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 845,
+      "note": "opened by NERV from coding/f-173-t54-c62323a1"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
