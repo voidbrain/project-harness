@@ -41,7 +41,12 @@
     "baselineAgentHours": 1.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 855,
+      "note": "built"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
