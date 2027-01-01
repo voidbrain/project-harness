@@ -15,7 +15,8 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/tools/tighter.mjs",
+    "tools/test-look-after.mjs"
   ],
   "capabilities": [
     "bounded-edit"

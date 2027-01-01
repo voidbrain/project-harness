@@ -13,7 +13,8 @@
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "core/tools/instruction-code.mjs",
+    "tools/test-lost-errors.mjs"
   ],
   "capabilities": [
     "bounded-edit"
