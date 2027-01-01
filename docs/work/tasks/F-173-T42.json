@@ -59,6 +59,10 @@
     {
       "pr": 843,
       "note": "waits for F-174-T21"
+    },
+    {
+      "pr": 866,
+      "note": "joined in 18.11.0"
     }
   ],
   "areas": [
