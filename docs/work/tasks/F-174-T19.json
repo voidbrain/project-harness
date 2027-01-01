@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "The template looks for what a test run left, and a check names a project that does not",
   "goal": "Every project that takes the next harness version looks after its own test run",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "core/.github/workflows/ci.yml runs `node tools/nothing-left.mjs .` after the tests, also when they fail",
     "A check that every project already runs in CI fails when the CI has a step with tests and no such look after it, and says which line to add. A project without tests is not asked",
@@ -36,7 +36,7 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
     "reviewed": "2026-12-31",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "areas": [
@@ -46,6 +46,10 @@
     {
       "pr": 843,
       "note": "recorded"
+    },
+    {
+      "pr": 847,
+      "note": "opened by NERV from coding/f-174-t19-940fe91e"
     }
   ]
 }

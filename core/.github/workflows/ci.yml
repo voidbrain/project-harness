@@ -161,6 +161,11 @@ jobs:
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm test --if-present
 
+      # F-174-T19: what the tests left (a server, a browser, a folder), also when they failed; check:rules asks for this step.
+      - name: Nothing of the tests is left
+        if: always()
+        run: node tools/nothing-left.mjs .
+
       - name: Build
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run build --if-present

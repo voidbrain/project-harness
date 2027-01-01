@@ -167,6 +167,11 @@ jobs:
         # every source file is included, so a file no test runs shows at 0 % instead of being left out
         run: npx ng test --watch=false --coverage --coverage-reporters=json-summary --coverage-include='src/**/*.ts' --coverage-exclude='**/*.spec.ts'
 
+      # F-174-T19: what the tests left (a server, a browser, a folder), also when they failed; check:rules asks for this step.
+      - name: Nothing of the tests is left
+        if: always()
+        run: node tools/nothing-left.mjs .
+
       - name: Code coverage table (optional enforcement)
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: node tools/coverage-table.mjs --check --github

@@ -108,6 +108,7 @@ jobs:
         run: npm run test:tools
 
       - name: Nothing of the tests is left (F-173-T68)
+        if: always()
         run: node tools/nothing-left.mjs .
 
       - name: The tests run no less of the tools than before (F-173)
