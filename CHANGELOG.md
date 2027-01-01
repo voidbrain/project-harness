@@ -6,7 +6,18 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.11.0, 2027-01-01
 
-- **HEADLINE** (F-174). SUMMARY
+Eight steps and two records in one release: a record is closed with its proof, and the same fact no longer stands in two pages. Every project copies the changed files and three new ones and adds one script and one CI step ([upgrade notes](docs/apply/upgrades/18-11.md)).
+
+- **`npm run work:close` asks for the proof at once** (F-173-T41): a bug's test and a P1's review, or why there is none, in `--evidence`. `check:rules` asked for them only afterwards. Every `Test:` and `Review:` line is read, so a title such as "Flaky browser test: …" hides nothing, and an answer that is put off stays one.
+- **The last open step of a record** (built for F-173-T40, which stays open): a branch that closes or deletes it also closes the record, adds the step that is left, or says in a note that the record stays open and who decides. `check:work` asks that now, for a record that is still Markdown too, and `work:close --step` closes both at once. `check:rules` has refused the same branch since 18.4.0 and does not take the note yet.
+- **The same fact in two pages** (F-173-T78): the new `check:facts` names a sentence of twelve words or more that stands in two of `AGENTS.md` and `docs/agents/*.md`. A count written down for today's doubles may only fall.
+- **A shared test for misspelt input** (F-173-T74): `tools/unknown-fields.mjs` proves that a tool or a route refuses a field it does not know, and names it.
+- **A relative path in `guard.repositories` starts at the project's main checkout** (F-174-T07), so it means the same folder in each worktree. One that opens the folder above all projects is refused, and the guard says so.
+- **The weekly run on another day may prepare first** (F-174-T16): `otherDay.setup`, one command. When it fails, it reads "Setup failed" and is no finding.
+- **`npm run work:pr` names a step whose record is still Markdown** (F-174-T17). Where the ledger cannot be built it refuses before it writes anything, and says what helps.
+- **A pull request that more than five steps name is logged once** (F-155-T08), in the reconciliation log and not in each step; the three readers of that log accept it. Restart a running lander.
+- Not in this release: the search for earlier cases of a fault (F-173-T56) and the check of named settings (F-173-T80). Their drafts did not do what the steps ask, and the second made an existing check weaker. Three small faults of 18.10.0 are planned as F-174-T26 to T28.
+- Tried on 12 projects before the release; 11 were read, and nothing is known of the one that changed meanwhile. Compared with the same trial of 18.10.0, which read ten of these 11, this release adds three lines of `check:rules` in each of the ten: `check:facts` is not switched on yet, and two pages have a reworded paragraph (points 4 and 9 of the upgrade notes). The eleventh changed during the trial of 18.10.0; it has these three lines too, and which of its others are new is not known. `check:facts` passes on all 11 with no double. The trial starts no lander, no weekly run and no `reconcile-draft`: those rest on their tests.
 
 ## 18.10.0, 2027-01-01
 
