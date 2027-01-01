@@ -1,0 +1,1 @@
+F-173-T63 left: the maintenance review of docs/agents/parallel-work-landing.md is not recorded (node tools/maintenance.mjs review reads the primary checkout's friction log, which a job's sandbox cannot open), and an independent reader has not approved the landing page. Release 18.8.0 is prepared, not tagged.

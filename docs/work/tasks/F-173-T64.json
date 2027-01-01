@@ -9,7 +9,9 @@
     "a job that failed only on its time, with every test passed, runs again alone once; it does not split or restart the train. A second time-out names the job as a finding and the train is split as today. Test: tools/test-one-train.mjs",
     "a test that failed is never run again to make it green; the train is split as today. Test: tools/test-one-train.mjs",
     "The page for landing says it; an independent reader approves it",
-    "Not at the same time as F-173-T45, F-173-T62 and F-173-T63: they change the same tool and the same test file. The order between them is free"
+    "Not at the same time as F-173-T45, F-173-T62 and F-173-T63: they change the same tool and the same test file. The order between them is free",
+    "2027-01-01, a first build (#850, branch coding/f-173-t64-e5c0c67e) was not taken. Measured on GitHub: a job past its own timeout-minutes ends as `cancelled`, with a runner and a cancelled step, and only its annotation \"The job has exceeded the maximum execution time\" tells it from a job somebody stopped; a step past its timeout-minutes ends as `failure`. That build looked for `failure`, so it would never have rerun anything; its invented GitHub said otherwise",
+    "Its reader also found: a test that failed and then hung looks like a time-out from the steps alone, so the job's log or its test report must show that no test failed, or the job is not rerun; the words of the second failure must come from the second job; a gate that fails because of the timed-out job, and siblings a matrix cancelled, count with it. The test for \"a failed test is never rerun\" needs a job with a failed and a cancelled step"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,7 +39,16 @@
     "agentHours": 1.25
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 850,
+      "note": "a first build, not taken"
+    },
+    {
+      "pr": 852,
+      "note": "what was measured"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

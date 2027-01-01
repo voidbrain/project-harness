@@ -110,7 +110,8 @@
 // changed path matches RECORDS_ONLY; a rename counts its old and new path) land as their own train first, then
 // the code PRs as theirs, never mixed: a records PR never waits for or fails with a code train. A PR whose changed files
 // cannot be read counts as code. F-173-T45, F-173-T62: what landing-service.mjs lists joins before its own checks have
-// passed, and "#<PR> stands: …" says where each PR is, one line whenever that changes.
+// passed, and "#<PR> stands: …" says where each PR is, one line whenever that changes. F-173-T63: while GitHub holds more
+// queued runs than lander.queueLimit, one train takes both kinds, up to 30 PRs, past N.
 //
 // F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
 // lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
@@ -628,7 +629,7 @@ const queued = new Set(),
 const trainHeads = isWatch ? Object.entries(JSON.parse(process.env.MERGE_WHEN_GREEN_TRAIN || '{}')) : [];
 const trainUnchecked = isWatch ? JSON.parse(process.env.MERGE_WHEN_GREEN_UNCHECKED || '{}') : {};
 const repo = `${repoOwner}/${repoName}`;
-const { queueOf, takeOut } = mergeQueue({ gh, owner: repoOwner, name: repoName });
+const { queueOf, takeOut, busy } = mergeQueue({ gh, owner: repoOwner, name: repoName });
 /** How many commits of the base branch the inspected head lacks, and the base branch's head it compared with; throws
  *  when GitHub does not answer. */
 const behindBy = (base, head) => {
@@ -760,7 +761,7 @@ const tidy = async (pr, head) => {
   }
 };
 /** The ready PRs as trains: the records-only ones first, then the code ones; each keeps the queue order. */
-const byKind = async (ready) => {
+const byKind = async (ready, together = false) => {
   const base = ready[0].baseRefName;
   await patient('git fetch', () =>
     run('.', 'git', 'fetch', '-q', 'origin', base, ...ready.map((m) => `pull/${m.n}/head`)),
@@ -775,7 +776,7 @@ const byKind = async (ready) => {
       return false; // files that cannot be read: code
     }
   };
-  const records = ready.filter(recordsOnly);
+  const records = together ? [] : ready.filter(recordsOnly); // F-173-T63: a busy GitHub gets one train of every kind
   return [records, ready.filter((m) => !records.includes(m))].filter((t) => t.length);
 };
 /** B-206: the exit of a watch whose PR needs a full run before it may merge. */
@@ -1298,7 +1299,9 @@ if (trainSize) {
           else if (why.startsWith('a check failed')) back(3);
         } else ready.push({ ...p, n, unchecked: !green });
       }
-      const next = await nextTrain(ready, trainSize, { records, refusals });
+      // F-173-T63: asked once a round; at most 30, as a train's title names every member and GitHub cuts titles at 256
+      const crowded = busy();
+      const next = await nextTrain(ready, crowded ? 30 : trainSize, { records, refusals });
       ready.splice(0, ready.length, ...next.ready);
       for (const p of next.wait) waitFor(p.n, p.headRefOid);
       for (const p of next.later) {
@@ -1390,7 +1393,7 @@ if (trainSize) {
       const own = inCheckout ? ready.filter((p) => p.isCrossRepository === false) : [],
         alone = ready.filter((p) => !own.includes(p));
       if (inCheckout) for (const p of alone) say(`#${p.n}: ${FORK}; it lands alone, on its own checks`);
-      const trains = [...(own.length ? await byKind(own) : []), ...alone.map((p) => [p])];
+      const trains = [...(own.length ? await byKind(own, crowded) : []), ...alone.map((p) => [p])];
       for (const [k, members] of trains.entries()) {
         // review of #458: in a checkout every train, one PR included, stops on a leftover train branch that shares a
         // member (it may be another lander's live train); outside one there is no checkout to look from, as with --one
