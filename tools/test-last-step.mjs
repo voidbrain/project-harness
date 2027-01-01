@@ -156,6 +156,21 @@ test('check:work refuses the branch that closes the last step, and takes a note 
   assert.doesNotThrow(() => checkWorkItems(root));
 });
 
+test('a bot that closes a step on its green merge may change nothing else: its branch is not refused, the record is named', (t) => {
+  const { root, config, write, put, commit } = branch(t);
+  put('closed');
+  const file = 'docs/work/tasks/F-001-T01.json';
+  const step = JSON.parse(readFileSync(join(root, file), 'utf8'));
+  write(file, { ...step, acceptance: [...step.acceptance, '2026-12-30: closed by NERV (closing sweep).'] });
+  write('docs/BACKLOG.md', renderLedger(root, config));
+  commit();
+  assert.deepEqual(checkWorkItems(root).allStepsClosed, ['F-001']);
+});
+
+test('the refusal says what check:rules asks too: a note alone does not satisfy it', () => {
+  assert.match(ask().join(), /check:rules takes no note/);
+});
+
 /** The project with F-001 as a record that work:close may close (its human action is "No"). */
 function closable(t) {
   const made = project(t, { withGit: false, json: false });
