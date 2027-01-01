@@ -4345,16 +4345,18 @@ test('B-215-T03: check-conventions follows export type { X } without from, an im
   const r = run(dir, 'check-conventions.mjs');
   assert.equal(r.code, 1, r.out);
   const two = '2 pages \\(src/app/a\\.ts, src/app/b\\.ts\\)';
-  for (const [file, line, name] of [
-    ['barrel', 5, 'Alpha'],
-    ['beta', 1, 'Beta'],
-    ['gamma', 1, 'Gamma'],
-    ['delta', 1, 'Delta'],
-    ['epsilon', 1, 'Epsilon'],
-    ['zeta', 1, 'Zeta'],
-    ['barrel', 6, 'Lost'],
+  // the barrel imports Beta and Gamma itself, so it is a third page for them
+  const three = '3 pages \\(src/app/a\\.ts, src/app/b\\.ts, src/core/barrel\\.ts\\)';
+  for (const [file, line, name, pages] of [
+    ['barrel', 5, 'Alpha', two],
+    ['beta', 1, 'Beta', three],
+    ['gamma', 1, 'Gamma', three],
+    ['delta', 1, 'Delta', two],
+    ['epsilon', 1, 'Epsilon', two],
+    ['zeta', 1, 'Zeta', two],
+    ['barrel', 6, 'Lost', two],
   ])
-    assert.match(r.out, new RegExp(`src/core/${file}\\.ts:${line}: ${name} is imported by ${two}`), r.out);
+    assert.match(r.out, new RegExp(`src/core/${file}\\.ts:${line}: ${name} is imported by ${pages}`), r.out);
   assert.doesNotMatch(r.out, /\brun is imported/);
 });
 

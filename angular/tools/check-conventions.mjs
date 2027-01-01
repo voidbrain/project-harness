@@ -457,7 +457,60 @@ if (existsSync(registry)) {
               .split(/\s+as\s+/);
             if (exported === name && IDENT.test(local)) {
               const found = declared(target, local, seen);
-              if (found) return found;
+              if (found) return found.name === 'default' ? { ...found, name: exported } : found;
+            }
+          }
+        }
+        // B-215-T03: `export { default as X } from` reaches the module's default export: a type, interface or class
+        // declared there, or named below (`export default Name;`)
+        if (name === 'default') {
+          const def = code.match(new RegExp(`^\\s*export\\s+default\\s+${KIND}(?=[\\s{])`, 'm'));
+          if (def) return { file, name, index: def.index + def[0].indexOf('export') };
+          const ref = code.match(/^\s*export\s+default\s+(\w+)\s*;?\s*$/m)?.[1];
+          const at =
+            ref &&
+            code.match(
+              new RegExp(
+                `^\\s*(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${ref}\\b`,
+                'm',
+              ),
+            );
+          if (at) return { file, name, index: at.index + at[0].search(/\S/) };
+        }
+        // B-215-T03: a name of a local `export [type] { X [as Y] }` list is declared above in the file, or imported
+        // first (`import [type] { X [as L] } from`, or a default import): follow it; an import that cannot be
+        // followed names the barrel
+        for (const m of code.matchAll(/^\s*export\s+(?:type\s+)?\{([^}]*)\}(?!\s*from)/gm)) {
+          for (const item of m[1].split(',')) {
+            const [local, exported = local] = item
+              .trim()
+              .replace(/^type\s+/, '')
+              .split(/\s+as\s+/);
+            if (exported !== name || !IDENT.test(local)) continue;
+            const at = code.match(
+              new RegExp(
+                `^\\s*(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${local.replace(/\$/g, '\\$')}(?![\\w$])`,
+                'm',
+              ),
+            );
+            if (at) return { file, name: local, index: at.index + at[0].search(/\S/) };
+            for (const imp of code.matchAll(
+              /^\s*import\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"](\.[^'"]*)['"]/gm,
+            )) {
+              const braces = (imp[1].match(/\{([^}]*)\}/)?.[1] ?? '').split(',').map((n) =>
+                n
+                  .trim()
+                  .replace(/^type\s+/, '')
+                  .split(/\s+as\s+/),
+              );
+              const original = braces.find(([n, alias = n]) => alias === local)?.[0];
+              const viaDefault = imp[1].replace(/\{[^}]*\}/, '').replace(/[\s,]/g, '') === local;
+              if (!viaDefault && !original) continue;
+              const target = resolveImport(file, imp[2]);
+              if (!target)
+                return { file, name, index: m.index + m[0].indexOf('export'), open: true };
+              const found = declared(target, viaDefault ? 'default' : original, seen);
+              if (found) return found.name === 'default' ? { ...found, name: local } : found;
             }
           }
         }
