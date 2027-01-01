@@ -3370,6 +3370,11 @@
       "rest": "whether a wait behind a name of its own, or in another form, is a fixed one",
       "who": "the agent that writes the test, and the reviewer after it"
     },
+    "e69dc10a": {
+      "rule": "A misspelt field (`titel` for `title`) is never taken in silence: a tool, a comm",
+      "by": "judgement",
+      "who": "the agent that writes the tool, and the reviewer after it"
+    },
     "def7b2c2": {
       "rule": "For every trouble (a bug record, a repair in passing, a finding of a role, a que",
       "by": "judgement",

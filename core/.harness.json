@@ -75,6 +75,7 @@
     "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
     "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
     "tools/page-follows.mjs": "core/tools/page-follows.mjs",
+    "tools/unknown-fields.mjs": "core/tools/unknown-fields.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/check-fast.mjs": "core/tools/check-fast.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",

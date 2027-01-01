@@ -71,6 +71,7 @@
     "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
     "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
     "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
+    "tools/unknown-fields.mjs": "core/tools/unknown-fields.mjs",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/check-fast.mjs": "core/tools/check-fast.mjs",
     "tools/lcov-summary.mjs": "core/tools/lcov-summary.mjs",
