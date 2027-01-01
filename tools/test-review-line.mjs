@@ -200,7 +200,7 @@ test('a review that was made is not refused for "to be" in a word around it', ()
     'Review: to be fair, read in full; no findings',
   ])
     assert.equal(ask(line), '', line);
-  for (const line of ['Review: to be done on Monday', 'Review: to be exact, nobody has read it yet'])
+  for (const line of ['Review: to be done on Monday', 'Review: to be exact, not read yet'])
     assert.match(ask(line), /name the review/, line);
 });
 
