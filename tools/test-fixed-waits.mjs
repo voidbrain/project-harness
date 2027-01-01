@@ -156,3 +156,64 @@ test('a wait in a text, and a program that stands in for a slow one, are no fixe
     assert.equal(count(slow, stand), 0, stand);
   for (const other of ['test/fixtures/shop.mjs', 'test/fake-shop.test.mjs']) assert.equal(count(slow, other), 1, other);
 });
+
+test('F-174-T02: a wait that a browser is handed as a text is a wait of the test', () => {
+  const file = 'e2e/shop.spec.ts';
+  const pause = `${P}((r) => setTimeout(r, 300))`;
+  for (const wait of [
+    `await page.evaluate('${pause}');`,
+    `await page.evaluate("${pause}");`,
+    `await page.evaluate(\`${pause}\`);`,
+    `await page.evaluate('(async () => { await ${pause}; })()');`,
+    `await page.evaluate('open(); await ${pause}');`,
+    `await frame.evaluateHandle('${pause}');`,
+  ])
+    assert.equal(count(inTest(wait), file), 1, wait);
+  // a limit there is none, nor is a text that only speaks of a call
+  for (const good of [
+    `await page.evaluate('Promise.race([shop.opens, ${P}((r, no) => setTimeout(no, 5000))])');`,
+    `await page.evaluate('shop.open()');`,
+    `say("page.evaluate('${pause}')");`,
+  ])
+    assert.equal(count(inTest(good), file), 0, good);
+});
+
+test('F-174-T02: a wait in the code that a text is put together with is a wait', () => {
+  const file = 'test/shop.test.ts';
+  const line = (code) => `say(\`the shop \${${code}} opens\`);`;
+  assert.equal(count(inTest(line(`${SLEEP}(100)`)), file), 1);
+  assert.equal(count(inTest(line(`{ a: 1 }.a, ${SLEEP}(100)`)), file), 1);
+  assert.equal(count(inTest(line(`\`\${${SLEEP}(100)}\``)), file), 1);
+  // beside it, the text is a text again
+  assert.equal(count(inTest(`say(\`\${shop.name} ${SLEEP}(100)\`);`), file), 0);
+});
+
+test('F-174-T02: a quotation mark in a pattern or a comment opens no text', () => {
+  const file = 'test/shop.test.ts';
+  for (const before of [
+    "assert.match(shop.sign, /it's open/);",
+    'if (/"/.test(shop.sign)) shop.close();',
+    "const sign = /[/'`]/g;",
+    "shop.open(); /* it's late */",
+  ])
+    assert.equal(count(inTest(`${before} ${SLEEP}(100);`), file), 1, before);
+  // a division is no pattern, and a comment at the end of a line is no code
+  assert.equal(count(inTest(`const half = all / 2; say('a / b'); ${SLEEP}(100);`), file), 1);
+  assert.equal(count(inTest(`const part = all / 2 + ' ${SLEEP}(100) ' + rest / 2;`), file), 0);
+  assert.equal(count(inTest(`shop.open(); // not ${SLEEP}(100)`), file), 0);
+});
+
+test('F-174-T02: a helper named after a stand-in that gives its waits to the tests is no stand-in', () => {
+  const helper = `export const settle = async () => {\n  ${SLEEP}(500);\n};\n`;
+  for (const file of ['test/fake-shop.ts', 'e2e/stub-settle.mjs', 'tests/mock-time.js'])
+    assert.equal(count(helper, file), 1, file);
+  for (const gives of [
+    `export async function settle() {\n  ${SLEEP}(500);\n}\n`,
+    `const settle = async () => {\n  ${SLEEP}(500);\n};\nexport { settle };\n`,
+    `const settle = async () => {\n  ${SLEEP}(500);\n};\nmodule.exports = { settle };\n`,
+    `exports.settle = async () => {\n  ${SLEEP}(500);\n};\n`,
+  ])
+    assert.equal(count(gives, 'test/fake-shop.js'), 1, gives);
+  // a program that tests start is slow on purpose, and gives them nothing
+  assert.equal(count(`#!/usr/bin/env node\n${SLEEP}(500);\nserve();\n`, 'test/fake-shop.mjs'), 0);
+});
