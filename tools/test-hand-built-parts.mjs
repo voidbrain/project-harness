@@ -238,3 +238,22 @@ test('F-174-T05: an upgrade of the harness alone is asked for a lower count, and
   assert.match(r.stdout + r.stderr, /every upgrade[^\n]*also when the shared library has no new version[^\n]*because/);
   assert.match(readFileSync('docs/apply/reconcile.md', 'utf8'), /also when the shared library has no new version/);
 });
+
+test('F-174-T05: a block on the root of the page holds nothing back', (t) => {
+  const root = { 'src/index.html': '<html class="garden"><body class="day wide"><app-root></app-root></body></html>' };
+  for (const [styles, n] of [
+    ['body.day { h2 { margin: 0 } }', 1],
+    [':root[data-season] { h2 { margin: 0 } }', 1],
+    ['.garden { h2, h3 { margin: 0 } }', 2],
+    ['.day.wide { h2 { margin: 0 } }', 1],
+    ['.garden .bed { h2 { margin: 0 } }', 0],
+    ['.bed { h2 { margin: 0 } }', 0],
+  ]) {
+    const { out } = check(t, { ...root, 'src/styles.scss': styles });
+    assert.equal(Number(/: (\d+) hand-built rule for a plain element/.exec(out)?.[1] ?? 0), n, `${styles}: ${out}`);
+  }
+});
+
+test('F-174-T05: the upgrade notes say that a total can rise', () => {
+  assert.match(readFileSync('docs/apply/upgrades/18-10.md', 'utf8'), /can rise[^\n]*:is\(/);
+});

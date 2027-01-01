@@ -239,3 +239,12 @@ test('on a Mac an answer that points to a file in /tmp is stopped, also when a r
     assert.equal(stop(transcript(owner(`read ${path}`), answer(`I read ${path}.`))).code, 0, path);
   }
 });
+
+test('a notebook edited outside the solution is a document too', (t) => {
+  const { dir, shop, say } = home(t);
+  const edit = (notebook_path) => say('NotebookEdit', { notebook_path, new_source: 'x' });
+  const r = edit(join(dir, 'Elsewhere/beds.ipynb'));
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /HARNESS_GUARD_ALLOW=inside-only/);
+  assert.equal(edit(join(shop, 'docs/beds.ipynb')).code, 0);
+});

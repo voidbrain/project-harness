@@ -87,14 +87,13 @@ function branch(t, ref, build) {
   };
   git('init', '-q', '-b', 'main');
   put('.harness.json', '{ "version": "1.0.0", "template": { "path": "." } }\n');
-  const base = git('rev-parse', 'HEAD');
   git('switch', '-q', '-c', 'work');
   build({ git, put });
   const event = {
     pull_request: {
       number: 7,
       user: { type: 'User', login: 'someone' },
-      base: { ref: 'main', sha: base },
+      base: { ref: 'main', sha: git('rev-parse', 'main') },
       head: { ref, sha: git('rev-parse', 'HEAD') },
       body: '',
     },
@@ -128,7 +127,37 @@ test('a train of the lander passes: merges of its members, what main gained, and
       git('switch', '-q', 'work');
       git('merge', '-q', '--no-ff', '-m', `Merge PR #${n} (merge train)`, `member-${n}`);
     }
+    git('switch', '-q', 'main');
+    put('core/tools/fence.mjs', TOOL);
+    git('switch', '-q', 'work');
+    git('merge', '-q', '--no-ff', '-m', 'Take what main gained', 'main');
     put('docs/work/tasks/F-001-T01.json', named);
   });
   assert.equal(r.code, 0, r.out);
+});
+
+test('a real review passes whatever it says of the reader, and one that is open or asks for changes does not', () => {
+  for (const line of [
+    'Review: an independent session that was not the gardener: approved',
+    'Review: by a session which has not written it, approved',
+    'Review: two readers of whom nobody knew the shed: approved',
+    'Review: changes asked, all repaired and read again, approved',
+    'Review: changes asked by the gardener; three findings repaired',
+    'Review: approved; the paint of the door is still to come',
+    'Review: read in full, no findings, nothing pending',
+  ])
+    assert.equal(ask(line), '', line);
+  for (const line of [
+    'Review: by a second gardener, pending',
+    'Review: by a second gardener (still to come)',
+    'Review: independent session, approval pending',
+    'Review: by the gardener, not yet approved',
+    'Review: by the gardener, to be approved on Monday',
+    'Review: read by the gardener, changes asked',
+    'Review: changes asked',
+    'Review: the gardener read it: changes requested, to be repaired',
+    'Review: <how, outcome>',
+    'No review: <the reason>',
+  ])
+    assert.match(ask(line), /name the review/, line);
 });
