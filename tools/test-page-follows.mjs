@@ -173,3 +173,45 @@ test("a copied tool's options are the harness's: the upgrade that brings it is n
   assert.deepEqual(find(...files, { copied, template: { path: '~/Projects/project-harness' } }), []);
   assert.equal(find(...files, { copied, template: { path: '.' } }).length, 1);
 });
+
+test('a glob, a web address and a pattern open no comment that hides the options after them', () => {
+  const end = "const end = 'docs/*/x';\n";
+  const head = (first) => [
+    { 'tools/a.mjs': `${first}\n${TOOL()}${end}`, 'README.md': PAGE },
+    { 'tools/a.mjs': `${first}\n${TOOL(", '--all'")}${end}`, 'README.md': PAGE },
+  ];
+  for (const first of [
+    "const glob = 'docs/**';",
+    '// reads docs/** and no more',
+    'const glob = `docs/** of ${name}`;',
+    'const line = /^\\/*#/;',
+    'const quote = /["\'`]/;',
+  ])
+    assert.equal(find(...head(first)).length, 1, first);
+  // what is behind them in one line, and a comment of more lines, stay a comment
+  for (const line of ["const u = 'http://x.invalid'; // --all", '/* docs/**\n --all\n */'])
+    assert.deepEqual(
+      find({ 'tools/a.mjs': TOOL(), 'README.md': PAGE }, { 'tools/a.mjs': `${TOOL()}${line}\n`, 'README.md': PAGE }),
+      [],
+      line,
+    );
+});
+
+test('an option that the tool declares without its dashes is one of its options', () => {
+  const more = (was, now) =>
+    find({ 'tools/a.mjs': was, 'README.md': PAGE }, { 'tools/a.mjs': now, 'README.md': PAGE }).map(([, why]) => why);
+  for (const [was, now] of [
+    ["const o = options(args, ['name']);\n", "const o = options(args, ['name', 'all']);\n"],
+    ["const o = options(args, [\n  'name',\n]);\n", "const o = options(args, [\n  'name',\n  'all',\n]);\n"],
+    ["options([a, ...rest], ['name']);\n", "options([a, ...rest], ['name', 'all']);\n"],
+    [
+      "parseArgs({ args, options: { name: { type: 'string' } } });\n",
+      "parseArgs({ args, options: { name: { type: 'string' }, all: { type: 'boolean', short: 'a' } } });\n",
+    ],
+    ["const n = flag('name');\n", "const n = flag('name') ?? flag('all');\n"],
+  ]) {
+    assert.equal(more(was, now).length, 1, now);
+    assert.match(more(was, now)[0], /options \(--all\)/, now);
+  }
+  assert.deepEqual(more("const o = options(args, ['name']);\n", "const o = options(list, ['name']);\n"), []);
+});

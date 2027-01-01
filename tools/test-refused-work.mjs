@@ -117,3 +117,18 @@ test('a route of the program is no path outside the repository, a folder above i
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('an earlier file that cannot be read is named, and the new one is written', () => {
+  const dir = project();
+  try {
+    assert.equal(run(dir, ...REFUSAL).status, 0);
+    const [first] = files(dir);
+    writeFileSync(join(dir, 'docs/work/refused', first), '{ "check": ');
+    const r = run(dir, ...REFUSAL.slice(0, -1), 'Another job, the same refusal');
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(files(dir).length, 2);
+    assert.match(r.stdout, new RegExp(`cannot be read.*${first}|${first}.*cannot be read`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

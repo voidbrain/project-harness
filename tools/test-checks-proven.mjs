@@ -98,3 +98,35 @@ test('this repository stands: every check is proven or listed, and a list only b
   const r = spawnSync(process.execPath, [tool], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 });
+
+const two = { 'check:alpha': 'node tools/check-alpha.mjs', 'check:beta': 'node tools/check-beta.mjs' };
+const both = "import { alpha } from './check-alpha.mjs';\nimport { beta } from './check-beta.mjs';\n";
+const proofs = (t, body, scripts = two) => checkProofs(project(t, { scripts, tests: { 'test-both.mjs': body } }));
+
+test('a refusal of one tool proves nothing of another one that the same file names', (t) => {
+  const refused = "test('beta refuses a late page', () => { assert.deepEqual(beta(late), ['late']); });\n";
+  const passes = "test('alpha takes it', () => { assert.deepEqual(alpha(late), []); });\n";
+  assert.deepEqual(proofs(t, both + refused + passes).noRefusal, ['check:alpha']);
+});
+
+test('what was not read is said of the tool that the test runs, in words that mean it', (t) => {
+  const ok = "test('a file that cannot be read is a problem', () => { assert.deepEqual(alpha(bad), ['a.json']); });\n";
+  const of = (body) => proofs(t, both + body, { 'check:alpha': two['check:alpha'] }).noNotRead;
+  assert.deepEqual(of(ok), []);
+  for (const body of [
+    ok.replaceAll('alpha(', 'beta('),
+    "test('a missing link is refused', () => { assert.deepEqual(alpha(page), ['no link']); });\n",
+    "test('an empty title is refused', () => { assert.deepEqual(alpha(page), ['no title']); });\n",
+    "test('over the budget', () => { assert.equal(alpha({ missing: true }).length > 0, true); assert.ok(problems); });\n",
+  ])
+    assert.deepEqual(of(body), ['check:alpha'], body);
+});
+
+test('a test that runs the tool through a helper of its file proves it', (t) => {
+  const body =
+    "const tool = new URL('./check-alpha.mjs', import.meta.url);\nconst run = (dir) => spawnSync(process.execPath, [tool, dir]);\n" +
+    "test('a broken file', () => { const r = run(dir); assert.equal(r.status, 1); assert.match(r.stderr, /cannot be read/); });\n";
+  const r = proofs(t, body);
+  assert.deepEqual(r.noRefusal, ['check:beta']);
+  assert.deepEqual(r.noNotRead, ['check:beta']);
+});

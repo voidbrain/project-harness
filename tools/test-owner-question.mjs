@@ -81,3 +81,35 @@ test('a line whose thing has no name here, or a step of another repository, keep
   const two = '2026-12-30: build it once there and take it here, or keep this test until F-009 ships.';
   assert.deepEqual(mistakes(step({}, two)), []);
 });
+
+test('a later line is an answer only when the owner gave one, and to this question', () => {
+  const later = (line) => step({ acceptance: ['Observable result', ASK, line] });
+  for (const line of [
+    '2026-12-31: the owner has not answered yet about the second form.',
+    '2026-12-31: the second form is not approved by the owner.',
+    '2026-12-31: the owner never said whether the second form is wanted.',
+    "2026-12-31: the owner hasn't decided on the second form.",
+    '2026-12-31: no word on the second form; nobody knows what the owner decided.',
+    '2026-12-31: built once the owner has approved the second form.',
+    '2026-12-31: the owner said nothing about the second form.',
+    '2026-12-31: the owner approved the colour of the gate.',
+    '2026-12-31: the owner approved the colour of the gate. The second form is still open.',
+    '2026-12-31: the owner answered.',
+  ])
+    assert.match(mistakes(later(line)).join('\n'), /asks the owner a question/, line);
+  for (const line of [
+    '2026-12-31: the owner answered: no second form.',
+    '2026-12-31: the owner decided that the second form is not built.',
+    '2026-12-31: the owner answered "not now" on the second form.',
+    '2026-12-31: the owner answered the question of 2026-12-30: yes.',
+  ])
+    assert.deepEqual(mistakes(later(line)), [], line);
+});
+
+test('an answer to one question settles no other one', () => {
+  const two = '2026-12-30. Does the owner want the second form? Should the owner see the green gate first?';
+  const is = (...more) => mistakes(step({ acceptance: ['Observable result', two, ...more] })).join('\n');
+  const form = '2026-12-31: the owner answered: no second form.';
+  assert.match(is(form), /asks the owner a question/);
+  assert.equal(is(form, '2026-12-31: the owner said that the green gate comes first.'), '');
+});

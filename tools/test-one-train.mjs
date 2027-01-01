@@ -230,6 +230,15 @@ test('words that claim a decision wait for their own checks, in a line, an entry
     '2026-12-30, agreed in the chat: a green door.',
     '2026-12-30: he chose the green door.',
     '2026-12-30: permission given to paint the door.',
+    '2026-12-30: signed off in the chat, a green door.',
+    '2026-12-30: sign-off for the green door is in.',
+    '2026-12-30: go-ahead given for the green door.',
+    '2026-12-30: confirmed by the lead: a green door.',
+    '2026-12-30: green light from him for the door.',
+    '2026-12-30: thumbs up for the green door.',
+    '2026-12-30: okay from the lead, the door is green.',
+    '2026-12-30: the green door is authorised.',
+    '2026-12-30: cleared by the lead to paint the door.',
   ]) {
     assert.equal(step7({ acceptance: [...base.acceptance, line] }), false, line);
     assert.equal(step7({ prs: [...base.prs, { pr: 7, note: line }] }), false, line);
