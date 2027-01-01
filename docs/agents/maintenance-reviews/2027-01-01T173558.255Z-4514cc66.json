@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T17:35:58.255Z",
+  "inputs": {
+    "APPLY.md": "fbcc8d3e2d6d32a0d9a6bb8b6a63420f41b6d3ab0e3c77fa6f43f7edfd050648",
+    "docs/apply/reconcile.md": "8172154cd62227ef753d208d3d63933a45911db12ff3748c7df4e3bd58009672"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/18-10.md",
+      "evidence": "The trial of 18.10.0 on 11 projects showed seven red on a reworded line of an adapted page that the upgrade page did not name; it is point 4 now, with the old and the new number of the answer."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/reconcile.md",
+      "evidence": "The merge of 18.9.0 and this branch: the list of upgrade pages, here and in APPLY.md, holds 18.8 and 18.10."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "tools/try-release.mjs",
+      "evidence": "It could not try check:conventions, because its copies have no installed packages; that was run apart on copies with TypeScript and the component library. The changelog of 18.10.0 says so, as that of 18.6.1 did."
+    }
+  ]
+}

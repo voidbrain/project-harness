@@ -299,3 +299,38 @@ test('every instruction on a page that projects copy has its answer in the file 
   });
   assert.deepEqual(missing, []);
 });
+
+// F-174-T06: the tool is there and its rule looks at nothing here, so nobody may say that the check holds.
+test('a check that looks at nothing in this project is open, with the step that switches it on', () => {
+  const idle = new Map([[ids[1], 'no settings of the page check']]);
+  const asks =
+    /invented\.md:5: its check looks at nothing here \(no settings of the page check\).*"by": "open", "step"/;
+  const own = { [ids[1]]: { by: 'check', check: 'tools/check-invented.mjs' } };
+  for (const more of [{ own: {} }, { own }, { own: {}, runs: () => true }])
+    project(
+      (r) => {
+        assert.match(r.problems.join('\n'), asks);
+        assert.equal(r.count.check, 0);
+        assert.equal(r.count.open, 1);
+      },
+      { shared: good(), idle, ...more },
+    );
+  // a part of a check is no more of one
+  const part = { ...good()[ids[1]], rest: 'whether the name is good', who: 'the reviewer' };
+  project((r) => assert.match(r.problems.join('\n'), asks), { shared: { ...good(), [ids[1]]: part }, own: {}, idle });
+  // said so, with its step, it passes; so does one that looks, a check of the project's own, and a tool that is not here
+  project((r) => assert.deepEqual(r.problems, []), later({ runs: () => true, idle }));
+  project((r) => assert.deepEqual(r.problems, []), { shared: good(), own: {}, idle: new Map([[ids[1], '']]) });
+  project((r) => assert.deepEqual([r.problems, r.count.away], [[], 1]), {
+    shared: good(),
+    own: {},
+    idle,
+    tool: false,
+  });
+  project((r) => assert.deepEqual([r.problems, r.count.check], [[], 1]), {
+    shared: good(),
+    own: { [ids[1]]: { by: 'check', check: 'tools/check-own.mjs' } },
+    idle,
+    files: { 'tools/check-own.mjs': '' },
+  });
+});

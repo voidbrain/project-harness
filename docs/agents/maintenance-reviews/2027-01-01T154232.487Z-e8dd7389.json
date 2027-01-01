@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T15:42:32.487Z",
+  "inputs": {
+    "APPLY.md": "1d9a8ff972704713a2840360b9b1ba343eed3fa824b5a1d0d2b886ab7a69333d",
+    "docs/apply/guard.md": "9f40be24eb169814566c46841bfb22f120022a79a2b4a88273fa1b627fdd7567",
+    "docs/apply/reconcile.md": "7f9dca0f26ff81879160aa37f39eb59e45bb2caddce054ab5ba0109793cd7d99"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/guard.mjs",
+      "evidence": "The independent reading of #855: a reading that fails no longer switches the other rules off, unrelated links, names set again and watchers are read right; tools/test-guard-reading.mjs fails without it"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/18-10.md",
+      "evidence": "The notes for the release after 18.9 say that a count of hand-built parts can rise, and what else the upgrade asks; docs/apply/reconcile.md links it"
+    }
+  ]
+}

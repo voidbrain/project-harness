@@ -4,17 +4,22 @@
   "parent": "F-174",
   "title": "A heavy command in a script waits its turn too",
   "goal": "A heavy command in a script waits its turn too",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A test suite, a build or a browser run started from a helper script goes through the line of heavy runs, or the script is refused with the command to use",
     "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
-    "Test: tools/test-guard.mjs, committed failing first, with invented projects; an independent reader approves it"
+    "Test: tools/test-guard.mjs, committed failing first, with invented projects; an independent reader approves it",
+    "2027-01-01, built: a helper script, a script of package.json or a program that starts a heavy run is refused, with the command to use. Test: tools/test-guard.mjs, committed failing first. An independent reading asked for changes; they are made, and nobody has read them again yet.",
+    "2027-01-01, joined in 18.10.0 with what 18.9.0 brought. An independent reading of the whole is still to be done. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
     "core/tools/guard.mjs",
     "tools/guard.mjs",
-    "tools/test-guard.mjs"
+    "tools/test-guard.mjs",
+    "core/tools/out-of-sight.mjs",
+    "tools/out-of-sight.mjs",
+    "tools/test-guard-reading.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -28,13 +33,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 855,
+      "note": "built"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

@@ -444,7 +444,7 @@
       "by": "judgement",
       "who": "the independent reviewer of the release's pull request"
     },
-    "41c24f7e": {
+    "7feb0b36": {
       "rule": "| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then",
       "by": "text",
       "why": "It says which page to read, and for what"

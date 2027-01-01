@@ -4,6 +4,20 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.10.0, 2027-01-01
+
+Six steps in one release: the guard and four checks read what is started, drawn or switched on, and not only the words of a line. Every project copies the changed files and one new one, an Angular project two and one reworded line. **The owner then adds `NotebookEdit` to the guard's hook by hand, on each machine: until then `check:switches` is red there.**
+
+- **The guard reads what a line starts** (F-173-T29, F-174-T04): a heavy run or a linked install is refused also when a helper script, a script of `package.json`, a text handed to a shell, or a node or Python program starts it, and the refusal names the command to use. A line's own variables are read, and a notebook edited in the shared main folder counts. A heavy run keeps the machine at most an hour. Reading takes three seconds at most, and a file of 300 KB or more is not read. What it does not see stands in the new page [the guard](docs/apply/guard.md).
+- **Right work that is refused now**: a watcher has no turn in the line, so it is told to build once or to leave the watcher to the person. A test program that only quotes such a command, started without `node --test`, is refused too. Of 1,502 commands of nine projects 19 are newly refused: 14 start a build, a browser, several test files or a watcher, and five are test programs of this repository that only quote them.
+- **A review line counts when it says that somebody read the change** (F-173-T86). One that begins as open is none, whatever follows; changes that were asked for count only once the line says that they are repaired. A branch counts as a train only when its commits have the shape of one.
+- **A fixed wait in a test counts wherever its code stands** (F-174-T02), and a helper file is no way round it.
+- **The count of hand-built parts follows what is drawn** (F-174-T05): markup that is joined and drawn as often as before stays in the count, and two equal rules made one are no new rule. Plain elements inside `:is(…)` or `:where(…)` and in a block on the root of the page count now, a rule inside the block of a class does not.
+- **An answer "by: check" whose tool looks at nothing in the project is open** (F-174-T06), and asks for the step that switches it on.
+- Tried on 12 projects before the release; 11 were read. One changed during both runs and was not read, so nothing is known of it; one of the 11 changed during the second run, and the other 10 gave the same lines again. `check:rules` fails on all 11. Against the same trial of 18.9.0, this release adds: in seven the reworded line of the Angular page, and in one two instructions whose check is switched off there. The rest comes from 18.9.0 and before. `check:freshness` fails on the 11 as it did, and asks each for the review of an upgrade. `check:fast-parts` fails on three, which have not taken it yet.
+- `npm run try:release` could not try `check:conventions` on any of the eight Angular projects, because its copies have no installed packages. It was run apart, on copies with TypeScript and the component library (0.41.0) put in: the count falls in three, by 1, 4 and 13, where the check is red until `--baseline` has run; it rises in none and stays in five, one of which is red since an earlier release.
+- Upgrade notes: [upgrades/18-10.md](docs/apply/upgrades/18-10.md). Skills to re-read: apply-harness (it names changed files); no published skill changed. Minor.
+
 ## 18.9.0, 2027-01-01
 
 Twelve steps in one release. Every project copies the changed files and three new ones, takes one new line in each of three adapted pages, and adds one step to its CI when that runs tests.
