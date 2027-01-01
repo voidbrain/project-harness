@@ -91,7 +91,7 @@ const bug = (more = {}) => ({
 });
 const eight = lines.split('\n').map((l) => l.replace(/^- /, ''));
 /** What the check says of a branch that writes `files` on a main that has `base`, with this commit message. */
-const checked = (t, files, { base = {}, message = 'change' } = {}) => {
+const checked = (t, files, { base = {}, message = 'change', drop = [] } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), 'repair-pull-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', args, { cwd: dir, env, encoding: 'utf8' }).trim();
@@ -101,6 +101,7 @@ const checked = (t, files, { base = {}, message = 'change' } = {}) => {
   git('commit', '-qm', 'main');
   const sha = git('rev-parse', 'HEAD');
   write(dir, files);
+  for (const path of drop) rmSync(join(dir, path));
   git('add', '-A');
   git('commit', '-qm', message);
   const pull = { number: 42, body: null, base: { ref: 'main', sha }, head: { ref: 'fix/a' }, user: {} };
@@ -157,6 +158,25 @@ test('a records-only change that closes what was finished before is no repair: i
   }
   // one that goes from planned to closed was asked nowhere
   assert.match(checked(t, { [STEP]: bug({ status: 'closed' }) }, { base: { [STEP]: bug() } }), /eight lines/);
+});
+
+// F-174-T13 (from the reading of 18.6.0)
+test('a B- step that leaves docs/work/tasks is read like one that closes; a renumbered step passes', (t) => {
+  const away = (base, { files = {} } = {}) => checked(t, files, { base, drop: [STEP] });
+  assert.match(away({ [STEP]: bug() }), /eight lines/, 'planned, then gone');
+  assert.equal(away({ [STEP]: bug({ status: 'implemented' }) }), '', 'finished before: asked then');
+  const note = { 'docs/work/notes/B-005/2026-01-02-0900-a.md': `${why[0]}\n` };
+  assert.equal(away({ [STEP]: bug() }, { files: note }), '', 'it says why it never was built');
+  const titled = bug({ title: 'The total shows the price twice' });
+  const renumbered = { files: { 'docs/work/tasks/B-005-T02.json': { ...titled, id: 'B-005-T02' } } };
+  assert.equal(away({ [STEP]: titled }, renumbered), '', 'renumbered');
+});
+
+test('"No repair" elsewhere in a pull request that has the eight lines is named, with the way out', () => {
+  const found = ask({ pull: { body: `${lines}\nNo repair: a new option.` }, finishesB: true });
+  assert.match(found, /eight lines.*also says "No repair/);
+  assert.match(found, /take (?:it|that) out/);
+  assert.doesNotMatch(found, /answer the eight lines, not/);
 });
 
 test('a B- step that was never built closes with the reason in its record', (t) => {

@@ -53,6 +53,14 @@ test('a proof that is still to come is none', (t) => {
   assert.equal(said(t, closed(say({ 'Proof seen': gone }))), '');
 });
 
+test('words of the product, such as "not yet due", do not refuse a true proof', (t) => {
+  for (const words of [
+    'in the shop: the invoice that is not yet due shows its price once',
+    'in the shop: a basket not yet paid shows its price once',
+  ])
+    assert.equal(said(t, closed(say({ 'Proof seen': `2026-01-05, ${words}.` }))), '', words);
+});
+
 test('each line needs what it asks', (t) => {
   for (const [over, wrong] of [
     [{ 'Proof seen': null }, /Proof seen: line missing/],
