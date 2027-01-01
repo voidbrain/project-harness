@@ -503,6 +503,50 @@ export const workflowNeeds = (text) => {
   return jobs;
 };
 
+/**
+ * F-173-T64: a job past its own timeout-minutes ends as `cancelled`, with a runner and a cancelled step; only its
+ * annotation "The job has exceeded the maximum execution time" tells it from a job somebody stopped. It timed out when
+ * no step of it failed and its log shows no failed test (a test that failed and then hung looks the same from the steps
+ * alone); an unreadable annotation or log: not timed out. `mark` sets `cut[k]` (a job rerun alone once, like B-134's) for
+ * each failing job that timed out and for the siblings a matrix cancelled beside it, and `why` says the words of each.
+ */
+export const jobTimeouts = ({ gh, owner, name }) => {
+  const steps = (j, what) => (j.steps ?? []).filter((s) => String(s.conclusion).toLowerCase() === what);
+  const cancelled = (c) => String(c.conclusion).toUpperCase() === 'CANCELLED';
+  const failedTest = /(^|\s)(not ok \d|# fail [1-9]|✖ |FAIL |\d+ failing|\d+ failed)/m;
+  const timedOut = (j) => {
+    if (!j.runner_name || !steps(j, 'cancelled').length || steps(j, 'failure').length) return false;
+    try {
+      const notes = JSON.parse(gh('api', `repos/${owner}/${name}/check-runs/${j.id}/annotations`));
+      if (!notes.some((a) => /exceeded the maximum execution time/i.test(a.message ?? ''))) return false;
+      return !failedTest.test(gh('api', `repos/${owner}/${name}/actions/jobs/${j.id}/logs`));
+    } catch {
+      return false;
+    }
+  };
+  const why = new Map(); // details URL → the words of a rerun of a job that timed out
+  return {
+    /** B-134: why a failing check `c` is rerun. */
+    why: (c) =>
+      why.get(c.detailsUrl) ??
+      (cancelled(c) ? 'was cancelled before any runner took it' : 'failed only because a job it needs never started'),
+    /** The words of a second failure, from the second job `j` of check `c`. */
+    again: (c, j) =>
+      j && cancelled(c) && timedOut(j) ? 'timed out again after one rerun' : 'cancelled again after one rerun',
+    mark: (jobs, failing, cut) => {
+      const late = jobs.map((j, k) => !cut[k] && cancelled(failing[k]) && timedOut(j));
+      jobs.forEach((j, k) => {
+        const beside = !cut[k] && !late[k] && cancelled(failing[k]) && !steps(j, 'failure').length;
+        if (late[k]) why.set(failing[k].detailsUrl, 'timed out');
+        else if (beside && jobs.some((u, i) => late[i] && u.run === j.run))
+          why.set(failing[k].detailsUrl, 'was cancelled with a job of its run that timed out');
+        else return;
+        cut[k] = true;
+      });
+    },
+  };
+};
+
 /** GitHub's merge queue, asked through the lander's `gh`. */
 export const mergeQueue = ({ gh, owner, name }) => ({
   /** F-173-T63: whether GitHub holds more queued workflow runs than `lander.queueLimit` in .harness.json (unset: never). */

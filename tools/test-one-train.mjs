@@ -472,6 +472,87 @@ test('merge-when-green: records and code keep their own trains unless the queue 
   }
 });
 
+// F-173-T64: a job that failed only on its time runs again alone, once; a failed test never does
+const TIMEOUT = [{ message: 'The job has exceeded the maximum execution time of 30m0s', annotation_level: 'failure' }];
+const passed = { name: 'Run tests', conclusion: 'success' };
+/** A job GitHub cancelled on a runner, as `timeout-minutes` does: its steps, annotations and log. */
+const job = ({
+  name = 'job-9',
+  steps = [passed, { name: 'Run more tests', conclusion: 'cancelled' }],
+  annotations = TIMEOUT,
+  log = 'ok 1\n',
+} = {}) => ({
+  name,
+  job: { run_attempt: 1, runner_name: 'runner-1', steps },
+  annotations,
+  log,
+});
+const timedOutTrain = (t, jobs, slow = {}) => {
+  const f = setup(t, threeCode);
+  f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], {
+    files: listed(threeCode),
+    jobs,
+    slow: { members: [7], jobs: [9], ...slow },
+  });
+  return { f, r: f.run(['7', '8'], f.dir, 30000) };
+};
+const reran = (f) => f.log().filter((l) => l.startsWith('rerun'));
+
+test('merge-when-green: a train whose job timed out runs that job again alone, and merges when it passes', (t) => {
+  const { f, r } = timedOutTrain(t, { 9: job() });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#101: job-9 timed out; rerunning it once/);
+  assert.deepEqual(f.log(), ['create 101 train/7-8 Merge train: #7, #8', 'rerun 301 --failed', 'merge 101']);
+});
+
+test('merge-when-green: a train whose job timed out again is split, and the finding names the second job', (t) => {
+  const { f, r } = timedOutTrain(t, { 9: job(), 10: job() }, { again: [10] });
+  assert.deepEqual(reran(f), ['rerun 301 --failed']);
+  assert.match(r.out, /#101: failed: job-9 \(timed out again after one rerun\)/);
+  assert.ok(f.log().includes('close 101 --delete-branch --repo octocat/hello-world'), f.log().join());
+});
+
+test('merge-when-green: the second failure is named from the second job, not from the first', (t) => {
+  // the first job timed out; the second was cancelled by somebody (no annotation)
+  const { f, r } = timedOutTrain(t, { 9: job(), 10: job({ annotations: [] }) }, { again: [10] });
+  assert.deepEqual(reran(f), ['rerun 301 --failed']);
+  assert.match(r.out, /#101: failed: job-9 \(cancelled again after one rerun\)/);
+});
+
+test('merge-when-green: a job with a failed test is never run again, whatever else it did', (t) => {
+  const cases = {
+    'a failed step and a cancelled step': job({
+      steps: [
+        { name: 'Run tests', conclusion: 'failure' },
+        { name: 'Run more', conclusion: 'cancelled' },
+      ],
+    }),
+    'a failed test, then a hang': job({ log: 'ok 1\nnot ok 2 - the test\n' }),
+    'a job somebody stopped': job({ annotations: [{ message: 'The run was canceled by @someone' }] }),
+    'no step cancelled': job({ steps: [passed] }),
+  };
+  for (const [label, spec] of Object.entries(cases)) {
+    const { f, r } = timedOutTrain(t, { 9: spec });
+    assert.deepEqual(reran(f), [], `${label}: ${r.out}`);
+    assert.ok(f.log().includes('close 101 --delete-branch --repo octocat/hello-world'), `${label}: ${f.log().join()}`);
+  }
+});
+
+test('merge-when-green: a job whose annotations or log cannot be read is never run again', (t) => {
+  const { f } = timedOutTrain(t, {});
+  assert.deepEqual(reran(f), []);
+});
+
+test('merge-when-green: the siblings a matrix cancelled beside a timed-out job run again with it; one with a failed step stops it', (t) => {
+  const sibling = job({ name: 'job-8', annotations: [], steps: [{ name: 'Run tests', conclusion: 'cancelled' }] });
+  const ok = timedOutTrain(t, { 9: job(), 8: sibling }, { jobs: [9, 8] });
+  assert.deepEqual(reran(ok.f), ['rerun 301 --failed']);
+  assert.match(ok.r.out, /job-8 was cancelled with a job of its run that timed out; rerunning it once/);
+  const failed = job({ name: 'job-8', annotations: [], steps: [{ name: 'Run tests', conclusion: 'failure' }] });
+  const no = timedOutTrain(t, { 9: job(), 8: failed }, { jobs: [9, 8] });
+  assert.deepEqual(reran(no.f), []);
+});
+
 test('merge-when-green: approved code still waits for its own checks: a train is not asked what check:pr-record asks', (t) => {
   const code = { 7: { ...note(7), 'a.mjs': 'seven\n' }, 8: { ...note(8), 'b.mjs': 'eight\n' } };
   const f = setup(t, code);
