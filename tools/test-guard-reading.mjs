@@ -116,12 +116,16 @@ test('a program that is long, or that starts itself, is read at once', (t) => {
     'blank.mjs': `${'\n'.repeat(50_000)}spawnSync('npm', ['test']);\n`,
     'links.mjs': "symlinkSync(bed, shed);\nspawnSync(tool, ['dig']);\n".repeat(6000),
     'again.sh': again,
+    'notes.sh': `${'cat <<BED\nx\nBED\n'.repeat(12_000)}npm test\n`,
+    'out.sh': `dig ${'> bed '.repeat(40_000)}\nnpm test\n`,
     'last.sh': `${again.replaceAll('again', 'last')}npm test\n`,
   });
   for (const [command, heavy] of [
     ['node blank.mjs', 'npm test'],
     ['node links.mjs', undefined],
     ['bash again.sh', undefined],
+    ['bash notes.sh', 'npm test'],
+    ['bash out.sh', 'npm test'],
     ['bash last.sh', 'npm test'],
   ]) {
     const failed = [],
