@@ -4,7 +4,7 @@
   "parent": "F-155",
   "title": "A closing sweep in a merge train does not write its landing into every step it names",
   "goal": "A landing touches few files, so a train with a closing sweep does not collide with open PRs",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen in the review of nerv#2477: the lander writes a history entry into every step whose prs names a member. Measured on 𖣂 NERV on 2026-12-23: of 1425 PRs that steps name, 116 are named in more than 5 steps, 35 in more than 10 and 18 in more than 20, up to 113; the ten largest are records work, most of them closing sweeps. No train has done this yet",
     "Effects to avoid: conflicts with every open PR that changes one of those steps; a train whose file list is over the 100 files that GitHub gives for a PR; and, with nerv:B-516-T06, a train that also carries code holds each step whose file it changes until it lands",
@@ -17,6 +17,8 @@
   "resources": [
     "core/tools/merge-when-green.mjs",
     "tools/merge-when-green.mjs",
+    "core/tools/merge-steps.mjs",
+    "tools/merge-steps.mjs",
     "tools/test-merge-train.mjs"
   ],
   "capabilities": [
@@ -34,7 +36,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

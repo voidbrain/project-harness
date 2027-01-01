@@ -147,7 +147,6 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  readdirSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -156,6 +155,7 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { memberSteps, withHistory } from './merge-steps.mjs';
 import {
   RECORDS_ONLY,
   joinBase,
@@ -894,47 +894,6 @@ const committedViews = () => {
   }
 };
 /**
- * The step files under `dir` that name one of the members in their prs, each with the members it names (F-155-T03).
- * None in a project on a Harness before 14.13.0: its check refuses a step with a history, and this lander may be newer
- * than the project it lands in (review of #699).
- */
-const memberSteps = (dir, members) => {
-  let settings;
-  try {
-    settings = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8'));
-  } catch {
-    return []; // no settings: no Harness that is known to accept a history
-  }
-  const [major, minor] = String(settings.version ?? '')
-    .split('.')
-    .map(Number);
-  if (!(major > 14 || (major === 14 && minor >= 13))) return [];
-  const tasks = settings.workItems?.tasks ?? 'docs/work/tasks';
-  if (!existsSync(join(dir, tasks))) return [];
-  return readdirSync(join(dir, tasks))
-    .filter((f) => f.endsWith('.json'))
-    .sort()
-    .flatMap((f) => {
-      try {
-        const step = JSON.parse(readFileSync(join(dir, tasks, f), 'utf8'));
-        const landed = members.filter((m) => Array.isArray(step.prs) && step.prs.some((p) => p?.pr === Number(m.n)));
-        return landed.length ? [{ path: `${tasks}/${f}`, step, landed }] : [];
-      } catch {
-        return []; // check:work reports a step file that is not JSON
-      }
-    });
-};
-/**
- * The step with its history: in its place when it has one, else just before `validation`, lines a PR hardly ever
- * changes; as the last field it collided with every open PR that adds a last field (review of #699).
- */
-const withHistory = (step, history) => {
-  if (step.history || !('validation' in step)) return { ...step, history };
-  return Object.fromEntries(
-    Object.entries(step).flatMap((e) => (e[0] === 'validation' ? [['history', history], e] : [e])),
-  );
-};
-/**
  * Merges the members into a worktree from the base branch, names the train in the history of the steps that name its
  * members (F-155-T03; in the reconciliation log for a member no step names), pushes it once
  * and opens the train PR; fills `t` as it goes (members merged and left out, branch, train number), so a failure can
@@ -1002,7 +961,7 @@ const buildTrain = async (members, t, alone) => {
     const date = new Date().toISOString().slice(0, 10),
       logFile = `docs/archive/reconciliation-${date.slice(0, 4)}.md`;
     const steps = memberSteps(dir, t.members);
-    // the log names the members that no step does
+    // the log names the members that no step does (and a closing sweep's, which too many steps name: merge-steps.mjs)
     const logged = t.members.filter((m) => !steps.some((s) => s.landed.includes(m)));
     const loggedList = logged.map((m) => `#${m.n}`).join(', ');
     const place = [
