@@ -94,12 +94,21 @@ for (const [what, code] of [
     'a reason that says what the next version of the file does',
     'try { drop(); } catch {} // the file is gone once the next version is there\n',
   ],
+  ['a reason that says what is retried later', `// the upload will be retried later\n${DROP}\n`],
+  ['a reason that says what is rebuilt later', `// the cache is gone and will be rebuilt later\n${DROP}\n`],
   ['a reason that says what the page keeps', `// the last list stays\n${DROP}\n`],
   ['a reason that says who is not served', `// an aborted call has nobody waiting for its answer\n${DROP}\n`],
 ])
   test(`${what} counts`, () => {
     assert.equal(dropped(code), 0);
   });
+
+test('a long comment is read in time that grows with its length, not with its square', () => {
+  const code = `// ${'will be done, '.repeat(20000)}\n${DROP}\n`;
+  const start = performance.now();
+  dropped(code);
+  assert.ok(performance.now() - start < 1000);
+});
 
 test('a test file is not judged', (t) => {
   for (const file of ['src/app/a.spec.ts', 'tests/a.ts', 'src/test/a.js', 'src/__tests__/a.ts'])
