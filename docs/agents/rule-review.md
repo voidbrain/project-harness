@@ -20,7 +20,7 @@ Read before you measure friction or consolidate rules.
 
 `check:rules` fails too when a paragraph, list item or table row of a procedure page (`docs/BACKLOG-RULES.md`, `docs/backlog/`, `docs/agents/`) has no answer. The harness answers its own pages in `tools/rules-enforced.json`; a project answers what it adds or rewords under `"procedures"` in `docs/rules-enforced.json`; `--write` adds the entries to fill in.
 
-- `{ "by": "check", "check": "tools/check-names.mjs" }`: the tool that refuses a breach. For a part, add `"rest"` ("whether …") and `"who"` judges it. A project never weakens a harness check.
+- `{ "by": "check", "check": "tools/check-rules.mjs" }`: the tool that refuses a breach. For a part, add `"rest"` ("whether …") and `"who"` judges it. A project never weakens a harness check.
 - `{ "by": "judgement", "who": "the reviewer of the pull request" }`: a named role decides.
 - `{ "by": "text", "why": "it explains a word" }`: not an instruction.
 - An instruction that nobody checks or judges is removed. `{ "by": "open", "why": "…" }` is counted by `openProcedures`, which only goes down. Over a harness check that does not run here yet it names the open `"step"`, and the number rises.

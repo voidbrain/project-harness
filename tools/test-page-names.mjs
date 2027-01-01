@@ -151,10 +151,16 @@ test('a setting is read only on a line about .harness.json, and a file name is n
 test('a line that says it is an example, history or optional, a pattern and a made folder are no names that are gone', () => {
   const at = (line, more = {}, stamp = {}) =>
     find({ ...BASE, ...more, 'README.md': `${line}\n` }, undefined, stamp).map(([, what]) => what);
-  assert.deepEqual(at('Such as `docs/gone.md`. Until 5.4 it wrote `docs/old.md`, e.g. `docs/x.md`. Optional: `docs/y.md`'), []);
+  assert.deepEqual(
+    at('Such as `docs/gone.md`. Until 5.4 it wrote `docs/old.md`, e.g. `docs/x.md`. Optional: `docs/y.md`'),
+    [],
+  );
   assert.deepEqual(at('`docs/audits/YYYY-MM-DD-topic.md` and `docs/work/records/ID.md`'), []);
-  assert.deepEqual(at('put `.claude/worktrees/` aside; "docs/BACKLOG.md"], `docs/SOLUTION.md` is the coordinator\'s'), []);
-  assert.deepEqual(at('Read `docs/gone.md`, it is not an example'), ['line 1 names docs/gone.md, which is gone']);
+  assert.deepEqual(
+    at('put `.claude/worktrees/` aside; "docs/BACKLOG.md"], `docs/SOLUTION.md` is the coordinator\'s'),
+    [],
+  );
+  assert.deepEqual(at('Read `docs/gone.md`, it is not there'), ['line 1 names docs/gone.md, which is gone']);
 });
 
 test('a page copied from a stack is judged with that stack, and a link to a page of the stack is not gone', () => {

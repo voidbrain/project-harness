@@ -19,6 +19,6 @@ Run `npm run check:backlog` after every ledger edit. CI validates active signal 
 
 ## Top-level documents
 
-- Keep top-level docs (`README.md`, `docs/README.md`, `docs/INSTALL.md`, `docs/STYLE-GUIDE.md`, and general guides) concise (~150–200 lines max) and clearly structured as entry points.
+- Keep top-level docs (such as `README.md`, `docs/README.md`, `docs/INSTALL.md`, `docs/STYLE-GUIDE.md`, and general guides) concise (~150–200 lines max) and clearly structured as entry points.
 - Move feature-specific, platform-specific, or deep technical details into dedicated topic files under `docs/<topic>/` (e.g. `docs/install/`, `docs/design/`, `docs/architecture/`) and link to them.
 - Keep docs current and free of backlog IDs or "not yet shipped / planned" lists; document shipped behavior and point to `docs/areas.json` & [docs/BACKLOG.md](../BACKLOG.md) where needed.
