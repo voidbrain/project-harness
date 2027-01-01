@@ -44,7 +44,7 @@ function uncommented(text, file) {
 }
 // options a tool declares without their dashes: a list handed to options(…), a word handed to flag(…), option(…), arg(…)
 // or opt(…), and the names in the options of parseArgs. A list built elsewhere is not seen
-const LISTED = /\boptions\((?:[^()'"`;]|\[[^\]'"`]*\])*,\s*\[([^\]]*)\]/g;
+const LISTED = /\boptions\((?:[^()[\]'"`;]|\[[^\]'"`]*\])*,\s*\[([^\]]*)\]/g;
 const ASKED = /\b(?:flag|option|arg|opt)\(\s*(['"`])([a-z][\w-]*)\1/g;
 /** The names of an object's own fields, from the text after its opening brace. */
 function fields(text) {

@@ -314,7 +314,7 @@ function jobsOf(text) {
 }
 // what starts a test run, at the start of a command
 const RUNS_TESTS =
-  /^(?:(?:npm|pnpm|yarn|bun)(?: (?:-w|--workspace|--prefix|-C|--filter) \S+| -\S+)* (?:run(?:-script)?(?: -\S+)* )?(?:test|t|tst)(?![\w-])|(?:ng|playwright|deno|go|dotnet|cargo|gradle|mvn|make) (?:\S+ )*?test(?![\w./-])|cypress run\b|karma start\b|cargo nextest\b|(?:vitest|jest|mocha|ava|wdio|pytest|unittest|tox|nox|phpunit|rspec)(?![\w./-])|node (?:\S+ )*?--test(?![\w-]))/;
+  /^(?:(?:npm|pnpm|yarn|bun)(?: (?:-w|--workspace|--prefix|-C|--filter) [^\s-]\S*| -\S+)* (?:run(?:-script)?(?: -\S+)* )?(?:test|t|tst)(?![\w-])|(?:ng|playwright|deno|go|dotnet|cargo|gradle|mvn|make) (?:\S+ )*?test(?![\w./-])|cypress run\b|karma start\b|cargo nextest\b|(?:vitest|jest|mocha|ava|wdio|pytest|unittest|tox|nox|phpunit|rspec)(?![\w./-])|node (?:\S+ )*?--test(?![\w-]))/;
 // what may stand before it: a variable, a bracket, a word of the shell, a program that starts another
 const BEFORE =
   /^(?:[({!]\s*|\w+=(?:"[^"]*"|'[^']*'|\S*)\s+|(?:then|do|else|if|time|sudo|exec|env|xvfb-run|npx|bunx|uvx|(?:pnpm|yarn|npm) (?:exec|dlx)|(?:uv|poetry|pipenv) run|python[\d.]* -m)\s+(?:-{1,2}[\w-]*\s+)*)+/;
