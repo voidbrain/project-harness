@@ -2740,6 +2740,16 @@ test('B-175: with JSON records, a record ID is refused naming the step form unle
   const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
   assert.equal(step.prs?.length ?? 0, 0);
 });
+test('F-174-T17: a step ID names its step also when its record is still Markdown', (t) => {
+  const { root, planned } = markdownRecord(t);
+  migrateRecords(root, planned);
+  rmSync(join(root, config.records, 'F-001.json'));
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  const { changed } = nameRecordPr(root, c, ['F-001-T01'], 14, 'o/r');
+  assert.deepEqual(changed, [`${config.tasks}/F-001-T01.json`]);
+  assert.throws(() => nameRecordPr(root, c, ['F-001-T99'], 14, 'o/r'), /No step F-001-T99/);
+});
 test('B-175: with JSON records, a step ID names the PR in that step only', (t) => {
   const { root, planned } = markdownRecord(t);
   migrateRecords(root, planned);
