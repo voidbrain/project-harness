@@ -8,7 +8,8 @@
   "acceptance": [
     "The same fact stands in one page, the others link to it; doubles that a check can find are named (F-173-T20 does this for rules)",
     "Test: tools/test-fact-twice.mjs, committed failing first, with invented projects",
-    "docs/backlog/documentation.md says it, and an independent reader approves it"
+    "docs/backlog/documentation.md says it, and an independent reader approves it",
+    "2026-12-31, made exact after a job skipped it for want of a definition: the pages are AGENTS.md and docs/agents/*.md. A fact is a sentence of twelve words or more that stands word for word, apart from capitals, spaces and marks, in two of them. Named with both places; today's doubles are counted as the other counts are and may only fall. A template's own copy under core/ is not a double. The reader's approval comes after the job and is no reason to skip"
   ],
   "dependsOn": [],
   "resources": [
