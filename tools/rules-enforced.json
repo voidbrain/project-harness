@@ -277,8 +277,8 @@
     },
     "7ae69c1d": {
       "rule": "- **A busy GitHub gets one train.** With `lander.queueLimit` (a whole number) in `.harness.j",
-      "by": "judgement",
-      "who": "the independent reader that approves the page for landing"
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
     },
     "e8733661": {
       "rule": "A test that depends on the clock or the machine passes for weeks and fails on th",

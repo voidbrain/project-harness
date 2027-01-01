@@ -1301,7 +1301,7 @@ if (trainSize) {
       }
       // F-173-T63: asked once a round; at most 30, as a train's title names every member and GitHub cuts titles at 256
       const crowded = busy();
-      const next = await nextTrain(ready, crowded ? Math.max(trainSize, 30) : trainSize, { records, refusals });
+      const next = await nextTrain(ready, crowded ? 30 : trainSize, { records, refusals });
       ready.splice(0, ready.length, ...next.ready);
       for (const p of next.wait) waitFor(p.n, p.headRefOid);
       for (const p of next.later) {
