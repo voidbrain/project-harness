@@ -62,7 +62,7 @@ function settings(root) {
   const list = (key) => {
     const value = typeof guard[key] === 'string' ? [guard[key]] : (guard[key] ?? []);
     const all = Array.isArray(value) ? value : [];
-    if (all !== value || !all.every(isFolder)) say(key, guard[key], 'a list of folders, such as [".."]');
+    if (all !== value || !all.every(isFolder)) say(key, guard[key], 'a list of folders, such as ["../Other"]');
     return all.filter(isFolder);
   };
   const [repositories, fixedFolders] = ['repositories', 'fixedFolders'].map(list);
