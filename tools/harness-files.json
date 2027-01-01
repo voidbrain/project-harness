@@ -291,7 +291,7 @@
     "core/tools/unknown-fields.mjs": "1ebf1d19d59a85d4",
     "core/tools/usage-launch.mjs": "f4e77eca2eedddad",
     "core/tools/verification.mjs": "a86aeae795cd2685",
-    "core/tools/work-items.mjs": "b28bb4f867f22409",
+    "core/tools/work-items.mjs": "1acade991865ce56",
     "core/tools/work-usage.mjs": "af7b04ac96c464a4",
     "core/tools/worktree-sweep.mjs": "c06fc3c22e5e7c0a"
   },
