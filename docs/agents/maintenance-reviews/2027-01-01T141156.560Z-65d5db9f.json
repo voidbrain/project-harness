@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T14:11:56.560Z",
+  "inputs": {
+    "core/tools/check-rules.mjs": "90b7b337410b542a152ca84ce8e2cd0861c182aa67d90e8cfb82be7fa75765ca",
+    "docs/agents/parallel-work-landing.md": "96dcd27e0d40f7bc8cfe6f49b9d46b69b726fd1baf6de47e64a330d8c8ea4145",
+    "docs/agents/rule-review.md": "7ae19da1e6dc436bb7649a19028b75c64493ca908597238f962461b723ae5c02",
+    "docs/backlog/feature-plans.md": "adb25615adbe6b11bf4bedddcf98ca6701c8a65689c42876666df615081625db",
+    "docs/backlog/human-action.md": "da3b4227ce61823898e1e974783bd422fa2f368d08dccbd16ee17684a650a431"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/landing-service.mjs",
+      "evidence": "F-174-T03: docs/agents/parallel-work-landing.md says which change of a step joins a train before its own checks: planned, ready or implemented only, nothing of a step of the owner, no words that claim a decision. Three sentences were shortened to keep its budget, none lost. Test: tools/test-one-train.mjs."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/refused-work.mjs",
+      "evidence": "F-173-T71: docs/agents/rule-review.md names the command that writes down right work a check refused. The friction paragraphs were shortened to keep the budget; each requirement was compared with main and is still there. Test: tools/test-refused-work.mjs."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/design-folders.mjs",
+      "evidence": "F-173-T92: docs/backlog/feature-plans.md says where a design page stands. Test: tools/test-design-folders.mjs."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/finished-steps.mjs",
+      "evidence": "F-173-T84: docs/backlog/human-action.md says that a question to the owner never stands only in a dated line. Tried on every step of 12 projects. Test: tools/test-owner-question.mjs."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/tighter.mjs",
+      "evidence": "F-174-T19: tools/check-rules.mjs refuses a ci.yml whose tests nothing looks after. Test: tools/test-rules.mjs."
+    }
+  ]
+}

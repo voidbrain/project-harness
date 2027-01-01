@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-174-T23",
+  "parent": "F-174",
+  "title": "The look after the tests knows more runners, Windows jobs and ways to write a workflow",
+  "goal": "The look after the tests knows more runners, Windows jobs and ways to write a workflow",
+  "status": "planned",
+  "acceptance": [
+    "P2, from the second reading of pull request 854; all in core/tools/tighter.mjs",
+    "Not tests: npm ci (read as a script named ci), vitest --version, gradle build -x test",
+    "Tests: bash -c \"npm test\", timeout 60 npm test, npx nx test, npx c8 node --test, ./gradlew test, and those in a composite action of the repository. One that is not caught is named as not seen in the changelog, never passed in silence",
+    "A Windows job is known by runs-on: [self-hosted, windows] and by a matrix of systems, and a look with always() && runner.os != 'Windows' is taken",
+    "YAML anchors, and a tab after spaces, are read instead of refused as not readable",
+    "Test: tools/test-look-after.mjs, committed failing first, one case for each form"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/tighter.mjs",
+    "tools/test-look-after.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 854,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

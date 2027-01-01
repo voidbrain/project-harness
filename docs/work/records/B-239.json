@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-239",
+  "kind": "bug",
+  "title": "On Windows the worktree sweep frees nothing, because it cannot see who uses a copy",
+  "priority": "P3",
+  "opened": "2027-01-01",
+  "reviewed": "2027-01-01"
+}

@@ -10,6 +10,24 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { night } from '../core/tools/new.mjs';
 
+// Windows may refuse a link to a folder without a right (EPERM): the test then fails and says so, never passes in silence.
+const linkFolder = (target, path) => {
+  try {
+    symlinkSync(target, path, 'dir');
+  } catch (e) {
+    if (e.code === 'EPERM') assert.fail(`this system refuses a link to a folder without a right: ${e.message}`);
+    throw e;
+  }
+};
+// B-239: on Windows the sweep has neither lsof nor /proc to ask who uses a copy, so it keeps every copy and says so. That
+// is what these tests ask of it there: nothing is removed, and no copy is passed over in silence.
+const WINDOWS = process.platform === 'win32';
+const keptUnasked = (stdout, copies) => {
+  for (const wt of copies) assert.ok(existsSync(wt), stdout);
+  assert.equal(stdout.match(/processes cannot be checked/g)?.length, copies.length, stdout);
+};
+// the home folder, as macOS and Linux name it and as Windows does
+const homeIn = (home) => ({ ...process.env, HOME: home, USERPROFILE: home });
 const sweep = fileURLToPath(new URL('../core/tools/worktree-sweep.mjs', import.meta.url));
 const nightArgs = (repo) => [
   '--name',
@@ -69,7 +87,7 @@ test('the sweep knows a job only in the job folder', (t) => {
   const out = () => {
     const r = spawnSync(process.execPath, [sweep], {
       cwd: root,
-      env: { ...process.env, HOME: home },
+      env: homeIn(home),
       encoding: 'utf8',
     });
     assert.equal(r.status, 0, r.stderr);
@@ -89,8 +107,7 @@ test('the sweep knows a job only in the job folder', (t) => {
 
 test('the setting may start at the home folder; one that is no path, and settings that cannot be read, stop both tools', (t) => {
   const { root, home, git } = project(t);
-  const swept = () =>
-    spawnSync(process.execPath, [sweep], { cwd: root, env: { ...process.env, HOME: home }, encoding: 'utf8' });
+  const swept = () => spawnSync(process.execPath, [sweep], { cwd: root, env: homeIn(home), encoding: 'utf8' });
   const set = (text) => writeFileSync(join(root, '.harness.json'), text);
   set(JSON.stringify({ jobFolder: '~/work/<project>' }));
   assert.ok(night(nightArgs(root)).includes(`WORK="${join(homedir(), 'work', 'app')}/night-night-01-`));
@@ -148,9 +165,14 @@ test('a job in the old folder <repo>.worktrees is guarded and swept as one in th
   d.exec("INSERT INTO eva_jobs VALUES ('coding-done', 'completed', '1')");
   d.close();
   writeFileSync(join(root, '.harness.json'), JSON.stringify({ worktreeSweep: { jobsDatabase: '../jobs.sqlite' } }));
-  const env = { ...process.env, HOME: home };
+  const env = homeIn(home);
   const r = spawnSync(process.execPath, [sweep, '--apply', '--idle', '0'], { cwd: root, env, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
+  if (WINDOWS)
+    return keptUnasked(
+      r.stdout,
+      Object.values(at).map(({ wt }) => wt),
+    );
   assert.ok(!existsSync(at.done.wt), r.stdout);
   for (const id of ['running', 'running2', 'zero']) assert.ok(existsSync(at[id].wt), `${id}: ${r.stdout}`);
   assert.match(r.stdout, /job-running .*the job database shows the job active/);
@@ -180,7 +202,7 @@ function database(base, states) {
 const apply = ({ root, home }, cwd = root) =>
   spawnSync(process.execPath, [sweep, '--apply', '--idle', '0'], {
     cwd,
-    env: { ...process.env, HOME: home },
+    env: homeIn(home),
     encoding: 'utf8',
   });
 const jobsDatabase = '../jobs.sqlite';
@@ -188,7 +210,7 @@ const jobsDatabase = '../jobs.sqlite';
 test('a running job stays wherever its copy stands: a job folder through a link, one of an earlier setting, any other', (t) => {
   const p = project(t);
   mkdirSync(join(p.base, 'disk'));
-  symlinkSync(join(p.base, 'disk'), join(p.base, 'link'));
+  linkFolder(join(p.base, 'disk'), join(p.base, 'link'));
   const at = {
     linked: landed(p, 'link', 'linked'),
     earlier: landed(p, 'jobs/app', 'earlier'),
@@ -202,6 +224,7 @@ test('a running job stays wherever its copy stands: a job folder through a link,
   );
   const r = apply(p);
   assert.equal(r.status, 0, r.stderr);
+  if (WINDOWS) return keptUnasked(r.stdout, Object.values(at));
   for (const id of ['linked', 'earlier', 'other']) assert.ok(existsSync(at[id]), `${id}: ${r.stdout}`);
   assert.equal(r.stdout.match(/the job database shows the job active/g)?.length, 3, r.stdout);
   assert.ok(!existsSync(at.ended), r.stdout);
@@ -210,7 +233,7 @@ test('a running job stays wherever its copy stands: a job folder through a link,
 test('a job folder through a link is known as the job folder', (t) => {
   const p = project(t);
   mkdirSync(join(p.base, 'disk'));
-  symlinkSync(join(p.base, 'disk'), join(p.base, 'link'));
+  linkFolder(join(p.base, 'disk'), join(p.base, 'link'));
   p.git('worktree', 'add', '-q', '-b', 'coding/zero', join(p.base, 'link', 'job-zero'));
   writeFileSync(join(p.root, '.harness.json'), JSON.stringify({ jobFolder: '../link' }));
   assert.match(apply(p).stdout, /worktreeSweep\.jobsDatabase/);
@@ -224,6 +247,10 @@ test('a database that cannot answer keeps every copy of a job, wherever it stand
     if (text) writeFileSync(join(p.base, 'jobs.sqlite'), text);
     const r = apply(p);
     assert.equal(r.status, 0, r.stderr);
+    if (WINDOWS) {
+      keptUnasked(r.stdout, copies);
+      continue;
+    }
     for (const wt of copies) assert.ok(existsSync(wt), r.stdout);
     assert.equal(r.stdout.match(/the job database .* cannot be read/g)?.length, 2, r.stdout);
   }
@@ -235,6 +262,6 @@ test('settings that cannot be read in the primary checkout alone are said in a p
   writeFileSync(join(p.root, '.harness.json'), '{ not json');
   const r = apply(p, wt);
   assert.equal(r.status, 2, r.stdout);
-  assert.match(r.stderr, /^worktree-sweep: .*app\/\.harness\.json cannot be read: [^\n]*\n$/);
+  assert.match(r.stderr, /^worktree-sweep: .*app[\\/]\.harness\.json cannot be read: [^\n]*\n$/);
   assert.ok(existsSync(wt));
 });

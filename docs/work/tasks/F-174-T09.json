@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "What AGENTS says about a merge and what the lander does agree",
   "goal": "What AGENTS says about a merge and what the lander does agree",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "From the reading of NERV's 18.5.0 (nerv #3235): AGENTS says never to merge with a pending check and to land only once every check of a PR has passed; since F-173-T45 a train takes a PR of records before its own checks have ended. Nothing merges before the train's own run is green, so the result is safe, and the words are not true",
     "AGENTS, core/AGENTS.md and the page on parallel work say it in one line: the run that must be green is the train's. No protection is taken out",
@@ -34,7 +34,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h left",
-    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement. Closed 2026-12-31. No actual: verified on main by reading, no time measured.",
     "reviewed": "2026-12-31",
     "agentHours": 0,
     "baselineAgentHours": 0.75
@@ -48,6 +48,14 @@
     {
       "pr": 830,
       "note": "joined in 18.6.0"
+    },
+    {
+      "pr": 838,
+      "note": "opened by NERV from coding/f-174-t09-bbe81a4c"
+    },
+    {
+      "pr": 854,
+      "note": "18.9.0, joins the drafts"
     }
   ],
   "areas": [

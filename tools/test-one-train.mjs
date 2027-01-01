@@ -163,7 +163,7 @@ const base = {
   dependsOn: ['F-001-T02'],
   resources: ['src/a.mjs'],
   privacy: 'local only',
-  effort: { size: 'small', estimate: '1.5 h agent', reviewed: '2026-12-29', agentHours: 1.5, ownerHours: 1 },
+  effort: { size: 'small', estimate: '1.5 h agent', reviewed: '2026-12-29', agentHours: 1.5, ownerHours: 0 },
   category: 'code',
   prs: [{ pr: 3, note: 'recorded' }],
 };
@@ -200,6 +200,56 @@ test('a step that is closed waits for its own checks, and so does a B- step that
   const repair = (status) => plain(changed('docs/work/tasks/B-001-T01.json', bug, { ...bug, prs, status }));
   for (const status of ['implemented', 'verified', 'closed']) assert.equal(repair(status), false, status);
   assert.equal(repair('ready'), true);
+});
+
+test('a status joins only when it is known and needs no proof (F-174-T03)', () => {
+  for (const status of ['ready', 'implemented']) assert.equal(step7({ status }), true, status);
+  for (const status of ['verified', 'closed', 'done', 'Closed', 'verified ', ''])
+    assert.equal(step7({ status }), false, JSON.stringify(status));
+  // a status that no check knows waits also when it was there before
+  const odd = { ...base, status: 'done' };
+  assert.equal(plain(changed(TASK, odd, { ...odd, prs })), false);
+});
+
+test('any change on a step of the owner waits for its own checks (F-174-T03)', () => {
+  for (const own of [
+    { runner: 'owner' },
+    { effort: { ...base.effort, ownerKind: 'decision' } },
+    { effort: { ...base.effort, ownerHours: 1 } },
+  ]) {
+    const was = { ...base, ...own };
+    for (const change of [{}, { status: 'implemented' }, { acceptance: [...base.acceptance, '2026-12-30, built'] }])
+      assert.equal(plain(changed(TASK, was, { ...was, prs, ...change })), false, JSON.stringify([own, change]));
+  }
+});
+
+test('words that claim a decision wait for their own checks, in a line, an entry and a note (F-174-T03)', () => {
+  for (const line of [
+    '2026-12-30: it was decided that the door is green.',
+    '2026-12-30: approved, the door is green.',
+    '2026-12-30, agreed in the chat: a green door.',
+    '2026-12-30: he chose the green door.',
+    '2026-12-30: permission given to paint the door.',
+    '2026-12-30: signed off in the chat, a green door.',
+    '2026-12-30: sign-off for the green door is in.',
+    '2026-12-30: go-ahead given for the green door.',
+    '2026-12-30: confirmed by the lead: a green door.',
+    '2026-12-30: green light from him for the door.',
+    '2026-12-30: thumbs up for the green door.',
+    '2026-12-30: okay from the lead, the door is green.',
+    '2026-12-30: the green door is authorised.',
+    '2026-12-30: cleared by the lead to paint the door.',
+  ]) {
+    assert.equal(step7({ acceptance: [...base.acceptance, line] }), false, line);
+    assert.equal(step7({ prs: [...base.prs, { pr: 7, note: line }] }), false, line);
+    assert.equal(plain(file('docs/work/notes/F-001/a.md', [`#7: ${line}`])), false, line);
+  }
+  // what was built and what is left is no decision
+  for (const line of [
+    '2026-12-30, built; the door closes. Left: CI',
+    '2026-12-30, skipped: the paint is not there yet.',
+  ])
+    assert.equal(step7({ acceptance: [...base.acceptance, line] }), true, line);
 });
 
 test('an acceptance line deleted waits for its own checks', () => {
@@ -239,7 +289,7 @@ test('every other change of a step waits for its own checks', () => {
     // hours that go to another number, and the other fields beside them
     effort({ agentHours: 1 }),
     effort({ agentHours: 9 }),
-    effort({ ownerHours: 0 }),
+    effort({ ownerHours: 1 }),
     effort({ estimate: '9 h agent' }),
     effort({ size: 'large' }),
     { effort: {} },

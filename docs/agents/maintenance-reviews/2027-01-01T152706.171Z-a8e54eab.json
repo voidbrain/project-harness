@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T15:27:06.171Z",
+  "inputs": {
+    "core/tools/check-rules.mjs": "169b58a501a0cba87db725e22b234b41033c5315b7d683727a4227158b91251b",
+    "docs/backlog/feature-plans.md": "e659790a2838c445a4642ff681c8e85a24084fbeb9c66685c05068a182e0a268",
+    "docs/backlog/human-action.md": "aa97f653db7624c5033ee6299b6256e450e03242b9e208ca267a3920ce10434b"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/finished-steps.mjs",
+      "evidence": "F-173-T84, after the reading of pull request 854: docs/backlog/human-action.md says when a later answer settles a question to the owner. Test: tools/test-owner-question.mjs."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "core/tools/design-folders.mjs",
+      "evidence": "F-173-T92: docs/backlog/feature-plans.md says that README and index may stand in docs/design, as the check had it. Test: tools/test-design-folders.mjs."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/tighter.mjs",
+      "evidence": "F-174-T19: the workflow is read field by field, and a job that cannot be read is refused. Tried on the workflows of 12 projects, each of which was read. Test: tools/test-look-after.mjs."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/checks-proven.mjs",
+      "evidence": "F-173-T70: a test counts only for a tool that it runs; docs/agents/adding-things.md says what the tool does not see. Test: tools/test-checks-proven.mjs."
+    }
+  ]
+}

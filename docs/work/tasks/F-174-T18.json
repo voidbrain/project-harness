@@ -4,12 +4,14 @@
   "parent": "F-174",
   "title": "The test of the folder of work copies runs on Windows in CI",
   "goal": "F-173-T28 is shown on Windows, not only on macOS and Linux",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A job on a Windows runner runs `node --test tools/test-job-folder-setting.mjs`, and nothing else of the suite. It runs only when a pull request or a push changes tools/job-folder.mjs, tools/new.mjs, tools/worktree-sweep.mjs, their copies in core/ or the test",
     "What fails there is repaired with the test unchanged, or gets a bug record of its own. The test makes links to folders, which Windows may refuse without a right: such a case is named in the test, never skipped in silence",
     "One green run is named here and in F-173-T28, which then closes",
-    "Read on 2026-12-31: no workflow of this repository uses a Windows runner, and no other step asks for one"
+    "Read on 2026-12-31: no workflow of this repository uses a Windows runner, and no other step asks for one",
+    "2027-01-01, joined in 18.9.0. The first run on Windows was red in 7 of 9 tests. The night script wrote two backslashes where bash needs one: repaired, its tests unchanged. The home folder and the separator of a path are named in the test as Windows has them. In three tests the sweep keeps every copy, because Windows has neither lsof nor /proc: the test says so there, and B-239 has the repair. An independent reading is still to be done. Left: CI",
+    "2027-01-01, one green run on Windows: https://github.com/voidbrain/project-harness/actions/runs/53150740112 (pull request 854), all 9 tests. An independent reading is still to be done. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +30,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
   "areas": [
@@ -41,6 +44,14 @@
     {
       "pr": 843,
       "note": "recorded"
+    },
+    {
+      "pr": 851,
+      "note": "opened by NERV from coding/f-174-t18-c21ced11"
+    },
+    {
+      "pr": 854,
+      "note": "18.9.0, joins the drafts"
     }
   ]
 }
