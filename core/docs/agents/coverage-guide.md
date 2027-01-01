@@ -8,6 +8,10 @@ How this project reads and maintains its coverage page, and the optional browser
 
 A test never waits a fixed time (`waitForTimeout(500)`, `await sleep(100)`): on a busy machine it is too short, and the test fails without a fault. Wait for what the test needs, with a limit: an expectation that repeats, an event, a loop that looks and pauses; where time itself is tested, use the runner's fake timers. `check:rules` refuses a new one in JavaScript and TypeScript; those that stand are counted per file in `docs/instruction-counts.json` and only become fewer: after you remove one, `node tools/check-instructions.mjs --write` lowers its number.
 
+## A tool or route refuses a field it does not know
+
+A misspelt field (`titel` for `title`) is never taken in silence: a tool, a command line or a route that reads named fields refuses any it does not list, and says which (`refuseUnknownFields(input, known, where)` in `tools/unknown-fields.mjs`). Its test points the shared `assertRefusesUnknownFields(run, { known, valid })` at the tool's own list: it runs `valid`, then `valid` plus a misspelling of each known field, and fails when one is taken. A field the tool reads but the list leaves out is a gap in the list, so the tool and its test read the same one.
+
 ## Browser and combined coverage (optional)
 
 Unit coverage says what the unit tests ran. A project with browser tests (Playwright) can also measure what they ran and what either ran, each as its own table: `tools/browser-coverage.mjs`.
