@@ -1,0 +1,1 @@
+F-174-T17: work:pr names a step by its ID also when its record is still Markdown (the step file is read directly); new note already refuses a Markdown record with the work-items migrate command, tested since B-189-T03. Moving a project's own records is that project's migrate run.
