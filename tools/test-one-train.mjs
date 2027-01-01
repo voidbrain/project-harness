@@ -163,7 +163,7 @@ const base = {
   dependsOn: ['F-001-T02'],
   resources: ['src/a.mjs'],
   privacy: 'local only',
-  effort: { size: 'small', estimate: '1.5 h agent', reviewed: '2026-12-29', agentHours: 1.5, ownerHours: 1 },
+  effort: { size: 'small', estimate: '1.5 h agent', reviewed: '2026-12-29', agentHours: 1.5, ownerHours: 0 },
   category: 'code',
   prs: [{ pr: 3, note: 'recorded' }],
 };
@@ -200,6 +200,27 @@ test('a step that is closed waits for its own checks, and so does a B- step that
   const repair = (status) => plain(changed('docs/work/tasks/B-001-T01.json', bug, { ...bug, prs, status }));
   for (const status of ['implemented', 'verified', 'closed']) assert.equal(repair(status), false, status);
   assert.equal(repair('ready'), true);
+});
+
+test('a status joins only when it is known and needs no proof (F-174-T03)', () => {
+  for (const status of ['ready', 'implemented']) assert.equal(step7({ status }), true, status);
+  for (const status of ['verified', 'closed', 'done', 'Closed', 'verified ', ''])
+    assert.equal(step7({ status }), false, JSON.stringify(status));
+  // a status that no check knows waits also when it was there before
+  const odd = { ...base, status: 'done' };
+  assert.equal(plain(changed(TASK, odd, { ...odd, prs })), false);
+});
+
+test('any change on a step of the owner waits for its own checks (F-174-T03)', () => {
+  for (const own of [
+    { runner: 'owner' },
+    { effort: { ...base.effort, ownerKind: 'decision' } },
+    { effort: { ...base.effort, ownerHours: 1 } },
+  ]) {
+    const was = { ...base, ...own };
+    for (const change of [{}, { status: 'implemented' }, { acceptance: [...base.acceptance, '2026-12-30, built'] }])
+      assert.equal(plain(changed(TASK, was, { ...was, prs, ...change })), false, JSON.stringify([own, change]));
+  }
 });
 
 test('an acceptance line deleted waits for its own checks', () => {
@@ -239,7 +260,7 @@ test('every other change of a step waits for its own checks', () => {
     // hours that go to another number, and the other fields beside them
     effort({ agentHours: 1 }),
     effort({ agentHours: 9 }),
-    effort({ ownerHours: 0 }),
+    effort({ ownerHours: 1 }),
     effort({ estimate: '9 h agent' }),
     effort({ size: 'large' }),
     { effort: {} },
