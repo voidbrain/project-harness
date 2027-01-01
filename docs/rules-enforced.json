@@ -324,7 +324,7 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "95292c6a": {
+    "5bc2fd1a": {
       "rule": "- **A check**: the script in `core/tools/` (copied) reading its settings from `.",
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
@@ -444,7 +444,7 @@
       "by": "judgement",
       "who": "the independent reviewer of the release's pull request"
     },
-    "c4e6582b": {
+    "41c24f7e": {
       "rule": "| reconcile with a newer release | [reconcile.md](docs/apply/reconcile.md), then",
       "by": "text",
       "why": "It says which page to read, and for what"

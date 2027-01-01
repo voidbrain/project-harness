@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 117.25 h agent + 0.05 h owner across 88 open steps of 10 features and 7 other records. Generated from the task files.
+**Remaining effort:** 115 h agent + 0.05 h owner across 91 open steps of 10 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,9 +18,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 21 h agent + 0.05 h owner | — | [F-173-T28](#f-173-t28), [F-173-T42](#f-173-t42), [F-173-T68](#f-173-t68) | 🤖 | — | 🤔 |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 22.75 h agent + 0.05 h owner | — | [F-173-T28](#f-173-t28), [F-173-T42](#f-173-t42), [F-173-T68](#f-173-t68) | 🤖 | — | 🤔 |
 
-💻 **→** Next: F-174-T01 — A comment excuses a dropped error only when it speaks of the failure (Planned).
+💻 **→** Next: F-174-T01 — A comment excuses a dropped error only when it speaks of the failure (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -32,15 +32,13 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-174-t01"></a>F-174-T01 — A comment excuses a dropped error only when it speaks of the failure | — | 0 h | 0.75 h | Planned | — | — | rules-enforced | 🤖 | — |
+| 🟢 Small | <a id="f-174-t01"></a>F-174-T01 — A comment excuses a dropped error only when it speaks of the failure | 0.25 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #841 opened by NERV from coding/f-174-t01-1b786f16; PR #854 18.9.0, joins the drafts |
 | 🟢 Small | <a id="f-174-t02"></a>F-174-T02 — A fixed wait is counted wherever a test writes it | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | — |
-| 🟡 Medium | <a id="f-174-t03"></a>F-174-T03 — A step's change of status in a train is judged before it lands | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
+| 🟢 Small | <a id="f-174-t03"></a>F-174-T03 — A step's change of status in a train is judged before it lands | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #846 opened by NERV from coding/f-174-t03-4edfc041; PR #854 18.9.0, joins the drafts |
 | 🟢 Small | <a id="f-174-t04"></a>F-174-T04 — A heavy command in a script waits its turn too | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | — |
 | 🟡 Medium | <a id="f-174-t05"></a>F-174-T05 — The count of hand-built parts falls only when one is gone | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
 | 🟢 Small | <a id="f-174-t06"></a>F-174-T06 — A rule answered by a check counts only where the project runs that check | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | — |
 | 🟢 Small | <a id="f-174-t07"></a>F-174-T07 — A repository beside this one is named the same way from every working copy | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | — |
-| 🟢 Small | <a id="f-174-t09"></a>F-174-T09 — What AGENTS says about a merge and what the lander does agree | 0.75 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #827 recorded; PR #830 joined in 18.6.0 |
-| 🟢 Small | <a id="f-174-t10"></a>F-174-T10 — A Python test run by marker proves nothing about the tests it leaves out | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #830 joined in 18.6.0 |
 | 🟡 Medium | <a id="f-174-t11"></a>F-174-T11 — The findings of the first run on another day are judged one by one | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
 | 🟢 Small | <a id="f-174-t12"></a>F-174-T12 — A step says in a field of its own that a session does it, not a queue's job | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #848 planned; taken in from #833 |
 | 🟡 Medium | <a id="f-174-t13"></a>F-174-T13 — A bug's step keeps its file when its record closes, and the late-workflow check says when it cannot read a schedule | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
@@ -48,12 +46,25 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟡 Medium | <a id="f-174-t15"></a>F-174-T15 — A project with one or two hand-built parts left says honestly at an upgrade why none goes | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
 | 🟡 Medium | <a id="f-174-t16"></a>F-174-T16 — The weekly run on another day has a place for a setup step | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
 | 🟡 Medium | <a id="f-174-t17"></a>F-174-T17 — new note and work:pr work on a record that is still Markdown | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
-| 🟢 Small | <a id="f-174-t18"></a>F-174-T18 — The test of the folder of work copies runs on Windows in CI | — | 0 h | 1 h | Planned | — | [F-173-T28](#f-173-t28) | rules-enforced | 🤖 | PR #843 recorded |
-| 🟡 Medium | <a id="f-174-t19"></a>F-174-T19 — The template looks for what a test run left, and a check names a project that does not | — | 0 h | 1.5 h | Planned | — | [F-173-T68](#f-173-t68) | rules-enforced | 🤖 | PR #843 recorded |
+| 🟢 Small | <a id="f-174-t18"></a>F-174-T18 — The test of the folder of work copies runs on Windows in CI | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-173-T28](#f-173-t28) | rules-enforced | 🤖 | PR #843 recorded; PR #851 opened by NERV from coding/f-174-t18-c21ced11; PR #854 18.9.0, joins the drafts |
+| 🟢 Small | <a id="f-174-t19"></a>F-174-T19 — The template looks for what a test run left, and a check names a project that does not | — | 0 h | 0 h | Implemented; verification pending | — | [F-173-T68](#f-173-t68) | rules-enforced | 🤖 | PR #843 recorded; PR #847 opened by NERV from coding/f-174-t19-940fe91e; PR #854 18.9.0, joins the drafts |
 | 🟢 Small | <a id="f-174-t21"></a>F-174-T21 — Owner: one question, 3 minutes: do you want GitHub's merge queue in any project? | — | 0 h | 0 h agent + 0.05 h owner | Planned | — | [F-173-T42](#f-173-t42) | rules-enforced | [🤔](work/records/F-174.md#decision-merge-queue) | PR #843 recorded |
+| 🟢 Small | <a id="f-174-t22"></a>F-174-T22 — A reason that says what happens later to what was dropped is a reason | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #854 recorded |
+| 🟡 Medium | <a id="f-174-t23"></a>F-174-T23 — The look after the tests knows more runners, Windows jobs and ways to write a workflow | — | 0 h | 3 h | Planned | — | — | rules-enforced | 🤖 | PR #854 recorded |
+| 🟢 Small | <a id="f-174-t24"></a>F-174-T24 — An answer of the owner settles a question by all its words, and not when it says still open | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #854 recorded |
+| 🟡 Medium | <a id="f-174-t25"></a>F-174-T25 — Only a tool's own options are options, and a long program is read in a time that grows with its length | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | PR #854 recorded |
 | 🟢 Small | <a id="f-174-t20"></a>F-174-T20 — Read the first real red pull request that the lander brings up to date | — | 0 h | 0.25 h | Planned | not before 2027-01-07 | [F-174-T08](#f-174-t08) | later-checks | ⏳ 🤖 | PR #843 recorded |
 | 🟢 Small | <a id="f-174-t08"></a>F-174-T08 — A red change whose repair is already on main is brought up to date | 1 h | 0 h | 0 h | Implemented; verification pending | [F-174-T20](#f-174-t20) | — | rules-enforced | 🤖 | PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 |
-| 🟣 Very large | **Total** | 1.75 h (2 of 21 steps) | 0 h (0 of 21 steps recorded) | 21 h agent + 0.05 h owner | 0 of 21 completed | | | | | |
+| 🟣 Very large | **Total** | 4.5 h (5 of 25 steps) | 0 h (0 of 25 steps recorded) | 22.75 h agent + 0.05 h owner | 2 of 25 completed | | | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-174-t09"></a>F-174-T09 — What AGENTS says about a merge and what the lander does agree | 0.75 h | 0 h | Completed | PR #827 recorded; PR #830 joined in 18.6.0; PR #838 opened by NERV from coding/f-174-t09-bbe81a4c; PR #854 18.9.0, joins the drafts |
+| — | <a id="f-174-t10"></a>F-174-T10 — A Python test run by marker proves nothing about the tests it leaves out | — | 0 h | Completed | PR #830 joined in 18.6.0; PR #839 opened by NERV from coding/f-174-t10-f3827b96; PR #854 18.9.0, joins the drafts |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -62,7 +73,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-174-T08: PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 · F-174-T09: PR #827 recorded; PR #830 joined in 18.6.0 · F-174-T10: PR #830 joined in 18.6.0 · F-174-T12: PR #848 planned; taken in from #833 · F-174-T18: PR #843 recorded · F-174-T19: PR #843 recorded · F-174-T20: PR #843 recorded · F-174-T21: PR #843 recorded. — |
+| PR / evidence | Steps: F-174-T01: PR #841 opened by NERV from coding/f-174-t01-1b786f16; PR #854 18.9.0, joins the drafts · F-174-T03: PR #846 opened by NERV from coding/f-174-t03-4edfc041; PR #854 18.9.0, joins the drafts · F-174-T08: PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 · F-174-T09: PR #827 recorded; PR #830 joined in 18.6.0; PR #838 opened by NERV from coding/f-174-t09-bbe81a4c; PR #854 18.9.0, joins the drafts · F-174-T10: PR #830 joined in 18.6.0; PR #839 opened by NERV from coding/f-174-t10-f3827b96; PR #854 18.9.0, joins the drafts · F-174-T12: PR #848 planned; taken in from #833 · F-174-T18: PR #843 recorded; PR #851 opened by NERV from coding/f-174-t18-c21ced11; PR #854 18.9.0, joins the drafts · F-174-T19: PR #843 recorded; PR #847 opened by NERV from coding/f-174-t19-940fe91e; PR #854 18.9.0, joins the drafts · F-174-T20: PR #843 recorded · F-174-T21: PR #843 recorded · F-174-T22: PR #854 recorded · F-174-T23: PR #854 recorded · F-174-T24: PR #854 recorded · F-174-T25: PR #854 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
@@ -79,7 +90,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 56.75 h | [F-174-T18](#f-174-t18), [F-174-T21](#f-174-t21), [F-174-T19](#f-174-t19) | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 50.75 h | [F-174-T18](#f-174-t18), [F-174-T21](#f-174-t21), [F-174-T19](#f-174-t19) | — | 🤖 | — | — |
 
 💻 **→** Next: F-173-T10 — The last two of the ten outdated rules are corrected in their projects (Planned).
 
@@ -95,7 +106,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-173-t10"></a>F-173-T10 — The last two of the ten outdated rules are corrected in their projects | 0.5 h | 0 h | 0.5 h | Planned | — | [F-173-T90](#f-173-t90) | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t20"></a>F-173-T20 — Rules are trimmed: each said once, with one owner, and the start of a job holds only what every step needs | — | 0 h | 2 h | Ready | — | — | rules-enforced | PR #740 step planned; PR #744 built |
-| 🟢 Small | <a id="f-173-t28"></a>F-173-T28 — Work copies stand in jobs/&lt;project&gt;/&lt;name&gt;: one setting, read by new.mjs and the pages | 2 h | 0 h | 0 h | Implemented; verification pending | [F-174-T18](#f-174-t18) | [F-173-T91](#f-173-t91) | rules-enforced | PR #750 planned; PR #794 opened by NERV from coding/f-173-t28-deb54e7f; PR #807 joined in 18.5.0; PR #810 opened by NERV from coding/f-173-t28-9c3c8504; PR #830 joined in 18.6.0; PR #842 read on main; PR #843 waits for F-174-T18 |
+| 🟢 Small | <a id="f-173-t28"></a>F-173-T28 — Work copies stand in jobs/&lt;project&gt;/&lt;name&gt;: one setting, read by new.mjs and the pages | 2 h | 0 h | 0 h | Implemented; verification pending | [F-174-T18](#f-174-t18) | [F-173-T91](#f-173-t91) | rules-enforced | PR #750 planned; PR #794 opened by NERV from coding/f-173-t28-deb54e7f; PR #807 joined in 18.5.0; PR #810 opened by NERV from coding/f-173-t28-9c3c8504; PR #830 joined in 18.6.0; PR #842 read on main; PR #843 waits for F-174-T18; PR #854 its run on Windows |
 | 🟡 Medium | <a id="f-173-t29"></a>F-173-T29 — The guard sees the remaining forms of a heavy run and a linked install | 2 h | 0 h | 2 h | Planned | — | [F-173-T87](#f-173-t87) | rules-enforced | PR #750 planned |
 | 🟢 Small | <a id="f-173-t34"></a>F-173-T34 — The template's own list of copied files is complete | 1 h | 0 h | 0.25 h | Planned | — | — | rules-enforced | PR #753 planned; PR #767 built; PR #779 opened by NERV from coding/f-173-t34-44472dcf; PR #782 read on main; PR #842 read on main |
 | 🟡 Medium | <a id="f-173-t38"></a>F-173-T38 — One form of acceptance line that a script can close by, written by new.mjs and asked by check:work | — | 0 h | 3 h | Planned | — | — | rules-enforced | — |
@@ -111,21 +122,21 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t63"></a>F-173-T63 — When GitHub's queue is over the limit, a train takes every change that is ready | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #849 opened by NERV from coding/f-173-t63-43238fdd; PR #852 18.8.0, takes the place of #849 |
 | 🟡 Medium | <a id="f-173-t64"></a>F-173-T64 — A job that failed only on its time runs again alone, once; a failed test never does | — | 0 h | 1.25 h | Planned | — | [F-173-T67](#f-173-t67) | rules-enforced | PR #850 a first build, not taken; PR #852 what was measured |
 | 🟢 Small | <a id="f-173-t68"></a>F-173-T68 — After a whole test run nothing of it is left | — | 0 h | 0 h | Implemented; verification pending | [F-174-T19](#f-174-t19) | — | rules-enforced | PR #830 joined in 18.6.0; PR #842 read on main; PR #843 waits for F-174-T19 |
-| 🟡 Medium | <a id="f-173-t70"></a>F-173-T70 — Every check is shown failing once, and says what it did not read | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | PR #827 recorded |
-| 🟢 Small | <a id="f-173-t71"></a>F-173-T71 — One command writes down right work that a check refused | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #827 recorded |
+| 🟢 Small | <a id="f-173-t70"></a>F-173-T70 — Every check is shown failing once, and says what it did not read | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #827 recorded; PR #831 opened by NERV from coding/f-173-t70-c7cd5af2; PR #854 18.9.0, joins the drafts |
+| 🟢 Small | <a id="f-173-t71"></a>F-173-T71 — One command writes down right work that a check refused | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #827 recorded; PR #836 opened by NERV from coding/f-173-t71-82a24c8c; PR #854 18.9.0, joins the drafts |
 | 🟢 Small | <a id="f-173-t73"></a>F-173-T73 — The check of every page has run in a real browser, in one project | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t74"></a>F-173-T74 — A tool or route refuses a field it does not know | — | 0 h | 2 h | Planned | — | — | rules-enforced | — |
-| 🟢 Small | <a id="f-173-t77"></a>F-173-T77 — The reviewer's list asks for a late answer, a stop halfway, two who save at once and "done" without a look | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t77"></a>F-173-T77 — The reviewer's list asks for a late answer, a stop halfway, two who save at once and "done" without a look | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #828 opened by NERV from coding/f-173-t77-4fdff78e; PR #854 18.9.0, joins the drafts |
 | 🟡 Medium | <a id="f-173-t78"></a>F-173-T78 — The same fact in two pages is named, and the second page links to the first | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | — |
-| 🟢 Small | <a id="f-173-t79"></a>F-173-T79 — check:rules refuses a changed tool, route or setting whose page stays as it was | — | 0 h | 1 h | Planned | — | [F-173-T49](#f-173-t49) | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t79"></a>F-173-T79 — check:rules refuses a changed tool, route or setting whose page stays as it was | — | 0 h | 0.5 h | Planned | — | [F-173-T49](#f-173-t49) | rules-enforced | PR #835 opened by NERV from coding/f-173-t79-cee6d775; PR #854 18.9.0, joins the drafts |
 | 🟡 Medium | <a id="f-173-t80"></a>F-173-T80 — The settings and commands a page names exist, and the 36 names that are gone today are repaired | — | 0 h | 1.5 h | Planned | — | [F-173-T49](#f-173-t49) | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t49"></a>F-173-T49 — What a page or README says of the code is checked | 5 h | 0 h | 0 h | Implemented; verification pending | [F-173-T79](#f-173-t79), [F-173-T80](#f-173-t80) | — | rules-enforced | PR #776 recorded; PR #783 opened by NERV from coding/f-173-t49-cbf44207; PR #792 recorded; PR #800 opened by NERV from coding/f-173-t49-8746f6ba |
-| 🟢 Small | <a id="f-173-t84"></a>F-173-T84 — check:work refuses a question to the owner in prose, and a line that waits for something no step waits for | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t84"></a>F-173-T84 — check:work refuses a question to the owner in prose, and a line that waits for something no step waits for | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #832 opened by NERV from coding/f-173-t84-59060b69; PR #854 18.9.0, joins the drafts |
 | 🟢 Small | <a id="f-173-t85"></a>F-173-T85 — The steps that the reader of 93 found are repaired in their projects | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t86"></a>F-173-T86 — The pull request record check refuses every review line that names no review made | — | 0 h | 0.5 h | Planned | — | [F-173-T87](#f-173-t87) | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t88"></a>F-173-T88 — NERV uses the harness's own tools, or says why not | — | 0 h | 2 h | Planned | — | [F-173-T90](#f-173-t90) | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t89"></a>F-173-T89 — The private project checks its rules | — | 0 h | 1.5 h | Planned | — | [F-173-T90](#f-173-t90) | rules-enforced | — |
-| 🟢 Small | <a id="f-173-t92"></a>F-173-T92 — A page or folder put loose in docs/design is refused | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
+| 🟢 Small | <a id="f-173-t92"></a>F-173-T92 — A page or folder put loose in docs/design is refused | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #834 opened by NERV from coding/f-173-t92-71d7a529; PR #854 18.9.0, joins the drafts |
 | 🟡 Medium | <a id="f-173-t99"></a>F-173-T99 — The guard sees where a screenshot, a download and a converted picture are saved | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t59"></a>F-173-T59 — A second fault of a kind that has a check reopens that check | — | 0 h | 1 h | Planned | [F-173-T56](#f-173-t56) | — | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t60"></a>F-173-T60 — The live index counts each kind of fault and its returns | — | 0 h | 1 h | Planned | [F-173-T56](#f-173-t56) | — | rules-enforced | — |
@@ -138,7 +149,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t87"></a>F-173-T87 — The new forms refuse no right work: tried on a normal day | — | 0 h | 1 h | Planned | [F-173-T29](#f-173-t29), [F-173-T86](#f-173-t86) | — | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t90"></a>F-173-T90 — The map of the rules in NERV is all green | — | 0 h | 1 h | Planned | [F-173-T10](#f-173-t10), [F-173-T88](#f-173-t88), [F-173-T89](#f-173-t89) | — | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t91"></a>F-173-T91 — The sweep reads the old and the new folder of work copies, and names loose files in both | — | 0 h | 1.5 h | Planned | [F-173-T28](#f-173-t28) | — | rules-enforced | — |
-| 🟣 Very large | **Total** | 72.75 h (37 of 99 steps) | 0 h (0 of 99 steps recorded) | 56.75 h | 54 of 99 completed | | | | |
+| 🟣 Very large | **Total** | 74.75 h (39 of 99 steps) | 0 h (0 of 99 steps recorded) | 50.75 h | 54 of 99 completed | | | | |
 
 <details><summary>Done steps (54)</summary>
 
@@ -208,7 +219,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked; PR #767 closed with its proof · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main; PR #767 built; PR #785 opened by NERV from coding/f-173-t07-5aee296f; PR #792 recorded; PR #842 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main; PR #767 built; PR #784 opened by NERV from coding/f-173-t21-30dd3efb; PR #792 joined in 18.4.0 · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built; PR #767 one judged answer has a check; PR #842 read on main · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned; PR #794 opened by NERV from coding/f-173-t28-deb54e7f; PR #807 joined in 18.5.0; PR #810 opened by NERV from coding/f-173-t28-9c3c8504; PR #830 joined in 18.6.0; PR #842 read on main; PR #843 waits for F-174-T18 · F-173-T29: PR #750 planned · F-173-T30: PR #750 built; PR #842 read on main · F-173-T31: PR #751; PR #767 a bad landing section is refused; PR #775 opened by NERV from coding/f-173-t31-35579cde; PR #782 read on main · F-173-T32: PR #753 planned; PR #767 built; PR #778 opened by NERV from coding/f-173-t32-d17fa856; PR #782 read on main · F-173-T33: PR #753 planned; PR #767 built; PR #842 read on main · F-173-T34: PR #753 planned; PR #767 built; PR #779 opened by NERV from coding/f-173-t34-44472dcf; PR #782 read on main; PR #842 read on main · F-173-T35: PR #753 planned; PR #767 built; PR #780 opened by NERV from coding/f-173-t35-c7d097b0; PR #782 read on main · F-173-T36: PR #753 planned; PR #767 built; PR #781 opened by NERV from coding/f-173-t36-c41d1675; PR #782 read on main · F-173-T37: PR #753; PR #770 opened by NERV from coding/f-173-t37-3869fc6d; PR #792 recorded; PR #804 opened by NERV from coding/f-173-t37-ccede052 · F-173-T39: PR #768 opened by NERV from coding/f-173-t39-15b86b56; PR #792 recorded; PR #801 opened by NERV from coding/f-173-t39-f7098caa · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded · F-173-T42: PR #773 opened by NERV from coding/f-173-t42-dc7745e7; PR #792 recorded; PR #806 opened by NERV from coding/f-173-t42-48a5f387; PR #830 joined in 18.6.0; PR #843 waits for F-174-T21 · F-173-T43: PR #767 built; PR #787 opened by NERV from coding/f-173-t43-a0a381d3; PR #792 joined in 18.4.0 · F-173-T44: PR #771 recorded; PR #774 opened by NERV from coding/f-173-t44-80de1d32; PR #792 recorded; PR #818 verified on main and closed · F-173-T45: PR #772 recorded; PR #796 opened by NERV from coding/f-173-t45-9e4292e2; PR #807 joined in 18.5.0; PR #818 verified on main and closed · F-173-T46: PR #776 recorded; PR #786 widened; PR #797 opened by NERV from coding/f-173-t46-12cb48e4; PR #807 joined in 18.5.0; PR #808 opened by NERV from coding/f-173-t46-291d4a89; PR #818 verified on main and closed · F-173-T47: PR #776 recorded; PR #798 opened by NERV from coding/f-173-t47-67319ccd; PR #807 joined in 18.5.0; PR #818 verified on main and closed · F-173-T48: PR #776 recorded; PR #788 opened by NERV from coding/f-173-t48-b4e42d0a; PR #792 recorded; PR #802 opened by NERV from coding/f-173-t48-86a0c043; PR #818 verified on main and closed · F-173-T49: PR #776 recorded; PR #783 opened by NERV from coding/f-173-t49-cbf44207; PR #792 recorded; PR #800 opened by NERV from coding/f-173-t49-8746f6ba · F-173-T50: PR #776 recorded; PR #799 opened by NERV from coding/f-173-t50-65e5608f; PR #807 joined in 18.5.0; PR #809 opened by NERV from coding/f-173-t50-20204df0; PR #818 verified on main and closed · F-173-T51: PR #776 recorded; PR #795 opened by NERV from coding/f-173-t51-5da10c8a; PR #807 joined in 18.5.0; PR #818 verified on main and closed · F-173-T52: PR #776 recorded · F-173-T53: PR #776 recorded · F-173-T54: PR #845 opened by NERV from coding/f-173-t54-c62323a1; PR #848 the trial in the release notes · F-173-T55: PR #826 built; PR #830 joined in 18.6.0; PR #842 read on main · F-173-T57: PR #824 opened by NERV from coding/f-173-t57-78f86015; PR #830 joined in 18.6.0; PR #842 read on main · F-173-T58: PR #830 joined in 18.6.0; PR #842 read on main · F-173-T62: PR #830 joined in 18.6.0 · F-173-T63: PR #849 opened by NERV from coding/f-173-t63-43238fdd; PR #852 18.8.0, takes the place of #849 · F-173-T64: PR #850 a first build, not taken; PR #852 what was measured · F-173-T66: PR #830 joined in 18.6.0; PR #843 the first weekly run is read · F-173-T68: PR #830 joined in 18.6.0; PR #842 read on main; PR #843 waits for F-174-T19 · F-173-T69: PR #827 recorded; PR #830 joined in 18.6.0; PR #842 read on main · F-173-T70: PR #827 recorded · F-173-T71: PR #827 recorded · F-173-T72: PR #807 tried before 18.5.0; PR #817 opened by NERV from coding/f-173-t72-fb339fda · F-173-T75: PR #830 joined in 18.6.0; PR #842 read on main · F-173-T76: PR #829 opened by NERV from coding/f-173-t76-562bbc23; PR #830 joined in 18.6.0; PR #842 read on main · F-173-T93: PR #807 built in 18.5.0; PR #813 opened by NERV from coding/f-173-t93-0aa5e247 · F-173-T94: PR #830 joined in 18.6.0; PR #842 read on main · F-173-T95: PR #807 built in 18.5.0; PR #814 opened by NERV from coding/f-173-t95-528c734d · F-173-T96: PR #807 built in 18.5.0; PR #815 opened by NERV from coding/f-173-t96-40daf075 · F-173-T97: PR #807 built in 18.5.0; PR #818 verified on main and closed · F-173-T98: PR #807 built in 18.5.0; PR #818 verified on main and closed. — |
+| PR / evidence | Steps: F-173-T01: PR #735 built; PR #745 checked · F-173-T02: PR #735 built; PR #745 checked; PR #767 closed with its proof · F-173-T03: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T04: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T05: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T06: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T07: PR #735 built; PR #745 checked; PR #755 read on main; PR #767 built; PR #785 opened by NERV from coding/f-173-t07-5aee296f; PR #792 recorded; PR #842 read on main · F-173-T08: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T09: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T11: PR #737 opened by NERV from coding/f-173-t11-40060d81; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T12: PR #735 the scan, without device serials; PR #736 opened by NERV from coding/f-173-t12-f96da482; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T13: PR #744 built; PR #755 read on main · F-173-T14: PR #742 built; PR #743 built; PR #745 checked; PR #755 read on main · F-173-T15: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T16: PR #739 opened by NERV from coding/f-173-t16-063d39da; PR #742 built; PR #745 checked; PR #755 read on main · F-173-T17: PR #742 built; PR #745 checked; PR #755 read on main · F-173-T18: PR #735 built; PR #745 checked; PR #755 read on main · F-173-T19: PR #738 opened by NERV from coding/f-173-t19-62866caa; PR #742 built; PR #745 checked · F-173-T20: PR #740 step planned; PR #744 built · F-173-T21: PR #740 step planned; PR #744 built; PR #755 read on main; PR #767 built; PR #784 opened by NERV from coding/f-173-t21-30dd3efb; PR #792 joined in 18.4.0 · F-173-T22: PR #746 built; PR #755 read on main · F-173-T23: PR #748 built; PR #755 read on main · F-173-T24: PR #748 built; PR #755 read on main · F-173-T25: PR #748 built; PR #755 read on main · F-173-T26: PR #748 planned; PR #750 built; PR #767 one judged answer has a check; PR #842 read on main · F-173-T27: PR #749 built; PR #755 read on main · F-173-T28: PR #750 planned; PR #794 opened by NERV from coding/f-173-t28-deb54e7f; PR #807 joined in 18.5.0; PR #810 opened by NERV from coding/f-173-t28-9c3c8504; PR #830 joined in 18.6.0; PR #842 read on main; PR #843 waits for F-174-T18; PR #854 its run on Windows · F-173-T29: PR #750 planned · F-173-T30: PR #750 built; PR #842 read on main · F-173-T31: PR #751; PR #767 a bad landing section is refused; PR #775 opened by NERV from coding/f-173-t31-35579cde; PR #782 read on main · F-173-T32: PR #753 planned; PR #767 built; PR #778 opened by NERV from coding/f-173-t32-d17fa856; PR #782 read on main · F-173-T33: PR #753 planned; PR #767 built; PR #842 read on main · F-173-T34: PR #753 planned; PR #767 built; PR #779 opened by NERV from coding/f-173-t34-44472dcf; PR #782 read on main; PR #842 read on main · F-173-T35: PR #753 planned; PR #767 built; PR #780 opened by NERV from coding/f-173-t35-c7d097b0; PR #782 read on main · F-173-T36: PR #753 planned; PR #767 built; PR #781 opened by NERV from coding/f-173-t36-c41d1675; PR #782 read on main · F-173-T37: PR #753; PR #770 opened by NERV from coding/f-173-t37-3869fc6d; PR #792 recorded; PR #804 opened by NERV from coding/f-173-t37-ccede052 · F-173-T39: PR #768 opened by NERV from coding/f-173-t39-15b86b56; PR #792 recorded; PR #801 opened by NERV from coding/f-173-t39-f7098caa · F-173-T40: PR #754 recorded · F-173-T41: PR #754 recorded · F-173-T42: PR #773 opened by NERV from coding/f-173-t42-dc7745e7; PR #792 recorded; PR #806 opened by NERV from coding/f-173-t42-48a5f387; PR #830 joined in 18.6.0; PR #843 waits for F-174-T21 · F-173-T43: PR #767 built; PR #787 opened by NERV from coding/f-173-t43-a0a381d3; PR #792 joined in 18.4.0 · F-173-T44: PR #771 recorded; PR #774 opened by NERV from coding/f-173-t44-80de1d32; PR #792 recorded; PR #818 verified on main and closed · F-173-T45: PR #772 recorded; PR #796 opened by NERV from coding/f-173-t45-9e4292e2; PR #807 joined in 18.5.0; PR #818 verified on main and closed · F-173-T46: PR #776 recorded; PR #786 widened; PR #797 opened by NERV from coding/f-173-t46-12cb48e4; PR #807 joined in 18.5.0; PR #808 opened by NERV from coding/f-173-t46-291d4a89; PR #818 verified on main and closed · F-173-T47: PR #776 recorded; PR #798 opened by NERV from coding/f-173-t47-67319ccd; PR #807 joined in 18.5.0; PR #818 verified on main and closed · F-173-T48: PR #776 recorded; PR #788 opened by NERV from coding/f-173-t48-b4e42d0a; PR #792 recorded; PR #802 opened by NERV from coding/f-173-t48-86a0c043; PR #818 verified on main and closed · F-173-T49: PR #776 recorded; PR #783 opened by NERV from coding/f-173-t49-cbf44207; PR #792 recorded; PR #800 opened by NERV from coding/f-173-t49-8746f6ba · F-173-T50: PR #776 recorded; PR #799 opened by NERV from coding/f-173-t50-65e5608f; PR #807 joined in 18.5.0; PR #809 opened by NERV from coding/f-173-t50-20204df0; PR #818 verified on main and closed · F-173-T51: PR #776 recorded; PR #795 opened by NERV from coding/f-173-t51-5da10c8a; PR #807 joined in 18.5.0; PR #818 verified on main and closed · F-173-T52: PR #776 recorded · F-173-T53: PR #776 recorded · F-173-T54: PR #845 opened by NERV from coding/f-173-t54-c62323a1; PR #848 the trial in the release notes · F-173-T55: PR #826 built; PR #830 joined in 18.6.0; PR #842 read on main · F-173-T57: PR #824 opened by NERV from coding/f-173-t57-78f86015; PR #830 joined in 18.6.0; PR #842 read on main · F-173-T58: PR #830 joined in 18.6.0; PR #842 read on main · F-173-T62: PR #830 joined in 18.6.0 · F-173-T63: PR #849 opened by NERV from coding/f-173-t63-43238fdd; PR #852 18.8.0, takes the place of #849 · F-173-T64: PR #850 a first build, not taken; PR #852 what was measured · F-173-T66: PR #830 joined in 18.6.0; PR #843 the first weekly run is read · F-173-T68: PR #830 joined in 18.6.0; PR #842 read on main; PR #843 waits for F-174-T19 · F-173-T69: PR #827 recorded; PR #830 joined in 18.6.0; PR #842 read on main · F-173-T70: PR #827 recorded; PR #831 opened by NERV from coding/f-173-t70-c7cd5af2; PR #854 18.9.0, joins the drafts · F-173-T71: PR #827 recorded; PR #836 opened by NERV from coding/f-173-t71-82a24c8c; PR #854 18.9.0, joins the drafts · F-173-T72: PR #807 tried before 18.5.0; PR #817 opened by NERV from coding/f-173-t72-fb339fda · F-173-T75: PR #830 joined in 18.6.0; PR #842 read on main · F-173-T76: PR #829 opened by NERV from coding/f-173-t76-562bbc23; PR #830 joined in 18.6.0; PR #842 read on main · F-173-T77: PR #828 opened by NERV from coding/f-173-t77-4fdff78e; PR #854 18.9.0, joins the drafts · F-173-T79: PR #835 opened by NERV from coding/f-173-t79-cee6d775; PR #854 18.9.0, joins the drafts · F-173-T84: PR #832 opened by NERV from coding/f-173-t84-59060b69; PR #854 18.9.0, joins the drafts · F-173-T92: PR #834 opened by NERV from coding/f-173-t92-71d7a529; PR #854 18.9.0, joins the drafts · F-173-T93: PR #807 built in 18.5.0; PR #813 opened by NERV from coding/f-173-t93-0aa5e247 · F-173-T94: PR #830 joined in 18.6.0; PR #842 read on main · F-173-T95: PR #807 built in 18.5.0; PR #814 opened by NERV from coding/f-173-t95-528c734d · F-173-T96: PR #807 built in 18.5.0; PR #815 opened by NERV from coding/f-173-t96-40daf075 · F-173-T97: PR #807 built in 18.5.0; PR #818 verified on main and closed · F-173-T98: PR #807 built in 18.5.0; PR #818 verified on main and closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
@@ -936,6 +947,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-239"></a>[🐞 B-239](#top)
+
+**On Windows the worktree sweep frees nothing, because it cannot see who uses a copy**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-239-T01 — The sweep asks Windows which processes stand in a copy (Planned).
+
+| | |
+|---|---|
+| **Issue** | tools/worktree-sweep.mjs asks lsof or /proc which process stands in a work copy. Windows has neither, so every copy is kept with the words that processes cannot be checked. Nothing is lost, and nothing is ever freed there. |
+| **Reproduce** | Run node tools/worktree-sweep.mjs --apply --idle 0 on Windows in a repository with a merged, clean and idle copy of a finished job: it stays. Seen in the first Windows run of tools/test-job-folder-setting.mjs (pull request 851). |
+| **Check** | On Windows a merged, clean and idle copy of a finished job is removed, one that a process uses stays, and the three Windows branches in tools/test-job-folder-setting.mjs are gone. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-239-t01"></a>B-239-T01 — The sweep asks Windows which processes stand in a copy | — | 0 h | 2 h | Planned | rules-enforced | PR #854 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-239.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-239-T01: PR #854 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2027-01-01 |
+| Verification | Pending |
+| Reviewed | 2027-01-01 |
 
 </details>
 

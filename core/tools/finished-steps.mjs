@@ -18,6 +18,53 @@ const DO =
 const PICTURE = /\b(?:approved|mock)\b[^\n]*?([^\s`'"‘’“”()[\]<>]+\.(?:png|jpe?g|webp|gif|svg))\b/i;
 /** A line where each Markdown link is its target: its text may be the file name alone. */
 const targets = (line) => line.replace(/\[[^\]]*\]\(\s*<?([^\s)>]+)[^)]*\)/g, ' $1 ');
+/** Does the step `id` wait on what the line names: its id stands in the line, or its title holds each word of the thing.
+ * A step of another repository has no title here, and a thing without a name ("it") fits any: both are taken. */
+function waitsOn(id, thing, line, tasks) {
+  if (line.includes(id.split(':').at(-1))) return true;
+  const title = (tasks ?? []).find((s) => s.id === id)?.title?.toLowerCase();
+  const words = thing
+    .toLowerCase()
+    .split(/\W+/)
+    .filter((w) => w.length > 3);
+  return !title || words.every((w) => title.includes(w));
+}
+const QUOTED = /"[^"]*"|“[^”]*”/g;
+const TO_OWNER = /\b(?:owner question|question (?:to|for) the owner|ask(?:s|ed|ing)? the owner)\b[^.?!"“]*$/i;
+/** Does a line ask the owner something: the sentences with the owner in them that are a question. The owner's own words,
+ * in quotation marks, are none; a quotation that a question to the owner opens is one. */
+const questions = (line) =>
+  line
+    .replace(QUOTED, (q, at) => (TO_OWNER.test(line.slice(0, at)) ? q : ' '))
+    .split(/(?<=[.?!])\s+/)
+    .filter((s) => /\bowner\b/i.test(s) && /\?["”'’)\]]*(?:\s|$)/.test(s));
+const DAY = /^\d{4}-\d{2}-\d{2}\b/;
+// an answer the owner gave: nothing before the verb denies it or puts it off, and something other than nothing follows
+const GAVE =
+  /^(.*?\bowner\b.*?)\b(?:answered|said|decided|chose|approved|confirmed)\b(?!\W*(?:nothing|nobody|not yet|no word)\b)/i;
+const NOT_GIVEN =
+  /n['’]t\b|\b(?:not|never|no|nobody|nothing|none|neither|without|yet|until|unless|once|when|if|whether|before|after|as soon as|will|would|should|must|may|might|can|could|wait(?:s|ing)?|what|which)\b/i;
+const NO_MATTER = new Set(
+  'about answer answered question owner does should would could want wants wanted need needs have this that these those with from what which when where whether there then than them they will first also only skipped built missing'.split(
+    ' ',
+  ),
+);
+/** The words of a sentence that say what it is about. */
+const matter = (sentence) =>
+  new Set((sentence.toLowerCase().match(/\p{L}{4,}/gu) ?? []).filter((w) => !NO_MATTER.has(w)));
+/** Is a later line the owner's answer to this question: a sentence that says so, and that names the question's day or
+ * two of the words it is about (one, when it has no more). What the answer means is for the reader. */
+const answers = (line, question, asked) =>
+  line
+    .replace(DAY, '')
+    .split(/(?<=[.?!])\s+/)
+    .some((s) => {
+      const before = GAVE.exec(s)?.[1];
+      if (before === undefined || NOT_GIVEN.test(before) || /\?\s*$/.test(s)) return false;
+      const about = matter(question);
+      const shared = [...matter(s)].filter((w) => about.has(w)).length;
+      return s.includes(asked) || (about.size > 0 && shared >= Math.min(2, about.size));
+    });
 export function finishedStepMistakes(t, ctx = {}) {
   const found = [];
   const lines = (t.acceptance ?? []).filter((a) => /^\d{4}-\d{2}-\d{2}\b/.test(a));
@@ -25,6 +72,14 @@ export function finishedStepMistakes(t, ctx = {}) {
   const settledStep = ['verified', 'closed'].includes(t.status);
   if (ctx.parentArchived && !settledStep)
     found.push(`${t.id}: open, and ${t.parent} is archived: reopen the record or open a new one`);
+  // F-173-T84: a question to the owner (open steps too) needs both fields, or a step of its own that asks it.
+  const asks = (s) => s.effort?.ownerKind && s.ownerLink;
+  const askedElsewhere = (ctx.tasks ?? []).some((s) => s.id !== t.id && s.parent === t.parent && asks(s));
+  const settled = (q, i) => lines.slice(i + 1).some((l) => answers(l, q, DAY.exec(lines[i])[0]));
+  if (lines.some((l, i) => questions(l).some((q) => !settled(q, i))) && !asks(t) && !askedElsewhere)
+    found.push(
+      `${t.id}: asks the owner a question in prose: give the step effort.ownerKind and ownerLink, or a step of its own; when it was answered, a later line "the owner answered: …" that names what was asked, or its day`,
+    );
   if (t.status !== 'implemented' && !settledStep) return found;
   const left = LEFT_WORK.test(newest);
   if (t.status === 'implemented' && newest) {
@@ -38,11 +93,8 @@ export function finishedStepMistakes(t, ctx = {}) {
       found.push(`${t.id}: implemented with 0 agent hours and work left: ${DO}`);
   }
   for (const line of lines) {
-    if (!t.effort?.ownerKind && !t.ownerLink && /\bowner\b/i.test(line) && /\?/.test(line))
-      found.push(
-        `${t.id}: asks the owner a question in prose: give the step effort.ownerKind and ownerLink, or a step of its own`,
-      );
-    if (/\bonce [^.;"]+? (?:ships|is shipped)\b/i.test(line) && !(t.dependsOn ?? []).length)
+    const once = /\bonce ([^.,;"]+?) (?:ships|is shipped)\b/i.exec(line)?.[1];
+    if (once && !(t.dependsOn ?? []).some((id) => waitsOn(id, once, line, ctx.tasks)))
       found.push(`${t.id}: says it uses something once that ships, and no step waits on it in dependsOn`);
     const picture = PICTURE.exec(targets(line))?.[1];
     if (picture && (/^(?:[a-z]+:|\/|~|\.\.)/i.test(picture) || !(ctx.exists ?? (() => true))(picture)))
@@ -76,7 +128,7 @@ function finishedStepErrors(root, config, tasks) {
     !existsSync(join(root, config.records, `${id}.md`)) &&
     archives.some((text) => new RegExp(`^#{2,4} .*\\b${id}(?![\\w-])`, 'm').test(text));
   return changedSteps(root, config, tasks).flatMap((t) =>
-    finishedStepMistakes(t, { parentArchived: archived(t.parent), exists: (p) => existsSync(join(root, p)) }),
+    finishedStepMistakes(t, { parentArchived: archived(t.parent), exists: (p) => existsSync(join(root, p)), tasks }),
   );
 }
 /** Refuses a finished step that still has hours, and the mistakes of the steps this branch adds or changes. */

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-174-T24",
+  "parent": "F-174",
+  "title": "An answer of the owner settles a question by all its words, and not when it says still open",
+  "goal": "An answer of the owner settles a question by all its words, and not when it says still open",
+  "status": "planned",
+  "acceptance": [
+    "P2, from the second reading of pull request 854; core/tools/finished-steps.mjs",
+    "Words under four letters count too when a question and an answer are compared (\"red\", \"key\")",
+    "\"The owner said that the blue or red button is still open\" settles no question about the button",
+    "Test: tools/test-owner-question.mjs, committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/finished-steps.mjs",
+    "tools/test-owner-question.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 854,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

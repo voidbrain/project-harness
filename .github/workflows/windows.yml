@@ -1,0 +1,28 @@
+name: Windows
+# This repository only (F-174-T18): the test of the folder of work copies (F-173-T28) on Windows, and nothing else of the suite.
+on:
+  pull_request:
+    branches: [main]
+    paths: &paths
+      - tools/job-folder.mjs
+      - tools/new.mjs
+      - tools/worktree-sweep.mjs
+      - core/tools/job-folder.mjs
+      - core/tools/new.mjs
+      - core/tools/worktree-sweep.mjs
+      - tools/test-job-folder-setting.mjs
+      - .github/workflows/windows.yml
+  push:
+    branches: [main]
+    paths: *paths
+permissions:
+  contents: read
+jobs:
+  job-folder:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node --test tools/test-job-folder-setting.mjs

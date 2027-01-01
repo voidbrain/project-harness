@@ -10,7 +10,9 @@
     "A branch that renames, removes or changes the options of a tool, route or setting which a page names, and leaves that page as it was, is refused with the page and the line; a repair inside it that no page speaks of passes, and so does a line that says why the page stays true. Test: tools/test-page-follows.mjs",
     "Test: tools/test-page-follows.mjs, committed failing first, with invented projects",
     "An independent reader approves it",
-    "2026-12-31: no longer waits for F-173-T49, which is built and on main; that step waits for this one instead"
+    "2026-12-31: no longer waits for F-173-T49, which is built and on main; that step waits for this one instead",
+    "2027-01-01, joined in 18.9.0 and mended, because on the last merges here it refused options that a tool hands to git: comments, the arguments of another program, tests and copied tools in a project are not read. Only the options of a tool and of an npm script are looked at. Left: a route and a setting that a page names.",
+    "2027-01-01, after the same reading of pull request 854: a comment mark inside a string or behind two slashes hid what followed. The programs are read piece by piece now, and on every tool here the result is what the TypeScript parser says. Options declared without their dashes are seen in options(), flag() and parseArgs. Test: tools/test-page-follows.mjs, committed failing first. Left: routes and settings, and a list of options that is built elsewhere."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,13 +34,22 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Split from F-173-T49 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 1
+    "estimate": "0.5 h left",
+    "basis": "Estimated 2027-01-01 at agent speed: routes and settings are left. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 0.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 835,
+      "note": "opened by NERV from coding/f-173-t79-cee6d775"
+    },
+    {
+      "pr": 854,
+      "note": "18.9.0, joins the drafts"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

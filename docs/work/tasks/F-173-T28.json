@@ -19,7 +19,8 @@
     "2026-12-31, job coding/job-f-173-t28-9c3c8504: the log of a night run stands in the job folder (jobs/<project>/night-<name>.log) unless --log names one, and the folder is made before the first line. Test: tools/test-job-folder-setting.mjs, committed failing first.",
     "2026-12-31, joined in 18.6.0. NERV's half is nerv:F-278-T08 and nerv:F-278-T09. Left: CI",
     "2026-12-31, read on main by a reader who did not build it, stays implemented. Missing: a run on Windows, which the acceptance names. macOS (this Mac, tools/test-job-folder-setting.mjs green) and Linux (CI) are shown; every workflow here runs on Ubuntu, and no open step brings a Windows run. NERV's half stands in nerv:F-278-T08 and nerv:F-278-T09.",
-    "2026-12-31, the run on Windows has a step now: F-174-T18. This step waits for it."
+    "2026-12-31, the run on Windows has a step now: F-174-T18. This step waits for it.",
+    "2027-01-01, green on Windows: https://github.com/voidbrain/project-harness/actions/runs/53150740112 (pull request 854, F-174-T18). The night script and the setting hold there. The sweep knows the copies of jobs there and keeps them all, because it cannot see who uses one: that it also frees one on Windows is B-239. It can close once that pull request is merged. Left: CI"
   ],
   "dependsOn": [
     "F-174-T18"
@@ -85,6 +86,10 @@
     {
       "pr": 843,
       "note": "waits for F-174-T18"
+    },
+    {
+      "pr": 854,
+      "note": "its run on Windows"
     }
   ],
   "areas": [

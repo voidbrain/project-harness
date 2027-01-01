@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.8.0",
+  "version": "18.9.0",
   "protectedTags": "v*",
   "stacks": [
     "core"
@@ -50,6 +50,7 @@
     "tools/own-notes.mjs": "core/tools/own-notes.mjs",
     "tools/inside-only.mjs": "core/tools/inside-only.mjs",
     "tools/job-folder.mjs": "core/tools/job-folder.mjs",
+    "tools/design-folders.mjs": "core/tools/design-folders.mjs",
     "tools/repair-lines.mjs": "core/tools/repair-lines.mjs",
     "tools/cut-lists.mjs": "core/tools/cut-lists.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
@@ -64,6 +65,7 @@
     "tools/check-rules.mjs": "core/tools/check-rules.mjs",
     "tools/check-instructions.mjs": "core/tools/check-instructions.mjs",
     "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
+    "tools/page-follows.mjs": "core/tools/page-follows.mjs",
     "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
     "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
     "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
@@ -89,6 +91,7 @@
     "tools/brief-rules.mjs": "core/tools/brief-rules.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
     "tools/overlap.mjs": "core/tools/overlap.mjs",
+    "tools/refused-work.mjs": "core/tools/refused-work.mjs",
     "docs/agents/coverage-guide.md": "core/docs/agents/coverage-guide.md",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",
     "docs/agents/parallel-work-plans.md": "core/docs/agents/parallel-work-plans.md",
@@ -161,7 +164,8 @@
     "ci.yml",
     "release-check.yml",
     "maintenance.yml",
-    "other-day.yml"
+    "other-day.yml",
+    "windows.yml"
   ],
   "coverage": {
     "summary": "coverage/coverage-summary.json",

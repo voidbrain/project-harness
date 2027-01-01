@@ -16,7 +16,7 @@ export const SAFETY = [
 export const agents = (...rules) =>
   `## Rules\n\n<!-- safety:start -->\n${SAFETY.map((r) => `- ${r}\n`).join('')}<!-- safety:end -->\n\n${rules.map((r) => `- ${r}\n`).join('')}`;
 export const CI =
-  'on: pull_request\njobs:\n  checks:\n    steps:\n      - run: npm run check:fast\n      - run: npm test\n';
+  'on: pull_request\njobs:\n  checks:\n    steps:\n      - run: npm run check:fast\n      - run: npm test\n      - if: always()\n        run: node tools/nothing-left.mjs .\n';
 export const PACKAGE = {
   scripts: {
     'check:fast': 'npm run lint && npm run check:names',
@@ -86,6 +86,8 @@ export function check(t, { rule = 'Names are plain words.', entry, open = 0, fil
     'instruction-code.mjs',
     'instruction-tests.mjs',
     'repair-lines.mjs',
+    'page-follows.mjs',
+    'design-folders.mjs',
   ])
     cpSync(join(dirname(tool), f), join(dir, 'tools', f));
   const r = tooled(dir, args);
