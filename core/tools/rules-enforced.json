@@ -297,7 +297,7 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
-    "d3993502": {
+    "859b6b2c": {
       "rule": "- A step of a queue job (code, docs, research, or none named yet) is at most `rules.stepHours.limit` agent hou",
       "by": "check",
       "check": "tools/check-instructions.mjs"

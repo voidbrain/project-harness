@@ -6,7 +6,8 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.7.0, 2026-12-31
 
-- **A step larger than a queue job can finish is refused** (F-173). Rule step-hours of check:rules refuses a planned or ready step of code, docs or research above rules.stepHours.limit agent hours, with its measure beside it; steps larger today stand in docs/instruction-counts.json. Opt-in: a project sets rules.stepHours in .harness.json (F-173-T54).
+- **A step larger than a queue job can finish is refused** (F-173). Rule step-hours of check:rules refuses a planned or ready step of code, docs or research above rules.stepHours.limit agent hours, with its measure beside it; steps larger today stand in docs/instruction-counts.json. Opt-in: a project sets `rules.stepHours` in `.harness.json` (F-173-T54). Once set, a limit that is raised, taken away or no number is refused as looser, unless `loosened` holds the decision.
+- Upgrade notes: [upgrades/18-6.md](docs/apply/upgrades/18-6.md), "18.7.0". Skills to re-read: none; no published skill changed. Minor.
 
 ## 18.6.1, 2026-12-31
 

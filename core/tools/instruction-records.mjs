@@ -111,7 +111,7 @@ const tooLarge = (t, limit) =>
 export const RECORDS = [
   {
     name: 'step-hours',
-    asks: ['d3993502'],
+    asks: ['859b6b2c'],
     counted: true,
     find: (here) => {
       const setting = stepHours(here);
@@ -119,7 +119,7 @@ export const RECORDS = [
       return here.tasks
         .filter((t) => tooLarge(t, setting.limit))
         .map((t) => {
-          const n = Math.ceil(t.effort.agentHours);
+          const n = t.effort.agentHours;
           return [
             t.file,
             `${t.id} has ${n} h, over the ${setting.limit} h a queue job finishes: split it with npm run new -- step <record> … once for each part, the first part under this ID with fewer hours`,
@@ -133,7 +133,10 @@ export const RECORDS = [
     asks: [],
     find: (here) => {
       const setting = stepHours(here);
-      if (!setting) return null;
+      if (!setting)
+        return here.stamp.rules?.stepHours
+          ? [['.harness.json', 'rules.stepHours.limit is no number, so no step is looked at']]
+          : null;
       const listed = Object.keys(here.parse(here.read(LIST))?.['step-hours'] ?? {});
       return [
         ...(setting.measure
