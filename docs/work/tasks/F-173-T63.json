@@ -43,6 +43,10 @@
     {
       "pr": 849,
       "note": "opened by NERV from coding/f-173-t63-43238fdd"
+    },
+    {
+      "pr": 852,
+      "note": "18.8.0, takes the place of #849"
     }
   ],
   "areas": [
