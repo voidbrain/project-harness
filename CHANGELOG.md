@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.12.0, 2027-01-01
+
+- **A project takes the newest release at most once a day** (F-170). session-start.md and check-harness say the same pace the owner chose on 2026-12-30: the newest release, at most once a day per project, a release marked as a safety or privacy fix at once. The wait for an empty template backlog is gone (F-170-T02). Every project copies tools/check-harness.mjs, tools/rules-enforced.json and the reworded line of docs/agents/session-start.md. A rule change: its pull request waits for its behaviour run. Not tried on other projects: the trial needs the live index and the project checkouts, which a job cannot read.
+
 ## 18.11.0, 2027-01-01
 
 Eight steps and two records in one release: a record is closed with its proof, and the same fact no longer stands in two pages. Every project copies the changed files and three new ones and adds one script and one CI step ([upgrade notes](docs/apply/upgrades/18-11.md)).

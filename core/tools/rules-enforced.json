@@ -1,5 +1,5 @@
 {
-  "version": "18.11.0",
+  "version": "18.12.0",
   "open": 0,
   "safety": [
     "c0b32c36",
@@ -1439,7 +1439,7 @@
       "by": "check",
       "check": "tools/check-freshness.mjs"
     },
-    "3465ddf3": {
+    "775c0236": {
       "rule": "- the harness template has a newer release (`.harness.json` names the one this p",
       "by": "check",
       "check": "tools/check-harness.mjs"
