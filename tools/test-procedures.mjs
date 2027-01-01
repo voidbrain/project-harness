@@ -304,7 +304,7 @@ test('every instruction on a page that projects copy has its answer in the file 
 test('a check that looks at nothing in this project is open, with the step that switches it on', () => {
   const idle = new Map([[ids[1], 'no settings of the page check']]);
   const asks =
-    /invented\.md:7: its check looks at nothing here \(no settings of the page check\).*"by": "open", "step"/;
+    /invented\.md:5: its check looks at nothing here \(no settings of the page check\).*"by": "open", "step"/;
   const own = { [ids[1]]: { by: 'check', check: 'tools/check-invented.mjs' } };
   for (const more of [{ own: {} }, { own }, { own: {}, runs: () => true }])
     project(
