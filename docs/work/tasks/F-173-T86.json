@@ -11,7 +11,7 @@
     "Test: tools/test-review-line.mjs, committed failing first, with invented projects",
     "A job in a sandbox cannot read that note: a session that may read it does this step, or gives the job the forms",
     "2027-01-01, built: a review line counts when it says on its own line that somebody read it, and a branch counts as a train only when its commits have the shape of one. Test: tools/test-review-line.mjs, committed failing first. An independent reading asked for changes; they are made, and nobody has read them again yet.",
-    "2027-01-01, joined in 18.10.0 with what 18.9.0 brought. An independent reading of the whole found the forms of the note refused; the title is narrowed to them, for a few free wordings that only promise a review pass as they did before this step. Left: CI"
+    "2027-01-01, joined in 18.10.0 with what 18.9.0 brought. An independent reading of the whole found the forms in the step's tests and its own examples refused; it did not see the private note. The title is narrowed, for a few free wordings that only promise a review pass as they did before this step. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
