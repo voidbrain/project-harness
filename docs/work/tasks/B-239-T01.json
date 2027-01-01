@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-239-T01",
+  "parent": "B-239",
+  "title": "The sweep asks Windows which processes stand in a copy",
+  "goal": "The sweep asks Windows which processes stand in a copy",
+  "status": "planned",
+  "acceptance": [
+    "On Windows a merged, clean and idle copy of a finished job is removed, one that a process uses stays, and the three Windows branches in tools/test-job-folder-setting.mjs are gone."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 854,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

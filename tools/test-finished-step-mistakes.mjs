@@ -73,7 +73,9 @@ test('a question to the owner in prose needs ownerKind and ownerLink', () => {
 test('"uses X once X ships" is refused unless a step waits on X', () => {
   const line = '2026-12-30, built. The lander uses the check once the service ships.';
   assert.match(mistakes(step({}, line)).join('\n'), /once/);
-  assert.deepEqual(mistakes(step({ dependsOn: ['F-001-T00'] }, line)), []);
+  // F-173-T84: any dependsOn no longer suffices; it must be the step that builds the thing (tools/test-owner-question.mjs)
+  const service = { id: 'F-001-T00', parent: 'F-001', title: 'The service' };
+  assert.deepEqual(mistakes(step({ dependsOn: ['F-001-T00'] }, line), { tasks: [service] }), []);
 });
 
 test('a cited approved picture is a file of the repository', () => {

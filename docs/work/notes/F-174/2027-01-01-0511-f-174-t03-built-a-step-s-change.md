@@ -1,0 +1,1 @@
+F-174-T03 built: a step's change joins a train unchecked only with a known status that needs no proof, and nothing of a step of the owner does. The private notes could not be read from the job, so a reader who has them compares the forms before the step closes.

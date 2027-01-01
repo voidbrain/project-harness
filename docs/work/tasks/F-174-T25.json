@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-174-T25",
+  "parent": "F-174",
+  "title": "Only a tool's own options are options, and a long program is read in a time that grows with its length",
+  "goal": "Only a tool's own options are options, and a long program is read in a time that grows with its length",
+  "status": "planned",
+  "acceptance": [
+    "P2, from the second reading of pull request 854; core/tools/page-follows.mjs",
+    "flag('new-nav') in a .js file of the program itself, a switch of a feature, is no option of a tool",
+    "The time to find the declared options no longer grows with the square of the length of the file",
+    "Test: tools/test-page-follows.mjs, committed failing first, with a feature switch and a long file"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/page-follows.mjs",
+    "tools/test-page-follows.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 854,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

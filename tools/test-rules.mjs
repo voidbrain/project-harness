@@ -42,6 +42,8 @@ function project(t, files) {
     'instruction-code.mjs',
     'instruction-tests.mjs',
     'repair-lines.mjs',
+    'page-follows.mjs',
+    'design-folders.mjs',
   ])
     cpSync(join(core, 'tools', f), join(dir, 'tools', f));
   const all = {
@@ -189,6 +191,39 @@ test('check-rules: an AGENTS link that leads nowhere fails; a long AGENTS warns;
   });
   assert.equal(r.code, 0, 'BACKLOG-RULES not configured as a procedure here; the limit raised');
   assert.doesNotMatch(r.out, /^! /m);
+});
+
+// F-174-T19: a CI with tests looks after them, also when they fail; a project without tests is not asked.
+test('check-rules: a ci.yml with a test step and no look after it, also on failure, fails; with it, or without tests, passes', (t) => {
+  const ci = (...steps) =>
+    `name: CI\non:\n  pull_request:\n    branches: [main]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n${steps.join('')}`;
+  const checkout = '      - uses: actions/checkout@v1\n';
+  const tests = '      - name: Test\n        run: npm test\n';
+  const look = (on = '        if: always()\n') =>
+    `      - name: Nothing of the tests is left\n${on}        run: node tools/nothing-left.mjs .\n`;
+  const files = (workflow) => ({
+    '.harness.json': '{}',
+    'package.json': JSON.stringify({ scripts: { test: 'node --test --test-timeout=60000' } }),
+    '.github/workflows/ci.yml': workflow,
+  });
+  const without = project(t, files(ci(checkout, tests)));
+  assert.notEqual(without.code, 0, without.out);
+  assert.match(without.out, /ci\.yml runs tests and no look after them/);
+  assert.match(without.out, /run: node tools\/nothing-left\.mjs \./);
+  const plain = project(t, files(ci(checkout, tests, look(''))));
+  assert.notEqual(plain.code, 0, 'a look that a failed test skips is no look');
+  const onlyRed = project(t, files(ci(checkout, tests, look('        if: failure()\n'))));
+  assert.notEqual(onlyRed.code, 0, 'a look that only a failed test starts leaves the others out');
+  for (const on of ['${{ !cancelled() }}', 'success() || failure()']) {
+    const r = project(t, files(ci(checkout, tests, look(`        if: ${on}\n`))));
+    assert.equal(r.code, 0, `${on}: ${r.out}`);
+  }
+  const before = project(t, files(ci(checkout, look(), tests)));
+  assert.notEqual(before.code, 0, 'a look before the tests sees nothing of them');
+  const with_ = project(t, files(ci(checkout, tests, look())));
+  assert.equal(with_.code, 0, with_.out);
+  const none = project(t, files(ci(checkout, '      - run: npm run lint\n')));
+  assert.equal(none.code, 0, none.out);
 });
 
 // B-128: this repository's AGENTS.md safety block is core/AGENTS.md's, line for line, plus marked project lines.
