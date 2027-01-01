@@ -2,7 +2,7 @@
 // finding. Every project here is invented.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -128,6 +128,34 @@ test('F-174-T16: the command line reads otherDay.setup from .harness.json', () =
   const there = spawnSync(process.execPath, [tool, '--days=10', '--tz=UTC'], { cwd: dir, encoding: 'utf8' });
   assert.equal(there.status, 1, there.stdout + there.stderr);
   assert.match(there.stdout, /^Setup failed/);
+});
+
+test('F-174-T16: a setup that is blank or no text is a failed setup, and spaces in it count for nothing', () => {
+  const tool = join(process.cwd(), 'core/tools/other-day.mjs');
+  const asked = (setup) => {
+    const dir = made({
+      '.harness.json': JSON.stringify({ otherDay: { setup, command: 'node --test shop.test.mjs' } }),
+      'setup.mjs': '',
+      'shop.test.mjs': suite(`test('a shop', () => {\n  assert.ok(true);\n});`),
+    });
+    return spawnSync(process.execPath, [tool, '--days=10', '--tz=UTC'], { cwd: dir, encoding: 'utf8' });
+  };
+  for (const setup of [' ', '', 5, ['node', 'setup.mjs']]) {
+    const there = asked(setup);
+    assert.equal(there.status, 1, `${JSON.stringify(setup)}: ${there.stdout}${there.stderr}`);
+    assert.match(there.stdout, /^Setup failed: "otherDay\.setup"/, JSON.stringify(setup));
+  }
+  const spaced = asked(' node   setup.mjs ');
+  assert.equal(spaced.status, 0, spaced.stdout + spaced.stderr);
+});
+
+test('F-174-T16: the example of a setup installs inside the project, because the tests have an empty home folder', () => {
+  for (const page of ['core/docs/agents/verification-groups.md', 'docs/apply/upgrades/18-11.md']) {
+    const text = readFileSync(page, 'utf8');
+    const example = text.match(/"setup": "([^"]+)"/)?.[1] ?? '';
+    assert.match(example, /--target/, `${page}: ${example}`);
+    assert.match(text, /home folder is empty/, page);
+  }
 });
 
 test('the command line runs the command of the project with the plan it is given', () => {
