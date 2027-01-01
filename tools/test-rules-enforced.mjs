@@ -7,7 +7,22 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ruleId } from '../core/tools/check-rules.mjs';
 import { runsPython } from '../core/tools/ci-commands.mjs';
-import { CI, ON, SAFETY, WAITS, agents, check, judged, names, stamp, step, PACKAGE } from './rules-fixture.mjs';
+import { instructionId } from '../core/tools/procedures.mjs';
+import {
+  CI,
+  ON,
+  SAFETY,
+  WAITS,
+  agents,
+  check,
+  gitIn,
+  judged,
+  names,
+  stamp,
+  step,
+  tooled,
+  PACKAGE,
+} from './rules-fixture.mjs';
 
 test('a rule with a check that CI runs, and a test that shows the refusal, passes', (t) => {
   const r = check(t, { entry: names });
@@ -494,4 +509,64 @@ test('F-173-T21: a skill or an agent says what in it needs judgement, or it is r
     );
     assert.equal(meta.code, 0, meta.out);
   }
+});
+
+// F-174-T06: an invented garden app whose pages nobody opens yet, with the harness's own answer and tools.
+test('F-174-T06: the answer "by: check" of the page check is open while the project gives it no settings or no test', (t) => {
+  const line = readFileSync('angular/docs/agents/angular.md', 'utf8')
+    .split('\n')
+    .find((l) => l.startsWith('- Every page passes the page check'));
+  const id = instructionId(line);
+  const shared = JSON.parse(readFileSync('core/tools/rules-enforced.json', 'utf8')).procedures[id];
+  assert.equal(shared.by, 'check');
+  const routes = "export const routes = [{ path: 'beds', component: Beds }];\n";
+  const tool = (name) => readFileSync(`angular/tools/${name}`, 'utf8');
+  const pages = { routes: ['/beds'], languages: ['en'], pairs: [] };
+  const say = ({ own, pageCheck, test: browser, counted = 1 }) => {
+    const r = check(t, {
+      entry: names,
+      files: {
+        '.harness.json': JSON.stringify({
+          stacks: ['core', 'angular'],
+          ...ON,
+          off: { 'check:lost': WAITS },
+          pageCheck,
+        }),
+        'docs/entities.json': '{"entities":[]}',
+        'docs/agents/angular.md': `# Garden\n\n${line}\n`,
+        'src/app/app.routes.ts': routes,
+        'src/main.ts': 'bootstrapApplication(App);\n',
+        'tools/instruction-angular.mjs': tool('instruction-angular.mjs'),
+        'tools/page-settings.mjs': tool('page-settings.mjs'),
+        'tools/page-check.mjs': tool('page-check.mjs'),
+        'tools/rules-enforced.json': JSON.stringify({
+          version: '1.0.0',
+          procedures: { [id]: shared },
+          openProcedures: 0,
+        }),
+        'docs/instruction-counts.json': JSON.stringify({
+          'pages-checked': { 'src/app/app.routes.ts': counted },
+          'axe-per-route': { 'src/app/app.routes.ts': 1 },
+        }),
+        'e2e/beds.spec.ts': browser ?? '',
+        'docs/rules-enforced.json': JSON.stringify({
+          version: 1,
+          open: 0,
+          rules: { ...judged, [ruleId('Names are plain words.')]: { rule: 'Names', ...names } },
+          ...(own && { procedures: { [id]: own }, openProcedures: 1 }),
+        }),
+      },
+    });
+    gitIn(r.dir, 'init', '-q', '-b', 'main');
+    gitIn(r.dir, 'add', '-A');
+    const again = tooled(r.dir);
+    return `${again.stdout}${again.stderr}`;
+  };
+  const asks = /its check looks at nothing here \((.*?)\)/;
+  assert.match(asks.exec(say({}))?.[1] ?? '', /no "pageCheck"/);
+  assert.match(asks.exec(say({ pageCheck: pages }))?.[1] ?? '', /no browser test/);
+  const waits = { by: 'open', step: 'F-001-T01', why: 'the page check has no browser test here yet' };
+  assert.doesNotMatch(say({ own: waits }), /looks at nothing|openProcedures/);
+  const runs = "import { checkPages } from '../tools/page-check.mjs';\n";
+  assert.doesNotMatch(say({ pageCheck: pages, test: runs }), asks);
 });
