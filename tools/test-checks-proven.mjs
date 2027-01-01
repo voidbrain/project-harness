@@ -32,6 +32,24 @@ test('a check with a test that asserts a refusal is proven', (t) => {
   assert.deepEqual(checkProofs(dir).noRefusal, []);
 });
 
+test('a refusal counts in each way a test here says it, and a list that is empty is none', (t) => {
+  const named = (said) =>
+    checkProofs(
+      project(t, {
+        scripts: { 'check:alpha': 'node tools/check-alpha.mjs' },
+        tests: { 'test-alpha.mjs': `import { alphaProblems } from './check-alpha.mjs';\n${said}\n` },
+      }),
+    ).noRefusal;
+  for (const said of [
+    'assert.equal(r.code, 1, r.out);',
+    "assert.deepEqual(alpha(files), [\n  'a.mjs: nobody names it',\n]);",
+    'assert.match(alphaProblems(late).join(), /late/);',
+  ])
+    assert.deepEqual(named(said), [], said);
+  for (const said of ['assert.equal(r.code, 0);', 'assert.deepEqual(alpha(files), []);'])
+    assert.deepEqual(named(said), ['check:alpha'], said);
+});
+
 test('a check whose test never asserts a refusal is named', (t) => {
   const dir = project(t, {
     scripts: { 'check:alpha': 'node tools/check-alpha.mjs' },
