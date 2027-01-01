@@ -9,7 +9,7 @@
 // checks green after that many views of it (B-152); `turn` (PR → [views, change]) changes a PR after that many views;
 // `settings` is the base branch's .harness.json ('error': GitHub does not answer; unset: no such file) and `files`
 // (PR → changed files, as GitHub lists them) what a PR changes (B-206).
-// `queuedRuns`: how many workflow runs GitHub holds in its queue (F-173-T63).
+// `queuedRuns`: how many workflow runs GitHub holds in its queue, or 'error' when it does not answer (F-173-T63).
 // `gone`: a file that goes when a train opens.
 // `slowClose`: closing a PR takes two seconds, and is logged when it begins.
 // `runs` (run → { pr, status, jobs: [status], again }): the PRs' own CI runs; a cancelled one leaves a cancelled check on
@@ -138,6 +138,7 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   console.log(JSON.stringify({ encoding: 'base64', content: execFileSync('git', ['--git-dir', remote, 'show', sha + ':' + path]).toString('base64') }));
 } else if (a[0] === 'api' && /\\/actions\\/runs\\?status=queued/.test(a[1])) {
   // \`queuedRuns\`: the workflow runs that wait in GitHub's queue (F-173-T63)
+  if (st.queuedRuns === 'error') process.exit(1);
   console.log(JSON.stringify({ total_count: st.queuedRuns ?? 0, workflow_runs: [] }));
 } else if (a[0] === 'api' && /\\/actions\\/runs\\?head_sha=/.test(a[1])) {
   const sha = /head_sha=(\\w+)/.exec(a[1])[1];

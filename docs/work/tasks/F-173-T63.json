@@ -9,7 +9,8 @@
     "when GitHub's queue is over the project's limit, a train takes every change that is ready, not only a few; the limit is a setting. Test: tools/test-one-train.mjs",
     "F-159-T01 already keeps records and code in separate trains; that stays unless the queue is over the limit.",
     "The page for landing names the setting; an independent reader approves it",
-    "Not at the same time as F-173-T45, F-173-T62 and F-173-T64: they change the same tool and the same test file. The order between them is free"
+    "Not at the same time as F-173-T45, F-173-T62 and F-173-T64: they change the same tool and the same test file. The order between them is free",
+    "2027-01-01, an independent reader read the page and the code and did not approve the first form; mended: a train stops at 30 PRs (GitHub cuts a title at 256 characters), the queue is asked once a round, a wrong limit is refused by check:rules, and the words the page had lost are back"
   ],
   "dependsOn": [],
   "resources": [

@@ -49,7 +49,10 @@ export const landingProblem = (text) => {
     return `cannot be read (${e.message}): it is no JSON`;
   }
   if (!section(settings)) return 'is not a JSON object';
-  const { landing = {} } = settings;
+  const { landing = {}, lander } = settings;
+  const limit = lander?.queueLimit;
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1))
+    return `lander.queueLimit must be a whole number above 0, not ${JSON.stringify(limit)}`;
   if (!section(landing)) return `landing must be an object with ${NAMES.join(' or ')}`;
   for (const [name, url] of Object.entries(landing)) {
     if (!NAMES.includes(name)) return `landing.${name} is not known (${NAMES.join(', ')})`;
@@ -504,15 +507,16 @@ export const workflowNeeds = (text) => {
 export const mergeQueue = ({ gh, owner, name }) => ({
   /** F-173-T63: whether GitHub holds more queued workflow runs than `lander.queueLimit` in .harness.json (unset: never). */
   busy: () => {
-    let limit;
+    let text;
     try {
-      limit = JSON.parse(readFileSync('.harness.json', 'utf8')).lander?.queueLimit;
+      text = readFileSync('.harness.json', 'utf8');
     } catch {
-      return false;
+      return false; // no settings here
     }
+    const problem = landingProblem(text);
+    if (problem) stopFor(`.harness.json: ${problem}`);
+    const limit = JSON.parse(text).lander?.queueLimit;
     if (limit === undefined) return false;
-    if (!Number.isInteger(limit) || limit < 1)
-      stopFor(`.harness.json lander.queueLimit must be a whole number above 0, not ${JSON.stringify(limit)}`);
     try {
       return JSON.parse(gh('api', `repos/${owner}/${name}/actions/runs?status=queued&per_page=1`)).total_count > limit;
     } catch {

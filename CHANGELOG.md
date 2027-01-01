@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.8.0, 2027-01-01
 
-- **A busy GitHub gets one train of every ready PR** (F-173). Setting lander.queueLimit in .harness.json: while GitHub holds more queued workflow runs than that, the lander puts every ready PR on one train (F-173-T63). Opt-in; unset, nothing changes. Skills to re-read: none; no published skill changed. Minor.
+- **A busy GitHub gets one train** (F-173). Setting `lander.queueLimit` in `.harness.json`: while GitHub holds more queued workflow runs of the repository than that, the lander puts the PRs that could join a train, records and code together, on one, up to 30, whatever `--train` says (F-173-T63). A value that is no whole number above 0 is refused by check:rules and stops the lander. Opt-in; unset, nothing changes. Skills to re-read: none; no published skill changed. Minor.
 
 ## 18.7.0, 2026-12-31
 

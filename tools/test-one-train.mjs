@@ -441,6 +441,23 @@ test('merge-when-green: a queue at or under its limit keeps the train size', (t)
   assert.equal(f.log().at(-1), 'merge 9');
 });
 
+test('merge-when-green: a queue GitHub does not tell keeps the train size', (t) => {
+  const { f, r } = landed(t, 'error');
+  assert.equal(r.code, 0, r.out);
+  assert.equal(f.log()[0], 'create 101 train/7-8 Merge train: #7, #8');
+});
+
+test('merge-when-green: a limit that is no whole number above 0 is refused, and nothing lands', (t) => {
+  for (const queueLimit of [0, 2.5, '3']) {
+    const f = setup(t, threeCode, { files: { '.harness.json': { lander: { queueLimit } } } });
+    f.state({ 7: f.pr(7) }, [], [], { files: listed(threeCode) });
+    const r = f.run(['7'], f.dir, 20000);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /lander\.queueLimit must be a whole number above 0/);
+    assert.deepEqual(f.log(), []);
+  }
+});
+
 test('merge-when-green: records and code keep their own trains unless the queue is over its limit', (t) => {
   const mixed = { 7: note(7), 8: { 'b.mjs': 'eight\n' } };
   for (const [queuedRuns, trains] of [
