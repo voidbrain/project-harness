@@ -81,20 +81,33 @@ export function prFromEvent(event) {
 
 const RULE_PAGE = /^(?:core\/)?(?:AGENTS\.md|CLAUDE\.md|docs\/BACKLOG-RULES\.md|docs\/backlog\/.+\.md)$/;
 // a rule change waits for its run (docs/agents/behaviour-checks.md): made, or before the release; never left out
-const RAN = /Behaviour run:(?![\s*_]*(?:none|no|not|skipped|pending|later|todo)\b)[\s*_]*\S+ \S+/i;
-// a review that is still to come, or that says "not ready", is none
-const REVIEWED =
-  /\bNo review:[\s*_]*\S+ \S+|(?<!No )\bReview:(?![\s*_]*(?:pending|(?:still )?open|not (?:yet|done)|to (?:do|come)|todo|later|waiting|none)\b)(?!.*\bnot (?:yet )?ready\b)[\s*_]*\S+ \S+/i;
+const RAN = /Behaviour run:[ \t*_]*(?!(?:none|no|not|skipped|pending|later|todo)\b)[^\s*_]\S* \S+/i;
+// F-173-T86: what a review line says stands on that line. A review that is still to come, or that says "not ready", is none:
+// its first words say so before they say that somebody read
+const REVIEW = /\b(No )?Review:[ \t*_]*(\S+ \S.*)/gi;
+const TO_COME =
+  /^(?:pending|(?:still )?open|not|to (?:do|come)|todo|tbd|later|waiting|none)\b|\b(?:nobody|no[ -]one|await\w*|waits for|requested|outstanding|needed|planned|scheduled|in progress|will|comes|follows|(?:still|yet) to|to be|(?:has|was|is)(?: not|n't))\b/i;
+const MADE = /\b(?:read|reviewed|approved|checked|found|findings?|repaired)\b/i;
+/** Does this text name a review that was made, or say why it has none? */
+const reviewed = (text) =>
+  [...text.matchAll(REVIEW)].some(([, none, line]) => {
+    if (none) return true;
+    const first = line.split(/[.;,]/)[0];
+    const open = TO_COME.exec(first);
+    return !/\bnot (?:yet )?ready\b/i.test(line) && (!open || MADE.test(first.slice(0, open.index)));
+  });
 const RECORDS_ONLY = /^docs\/(?:work\/|archive\/|BACKLOG\.md$)/;
-const NO_REPAIR = /\bNo repair:[\s*_]*(?!<)\S+ \S+/i;
+const TRAIN = /^train\//;
+const NO_REPAIR = /\bNo repair:[ \t*_]*[^\s*_<]\S* \S+/i;
 const FINISHED = ['implemented', 'done', 'verified', 'closed'];
 /**
  * F-173-T26: what a pull request says about itself. `said`: its body, its commit messages and what its records say, so
  * a push repairs a missing line. `changed`: [{ path, lines }]; `reconciles`: it moves the project to another release.
  * `finishesB`: it ends a repair; `known`: what the records of the steps it finishes said before. A copy of this file
  * that does not work these two out took half of the change, and is refused.
+ * `own`: what a branch named as a train holds that no train of the lander does.
  */
-export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB, known }) {
+export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB, known, own = [] }) {
   const problems = Object.entries({ finishesB, known })
     .filter(([, value]) => value === undefined)
     .map(
@@ -107,7 +120,11 @@ export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB
   if (pull.base?.ref && pull.base.ref !== main && !pull.draft)
     problems.push(`It goes to ${pull.base.ref}, not ${main}: merged there it would not reach ${main}.`);
   // each pull request of a train was read by itself, and a new release was read in the harness
-  if (/^train\//.test(pull.head?.ref ?? '') || (reconciles && !template)) return problems;
+  if ((TRAIN.test(pull.head?.ref ?? '') && !own.length) || (reconciles && !template)) return problems;
+  if (own.length)
+    problems.push(
+      `Its branch is named as a train, and the lander did not build it: ${own.slice(0, 3).join('; ')}. It is asked like any other; name the branch otherwise.`,
+    );
   const kind = /Kind of change:[\s*_]*(rule change|wording fix)/i.exec(text)?.[1].toLowerCase();
   if (changed.some((c) => RULE_PAGE.test(c.path))) {
     if (!kind)
@@ -123,7 +140,7 @@ export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB
       : Object.hasOwn(stamp.forked ?? {}, c.path),
   );
   // a few lines need none (docs/agents/pull-requests.md, "Independent review")
-  if (ours.reduce((n, c) => n + c.lines, 0) > 10 && !REVIEWED.test(text))
+  if (ours.reduce((n, c) => n + c.lines, 0) > 10 && !reviewed(text))
     problems.push(
       `It changes ${ours[0].path}, which every project gets: name the review by somebody who did not write it ("Review: …"), or why it has none ("No review: …").`,
     );
@@ -195,8 +212,22 @@ function finishedBugs(git, from, to, notes) {
     });
 }
 
+/** The commits of a branch that no train of the lander has (merge-when-green.mjs, buildTrain): it merges its members, each
+ * by its number, and what the base gained, and changes nothing itself but records. */
+function notOfTrain(git, from, to) {
+  const commits = (git('log', '--first-parent', '--format=%H %P%x09%s', `${from}..${to}`) ?? '').split('\n');
+  return commits.filter(Boolean).flatMap((line) => {
+    const [hashes, subject] = line.split(/\t(.*)/s);
+    const [hash, first, second] = hashes.split(' ');
+    const ofMain = () => git('merge-base', '--is-ancestor', second, from) !== null;
+    if (second) return /^Merge PR #\d+ \(merge train\)$/.test(subject) || ofMain() ? [] : [subject];
+    const paths = (git('diff', '--name-only', '--no-renames', first, hash) ?? '').split('\n').filter(Boolean);
+    return paths.every((path) => RECORDS_ONLY.test(path)) ? [] : [subject];
+  });
+}
+
 /** The change of this branch and what it says, or null outside a clone that has the base. */
-function change(root, base, head) {
+function change(root, base, head, ref) {
   const git = (...args) => {
     const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
     return r.status === 0 ? r.stdout : null;
@@ -227,6 +258,7 @@ function change(root, base, head) {
   return {
     changed,
     said,
+    own: TRAIN.test(ref ?? '') ? notOfTrain(git, from, to) : [],
     known: bugs.map((b) => b.text).join('\n'),
     // a change of records only repairs nothing itself: a step that was finished before was asked then (a daily sweep
     // closes it), and one that was never built says why it closes, in this change. With code beside it, it is a repair
@@ -254,7 +286,7 @@ function main(argv, env) {
     console.log(`PR record check skipped: ${target.skip}.`);
     return 0;
   }
-  const here = pull?.base && change(process.cwd(), pull.base.sha, pull.head?.sha);
+  const here = pull?.base && change(process.cwd(), pull.base.sha, pull.head?.sha, pull.head?.ref);
   if (here) {
     const stamp = existsSync('.harness.json') ? JSON.parse(readFileSync('.harness.json', 'utf8')) : {};
     const problems = pullProblems({ pull, stamp, ...here });
