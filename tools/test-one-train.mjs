@@ -430,3 +430,67 @@ test('merge-when-green: approved code still waits for its own checks: a train is
   assert.equal(f.saved().prs[8].state, 'OPEN');
   assert.equal(stood(r.out, 8)[0], 'waits: for its own checks');
 });
+
+// ------------------------------------------------------------------------------------------------ F-173-T64
+const job = (id, step, attempt = 1) => ({
+  id,
+  run_attempt: attempt,
+  runner_name: 'GitHub Actions 3',
+  steps: [
+    { name: 'Set up job', conclusion: 'success' },
+    { name: 'Run tests', conclusion: step },
+  ],
+});
+const failedJob = (run, jobId) => ({
+  statusCheckRollup: [
+    {
+      name: 'check',
+      status: 'COMPLETED',
+      conclusion: 'FAILURE',
+      detailsUrl: `https://github.com/octocat/hello-world/actions/runs/${run}/job/${jobId}`,
+    },
+  ],
+});
+/** A train of #7 and #8 whose run ends on `first`; #8 is the broken one, so a split finds it. */
+const trained = (t, first, more) => {
+  const f = setup(t, records);
+  f.state({ 7: f.pr(7, waiting), 8: f.pr(8, waiting) }, [8], [], {
+    files: listed(records),
+    turn: { 101: [1, first], 7: [6, green], 8: [6, red] },
+    ...more,
+  });
+  return { f, r: f.run(['7', '8'], f.dir, 30000) };
+};
+
+test('merge-when-green: a job that failed only on its time runs again alone, once; the train is not split', (t) => {
+  const { f, r } = trained(t, failedJob(901, 11), {
+    jobs: { 11: job(11, 'cancelled') },
+    reruns: { 901: { pr: 101, job: 12 } },
+  });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /#101: check .*rerunning it once/);
+  assert.deepEqual(f.log(), ['create 101 train/7-8 Merge train: #7, #8', 'rerun 901', 'merge 101']);
+});
+
+test('merge-when-green: a second time-out names the job, and the train is split as before', (t) => {
+  const { f, r } = trained(t, failedJob(901, 11), {
+    jobs: { 11: job(11, 'cancelled'), 12: job(12, 'cancelled', 2) },
+    reruns: { 901: { pr: 101, job: 12, again: 'FAILURE' } },
+  });
+  assert.match(r.out, /#101: failed: check \(timed out again after one rerun\)/);
+  assert.equal(r.code, 3, r.out);
+  assert.equal(f.log().filter((l) => l.startsWith('rerun')).length, 1, f.log().join());
+  assert.ok(f.log().includes('close 101 --delete-branch --repo octocat/hello-world'), f.log().join());
+  assert.ok(f.log().includes('merge 7'), f.log().join());
+});
+
+test('merge-when-green: a test that failed is never run again; the train is split as before', (t) => {
+  const { f, r } = trained(t, failedJob(901, 11), {
+    jobs: { 11: job(11, 'failure') },
+    reruns: { 901: { pr: 101, job: 12 } },
+  });
+  assert.equal(r.code, 3, r.out);
+  assert.ok(!f.log().some((l) => l.startsWith('rerun')), f.log().join());
+  assert.ok(f.log().includes('close 101 --delete-branch --repo octocat/hello-world'), f.log().join());
+  assert.ok(f.log().includes('merge 7'), f.log().join());
+});

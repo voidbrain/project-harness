@@ -13,6 +13,7 @@
 // `slowClose`: closing a PR takes two seconds, and is logged when it begins.
 // `runs` (run → { pr, status, jobs: [status], again }): the PRs' own CI runs; a cancelled one leaves a cancelled check on
 // its PR, and one started again leaves the check `again` (green when unset).
+// `jobs` (job → job) and `reruns` (run → { pr, again, job }): the jobs behind a check's details URL, and `gh run rerun` (F-173-T64).
 // `mainChecks` (commit → { check: conclusion, null while it runs }): the checks GitHub has for a commit of main (F-174-T08).
 // `churn` (PR → views) gives a PR a new head with running checks at each view, then green ones after that many (B-184).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -139,6 +140,15 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   const sha = /head_sha=(\\w+)/.exec(a[1])[1];
   const own = Object.entries(st.runs ?? {}).filter(([, r]) => st.prs[r.pr].headRefOid === sha);
   console.log(JSON.stringify({ workflow_runs: own.map(([id, r]) => ({ id: Number(id), event: 'pull_request', status: r.status, pull_requests: [r.pr, ...(r.also ?? [])].map((number) => ({ number })) })) }));
+} else if (a[0] === 'api' && /\\/actions\\/jobs\\/\\d+$/.test(a[1])) {
+  // \`jobs\` (job → the job as GitHub gives it): what a check's details URL leads to (F-173-T64)
+  console.log(JSON.stringify(st.jobs[a[1].split('/').pop()]));
+} else if (a[0] === 'run' && a[1] === 'rerun') {
+  // \`reruns\` (run → { pr, again, job }): \`gh run rerun\` leaves the check \`again\` (green when unset) on its PR, the job \`job\`
+  const r = st.reruns[a[2]];
+  log('rerun ' + a[2]);
+  st.prs[r.pr].statusCheckRollup = [{ name: 'check', status: 'COMPLETED', conclusion: r.again ?? 'SUCCESS', detailsUrl: 'https://github.com/octocat/hello-world/actions/runs/' + a[2] + '/job/' + r.job }];
+  save();
 } else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+\\/jobs/.test(a[1])) {
   const jobs = st.runs[/runs\\/(\\d+)/.exec(a[1])[1]].jobs.map((status, id) => ({ id, status }));
   console.log(JSON.stringify({ jobs, total_count: jobs.length }));
