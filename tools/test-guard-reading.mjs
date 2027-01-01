@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { hidden } from '../core/tools/out-of-sight.mjs';
 import { guard, project, write } from './guard-fixture.mjs';
 
 /** The guard of an invented project that holds these files, asked about a command line. */
@@ -107,4 +108,56 @@ test('a watcher, and a build with a server behind it, are not sent into the line
   }
   for (const command of ['npm run pack', 'npm -w web run build', 'ng test --watch=false'])
     assert.match(call(command).out, /node tools\/heavy\.mjs -- /, command);
+});
+
+test('a program that is long, or that starts itself, is read at once', (t) => {
+  const again = Array.from({ length: 14 }, () => 'bash again.sh\n').join('');
+  const { dir } = asks(t, {
+    'blank.mjs': `${'\n'.repeat(50_000)}spawnSync('npm', ['test']);\n`,
+    'links.mjs': "symlinkSync(bed, shed);\nspawnSync(tool, ['dig']);\n".repeat(6000),
+    'again.sh': again,
+    'last.sh': `${again.replaceAll('again', 'last')}npm test\n`,
+  });
+  for (const [command, heavy] of [
+    ['node blank.mjs', 'npm test'],
+    ['node links.mjs', undefined],
+    ['bash again.sh', undefined],
+    ['bash last.sh', 'npm test'],
+  ]) {
+    const failed = [],
+      at = performance.now();
+    const found = hidden(command, dir, () => false, failed);
+    assert.ok(performance.now() - at < 2000, `${command}: ${Math.round(performance.now() - at)} ms`);
+    assert.deepEqual([failed, found[0]?.heavy?.join(' ')], [[], heavy], command);
+  }
+});
+
+test('a reading that takes too long ends with a note, and what was found stands', (t) => {
+  const { dir } = asks(t, { 'run.sh': 'npm test\n', 'dig.sh': 'git status\n' });
+  const failed = [];
+  assert.deepEqual(
+    hidden('bash dig.sh; bash run.sh', dir, () => false, failed, 0),
+    [],
+  );
+  assert.equal(failed.length, 1);
+  assert.match(failed[0][1], /too long/);
+  assert.equal(hidden('bash dig.sh; bash run.sh', dir, () => false).length, 1);
+});
+
+test('the last name of a link counts, a comment does not, and a build is no server', (t) => {
+  const { call } = asks(t, {
+    'said.mjs':
+      "// mkdtemp would do as well\nsymlinkSync('../shed/node_modules', 'node_modules'); // not mkdtempSync()\n",
+    'first.mjs': "symlinkSync('../shed/node_modules', target);\n",
+    'one.mjs': "symlinkSync(join(root, 'node_modules', 'typescript'), join(bed, 'node_modules', 'typescript'));\n",
+    'inside.mjs': "const all = join(root, 'node_modules');\nsymlinkSync(join(all, 'typescript'), 'typescript');\n",
+    'trial.py':
+      "import os, tempfile\nwith tempfile.TemporaryDirectory() as bed:\n    os.symlink('node_modules', bed + '/node_modules')\n",
+    'package.json': '{ "scripts": { "all": "npm test && vite build", "show": "npm run build && vite preview" } }',
+  });
+  for (const command of ['node said.mjs', 'node first.mjs'])
+    assert.match(call(command).out, /HARNESS_GUARD_ALLOW=linked-install/, command);
+  passes(call, ['node one.mjs', 'node inside.mjs', 'python3 trial.py']);
+  assert.match(call('npm run all').out, /node tools\/heavy\.mjs -- npm run all/);
+  assert.match(call('npm run show').out, /their own terminal/);
 });

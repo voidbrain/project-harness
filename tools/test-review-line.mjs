@@ -171,3 +171,24 @@ test('a verdict in other words is one, whatever else is still to come', () => {
     assert.equal(ask(line), '', line);
   assert.match(ask('Review: pending, the gardener has to approve'), /name the review/);
 });
+
+test('a line that begins as open is none, whatever is fixed, and a verdict that was not given is none', () => {
+  for (const line of [
+    'Review: pending. The two broken hinges are fixed.',
+    'Review: not yet done; the broken hinge is fixed',
+    'Review: still open, the door is repaired',
+    'Review: waiting for a gardener; paint mended',
+    'Review: to do (the first finding is fixed)',
+    'Review: pending, no findings so far',
+    'Review: nobody yet has come; the door is repaired',
+    'Review: by a second gardener, still to come; the door is repaired',
+    'Review: not ready, the door is approved',
+    'Review: changes asked; none repaired yet',
+    'Review: changes asked, nothing is mended',
+    'Review: was never approved',
+    'Review: cannot be approved yet',
+    "Review: by the gardener, who couldn't approve it",
+    'Review: by the gardener: approval withheld',
+  ])
+    assert.match(ask(line), /name the review/, line);
+});
