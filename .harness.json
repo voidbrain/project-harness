@@ -3,7 +3,7 @@
     "path": ".",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.6.1",
+  "version": "18.7.0",
   "protectedTags": "v*",
   "stacks": [
     "core"
@@ -456,6 +456,10 @@
       "always": 3500,
       "procedure": 2000,
       "trigger": 5000
+    },
+    "stepHours": {
+      "limit": 3,
+      "measure": "2026-12-30: a queue job has a budget of about 3 dollars and the queues skip a step they cannot finish. Up to 2 h most steps get done; of those of 4 to 6 h only 9 of 39."
     },
     "paths": {
       "claim a step, change it and open its PR": {

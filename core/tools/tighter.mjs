@@ -102,6 +102,9 @@ export function looser(before, now) {
     if (is !== undefined && is > (was ?? (key === 'sourceSize.maxLines' ? 1000 : 90)))
       say(key, `was ${was ?? 'not set'}, is ${is}`);
   }
+  const [hours, hoursNow] = [before, now].map(({ stamp }) => at(stamp, 'rules.stepHours.limit'));
+  if (Number.isFinite(hours) && !(Number.isFinite(hoursNow) && hoursNow <= hours))
+    say('rules.stepHours.limit', `was ${hours}, is ${JSON.stringify(hoursNow) ?? 'gone'}`);
   for (const key of DUTIES) {
     const left = names(at(now.stamp, key));
     for (const name of names(at(before.stamp, key)))
