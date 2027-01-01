@@ -649,3 +649,18 @@ test('F-173-T29: a linked install is seen through a variable and in a program', 
   ])
     assert.equal(call(command).code, 0, `${command}: ${call(command).out}`);
 });
+
+test('F-174-T04: a program that runs the files it is given, and a list of tests, are no heavy run', (t) => {
+  const dir = project(t);
+  write(dir, {
+    'touched.mjs': "spawnSync(process.execPath, ['--test', file], { cwd });\n",
+    'some.mjs': "spawnSync('node', ['--test', '--test-timeout=60000', ...files]);\n",
+    'list.mjs': "spawnSync('npx', ['playwright', 'test', '--list']);\n",
+    'whole.mjs': "spawnSync('node', [\n  '--test',\n]);\n",
+  });
+  const call = (command) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: dir })).code;
+  for (const command of ['node touched.mjs', 'node some.mjs', 'node list.mjs', 'npx playwright test --list'])
+    assert.equal(call(command), 0, command);
+  assert.equal(call('node whole.mjs'), 2);
+});

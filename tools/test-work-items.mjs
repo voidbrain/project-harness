@@ -284,7 +284,7 @@ function gitFixture(t) {
   mkdirSync(join(a, 'docs/archive'), { recursive: true });
   writeFileSync(join(a, 'docs/archive/backlog-2026.md'), 'Published fixture evidence must remain\n');
   mkdirSync(join(a, 'tools'));
-  for (const f of ['guard', 'inside-only', 'own-notes', 'shell-words', 'heavy'])
+  for (const f of ['guard', 'inside-only', 'own-notes', 'shell-words', 'heavy', 'out-of-sight'])
     cpSync(`core/tools/${f}.mjs`, `${a}/tools/${f}.mjs`);
   git(a, ['add', '.']);
   git(a, ['commit', '-m', 'Fixture']);

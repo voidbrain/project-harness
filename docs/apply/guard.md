@@ -1,0 +1,11 @@
+# The guard
+
+Part of the [harness procedure](../../APPLY.md). Read when you install `tools/guard.mjs` in a clone, or when its hook in `.claude/settings.json` changes.
+
+Copy `tools/guard.mjs` with the other tools. `npm run guard:install` installs it as the git `pre-push` hook (it never replaces an existing hook: add `node tools/guard.mjs pre-push "$@"` to that one by hand). It refuses a push to the default branch, a force-push, a published tag moved or deleted, and a push whose archives drop or change a line already on the default branch, citing the rule. For Claude Code, add this to `.claude/settings.json`: `{"hooks":{"PreToolUse":[{"matcher":"Bash|Edit|MultiEdit|Write|NotebookEdit|Agent|Task","hooks":[{"type":"command","command":"node \"$CLAUDE_PROJECT_DIR/tools/guard.mjs\" claude"}]}]}}`, and a `Stop` hook with `claude-stop`; the adapter also refuses an Agent call without the standard brief (`npm run new -- brief`; read-only agent types are exempt), a PR branch update from its base (`gh pr update-branch`, `gh api -X PUT …/update-branch`), a merge outside the lander (`gh pr merge`, `gh api -X PUT …/merge`), and an install or a build (npm, pnpm, yarn, bun, `ng build`) in a primary checkout that has other worktrees, also where only a failed clone or `cd` leads there (B-218), and a document saved outside the project (F-173-T44).
+
+A heavy run or a linked install is refused too when a script starts it (F-174-T04): a shell script, a script of `package.json`, a command handed to a shell as text, a call in a node or Python program. The refusal names the command to use, `node tools/heavy.mjs -- <command>`.
+
+Known limits: the guard reads and runs nothing, so it does not see a command that a program puts together while it runs, a program in another language, or a folder that only the running shell knows.
+
+Other agents and plain git rely on the hook. After the owner approves one such operation, it runs with `HARNESS_GUARD_ALLOW=<rule>` (`default-branch`, `force-push`, `archive`, `agent-brief`, `pr-update`, `manual-merge`, `primary-install`, `inside-only`; the adapter also reads it written before the command). `check:freshness` reports an adopted guard that is not installed in the clone.

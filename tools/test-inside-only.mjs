@@ -22,7 +22,7 @@ function home(t, settings = { guard: { repositories: ['../Other'], privateFolder
     'Elsewhere/.keep': '',
     'temp/.keep': '',
   });
-  for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs', 'own-notes.mjs', 'inside-only.mjs'])
+  for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs', 'out-of-sight.mjs', 'own-notes.mjs', 'inside-only.mjs'])
     if (existsSync(join(core, f))) cpSync(join(core, f), join(shop, 'tools', f));
   const extra = { ...env, HOME: dir, TMPDIR: temp };
   const say = (tool_name, tool_input) =>
