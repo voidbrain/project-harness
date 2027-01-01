@@ -1,0 +1,134 @@
+// F-173-T86: a pull request names a review only when it was made, and a branch is a train only when the lander built it.
+// The project and every line are invented. Run with: npm run test:tools.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { pullProblems } from '../core/tools/check-pr-record.mjs';
+
+const ask = (body, { path = 'core/tools/shed.mjs', ref = 'fix/shed', ...more } = {}) =>
+  pullProblems({
+    pull: { base: { ref: 'main' }, head: { ref }, body: `No repair: the shed gets a door.\n${body}` },
+    stamp: { template: { path: '.' } },
+    changed: [{ path, lines: 40 }],
+    said: '',
+    reconciles: false,
+    finishesB: false,
+    known: '',
+    ...more,
+  }).join('\n');
+
+test('a review line that says that nobody has read it yet is refused', () => {
+  for (const line of [
+    'Review: awaiting the gardener',
+    'Review: awaits a second pair of eyes',
+    'Review: no one has had the time',
+    'Review: no one so far',
+    'Review: requested from the gardener',
+    'Review: a reader is needed',
+    'Review: will follow tomorrow',
+    'Review: comes after the merge',
+    'Review: in progress with the gardener',
+    'Review: still to be read by somebody',
+    'Review: has not been read',
+    '**Review:** outstanding, the gardener is away',
+    'Review: TBD by the gardener',
+    'Review: planned for Monday',
+  ])
+    assert.match(ask(line), /name the review/, line);
+});
+
+test('a review line with nothing behind it does not take the next line for its answer', () => {
+  for (const body of [
+    'Review:\n\nThe shed has a new door.',
+    'Review:\nThe shed has a new door.',
+    '**Review:**\n\n- The shed has a new door.',
+    'No review:\n\nThe shed has a new door.',
+  ])
+    assert.match(ask(body), /name the review/, body);
+  const rule = { path: 'core/AGENTS.md' };
+  const run = (said) => ask(`Kind of change: rule change\nBehaviour run:${said}`, rule);
+  assert.match(run('\n\nThe shed has a new door.'), /Behaviour run:/);
+  assert.doesNotMatch(run(' before the release'), /Behaviour run:/);
+});
+
+test('a review that was made is named in its own words', () => {
+  for (const line of [
+    'Review: read at 1a2b3c4 by an agent that did not write it, approved',
+    'Review: no findings',
+    'Review: an independent reader read it twice; nothing still open',
+    'Review: approved by the gardener, who asked for a wider door, which is in',
+    'Review: the gardener read it and found what was needed',
+    'Review: second reading of 1a2b3c4: approved, two small things may follow',
+    'Review: #12 read in full, all that had to be repaired is repaired',
+    '**Review:** two findings repaired',
+    'No review: only the copies change',
+  ])
+    assert.equal(ask(line), '', line);
+});
+
+/** A repository with a main branch and an invented branch; what the check says of it as a pull request. */
+function branch(t, ref, build) {
+  const dir = mkdtempSync(join(tmpdir(), 'review line '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...args) => {
+    const who = ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid'];
+    const r = spawnSync('git', [...who, ...args], { cwd: dir, encoding: 'utf8', maxBuffer: 1024 * 1024 });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const put = (path, text) => {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), text);
+    git('add', '-A');
+    git('commit', '-q', '-m', `put ${path}`);
+  };
+  git('init', '-q', '-b', 'main');
+  put('.harness.json', '{ "version": "1.0.0", "template": { "path": "." } }\n');
+  const base = git('rev-parse', 'HEAD');
+  git('switch', '-q', '-c', 'work');
+  build({ git, put });
+  const event = {
+    pull_request: {
+      number: 7,
+      user: { type: 'User', login: 'someone' },
+      base: { ref: 'main', sha: base },
+      head: { ref, sha: git('rev-parse', 'HEAD') },
+      body: '',
+    },
+  };
+  writeFileSync(join(dir, '.git/event.json'), JSON.stringify(event));
+  const r = spawnSync(process.execPath, [resolve('core/tools/check-pr-record.mjs')], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, GITHUB_EVENT_PATH: join(dir, '.git/event.json'), GITHUB_REPOSITORY: '' },
+  });
+  return { code: r.status, out: r.stdout + r.stderr };
+}
+const TOOL = Array.from({ length: 20 }, (_, i) => `export const a${i} = ${i};\n`).join('');
+const named = '{ "prs": [{ "pr": 7, "note": "the shed" }] }\n';
+
+test('a branch that only has the name of a train is asked like any other', (t) => {
+  const r = branch(t, 'train/3-4', ({ put }) => {
+    put('core/tools/shed.mjs', TOOL);
+    put('docs/work/tasks/F-001-T01.json', named);
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /name the review/);
+  assert.match(r.out, /train/);
+});
+
+test('a train of the lander passes: merges of its members, what main gained, and records', (t) => {
+  const r = branch(t, 'train/3-4', ({ git, put }) => {
+    for (const n of [3, 4]) {
+      git('switch', '-q', '-c', `member-${n}`, 'main');
+      put(`core/tools/shed-${n}.mjs`, TOOL);
+      git('switch', '-q', 'work');
+      git('merge', '-q', '--no-ff', '-m', `Merge PR #${n} (merge train)`, `member-${n}`);
+    }
+    put('docs/work/tasks/F-001-T01.json', named);
+  });
+  assert.equal(r.code, 0, r.out);
+});
