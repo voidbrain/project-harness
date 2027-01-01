@@ -233,8 +233,11 @@ export function commandsOf(line) {
 }
 
 // one or more assignments that stand alone: what they set holds for the commands after them
-const SETS =
-  /(?:(?:export|declare|typeset|local|readonly)\s+(?:-\w+\s+)*)?(?:\w+=(?:"[^"`]*"|'[^']*'|[^\s;&|()<>"'`]*)[ \t]*)+(?=$|[;&|\n)])/y;
+const VALUE = /(?:"[^"`]*"|'[^']*'|[^\s;&|()<>"'`]*)/.source;
+const SETS = new RegExp(
+  `(?:(?:export|declare|typeset|local|readonly)\\s+(?:-\\w+\\s+)*)?\\w+=${VALUE}(?:[ \\t]+\\w+=${VALUE})*[ \\t]*(?=$|[;&|\\n)])`,
+  'y',
+);
 /** A line with each variable that it sets itself written out where it is used; any other stays as it is. */
 export function spelled(line) {
   const known = new Map();
