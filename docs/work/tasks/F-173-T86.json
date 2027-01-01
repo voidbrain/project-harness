@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "The pull request record check refuses every review line that names no review made",
   "goal": "A review is named only when it was made",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The pull request record check refuses a review line that says the review is not done",
     "Pending, open, not done, later and none are already refused. The forms that are left are in the private note of the review; each has a case here, in neutral words, in the commit that refuses it",
     "Test: tools/test-review-line.mjs, committed failing first, with invented projects",
-    "A job in a sandbox cannot read that note: a session that may read it does this step, or gives the job the forms"
+    "A job in a sandbox cannot read that note: a session that may read it does this step, or gives the job the forms",
+    "2027-01-01, built: a review line counts when it says on its own line that somebody read it, and a branch counts as a train only when the lander built it. Test: tools/test-review-line.mjs, committed failing first. Nobody else has read it yet. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,10 +30,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T29 on 2026-12-30; mostly built already. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 0.5
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5
   },
   "category": "code",
   "prs": [],

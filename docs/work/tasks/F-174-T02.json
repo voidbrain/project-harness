@@ -4,11 +4,12 @@
   "parent": "F-174",
   "title": "A fixed wait is counted wherever a test writes it",
   "goal": "A fixed wait is counted wherever a test writes it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A wait of a fixed time in a test is counted in every place the reading of 18.5.0 named, and a helper file is no way round it",
     "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
-    "Test: tools/test-fixed-waits.mjs, committed failing first, with invented projects; an independent reader approves it"
+    "Test: tools/test-fixed-waits.mjs, committed failing first, with invented projects; an independent reader approves it",
+    "2027-01-01, built: a fixed wait counts wherever the code of a test stands, and a helper file is no way round it. Test: tools/test-fixed-waits.mjs, committed failing first. Nobody else has read it yet. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
   "prs": [],

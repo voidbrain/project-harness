@@ -4,17 +4,19 @@
   "parent": "F-174",
   "title": "A rule answered by a check counts only where the project runs that check",
   "goal": "A rule answered by a check counts only where the project runs that check",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "An answer \"by: check\" whose tool is there but has no settings or no test that calls it in the project is open, and names the step that will switch it on; seen with the page check in Clay and Blueprints",
     "The forms stay out of the public text: they are in the owner's private notes, and whoever builds it gets them from there",
-    "Test: tools/test-rules-enforced.mjs, committed failing first, with invented projects; an independent reader approves it"
+    "Test: tools/test-rules-enforced.mjs, committed failing first, with invented projects; an independent reader approves it",
+    "2027-01-01, built: an answer \"by: check\" whose tool looks at nothing in the project is open, and asks for the step that switches it on. Tests: tools/test-rules-enforced.mjs, tools/test-procedures.mjs, committed failing first; one expectation of the second named a wrong line number and was corrected in a commit of its own. Nobody else has read it yet. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
     "core/tools/procedures.mjs",
     "tools/procedures.mjs",
-    "tools/test-rules-enforced.mjs"
+    "tools/test-rules-enforced.mjs",
+    "tools/test-procedures.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -28,10 +30,11 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1
+    "reviewed": "2027-01-01",
+    "agentHours": 0,
+    "baselineAgentHours": 1
   },
   "category": "code",
   "prs": [],

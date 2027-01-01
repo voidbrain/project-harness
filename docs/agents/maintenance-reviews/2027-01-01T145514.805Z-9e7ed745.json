@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T14:55:14.805Z",
+  "policy": "343b189f6f04861ee4838104c5252ba4fe1d294300daa65b4fe7ec4dc91944e9",
+  "inputs": {
+    "core/tools/check-freshness.mjs": "d7187f91e1f23eb11173f7b1607ca488c7f6457e509f11af0c78528be76fa996",
+    "docs/apply/guard.md": "c08561ccfa4f7558bf76dc4bbde00609cef670516a49fd1952ebaba4e746d38b",
+    "docs/apply/reconcile.md": "b4d268c44179dd49d906ccb7432b40559233a56b286d969f1987ed3078660da1",
+    "docs/apply/where.md": "0fdc7261cf7fc68174032d0d2b595495b423f644c5e0d5e3b7b7813a8ee1a82f",
+    "docs/apply/write-ci.md": "6a4e0d391f3601e18f7418092a357440f9645e9c3c46b684dec69dccc7733225"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/guard.mjs",
+      "evidence": "F-173-T29 and F-174-T04: a heavy run or a linked install that a script, a text handed to a shell or a program starts is refused with the command to use; tools/test-guard.mjs and tools/test-guard-primary.mjs fail without it. The scripts and tools of nine projects were tried: what is newly refused starts a build, a suite or a browser"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/check-freshness.mjs",
+      "evidence": "F-174-T05: the message says that an upgrade of the harness alone is asked for a lower count too, and why; tools/test-hand-built-parts.mjs fails without it, and docs/apply/reconcile.md says the same"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/guard.md",
+      "evidence": "F-173-T29: the paragraph on the guard left docs/apply/write-ci.md, which went over the budget for one page, and has a page of its own with the known limits; check:rule-load is within budgets"
+    }
+  ]
+}
