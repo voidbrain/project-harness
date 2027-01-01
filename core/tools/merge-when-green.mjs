@@ -62,7 +62,7 @@
 // views once (`node tools/work-items.mjs build`, when `workItems` is enabled with committed views) and the archive
 // recap (`node tools/archive-recap.mjs`, when the project has it; B-177), names the train in the
 // history of each step whose prs name a member (F-155-T03), and in docs/archive/reconciliation-<year>.md for a member no
-// step names and in a project on a Harness before 14.13.0, under the PR number GitHub will give it (predicted as work:pr does), pushes
+// step or more than five steps name (a closing sweep, F-155-T08) and in a project on a Harness before 14.13.0, under the PR number GitHub will give it (predicted as work:pr does), pushes
 // `train/<numbers>` once (one CI run; a second only when someone took that number meanwhile and a follow-up commit
 // names the real one), opens one PR naming the members, and watches it as above. Just before the train merges, each
 // member must still be open, not a draft, on the head merged into it. Once it merges, each member must read merged on
@@ -895,7 +895,7 @@ const committedViews = () => {
 };
 /**
  * Merges the members into a worktree from the base branch, names the train in the history of the steps that name its
- * members (F-155-T03; in the reconciliation log for a member no step names), pushes it once
+ * members (F-155-T03; in the reconciliation log for a member that no step or more than five steps name), pushes it once
  * and opens the train PR; fills `t` as it goes (members merged and left out, branch, train number), so a failure can
  * drop what exists. `alone`: one member is enough (B-206).
  */

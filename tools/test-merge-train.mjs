@@ -13,9 +13,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { core, env, git, pending, setup, until, write } from './merge-train-fixture.mjs';
+import { memberSteps } from '../core/tools/merge-steps.mjs';
 
 test('merge-when-green --train: merges the ready PRs into one train, lands it on one CI run, confirms each member merged', (t) => {
   const f = setup(
@@ -314,6 +316,20 @@ test('merge-when-green --train: a member that more than five steps name is logge
   const log = f.main('show', `main:docs/archive/reconciliation-${date.slice(0, 4)}.md`);
   assert.match(log, /Merge train #102: #7, merged together/);
   assert.doesNotMatch(log, /#8/);
+});
+
+test('merge-steps.mjs: five steps of one member are written, six are left to the log, and a step keeps its other members', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'harness-member-steps-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const steps6 = [1, 2, 3, 4, 5, 6].map((i) => [
+    `docs/work/tasks/F-001-T0${i}.json`,
+    { prs: [{ pr: 7 }, ...(i <= 5 ? [{ pr: 8 }] : [])] },
+  ]);
+  write(dir, { '.harness.json': { version: '14.13.0' }, ...Object.fromEntries(steps6) });
+  const members = [{ n: 7 }, { n: 8 }];
+  const steps = memberSteps(dir, members);
+  assert.equal(steps.length, 5);
+  for (const s of steps) assert.deepEqual(s.landed, [members[1]]);
 });
 
 // Review of #699: one lander lands trains in every repository, and a project on a Harness before 14.13.0 refuses a step
