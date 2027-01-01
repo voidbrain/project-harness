@@ -32,7 +32,7 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isHeavy, skipsLine } from './heavy.mjs';
-import { hidden } from './out-of-sight.mjs';
+import { hidden, stays } from './out-of-sight.mjs';
 import { badDocuments, fixedFolder, holds, inside, real, stopFor } from './inside-only.mjs';
 import { badNotes } from './own-notes.mjs';
 import { approval, blindStash, commandsOf, folder, located, spelled, startOf, words } from './shell-words.mjs';
@@ -396,6 +396,12 @@ const commits = (line, cwd, isFixed) =>
     .map(({ w, dir, end, text }) => gitChanges(w, dir, isFixed, end === '$(' && !/[<>]&?$/.test(text)))
     .filter(Boolean);
 
+/** What to do with a heavy run: wait for its turn, or, with a watcher or a server in it, something else. */
+const turnOf = (run, waits) =>
+  waits
+    ? 'would hold the one place until it is ended after its minutes: build once, or let the person start the watcher in their own terminal'
+    : `would not wait its turn: node tools/heavy.mjs -- ${/^\w+=/.test(run) ? 'env ' : ''}${run}`;
+
 /** The refusals for one Claude Code tool call (PreToolUse input: { tool_name, tool_input, cwd }); checkBrief is
  * new.mjs's, needed for an Agent call. */
 export function checkToolCall(root, call, env = process.env, checkBrief = null, notes = []) {
@@ -454,19 +460,16 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
         refusal('heavy-run', `\`${skips.join(' ')}\` would skip the line of heavy runs: leave the variable out`),
       );
     // F-174-T04: what stands in a script, a package's script or the text of a program
-    for (const { w, heavy, links } of hidden(line, cwd, linksInstall)) {
+    const failed = [];
+    for (const { w, heavy, links, waits } of hidden(line, cwd, linksInstall, failed)) {
       if (links && !approves(w)('linked-install'))
         found.push(refusal('linked-install', `\`${w.join(' ')}\` links an install`));
       if (!heavy || approves(w)('heavy-run') || env.GITHUB_ACTIONS) continue;
       const run = w.join(' ').replace(/^(?:source|\.) /, 'bash ');
-      const turn = `node tools/heavy.mjs -- ${/^\w+=/.test(run) ? 'env ' : ''}${run}`;
-      found.push(
-        refusal(
-          'heavy-run',
-          `\`${w.join(' ')}\` starts \`${heavy.join(' ')}\`, which would not wait its turn: ${turn}`,
-        ),
-      );
+      found.push(refusal('heavy-run', `\`${w.join(' ')}\` starts \`${heavy.join(' ')}\`, which ${turnOf(run, waits)}`));
     }
+    for (const [w, why] of failed)
+      notes.push(`harness guard could not read what \`${w.join(' ')}\` starts: ${why}. The other refusals stand.`);
     for (const w of all) {
       const ok = approves(w);
       const gh = ghRule(w);
@@ -474,8 +477,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
       if (linksInstall(w) && !ok('linked-install')) found.push(refusal('linked-install', `\`${w.join(' ')}\``));
       if (isHeavy(w) && !ok('heavy-run') && !env.GITHUB_ACTIONS) {
         const run = w.slice(w.findIndex((x) => !/^(do|then|else|if|elif|while|until|!|\{)$/.test(x))).join(' ');
-        const turn = `node tools/heavy.mjs -- ${/^\w+=/.test(run) ? 'env ' : ''}${run}`;
-        found.push(refusal('heavy-run', `\`${run}\` would not wait its turn: ${turn}`));
+        found.push(refusal('heavy-run', `\`${run}\` ${turnOf(run, stays(w))}`));
       }
       const at = w.findIndex((x, i) => x === 'push' && w.slice(0, i).some((g) => /(^|\/)git$/.test(g)));
       if (at < 0) continue;

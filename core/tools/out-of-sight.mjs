@@ -50,18 +50,30 @@ function startedBy({ w, dir, reads }, made) {
     const path = name && resolve(dir, name);
     if (!path) return '';
     if (made.has(path)) return made.get(path);
-    const size = statSync(path, { throwIfNoEntry: false });
-    return size?.isFile() && size.size < 1_000_000 ? readFileSync(path, 'utf8') : '';
+    try {
+      const size = statSync(path, { throwIfNoEntry: false });
+      return size?.isFile() && size.size < 1_000_000 ? readFileSync(path, 'utf8') : '';
+    } catch {
+      return ''; // a text that is no name of a file, or a file this session may not read
+    }
   };
   const script = (text) => ({ commands: located(text, dir), code: '' });
   const program = (text) => ({ commands: callsOf(text).map((x) => ({ w: x, dir })), code: text });
   if (reads) return script(file(reads));
   if (/^(?:source|\.)$/.test(w[at])) return script(file(rest[0]));
-  if (/^(?:ba|z|da|k)?sh$/.test(tool)) return script(file(scriptOf(rest)));
+  // one word handed over is a command by itself: bash -c ./run.sh
+  if (w[at] === 'eval') return /\s/.test(rest[0] ?? '') ? none : { commands: [{ w: rest, dir }], code: '' };
+  if (/^(?:ba|z|da|k)?sh$/.test(tool)) {
+    const name = scriptOf(rest);
+    if (name !== null) return script(file(name));
+    const one = rest[rest.findIndex((x) => /^-\w*c$/.test(x)) + 1] ?? '';
+    return one && !/\s/.test(one) ? { commands: [{ w: [one], dir }], code: '' } : none;
+  }
   if (/^(?:node|python[\d.]*)$/.test(tool)) {
     const given = rest.findIndex((x) => (tool === 'node' ? /^(?:-e|-p|-pe|--eval|--print)$/ : /^-\w*c$/).test(x));
     if (given >= 0) return program(rest[given + 1] ?? '');
-    if (rest.includes('--test') || rest.includes('-m')) return none; // tests: isHeavy says which
+    // tests: isHeavy says which; `-`: the program comes as input, and what follows is its own
+    if (rest.some((x) => /^(?:--test|-m|-)$/.test(x))) return none;
     return program(file(rest.find((x, i) => !x.startsWith('-') && !VALUED.node.test(rest[i - 1]))));
   }
   if (MANAGER.test(tool)) {
@@ -89,17 +101,57 @@ function outOfSight(command, finds, made, depth = 0) {
   }
   return undefined;
 }
-/** Of a command line: each command that starts a heavy run, or links an install, out of sight: { w, heavy, links }. */
-export function hidden(line, cwd, linksInstall) {
+const LINK = /\bsymlink(?:Sync|_to)?\s*\(/g;
+const INSTALL = /(?:^|[/'"`])node_modules\/?['"`]/;
+/** Whether the text of a program links an install: a call that makes a link names one itself, or a name that the program
+ * gives to one. A program that makes a temporary folder of its own tries something there, and is left alone. */
+function linksOne(code) {
+  if (/\bmkdtemp/.test(code)) return false;
+  return [...code.matchAll(LINK)].some(({ 0: call, index }) => {
+    const from = index + call.length;
+    let to = from;
+    for (let deep = 1; to < code.length && to < from + 1000; to++) {
+      if (code[to] === '(') deep++;
+      else if (code[to] === ')' && !--deep) break;
+    }
+    const given = code.slice(from, to);
+    const named = (given.match(/(?<![.\w'"`/])[A-Za-z_]\w*(?!\s*\()/g) ?? []).some((name) =>
+      INSTALL.test(new RegExp(`(?<![.\\w])${name}\\s*=\\s*([^;\\n[{]*)`).exec(code)?.[1] ?? ''),
+    );
+    return named || INSTALL.test(given);
+  });
+}
+const SERVER = /(?:^|[/.-])(?:serve|server)\.[cm]?[jt]s$|^http\.server$/;
+/** Whether a command stays until somebody ends it: a watcher, or a server. It has no turn in the line of heavy runs. */
+export function stays(w) {
+  const at = startOf(w),
+    tool = w[at]?.split('/').pop() ?? '',
+    rest = w.slice(at + 1);
+  if (rest.some((x, i) => /^--watch(?:=true)?$/.test(x) && rest[i + 1] !== 'false')) return true;
+  if (MANAGER.test(tool)) {
+    const [verb, name] = rest.filter((x, i) => !x.startsWith('-') && !VALUED[tool].test(rest[i - 1]));
+    return /^(?:start|serve|dev|preview)(?::|$)/.test((verb === 'run' ? name : verb) ?? '');
+  }
+  if (tool === 'ng') return rest[0] === 'serve';
+  return (
+    /^(?:vite|nodemon|http-server|serve)$/.test(tool) ||
+    (/^(?:node|python[\d.]*)$/.test(tool) && rest.some((x) => SERVER.test(x)))
+  );
+}
+/** Of a command line: each command that starts a heavy run, or links an install, out of sight: { w, heavy, links, waits }.
+ * `failed` takes the commands that could not be read, and why: one failed reading leaves the others as they are. */
+export function hidden(line, cwd, linksInstall, failed = []) {
   const all = located(line, cwd),
     made = written(all);
-  const LINKS = /\bsymlink(?:Sync|_to)?\s*\([\s\S]*/;
-  const ends = /(?:^|[/'"`])node_modules\/?['"`]/;
-  return all
-    .map((c) => ({
-      w: c.w,
-      heavy: isHeavy(c.w) ? undefined : outOfSight(c, { words: isHeavy, line: skipsLine }, made),
-      links: outOfSight(c, { words: linksInstall, code: (text) => LINKS.test(text) && ends.test(text) }, made),
-    }))
-    .filter((c) => c.heavy || c.links);
+  return all.flatMap((c) => {
+    try {
+      const heavy = isHeavy(c.w) ? undefined : outOfSight(c, { words: isHeavy, line: skipsLine }, made);
+      const links = outOfSight(c, { words: linksInstall, code: linksOne }, made);
+      const waits = Boolean(heavy && outOfSight(c, { words: stays }, made));
+      return heavy || links ? [{ w: c.w, heavy, links, waits }] : [];
+    } catch (e) {
+      failed.push([c.w, e.message]);
+      return [];
+    }
+  });
 }

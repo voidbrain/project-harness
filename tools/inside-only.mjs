@@ -12,7 +12,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { writes } from './own-notes.mjs';
 
-const EXT = '(?:md|markdown|txt|html?|svg|png|jpe?g|gif|webp|pdf|drawio|excalidraw|mmd)';
+const EXT = '(?:md|markdown|txt|html?|svg|png|jpe?g|gif|webp|pdf|drawio|excalidraw|mmd|ipynb)';
 const DOC = new RegExp(`\\.${EXT}$`, 'i');
 const NAMES_DOC = new RegExp(`\\.${EXT}(?!\\w)`, 'i');
 const EACH_DOC = new RegExp(NAMES_DOC, 'gi');
@@ -122,8 +122,10 @@ export function badDocuments(root, call, env = process.env) {
   if (call.tool_name === 'Bash' && typeof input.command === 'string') {
     if (!new RegExp(`\\.${EXT}\\b`, 'i').test(input.command)) return { bad: [] };
     files = writes(input.command, cwd, home).map((w) => w.file);
-  } else if (/^(Edit|MultiEdit|Write)$/.test(call.tool_name) && typeof input.file_path === 'string')
-    files = [resolve(cwd, input.file_path)];
+  } else if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(call.tool_name)) {
+    const file = call.tool_name === 'NotebookEdit' ? input.notebook_path : input.file_path;
+    if (typeof file === 'string') files = [resolve(cwd, file)];
+  }
   files = files.filter((f) => DOC.test(f)).map(real);
   if (!files.length) return { bad: [] };
   const inside = folders(root, home);

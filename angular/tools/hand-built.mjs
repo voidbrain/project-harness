@@ -90,17 +90,35 @@ const plainOnes = (list) =>
     return n + plain;
   }, 0);
 /** Whether a block holds its rules to a part of the page: each selector names a class, an attribute, an id or a component. */
-const holds = (selector) =>
+const holds = (selector, roots) =>
   !/^@/.test(selector) &&
-  selectors(selector).every((s) => /[.#[]|(?:^|[\s>+~])[a-z][a-z0-9]*-/.test(s));
+  selectors(selector).every(
+    (s) => /[.#[]|(?:^|[\s>+~])[a-z][a-z0-9]*-/.test(s) && !onRoot(s, roots),
+  );
+/** Whether a selector is the page itself: html, body or :root with whatever it has, or only classes those two carry. */
+function onRoot(selector, roots) {
+  const one = selector.replace(/\([^)]*\)/g, '');
+  if (/[\s>+~]/.test(one)) return false;
+  if (/^(?:html|body|:root)(?![\w-])/.test(one)) return true;
+  return (
+    /^(?:\.[\w-]+)+$/.test(one) &&
+    one
+      .slice(1)
+      .split('.')
+      .every((name) => roots.has(name))
+  );
+}
 /** The rules without a block inside: { selector, lines, held: a block around it holds it to a part of the page }. */
-function rulesOf(css) {
+function rulesOf(css, roots) {
   const around = new Map();
   const open = [];
   let from = 0;
   for (let i = 0; i < css.length; i++) {
     if (css[i] === '{') {
-      around.set(i, open.some(holds));
+      around.set(
+        i,
+        open.some((s) => holds(s, roots)),
+      );
       open.push(css.slice(from, i).trim());
     } else if (css[i] === '}') open.pop();
     if (/[{};]/.test(css[i])) from = i + 1;
@@ -119,6 +137,12 @@ function rulesOf(css) {
 export function handBuilt(files, mapped, everywhere) {
   const found = new Map();
   const pieces = new Map();
+  const roots = new Set(
+    files
+      .filter(([rel]) => rel.endsWith('.html'))
+      .flatMap(([, code]) => [...code.matchAll(/<(?:html|body)\b[^>]*\sclass="([^"]*)"/g)])
+      .flatMap(([, names]) => names.split(/\s+/).filter(Boolean)),
+  );
   for (const [rel, code] of files) {
     const sheet = /\.(css|scss)$/.test(rel);
     const html = uncommented(
@@ -132,7 +156,7 @@ export function handBuilt(files, mapped, everywhere) {
     const add = (kind, n = 1) => n && (counts[kind] = (counts[kind] ?? 0) + n);
     for (const kind of own(html, mapped)) add(kind);
     const seen = new Set();
-    for (const { selector, lines, held } of rulesOf(css)) {
+    for (const { selector, lines, held } of rulesOf(css, roots)) {
       for (const line of lines) {
         const [name = '', value = ''] = line.split(/:\s*/, 2);
         // B-238: in @font-face the family names a font file, and draws nothing

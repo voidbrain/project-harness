@@ -82,19 +82,33 @@ export function prFromEvent(event) {
 const RULE_PAGE = /^(?:core\/)?(?:AGENTS\.md|CLAUDE\.md|docs\/BACKLOG-RULES\.md|docs\/backlog\/.+\.md)$/;
 // a rule change waits for its run (docs/agents/behaviour-checks.md): made, or before the release; never left out
 const RAN = /Behaviour run:[ \t*_]*(?!(?:none|no|not|skipped|pending|later|todo)\b)[^\s*_]\S* \S+/i;
-// F-173-T86: what a review line says stands on that line. A review that is still to come, or that says "not ready", is none:
-// its first words say so before they say that somebody read
+// F-173-T86: what a review line says stands on that line. It names a review when somebody's verdict stands in it, or when
+// nothing in it says that the reading is still to come, was not made, or asked for changes that nobody made
 const REVIEW = /\b(No )?Review:[ \t*_]*(\S+ \S.*)/gi;
 const TO_COME =
   /^(?:pending|(?:still )?open|not|to (?:do|come)|todo|tbd|later|waiting|none)\b|\b(?:nobody|no[ -]one|await\w*|waits for|requested|outstanding|needed|planned|scheduled|in progress|will|comes|follows|(?:still|yet) to|to be|(?:has|was|is)(?: not|n't))\b/i;
+const OPEN =
+  /(?<!\b(?:nothing|none|no) (?:is |still )?)\b(?:pending|outstanding|still to come|to follow|to do|tbd|awaited|awaiting|in progress|(?:not(?: yet)?|to be|will be) (?:read|ready|reviewed|approved|checked|made|done))\b/i;
 const MADE = /\b(?:read|reviewed|approved|checked|found|findings?|repaired)\b/i;
+const VERDICT =
+  /\b(?:approved?|no (?:\w+ ){0,2}(?:findings?|blockers?|must-fix)|(?:repaired|mended|fixed))\b(?! (?:when|once|if|after|later|by then)\b)/i;
+const CHANGES =
+  /\bchanges? (?:\w+ )?(?:asked|requested|needed|required|wanted)\b|\b(?:asks?|asked|requests?|requested) (?:for )?changes\b|\brejected\b/i;
 /** Does this text name a review that was made, or say why it has none? */
 const reviewed = (text) =>
   [...text.matchAll(REVIEW)].some(([, none, line]) => {
+    if (line.startsWith('<')) return false; // the template, as it came
     if (none) return true;
-    const first = line.split(/[.;,]/)[0];
-    const open = TO_COME.exec(first);
-    return !/\bnot (?:yet )?ready\b/i.test(line) && (!open || MADE.test(first.slice(0, open.index)));
+    const parts = line.split(/[.;,:()]/).map((part) => part.trim());
+    const verdict = parts.some((part) => {
+      const at = VERDICT.exec(part)?.index ?? -1;
+      return (
+        at >= 0 && !/(?:\b(?:not|never|will|be|to|until|before|when|once)|n't)(?: \w+)?\s*$/i.test(part.slice(0, at))
+      );
+    });
+    if (verdict) return true;
+    const open = TO_COME.exec(parts[0]);
+    return !CHANGES.test(line) && !OPEN.test(line) && (!open || MADE.test(parts[0].slice(0, open.index)));
   });
 const RECORDS_ONLY = /^docs\/(?:work\/|archive\/|BACKLOG\.md$)/;
 const TRAIN = /^train\//;
@@ -123,7 +137,7 @@ export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB
   if ((TRAIN.test(pull.head?.ref ?? '') && !own.length) || (reconciles && !template)) return problems;
   if (own.length)
     problems.push(
-      `Its branch is named as a train, and the lander did not build it: ${own.slice(0, 3).join('; ')}. It is asked like any other; name the branch otherwise.`,
+      `Its branch is named as a train, and it holds what no train of the lander does: ${own.slice(0, 3).join('; ')}. It is asked like any other; name the branch otherwise.`,
     );
   const kind = /Kind of change:[\s*_]*(rule change|wording fix)/i.exec(text)?.[1].toLowerCase();
   if (changed.some((c) => RULE_PAGE.test(c.path))) {
@@ -142,7 +156,7 @@ export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB
   // a few lines need none (docs/agents/pull-requests.md, "Independent review")
   if (ours.reduce((n, c) => n + c.lines, 0) > 10 && !reviewed(text))
     problems.push(
-      `It changes ${ours[0].path}, which every project gets: name the review by somebody who did not write it ("Review: …"), or why it has none ("No review: …").`,
+      `It changes ${ours[0].path}, which every project gets: name the review by somebody who did not write it ("Review: …"; one that is to come or asks for changes is none yet), or why it has none ("No review: …").`,
     );
   // F-173-T55: a repair answers the eight lines (docs/agents/repairs.md); a change of records only that finishes no B- step needs none
   if (finishesB || !changed.every((c) => RECORDS_ONLY.test(c.path))) {
@@ -212,8 +226,9 @@ function finishedBugs(git, from, to, notes) {
     });
 }
 
-/** The commits of a branch that no train of the lander has (merge-when-green.mjs, buildTrain): it merges its members, each
- * by its number, and what the base gained, and changes nothing itself but records. */
+/** The commits of a branch that do not look like those of a train (merge-when-green.mjs, buildTrain): a train merges its
+ * members, each by its number, and what the base gained, and changes nothing itself but records. It goes by the shape of
+ * the commits, and does not prove who made them. */
 function notOfTrain(git, from, to) {
   const commits = (git('log', '--first-parent', '--format=%H %P%x09%s', `${from}..${to}`) ?? '').split('\n');
   return commits.filter(Boolean).flatMap((line) => {

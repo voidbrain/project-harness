@@ -234,10 +234,25 @@ export function commandsOf(line) {
 
 // one or more assignments that stand alone: what they set holds for the commands after them
 const VALUE = /(?:"[^"`]*"|'[^']*'|[^\s;&|()<>"'`]*)/.source;
+const ASSIGNS = new RegExp(`^[ \\t]*(\\w+)(\\+?)=(${VALUE})`);
 const SETS = new RegExp(
   `(?:(?:export|declare|typeset|local|readonly)\\s+(?:-\\w+\\s+)*)?\\w+=${VALUE}(?:[ \\t]+\\w+=${VALUE})*[ \\t]*(?=$|[;&|\\n)])`,
   'y',
 );
+/** The names that a command gives a value nobody can read here: B=$(…), B+=…, read B, for B in …, unset B. A value for
+ * the command alone (B=x dig) leaves what the line knows. */
+function unread(command) {
+  const list = /^(?:read|readarray|mapfile|unset|for)\s([^;&|\n<]*)/.exec(command)?.[1];
+  if (list) return list.match(/\b[A-Za-z_]\w*/g) ?? [];
+  const names = [];
+  let rest = command.replace(/^(?:export|declare|typeset|local|readonly)\s+(?:-\w+\s+)*/, '');
+  for (let m; (m = ASSIGNS.exec(rest)); rest = rest.slice(m[0].length)) {
+    const ends = /^(?:\s|$|[;&|)])/.test(rest.slice(m[0].length));
+    if (m[2] || !ends || /`|\$\(/.test(m[3])) names.push(m[1]);
+    if (!ends) break;
+  }
+  return names;
+}
 /** A line with each variable that it sets itself written out where it is used; any other stays as it is. */
 export function spelled(line) {
   const known = new Map();
@@ -259,6 +274,7 @@ export function spelled(line) {
         i += set.length - 1;
         continue;
       }
+      for (const name of unread(line.slice(i, i + 1000))) known.delete(name);
     }
     if (c === '\\' && quote !== "'") {
       out += c + (line[++i] ?? '');
