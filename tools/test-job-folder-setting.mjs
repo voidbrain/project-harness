@@ -10,6 +10,15 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { night } from '../core/tools/new.mjs';
 
+// Windows may refuse a link to a folder without a right (EPERM): the test then fails and says so, never passes in silence.
+const linkFolder = (target, path) => {
+  try {
+    symlinkSync(target, path, 'dir');
+  } catch (e) {
+    if (e.code === 'EPERM') assert.fail(`this system refuses a link to a folder without a right: ${e.message}`);
+    throw e;
+  }
+};
 const sweep = fileURLToPath(new URL('../core/tools/worktree-sweep.mjs', import.meta.url));
 const nightArgs = (repo) => [
   '--name',
@@ -188,7 +197,7 @@ const jobsDatabase = '../jobs.sqlite';
 test('a running job stays wherever its copy stands: a job folder through a link, one of an earlier setting, any other', (t) => {
   const p = project(t);
   mkdirSync(join(p.base, 'disk'));
-  symlinkSync(join(p.base, 'disk'), join(p.base, 'link'));
+  linkFolder(join(p.base, 'disk'), join(p.base, 'link'));
   const at = {
     linked: landed(p, 'link', 'linked'),
     earlier: landed(p, 'jobs/app', 'earlier'),
@@ -210,7 +219,7 @@ test('a running job stays wherever its copy stands: a job folder through a link,
 test('a job folder through a link is known as the job folder', (t) => {
   const p = project(t);
   mkdirSync(join(p.base, 'disk'));
-  symlinkSync(join(p.base, 'disk'), join(p.base, 'link'));
+  linkFolder(join(p.base, 'disk'), join(p.base, 'link'));
   p.git('worktree', 'add', '-q', '-b', 'coding/zero', join(p.base, 'link', 'job-zero'));
   writeFileSync(join(p.root, '.harness.json'), JSON.stringify({ jobFolder: '../link' }));
   assert.match(apply(p).stdout, /worktreeSweep\.jobsDatabase/);
