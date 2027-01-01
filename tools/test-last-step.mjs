@@ -69,7 +69,7 @@ test('a record whose steps are not all closed, or a branch without a base, refus
 });
 
 /** An invented project whose main holds F-001 with one ready step, and whose branch closes it. */
-function project(t) {
+function project(t, withGit = true) {
   const root = mkdtempSync(join(tmpdir(), 'last step '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const write = (p, v) => {
@@ -117,10 +117,12 @@ function project(t) {
       cwd: root,
       stdio: 'ignore',
     });
-  git('init', '-q', '-b', 'main');
-  git('add', '-A');
-  git('commit', '-q', '-m', 'main');
-  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  if (withGit) {
+    git('init', '-q', '-b', 'main');
+    git('add', '-A');
+    git('commit', '-q', '-m', 'main');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  }
   return { root, config, write, put };
 }
 
@@ -135,8 +137,38 @@ test('check:work refuses the branch that closes the last step, and takes a note 
   assert.doesNotThrow(() => checkWorkItems(root));
 });
 
+/** The project with F-001 as a record that work:close may close (its human action is "No"). */
+function closable(t) {
+  const made = project(t, false);
+  made.write(
+    'docs/work/records/F-001.md',
+    [
+      '### F-001',
+      '',
+      '**Feature**',
+      '',
+      '| Signal | Priority | Status | Effort |',
+      '|:---:|---|---|---|',
+      '| 🟡 | 🔶 P2 | Implemented | 🟢 Small |',
+      '',
+      '💻 **→ Human action required: No**<br />Next: ship it.',
+      '',
+      '<details>',
+      '<summary>Next action, estimates and evidence</summary>',
+      '',
+      '**Next action / closure evidence:** Implemented.',
+      '',
+      '**Estimates:** Small. Not a measurement.',
+      '',
+      '</details>',
+      '',
+    ].join('\n'),
+  );
+  return made;
+}
+
 test('work:close with --step closes the last step and its record in one command', async (t) => {
-  const { root, config } = project(t);
+  const { root, config } = closable(t);
   const done = await closeRecord(root, config, 'F-001', {
     step: 'F-001-T01',
     evidence: 'Merged in #9 with green CI',
@@ -145,8 +177,12 @@ test('work:close with --step closes the last step and its record in one command'
   assert.deepEqual(done.steps, ['F-001-T01']);
   assert.ok(!existsSync(join(root, 'docs/work/records/F-001.json')));
   assert.match(readFileSync(join(root, 'docs/work/tasks/F-001-T01.json'), 'utf8'), /"status": "closed"/);
+});
+
+test('work:close --step names a step of that record', async (t) => {
+  const { root, config } = closable(t);
   await assert.rejects(
-    closeRecord(project(t).root, config, 'F-001', { step: 'F-002-T01', evidence: 'x', date: DAY }),
-    /F-002-T01/,
+    closeRecord(root, config, 'F-001', { step: 'F-002-T01', evidence: 'x', date: DAY }),
+    /F-002-T01 is not a step of F-001/,
   );
 });
