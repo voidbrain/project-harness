@@ -98,6 +98,7 @@ const DENIED =
 const MADE = /\b(?:read|reviewed|approved|checked|found|findings?|repaired)\b/i;
 const VERDICT =
   /\b(?:approved?|no (?:\w+ ){0,2}(?:findings?|blockers?|must-fix))\b(?! (?:when|once|if|after|later|by then|by no)\b)/i;
+const FOUND = /\bfound (?!nobody\b|no\b)/i;
 const FIXED = /\b(?:repaired|mended|fixed)\b(?! (?:when|once|if|after|later|by then|yet)\b)/i;
 const DENIES = /(?:\b(?:not|never|cannot|nothing|none|will|be|to|until|before|when|once)|n't)(?: \w+)?\s*$/i;
 const CHANGES =
@@ -114,7 +115,7 @@ const reviewed = (text) =>
         const at = what.exec(part)?.index ?? -1;
         return at >= 0 && !DENIES.test(part.slice(0, at));
       });
-    if (says(VERDICT)) return true;
+    if (says(VERDICT) || (says(FOUND) && says(FIXED))) return true;
     const open = TO_COME.exec(parts[0]);
     if (OPEN.test(line) || DENIED.test(line) || (open && !MADE.test(parts[0].slice(0, open.index)))) return false;
     return !CHANGES.test(line) || says(FIXED);
