@@ -500,6 +500,34 @@ export const workflowNeeds = (text) => {
   return jobs;
 };
 
+/** F-173-T64: whether a failing check is a job that ran, had no failed step and was cut off (its time ran out). */
+export const ranOutOfTime = (c, j) => {
+  const steps = (j?.steps ?? []).map((s) => String(s.conclusion).toLowerCase());
+  return (
+    Boolean(j?.runner_name) &&
+    String(c.conclusion).toUpperCase() !== 'CANCELLED' &&
+    !steps.includes('failure') &&
+    steps.includes('cancelled')
+  );
+};
+
+/** Why the lander reruns a failing check (B-134, B-191, F-173-T64), given its job; and what "again" was, when it failed twice. */
+export const rerunWhy = (c, j) =>
+  String(c.conclusion).toUpperCase() === 'CANCELLED'
+    ? 'was cancelled before any runner took it'
+    : ranOutOfTime(c, j)
+      ? 'failed only on its time'
+      : 'failed only because a job it needs never started';
+export const rerunAgain = (c) => (String(c.conclusion).toUpperCase() === 'CANCELLED' ? 'cancelled' : 'timed out');
+
+/** The runs to rerun once when every failing check is a first attempt that only ran out of time; null otherwise. */
+export const timedOutRuns = (failing, jobOf) => {
+  const jobs = failing.map(jobOf);
+  return jobs.every((j, k) => j && (j.run_attempt ?? 1) === 1 && ranOutOfTime(failing[k], j))
+    ? jobs.map((j) => j.run)
+    : null;
+};
+
 /** GitHub's merge queue, asked through the lander's `gh`. */
 export const mergeQueue = ({ gh, owner, name }) => ({
   /** Whether the PR's base branch has a merge queue and whether the PR is in it; throws when GitHub does not answer. */

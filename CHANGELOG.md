@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.8.0, 2027-01-01
+
+- **A job that failed only on its time runs again alone, once** (F-173). The lander reruns a job that ran, had no failed step and was cut off (`gh run rerun --failed`) once, so a train is not split for a slow machine; a job with a failed step (a test) is never rerun, and the same job timing out again is named ("timed out again after one rerun") and fails as any other (F-173-T64). No setting; the page for landing says it. Skills to re-read: none; no published skill changed. Minor.
+
 ## 18.7.0, 2026-12-31
 
 - **A step larger than a queue job can finish is refused** (F-173). Rule step-hours of check:rules refuses a planned or ready step of code, docs or research above rules.stepHours.limit agent hours, with its measure beside it; steps larger today stand in docs/instruction-counts.json. Opt-in: a project sets `rules.stepHours` in `.harness.json` (F-173-T54). Once set, a limit that is raised, taken away or no number is refused as looser, unless `loosened` holds the decision.

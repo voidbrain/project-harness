@@ -39,9 +39,6 @@
 // (B-191); a job that needs that gate in the workflow file (`needs:`, read at the run's head; unreadable: none) is left
 // out of "every other job", and when it failed too it is rerun with it (B-192). The same job cancelled again, a run already rerun (attempt 2 or later), a job that ran, a rerun GitHub
 // refuses, or any other failing check still stops it (exit 3).
-// F-173-T64: a job that failed only on its time (it ran, no step failed, one was cut off) is rerun alone once the same
-// way, so a train is not split for a slow machine; a job with a failed step (a test) is never rerun, and the same job
-// timing out again is named ("timed out again after one rerun") and fails as any other.
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
 // base (GitHub's "update branch": a merge commit, never a force-push) and merges only once the new head's checks pass.
@@ -168,8 +165,11 @@ import {
   ownRounds,
   repairedOnMain,
   recordsReader,
+  rerunAgain,
+  rerunWhy,
   settingsOn,
   standings,
+  timedOutRuns,
   uncheckedProblem,
   workflowNeeds,
 } from './landing-service.mjs';
@@ -601,19 +601,7 @@ const unstartedRuns = (failing) => {
     ? jobs.map((j) => j.run)
     : null;
 };
-// F-173-T64: a job that failed only on its time (it ran, no step failed, one was cut off) is rerun alone once; the same
-// job again, or a job with a failed step (a test), is a failure as any other. Null unless every failing check is one.
-const ranOutOfTime = (c, j) =>
-  Boolean(j?.runner_name) &&
-  String(c.conclusion).toUpperCase() !== 'CANCELLED' &&
-  !(j.steps ?? []).some((s) => String(s.conclusion).toLowerCase() === 'failure') &&
-  (j.steps ?? []).some((s) => String(s.conclusion).toLowerCase() === 'cancelled');
-const timedOutRuns = (failing) => {
-  const jobs = failing.map(jobOf);
-  const only = jobs.every((j, k) => j && (j.run_attempt ?? 1) === 1 && ranOutOfTime(failing[k], j));
-  return jobs.length && only ? jobs.map((j) => j.run) : null;
-};
-const rerunnable = (failing) => unstartedRuns(failing) ?? timedOutRuns(failing);
+const rerunnable = (failing) => unstartedRuns(failing) ?? timedOutRuns(failing, jobOf); // F-173-T64
 // F-149-T02: a CI workflow cancels a PR's run when a newer push supersedes it (its concurrency group): when every
 // failing check is a job cancelled on another head than the PR's, that run was superseded, not failed; the lander waits
 // for the new head's run and never reruns the old one. Unreadable jobs count as failures.
@@ -628,12 +616,6 @@ const sayingSuperseded = (pr, failing) =>
   failing.forEach((c) =>
     console.log(`#${pr}: ${c.name || c.context} was cancelled by a newer push; waiting for the new run`),
   );
-const rerunWhy = (c) =>
-  String(c.conclusion).toUpperCase() === 'CANCELLED'
-    ? 'was cancelled before any runner took it'
-    : ranOutOfTime(c, jobOf(c))
-      ? 'failed only on its time'
-      : 'failed only because a job it needs never started';
 const rerun = new Map(); // `${pr}\0${check name}` rerun once already → the cancelled job's details URL
 const failedAt = new Map(),
   updatedFrom = new Map(),
@@ -1278,7 +1260,7 @@ if (trainSize) {
                 failing.forEach((c, k) => {
                   if (runs[k] !== r) return;
                   rerun.set(key(c), c.detailsUrl);
-                  console.log(`#${n}: ${c.name || c.context} ${rerunWhy(c)}; rerunning it once`);
+                  console.log(`#${n}: ${c.name || c.context} ${rerunWhy(c, jobOf(c))}; rerunning it once`);
                 });
               }
               failedAt.delete(n);
@@ -1587,16 +1569,14 @@ for (;;) {
         }
         failed.forEach((name, i) => {
           rerun.set(`${pr}\0${name}`, failing[i].detailsUrl);
-          console.log(`#${pr}: ${name} ${rerunWhy(failing[i])}; rerunning it once`);
+          console.log(`#${pr}: ${name} ${rerunWhy(failing[i], jobOf(failing[i]))}; rerunning it once`);
         });
         failedAt.delete(pr);
         wait(pr, true);
         continue;
       }
       const named = failed.map((name, i) =>
-        rerun.has(`${pr}\0${name}`)
-          ? `${name} (${String(failing[i].conclusion).toUpperCase() === 'CANCELLED' ? 'cancelled' : 'timed out'} again after one rerun)`
-          : name,
+        rerun.has(`${pr}\0${name}`) ? `${name} (${rerunAgain(failing[i])} again after one rerun)` : name,
       );
       console.log(`#${pr}: failed: ${named.join(', ')}`);
       process.exit(3);

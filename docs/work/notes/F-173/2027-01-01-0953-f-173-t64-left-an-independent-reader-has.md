@@ -1,0 +1,1 @@
+F-173-T64 left: an independent reader has not approved the landing page; the maintenance review of docs/agents/parallel-work-landing.md is not recorded (a job's sandbox cannot read the friction log); tools/test-tools.mjs could not run here (git init is refused), CI runs it.

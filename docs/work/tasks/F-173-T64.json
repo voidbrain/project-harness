@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "A job that failed only on its time runs again alone, once; a failed test never does",
   "goal": "A train is not thrown away for a slow machine",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "a job that failed only on its time, with every test passed, runs again alone once; it does not split or restart the train. A second time-out names the job as a finding and the train is split as today. Test: tools/test-one-train.mjs",
     "a test that failed is never run again to make it green; the train is split as today. Test: tools/test-one-train.mjs",
@@ -34,7 +34,7 @@
     "estimate": "1.25 h agent",
     "basis": "Split from F-173-T45 on 2026-12-30, at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
