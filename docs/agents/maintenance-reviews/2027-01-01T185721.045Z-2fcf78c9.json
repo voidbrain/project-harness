@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T18:57:21.045Z",
+  "inputs": {
+    "APPLY.md": "f3fce4140378f481f91e9ab3ccb46fb68cf23377a8dd5d428905862d472ae5a4",
+    "docs/agents/parallel-work-landing.md": "558e0bcb900da6f49cf47212c20fa3ea8f8044a890f4af49cf66347a8b74442a",
+    "docs/apply/reconcile.md": "f3e1f6485ca91d9e9fdf973e5ed376953d0ab4a1e55db00f35b048574b18d042",
+    "docs/backlog/closure.md": "0dcc2040cad77ac07cdf23f14fe27018a55035ed8075fc1df4d52b33cb6f3ca0",
+    "docs/backlog/documentation.md": "3839dc74279d250fdf293fc6b59a8b8112e513884772df0adeddd8102be5a4d6",
+    "docs/backlog/feature-plans.md": "74d71490405812b3c80c34a67e05ca9a42ffa6b85341f8a72a623da412d43a87",
+    "tools/work-items.mjs": "d9515616d1a9d6442f6c31f2637c772a46291d32e90a5f56b2bce300ad1e11d0"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/18-11.md",
+      "evidence": "The trial of 18.11.0 on 11 projects showed check:rules red on a reworded paragraph of two adapted pages that the upgrade page did not name; it is point 9 now, with the old and the new number of each answer."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/backlog/closure.md",
+      "evidence": "Read beside tools/work-items.mjs: the page says what --evidence needs, what --step closes, and that check:work takes a note where check:rules does not."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/parallel-work-landing.md",
+      "evidence": "The page says when a pull request is named only in the reconciliation log (more than five steps), as tools/merge-steps.mjs does it."
+    },
+    {
+      "kind": "rule",
+      "disposition": "backlog",
+      "target": "F-173",
+      "evidence": "F-173-T40: check:rules refuses a record left open with a note that check:work accepts; the step stays planned with that left."
+    }
+  ]
+}
