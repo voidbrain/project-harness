@@ -19,8 +19,8 @@ const home = (withRc) => {
   return dir;
 };
 const SAME = { days: 0, hours: 0, tz: 'UTC' };
-const run = (dir, there, command = ['node', '--test', 'shop.test.mjs']) =>
-  otherDay({ cwd: dir, command, plan: { ...SAME, home: home(true), ...there } });
+const run = (dir, there, command = ['node', '--test', 'shop.test.mjs'], setup) =>
+  otherDay({ cwd: dir, command, setup, plan: { ...SAME, home: home(true), ...there } });
 
 const suite = (body) => `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\n${body}\n`;
 
@@ -93,6 +93,41 @@ test('on another day the clock is still a whole Date: called without new, compar
     ),
   });
   assert.equal(run(dir, { days: 40 }).output, '');
+});
+
+test('F-174-T16: the setup runs first on the ordinary clock, and only the tests run on the other day', () => {
+  const dir = made({
+    'setup.mjs': `import { writeFileSync } from 'node:fs';\nwriteFileSync('year.txt', String(new Date().getFullYear()));\n`,
+    'shop.test.mjs': suite(
+      `import { readFileSync } from 'node:fs';\ntest('a shop', () => {\n  assert.equal(readFileSync('year.txt', 'utf8'), String(${new Date().getFullYear()}));\n  assert.notEqual(new Date().getFullYear(), ${new Date().getFullYear()});\n});`,
+    ),
+  });
+  const found = run(dir, { days: 800 }, ['node', '--test', 'shop.test.mjs'], ['node', 'setup.mjs']);
+  assert.equal(found.ok, true, found.output);
+});
+
+test('F-174-T16: a setup that fails is named as a failed setup, and the tests do not run', () => {
+  const dir = made({
+    'setup.mjs': `process.stderr.write('no such package\\n');\nprocess.exit(3);\n`,
+    'shop.test.mjs': suite(`test('a shop', () => {\n  assert.ok(true);\n});`),
+  });
+  const found = run(dir, {}, ['node', '--test', 'shop.test.mjs'], ['node', 'setup.mjs']);
+  assert.equal(found.ok, false);
+  assert.match(found.output, /^Setup failed/);
+  assert.match(found.output, /no such package/);
+  assert.doesNotMatch(found.output, /Finding/);
+});
+
+test('F-174-T16: the command line reads otherDay.setup from .harness.json', () => {
+  const dir = made({
+    '.harness.json': JSON.stringify({ otherDay: { setup: 'node setup.mjs', command: 'node --test shop.test.mjs' } }),
+    'setup.mjs': `process.exit(3);\n`,
+    'shop.test.mjs': suite(`test('a shop', () => {\n  assert.ok(true);\n});`),
+  });
+  const tool = join(process.cwd(), 'core/tools/other-day.mjs');
+  const there = spawnSync(process.execPath, [tool, '--days=10', '--tz=UTC'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(there.status, 1, there.stdout + there.stderr);
+  assert.match(there.stdout, /^Setup failed/);
 });
 
 test('the command line runs the command of the project with the plan it is given', () => {
