@@ -81,3 +81,11 @@ test('the pages a new project gets hold no fact twice, and this repository allow
   assert.deepEqual(factsTwice('.'), []);
   assert.equal(JSON.parse(readFileSync('.harness.json', 'utf8')).facts, undefined);
 });
+
+test('settings that cannot be read are refused in words, not with a stack trace', () => {
+  const root = project({ 'AGENTS.md': `${FACT}\n`, '.harness.json': '{ broken' });
+  const { ok, lines } = check(root);
+  assert.equal(ok, false);
+  assert.deepEqual(lines, ['check:facts: .harness.json cannot be read: it is no valid JSON.']);
+  gone(root);
+});
