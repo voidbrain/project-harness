@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "The merge check is asked again when GitHub's merge queue merges",
   "goal": "With a merge queue too, no pull request merges after its approval ended",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "In a repository with a merge queue the lander asks landing.mergeCheck when it queues a pull request; when the answer changes while it waits there, the lander takes it out of the queue and says why. Test: tools/test-merge-check.mjs",
     "2026-12-30, built, test first, on branch coding/f-173-t42-dc7745e7. The dequeuePullRequest mutation ran only against the fake gh, not against GitHub's merge queue. 2026-12-30, verified on main (landing-service.mjs:171; tools/test-merge-check.mjs:62 and :76).",
     "2026-12-31, joined in 18.6.0. Not tried against a real merge queue of GitHub: the owner does that. Left: CI",
-    "2026-12-31, the try against a real merge queue is not asked of the owner any more: none of the 13 repositories has a merge queue on main (read from GitHub today). First they say whether they want one at all: F-174-T21. This step waits for that answer."
+    "2026-12-31, the try against a real merge queue is not asked of the owner any more: none of the 13 repositories has a merge queue on main (read from GitHub today). First they say whether they want one at all: F-174-T21. This step waits for that answer.",
+    "2027-01-01, closed: the owner wants no merge queue of GitHub (F-174-T21), so there is none to try it against. The code stays, tested against a stand-in: tools/test-merge-check.mjs"
   ],
   "dependsOn": [
     "F-174-T21"
@@ -32,7 +33,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 h left",
-    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement. No actual: closed by an owner answer, the hours of the build were not kept.",
     "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 1
