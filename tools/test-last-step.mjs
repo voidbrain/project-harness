@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
@@ -185,4 +185,109 @@ test('work:close --step names a step of that record', async (t) => {
     closeRecord(root, config, 'F-001', { step: 'F-002-T01', evidence: 'x', date: DAY }),
     /F-002-T01 is not a step of F-001/,
   );
+});
+
+// ------------------------------------------------------------------- what the first version let through, or refused wrongly
+test('a note that this branch adds counts on every later day, and so does one dated after the closing', () => {
+  const text = 'F-001 stays open: the owner decides whether the second form is wanted.';
+  assert.deepEqual(ask({ notes: [{ date: '2026-12-01', text, added: true }] }), []);
+  assert.deepEqual(ask({ notes: [{ date: '2026-12-31', text }] }), []);
+  assert.match(ask({ notes: [{ date: '2026-12-29', text }] }).join(), /F-001/, 'an older word is about an older state');
+});
+
+test('words that do not say that it stays open, and who decides, say nothing', () => {
+  for (const text of [
+    'No step is open any more; checked on the device.',
+    'F-001 need not stay open, the owner agreed.',
+    'F-001 no longer stays open; the owner said so.',
+    "It doesn't stay open: seen on the device.",
+    'F-001 stays open.',
+    'The open form was seen live by the owner.',
+  ])
+    assert.match(ask({ notes: [{ date: DAY, text }] }).join(), /F-001/, text);
+  for (const text of [
+    'F-001 remains open: the owner decides on the second form.',
+    'F-001 is kept open. A live check on Monday shows whether it holds.',
+    'The last step is done. The record stays open for the look on the device.',
+  ])
+    assert.deepEqual(ask({ notes: [{ date: DAY, text }] }), [], text);
+});
+
+test('the last open step that is deleted, not closed, is noticed', () => {
+  assert.match(ask({ tasks: steps('closed') }).join(), /F-001.*last open step/);
+  assert.match(ask({ tasks: [], before: new Map([['F-001-T01', 'planned']]) }).join(), /F-001.*last open step/);
+});
+
+/** The project on a branch of its own, with what the branch did committed on `day`. */
+function branch(t) {
+  const made = project(t);
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
+      cwd: made.root,
+      stdio: 'ignore',
+      env: { ...process.env, GIT_COMMITTER_DATE: '2026-01-05T12:00:00Z', GIT_AUTHOR_DATE: '2026-01-05T12:00:00Z' },
+    });
+  git('switch', '-q', '-c', 'work');
+  return { ...made, git, commit: () => (git('add', '-A'), git('commit', '-q', '-m', 'work')) };
+}
+
+test('the same commit passes on a later day: its note is the one of the closing, not of today', (t) => {
+  const { root, write, put, commit } = branch(t);
+  put('closed');
+  commit();
+  assert.throws(() => checkWorkItems(root), /F-001.*last open step/);
+  write('docs/work/notes/F-001/2026-01-05-0900-stays-open.md', 'F-001 stays open: the owner decides on the form.\n');
+  commit();
+  assert.doesNotThrow(() => checkWorkItems(root));
+});
+
+test('a word in the record itself counts when this branch adds it', (t) => {
+  const { root, write, put, commit, config } = branch(t);
+  put('closed');
+  const file = 'docs/work/records/F-001.md';
+  write(file, `${readFileSync(join(root, file), 'utf8').trimEnd()}\n\nF-001 stays open: the owner decides.\n`);
+  write('docs/BACKLOG.md', renderLedger(root, config));
+  commit();
+  assert.doesNotThrow(() => checkWorkItems(root));
+});
+
+test('the last open step that the branch deletes is noticed by check:work', (t) => {
+  const { root, config, write, commit } = branch(t);
+  rmSync(join(root, 'docs/work/tasks/F-001-T01.json'));
+  write('docs/BACKLOG.md', renderLedger(root, config));
+  commit();
+  assert.throws(() => checkWorkItems(root), /F-001.*last open step/);
+});
+
+test("work:close --step closes no step that is planned, waits, has work left or is the owner's", async (t) => {
+  const { root, config, write } = closable(t);
+  const file = 'docs/work/tasks/F-001-T01.json';
+  const ready = JSON.parse(readFileSync(join(root, file), 'utf8'));
+  const close = () => closeRecord(root, config, 'F-001', { step: 'F-001-T01', evidence: 'Merged in #9', date: DAY });
+  write('docs/work/tasks/F-002-T01.json', { ...ready, id: 'F-002-T01', parent: 'F-002', status: 'planned' });
+  for (const [change, why] of [
+    [{ status: 'planned' }, /planned/],
+    [{ dependsOn: ['F-002-T01'] }, /waits on F-002-T01/],
+    [{ effort: { ...ready.effort, agentHours: 5 } }, /5 h/],
+    [{ runner: 'owner' }, /owner/],
+    [{ effort: { ...ready.effort, ownerHours: 0.5, ownerKind: 'decision' } }, /owner/],
+  ]) {
+    write(file, { ...ready, ...change });
+    await assert.rejects(close(), why, JSON.stringify(change));
+    assert.ok(existsSync(join(root, 'docs/work/records/F-001.md')), 'nothing changed');
+  }
+});
+
+test('the command line takes --step <ID> and --step=<ID>, and its usage names it', (t) => {
+  const tool = join(process.cwd(), 'core/tools/work-items.mjs');
+  const run = (root, ...args) => spawnSync(process.execPath, [tool, ...args], { cwd: root, encoding: 'utf8' });
+  for (const step of [['--step', 'F-001-T01'], ['--step=F-001-T01']]) {
+    const { root } = closable(t);
+    const r = run(root, 'close', 'F-001', ...step, '--evidence=Merged in #9', `--date=${DAY}`);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(readFileSync(join(root, 'docs/work/tasks/F-001-T01.json'), 'utf8'), /"status": "closed"/);
+  }
+  const { root } = closable(t);
+  assert.match(run(root, 'close', 'F-001', '--step').stderr, /--step/);
+  assert.match(run(root, 'nothing').stderr, /close <ID>.*--step <ID>/);
 });
