@@ -42,6 +42,10 @@ The numbers above are examples, not a baseline. Omitted counters are unknown, ne
 
 `.harness/friction.jsonl` is append-only local data, ignored by default. It lives in the primary checkout, so samples recorded in any worktree are shared and survive its removal; a running `start` session stays in its own worktree. A project below its repository's top level, a submodule and a worktree of a bare repository keep the log under their own root. It contains operation, timestamp, observed duration and optional counts only; no prompt/source text, identity or credentials. Report sample counts, missing values and medians separately for adoption/reconciliation. Do not compare incomparable scopes, turn estimates into observations, infer token usage from reads, or claim a productivity gain from one sample. Share aggregates deliberately, never upload automatically. A summary is diagnostic evidence, not a CI gate or completion score. What the log measures is the time an adoption or reconciliation takes: it is not evidence for slips or for a rule's cost, and the maintenance tool no longer turns its numbers into rule-change suggestions.
 
+## Work a check refused that was right
+
+When a check refuses work that was right, write it down with one command: `npm run new -- refused --check <name> --rule <id or words> --why "<why the work was right>"`. It writes `docs/work/refused/<date>-<check>-<hash>.json` with the check, the rule, the reason, the repository and the harness version: never the text of the refused work, never a path outside the repository. The same check with the same rule is the same refusal: at the second one the command says so and names the file to bring to the harness, where it is a finding. The count over all projects is the harness keeper's reading, not the command's.
+
 ## Periodic rule consolidation
 
 At an audit and after a repeated procedural conflict or significant workflow change, review the affected rule set for duplicates, contradictions, obsolete assumptions and unnecessary repeated reading. The authoritative owner remains AGENTS, BACKLOG-RULES, APPLY or the appropriate area/style guide.
