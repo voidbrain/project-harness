@@ -45,7 +45,14 @@ function uncommented(text, file) {
 // options a tool declares without their dashes: a list handed to options(…), a word handed to flag(…), option(…), arg(…)
 // or opt(…), and the names in the options of parseArgs. A list built elsewhere is not seen
 const LISTED = /\boptions\((?:[^()[\]'"`;]|\[[^\]'"`]*\])*,\s*\[([^\]]*)\]/g;
-const ASKED = /\b(?:flag|option|arg|opt)\(\s*(['"`])([a-z][\w-]*)\1/g;
+const ASKED = /\b(flag|option|arg|opt)\(\s*(['"`])([a-z][\w-]*)\2/g;
+// a reader of the command line is a function this program defines and that looks for `--`; one it imports, or one that
+// reads no `--`, is a switch of the program's own feature (`flag('new-nav')`), not an option of a tool
+const reads = (text, word) => {
+  if (new RegExp(`import\\s*[^;]*\\b${word}\\b[^;]*\\sfrom\\b`).test(text)) return false;
+  const at = new RegExp(`(?:function\\s+${word}\\b|(?:const|let|var)\\s+${word}\\s*=)`).exec(text);
+  return !at || text.slice(at.index, at.index + 300).includes('--');
+};
 /** The names of an object's own fields, from the text after its opening brace. */
 function fields(text) {
   const names = [];
@@ -58,11 +65,12 @@ function fields(text) {
   }
   return names;
 }
-const declared = (text) => [
+const declared = (text, ours = {}) => [
   ...[...text.matchAll(LISTED)].flatMap(([, list]) => [...list.matchAll(/(['"`])([a-z][\w-]*)\1/g)].map((m) => m[2])),
-  ...[...text.matchAll(ASKED)].map((m) => m[2]),
-  ...[...text.matchAll(/\bparseArgs\(/g)].flatMap((m) => {
-    const call = text.slice(m.index);
+  ...[...text.matchAll(ASKED)].filter((m) => (ours[m[1]] ??= reads(text, m[1]))).map((m) => m[3]),
+  // a call is read up to the next one, so that the text is read once
+  ...[...text.matchAll(/\bparseArgs\(/g)].flatMap((m, i, all) => {
+    const call = text.slice(m.index, all[i + 1]?.index);
     const at = /\boptions\s*:\s*\{/.exec(call);
     return at ? fields(call.slice(at.index + at[0].length)) : [];
   }),
