@@ -112,6 +112,7 @@ const head = (p) => {
   if (!p.train) return p.headRefOid;
   try { return rgit('rev-parse', 'refs/heads/' + p.headRefName); } catch { return ''; }
 };
+const slowCheck = (id) => ({ name: st.jobs?.[id]?.name ?? 'job-' + id, status: 'COMPLETED', conclusion: 'CANCELLED', detailsUrl: 'https://github.com/octocat/hello-world/actions/runs/301/job/' + id });
 const trains = () => Object.values(st.prs).filter((p) => p.train).length;
 if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullRequests('))) {
   // the next number: one past the newest issue, PR or discussion
@@ -154,6 +155,20 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   r.status = 'completed';
   st.prs[r.pr].statusCheckRollup = [{ name: 'check', status: 'COMPLETED', conclusion, detailsUrl: 'https://github.com/octocat/hello-world/actions/runs/' + id + '/job/1' }];
   save();
+} else if (a[0] === 'run' && a[1] === 'rerun') {
+  // F-173-T64: the train's job that timed out runs again: \`slow.again\` (job ids) is what it is then, or it passes
+  log('rerun ' + a[2] + ' ' + a[3]);
+  const p = Object.values(st.prs).find((x) => x.train && st.slow && x.train.some((m) => st.slow.members.includes(m)));
+  p.statusCheckRollup = st.slow.again ? st.slow.again.map(slowCheck) : check(true);
+  save();
+} else if (a[0] === 'api' && /\\/check-runs\\/\\d+\\/annotations$/.test(a[1])) {
+  const job = st.jobs[/check-runs\\/(\\d+)/.exec(a[1])[1]];
+  console.log(JSON.stringify(job.annotations ?? []));
+} else if (a[0] === 'api' && /\\/actions\\/jobs\\/\\d+\\/logs$/.test(a[1])) {
+  console.log(st.jobs[/jobs\\/(\\d+)/.exec(a[1])[1]].log ?? '');
+} else if (a[0] === 'api' && /\\/actions\\/jobs\\/\\d+$/.test(a[1])) {
+  const id = /jobs\\/(\\d+)/.exec(a[1])[1];
+  console.log(JSON.stringify({ id: Number(id), ...st.jobs[id].job }));
 } else if (a[0] === 'api' && /\\/actions\\/runs\\/\\d+$/.test(a[1])) {
   // run 5 is CI's; any other is another workflow's; run 9 cannot be read
   const id = a[1].split('/').pop();
@@ -193,7 +208,7 @@ if (a[0] === 'api' && a[1] === 'graphql' && a.some((x) => x.includes('pullReques
   log('create ' + n + ' ' + opt('--head') + ' ' + opt('--title'));
   fs.writeFileSync(d + '/body-' + n, opt('--body'));
   st.prs[n] = { train: members, state: 'OPEN', mergeable: 'MERGEABLE', isDraft: false, headRefName: opt('--head'),
-    baseRefName: 'main', title: opt('--title'), statusCheckRollup: check(!members.some((m) => st.broken.includes(m))),
+    baseRefName: 'main', title: opt('--title'), statusCheckRollup: st.slow && members.some((m) => st.slow.members.includes(m)) ? st.slow.jobs.map(slowCheck) : check(!members.some((m) => st.broken.includes(m))),
     createdHead: rgit('rev-parse', 'refs/heads/' + opt('--head')) };
   if (st.gone) fs.rmSync(st.gone, { force: true });
   for (const [m, change] of Object.entries(st.mid ?? {})) Object.assign(st.prs[m], change);

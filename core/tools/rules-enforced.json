@@ -1,5 +1,5 @@
 {
-  "version": "18.8.0",
+  "version": "18.8.1",
   "open": 0,
   "safety": [
     "c0b32c36",
@@ -270,7 +270,7 @@
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
     },
-    "482a2a4c": {
+    "3d75e8d8": {
       "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
       "by": "check",
       "check": "tools/merge-when-green.mjs",
@@ -965,13 +965,13 @@
       "by": "text",
       "why": "Navigation note stating when to read the page and where it was moved from."
     },
-    "a883be61": {
+    "e234cc8e": {
       "rule": "- **Each worktree installs its own dependencies.** Run `npm run deps:install` (`",
       "by": "check",
       "check": "tools/guard.mjs"
     },
-    "4e524447": {
-      "rule": "- **Agents stop at ready.** Brief a sub-agent with `npm run new -- brief …` (the",
+    "d38c87bb": {
+      "rule": "- **Agents stop at ready.** Brief a sub-agent with `npm run new -- brief …`. An",
       "by": "check",
       "check": "tools/guard.mjs",
       "rest": "whether a waiting pull request is left to the lander, and whether the fast checks ran before the push",
@@ -3294,7 +3294,7 @@
       "by": "check",
       "check": "tools/check-freshness.mjs"
     },
-    "86f34377": {
+    "9e3fb447": {
       "rule": "- **At most two PRs in CI** with `--one`: the one being merged and the next. Order",
       "by": "check",
       "check": "tools/merge-when-green.mjs",

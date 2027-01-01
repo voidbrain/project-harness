@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.8.1, 2027-01-01
+
+- **A job that failed only on its time runs again alone, once** (F-173-T64). The lander reruns a job GitHub cancelled at its `timeout-minutes` (a runner, a cancelled step, its annotation "The job has exceeded the maximum execution time", no failed step, no failed test in its log), with the siblings a matrix cancelled beside it and a gate that failed on it, and does not split the train. A second time-out is named as a finding, in the words of the second job; a job with a failed test, one somebody stopped and one whose annotation or log cannot be read are never rerun. Skills to re-read: none; no published skill changed. Patch.
+
 ## 18.8.0, 2027-01-01
 
 - **A busy GitHub gets one train** (F-173). Setting `lander.queueLimit` in `.harness.json`: while GitHub holds more queued workflow runs of the repository than that, the lander puts the PRs that could join a train, records and code together, on one, up to 30, whatever `--train` says (F-173-T63). A value that is no whole number above 0 is refused by check:rules and stops the lander. Opt-in; unset, nothing changes. Skills to re-read: none; no published skill changed. Minor.

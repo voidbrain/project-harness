@@ -37,7 +37,7 @@
 // the wait goes on. A gate job of the same run named in .harness.json `lander.gateJobs` (it needs the others and runs
 // with always()) that started only after every other job of its run ended, with one failed step, counts with it
 // (B-191); a job that needs that gate in the workflow file (`needs:`, read at the run's head; unreadable: none) is left
-// out of "every other job", and when it failed too it is rerun with it (B-192). The same job cancelled again, a run already rerun (attempt 2 or later), a job that ran, a rerun GitHub
+// out of "every other job", and when it failed too it is rerun with it (B-192). F-173-T64: so is a job that only timed out, its tests passed (jobTimeouts, landing-service.mjs). The same job cancelled again, a run already rerun (attempt 2 or later), a job that ran, a rerun GitHub
 // refuses, or any other failing check still stops it (exit 3).
 // Without a merge queue, a green PR whose head lacks commits of its base branch (GitHub's compare) is not merged: its
 // checks ran against an older base, whatever the branch protection says (B-125). The tool updates the branch from the
@@ -158,6 +158,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   RECORDS_ONLY,
+  jobTimeouts,
   joinBase,
   joiner,
   landingServices,
@@ -570,6 +571,7 @@ const dependantsOf = (run, gateName) => {
     return new Set(); // unreadable: no job is a dependant
   }
 };
+const timeouts = jobTimeouts({ gh, owner: repoOwner, name: repoName });
 const unstartedRuns = (failing) => {
   if (!failing.some((c) => String(c.conclusion).toUpperCase() === 'CANCELLED')) return null;
   const jobs = failing.map(jobOf);
@@ -577,6 +579,7 @@ const unstartedRuns = (failing) => {
   const cut = jobs.map(
     (j, k) => String(failing[k].conclusion).toUpperCase() === 'CANCELLED' && !j.runner_name && !(j.steps ?? []).length,
   );
+  timeouts.mark(jobs, failing, cut);
   const gate = (j, name) => {
     if (!gateJobs.includes(name) || !jobs.some((u, k) => cut[k] && u.run === j.run)) return false;
     if ((j.steps ?? []).filter((s) => String(s.conclusion).toLowerCase() === 'failure').length > 1) return false;
@@ -613,10 +616,7 @@ const sayingSuperseded = (pr, failing) =>
   failing.forEach((c) =>
     console.log(`#${pr}: ${c.name || c.context} was cancelled by a newer push; waiting for the new run`),
   );
-const rerunWhy = (c) =>
-  String(c.conclusion).toUpperCase() === 'CANCELLED'
-    ? 'was cancelled before any runner took it'
-    : 'failed only because a job it needs never started';
+const rerunWhy = timeouts.why;
 const rerun = new Map(); // `${pr}\0${check name}` rerun once already → the cancelled job's details URL
 const failedAt = new Map(),
   updatedFrom = new Map(),
@@ -1578,8 +1578,8 @@ for (;;) {
         wait(pr, true);
         continue;
       }
-      const named = failed.map((name) =>
-        rerun.has(`${pr}\0${name}`) ? `${name} (cancelled again after one rerun)` : name,
+      const named = failed.map((name, i) =>
+        rerun.has(`${pr}\0${name}`) ? `${name} (${timeouts.again(failing[i], jobOf(failing[i]))})` : name,
       );
       console.log(`#${pr}: failed: ${named.join(', ')}`);
       process.exit(3);
