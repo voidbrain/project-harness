@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.10.0, 2027-01-01
+
+- **The guard reads what a line starts** (F-173). x
+
 ## 18.9.0, 2027-01-01
 
 Twelve steps in one release. Every project copies the changed files and three new ones, takes one new line in each of three adapted pages, and adds one step to its CI when that runs tests.
