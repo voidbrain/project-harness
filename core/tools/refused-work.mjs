@@ -50,5 +50,9 @@ export function refusedWork(root, o, date) {
     });
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), JSON.stringify(data, null, 2) + '\n');
-  return { file: `${FOLDER}/${name}`, before: before.map((f) => `${FOLDER}/${f}`) };
+  const file = `${FOLDER}/${name}`;
+  const again = before.length
+    ? `\nThe same check with the same rule was refused before (${before.map((f) => `${FOLDER}/${f}`).join(', ')}): a finding of the harness; bring ${file} to the harness.`
+    : '';
+  return { file, say: `Wrote ${file}.${again}` };
 }

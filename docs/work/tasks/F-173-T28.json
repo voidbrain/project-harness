@@ -85,6 +85,10 @@
     {
       "pr": 843,
       "note": "waits for F-174-T18"
+    },
+    {
+      "pr": 854,
+      "note": "its run on Windows"
     }
   ],
   "areas": [

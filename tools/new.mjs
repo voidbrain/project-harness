@@ -1228,12 +1228,7 @@ if (isMain()) {
     } else if (kind === 'note') {
       console.log(`Wrote ${note(process.cwd(), target, rest).file}.`);
     } else if (kind === 'refused') {
-      const r = refusedWork(process.cwd(), options([target, ...rest], ['check', 'rule', 'why']), today());
-      console.log(`Wrote ${r.file}.`);
-      if (r.before.length)
-        console.log(
-          `The same check with the same rule was refused before (${r.before.join(', ')}): a finding of the harness; bring ${r.file} to the harness.`,
-        );
+      console.log(refusedWork(process.cwd(), options([target, ...rest], ['check', 'rule', 'why']), today()).say);
     } else if (kind === 'style-entry') {
       console.log(`Wrote ${styleEntry(process.cwd(), [target, ...rest]).file}.`);
     } else if (kind === 'style-guide') {
