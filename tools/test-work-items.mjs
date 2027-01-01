@@ -2750,6 +2750,41 @@ test('F-174-T17: a step ID names its step also when its record is still Markdown
   assert.deepEqual(changed, [`${config.tasks}/F-001-T01.json`]);
   assert.throws(() => nameRecordPr(root, c, ['F-001-T99'], 14, 'o/r'), /No step F-001-T99/);
 });
+test('F-174-T17: work:pr opens the PR of a step whose record is still Markdown, with the ledger built', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  const f = fakes(13);
+  const done = await openPr(root, c, ['F-001-T01'], ['--title', 'x'], f);
+  assert.equal(done.number, 13);
+  const step = JSON.parse(readFileSync(join(root, config.tasks, 'F-001-T01.json'), 'utf8'));
+  assert.deepEqual(
+    step.prs.map((p) => p.pr),
+    [13],
+  );
+  assert.ok(
+    f.calls.some((x) => x[1] === 'push'),
+    'pushed',
+  );
+});
+test('F-174-T17: a ledger that cannot be built refuses work:pr before anything is written, and says what helps', async (t) => {
+  const { root, planned } = markdownRecord(t);
+  migrateRecords(root, planned);
+  rmSync(join(root, config.records, 'F-001.json')); // the prose of a moved record without its fields
+  const c = { ...planned, repository: 'o/r' };
+  json(join(root, '.harness.json'), { workItems: c });
+  const step = join(root, config.tasks, 'F-001-T01.json'),
+    before = readFileSync(step, 'utf8');
+  const f = fakes(13);
+  await assert.rejects(openPr(root, c, ['F-001-T01'], [], f), (e) => {
+    assert.match(e.message, /nothing was written/i);
+    assert.match(e.message, /F-001\.json/);
+    assert.match(e.message, /work-items\.mjs migrate/);
+    return true;
+  });
+  assert.equal(readFileSync(step, 'utf8'), before);
+  assert.equal(f.calls.filter((x) => x[1] === 'commit' || x[1] === 'push').length, 0);
+});
 test('B-175: with JSON records, a step ID names the PR in that step only', (t) => {
   const { root, planned } = markdownRecord(t);
   migrateRecords(root, planned);
