@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2027-01-01T15:40:38.456Z",
+  "reviewed": "2027-01-01T15:42:32.487Z",
   "inputs": {
+    "APPLY.md": "1d9a8ff972704713a2840360b9b1ba343eed3fa824b5a1d0d2b886ab7a69333d",
     "docs/apply/guard.md": "9f40be24eb169814566c46841bfb22f120022a79a2b4a88273fa1b627fdd7567",
     "docs/apply/reconcile.md": "7f9dca0f26ff81879160aa37f39eb59e45bb2caddce054ab5ba0109793cd7d99"
   },
