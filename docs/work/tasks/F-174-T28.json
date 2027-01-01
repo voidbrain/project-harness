@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "The page of the guard says that the owner adds its hook by hand",
   "goal": "No agent changes the settings of its own guard",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen in 18.10.0: docs/apply/upgrades/18-10.md says it, docs/apply/guard.md does not",
     "docs/apply/guard.md says that the owner adds or changes the hook in the settings of Claude Code by their own hand, on each machine, and that an agent asks for it"
@@ -25,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 h agent",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
     "reviewed": "2027-01-01",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
