@@ -149,3 +149,9 @@ test("every job of the template's own workflow that runs tests looks after them"
   const workflow = readFileSync(new URL('../angular/.github/workflows/ci.yml', import.meta.url), 'utf8');
   assert.deepEqual(look(t, workflow), { problems: [], said: [] });
 });
+
+test('a long line of options is read at once', (t) => {
+  const from = performance.now();
+  assert.deepEqual(look(t, job(`npm${' -C -!'.repeat(27)}`)).problems, []);
+  assert.ok(performance.now() - from < 1000, 'it took a second or more');
+});

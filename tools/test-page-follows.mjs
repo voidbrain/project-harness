@@ -216,3 +216,10 @@ test('an option that the tool declares without its dashes is one of its options'
   }
   assert.deepEqual(more("const o = options(args, ['name']);\n", "const o = options(list, ['name']);\n"), []);
 });
+
+test('a long row of brackets is read at once', () => {
+  const from = performance.now();
+  const text = `options(${'[]'.repeat(27)}\n`;
+  find({ 'tools/a.mjs': TOOL(), 'README.md': PAGE }, { 'tools/a.mjs': `${TOOL()}${text}`, 'README.md': PAGE });
+  assert.ok(performance.now() - from < 1000, 'it took a second or more');
+});
