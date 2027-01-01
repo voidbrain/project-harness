@@ -34,6 +34,7 @@ function project(t, files) {
     'check-rules.mjs',
     'ci-commands.mjs',
     'tighter.mjs',
+    'finished-steps.mjs',
     'landing-service.mjs',
     'procedures.mjs',
     'check-instructions.mjs',

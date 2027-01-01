@@ -78,6 +78,7 @@ export function check(t, { rule = 'Names are plain words.', entry, open = 0, fil
     'check-rules.mjs',
     'ci-commands.mjs',
     'tighter.mjs',
+    'finished-steps.mjs',
     'landing-service.mjs',
     'procedures.mjs',
     'check-instructions.mjs',

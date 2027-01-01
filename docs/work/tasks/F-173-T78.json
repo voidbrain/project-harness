@@ -4,12 +4,13 @@
   "parent": "F-173",
   "title": "The same fact in two pages is named, and the second page links to the first",
   "goal": "A fact is corrected in one place",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The same fact stands in one page, the others link to it; doubles that a check can find are named (F-173-T20 does this for rules)",
     "Test: tools/test-fact-twice.mjs, committed failing first, with invented projects",
     "docs/backlog/documentation.md says it, and an independent reader approves it",
-    "2026-12-31, made exact after a job skipped it for want of a definition: the pages are AGENTS.md and docs/agents/*.md. A fact is a sentence of twelve words or more that stands word for word, apart from capitals, spaces and marks, in two of them. Named with both places; today's doubles are counted as the other counts are and may only fall. A template's own copy under core/ is not a double. The reader's approval comes after the job and is no reason to skip"
+    "2026-12-31, made exact after a job skipped it for want of a definition: the pages are AGENTS.md and docs/agents/*.md. A fact is a sentence of twelve words or more that stands word for word, apart from capitals, spaces and marks, in two of them. Named with both places; today's doubles are counted as the other counts are and may only fall. A template's own copy under core/ is not a double. The reader's approval comes after the job and is no reason to skip",
+    "2027-01-01, joined in 18.11.0 after an independent reading, whose findings are mended. The double is reworded, so no count is set here or in a new project; check:rules refuses a count that rises, and a project without the pages is named. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -17,7 +18,10 @@
     "tools/fact-twice.mjs",
     "core/docs/backlog/documentation.md",
     "docs/backlog/documentation.md",
-    "tools/test-fact-twice.mjs"
+    "tools/test-fact-twice.mjs",
+    "core/tools/tighter.mjs",
+    "tools/tighter.mjs",
+    "tools/test-tighter.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -31,13 +35,22 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T49 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "reviewed": "2027-01-01",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 865,
+      "note": "opened by NERV from coding/f-173-t78-ddfef797"
+    },
+    {
+      "pr": 866,
+      "note": "joined in 18.11.0"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ],

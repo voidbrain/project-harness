@@ -1,5 +1,6 @@
 // F-173-T39: the mistakes a reader found in finished steps; check:work (work-items.mjs) refuses each on a step the
-// branch adds or changes. Copied from the project harness `core/tools/`.
+// branch adds or changes. Also what work:close and check:work ask where a record closes (F-173-T40, F-173-T41).
+// Copied from the project harness `core/tools/`.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -147,4 +148,197 @@ export function refuseMistakes(root, config, tasks) {
     );
   const finished = finishedStepErrors(root, config, tasks);
   if (finished.length) throw Error(finished.join('\n'));
+}
+
+// a bot closes a step on its green merge: it knows no hours, and may change nothing but the step
+export const byBot = (t) =>
+  /derived closing|closed by NERV \(closing sweep\)/i.test(`${t.effort?.basis} ${(t.acceptance ?? []).join(' ')}`);
+
+/** An answer that is put off is no answer. */
+export const putOff = (text) => /\b(?:later|todo|tbd|not yet)\b/i.test(text ?? '');
+const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
+
+const heading = /^### (?:<a id="[^"]*"><\/a>)?(?:\[[^\w[]* ?)?([BF]-\d+)(?:\]\(#top\))?\s*$/m;
+/** Records an archive holds in `now` and did not in `before`: a bug names its test, a P1 record its review. */
+export function closedWithoutProof(before, now, exists = () => true) {
+  const blocks = (text) => text.split(/^(?=### )/m).filter((b) => heading.test(b.split('\n')[0]));
+  const name = (b) => heading.exec(b.split('\n')[0])[1];
+  const old = new Set(blocks(before).map(name)); // one that is mended there was closed before
+  const SAYS = String.raw`(?:\*\*)?:(?:\*\*)?\s*\p{L}*[^\s…<]\S*[^\n]*`;
+  // F-173-T41: the answer begins its line or sentence, and every such line is read: one of them holds the proof. Only
+  // where there is none, the first place in the text that says it counts, such as "independent review: …"; so a title
+  // ("Flaky browser test: …") hides no answer, and other prose hides none that is put off.
+  const holds = (block, label, fine) => {
+    const answers = block.match(new RegExp(`(?:^[\\s>*|-]*|[.;(|]\\s*\\**)(?:No )?${label}${SAYS}`, 'gimu'));
+    const said = answers ?? block.match(new RegExp(`(?:^|[\\s;(*|])(?:No )?${label}${SAYS}`, 'iu'))?.slice(0, 1) ?? [];
+    return said.some((text) => (/^\W*No /i.test(text) ? words(text, 5) && !putOff(text) : fine(text)));
+  };
+  const paths = (text) => text.match(/[\w/.-]+\.\w{2,4}\b/g) ?? [];
+  return blocks(now)
+    .filter((b) => !old.has(name(b)))
+    .flatMap((b) => {
+      const id = name(b);
+      const p1 = /^\|[^|\n]*\|[^|\n]*P1[^|\n]*\| Closed \|/m.test(b);
+      return [
+        id.startsWith('B') &&
+          !holds(b, 'Test', (text) => paths(text).some(exists)) &&
+          `${id} is closed without its test: "Test: <path>", or "No test: why none can show the bug", in its evidence`,
+        p1 &&
+          !holds(b, 'Review', (text) => words(text, 3) && !putOff(text)) &&
+          `${id} (P1) is closed without its review: "Review: …", or "No review: why"`,
+      ].filter(Boolean);
+    });
+}
+/** F-173-T41: what check:rules asks of the archive later, work:close asks here, once: a bug its test, a P1 its review. */
+export function refuseWithoutProof(id, priority, evidence, exists) {
+  const lacking = closedWithoutProof('', `### ${id}\n\n| 🔵 | ◻️ ${priority} | Closed | - |\n\n${evidence}\n`, exists);
+  if (lacking.length)
+    throw Error(
+      `${lacking.join('; ')}: give "Test: <path>" or "No test: why none can show the bug", and for a P1 "Review: …" or "No review: why", in --evidence`,
+    );
+}
+
+// F-173-T40: what the branch did to the steps, notes and records of its project since it left main (`git merge-base HEAD
+// origin/main`), committed or not; undefined when git cannot say, and the check then asks nothing.
+function sinceBase(root, config, tasks, notes) {
+  const git = (...a) => {
+    const r = spawnSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    return r.status === 0 ? r.stdout : undefined;
+  };
+  const base = git('merge-base', 'HEAD', 'origin/main')?.trim();
+  if (!base) return undefined;
+  const list = (...a) => (git(...a) ?? '').split('\0').filter(Boolean);
+  const steps = list('diff', '--name-only', '--no-renames', '--relative', '-z', base, '--', config.tasks);
+  const before = new Map();
+  for (const path of steps) {
+    const id = /([^/]+)\.json$/.exec(path)?.[1];
+    if (!id || tasks.some((t) => t.id === id && t.status !== 'closed')) continue; // still open here
+    const shown = git('show', `${base}:./${path}`);
+    if (shown) before.set(id, { status: JSON.parse(shown).status, path });
+  }
+  return {
+    before: new Map([...before].map(([id, { status }]) => [id, status])),
+    // the day the steps of a record were last touched: the newest commit of this branch on them, or today
+    closedOn: (id) => {
+      const paths = [...before].filter(([step]) => step.startsWith(`${id}-T`)).map(([, { path }]) => path);
+      const loose = git('status', '--porcelain', '--', ...paths)?.trim();
+      return (!loose && git('log', '-1', '--format=%cs', `${base}..HEAD`, '--', ...paths)?.trim()) || undefined;
+    },
+    notesBefore: new Set(list('ls-tree', '-r', '--name-only', '-z', base, '--', `${notes}/`)),
+    added: (path) =>
+      (git('diff', '-U0', base, '--', path) ?? '')
+        .split('\n')
+        .filter((l) => /^\+(?!\+\+ )/.test(l))
+        .map((l) => l.slice(1))
+        .join('\n'),
+  };
+}
+const STAYS_OPEN = /\b(?:stays?|remains?|(?:is|be) kept|keeps? (?:it|the record)) open\b/i;
+const NOT_SO = /\b(?:no|not|never|nothing|cannot)\b|n['’]t\b/i;
+const WHO_DECIDES = /\b(?:owner|device|live (?:check|look|run|test|trial)|decides?)\b/i;
+/** Does the text say that the record stays open, and name who decides or what it waits for? */
+const saysOpen = (text) =>
+  WHO_DECIDES.test(text) &&
+  text.split(/(?<=[.!?;])\s+|\n/).some((sentence) => {
+    const at = STAYS_OPEN.exec(sentence);
+    return at && !NOT_SO.test(sentence.slice(0, at.index));
+  });
+/** The records whose last open step this branch closed or deleted and which it leaves open without a word: closed with
+ * work:close, given a new open step, or a note that says it stays open and whom it waits for. A note counts when this
+ * branch adds it, or when it is of the day of the closing (`today`) or later. `before`: the status on main of each step
+ * the branch closed or deleted; a record whose steps were all closed there is no news. */
+export function lastStepMistakes({ tasks, before, active, notes, today }) {
+  if (!before) return [];
+  return [...active].sort().flatMap((id) => {
+    const closedNow = tasks.every((t) => t.parent !== id || t.status === 'closed');
+    const closedHere = [...before].some(([step, status]) => step.startsWith(`${id}-T`) && status !== 'closed');
+    const day = typeof today === 'function' ? today(id) : today;
+    const said = notes.some(
+      (n) => (n.record === undefined || n.record === id) && (n.added || n.date >= day) && saysOpen(n.text),
+    );
+    return closedNow && closedHere && !said
+      ? [
+          `${id}: this change closes its last open step and leaves the record open: close it (npm run work:close -- ${id} --evidence="…"; with --step <ID> it closes the last step too), or add the step that is left (an owner's look or a live check is one too). Here a note "${id} stays open: …" that says why and who decides (the owner, a device, a live check) is enough; check:rules takes no note`,
+        ]
+      : [];
+  });
+}
+/** F-173-T40: refuses a branch that closes the last open step of a record and leaves the record, JSON or still Markdown,
+ * open without a word. One whose own status says Closed waits for nobody. `notes`: their folder; `notesOf(id)`: those
+ * of a record. */
+export function refuseLastStep(root, config, tasks, notes, notesOf) {
+  const since = sinceBase(root, config, tasks, notes);
+  const changed = new Set([...(since?.before.keys() ?? [])].map((step) => step.slice(0, 5)));
+  const undecided = [...changed].filter((id) => {
+    const prose = join(root, config.records, `${id}.md`);
+    if (!existsSync(prose) || tasks.some((t) => t.parent === id && t.status !== 'closed')) return false;
+    // a bot may change nothing but the step: its record is named as today
+    const here = [...since.before.keys()].filter((step) => step.startsWith(`${id}-T`));
+    if (here.every((step) => tasks.some((t) => t.id === step && byBot(t)))) return false;
+    return !/^\|[^|\n]*\|[^|\n]*P\d[^|\n]*\|\s*Closed\s*\|/m.test(readFileSync(prose, 'utf8'));
+  });
+  const now = new Date();
+  const here = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const unattended = lastStepMistakes({
+    tasks,
+    before: since?.before,
+    active: new Set(undecided),
+    notes: undecided.flatMap((id) => [
+      { record: id, added: true, text: since.added(`${config.records}/${id}.md`) },
+      ...notesOf(id).map((n) => ({ ...n, record: id, added: !since.notesBefore.has(`${notes}/${id}/${n.name}`) })),
+    ]),
+    today: (id) => since.closedOn(id) ?? here,
+  });
+  if (unattended.length) throw Error(unattended.join('\n'));
+}
+
+const SETTLED = ['implemented', 'verified', 'closed'];
+/** F-173-T40: work:close --step closes the last open step with its record: an agent's, ready, with nothing left. */
+export function refuseUndone(id, step, steps, allSteps, waitsOn) {
+  const task = steps.find((s) => s.id === step);
+  if (!task) throw Error(`${step} is not a step of ${id}`);
+  const settled = new Set(allSteps.filter((s) => SETTLED.includes(s.status)).map((s) => s.id));
+  const waits = waitsOn(task).filter((d) => !settled.has(d));
+  const { agentHours = 0, ownerHours = 0, days = 0, ownerKind } = task.effort ?? {};
+  const no = [
+    task.runner === 'owner' || ownerHours > 0 || (ownerKind && !SETTLED.includes(task.status))
+      ? "is the owner's: they close it"
+      : '',
+    task.status === 'planned' ? 'is planned: its work has not begun' : '',
+    waits.length ? `waits on ${waits.join(', ')}` : '',
+    agentHours > 0 ? `has ${agentHours} h of work left` : '',
+    days > 0 ? `has ${days} day(s) of work left` : '',
+  ].filter(Boolean);
+  if (no.length) throw Error(`--step closes only what is done; ${step} ${no.join(', and ')}`);
+}
+
+/** The records that are open and whose steps are all closed: check:work names them. */
+export function openWithAllClosed(root, config, tasks) {
+  const allStepsClosed = [];
+  const byParent = new Map();
+  for (const t of tasks) {
+    if (!byParent.has(t.parent)) byParent.set(t.parent, []);
+    byParent.get(t.parent).push(t);
+  }
+  for (const [parent, steps] of byParent) {
+    if (!steps.every((t) => t.status === 'closed')) continue;
+    // B-214: a JSON record has no status cell; it is active until work:close archives it
+    if (existsSync(join(root, config.records, `${parent}.json`))) {
+      allStepsClosed.push(parent);
+      continue;
+    }
+    const recFile = join(root, config.records, `${parent}.md`);
+    if (!existsSync(recFile)) continue;
+    const recLines = readFileSync(recFile, 'utf8').split(/\r?\n/);
+    const headerAt = recLines.findIndex((l) => /^\|\s*Signal\s*\|\s*Priority\s*\|\s*Status\s*\|\s*Effort\s*\|/.test(l));
+    if (headerAt !== -1 && recLines[headerAt + 2]) {
+      const cols = recLines[headerAt + 2]
+        .trim()
+        .split('|')
+        .slice(1, -1)
+        .map((c) => c.trim());
+      if (cols[2] && cols[2] !== 'Closed') allStepsClosed.push(parent);
+    }
+  }
+  return allStepsClosed;
 }

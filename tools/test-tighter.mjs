@@ -107,6 +107,60 @@ test('F-173-T09: a record that moves to the archive takes its proof with it', ()
   assert.deepEqual(closed('F-024', 'P2', 'PR merged'), []);
 });
 
+test('F-173-T41: every line that says Test: or Review: is read, a title with "test:" is not the test', () => {
+  const record = (...lines) =>
+    `### B-024\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔵 | ◻️ P1 | Closed | small |\n\n${lines.join('\n')}\n`;
+  const closed = (...lines) => closedWithoutProof('', record(...lines), () => true).length;
+  assert.equal(
+    closed('**Flaky browser test: the tabs**', 'Test: test/tabs.test.mjs. Review: fresh context, 2026-12-29'),
+    0,
+  );
+  assert.equal(closed('Review: to do', 'Test: test/a.test.mjs', 'Review: fresh context, 2026-12-29'), 0);
+  assert.equal(closed('**Flaky browser test: the tabs**', 'Review: fresh context, 2026-12-29'), 1);
+});
+
+test('F-173-T78: the number of facts said twice may only fall; the first count may be written when the check is new', () => {
+  const at = (twice, scripts = { 'check:facts': 'node tools/fact-twice.mjs' }) => ({
+    stamp: { version: '1.0.0', ...(twice === undefined ? {} : { facts: { twice } }) },
+    scripts,
+  });
+  assert.match(looser(at(1), at(2)).join(), /facts\.twice.*was 1, is 2/);
+  assert.match(looser(at(undefined), at(1)).join(), /facts\.twice.*was not set, is 1/);
+  assert.deepEqual(looser(at(2), at(1)), []);
+  assert.deepEqual(looser(at(1), at(undefined)), []);
+  assert.deepEqual(looser(at(undefined, {}), at(7)), [], 'the check came with this change');
+});
+
+test('F-173-T41: an answer that is put off is not hidden by prose on another line', () => {
+  const closed = (...lines) =>
+    closedWithoutProof(
+      '',
+      `### B-024\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔵 | ◻️ P1 | Closed | small |\n\n${lines.join('\n')}\n`,
+      () => true,
+    );
+  const REVIEW = 'Review: fresh context, 2026-12-29',
+    TEST = 'Test: test/a.test.mjs';
+  for (const lines of [
+    ['Review: later', 'Issue: in the review: stars are shown twice', TEST],
+    ['Issue: in the review: stars are shown twice', 'Review: later', TEST],
+    ['Merged in #9. Review: later', 'Issue: in the review: stars are shown twice', TEST],
+  ])
+    assert.match(closed(...lines).join(), /without its review/, lines.join(' / '));
+  for (const lines of [
+    ['Test: later', 'Issue: seen in test: test/tabs.test.mjs hangs', REVIEW],
+    ['Issue: seen in test: the tabs hang', 'Later seen in test: test/tabs.test.mjs hangs', REVIEW],
+  ])
+    assert.match(closed(...lines).join(), /without its test/, lines.join(' / '));
+  // the answers people write: in bold, after another sentence, in a list, a later one in place of "later"
+  for (const lines of [
+    [`**Test:** test/a.test.mjs`, `- ${REVIEW}`],
+    [`Merged in #9. ${TEST}. ${REVIEW}`],
+    ['Merged in #9; no test: only the printer shows it. No review: one line of text'],
+    ['Test: later', TEST, 'Review: later', REVIEW],
+  ])
+    assert.deepEqual(closed(...lines), [], lines.join(' / '));
+});
+
 test('F-173-T05: a harness file that no list names is found', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'harness-tighter-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

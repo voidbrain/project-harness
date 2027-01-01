@@ -6,7 +6,10 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { closedWithoutProof, putOff } from './finished-steps.mjs';
 import { landingProblem } from './landing-service.mjs';
+
+export { closedWithoutProof, putOff };
 
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
 /** A decision: why, in words, and when it was taken and by whom. */
@@ -18,8 +21,6 @@ const names = (value) =>
     if (Array.isArray(v)) return String(v[0]); // [folder, what it may import]
     return v?.file ? [v.file, v.kind ?? v.name].filter(Boolean).join(' ') : (v?.name ?? JSON.stringify(v));
   });
-/** Put off is not answered. */
-export const putOff = (text) => /\b(?:later|todo|tbd|not yet)\b/i.test(text ?? '');
 
 // settings that hold exceptions, and settings that hold duties
 const EXCEPTIONS = [
@@ -102,6 +103,10 @@ export function looser(before, now) {
     if (is !== undefined && is > (was ?? (key === 'sourceSize.maxLines' ? 1000 : 90)))
       say(key, `was ${was ?? 'not set'}, is ${is}`);
   }
+  // F-173-T78: none is allowed where no count is set; a project writes its first count with the change that brings the check
+  const [facts, factsNow] = [before, now].map(({ stamp }) => at(stamp, 'facts.twice') ?? 0);
+  if ('check:facts' in before.scripts && factsNow > facts)
+    say('facts.twice', `was ${at(before.stamp, 'facts.twice') ?? 'not set'}, is ${factsNow}`);
   const [hours, hoursNow] = [before, now].map(({ stamp }) => at(stamp, 'rules.stepHours.limit'));
   if (Number.isFinite(hours) && !(Number.isFinite(hoursNow) && hoursNow <= hours))
     say('rules.stepHours.limit', `was ${hours}, is ${JSON.stringify(hoursNow) ?? 'gone'}`);
@@ -133,38 +138,6 @@ export function looser(before, now) {
   for (const [what, d] of Object.entries(now.stamp.loosened ?? {}))
     if (!decision(d)) found.push(`loosened ${what}: needs a "reason" in words and "decided": the day and who`);
   return found;
-}
-
-const heading = /^### (?:<a id="[^"]*"><\/a>)?(?:\[[^\w[]* ?)?([BF]-\d+)(?:\]\(#top\))?\s*$/m;
-/** Records an archive holds in `now` and did not in `before`: a bug names its test, a P1 record its review. */
-export function closedWithoutProof(before, now, exists = () => true) {
-  const blocks = (text) => text.split(/^(?=### )/m).filter((b) => heading.test(b.split('\n')[0]));
-  const name = (b) => heading.exec(b.split('\n')[0])[1];
-  const old = new Set(blocks(before).map(name)); // one that is mended there was closed before
-  const said = (block, label) =>
-    new RegExp(`(?:^|[\\s;(*|])(?:No )?${label}(?:\\*\\*)?:(?:\\*\\*)?\\s*\\p{L}*[^\\s…<]\\S*[^\\n]*`, 'iu').exec(
-      block,
-    )?.[0];
-  const holds = (block, label, fine) => {
-    const text = said(block, label);
-    if (!text) return false;
-    return /No /i.test(text.slice(0, 5)) ? words(text, 5) && !putOff(text) : fine(text);
-  };
-  const paths = (text) => text.match(/[\w/.-]+\.\w{2,4}\b/g) ?? [];
-  return blocks(now)
-    .filter((b) => !old.has(name(b)))
-    .flatMap((b) => {
-      const id = name(b);
-      const p1 = /^\|[^|\n]*\|[^|\n]*P1[^|\n]*\| Closed \|/m.test(b);
-      return [
-        id.startsWith('B') &&
-          !holds(b, 'Test', (text) => paths(text).some(exists)) &&
-          `${id} is closed without its test: "Test: <path>", or "No test: why none can show the bug", in its evidence`,
-        p1 &&
-          !holds(b, 'Review', (text) => words(text, 3) && !putOff(text)) &&
-          `${id} (P1) is closed without its review: "Review: …", or "No review: why"`,
-      ].filter(Boolean);
-    });
 }
 
 /** A harness file that is here under its own name and neither copied nor forked: nothing would see it change. */

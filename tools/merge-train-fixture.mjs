@@ -94,7 +94,7 @@ export const listed = (branches) =>
 
 /** The lander with the file it imports, into a project's tools/. */
 export const copyLander = (dir) => {
-  for (const file of ['merge-when-green.mjs', 'landing-service.mjs'])
+  for (const file of ['merge-when-green.mjs', 'landing-service.mjs', 'merge-steps.mjs'])
     cpSync(join(core, file), join(dir, 'tools', file));
 };
 

@@ -1,0 +1,1 @@
+F-173-T74 built: core/tools/unknown-fields.mjs (copied to tools/) has unknownFields, refuseUnknownFields and the shared assertRefusesUnknownFields(run, { known, valid }) that a project points at its own list; coverage-guide.md says it. The failing test tools/test-unknown-fields.mjs was committed first, with invented tools. Left: the independent reader's approval.
