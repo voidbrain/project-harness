@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "kinds": [
+    {
+      "id": "stale-copy",
+      "title": "A copy of a value kept beside its source and not refreshed",
+      "signs": ["stale copy", "out of date copy", "not regenerated", "cached copy", "old copy"]
+    },
+    {
+      "id": "two-sources",
+      "title": "One fact held in two places that drifted apart",
+      "signs": ["out of sync", "two places", "drifted apart", "two sources", "disagree with each other"]
+    },
+    {
+      "id": "wrong-order",
+      "title": "Steps that ran in an order the code did not expect",
+      "signs": ["ran before", "wrong order", "race between", "before it had finished", "started too early"]
+    },
+    {
+      "id": "unchecked-input",
+      "title": "Input accepted that should have been refused",
+      "signs": ["accepted without", "no validation", "not refused", "never checked", "passes through unchecked"]
+    },
+    {
+      "id": "edge-count",
+      "title": "A boundary of a count or a range: empty, one too many, one too few",
+      "signs": ["off by one", "one too many", "one too few", "empty list", "zero entries"]
+    },
+    {
+      "id": "escaping",
+      "title": "Text read as syntax: quotes, separators, special characters",
+      "signs": ["not escaped", "special character", "path separator", "quote inside", "left unescaped"]
+    },
+    {
+      "id": "time-and-zone",
+      "title": "A date or time read in the wrong zone or at a day boundary",
+      "signs": ["time zone", "at midnight", "daylight saving", "day boundary", "local time"]
+    },
+    {
+      "id": "left-behind",
+      "title": "State a run leaves behind that the next run trips on",
+      "signs": ["left behind", "not cleaned up", "leftover file", "stale lock", "never removed"]
+    }
+  ]
+}

@@ -503,10 +503,63 @@ function showNeighbours(id, args) {
   for (const { step: s, score } of near) console.log(`  ${s.id}  ${score.toFixed(2)}  ${s.title}`);
 }
 
+// F-173-T56: the shared list of fault kinds (tools/fault-kinds.json); a sign is a phrase of two words or more.
+export function faultKinds(root) {
+  return JSON.parse(readFileSync(join(root, 'tools/fault-kinds.json'), 'utf8')).kinds;
+}
+// The kinds whose signs the text holds, the one with most signs first.
+export function proposeKinds(kinds, text) {
+  const low = text.toLowerCase();
+  return kinds
+    .map((k) => ({ id: k.id, title: k.title, signs: k.signs.filter((s) => low.includes(s)) }))
+    .filter((k) => k.signs.length)
+    .sort((a, b) => b.signs.length - a.signs.length);
+}
+// The other bug records of a kind, each with its repair: the last dated line of its notes.
+export function earlierOfKind(root, kinds, id, except) {
+  const dir = join(root, 'docs/work/records');
+  const kind = kinds.find((k) => k.id === id);
+  if (!kind || !existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => /^B-\d{3}\.md$/.test(f) && f !== `${except}.md`)
+    .sort()
+    .flatMap((f) => {
+      const text = readFileSync(join(dir, f), 'utf8');
+      if (!proposeKinds([kind], text).length) return [];
+      const last = text.match(/^\d{4}-\d{2}-\d{2}: (.*)$/gm)?.at(-1) ?? '';
+      return [{ id: f.slice(0, -3), repair: last.replace(/^\d{4}-\d{2}-\d{2}: /, '') }];
+    });
+}
+// A bug record names its kind: --fault <kind> (written as the first words of its issue), else the proposals are shown.
+function faultOf(root, o) {
+  if (!existsSync(join(root, 'tools/fault-kinds.json'))) return '';
+  const kinds = faultKinds(root);
+  const named = o.fault?.at(-1);
+  if (named && !kinds.some((k) => k.id === named))
+    throw Error(
+      `--fault is one of ${kinds.map((k) => k.id).join(', ')}; add a kind that is missing to tools/fault-kinds.json`,
+    );
+  const show = (id) => {
+    for (const r of earlierOfKind(root, kinds, id).slice(0, 5)) console.log(`  earlier ${r.id}: ${r.repair}`);
+  };
+  if (named) {
+    show(named);
+    return `Fault kind: ${named}. `;
+  }
+  const near = proposeKinds(kinds, `${o.title?.at(-1) ?? ''} ${o.issue?.at(-1) ?? ''}`);
+  if (!near.length) console.log('No fault kind fits: name one with --fault, or add it to tools/fault-kinds.json.');
+  for (const k of near.slice(0, 2)) {
+    console.log(`Fault kind to name with --fault ${k.id}: ${k.title} (signs: ${k.signs.join(', ')})`);
+    show(k.id);
+  }
+  return '';
+}
+
 // A record and its first step (every record has a T01 step); its next action reads "from tasks".
 export function record(root, kind, args, date = today()) {
   if (!['B', 'F'].includes(kind)) throw Error('record takes B (bug) or F (feature)');
   const o = options(args, [
+    'fault',
     'title',
     'priority',
     'human',
@@ -520,6 +573,9 @@ export function record(root, kind, args, date = today()) {
     'area',
     'marks',
   ]);
+  if (kind === 'F' && o.fault) throw Error('--fault names the kind of a bug record (B)');
+  const fault = kind === 'B' ? faultOf(root, o) : '';
+  if (fault && o.issue) o.issue[o.issue.length - 1] = fault + o.issue.at(-1);
   const priority = one(o, 'priority', 'P3');
   if (!PRIORITY[priority]) throw Error('--priority is P1, P2 or P3');
   const human = one(o, 'human', 'No');
