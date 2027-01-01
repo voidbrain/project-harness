@@ -18,7 +18,7 @@ Twelve steps in one release. Every project copies the changed files and three ne
 - **The reviewer asks four questions no check can answer** (F-173-T77): a late answer, a stop halfway, two who save at once, "done" without a look.
 - **The night script's paths hold on Windows** (F-174-T18): this repository runs the test of the job folder on Windows now. There the worktree sweep removes nothing, because it cannot see who uses a copy; it says so (B-239).
 - In this repository only: `tools/checks-proven.mjs` names a check that no test shows refusing (1 of 25), or that no test shows refusing what it could not read (6 of 25) (F-173-T70). F-174-T09 and F-174-T10 are closed.
-- Tried on 12 projects before the release: `check:rules` fails on the 10 that were read, for the step their CI lacks and the reworded review line, which the upgrade page gives; three of them also lack rules of earlier releases. `check:maintenance` and `check:freshness` ask each for the review of an upgrade. Nothing that was right was refused. Two projects changed during the trial, by another session, and were not read.
+- Tried on 12 projects before the release: `check:rules` fails on the 10 that were read, for the step their CI lacks and the reworded review line, which the upgrade page gives; three of them also lack rules of earlier releases, and two of those three have dropped errors to answer. `check:maintenance` and `check:freshness` ask each for the review of an upgrade. Two projects changed during the trial and were not read.
 - Upgrade notes: [upgrades/18-8.md](docs/apply/upgrades/18-8.md), "18.9.0". Skills to re-read: apply-harness, docs-hygiene (they name changed files); no published skill changed. Minor.
 
 ## 18.8.0, 2027-01-01
