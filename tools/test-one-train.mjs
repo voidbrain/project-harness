@@ -420,6 +420,58 @@ test('merge-when-green: a lander that ends without merging a PR starts its withd
   assert.equal(stood(r.out, 8).at(-1), 'back to its owner: it changed during the train');
 });
 
+// F-173-T63: when GitHub's queue of workflow runs is over lander.queueLimit, one train takes every PR that is ready
+const busy = { '.harness.json': { lander: { queueLimit: 3 } } };
+const threeCode = { 7: { 'a.mjs': 'seven\n' }, 8: { 'b.mjs': 'eight\n' }, 9: { 'c.mjs': 'nine\n' } };
+const landed = (t, queuedRuns) => {
+  const f = setup(t, threeCode, { files: busy });
+  f.state({ 7: f.pr(7), 8: f.pr(8), 9: f.pr(9) }, [], [], { files: listed(threeCode), queuedRuns });
+  return { f, r: f.run(['--train', '2', '7', '8', '9'], f.dir, 20000) };
+};
+test('merge-when-green: a queue over its limit gets one train of every ready PR, past the train size', (t) => {
+  const { f, r } = landed(t, 4);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(f.log(), ['create 101 train/7-8-9 Merge train: #7, #8, #9', 'merge 101']);
+});
+
+test('merge-when-green: a queue at or under its limit keeps the train size', (t) => {
+  const { f, r } = landed(t, 3);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(f.log()[0], 'create 101 train/7-8 Merge train: #7, #8');
+  assert.equal(f.log().at(-1), 'merge 9');
+});
+
+test('merge-when-green: a queue GitHub does not tell keeps the train size', (t) => {
+  const { f, r } = landed(t, 'error');
+  assert.equal(r.code, 0, r.out);
+  assert.equal(f.log()[0], 'create 101 train/7-8 Merge train: #7, #8');
+});
+
+test('merge-when-green: a limit that is no whole number above 0 is refused, and nothing lands', (t) => {
+  for (const queueLimit of [0, 2.5, '3']) {
+    const f = setup(t, threeCode, { files: { '.harness.json': { lander: { queueLimit } } } });
+    f.state({ 7: f.pr(7) }, [], [], { files: listed(threeCode) });
+    const r = f.run(['7'], f.dir, 20000);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /lander\.queueLimit must be a whole number above 0/);
+    assert.deepEqual(f.log(), []);
+  }
+});
+
+test('merge-when-green: records and code keep their own trains unless the queue is over its limit', (t) => {
+  const mixed = { 7: note(7), 8: { 'b.mjs': 'eight\n' } };
+  for (const [queuedRuns, trains] of [
+    [1, ['merge 7', 'update 8']], // a train of one is a plain merge, then #8 is updated for its own train
+    [9, ['create 101 train/7-8 Merge train: #7, #8', 'merge 101']],
+  ]) {
+    const f = setup(t, mixed, { files: busy });
+    f.state({ 7: f.pr(7), 8: f.pr(8) }, [], [], { files: listed(mixed), queuedRuns });
+    const r = f.run(['7', '8'], f.dir, 20000);
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(f.log().slice(0, 2), trains);
+  }
+});
+
 test('merge-when-green: approved code still waits for its own checks: a train is not asked what check:pr-record asks', (t) => {
   const code = { 7: { ...note(7), 'a.mjs': 'seven\n' }, 8: { ...note(8), 'b.mjs': 'eight\n' } };
   const f = setup(t, code);

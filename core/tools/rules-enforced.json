@@ -1,5 +1,5 @@
 {
-  "version": "18.7.0",
+  "version": "18.8.0",
   "open": 0,
   "safety": [
     "c0b32c36",
@@ -220,11 +220,6 @@
       "by": "text",
       "why": "Redirect pointer to where the Batches section moved."
     },
-    "42585098": {
-      "rule": "- **Waiting on a service (optional, F-160).** A project with a local service th",
-      "by": "check",
-      "check": "tools/merge-when-green.mjs"
-    },
     "44585382": {
       "rule": "| Continue the same task near a context limit | Use supported compaction after p",
       "by": "judgement",
@@ -274,6 +269,23 @@
       "rule": "Read whenever you change a record (its effort is reassessed when scope, dependen",
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
+    },
+    "482a2a4c": {
+      "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs",
+      "rest": "whether one lander works at a time, and whether a conflict in a view was resolved from its sources",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
+    "3e18e330": {
+      "rule": "- **Waiting on a service (optional).** A project with a local service that watches",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
+    },
+    "8a0bc61c": {
+      "rule": "- **A busy GitHub gets one train.** With `lander.queueLimit` in `.harness.json`, more queued ",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
     },
     "e8733661": {
       "rule": "A test that depends on the clock or the machine passes for weeks and fails on th",
@@ -953,7 +965,7 @@
       "by": "text",
       "why": "Navigation note stating when to read the page and where it was moved from."
     },
-    "7a9fec09": {
+    "a883be61": {
       "rule": "- **Each worktree installs its own dependencies.** Run `npm run deps:install` (`",
       "by": "check",
       "check": "tools/guard.mjs"
@@ -963,13 +975,6 @@
       "by": "check",
       "check": "tools/guard.mjs",
       "rest": "whether a waiting pull request is left to the lander, and whether the fast checks ran before the push",
-      "who": "the agent that does the work, and the reviewer after it"
-    },
-    "34de4545": {
-      "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
-      "by": "check",
-      "check": "tools/merge-when-green.mjs",
-      "rest": "whether one lander works at a time, and whether a conflict in a view was resolved from its sources",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "12467f07": {
@@ -3432,12 +3437,12 @@
       "rest": "whether the proof and the search are true, and whether trouble that came back opened its record again",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "19442ea6": {
+    "7893f0b8": {
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
-    "0b1537ba": {
+    "a3eab381": {
       "rule": "- **A real failure goes back.** A failure that is not a known flake takes the PR",
       "by": "check",
       "check": "tools/merge-when-green.mjs",

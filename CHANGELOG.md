@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.8.0, 2027-01-01
+
+- **A busy GitHub gets one train** (F-173). Setting `lander.queueLimit` in `.harness.json`: while GitHub holds more queued workflow runs of the repository than that, the lander puts the PRs that could join a train, records and code together, on one, up to 30, whatever `--train` says (F-173-T63). A value that is no whole number above 0 is refused by check:rules and stops the lander. Opt-in; unset, nothing changes. Skills to re-read: none; no published skill changed. Minor.
+
 ## 18.7.0, 2026-12-31
 
 - **A step larger than a queue job can finish is refused** (F-173). Rule step-hours of check:rules refuses a planned or ready step of code, docs or research above rules.stepHours.limit agent hours, with its measure beside it; steps larger today stand in docs/instruction-counts.json. Opt-in: a project sets `rules.stepHours` in `.harness.json` (F-173-T54). Once set, a limit that is raised, taken away or no number is refused as looser, unless `loosened` holds the decision.

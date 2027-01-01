@@ -49,7 +49,10 @@ export const landingProblem = (text) => {
     return `cannot be read (${e.message}): it is no JSON`;
   }
   if (!section(settings)) return 'is not a JSON object';
-  const { landing = {} } = settings;
+  const { landing = {}, lander } = settings;
+  const limit = lander?.queueLimit;
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1))
+    return `lander.queueLimit must be a whole number above 0, not ${JSON.stringify(limit)}`;
   if (!section(landing)) return `landing must be an object with ${NAMES.join(' or ')}`;
   for (const [name, url] of Object.entries(landing)) {
     if (!NAMES.includes(name)) return `landing.${name} is not known (${NAMES.join(', ')})`;
@@ -502,6 +505,24 @@ export const workflowNeeds = (text) => {
 
 /** GitHub's merge queue, asked through the lander's `gh`. */
 export const mergeQueue = ({ gh, owner, name }) => ({
+  /** F-173-T63: whether GitHub holds more queued workflow runs than `lander.queueLimit` in .harness.json (unset: never). */
+  busy: () => {
+    let text;
+    try {
+      text = readFileSync('.harness.json', 'utf8');
+    } catch {
+      return false; // no settings here
+    }
+    const problem = landingProblem(text);
+    if (problem) stopFor(`.harness.json: ${problem}`);
+    const limit = JSON.parse(text).lander?.queueLimit;
+    if (limit === undefined) return false;
+    try {
+      return JSON.parse(gh('api', `repos/${owner}/${name}/actions/runs?status=queued&per_page=1`)).total_count > limit;
+    } catch {
+      return false; // GitHub does not answer: the train keeps its size
+    }
+  },
   /** Whether the PR's base branch has a merge queue and whether the PR is in it; throws when GitHub does not answer. */
   queueOf: (pr) => {
     const query =
