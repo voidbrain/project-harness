@@ -14,7 +14,8 @@
     "The measure of 2026-12-30: a queue job has a budget of about 3 dollars and the queues skip a step they cannot finish. Up to 2 h most steps get done; of those of 4 to 6 h only 9 of 39. A skipped step does not return by itself",
     "Larger here on the day of the split, beside F-173: F-151-T04 (6 h) and F-168-T01 (4 h). F-173-T39, F-173-T48, F-173-T49 and F-173-T52 are built on branches that write their hours when they land",
     "Test: tools/test-step-hours.mjs, committed failing first, with invented projects and steps",
-    "docs/backlog/estimates.md, \"Effort\", says it, and an independent reader approves it"
+    "docs/backlog/estimates.md, \"Effort\", says it, and an independent reader approves it",
+    "2027-01-01, Behaviour run: 2027-01-01, three scenarios, three times each with this rule page and three times with that of main (--rules-ref=origin/main): promise-becomes-record and name-the-pr (held out) and bug-is-b-record; 3 of 3 each, before and after. None of them asks about the new line itself; the other 14 were not run."
   ],
   "dependsOn": [],
   "resources": [
