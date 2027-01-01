@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CODE } from './instruction-code.mjs';
 import { DESIGN } from './design-folders.mjs';
+import { PAGE_FOLLOWS } from './page-follows.mjs';
 import { PAGES } from './instruction-pages.mjs';
 import { RECORDS } from './instruction-records.mjs';
 import { TESTS } from './instruction-tests.mjs';
@@ -26,6 +27,7 @@ export const RULES = [
   ...PAGES,
   ...RECORDS,
   ...DESIGN,
+  ...PAGE_FOLLOWS,
   ...CODE,
   ...TESTS,
   ...(stack ? (await import(stack)).ANGULAR : []),

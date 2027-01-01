@@ -222,7 +222,10 @@ for (const [name, breaches] of Object.entries(CASES))
       assert.ok(names(problems(t, files)).includes(name), `${name}, breach ${i + 1}`);
   });
 test('every rule has a breach here, and the list of answers names no rule that is gone', () => {
-  assert.deepEqual([...Object.keys(CASES), 'effect-reads-first'].sort(), RULES.map((r) => r.name).sort());
+  assert.deepEqual(
+    [...Object.keys(CASES), 'effect-reads-first', 'page-follows'].sort(),
+    RULES.map((r) => r.name).sort(),
+  );
   const { procedures } = JSON.parse(
     readFileSync(new URL('../core/tools/rules-enforced.json', import.meta.url), 'utf8'),
   );
@@ -232,6 +235,17 @@ test('every rule has a breach here, and the list of answers names no rule that i
   for (const [id, e] of Object.entries(procedures))
     if (/check-instructions/.test(e.check ?? ''))
       assert.ok(asked.has(id), `${id} names check-instructions, and no rule`);
+});
+
+test('page-follows: a tool that a page names gets other options, in a real branch, and the page stays', (t) => {
+  const main = {
+    'tools/a.mjs': "const f = ['--json'];\n",
+    'README.md': '# Invented\n\nRun `node tools/a.mjs --json`.\n',
+  };
+  const change = { 'tools/a.mjs': "const f = ['--json', '--all'];\n" };
+  assert.deepEqual(names(problems(t, change, main)), ['page-follows']);
+  assert.match(problems(t, change, main).join(), /README\.md: line 3 names tools\/a\.mjs/);
+  assert.deepEqual(names(problems(t, { ...change, 'README.md': `${main['README.md']}Add --all.\n` }, main)), []);
 });
 
 test('a bug is repaired after its failing test: the test alone first, or a commit that says it fails', (t) => {
