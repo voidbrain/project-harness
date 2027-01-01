@@ -1,0 +1,1 @@
+F-174-T12: a task may hold worker "session" (work-items.mjs, new.mjs --worker, step-fields.md); check:work refuses another value and an open step that says it is not for a job without it; the thirteen steps of F-173 carry it. Test: tools/test-work-items.mjs, committed failing first. NERV reads the field in nerv:F-185-T69. Nothing is left to check.
