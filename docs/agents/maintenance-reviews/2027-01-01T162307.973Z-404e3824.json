@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-01T16:23:07.973Z",
+  "inputs": {
+    "docs/apply/guard.md": "6b47168ee99e1d12059c4bf938ed4aa83c1cc6882d7917d92d74bff7b762cbea"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/out-of-sight.mjs",
+      "evidence": "The second reading of #855: reading what a line starts ends after three seconds with a note, and the other rules stand; docs/apply/guard.md says it with its limits. tools/test-guard-reading.mjs fails without it"
+    }
+  ]
+}
