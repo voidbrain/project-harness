@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "check:work refuses a question to the owner in prose, and a line that waits for something no step waits for",
   "goal": "Two of the six mistakes are refused in full",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A question to the owner that stands only in prose is refused: the step carries effort.ownerKind and ownerLink, or a step of its own asks it",
     "A line that says something is used once another thing ships (\"uses X once X ships\") is refused unless a step waits on X in dependsOn. Found: nerv:F-164-T31, nerv:F-216-T15",
@@ -37,10 +37,15 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-30: what #768 leaves of F-173-T39. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 832,
+      "note": "opened by NERV from coding/f-173-t84-59060b69"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
