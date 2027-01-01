@@ -4311,6 +4311,53 @@ test('B-215-T01: an unfollowed export * hides no function or const of the barrel
   assert.doesNotMatch(r.out, /helper|LIMIT|other/);
 });
 
+// B-215-T03, late review of #638: the other barrel forms follow to the declaration too, or the barrel is named.
+test('B-215-T03: check-conventions follows export type { X } without from, an import re-exported, and export { default as X }', (t) => {
+  const dir = tmp(t);
+  conventionsTool(dir);
+  const page = 'import { Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Lost, run } from "../core/barrel";\n';
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/barrel.ts': [
+      "import type { Beta } from './beta';",
+      "import { Gamma as G } from './gamma';",
+      "import { run } from './run';",
+      "import { Lost } from './missing';",
+      'interface Alpha { id: string }',
+      'export type { Alpha, Lost };',
+      'export { Beta, G as Gamma, run };',
+      "export { default as Delta } from './delta';",
+      "export { default as Epsilon } from './epsilon';",
+      "export { default as Zeta } from './zeta';",
+      '',
+    ].join('\n'),
+    'src/core/beta.ts': 'export interface Beta { id: string }\n',
+    'src/core/gamma.ts': 'export class Gamma {}\n',
+    'src/core/run.ts': 'export function run() { return 1; }\n',
+    'src/core/delta.ts': 'export default interface Delta { id: string }\n',
+    'src/core/epsilon.ts': 'export default class Epsilon {}\n',
+    'src/core/zeta.ts': 'interface Zeta { id: string }\nexport default Zeta;\n',
+    'src/app/a.ts': page,
+    'src/app/b.ts': page,
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  const two = '2 pages \\(src/app/a\\.ts, src/app/b\\.ts\\)';
+  for (const [file, line, name] of [
+    ['barrel', 5, 'Alpha'],
+    ['beta', 1, 'Beta'],
+    ['gamma', 1, 'Gamma'],
+    ['delta', 1, 'Delta'],
+    ['epsilon', 1, 'Epsilon'],
+    ['zeta', 1, 'Zeta'],
+    ['barrel', 6, 'Lost'],
+  ])
+    assert.match(r.out, new RegExp(`src/core/${file}\\.ts:${line}: ${name} is imported by ${two}`), r.out);
+  assert.doesNotMatch(r.out, /\brun is imported/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   conventionsTool(dir);
