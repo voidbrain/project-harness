@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.9.0, 2027-01-01
+
+- **A bug record names its kind from one shared list of causes** (F-173). tools/fault-kinds.json lists the kinds, each with signs of two words or more; npm run new -- record B proposes the kinds the issue points to with the earlier records of that kind and their repairs, and --fault names one (F-173-T56). Optional; a project without the file sees no change. Skills to re-read: none; no published skill changed. Minor.
+
 ## 18.8.0, 2027-01-01
 
 - **A busy GitHub gets one train** (F-173). Setting `lander.queueLimit` in `.harness.json`: while GitHub holds more queued workflow runs of the repository than that, the lander puts the PRs that could join a train, records and code together, on one, up to 30, whatever `--train` says (F-173-T63). A value that is no whole number above 0 is refused by check:rules and stops the lander. Opt-in; unset, nothing changes. Skills to re-read: none; no published skill changed. Minor.
