@@ -107,6 +107,18 @@ test('F-173-T09: a record that moves to the archive takes its proof with it', ()
   assert.deepEqual(closed('F-024', 'P2', 'PR merged'), []);
 });
 
+test('F-173-T41: every line that says Test: or Review: is read, a title with "test:" is not the test', () => {
+  const record = (...lines) =>
+    `### B-024\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔵 | ◻️ P1 | Closed | small |\n\n${lines.join('\n')}\n`;
+  const closed = (...lines) => closedWithoutProof('', record(...lines), () => true).length;
+  assert.equal(
+    closed('**Flaky browser test: the tabs**', 'Test: test/tabs.test.mjs. Review: fresh context, 2026-12-29'),
+    0,
+  );
+  assert.equal(closed('Review: to do', 'Test: test/a.test.mjs', 'Review: fresh context, 2026-12-29'), 0);
+  assert.equal(closed('**Flaky browser test: the tabs**', 'Review: fresh context, 2026-12-29'), 1);
+});
+
 test('F-173-T05: a harness file that no list names is found', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'harness-tighter-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

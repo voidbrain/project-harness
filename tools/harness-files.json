@@ -283,11 +283,11 @@
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",
     "core/tools/test-timing-reporter.mjs": "f667f4e7a41c03c5",
-    "core/tools/tighter.mjs": "ae196acbe5fce038",
+    "core/tools/tighter.mjs": "ce5f0e8714546e97",
     "core/tools/unknown-fields.mjs": "1ebf1d19d59a85d4",
     "core/tools/usage-launch.mjs": "f4e77eca2eedddad",
     "core/tools/verification.mjs": "a86aeae795cd2685",
-    "core/tools/work-items.mjs": "a2c420a717a98e39",
+    "core/tools/work-items.mjs": "9c77fed3715c26c3",
     "core/tools/work-usage.mjs": "af7b04ac96c464a4",
     "core/tools/worktree-sweep.mjs": "c06fc3c22e5e7c0a"
   },

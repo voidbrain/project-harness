@@ -2408,6 +2408,39 @@ test('F-091: close refuses open steps, a missing tag, a pending human action and
   assert.ok(existsSync(record), 'a refused close changes nothing');
 });
 
+test('F-173-T41: close asks a bug for its test and a P1 for its review, with the form in the message', async (t) => {
+  const root = closable(t);
+  const bug = join(root, config.records, 'B-001.md');
+  const make = (priority) =>
+    writeFileSync(
+      bug,
+      readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
+        .replace('### F-001', '### B-001')
+        .replace('🔶 P2', priority),
+    );
+  json(join(root, config.tasks, 'B-001-T01.json'), {
+    ...task('B-001-T01'),
+    parent: 'B-001',
+    status: 'implemented',
+    effort: { size: 'small', estimate: '0.25 h', basis: 'Fixture.', reviewed: '2026-11-12', agentHours: 0.25 },
+  });
+  make('🔶 P2');
+  await assert.rejects(closeRecord(root, config, 'B-001', closeOptions), /Test: <path>.*No test: why/);
+  await assert.rejects(
+    closeRecord(root, config, 'B-001', { ...closeOptions, evidence: 'Merged in #9. Test: tools/absent.mjs' }),
+    /Test: <path>/,
+  );
+  make('🔶 P1');
+  await assert.rejects(
+    closeRecord(root, config, 'B-001', { ...closeOptions, evidence: 'Merged. No test: only the printer shows it' }),
+    /Review: ….*No review: why/,
+  );
+  await closeRecord(root, config, 'B-001', {
+    ...closeOptions,
+    evidence: 'Merged. No test: only the printer shows it. Review: fresh context, 2026-11-24',
+  });
+});
+
 test('F-091: close archives the record under its day, closes its steps and rebuilds the ledger', async (t) => {
   const root = closable(t);
   const done = await closeRecord(root, config, 'F-001', {
@@ -2508,7 +2541,10 @@ test('F-091: a second close on the same day shares its heading and the weekly in
       .replace('🔶 P2', '🔶 P1'),
   );
   await closeRecord(root, config, 'F-001', closeOptions);
-  await closeRecord(root, config, 'B-001', closeOptions);
+  await closeRecord(root, config, 'B-001', {
+    ...closeOptions,
+    evidence: `${closeOptions.evidence}. No test: a fixture. Review: fresh context, 2026-11-24`,
+  });
   const archive = readFileSync(join(root, 'docs/archive/backlog-2026.md'), 'utf8');
   assert.equal(archive.match(/^## Closed 2026-11-24$/gm).length, 1);
   assert.match(archive, /\| ◻️ P1 \| Closed \|/);

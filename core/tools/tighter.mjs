@@ -142,14 +142,12 @@ export function closedWithoutProof(before, now, exists = () => true) {
   const name = (b) => heading.exec(b.split('\n')[0])[1];
   const old = new Set(blocks(before).map(name)); // one that is mended there was closed before
   const said = (block, label) =>
-    new RegExp(`(?:^|[\\s;(*|])(?:No )?${label}(?:\\*\\*)?:(?:\\*\\*)?\\s*\\p{L}*[^\\s…<]\\S*[^\\n]*`, 'iu').exec(
-      block,
-    )?.[0];
-  const holds = (block, label, fine) => {
-    const text = said(block, label);
-    if (!text) return false;
-    return /No /i.test(text.slice(0, 5)) ? words(text, 5) && !putOff(text) : fine(text);
-  };
+    block.match(
+      new RegExp(`(?:^|[\\s;(*|])(?:No )?${label}(?:\\*\\*)?:(?:\\*\\*)?\\s*\\p{L}*[^\\s…<]\\S*[^\\n]*`, 'giu'),
+    ) ?? [];
+  // Every line that says it counts: a title such as "Flaky browser test: …" is not the only one read.
+  const holds = (block, label, fine) =>
+    said(block, label).some((text) => (/No /i.test(text.slice(0, 5)) ? words(text, 5) && !putOff(text) : fine(text)));
   const paths = (text) => text.match(/[\w/.-]+\.\w{2,4}\b/g) ?? [];
   return blocks(now)
     .filter((b) => !old.has(name(b)))
