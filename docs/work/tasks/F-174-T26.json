@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-174-T26",
+  "parent": "F-174",
+  "title": "A right review line that holds \"to be\" is taken",
+  "goal": "A review that was made is not refused for a word in it",
+  "status": "planned",
+  "acceptance": [
+    "Seen in 18.10.0: two right review lines are refused by check-pr-record.mjs: \"… read the diff, one nit to be done in F-1\" and \"to be exact, two readers; approved\"",
+    "Both are taken; a line that says the review itself is to be done stays refused, with every case of tools/test-review-line.mjs unchanged",
+    "Test: tools/test-review-line.mjs, committed failing first, with invented lines"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/check-pr-record.mjs",
+    "tools/check-pr-record.mjs",
+    "tools/test-review-line.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -8,7 +8,8 @@
   "acceptance": [
     "A tool or route refuses a field it does not know; one shared test that a project points at its own list",
     "Test: tools/test-unknown-fields.mjs, committed failing first, with invented projects",
-    "docs/agents/coverage-guide.md says it, and an independent reader approves it"
+    "docs/agents/coverage-guide.md says it, and an independent reader approves it",
+    "2027-01-01, joined in 18.11.0 after an independent reading, whose findings are mended. The shared test wants the misspelt field named, reads the answer of a route and the exit code of a command, never tries a known field and refuses an empty list. It is pointed at one tool of this repository, `new.mjs note`, in tools/test-new.mjs. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,9 +31,9 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 h left",
     "basis": "Split from F-173-T51 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "reviewed": "2027-01-01",
     "agentHours": 0
   },
   "category": "code",

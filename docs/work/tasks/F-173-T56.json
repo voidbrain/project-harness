@@ -9,7 +9,8 @@
     "A bug record names its kind from one shared list of causes; a kind that is missing is added there. `npm run new -- record` proposes it and shows the earlier records of that kind with their repairs",
     "Test: tools/test-fault-kinds.mjs, committed failing first, with invented projects",
     "The kinds are data in one file of the harness, and an independent reader approves the list and its page",
-    "2026-12-31, draft #805 is not in 18.6.0: 306 lines and no small join, and its signs are plain words (order, empty) that match nearly every record. To build: signs that point to one kind, tried on the closed bug records of the projects"
+    "2026-12-31, draft #805 is not in 18.6.0: 306 lines and no small join, and its signs are plain words (order, empty) that match nearly every record. To build: signs that point to one kind, tried on the closed bug records of the projects",
+    "2027-01-01, draft #858 is not in 18.11.0. Missing: signs that were tried on closed bug records (in a trial on the 149 in docs/archive/backlog-2026.md the draft's signs fitted 5); earlier records read from the archive and the notes too, and found by the kind that is written in them, not by a sign; their repair read from both forms of a record; a record that is written with its kind, or refused without one; tests of the command itself; the answer for the new instruction in core/tools/rules-enforced.json. The draft also prepares 18.9.0, which is released with other content."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Split from F-173-T46 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "estimate": "3 h left",
+    "basis": "Estimated 2027-01-01 at agent speed, after a reading of draft #858. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 3
   },
   "category": "code",
   "prs": [],

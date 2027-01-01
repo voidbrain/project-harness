@@ -4,18 +4,22 @@
   "parent": "F-174",
   "title": "A repository beside this one is named the same way from every working copy",
   "goal": "A repository beside this one is named the same way from every working copy",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "guard.repositories takes a path beside the project's main checkout, and it means the same folder from the main checkout and from each worktree; the path of one computer is no longer needed in a public repository",
     "A path that would open the folder above all projects is refused",
     "The projects upgraded to 18.5.0 take the new form at their next upgrade",
-    "Test: tools/test-guard.mjs, committed failing first, with invented projects; an independent reader approves it"
+    "Test: tools/test-guard.mjs, committed failing first, with invented projects; an independent reader approves it",
+    "2027-01-01, joined in 18.11.0 after an independent reading, whose findings are mended. The refusal is for a path such as `..`, which names no computer; a path from the home folder stays the word of that computer, for an existing test of the fixed folders relies on it and seven projects name their solution that way. The help no longer advises the refused form, and the upgrade page 18-11.md gives the new one. Test: tools/test-inside-only.mjs, committed failing first. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
     "core/tools/guard.mjs",
     "tools/guard.mjs",
-    "tools/test-guard.mjs"
+    "tools/test-guard.mjs",
+    "core/tools/inside-only.mjs",
+    "tools/inside-only.mjs",
+    "tools/test-inside-only.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -29,10 +33,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1
+    "reviewed": "2027-01-01",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

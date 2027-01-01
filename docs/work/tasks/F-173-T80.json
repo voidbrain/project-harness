@@ -11,7 +11,8 @@
     "The 36 names on 17 pages which #783 counts in docs/instruction-counts.json are corrected, or say in their line that they are an example or history",
     "Test: tools/test-page-names.mjs, committed failing first, with invented projects; an independent reader approves it",
     "2026-12-31: no longer waits for F-173-T49, which is built and on main; that step waits for this one instead",
-    "2026-12-31, made exact after a job skipped it: the settings read are the keys that the harness's own tools read from .harness.json, taken from their code, and the options those a tool names in its own code. The number to repair is what docs/instruction-counts.json holds when the work starts, not 36. The reader's approval comes after the job and is no reason to skip"
+    "2026-12-31, made exact after a job skipped it: the settings read are the keys that the harness's own tools read from .harness.json, taken from their code, and the options those a tool names in its own code. The number to repair is what docs/instruction-counts.json holds when the work starts, not 36. The reader's approval comes after the job and is no reason to skip",
+    "2027-01-01, draft #859 is not in 18.11.0, because it makes today's check weaker. Missing: only a name that its own sentence calls an example or history is passed, not a whole paragraph with \"until\" or \"optional\" in it; the settings are the keys that the tools read, not any words of their code; an option matches whole; a setting of one word, and one on a line without .harness.json, are read; the names that are gone are corrected, not exempted; the rules that ask for a reworded instruction follow it, and page-follows.mjs (F-173-T79) keeps what it imports."
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +33,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Split from F-173-T49 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "estimate": "3 h left",
+    "basis": "Estimated 2027-01-01 at agent speed, after a reading of draft #859. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 3
   },
   "category": "code",
   "prs": [],

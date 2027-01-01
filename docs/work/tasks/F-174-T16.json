@@ -9,7 +9,8 @@
     "A setting beside otherDay.command names what runs first, such as the install of the locked Python packages; other-day.yml stays the same file in every project",
     "The setup runs on the ordinary clock; only the tests run on the other day",
     "A setup that fails is named as such, and not as a finding of the tests",
-    "Test in tools/test-other-day.mjs, committed failing first; the upgrade page and the page of the setting say it"
+    "Test in tools/test-other-day.mjs, committed failing first; the upgrade page and the page of the setting say it",
+    "2027-01-01, joined in 18.11.0 after an independent reading, whose findings are mended. The example installs inside the project, because the tests have an empty home folder, and a blank setup is named as a failed one. Nobody has seen a weekly run with a setup yet. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,9 +31,9 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
+    "reviewed": "2027-01-01",
     "agentHours": 0
   },
   "category": "code",

@@ -8,7 +8,8 @@
   "acceptance": [
     "work:close refuses a bug without \"Test: <path>\" or \"No test: why\", and a P1 without \"Review: …\" or \"No review: why\", in its evidence, with the form in the message. Test: tools/test-work-items.mjs",
     "every line that says Test: or Review: in a record's block is read, not only the first. Test: tools/test-tighter.mjs",
-    "Both committed failing first. Found on 2026-12-30: 39 bugs closed with work:close were refused only by check:rules afterwards, and bricks B-069 and B-070, titled \"Flaky browser test: …\", were refused with their test named, because closedWithoutProof (tools/tighter.mjs) stops at the first \"test:\""
+    "Both committed failing first. Found on 2026-12-30: 39 bugs closed with work:close were refused only by check:rules afterwards, and bricks B-069 and B-070, titled \"Flaky browser test: …\", were refused with their test named, because closedWithoutProof (tools/tighter.mjs) stops at the first \"test:\"",
+    "2027-01-01, joined in 18.11.0 after an independent reading, whose findings are mended. An answer that is put off stays one, whatever prose stands on another line, and the ledger build loads no new file: the function lives in core/tools/finished-steps.mjs. work:close reads the evidence alone: a test named only in a note of the record is to be said again there. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -17,7 +18,9 @@
     "core/tools/tighter.mjs",
     "tools/tighter.mjs",
     "tools/test-work-items.mjs",
-    "tools/test-tighter.mjs"
+    "tools/test-tighter.mjs",
+    "core/tools/finished-steps.mjs",
+    "tools/finished-steps.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -31,9 +34,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "reviewed": "2027-01-01",
     "agentHours": 0
   },
   "category": "code",
