@@ -258,6 +258,41 @@ export function stopsLanders(root) {
   return problem ? [`.harness.json: ${problem}: on main it stops every lander`] : [];
 }
 
+/**
+ * F-174-T19: a job of ci.yml that runs tests looks after them (tools/nothing-left.mjs), in a step after the last one
+ * that runs them, which also runs when they fail. A project whose CI runs no tests is not asked.
+ */
+export function withoutLook(root) {
+  const file = join(root, '.github/workflows/ci.yml');
+  if (!existsSync(file)) return [];
+  const lines = readFileSync(file, 'utf8')
+    .replaceAll('\r', '')
+    .split('\n')
+    .filter((l) => !/^\s*#/.test(l));
+  const from = lines.findIndex((l) => /^jobs:/.test(l));
+  // each job as its list of steps, a step as its text: a step starts at "- name:", "- uses:", "- run:" …
+  const jobs = [];
+  for (const l of from < 0 ? [] : lines.slice(from + 1)) {
+    if (/^ {2}[\w-]+:\s*$/.test(l)) jobs.push([]);
+    else if (/^\s*- (?:name|uses|run|id|if|env|with):/.test(l)) jobs.at(-1)?.push(l);
+    else if (jobs.at(-1)?.length) jobs.at(-1)[jobs.at(-1).length - 1] += `\n${l}`;
+  }
+  const problems = [];
+  for (const steps of jobs) {
+    const last = steps.findLastIndex((s) =>
+      /\brun:[\s\S]*\b(?:npm (?:run(?:-script)? )?test|ng test)(?![\w-])/.test(s),
+    );
+    const looks = steps
+      .slice(last + 1)
+      .some((s) => /\bnode tools\/nothing-left\.mjs\b/.test(s) && /^\s*(?:- )?if:.*(?:always|failure)\(\)/m.test(s));
+    if (last >= 0 && !looks)
+      problems.push(
+        '.github/workflows/ci.yml runs tests and no look after them: add, after the last test step, "- name: Nothing of the tests is left", "if: always()" and "run: node tools/nothing-left.mjs ." (F-174-T19)',
+      );
+  }
+  return problems;
+}
+
 const PIN = /(\buses: ([\w.-]+\/[\w.-]+)[\w./-]*@)([0-9a-f]{40})(?:[ \t]+#[ \t]*(.*))?$/gm;
 /** What says that a copied file is unchanged; `anyPin`: whatever commit its actions are pinned to. */
 export const hashOf = (text, anyPin = false) => {
