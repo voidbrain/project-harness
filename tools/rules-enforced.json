@@ -319,8 +319,8 @@
       "by": "check",
       "check": "tools/guard.mjs"
     },
-    "258f3b67": {
-      "rule": "- `{ \"by\": \"check\", \"check\": \"tools/check-names.mjs\" }`: the tool that refuses a",
+    "e4556612": {
+      "rule": "- `{ \"by\": \"check\", \"check\": \"tools/check-rules.mjs\" }`: the tool that refuses a",
       "by": "check",
       "check": "tools/check-rules.mjs"
     },
@@ -723,8 +723,8 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "0868783b": {
-      "rule": "Claim only what the step changes: exact files (`docs/work/records/F-001.md`, `sr",
+    "c367a3da": {
+      "rule": "Claim only what the step changes: exact files (for example `docs/work/records/F-001.md`, `sr",
       "by": "check",
       "check": "tools/check-instructions.mjs",
       "rest": "whether a narrow claim is narrow enough, and whether it is released right after the push",
@@ -755,7 +755,7 @@
       "by": "text",
       "why": "Page introduction stating scope, move history from AGENTS.md, and link to maintenance.md."
     },
-    "d9686b42": {
+    "f1e11ff8": {
       "rule": "`docs/agents/coverage.md` shows, per folder, how much of the code the unit tests",
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
@@ -770,8 +770,8 @@
       "by": "text",
       "why": "Setup instructions explaining how to collect Chromium V8 coverage with startBrowserCoverage/stopBrowserCoverage in a Playwright fixture and serve source maps (b"
     },
-    "c99fc607": {
-      "rule": "2. `npm run coverage:browser` (`node tools/browser-coverage.mjs`) maps the runs",
+    "eff70a6a": {
+      "rule": "2. The project's `coverage:browser` script (`node tools/browser-coverage.mjs`) maps the runs",
       "by": "text",
       "why": "Technical explanation of how tools/browser-coverage.mjs maps raw browser coverage to coverage.folders, combines with unit LCOV, handles unmatched/unmapped scrip"
     },
@@ -2560,8 +2560,8 @@
       "by": "check",
       "check": "tools/check-backlog.mjs"
     },
-    "a93e2fbd": {
-      "rule": "- Keep top-level docs (`README.md`, `docs/README.md`, `docs/INSTALL.md`, `docs/S",
+    "2979dab1": {
+      "rule": "- Keep top-level docs (such as `README.md`, `docs/README.md`, `docs/INSTALL.md`, `docs/S",
       "by": "check",
       "check": "tools/check-instructions.mjs",
       "rest": "whether the style guide and the other guides are short enough and easy to enter",

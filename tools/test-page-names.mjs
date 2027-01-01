@@ -111,6 +111,67 @@ test('the upgrade page shows the folder of the repositories from the home folder
   assert.match(page, /"repositories": \["~\//);
 });
 
+// F-173-T80: the settings of .harness.json and the options of a tool that a page names are read from the tools' code
+const CODE = {
+  'tools/run.mjs':
+    "const q = cfg.lander?.queueLimit;\nconst { minFreeGB } = cfg.disk;\nif (args.includes('--train')) go();\nconst { values } = parseArgs({ options: { 'dry-run': { type: 'boolean' } } });\nconst m = arg.match(/^--(template|to|json)$/);\n",
+};
+
+test('a setting and an option that the tools read are not found', () => {
+  const page = [
+    'With `lander.queueLimit` in `.harness.json`, and `disk.minFreeGB` (`.harness.json`, default 10).',
+    'Run `node tools/run.mjs --train --dry-run`, `node tools/run.mjs --train=3 --to=v1 --json`,`git log --oneline`,',
+    '`docs/a.md` in `.harness.json`, `npm run test -- --watch` and `node tools/run.mjs <path>`.',
+  ].join('\n');
+  assert.deepEqual(find({ ...BASE, ...CODE, 'README.md': page }), []);
+});
+
+test('a setting and an option that are gone are named with the page and the line', () => {
+  const page = [
+    '# Invented',
+    'With `lander.queueLimt` in `.harness.json`, and `lender.queueLimit` there.',
+    '```sh',
+    'node tools/run.mjs --train --gone',
+    '```',
+    'Or `node tools/run.mjs --also-gone | head`.',
+  ].join('\n');
+  assert.deepEqual(find({ ...BASE, ...CODE, 'README.md': page }), [
+    ['README.md', 'line 2 names lander.queueLimt, which no tool reads from .harness.json'],
+    ['README.md', 'line 2 names lender.queueLimit, which no tool reads from .harness.json'],
+    ['README.md', 'line 4 names --gone, which tools/run.mjs does not take'],
+    ['README.md', 'line 6 names --also-gone, which tools/run.mjs does not take'],
+  ]);
+});
+
+test('a setting is read only on a line about .harness.json, and a file name is not a setting', () => {
+  const page = 'A `a.b` of `x.y` and `lander.gone`.\nThe `package.json` and `docs/a.md` in `.harness.json`.\n';
+  assert.deepEqual(find({ ...BASE, ...CODE, 'README.md': page }), []);
+});
+
+test('a line that says it is an example, history or optional, a pattern and a made folder are no names that are gone', () => {
+  const at = (line, more = {}, stamp = {}) =>
+    find({ ...BASE, ...more, 'README.md': `${line}\n` }, undefined, stamp).map(([, what]) => what);
+  assert.deepEqual(
+    at('Such as `docs/gone.md`. Until 5.4 it wrote `docs/old.md`, e.g. `docs/x.md`. Optional: `docs/y.md`'),
+    [],
+  );
+  assert.deepEqual(at('`docs/audits/YYYY-MM-DD-topic.md` and `docs/work/records/ID.md`'), []);
+  assert.deepEqual(
+    at('put `.claude/worktrees/` aside; "docs/BACKLOG.md"], `docs/SOLUTION.md` is the coordinator\'s'),
+    [],
+  );
+  assert.deepEqual(at('Read `docs/gone.md`, it is not there'), ['line 1 names docs/gone.md, which is gone']);
+});
+
+test('a page copied from a stack is judged with that stack, and a link to a page of the stack is not gone', () => {
+  const files = { ...BASE, 'docs/agents/p.md': '`docs/agents/refresh.md`, `docs/agents/gone.md`\n' };
+  const stack = { 'solution/docs/agents/p.md': 'x\n', 'solution/docs/agents/refresh.md': 'x\n' };
+  const stamp = { copied: { 'docs/agents/p.md': 'solution/docs/agents/p.md' }, template: { path: '.' } };
+  assert.deepEqual(find({ ...files, ...stack }, undefined, stamp), [
+    ['docs/agents/p.md', 'line 1 names docs/agents/gone.md, which is gone'],
+  ]);
+});
+
 test('an option of npm, a method of a protocol and a path below an inner folder are no names that are gone', () => {
   const at = (line, more = {}) => find({ ...BASE, ...more, 'README.md': `${line}\n` }).map(([, what]) => what);
   assert.deepEqual(at('`npm run -s test`, `npm run --silent test`, `tools/list`, `tools/call`'), []);
