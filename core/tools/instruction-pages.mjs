@@ -222,7 +222,7 @@ export const PAGES = [
   },
   {
     name: 'review-report',
-    asks: ['b98b4575', 'f7216734', '8f9caf69', 'baf49fbb'],
+    asks: ['b98b4575', 'f7216734', 'e090403e', 'baf49fbb'],
     find: (here) =>
       here.is('A', REPORT).flatMap((f) => {
         const kind = REPORT.exec(f)[1],
