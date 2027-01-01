@@ -161,3 +161,13 @@ test('a real review passes whatever it says of the reader, and one that is open 
   ])
     assert.match(ask(line), /name the review/, line);
 });
+
+test('a verdict in other words is one, whatever else is still to come', () => {
+  for (const line of [
+    'Review: a gardener with fresh eyes, APPROVE, two notes left as they are. The paint is still to come',
+    'Review: second gardener: no blockers; the pending count of beds starts again',
+    'Review: a fresh reader found no planting blocker; its pending note is answered',
+  ])
+    assert.equal(ask(line), '', line);
+  assert.match(ask('Review: pending, the gardener has to approve'), /name the review/);
+});
