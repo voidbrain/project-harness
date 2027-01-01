@@ -2503,8 +2503,12 @@ export function nameRecordPr(root, config, ids, number, repository, stale = [], 
     if (!existsSync(file)) throw Error(`No active record ${recordId} in ${config.records}`);
     const isJson = existsSync(local(root, `${config.records}/${recordId}.json`));
     if (stepSuffix) {
-      if (!isJson) throw Error(`${recordId} keeps no steps: name the record, not ${id}`);
-      const step = taskCatalog(root, config).tasks.find((t) => t.id === id);
+      // F-174-T17: a step with a file of its own is named also when its record is still Markdown (the catalog
+      // refuses such a record, so the step file is read as it is)
+      const stepFile = local(root, `${config.tasks}/${id}.json`);
+      const step = isJson
+        ? taskCatalog(root, config).tasks.find((t) => t.id === id)
+        : existsSync(stepFile) && readJSON(stepFile);
       if (!step) throw Error(`No step ${id} in ${config.tasks}`);
       if (step.status === 'closed') throw Error(`${id} is closed: name an open step`);
       nameSteps([step]);
