@@ -98,6 +98,7 @@
     "tools/brief-rules.mjs": "core/tools/brief-rules.mjs",
     "tools/task-claims.mjs": "core/tools/task-claims.mjs",
     "tools/overlap.mjs": "core/tools/overlap.mjs",
+    "tools/fact-twice.mjs": "core/tools/fact-twice.mjs",
     "tools/refused-work.mjs": "core/tools/refused-work.mjs",
     "docs/agents/parallel-work.md": "core/docs/agents/parallel-work.md",
     "docs/agents/parallel-work-plans.md": "core/docs/agents/parallel-work-plans.md",

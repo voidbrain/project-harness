@@ -68,6 +68,7 @@
     "core/tools/dependency-audit.mjs",
     "core/tools/design-folders.mjs",
     "core/tools/due.mjs",
+    "core/tools/fact-twice.mjs",
     "core/tools/finished-steps.mjs",
     "core/tools/friction.mjs",
     "core/tools/guard.mjs",
@@ -137,6 +138,7 @@
       "check:queue",
       "check:work",
       "check:overlap",
+      "check:facts",
       "check:rule-load"
     ],
     "angular": [
@@ -156,6 +158,7 @@
       "check:queue",
       "check:work",
       "check:overlap",
+      "check:facts",
       "check:rule-load"
     ],
     "solution": [
@@ -242,6 +245,7 @@
     "core/tools/dependency-audit.mjs": "1fc56d83d5218dbb",
     "core/tools/design-folders.mjs": "baaf5a1f123e340e",
     "core/tools/due.mjs": "1e74802b1f9bf290",
+    "core/tools/fact-twice.mjs": "5ef3f0048436a678",
     "core/tools/finished-steps.mjs": "f67f4d17686b9d7f",
     "core/tools/friction.mjs": "9fc02400105e8fcc",
     "core/tools/guard.mjs": "660b9ed86e6ad0a0",
@@ -278,7 +282,7 @@
     "core/tools/refused-work.mjs": "3c92cd4ee067a692",
     "core/tools/repair-lines.mjs": "35e3d83fe2202b16",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "78d8f1936db0785c",
+    "core/tools/rules-enforced.json": "f1885b0fb876d139",
     "core/tools/shell-words.mjs": "6d51a5a757e7a0ed",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",

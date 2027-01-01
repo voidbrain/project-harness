@@ -4,7 +4,7 @@
   "parent": "F-173",
   "title": "The same fact in two pages is named, and the second page links to the first",
   "goal": "A fact is corrected in one place",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The same fact stands in one page, the others link to it; doubles that a check can find are named (F-173-T20 does this for rules)",
     "Test: tools/test-fact-twice.mjs, committed failing first, with invented projects",
@@ -34,10 +34,15 @@
     "estimate": "1.5 h agent",
     "basis": "Split from F-173-T49 on 2026-12-30, at agent speed. Not a measurement.",
     "reviewed": "2026-12-30",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 865,
+      "note": "opened by NERV from coding/f-173-t78-ddfef797"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ],
