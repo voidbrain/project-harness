@@ -37,7 +37,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 848,
+      "note": "planned; taken in from #833"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
