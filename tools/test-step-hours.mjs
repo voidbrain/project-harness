@@ -22,7 +22,7 @@ test('a planned or ready step of a job over the limit is refused, and says how t
   ]) {
     const [message, ...rest] = said(t, file(id, more));
     assert.equal(rest.length, 0, id);
-    assert.match(message, new RegExp(`${id}.*${Math.ceil(more.effort.agentHours)} h.*3 h`), id);
+    assert.match(message, new RegExp(`${id}.*has ${more.effort.agentHours} h.*3 h`), id);
     assert.match(message, /npm run new -- step <record>/);
     assert.match(message, /first part under (?:its|this) ID with fewer hours/);
   }
@@ -43,6 +43,7 @@ test('a step that is over today stands in the list, which only goes down', (t) =
   assert.deepEqual(said(t, file('F-001-T02', hours(4, { title: 'Renamed' })), main(4, 4)), []);
   assert.match(said(t, file('F-001-T02', hours(5)), main(4, 4)).join(), /F-001-T02.*\(5, 4 allowed\)/);
   assert.match(said(t, file('F-001-T03', hours(4)), main(4, 4)).join(), /F-001-T03/);
+  assert.match(said(t, file('F-001-T02', hours(3.75)), main(3.25, 3.25)).join(), /\(3\.75, 3\.25 allowed\)/);
 });
 
 test('an entry of the list that excuses nothing is refused', (t) => {
@@ -57,4 +58,5 @@ test('the limit is a setting with its measure beside it, and a limit without its
   assert.deepEqual(names(said(t, { ...stamp({ limit: 3 }), ...over })), ['step-hours', 'step-hours-list']);
   assert.match(said(t, { ...stamp({ limit: 3 }) }).join(), /\.harness\.json.*measure/);
   assert.deepEqual(said(t, { ...stamp(undefined), ...over }), []);
+  assert.match(said(t, { ...stamp({ limit: '3', measure: MEASURE }), ...over }).join(), /\.harness\.json.*no number/);
 });

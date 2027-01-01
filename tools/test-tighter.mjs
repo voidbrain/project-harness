@@ -63,6 +63,15 @@ test('F-173-T03, T06, T18: a duty that is gone and a moved baseline are refused'
   assert.match(looser(side(), side({}, { lint: 'y' }))[0], /^check:names: this check was in package\.json/);
 });
 
+test('F-173-T54: the limit of a step may fall; raised, taken away or made no number, it is refused', () => {
+  const at = (stepHours) => side({ rules: { stepHours } });
+  const limit = (n) => at({ limit: n, measure: 'What the queues finish.' });
+  assert.deepEqual(looser(side(), limit(3)), []);
+  assert.deepEqual(looser(limit(3), limit(2)), []);
+  for (const now of [limit(100), limit('3'), at(undefined), side()])
+    assert.match(looser(limit(3), now).join(), /^rules\.stepHours\.limit: was 3/);
+});
+
 test('F-173-T02: a rule that had a check does not become a matter of judgement', () => {
   assert.match(looser(side(), side({}, undefined, { a1: { by: 'judgement', who: 'the owner' } }))[0], /^rule a1/);
   assert.deepEqual(looser(side(), side({}, undefined, {})), [], 'a rule that is gone is not weaker');
