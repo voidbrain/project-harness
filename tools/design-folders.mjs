@@ -5,7 +5,7 @@
 export const DESIGN = [
   {
     name: 'design-folders',
-    asks: ['32a35a67'],
+    asks: ['5e29cb3e'],
     find: (here) => {
       const found = here
         .is('A', /^docs\/design\/(?!(?:README|index)\.\w+$)[^/]+$/i)

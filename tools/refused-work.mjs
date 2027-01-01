@@ -42,17 +42,20 @@ export function refusedWork(root, o, date) {
   const name = `${date}-${check.replace(/[^a-z0-9]+/g, '-')}-${hash}.json`;
   const folder = join(root, FOLDER);
   if (existsSync(join(folder, name))) throw Error(`${FOLDER}/${name} already says this`);
-  const before = (existsSync(folder) ? readdirSync(folder) : [])
+  const earlier = (existsSync(folder) ? readdirSync(folder) : [])
     .filter((f) => f.endsWith('.json'))
-    .filter((f) => {
-      const d = read(join(folder, f));
-      return d?.check && typeof d.rule === 'string' && same(d, entry);
-    });
+    .map((f) => ({ path: `${FOLDER}/${f}`, data: read(join(folder, f)) }));
+  const whole = (d) => typeof d?.check === 'string' && typeof d.rule === 'string';
+  const damaged = earlier.filter((e) => !whole(e.data)).map((e) => e.path);
+  const before = earlier.filter((e) => whole(e.data) && same(e.data, entry)).map((e) => e.path);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), JSON.stringify(data, null, 2) + '\n');
   const file = `${FOLDER}/${name}`;
   const again = before.length
-    ? `\nThe same check with the same rule was refused before (${before.map((f) => `${FOLDER}/${f}`).join(', ')}): a finding of the harness; bring ${file} to the harness.`
+    ? `\nThe same check with the same rule was refused before (${before.join(', ')}): a finding of the harness; bring ${file} to the harness.`
     : '';
-  return { file, say: `Wrote ${file}.${again}` };
+  const unread = damaged.length
+    ? `\n${damaged.join(', ')}: cannot be read, so not compared with this one: repair it, or take it back from git.`
+    : '';
+  return { file, say: `Wrote ${file}.${again}${unread}` };
 }

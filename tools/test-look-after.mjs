@@ -79,7 +79,7 @@ test('each way to write a job is read, and the job is named', (t) => {
   for (const [what, text] of [
     ['a comment behind the name', job('npm test').replace('unit:', 'unit: # the small ones')],
     ['a quoted name', job('npm test').replace('unit:', '"unit":')],
-    ['four spaces', job('npm test').replace(/^( +)/gm, '$1$1')],
+    ['four spaces', job('npm test').replace(/^ +/gm, (s) => ' '.repeat(s.length < 8 ? s.length * 2 : 14))],
     ['a list that is not moved in', job('npm test').replace(/^ {6}( *)/gm, '    $1')],
     ['a run first', 'jobs:\n  unit:\n    steps:\n      - run: npm test\n'],
     ['Windows line ends', job('npm test').replaceAll('\n', '\r\n')],
@@ -124,6 +124,7 @@ test('a form that is not read is said, never passed', (t) => {
     ['steps from elsewhere', 'jobs:\n  unit:\n    steps: *all\n'],
     ['a job from elsewhere', 'jobs:\n  unit:\n    <<: *all\n'],
     ['no jobs', 'name: CI\n'],
+    ['a field moved in too far', 'jobs:\n  unit:\n    steps:\n      - name: It\n          run: npm test\n'],
     ['tabs', 'jobs:\n\tunit:\n\t\tsteps:\n\t\t\t- run: npm test\n'],
   ])
     assert.match(look(t, text).problems.join(), /ci\.yml.*cannot be read/, what);

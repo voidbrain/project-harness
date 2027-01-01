@@ -3485,12 +3485,12 @@
       "rest": "whether right work that was refused is written down",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "ac2526ac": {
+    "2755c348": {
       "rule": "- A question to the owner never stands only in a step's dated line, open or fini",
       "by": "check",
       "check": "tools/work-items.mjs"
     },
-    "32a35a67": {
+    "5e29cb3e": {
       "rule": "- **Where a design page stands:** in the folder of its subject, never loose in `docs/de",
       "by": "check",
       "check": "tools/check-instructions.mjs"

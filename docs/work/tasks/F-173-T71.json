@@ -14,7 +14,8 @@
     "The command is part of core/tools/new.mjs or a file it calls; core/tools/refused-work.mjs holds the logic",
     "The independent reading is NERV's own review of the pull request, or the coordinator's reader: a job builds everything, leaves the step implemented and does not wait for it",
     "2026-12-31, Built on branch coding/job-f-173-t71-82a24c8c: the command, its test and rule-review.md; the independent reading is NERV's review of the pull request.",
-    "2027-01-01, joined in 18.9.0 and mended: a route of the program in the reason is no path outside the repository, and a path that starts above it is. An independent reading is still to be done. Left: CI"
+    "2027-01-01, joined in 18.9.0 and mended: a route of the program in the reason is no path outside the repository, and a path that starts above it is. An independent reading is still to be done. Left: CI",
+    "2027-01-01, after a reading of pull request 854 by somebody who did not build it: an earlier file that cannot be read is named. Test: tools/test-refused-work.mjs, committed failing first. The new head is still to be read. Left: CI"
   ],
   "dependsOn": [],
   "resources": [

@@ -10,15 +10,75 @@ const OPTION = /(?<![\w-])--[a-z][\w-]*/g;
 // what has options of its own: a program, and of TypeScript only one that stands with the tools
 const PROGRAM = /\.(?:[cm]?js|py|sh)$|(?:^|\/)(?:tools|scripts)\/.+\.[cm]?ts$/;
 const TEST = /(?:^|\/)test-[^/]*$|\.(?:test|spec)\.[^/]*$/;
-// not the tool's own: a comment; a command line of another program in a string; the arguments of a call, or a list, whose
-// first word is no option (`git('log', '--x')`, `['status', '--x']`); a colour or size of a page
+// one piece of a program at a time, so that a `/*` in a string or behind `//` opens no comment: a comment, a string, a
+// pattern (only where a value may begin), a brace, a backtick, or any other character
+const PIECE =
+  /\/\*[\s\S]*?(?:\*\/|$)|\/\/.*|(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1?|(?<=(?:^|[([{},;=:!&|?+*%~^<>-]|\b(?:return|typeof|case|in|of|do|else))\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+\/[a-z]*|[\s\S]/gy;
+const HASH = /(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1?|(?<=^|\s)#.*/gm;
+/** The text of a program without its comments. */
+function uncommented(text, file) {
+  if (/\.(?:py|sh)$/.test(file)) return text.replace(HASH, (s) => (s[0] === '#' ? '' : s));
+  let out = '';
+  // the templates that are open around this place, each with the braces that are open in its `${…}`
+  const open = [];
+  for (let at = /^#!.*/.exec(text)?.[0].length ?? 0; at < text.length;) {
+    if (open.at(-1) === 0) {
+      const words = /(?:\\[\s\S]|(?!\$\{)[^\\`])*(?:`|\$\{|$)/y;
+      words.lastIndex = at;
+      const [part] = words.exec(text) ?? [text.slice(at)];
+      if (part.endsWith('${')) open[open.length - 1] = 1;
+      else open.pop();
+      out += part;
+      at += part.length;
+      continue;
+    }
+    PIECE.lastIndex = at;
+    const [piece] = PIECE.exec(text);
+    if (piece === '`') open.push(0);
+    else if (open.length && piece === '{') open[open.length - 1]++;
+    else if (open.length && piece === '}') open[open.length - 1]--;
+    out += /^\/[*/]/.test(piece) ? ' ' : piece;
+    at += piece.length;
+  }
+  return out;
+}
+// options a tool declares without their dashes: a list handed to options(…), a word handed to flag(…), option(…), arg(…)
+// or opt(…), and the names in the options of parseArgs. A list built elsewhere is not seen
+const LISTED = /\boptions\((?:[^()'"`;]|\[[^\]'"`]*\])*,\s*\[([^\]]*)\]/g;
+const ASKED = /\b(?:flag|option|arg|opt)\(\s*(['"`])([a-z][\w-]*)\1/g;
+/** The names of an object's own fields, from the text after its opening brace. */
+function fields(text) {
+  const names = [];
+  let depth = 0;
+  for (const m of text.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1(\s*:)?|([\w$]+)(\s*:)?|[{[(]|[}\])]/g)) {
+    if (/^[{[(]$/.test(m[0])) depth++;
+    else if (/^[}\])]$/.test(m[0])) {
+      if (depth-- === 0) break;
+    } else if (depth === 0 && (m[3] || m[5])) names.push(m[2] ?? m[4]);
+  }
+  return names;
+}
+const declared = (text) => [
+  ...[...text.matchAll(LISTED)].flatMap(([, list]) => [...list.matchAll(/(['"`])([a-z][\w-]*)\1/g)].map((m) => m[2])),
+  ...[...text.matchAll(ASKED)].map((m) => m[2]),
+  ...[...text.matchAll(/\bparseArgs\(/g)].flatMap((m) => {
+    const call = text.slice(m.index);
+    const at = /\boptions\s*:\s*\{/.exec(call);
+    return at ? fields(call.slice(at.index + at[0].length)) : [];
+  }),
+];
+// not the tool's own: a command line of another program in a string; the arguments of a call, or a list, whose first
+// word is no option (`git('log', '--x')`, `['status', '--x']`); a colour or size of a page
 const OTHERS = [
-  /\/\*[\s\S]*?\*\/|(?<![:'"`\w])\/\/.*|^\s*#.*/gm,
   /(['"`])(?:git|gh|npm|npx|curl|docker)\s(?:(?!\1)[^\n])*\1/g,
   /[([]\s*(['"`])[\w./:@-]*[\w./:@](?<!--[\w-]*)\1\s*,[^)\]]*[)\]]/g,
   /(?:setProperty|getPropertyValue|removeProperty|var)\([^)]*\)/g,
 ];
-const own = (text) => OTHERS.reduce((t, re) => t.replace(re, ''), text ?? '');
+function own(text, file) {
+  const code = uncommented(text ?? '', file);
+  const names = declared(code).map((name) => `--${name}`);
+  return `${OTHERS.reduce((t, re) => t.replace(re, ''), code)}\n${names.join(' ')}`;
+}
 // node's own options in an npm script
 const RUNNER = /(?<![\w-])--(?:import|test|experimental|env-file|no-warnings|max-old-space-size)[\w-]*/g;
 /** The options that are in one text and not in the other. */
@@ -46,7 +106,7 @@ export const PAGE_FOLLOWS = [
             if (options.length) given.set(`npm run ${name}`, options);
           }
         } else if (PROGRAM.test(file) && !TEST.test(file)) {
-          const options = moved(own(here.was(file)), own(here.read(file)));
+          const options = moved(own(here.was(file), file), own(here.read(file), file));
           if (options.length) given.set(file, options);
         }
       }

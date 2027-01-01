@@ -185,6 +185,7 @@ test('a glob, a web address and a pattern open no comment that hides the options
     '// reads docs/** and no more',
     'const glob = `docs/** of ${name}`;',
     'const line = /^\\/*#/;',
+    'const list = `in ${deep ? `docs/** ${name}` : ""} or //`;',
     'const quote = /["\'`]/;',
   ])
     assert.equal(find(...head(first)).length, 1, first);

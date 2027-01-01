@@ -324,7 +324,7 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "bdc4effb": {
+    "5bc2fd1a": {
       "rule": "- **A check**: the script in `core/tools/` (copied) reading its settings from `.",
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"

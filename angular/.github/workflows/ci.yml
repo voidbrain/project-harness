@@ -232,6 +232,11 @@ jobs:
         if: needs.check.outputs.records_only != 'true' && needs.check.outputs.tree_passed != 'true'
         run: npx playwright test --grep-invert @axe --pass-with-no-tests --workers=1
 
+      # F-174-T19: a browser or a server the tests left, also when they failed.
+      - name: Nothing of the tests is left
+        if: always()
+        run: node tools/nothing-left.mjs .
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

@@ -11,7 +11,8 @@
     "Pull request #768 (F-173-T39) builds a part of both: it reads only dated lines of a finished step, takes ownerKind or ownerLink alone for enough, and any dependsOn for the right one. Left are the open steps, both fields, a step of its own that asks the question, and that the step waits on the thing the line names",
     "Test: tools/test-owner-question.mjs, committed failing first, with invented projects; one example refused and one accepted for each",
     "docs/backlog/human-action.md says it, and an independent reader approves it",
-    "2027-01-01, joined in 18.9.0 and mended, because on the steps of 12 projects it also refused right work: the words of the owner in quotation marks, a question that a later line answers, and a dependsOn in another repository are let through. Test: tools/test-owner-question.mjs. An independent reading is still to be done. Left: CI"
+    "2027-01-01, joined in 18.9.0 and mended, because on the steps of 12 projects it also refused right work: the words of the owner in quotation marks, a question that a later line answers, and a dependsOn in another repository are let through. Test: tools/test-owner-question.mjs. An independent reading is still to be done. Left: CI",
+    "2027-01-01, after a reading of pull request 854 by somebody who did not build it: an answer that was not given, or that is about another matter, settled a question. A later line counts now only when it says that the owner answered and names what was asked. Test: tools/test-owner-question.mjs, committed failing first. The new head is still to be read. Left: CI"
   ],
   "dependsOn": [
     "F-173-T39"

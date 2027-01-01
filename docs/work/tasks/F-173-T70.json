@@ -13,7 +13,8 @@
     "What a check did not read: a file it cannot open or parse, or an empty list of files where the project has some, is a problem it prints, with exit code 1; never silence and never \"ok\". The first count of the checks that do not do so stands in the same list",
     "This step brings the tool, its test and the first counts; it repairs none of the checks it finds",
     "The independent reading is NERV's own review of the pull request, or the coordinator's reader: a job builds everything, leaves the step implemented and does not wait for it",
-    "2027-01-01, joined in 18.9.0 and mended: a refusal counts in each way a test here says it (the first count missed four checks that have such a test), and the tool runs through a linked folder. Counts on 18.9.0: 25 checks, 1 without a refusing test, 6 without one for what they did not read. The tool reads the words of the tests, so it shows that such a test is there, not that it is a good one. An independent reading is still to be done. Left: CI"
+    "2027-01-01, joined in 18.9.0 and mended: a refusal counts in each way a test here says it (the first count missed four checks that have such a test), and the tool runs through a linked folder. Counts on 18.9.0: 25 checks, 1 without a refusing test, 6 without one for what they did not read. The tool reads the words of the tests, so it shows that such a test is there, not that it is a good one. An independent reading is still to be done. Left: CI",
+    "2027-01-01, after a reading of pull request 854 by somebody who did not build it: the count was too low, because a test counted for every tool that its file names. Each test counts for the tools it runs now: 25 checks, 1 without a refusing test, 20 without one for what they did not read. Test: tools/test-checks-proven.mjs, committed failing first. The new head is still to be read. Left: CI"
   ],
   "dependsOn": [],
   "resources": [

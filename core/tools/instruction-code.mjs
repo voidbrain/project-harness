@@ -18,6 +18,9 @@ const NOTE =
 const PLAN = /\b(?:(?:TODO|FIXME|XXX|HACK)\b|(?:[Tt]odo|[Ff]ixme|[Hh]ack)\s*[:(])[\s\S]*/;
 const LATER =
   /^\W*(?:we (?:should|will|must|need to) )?(?:handle|fix|log|report|show|add|implement|improve)\b.*\blater\b[\s\S]*/im;
+// the same of a version that is not there yet: "will be handled in the next version"
+const NEXT =
+  /^.*\b(?:will|(?:is|are) going to|(?:is|are)? ?to) be \w+\b.*\b(?:later|soon|some day|in the future|(?:next|later|future|coming) (?:version|release|milestone|step))\b[\s\S]*/im;
 
 // what goes wrong, what is not there, or what stays as it was: a comment outside the handler may be about the call alone
 const SPEAKS =
@@ -25,7 +28,7 @@ const SPEAKS =
 
 /** Whether comments say what is done with the failure, or why it may be dropped. */
 const givesReason = (comments, outside) => {
-  const said = comments.replace(NOTE, '').replace(PLAN, '').replace(LATER, '');
+  const said = comments.replace(NOTE, '').replace(PLAN, '').replace(LATER, '').replace(NEXT, '');
   return said.match(/\p{L}{2,}/gu)?.length >= REASON && (!outside || SPEAKS.test(said));
 };
 

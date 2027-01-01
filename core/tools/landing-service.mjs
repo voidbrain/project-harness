@@ -109,9 +109,9 @@ const NOTE = /^docs\/work\/notes\/[\w-]+\/[\w-]+\.md$/;
 const TASK = /^docs\/work\/tasks\/[\w-]+\.json$/;
 const PLAN = /^docs\/work\/records\/[\w-]+\.json$/;
 // a quotation, words about the owner, or a decision somebody took: never taken unchecked (an apostrophe in a word is no
-// quotation)
+// quotation). A list of words: one that is not in it is not seen, so a claim in other words passes
 const SAID =
-  /["“”„‟«»‹›「」『』＂]|(?<![\p{L}\p{N}])['‘’‚‛]|['‘’‛](?![\p{L}\p{N}])|owner|human|priority|decid|decision|approv|agree|permission|consent|\b(?:cho(?:se|sen|ice)|accepted|said)\b/iu;
+  /["“”„‟«»‹›「」『』＂]|(?<![\p{L}\p{N}])['‘’‚‛]|['‘’‛](?![\p{L}\p{N}])|owner|human|priority|decid|decision|approv|agree|permission|consent|confirm|authori[sz]|endors|sign(?:ed|s|ing)?[- ]?off|go(?:es|ne)?[- ]?ahead|green[- ]?light|thumbs[- ]?up|lgtm|waive|\b(?:cho(?:se|sen|ice)|accept(?:ed|s|ance)|cleared|clearance|said|says|told|ok|okay(?:ed)?|yes|blessing|permitted|granted)\b/iu;
 const words = (v) => typeof v === 'string' && !SAID.test(v);
 const day = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const number = (v) => Number.isSafeInteger(v) && v > 0;

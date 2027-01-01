@@ -31,14 +31,40 @@ function waitsOn(id, thing, line, tasks) {
 }
 const QUOTED = /"[^"]*"|“[^”]*”/g;
 const TO_OWNER = /\b(?:owner question|question (?:to|for) the owner|ask(?:s|ed|ing)? the owner)\b[^.?!"“]*$/i;
-/** Does a line ask the owner something: a sentence with the owner in it that is a question. The owner's own words, in
- * quotation marks, are none; a quotation that a question to the owner opens is one. */
-const asksOwner = (line) =>
+/** Does a line ask the owner something: the sentences with the owner in them that are a question. The owner's own words,
+ * in quotation marks, are none; a quotation that a question to the owner opens is one. */
+const questions = (line) =>
   line
     .replace(QUOTED, (q, at) => (TO_OWNER.test(line.slice(0, at)) ? q : ' '))
     .split(/(?<=[.?!])\s+/)
-    .some((s) => /\bowner\b/i.test(s) && /\?["”'’)\]]*(?:\s|$)/.test(s));
-const ANSWERED = /\bowner\b.*?\b(?:answer(?:ed|s)|said|says|decided|chose|approved|confirmed)\b/i;
+    .filter((s) => /\bowner\b/i.test(s) && /\?["”'’)\]]*(?:\s|$)/.test(s));
+const DAY = /^\d{4}-\d{2}-\d{2}\b/;
+// an answer the owner gave: nothing before the verb denies it or puts it off, and something other than nothing follows
+const GAVE =
+  /^(.*?\bowner\b.*?)\b(?:answered|said|decided|chose|approved|confirmed)\b(?!\W*(?:nothing|nobody|not yet|no word)\b)/i;
+const NOT_GIVEN =
+  /n['’]t\b|\b(?:not|never|no|nobody|nothing|none|neither|without|yet|until|unless|once|when|if|whether|before|after|as soon as|will|would|should|must|may|might|can|could|wait(?:s|ing)?|what|which)\b/i;
+const NO_MATTER = new Set(
+  'about answer answered question owner does should would could want wants wanted need needs have this that these those with from what which when where whether there then than them they will first also only skipped built missing'.split(
+    ' ',
+  ),
+);
+/** The words of a sentence that say what it is about. */
+const matter = (sentence) =>
+  new Set((sentence.toLowerCase().match(/\p{L}{4,}/gu) ?? []).filter((w) => !NO_MATTER.has(w)));
+/** Is a later line the owner's answer to this question: a sentence that says so, and that names the question's day or
+ * two of the words it is about (one, when it has no more). What the answer means is for the reader. */
+const answers = (line, question, asked) =>
+  line
+    .replace(DAY, '')
+    .split(/(?<=[.?!])\s+/)
+    .some((s) => {
+      const before = GAVE.exec(s)?.[1];
+      if (before === undefined || NOT_GIVEN.test(before) || /\?\s*$/.test(s)) return false;
+      const about = matter(question);
+      const shared = [...matter(s)].filter((w) => about.has(w)).length;
+      return s.includes(asked) || (about.size > 0 && shared >= Math.min(2, about.size));
+    });
 export function finishedStepMistakes(t, ctx = {}) {
   const found = [];
   const lines = (t.acceptance ?? []).filter((a) => /^\d{4}-\d{2}-\d{2}\b/.test(a));
@@ -49,10 +75,10 @@ export function finishedStepMistakes(t, ctx = {}) {
   // F-173-T84: a question to the owner (open steps too) needs both fields, or a step of its own that asks it.
   const asks = (s) => s.effort?.ownerKind && s.ownerLink;
   const askedElsewhere = (ctx.tasks ?? []).some((s) => s.id !== t.id && s.parent === t.parent && asks(s));
-  const settled = (i) => lines.slice(i + 1).some((l) => ANSWERED.test(l) && !asksOwner(l));
-  if (lines.some((l, i) => asksOwner(l) && !settled(i)) && !asks(t) && !askedElsewhere)
+  const settled = (q, i) => lines.slice(i + 1).some((l) => answers(l, q, DAY.exec(lines[i])[0]));
+  if (lines.some((l, i) => questions(l).some((q) => !settled(q, i))) && !asks(t) && !askedElsewhere)
     found.push(
-      `${t.id}: asks the owner a question in prose: give the step effort.ownerKind and ownerLink, or a step of its own`,
+      `${t.id}: asks the owner a question in prose: give the step effort.ownerKind and ownerLink, or a step of its own; when it was answered, a later line "the owner answered: …" that names what was asked, or its day`,
     );
   if (t.status !== 'implemented' && !settledStep) return found;
   const left = LEFT_WORK.test(newest);

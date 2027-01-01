@@ -11,7 +11,8 @@
     "Test committed failing first, with invented projects: one with the look, one without, one without tests",
     "The upgrade page of that version names the line to add. The other projects take it with their next harness version; nothing is planned in their backlogs from here",
     "Read on 2026-12-31: the template's ci.yml does not call the tool; the upgrade page of 18.6.0 only lists it among the copied files",
-    "2027-01-01, joined in 18.9.0 and mended: a look that also runs with !cancelled() or success() || failure() counts, one that runs only with failure() does not. Test: tools/test-rules.mjs, committed failing first. An independent reading is still to be done. Left: CI"
+    "2027-01-01, joined in 18.9.0 and mended: a look that also runs with !cancelled() or success() || failure() counts, one that runs only with failure() does not. Test: tools/test-rules.mjs, committed failing first. An independent reading is still to be done. Left: CI",
+    "2027-01-01, after a reading of pull request 854 by somebody who did not build it: the look was silent on six ways to write a job and on four runners, and took a condition that is never true. The workflow is read field by field now, and a job that cannot be read is refused; the browser tests of the template have the step. Test: tools/test-look-after.mjs, committed failing first. Not seen: tests that a shell script, or a program under a name of its own, starts. The new head is still to be read. Left: CI"
   ],
   "dependsOn": [],
   "resources": [
