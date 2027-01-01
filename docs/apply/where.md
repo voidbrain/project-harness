@@ -21,7 +21,7 @@ Citations such as APPLY.md, "Project overrides" resolve here: each former headin
 | 3. Write the files: CI | [write-ci.md](write-ci.md) |
 | 3. Write the files: Impact map | [write-ci.md](write-ci.md) |
 | 3. Write the files: Coverage | [write-ci.md](write-ci.md) |
-| 3. Write the files: Push guard | [write-ci.md](write-ci.md) |
+| 3. Write the files: Push guard | [guard.md](guard.md) |
 | 3. Write the files: .claude/agents/ | [write-ci.md](write-ci.md) |
 | 3. Write the files: .gitattributes | [write-ci.md](write-ci.md) |
 | 3. Write the files: .gitignore | [write-ci.md](write-ci.md) |

@@ -67,7 +67,8 @@ const run = (dir, tool, args = [], extra = {}) => {
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 };
 const conventionsTool = (dir) => {
-  for (const f of ['check-conventions.mjs', 'convention-imports.mjs', 'library-styles.mjs', 'literal-colours.mjs'])
+  const all = ['check-conventions', 'convention-imports', 'hand-built', 'library-styles', 'literal-colours'];
+  for (const f of all.map((name) => `${name}.mjs`))
     cpSync(fileURLToPath(new URL(`../angular/tools/${f}`, import.meta.url)), join(dir, 'tools', f));
 };
 const commitAll = (dir, message) => {

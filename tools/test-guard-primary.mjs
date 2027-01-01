@@ -433,3 +433,20 @@ test('F-173-T43: words of a command, without its redirections and its comment', 
   ])
     assert.deepEqual(read(line), is, line);
 });
+
+test('F-173-T29: an edit and a commit in the shared main folder are seen in a notebook, a variable and behind a lock', (t) => {
+  const { dir, lane, call } = shared(t);
+  write(dir, { '.harness.json': '{}' });
+  for (const command of [
+    `P="${dir}"; git -C "$P" commit -m x`,
+    `P='${dir}'; cd "$P" && git commit -m x`,
+    `cd "${lane}" && lockf /tmp/l git -C "${dir}" commit -m x`,
+  ])
+    assert.match(call(command, lane).out, /HARNESS_GUARD_ALLOW=primary-edit/, command);
+  for (const command of [`P="${lane}"; git -C "$P" commit -m x`, `P="${dir}"; git -C "$P" status`])
+    assert.equal(call(command, lane).code, 0, command);
+  const note = (notebook_path) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'NotebookEdit', cwd: lane, tool_input: { notebook_path } }));
+  assert.match(note(join(dir, 'web/beds.ipynb')).out, /HARNESS_GUARD_ALLOW=primary-edit/);
+  assert.equal(note(join(lane, 'beds.ipynb')).code, 0);
+});

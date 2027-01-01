@@ -65,7 +65,7 @@ test('F-166-T01: a session in Claude Code without the guard, or with half of it,
   const off = (...files) => hooksOff(files, works);
   const both = {
     hooks: {
-      PreToolUse: hook('node "$d/tools/guard.mjs" claude', 'Bash|Edit|MultiEdit|Write|Agent|Task'),
+      PreToolUse: hook('node "$d/tools/guard.mjs" claude', 'Bash|Edit|MultiEdit|Write|NotebookEdit|Agent|Task'),
       SessionEnd: hook('node "$d/tools/left-processes.mjs" --session-end'),
     },
   };
@@ -78,6 +78,8 @@ test('F-166-T01: a session in Claude Code without the guard, or with half of it,
   assert.equal(off({}).length, 2);
   assert.equal(off({ ...both, disableAllHooks: true }).length, 2);
   assert.match(off({ hooks: { ...both.hooks, PreToolUse: hook('node tools/guard.mjs claude', 'Bash') } })[0], /Edit/);
+  const old = hook('node tools/guard.mjs claude', 'Bash|Edit|MultiEdit|Write|Agent|Task');
+  assert.match(off({ hooks: { ...both.hooks, PreToolUse: old } })[0] ?? '', /before: NotebookEdit/);
   assert.equal(
     off({ hooks: { ...both.hooks, PreToolUse: hook('echo guard.mjs claude') } }).length,
     1,

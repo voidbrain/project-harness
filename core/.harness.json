@@ -50,6 +50,7 @@
     "docs/agents/audit.md": "core/docs/agents/audit.md",
     "tools/archive-recap.mjs": "core/tools/archive-recap.mjs",
     "tools/guard.mjs": "core/tools/guard.mjs",
+    "tools/out-of-sight.mjs": "core/tools/out-of-sight.mjs",
     "tools/shell-words.mjs": "core/tools/shell-words.mjs",
     "tools/own-notes.mjs": "core/tools/own-notes.mjs",
     "tools/inside-only.mjs": "core/tools/inside-only.mjs",

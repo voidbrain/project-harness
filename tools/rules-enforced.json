@@ -1,5 +1,5 @@
 {
-  "version": "18.9.0",
+  "version": "18.10.0",
   "open": 0,
   "safety": [
     "c0b32c36",
@@ -2276,7 +2276,7 @@
       "by": "check",
       "check": "tools/check-conventions.mjs"
     },
-    "5ada23cd": {
+    "0457805c": {
       "rule": "- Reuse the shared UI library: `conventions.uiRoles` in `.harness.json` names th",
       "by": "check",
       "check": "tools/check-conventions.mjs"

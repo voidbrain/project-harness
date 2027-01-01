@@ -23,7 +23,7 @@ function home(t) {
     'Shop/docs/archive/backlog-2026.md': '# Closed\n\n### B-001\n\nDone.\n',
     'bricks/.harness.json': '{}',
   });
-  for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs', 'own-notes.mjs', 'inside-only.mjs'])
+  for (const f of ['guard.mjs', 'shell-words.mjs', 'heavy.mjs', 'out-of-sight.mjs', 'own-notes.mjs', 'inside-only.mjs'])
     cpSync(join(core, f), join(shop, 'tools', f));
   const say = (tool_name, tool_input, extra = {}, cwd = shop) =>
     guard(shop, ['claude'], JSON.stringify({ tool_name, tool_input, cwd }), { ...env, HOME: dir, ...extra });
