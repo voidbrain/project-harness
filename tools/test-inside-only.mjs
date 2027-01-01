@@ -267,6 +267,22 @@ test('F-174-T07: a path that opens the folder above all projects is refused and 
   }
 });
 
+test('F-174-T07: the help for a wrong value never advises the folder that is refused', (t) => {
+  const { dir, save } = home(t, { guard: { repositories: 5 } });
+  const r = save(join(dir, 'Elsewhere/a.md'));
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /such as \["\.\.\/Other"\]/);
+  assert.doesNotMatch(r.out, /\["\.\."\]/);
+});
+
+test('F-174-T07: a path from the home folder is the word of this computer, the same from every working copy', (t) => {
+  const { dir, shop, lane, saveFrom } = withWorktree(t, { guard: { repositories: ['~/Projects'] } });
+  for (const root of [shop, lane]) {
+    assert.equal(saveFrom(root, join(dir, 'Projects/Other/a.md')).code, 0, root);
+    assert.equal(saveFrom(root, join(dir, 'Elsewhere/a.md')).code, 2, root);
+  }
+});
+
 test('on a Mac an answer that points to a file in /tmp is stopped, also when a repository stands there', mac, (t) => {
   const there = realpathSync(mkdtempSync('/tmp/harness-invented-'));
   t.after(() => rmSync(there, { recursive: true, force: true }));
