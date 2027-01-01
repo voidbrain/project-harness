@@ -292,7 +292,7 @@
       "by": "check",
       "check": "tools/other-day.mjs"
     },
-    "343f9540": {
+    "7c5f8218": {
       "rule": "The command is `otherDay.command` in `.harness.json` (a project that runs its un",
       "by": "judgement",
       "who": "the independent reviewer of the pull request that adds the setting or the weekly finding"

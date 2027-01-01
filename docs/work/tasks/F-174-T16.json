@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "The weekly run on another day has a place for a setup step",
   "goal": "A project whose unit tests need more than the Node packages runs them in other-day.yml without a workaround",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A setting beside otherDay.command names what runs first, such as the install of the locked Python packages; other-day.yml stays the same file in every project",
     "The setup runs on the ordinary clock; only the tests run on the other day",
@@ -33,10 +33,15 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
     "reviewed": "2026-12-31",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 861,
+      "note": "opened by NERV from coding/f-174-t16-b7f55460"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]
