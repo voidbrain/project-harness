@@ -130,6 +130,22 @@ test('a quoted key and a time zone beside the schedule are read', () => {
   assert.equal(unreadSchedule(zone), false);
 });
 
+test('a schedule in a form that is not read is said, never passed over (F-174-T13)', () => {
+  const now = new Date('2026-10-30T00:00Z');
+  const on = (entry) => `on:\n  schedule:\n${entry}\njobs:\n  a:\n    steps:\n      - run: |\n          cron: no\n`;
+  for (const entry of [
+    "    - cron: '0 4 * * 1'\n      timezone: 'Garden/Shed'",
+    "    - { cron: '0 4 * * 1' }",
+    "    - cron: '0 4 * * 1'\n    - { cron: '0 5 * * 1' }",
+  ]) {
+    assert.equal(unreadSchedule(on(entry)), true, entry);
+    assert.equal(lastAsked(on(entry), now), null, entry);
+  }
+  const zoneFirst = on("    - timezone: 'Asia/Tokyo'\n      cron: '0 4 * * 1'");
+  assert.equal(unreadSchedule(zoneFirst), false);
+  assert.equal(lastAsked(zoneFirst, now)?.toISOString().slice(0, 16), '2026-10-25T19:00');
+});
+
 test('a main workflow is late by its own schedule', (t) => {
   const { dir, run } = project(
     t,

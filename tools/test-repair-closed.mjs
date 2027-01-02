@@ -61,6 +61,20 @@ test('words of the product, such as "not yet due", do not refuse a true proof', 
     assert.equal(said(t, closed(say({ 'Proof seen': `2026-01-05, ${words}.` }))), '', words);
 });
 
+test('what is not there yet is no proof, in any words (F-174-T13)', (t) => {
+  for (const words of [
+    'not yet on the live page',
+    'not yet live in the shop',
+    'not yet deployed to the shop',
+    'not yet visible',
+  ])
+    assert.match(
+      said(t, closed(say({ 'Proof seen': `2026-01-05, the basket of two is ${words}.` }))),
+      /Proof seen: needs .*yet/,
+      words,
+    );
+});
+
 test('each line needs what it asks', (t) => {
   for (const [over, wrong] of [
     [{ 'Proof seen': null }, /Proof seen: line missing/],
