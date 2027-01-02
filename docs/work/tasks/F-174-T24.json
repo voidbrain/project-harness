@@ -10,7 +10,7 @@
     "Words under four letters count too when a question and an answer are compared (\"red\", \"key\")",
     "\"The owner said that the blue or red button is still open\" settles no question about the button",
     "Test: tools/test-owner-question.mjs, committed failing first",
-    "2027-01-02, joined in 18.12.0 (#881). Mended while joining, with a test first: small words that any sentence has (one, all, may, see) had begun to count, so two of them made an answer. Test: tools/test-owner-question.mjs"
+    "2027-01-02, joined in 18.12.0 (#881). Mended after a second reading, with a test first: words of three letters count only where the question has no longer one, and then all of them must be named; an answer about another matter that shares two short words settles nothing. Test: tools/test-owner-question.mjs"
   ],
   "dependsOn": [],
   "resources": [

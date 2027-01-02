@@ -10,7 +10,7 @@
     "core/tools/instruction-code.mjs: \"the upload will be retried later\" and \"the cache is gone and will be rebuilt later\" are taken as reasons; \"will be handled in the next version\" stays refused",
     "The time to read a comment no longer grows with the square of its length (the pattern for a plan of a next version)",
     "Test: tools/test-lost-errors.mjs, committed failing first, with both sentences and a long comment",
-    "2027-01-02, joined in 18.12.0 (#881). Mended while joining, with a test first: \"errors will be handled later\" had become a reason, and so had a plan that begins with a capital letter. Test: tools/test-lost-errors.mjs"
+    "2027-01-02, joined in 18.12.0 (#881). Taken back after a second reading: of what happens \"later\", only \"will be retried later\" is a reason; \"will be rebuilt later\", like any other work, is a plan, as before. Test: tools/test-lost-errors.mjs"
   ],
   "dependsOn": [],
   "resources": [
