@@ -261,16 +261,25 @@ const valueOf = (fields, name) => {
   return block ? more : unquoted(`${field.value} ${more}`);
 };
 const ANCHOR = /^( *(?:- +)*(?:["']?[\w-]+["']?\s*:\s+)?)&[\w-]+(?:\s+|$)/;
-/** Whether a job runs only on Windows: its labels, or a matrix of systems that are all Windows. */
+/** Whether a job runs only on Windows: its labels, or the list of its matrix that it runs on, when every system there is
+ * one. A group, a choice and anything else that is worked out may be another system. */
 function onWindows(job) {
   const on = valueOf(job, 'runs-on');
-  if (!/matrix\./.test(on)) return /(?:^|[\s,[])windows/i.test(on);
-  const field = job.find((f) => f.name === 'strategy');
-  const text = field ? field.lines.map(bare).join('\n') : '';
-  const list = /\bos:\s*(?:\[([^\]]*)\]|((?:\s*\n\s*- [^\n]*)+))/.exec(text);
-  const systems = (list?.[1] ?? list?.[2] ?? '').split(/[,\n]/).map((s) => s.replace(/^\s*-?\s*|["'\s]+$/g, ''));
-  const named = systems.filter(Boolean);
-  return named.length > 0 && named.every((s) => /^windows/i.test(s));
+  const key = /^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$/.exec(on)?.[1];
+  if (!key) return !/[{$]/.test(on) && /(?:^|[\s,[])windows/i.test(on);
+  const text = (job.find((f) => f.name === 'strategy')?.lines ?? []).map(bare).join('\n');
+  // each place that gives the key a value, also below "include"
+  const places = [
+    ...text.matchAll(new RegExp(`(?:^|[\\s{,])${key}:[ \\t]*(\\[[^\\]]*\\]|[^\\n]+|(?:\\n\\s*- [^\\n]*)+)`, 'g')),
+  ];
+  const systems = places.flatMap(([, list]) =>
+    list
+      .replace(/^\[|\]$/g, '')
+      .split(/[,\n]/)
+      .map((v) => v.replace(/^\s*(?:- )?\s*["']?|["'\s]+$/g, ''))
+      .filter(Boolean),
+  );
+  return systems.length > 0 && systems.every((v) => /^windows/i.test(v));
 }
 /** The jobs of a workflow: { name, uses, windows, steps }, `steps` null when they cannot be read; or null. */
 function jobsOf(text) {
@@ -317,6 +326,8 @@ const commandsOf = (run) =>
     .map((c) => c.trim().replace(BEFORE, '').replace(/^["']/, ''))
     .filter(Boolean);
 const BUILT_IN = /^(?:ci|install|i|add|audit|pack|publish|prune|rebuild|update|uninstall|remove|link|outdated|dedupe)$/;
+// yarn runs the script of that name for these
+const NOT_YARN = /^(?:ci|i|prune|rebuild|update|uninstall)$/;
 /** Whether a command line runs tests, also through the scripts of package.json that it names. */
 function runsTests(run, scripts, seen = new Set()) {
   return commandsOf(run).some((command) => {
@@ -324,7 +335,7 @@ function runsTests(run, scripts, seen = new Set()) {
     const [, ran, called] =
       /^(?:npm|pnpm|yarn|bun)(?: -\S+)* (run(?:-script)? (?:-\S+ )*)?([\w:.-]+)/.exec(command) ?? [];
     // a command of the program itself (npm ci) is not a script of that name
-    if (!ran && BUILT_IN.test(called ?? '')) return false;
+    if (!ran && BUILT_IN.test(called ?? '') && !(command.startsWith('yarn') && NOT_YARN.test(called))) return false;
     const names = [called, ...command.split(/\s+/).filter((w) => w.includes(':'))];
     return names.some((name) => {
       if (!name || seen.has(name) || typeof scripts[name] !== 'string') return false;
