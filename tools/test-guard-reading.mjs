@@ -255,7 +255,7 @@ test('B-240: a line with many names or many words is read without delay', async 
   const names = Array.from({ length: 10000 }, (_, i) => `N${i}=x`).join('; ');
   for (const line of [`${names}; npm test`, `echo ${'do '.repeat(20000)}; npm test`]) {
     const from = process.cpuUsage();
-    assert.ok(readings(line).length > 0);
+    assert.ok(readings(line).size > 0);
     const { user, system } = process.cpuUsage(from);
     assert.ok((user + system) / 1e6 < 3, `${line.slice(0, 20)}: ${(user + system) / 1e6} s`);
   }

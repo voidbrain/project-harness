@@ -264,7 +264,8 @@ function unread(command) {
 }
 /** A line with each variable that it sets itself written out where it is used; any other stays as it is. */
 export function spelled(line) {
-  const known = new Map();
+  const known = new Map(),
+    most = line.length + GROWTH;
   let out = '',
     quote = '';
   for (let i = 0; i < line.length; i++) {
@@ -275,8 +276,13 @@ export function spelled(line) {
       if (set) {
         for (const [, name, value] of set.matchAll(/(\w+)=("[^"]*"|'[^']*'|[^\s;&|()<>"'`]*)/g)) {
           const plain = value.replace(/^["']|["']$/g, '');
-          const said = value.startsWith("'") ? plain : plain.replace(/\$\{?(\w+)\}?/g, (all, n) => known.get(n) ?? all);
-          if (said.length > LONGEST || /["'`]|\\[\s\\$]|\$\(/.test(said)) known.delete(name);
+          let size = plain.length;
+          const put = (all, n) => {
+            const text = known.get(n) ?? all;
+            return (size += text.length) > most ? '' : text;
+          };
+          const said = value.startsWith("'") ? plain : plain.replace(/\$\{?(\w+)\}?/g, put);
+          if (size > most || /["'`]|\\[\s\\$]|\$\(/.test(said)) known.delete(name);
           else known.set(name, said);
         }
         out += set;
@@ -303,8 +309,9 @@ export function spelled(line) {
 
 // the `$` of a name this line does not set, inside a value
 const VARIABLE = '\u0001';
-// a longer value is not written out, and a longer line is not read this way: a value may hold itself twice, and again
-const LONGEST = 4000;
+// how much longer than its line a value may grow before it is not written out: it may hold itself twice, and again. A
+// value that only stands in the line is never too long.
+const GROWTH = 4000;
 const USE = /^\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/;
 const ANSI = /^\$'((?:\\[\s\S]|[^'\\])*)'/;
 const ansi = (text) => text.replace(/\\([\s\S])/g, (_, c) => (/[nrt]/.test(c) ? ' ' : c));
@@ -313,10 +320,11 @@ function valueAt(line, from, known) {
   let value = '',
     i = from,
     sure = true;
+  const most = line.length + GROWTH;
   const use = () => {
     const m = USE.exec(line.slice(i, i + 200));
     if (!m) return false;
-    value += known.get(m[1] ?? m[2]) ?? VARIABLE + m[0].slice(1);
+    if (value.length <= most) value += known.get(m[1] ?? m[2]) ?? VARIABLE + m[0].slice(1);
     i += m[0].length;
     return true;
   };
@@ -351,7 +359,7 @@ function valueAt(line, from, known) {
       i++;
     }
   }
-  return { value: sure && value.length <= LONGEST ? value : undefined, end: i };
+  return { value: sure && value.length <= most ? value : undefined, end: i };
 }
 /** The assignments that stand alone at `from` and hold for what comes after them: { names: [name, value][], end }; null
  * when there are none. A value that holds a command is left for the reading of that command. */
@@ -361,13 +369,14 @@ function assigned(line, from, known) {
   const word = /(?:(?:export|declare|typeset|local|readonly)[ \t]+(?:-\w+[ \t]+)*)?/y;
   word.lastIndex = from;
   let i = from + word.exec(line)[0].length;
-  const now = new Map(known);
+  const own = new Map(),
+    now = { get: (name) => (own.has(name) ? own.get(name) : known.get(name)) };
   for (let m; (m = /^(\w+)(\+?)=/.exec(line.slice(i, i + 200)));) {
     const said = valueAt(line, i + m[0].length, now);
     if (!said) return null;
     const value = m[2] && said.value !== undefined ? (now.get(m[1]) ?? VARIABLE + m[1]) + said.value : said.value;
     names.push([m[1], value]);
-    now.set(m[1], value);
+    own.set(m[1], value);
     end = said.end;
     for (i = end; /[ \t]/.test(line[i] ?? '');) i++;
   }
@@ -383,7 +392,12 @@ export function filled(line) {
   let out = '',
     quote = '',
     heredocs = [];
+  const begins = new Map();
   const starts = (i) => {
+    if (!begins.has(i)) begins.set(i, startsAt(i));
+    return begins.get(i);
+  };
+  const startsAt = (i) => {
     let to = i;
     while (to > 0 && /[^\S\n]/.test(line[to - 1])) to--;
     if (to === 0) return true;
@@ -398,7 +412,7 @@ export function filled(line) {
   const body = (text) =>
     text.replace(/\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/g, (all, a, b) => plain(known.get(a ?? b) ?? all));
   for (let i = 0; i < line.length; i++) {
-    if (out.length > line.length + 100 * LONGEST) throw Error('the line grows too long with its variables');
+    if (out.length > 10 * line.length + 100 * GROWTH) throw Error('the line grows too long with its variables');
     const c = line[i];
     if (!quote && /[\w!]/.test(c) && !/[\w!]/.test(line[i - 1] ?? '') && starts(i)) {
       const set = assigned(line, i, known);
