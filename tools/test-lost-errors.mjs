@@ -71,6 +71,10 @@ for (const [what, code] of [
     'try {\n  save();\n} catch {\n  // this is going to be reported in a later release\n}\n',
   ],
   ['a plan for some day', 'try {\n  save();\n} catch {\n  // to be shown to the user in the future\n}\n'],
+  // F-174-T22: what will be handled, shown or repaired later is a plan, whatever letter it begins with
+  ['a plan that begins with a capital', 'try {\n  save();\n} catch {\n  // Will be handled in the next version\n}\n'],
+  ['a plan to handle it later', `// errors here will be handled later\n${DROP}\n`],
+  ['a plan to show it later', `// the failure is going to be shown to the user later\n${DROP}\n`],
   ['a plan behind a note', `// eslint-disable-next-line no-empty -- TODO show the error to the user\n${DROP}\n`],
   ['a sentence above it that says what is done', `// load the newest prices from the server\n${DROP}\n`],
   ['a sentence beside it that says what is done', `${DROP} // load the newest prices from the server\n`],
