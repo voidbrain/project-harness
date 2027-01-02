@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-174-T32",
+  "parent": "F-174",
+  "title": "Only a note that says a record stays open keeps it open, not prose that holds the words",
+  "goal": "A record whose last step is done is closed, or somebody said on purpose that it stays open",
+  "status": "planned",
+  "acceptance": [
+    "Found by the independent reading of 18.11.0: saysOpen in tools/finished-steps.mjs takes any sentence with \"stays open\" when the text also holds a word such as owner or test, so a description of the program passes as the note",
+    "The note has a form of its own that prose does not meet by chance, such as a line that begins with \"Stays open:\" and names whom or what it waits for; the message gives that line to copy",
+    "Notes that were right until now stay right: those on main in every project are read once, with the numbers written here",
+    "Failing test first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/finished-steps.mjs",
+    "tools/finished-steps.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 878,
+      "note": "planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

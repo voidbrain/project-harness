@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-174-T30",
+  "parent": "F-174",
+  "title": "The weekly run on another day moves the clock of every process, and names what failed",
+  "goal": "A finding of the weekly run is a mistake in a test or in the program, and its name is in the log",
+  "status": "planned",
+  "acceptance": [
+    "Seen on 2027-01-02 in the first run in NERV: 83 of 10,176 tests failed, 3 of them for the time zone. Most others failed because the clock of tools/other-day.mjs is loaded through NODE_OPTIONS, and a program that starts its own processes with a short list of settings does not pass it on: its halves were 28 days apart",
+    "On a GitHub runner, which is thrown away after the job, the machine's own clock is moved, after the setup; so every process has the same time. On a person's machine the clock is never touched: there the run says that processes started without NODE_OPTIONS keep today's date",
+    "The log names every failed test, or the whole output is kept as an artifact of the run; today only the last 60 lines are left, which held no name",
+    "A setup names the system it is for: NERV's installs Linux packages with sudo, and the same command on a Mac stops before any test",
+    "Tests in tools/test-other-day.mjs, committed failing first: a program that starts a child with an empty environment sees one date in both"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/other-day.mjs",
+    "core/.github/workflows/other-day.yml",
+    "tools/test-other-day.mjs",
+    "docs/apply/upgrades"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 878,
+      "note": "planned"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}
