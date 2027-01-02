@@ -181,7 +181,7 @@
     "core/.github/dependabot.yml": "f4869afe01e76943",
     "core/.github/workflows/backlog-views.yml": "d5d2bb1cf7241de1",
     "core/.github/workflows/maintenance.yml": "9a8270a5bf6df10c",
-    "core/.github/workflows/other-day.yml": "ba2255fe6122163e",
+    "core/.github/workflows/other-day.yml": "93bdef8c5f0f8820",
     "core/docs/agents/architecture-review.md": "fc87eb0c091f7391",
     "core/docs/agents/audit-findings.md": "bde0696c8e8c4ee4",
     "core/docs/agents/audit-outputs.md": "665171cdd5cc672d",
@@ -269,7 +269,7 @@
     "core/tools/merge-when-green.mjs": "dc1c5ff9ea073ef7",
     "core/tools/new.mjs": "feb374188887ffcc",
     "core/tools/nothing-left.mjs": "d2c4c5f8f8cbe6d2",
-    "core/tools/other-day.mjs": "fa4b8a50c1ae6a21",
+    "core/tools/other-day.mjs": "7022ba369beb4142",
     "core/tools/out-of-sight.mjs": "0efaefee82ac5d22",
     "core/tools/overlap.mjs": "b2d01fd18b197b57",
     "core/tools/own-notes.mjs": "e711f9f331072516",
@@ -298,6 +298,6 @@
   "pinned": {
     "core/.github/workflows/backlog-views.yml": "3cf1410ef06e862a",
     "core/.github/workflows/maintenance.yml": "aa8eee8f89485be9",
-    "core/.github/workflows/other-day.yml": "8ca619fab9682663"
+    "core/.github/workflows/other-day.yml": "b05e9d1bd890e0e3"
   }
 }
