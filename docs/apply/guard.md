@@ -12,4 +12,4 @@ The owner adds or changes that hook in the settings of Claude Code by their own 
 
 A watcher, or a build with a server behind it, has no turn in the line: it would hold the one place and be ended after 30 minutes. Build once, or let the person start the watcher in their own terminal.
 
-Other agents and plain git rely on the hook. After the owner approves one such operation, it runs with `HARNESS_GUARD_ALLOW=<rule>` (`default-branch`, `force-push`, `archive`, `agent-brief`, `pr-update`, `manual-merge`, `primary-install`, `inside-only`; the adapter also reads it written before the command). `check:freshness` reports an adopted guard that is not installed in the clone.
+Other agents and plain git rely on the hook. After the owner approves one such operation, it runs with `HARNESS_GUARD_ALLOW=<rule>` (`default-branch`, `force-push`, `archive`, `agent-brief`, `pr-update`, `manual-merge`, `primary-install`, `inside-only`, `unread-line`; the adapter also reads it written before the command). `check:freshness` reports an adopted guard that is not installed in the clone.

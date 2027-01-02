@@ -414,14 +414,14 @@ export function filled(line) {
     return Boolean(key) && starts(to - key[1].length);
   };
   const plain = (value) => value.replaceAll(VARIABLE, '$');
-  const body = (text) => {
-    let size = text.length;
-    return text.replace(/\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/g, (all, a, b) => {
+  // what the rows of all heredocs grow to, those that are put back as they stood too
+  let size = 0;
+  const body = (text) =>
+    text.replace(/\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/g, (all, a, b) => {
       const said = plain(known.get(a ?? b) ?? all);
       size = within(line, size + said.length);
       return said;
     });
-  };
   for (let i = 0; i < line.length; i++) {
     within(line, out.length);
     const c = line[i];
