@@ -4,14 +4,15 @@
   "parent": "F-174",
   "title": "The look after the tests knows more runners, Windows jobs and ways to write a workflow",
   "goal": "The look after the tests knows more runners, Windows jobs and ways to write a workflow",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "P2, from the second reading of pull request 854; all in core/tools/tighter.mjs",
     "Not tests: npm ci (read as a script named ci), vitest --version, gradle build -x test",
     "Tests: bash -c \"npm test\", timeout 60 npm test, npx nx test, npx c8 node --test, ./gradlew test, and those in a composite action of the repository. One that is not caught is named as not seen in the changelog, never passed in silence",
     "A Windows job is known by runs-on: [self-hosted, windows] and by a matrix of systems, and a look with always() && runner.os != 'Windows' is taken",
     "YAML anchors, and a tab after spaces, are read instead of refused as not readable",
-    "Test: tools/test-look-after.mjs, committed failing first, one case for each form"
+    "Test: tools/test-look-after.mjs, committed failing first, one case for each form",
+    "2027-01-02, joined in 18.12.0 (#881). Mended while joining, each with a test first: a job counts as one on Windows only when it surely runs there alone, and yarn's own script ci is followed. Not seen: tests that a shell script, a program under a name of its own, or an action inside a composite action starts. Test: tools/test-look-after.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,16 +31,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
-    "agentHours": 3
+    "reviewed": "2027-01-02",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 854,
       "note": "recorded"
+    },
+    {
+      "pr": 872,
+      "note": "opened by NERV from coding/f-174-t23-f91e206a"
     }
   ],
   "areas": [

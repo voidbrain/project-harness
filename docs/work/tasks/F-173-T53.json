@@ -38,6 +38,7 @@
     "estimateAgentHours": 2
   },
   "category": "code",
+  "worker": "session",
   "prs": [
     {
       "pr": 776,

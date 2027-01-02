@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { withoutLook } from '../core/tools/tighter.mjs';
 
 function look(t, workflow, files = {}) {
@@ -12,7 +12,7 @@ function look(t, workflow, files = {}) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, '.github/workflows'), { recursive: true });
   for (const [name, text] of Object.entries({ '.github/workflows/ci.yml': workflow, ...files }))
-    writeFileSync(join(dir, name), text);
+    (mkdirSync(dirname(join(dir, name)), { recursive: true }), writeFileSync(join(dir, name), text));
   const said = [];
   const problems = withoutLook(dir, (w) => said.push(w));
   return { problems, said };
@@ -150,8 +150,107 @@ test("every job of the template's own workflow that runs tests looks after them"
   assert.deepEqual(look(t, workflow), { problems: [], said: [] });
 });
 
+// F-174-T23: more runners, Windows jobs and ways to write a workflow
+test('more ways to start tests are tests, and what only looks like one is not', (t) => {
+  for (const run of [
+    'bash -c "npm test"',
+    "sh -c 'npm test'",
+    'timeout 60 npm test',
+    'npx nx test',
+    'npx c8 node --test',
+    './gradlew test',
+  ]) {
+    assert.match(look(t, job(run)).problems.join(), NO_LOOK, run);
+    assert.deepEqual(look(t, job(run, { after: LOOK })), { problems: [], said: [] }, run);
+  }
+  const files = { 'package.json': JSON.stringify({ scripts: { ci: 'vitest run' } }) };
+  for (const run of ['npm ci', 'vitest --version', 'gradle build -x test'])
+    assert.deepEqual(look(t, job(run), files).problems, [], run);
+});
+
+test('a composite action of the repository that runs tests is one', (t) => {
+  const action = (run) => `runs:\n  using: composite\n  steps:\n    - shell: bash\n      run: ${run}\n`;
+  const workflow = `jobs:\n  unit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ./.github/actions/unit\n`;
+  const at = { '.github/actions/unit/action.yml': action('npm test') };
+  assert.match(look(t, workflow, at).problems.join(), NO_LOOK);
+  assert.deepEqual(look(t, `${workflow}${LOOK}`, at), { problems: [], said: [] });
+  assert.deepEqual(look(t, workflow, { '.github/actions/unit/action.yml': action('npm run lint') }).problems, []);
+});
+
+test('a Windows job is known by a list of labels and by a matrix of systems', (t) => {
+  const on = (runsOn, head = '') => job('npm test', { head }).replace('ubuntu-latest', runsOn);
+  assert.deepEqual(look(t, on('[self-hosted, windows]')).problems, []);
+  const matrix = (os) => `    strategy:\n      matrix:\n        os: ${os}\n`;
+  assert.deepEqual(look(t, on('${{ matrix.os }}', matrix('[windows-latest, windows-2022]'))).problems, []);
+  assert.deepEqual(look(t, on('${{ matrix.os }}', matrix('\n          - windows-latest'))).problems, []);
+  assert.equal(look(t, on('${{ matrix.os }}', matrix('[ubuntu-latest, windows-latest]'))).problems.length, 1);
+  const where = LOOK.replace('always()', "always() && runner.os != 'Windows'");
+  assert.deepEqual(look(t, job('npm test', { after: where })), { problems: [], said: [] });
+});
+
+test('a job that may run elsewhere than on Windows is asked for the look (F-174-T23)', (t) => {
+  const on = (runsOn, head = '') => job('npm test', { head }).replace('ubuntu-latest', runsOn);
+  const matrix = (text) => `    strategy:\n      matrix:\n${text}`;
+  for (const [what, text] of [
+    [
+      'a matrix that adds another system',
+      on('${{ matrix.os }}', matrix('        os: [windows-latest]\n        include:\n          - os: ubuntu-latest\n')),
+    ],
+    [
+      'a matrix whose list of Windows is not the one it runs on',
+      on('${{ matrix.bed }}', matrix('        os: [windows-latest]\n        bed: [ubuntu-latest]\n')),
+    ],
+    ['a group with windows in its name', on('{ group: windows team, labels: linux }')],
+    ['a choice', on("${{ inputs.shed && windows || 'ubuntu-latest' }}")],
+  ])
+    assert.match(look(t, text).problems.join(), NO_LOOK, what);
+  assert.deepEqual(look(t, on('${{ matrix.bed }}', matrix('        bed: [windows-latest]\n'))).problems, []);
+});
+
+test('a script named ci is one where the program has no such command (F-174-T23)', (t) => {
+  const files = { 'package.json': JSON.stringify({ scripts: { ci: 'vitest run' } }) };
+  for (const run of ['yarn ci', 'npm run ci']) assert.match(look(t, job(run), files).problems.join(), NO_LOOK, run);
+});
+
+test('an anchor and a tab after spaces are read', (t) => {
+  for (const [what, text] of [
+    ['an anchor on a job', job('npm test').replace('unit:', 'unit: &unit')],
+    ['an anchor on steps', job('npm test').replace('steps:', 'steps: &steps')],
+    ['a tab after a colon', job('npm test').replace('run: ', 'run:\t')],
+    ['a tab after a dash', job('npm test').replace('- name', '-\tname')],
+    ['a tab after spaces', job('|\n          npm run build\n  \t      npm test')],
+  ]) {
+    const { problems } = look(t, text);
+    assert.equal(problems.length, 1, what);
+    assert.match(problems[0], NO_LOOK, what);
+  }
+});
+
 test('a long line of options is read at once', (t) => {
   const from = performance.now();
   assert.deepEqual(look(t, job(`npm${' -C -!'.repeat(27)}`)).problems, []);
   assert.ok(performance.now() - from < 1000, 'it took a second or more');
+});
+
+test('a job counts as one on Windows only when it surely is (F-174-T23)', (t) => {
+  const on = (runsOn, head = '') => job('npm test', { head }).replace('ubuntu-latest', runsOn);
+  const matrix = (text) => `    strategy:\n      matrix:\n${text}`;
+  const OS = '${{ matrix.os }}';
+  for (const [what, text] of [
+    [
+      'a list that is worked out',
+      on(OS, matrix('        os: ${{ fromJSON(\'["windows-latest","ubuntu-latest"]\') }}\n')),
+    ],
+    ['a matrix that is worked out', on(OS, '    strategy:\n      matrix: ${{ fromJSON(needs.a.outputs.windows) }}\n')],
+    [
+      'a quoted key',
+      on(OS, matrix('        os: [windows-latest]\n        include:\n          - "os": ubuntu-latest\n')),
+    ],
+    ['a label for both', on('windows-and-linux')],
+    ['a label for both in a list', on('[self-hosted, windows-and-linux]')],
+    ['a label for both in a matrix', on(OS, matrix('        os: [windows-or-linux]\n'))],
+  ])
+    assert.match(look(t, text).problems.join(), NO_LOOK, what);
+  for (const text of [on('windows-2022'), on('"windows-latest"'), on(OS, matrix('        "os": [windows-latest]\n'))])
+    assert.deepEqual(look(t, text).problems, [], text);
 });

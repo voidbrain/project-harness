@@ -32,6 +32,7 @@
     "agentHours": 1.5
   },
   "category": "code",
+  "worker": "session",
   "prs": [],
   "areas": [
     "rules-enforced"

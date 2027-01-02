@@ -10,7 +10,8 @@
     "Test: tools/test-fault-kinds.mjs, committed failing first, with invented projects",
     "The kinds are data in one file of the harness, and an independent reader approves the list and its page",
     "2026-12-31, draft #805 is not in 18.6.0: 306 lines and no small join, and its signs are plain words (order, empty) that match nearly every record. To build: signs that point to one kind, tried on the closed bug records of the projects",
-    "2027-01-01, draft #858 is not in 18.11.0. Missing: signs that were tried on closed bug records (in a trial on the 149 in docs/archive/backlog-2026.md the draft's signs fitted 5); earlier records read from the archive and the notes too, and found by the kind that is written in them, not by a sign; their repair read from both forms of a record; a record that is written with its kind, or refused without one; tests of the command itself; the answer for the new instruction in core/tools/rules-enforced.json. The draft also prepares 18.9.0, which is released with other content."
+    "2027-01-01, draft #858 is not in 18.11.0. Missing: signs that were tried on closed bug records (in a trial on the 149 in docs/archive/backlog-2026.md the draft's signs fitted 5); earlier records read from the archive and the notes too, and found by the kind that is written in them, not by a sign; their repair read from both forms of a record; a record that is written with its kind, or refused without one; tests of the command itself; the answer for the new instruction in core/tools/rules-enforced.json. The draft also prepares 18.9.0, which is released with other content.",
+    "2027-01-02, draft #858 is not in 18.12.0 (#881) either: nothing was added to it since, so what the line above names is still missing."
   ],
   "dependsOn": [],
   "resources": [

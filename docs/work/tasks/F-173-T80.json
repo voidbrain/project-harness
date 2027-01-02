@@ -12,7 +12,8 @@
     "Test: tools/test-page-names.mjs, committed failing first, with invented projects; an independent reader approves it",
     "2026-12-31: no longer waits for F-173-T49, which is built and on main; that step waits for this one instead",
     "2026-12-31, made exact after a job skipped it: the settings read are the keys that the harness's own tools read from .harness.json, taken from their code, and the options those a tool names in its own code. The number to repair is what docs/instruction-counts.json holds when the work starts, not 36. The reader's approval comes after the job and is no reason to skip",
-    "2027-01-01, draft #859 is not in 18.11.0, because it makes today's check weaker. Missing: only a name that its own sentence calls an example or history is passed, not a whole paragraph with \"until\" or \"optional\" in it; the settings are the keys that the tools read, not any words of their code; an option matches whole; a setting of one word, and one on a line without .harness.json, are read; the names that are gone are corrected, not exempted; the rules that ask for a reworded instruction follow it, and page-follows.mjs (F-173-T79) keeps what it imports."
+    "2027-01-01, draft #859 is not in 18.11.0, because it makes today's check weaker. Missing: only a name that its own sentence calls an example or history is passed, not a whole paragraph with \"until\" or \"optional\" in it; the settings are the keys that the tools read, not any words of their code; an option matches whole; a setting of one word, and one on a line without .harness.json, are read; the names that are gone are corrected, not exempted; the rules that ask for a reworded instruction follow it, and page-follows.mjs (F-173-T79) keeps what it imports.",
+    "2027-01-02, draft #859 is not in 18.12.0 (#881) either: nothing was added to it since, so what the line above names is still missing."
   ],
   "dependsOn": [],
   "resources": [

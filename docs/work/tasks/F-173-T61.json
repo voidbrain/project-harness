@@ -37,6 +37,7 @@
     "agentHours": 1
   },
   "category": "docs",
+  "worker": "session",
   "prs": [],
   "areas": [
     "rules-enforced"

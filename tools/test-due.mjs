@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { DUE, due, lastAsked, unnamed } from '../core/tools/due.mjs';
+import { DUE, due, lastAsked, unnamed, unreadSchedule } from '../core/tools/due.mjs';
 
 const put = (dir, files) => {
   for (const [path, text] of Object.entries(files)) {
@@ -109,6 +109,41 @@ test('the last time a schedule asked for a run, some hours late at most', () => 
     flow('0 0 31 2 *'),
   ])
     assert.equal(lastAsked(none, new Date('2026-10-30T12:00Z')), null, none);
+});
+
+// F-174-T13 (from the reading of 18.6.0)
+test('one schedule that cannot be read makes the whole file not read', () => {
+  const now = new Date('2026-10-30T16:00Z');
+  assert.equal(lastAsked(flow('0 4 * * 1', 'nonsense'), now), null, 'a readable one beside it does not count');
+  assert.equal(unreadSchedule(flow('0 4 * * 1', 'nonsense')), true);
+  assert.equal(unreadSchedule(flow('0 4 * * 1')), false);
+  assert.equal(unreadSchedule('on: push\n'), false, 'no schedule is no unread one');
+});
+
+test('a quoted key and a time zone beside the schedule are read', () => {
+  const now = new Date('2026-10-30T00:00Z');
+  const at = (text) => lastAsked(text, now)?.toISOString().slice(0, 16);
+  assert.equal(at(`on:\n  schedule:\n    - "cron": '0 4 * * 1'\n`), '2026-10-26T04:00', 'quoted key');
+  assert.equal(at(`on:\n  schedule:\n    - 'cron': "0 4 * * 1"\n`), '2026-10-26T04:00', 'quoted key, quoted value');
+  const zone = `on:\n  schedule:\n    - cron: '0 4 * * 1'\n      timezone: 'Asia/Tokyo'\n`;
+  assert.equal(at(zone), '2026-10-25T19:00', 'Monday 04:00 in Tokyo is Sunday 19:00 UTC');
+  assert.equal(unreadSchedule(zone), false);
+});
+
+test('a schedule in a form that is not read is said, never passed over (F-174-T13)', () => {
+  const now = new Date('2026-10-30T00:00Z');
+  const on = (entry) => `on:\n  schedule:\n${entry}\njobs:\n  a:\n    steps:\n      - run: |\n          cron: no\n`;
+  for (const entry of [
+    "    - cron: '0 4 * * 1'\n      timezone: 'Garden/Shed'",
+    "    - { cron: '0 4 * * 1' }",
+    "    - cron: '0 4 * * 1'\n    - { cron: '0 5 * * 1' }",
+  ]) {
+    assert.equal(unreadSchedule(on(entry)), true, entry);
+    assert.equal(lastAsked(on(entry), now), null, entry);
+  }
+  const zoneFirst = on("    - timezone: 'Asia/Tokyo'\n      cron: '0 4 * * 1'");
+  assert.equal(unreadSchedule(zoneFirst), false);
+  assert.equal(lastAsked(zoneFirst, now)?.toISOString().slice(0, 16), '2026-10-25T19:00');
 });
 
 test('a main workflow is late by its own schedule', (t) => {
@@ -311,4 +346,28 @@ test('a review dated one day ahead of UTC counts, two days ahead is ignored (F-1
     }).out;
   assert.doesNotMatch(said('2026-10-31'), /Review "token"/);
   assert.match(said('2026-11-01'), /Review "token"[^\n]*future date \(2026-11-01\)/);
+});
+
+test('a workflow with the line endings of Windows is read like any other (F-174-T13)', () => {
+  const text = "on:\n  schedule:\n    - cron: '0 4 * * 1'\n      timezone: 'Europe/Rome'\njobs:\n  a:\n    steps: []\n";
+  for (const flow of [text, text.replace(/ *timezone.*\n/, ''), text.replaceAll("'", '')]) {
+    const windows = flow.replaceAll('\n', '\r\n');
+    assert.equal(unreadSchedule(windows), false, flow);
+    const now = new Date('2026-12-31T12:00:00Z');
+    assert.ok(lastAsked(flow, now));
+    assert.deepEqual(lastAsked(windows, now), lastAsked(flow, now), flow);
+  }
+});
+
+test('a word of a job is no schedule, whatever the line endings (F-174-T13)', () => {
+  const head = "on:\n  schedule:\n    - cron: '0 4 * * 1'\n";
+  const jobs = "jobs:\n  a:\n    steps:\n      - run: echo 'cron: x'\n\n# a note\n      - run: echo 'cron: y'\n";
+  const now = new Date('2026-12-31T12:00:00Z');
+  for (const flow of [`${head}${jobs}`, `${jobs}${head}`, `${head}${jobs}env:\n  A: b\n`])
+    for (const text of [flow, flow.replaceAll('\n', '\r\n')]) {
+      assert.equal(unreadSchedule(text), false, JSON.stringify(text));
+      assert.deepEqual(lastAsked(text, now), lastAsked(head, now), JSON.stringify(text));
+    }
+  // what follows the jobs is read again
+  assert.equal(unreadSchedule(`${jobs}${head.replace('0 4 * * 1', 'x')}`.replaceAll('\n', '\r\n')), true);
 });

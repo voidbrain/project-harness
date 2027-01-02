@@ -4,13 +4,14 @@
   "parent": "F-174",
   "title": "A bug's step keeps its file when its record closes, and the late-workflow check says when it cannot read a schedule",
   "goal": "A bug's step keeps its file when its record closes, and the late-workflow check says when it cannot read a schedule",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "From the reading of 18.6.0 (pull request #830). check:pr-record reads a step that leaves docs/work/tasks like one that closes; a renumbered step passes",
     "core/tools/due.mjs: one schedule it cannot read makes the whole file count as not read; a time zone beside the schedule and a quoted key are read",
     "When a repair with its eight lines is refused because the same pull request also says 'No repair' elsewhere, the message says so and names the way out",
     "Words that belong to the product, such as 'not yet due', do not refuse a true proof",
-    "Tests: tools/test-pr-record.mjs and tools/test-due.mjs, committed failing first; an independent reader approves the release that carries it"
+    "Tests: tools/test-pr-record.mjs and tools/test-due.mjs, committed failing first; an independent reader approves the release that carries it",
+    "2027-01-02, joined in 18.12.0 (#881). Taken back after a second reading: \"not yet due\" in a proof is refused, as before, because nothing tells a word of the product from a proof that is not there. A schedule written in one line, and a time zone nobody knows, count as not read; a time zone above its cron line, and the line endings of Windows, are read, and what a job says is no schedule with either. Test: tools/test-repair-closed.mjs, tools/test-due.mjs, tools/test-repair-pull.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,13 +33,18 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-31",
-    "agentHours": 1.5
+    "estimate": "0 h left",
+    "basis": "Built 2027-01-01. No actual: not measured. An independent reader's approval of the release is left.",
+    "reviewed": "2027-01-02",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 869,
+      "note": "opened by NERV from coding/f-174-t13-cbb41d1f"
+    }
+  ],
   "areas": [
     "rules-enforced"
   ]

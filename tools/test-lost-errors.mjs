@@ -71,6 +71,15 @@ for (const [what, code] of [
     'try {\n  save();\n} catch {\n  // this is going to be reported in a later release\n}\n',
   ],
   ['a plan for some day', 'try {\n  save();\n} catch {\n  // to be shown to the user in the future\n}\n'],
+  // F-174-T22: what will be handled, shown or repaired later is a plan, whatever letter it begins with
+  ['a plan that begins with a capital', 'try {\n  save();\n} catch {\n  // Will be handled in the next version\n}\n'],
+  ['a plan to handle it later', `// errors here will be handled later\n${DROP}\n`],
+  ...['dealt with', 'cleaned up', 'caught', 'covered', 'rebuilt'].map((what) => [
+    `a plan that says ${what} later`,
+    `// the failure of the upload will be ${what} later\n${DROP}\n`,
+  ]),
+  ['a plan beside what is retried', `// the upload will be retried later, its errors will be handled later\n${DROP}\n`],
+  ['a plan to show it later', `// the failure is going to be shown to the user later\n${DROP}\n`],
   ['a plan behind a note', `// eslint-disable-next-line no-empty -- TODO show the error to the user\n${DROP}\n`],
   ['a sentence above it that says what is done', `// load the newest prices from the server\n${DROP}\n`],
   ['a sentence beside it that says what is done', `${DROP} // load the newest prices from the server\n`],
@@ -94,12 +103,20 @@ for (const [what, code] of [
     'a reason that says what the next version of the file does',
     'try { drop(); } catch {} // the file is gone once the next version is there\n',
   ],
+  ['a reason that says what is retried later', `// the upload will be retried later\n${DROP}\n`],
   ['a reason that says what the page keeps', `// the last list stays\n${DROP}\n`],
   ['a reason that says who is not served', `// an aborted call has nobody waiting for its answer\n${DROP}\n`],
 ])
   test(`${what} counts`, () => {
     assert.equal(dropped(code), 0);
   });
+
+test('a long comment is read in time that grows with its length, not with its square', () => {
+  const code = `// ${'will be done, '.repeat(20000)}\n${DROP}\n`;
+  const start = performance.now();
+  dropped(code);
+  assert.ok(performance.now() - start < 1000);
+});
 
 test('a test file is not judged', (t) => {
   for (const file of ['src/app/a.spec.ts', 'tests/a.ts', 'src/test/a.js', 'src/__tests__/a.ts'])

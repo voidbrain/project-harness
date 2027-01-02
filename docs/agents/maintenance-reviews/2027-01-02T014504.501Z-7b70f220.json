@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-02T01:45:04.501Z",
+  "inputs": {
+    "APPLY.md": "cde3b886f06846ad2639379974241a1683e3e0ef66cf2aa9a116b584ea623f3a",
+    "core/tools/check-freshness.mjs": "2cb7f3b6859b98495570bfd14850082b96266439555fb7a3cf4d6861e8edf74c",
+    "docs/apply/guard.md": "7fbed7719e143043190b997eb5ebff7a820075d3c0dfcd88e2535ccb6dc333ab",
+    "docs/apply/reconcile.md": "bf02bf9efd5037a15d7fcda13653f7bd19d69e129af4d274f3de4bb0047f2c92",
+    "docs/backlog/step-fields.md": "720db1b28bcd1fe64f68622a0345f315b63111821853be04e4fa7c272d4f78f5",
+    "tools/work-items.mjs": "7bdd3923be02c599fce0c0fcbaa8e9bed188a006a472aaba0b68acc22e0fc87e"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/backlog/step-fields.md",
+      "evidence": "The draft of F-174-T12 reworded two paragraphs and answered them as judgement although a check stood behind them; one is as it was, the shorter one keeps its check, and the new line on worker has check:work behind it."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/upgrades/18-12.md",
+      "evidence": "The trial on 10 projects showed check:rules red on one reworded paragraph in each and a second in the Angular projects; points 2 and 6 name both, with the old and the new number of each answer."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "core/tools/work-items.mjs",
+      "evidence": "work:close reads the text it archives, as check:rules does (F-174-T31); tried on 1,738 closed records: none is newly refused."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/apply/guard.md",
+      "evidence": "The page says that the owner adds and changes the guard's hook by hand, as the 18.10 upgrade page did (F-174-T28)."
+    },
+    {
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "F-173",
+      "evidence": "F-173-T64: the draft that reruns a job which only timed out cannot prove that no test failed, because the quiet reporter writes failures at the end of the run; the step says what is missing."
+    }
+  ]
+}

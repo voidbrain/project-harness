@@ -4,15 +4,18 @@
   "parent": "B-215",
   "title": "Follow the other barrel forms to the declaration (failing test first)",
   "goal": "Follow the other barrel forms to the declaration (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A shared type is named at its declaration, or the barrel is named when it cannot be followed, for: export type { X } without from (declared above or imported first), a barrel that imports a name and exports it again, and export { default as X } from (late review of #638)"
+    "A shared type is named at its declaration, or the barrel is named when it cannot be followed, for: export type { X } without from (declared above or imported first), a barrel that imports a name and exports it again, and export { default as X } from (late review of #638)",
+    "2027-01-02, joined in 18.12.0 (#881). Mended while joining: every mark of a pattern in a name is escaped, which GitHub's code scanning asked. Test: tools/test-shared-types.mjs"
   ],
   "dependsOn": [
     "B-215-T01"
   ],
   "resources": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "angular/tools/convention-imports.mjs",
+    "tools/test-shared-types.mjs"
   ],
   "capabilities": [
     "bounded-edit"
@@ -26,13 +29,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "reviewed": "2027-01-02",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 876,
+      "note": "opened by NERV from coding/b-215-t03-2d167aab"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ],

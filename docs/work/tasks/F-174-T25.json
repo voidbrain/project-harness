@@ -4,12 +4,13 @@
   "parent": "F-174",
   "title": "Only a tool's own options are options, and a long program is read in a time that grows with its length",
   "goal": "Only a tool's own options are options, and a long program is read in a time that grows with its length",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "P2, from the second reading of pull request 854; core/tools/page-follows.mjs",
     "flag('new-nav') in a .js file of the program itself, a switch of a feature, is no option of a tool",
     "The time to find the declared options no longer grows with the square of the length of the file",
-    "Test: tools/test-page-follows.mjs, committed failing first, with a feature switch and a long file"
+    "Test: tools/test-page-follows.mjs, committed failing first, with a feature switch and a long file",
+    "2027-01-02, joined in 18.12.0 (#881). Mended while joining, with a test first: a reader that a tool imports from a file beside it counts as its own again. So does one that names the command line in other words, late in its text, or through another name. The time tests count the work of a longer file against a shorter one, not the clock. A pattern took the square of a long row of spaces on the computer of CI, which its own test showed there; it looks back from a slash only. Test: tools/test-page-follows.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,16 +29,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
-    "agentHours": 1.5
+    "reviewed": "2027-01-02",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 854,
       "note": "recorded"
+    },
+    {
+      "pr": 873,
+      "note": "opened by NERV from coding/f-174-t25-933e4e5f"
     }
   ],
   "areas": [

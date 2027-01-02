@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 108.25 h across 97 open steps of 10 features and 8 other records. Generated from the task files.
+**Remaining effort:** 92.75 h across 97 open steps of 10 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 22 h | — | [F-173-T28](#f-173-t28), [F-173-T68](#f-173-t68) | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 8.75 h | — | [F-173-T28](#f-173-t28), [F-173-T68](#f-173-t68) | 🤖 | — | — |
 
 💻 **→** Next: F-174-T01 — A comment excuses a dropped error only when it speaks of the failure (Implemented; verification pending).
 
@@ -40,29 +40,29 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-174-t06"></a>F-174-T06 — A rule answered by a check counts only where the project runs that check | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #855 built |
 | 🟢 Small | <a id="f-174-t07"></a>F-174-T07 — A repository beside this one is named the same way from every working copy | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #860 opened by NERV from coding/f-174-t07-70e35b0c; PR #866 joined in 18.11.0 |
 | 🟡 Medium | <a id="f-174-t11"></a>F-174-T11 — The findings of the first run on another day are judged one by one | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
-| 🟢 Small | <a id="f-174-t12"></a>F-174-T12 — A step says in a field of its own that a session does it, not a queue's job | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #848 planned; taken in from #833 |
-| 🟡 Medium | <a id="f-174-t13"></a>F-174-T13 — A bug's step keeps its file when its record closes, and the late-workflow check says when it cannot read a schedule | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
+| 🟢 Small | <a id="f-174-t12"></a>F-174-T12 — A step says in a field of its own that a session does it, not a queue's job | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #848 planned; taken in from #833; PR #868 opened by NERV from coding/f-174-t12-7fa82da1 |
+| 🟢 Small | <a id="f-174-t13"></a>F-174-T13 — A bug's step keeps its file when its record closes, and the late-workflow check says when it cannot read a schedule | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #869 opened by NERV from coding/f-174-t13-cbb41d1f |
 | 🟡 Medium | <a id="f-174-t14"></a>F-174-T14 — Everything on one machine that asks GitHub shares one reserve, as NERV's own readers do | — | 0 h | 2 h | Planned | — | — | rules-enforced | 🤖 | — |
 | 🟡 Medium | <a id="f-174-t15"></a>F-174-T15 — A project with one or two hand-built parts left says honestly at an upgrade why none goes | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | — |
 | 🟢 Small | <a id="f-174-t16"></a>F-174-T16 — The weekly run on another day has a place for a setup step | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #861 opened by NERV from coding/f-174-t16-b7f55460; PR #866 joined in 18.11.0 |
 | 🟢 Small | <a id="f-174-t17"></a>F-174-T17 — new note and work:pr work on a record that is still Markdown | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #862 opened by NERV from coding/f-174-t17-e28973c9; PR #866 joined in 18.11.0 |
 | 🟢 Small | <a id="f-174-t18"></a>F-174-T18 — The test of the folder of work copies runs on Windows in CI | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-173-T28](#f-173-t28) | rules-enforced | 🤖 | PR #843 recorded; PR #851 opened by NERV from coding/f-174-t18-c21ced11; PR #854 18.9.0, joins the drafts |
 | 🟢 Small | <a id="f-174-t19"></a>F-174-T19 — The template looks for what a test run left, and a check names a project that does not | — | 0 h | 0 h | Implemented; verification pending | — | [F-173-T68](#f-173-t68) | rules-enforced | 🤖 | PR #843 recorded; PR #847 opened by NERV from coding/f-174-t19-940fe91e; PR #854 18.9.0, joins the drafts |
-| 🟢 Small | <a id="f-174-t22"></a>F-174-T22 — A reason that says what happens later to what was dropped is a reason | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #854 recorded |
-| 🟡 Medium | <a id="f-174-t23"></a>F-174-T23 — The look after the tests knows more runners, Windows jobs and ways to write a workflow | — | 0 h | 3 h | Planned | — | — | rules-enforced | 🤖 | PR #854 recorded |
-| 🟢 Small | <a id="f-174-t24"></a>F-174-T24 — An answer of the owner settles a question by all its words, and not when it says still open | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #854 recorded |
-| 🟡 Medium | <a id="f-174-t25"></a>F-174-T25 — Only a tool's own options are options, and a long program is read in a time that grows with its length | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | PR #854 recorded |
-| 🟢 Small | <a id="f-174-t26"></a>F-174-T26 — A right review line that holds "to be" is taken | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | 🤖 | PR #866 planned |
+| 🟢 Small | <a id="f-174-t22"></a>F-174-T22 — A reason that says what happens later to what was dropped is a reason | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #854 recorded; PR #871 opened by NERV from coding/f-174-t22-40f1659f |
+| 🟢 Small | <a id="f-174-t23"></a>F-174-T23 — The look after the tests knows more runners, Windows jobs and ways to write a workflow | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #854 recorded; PR #872 opened by NERV from coding/f-174-t23-f91e206a |
+| 🟢 Small | <a id="f-174-t24"></a>F-174-T24 — An answer of the owner settles a question by all its words, and not when it says still open | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #854 recorded; PR #870 opened by NERV from coding/f-174-t24-c81348da |
+| 🟢 Small | <a id="f-174-t25"></a>F-174-T25 — Only a tool's own options are options, and a long program is read in a time that grows with its length | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #854 recorded; PR #873 opened by NERV from coding/f-174-t25-933e4e5f |
+| 🟢 Small | <a id="f-174-t26"></a>F-174-T26 — A right review line that holds "to be" is taken | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #866 planned; PR #867 opened by NERV from coding/f-174-t26-eb8a3a6b |
 | 🟢 Small | <a id="f-174-t27"></a>F-174-T27 — A loop that reads another branch name is not refused as a push to main | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | 🤖 | PR #866 planned |
-| 🟢 Small | <a id="f-174-t28"></a>F-174-T28 — The page of the guard says that the owner adds its hook by hand | — | 0 h | 0.25 h | Planned | — | — | rules-enforced | 🤖 | PR #866 planned |
+| 🟢 Small | <a id="f-174-t28"></a>F-174-T28 — The page of the guard says that the owner adds its hook by hand | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #866 planned; PR #875 opened by NERV from coding/f-174-t28-55da79a7 |
 | 🟢 Small | <a id="f-174-t29"></a>F-174-T29 — The behaviour scenario on a copied page passes again, or says why not | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #866 planned |
 | 🟡 Medium | <a id="f-174-t30"></a>F-174-T30 — The weekly run on another day moves the clock of every process, and names what failed | — | 0 h | 2 h | Planned | — | — | rules-enforced | 🤖 | PR #878 planned |
-| 🟡 Medium | <a id="f-174-t31"></a>F-174-T31 — Closing a step reads the finished archive text, and takes an address before a path | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | PR #878 planned |
-| 🟢 Small | <a id="f-174-t32"></a>F-174-T32 — Only a note that says a record stays open keeps it open, not prose that holds the words | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #878 planned |
-| 🟢 Small | <a id="f-174-t33"></a>F-174-T33 — The upgrade page of 18.11 says what the first two projects met | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #878 planned |
+| 🟢 Small | <a id="f-174-t31"></a>F-174-T31 — Closing a step reads the finished archive text, and takes an address before a path | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #878 planned |
+| 🟢 Small | <a id="f-174-t32"></a>F-174-T32 — Only a note that says a record stays open keeps it open, not prose that holds the words | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #878 planned |
+| 🟢 Small | <a id="f-174-t33"></a>F-174-T33 — The upgrade page of 18.11 says what the first two projects met | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | 🤖 | PR #878 planned |
 | 🟢 Small | <a id="f-174-t20"></a>F-174-T20 — Read the first real red pull request that the lander brings up to date | — | 0 h | 0.25 h | Planned | not before 2027-01-07 | [F-174-T08](#f-174-t08) | later-checks | ⏳ 🤖 | PR #843 recorded |
 | 🟢 Small | <a id="f-174-t08"></a>F-174-T08 — A red change whose repair is already on main is brought up to date | 1 h | 0 h | 0 h | Implemented; verification pending | [F-174-T20](#f-174-t20) | — | rules-enforced | 🤖 | PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 |
-| 🟣 Very large | **Total** | 9 h (9 of 33 steps) | 0 h (0 of 33 steps recorded) | 22 h | 3 of 33 completed | | | | | |
+| 🟣 Very large | **Total** | 9 h (9 of 33 steps) | 0 h (0 of 33 steps recorded) | 8.75 h | 3 of 33 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -81,7 +81,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-174-T01: PR #841 opened by NERV from coding/f-174-t01-1b786f16; PR #854 18.9.0, joins the drafts · F-174-T02: PR #855 built · F-174-T03: PR #846 opened by NERV from coding/f-174-t03-4edfc041; PR #854 18.9.0, joins the drafts · F-174-T04: PR #855 built · F-174-T05: PR #855 built · F-174-T06: PR #855 built · F-174-T07: PR #860 opened by NERV from coding/f-174-t07-70e35b0c; PR #866 joined in 18.11.0 · F-174-T08: PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 · F-174-T09: PR #827 recorded; PR #830 joined in 18.6.0; PR #838 opened by NERV from coding/f-174-t09-bbe81a4c; PR #854 18.9.0, joins the drafts · F-174-T10: PR #830 joined in 18.6.0; PR #839 opened by NERV from coding/f-174-t10-f3827b96; PR #854 18.9.0, joins the drafts · F-174-T12: PR #848 planned; taken in from #833 · F-174-T16: PR #861 opened by NERV from coding/f-174-t16-b7f55460; PR #866 joined in 18.11.0 · F-174-T17: PR #862 opened by NERV from coding/f-174-t17-e28973c9; PR #866 joined in 18.11.0 · F-174-T18: PR #843 recorded; PR #851 opened by NERV from coding/f-174-t18-c21ced11; PR #854 18.9.0, joins the drafts · F-174-T19: PR #843 recorded; PR #847 opened by NERV from coding/f-174-t19-940fe91e; PR #854 18.9.0, joins the drafts · F-174-T20: PR #843 recorded · F-174-T21: PR #843 recorded; PR #866 joined in 18.11.0 · F-174-T22: PR #854 recorded · F-174-T23: PR #854 recorded · F-174-T24: PR #854 recorded · F-174-T25: PR #854 recorded · F-174-T26: PR #866 planned · F-174-T27: PR #866 planned · F-174-T28: PR #866 planned · F-174-T29: PR #866 planned · F-174-T30: PR #878 planned · F-174-T31: PR #878 planned · F-174-T32: PR #878 planned · F-174-T33: PR #878 planned. — |
+| PR / evidence | Steps: F-174-T01: PR #841 opened by NERV from coding/f-174-t01-1b786f16; PR #854 18.9.0, joins the drafts · F-174-T02: PR #855 built · F-174-T03: PR #846 opened by NERV from coding/f-174-t03-4edfc041; PR #854 18.9.0, joins the drafts · F-174-T04: PR #855 built · F-174-T05: PR #855 built · F-174-T06: PR #855 built · F-174-T07: PR #860 opened by NERV from coding/f-174-t07-70e35b0c; PR #866 joined in 18.11.0 · F-174-T08: PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 · F-174-T09: PR #827 recorded; PR #830 joined in 18.6.0; PR #838 opened by NERV from coding/f-174-t09-bbe81a4c; PR #854 18.9.0, joins the drafts · F-174-T10: PR #830 joined in 18.6.0; PR #839 opened by NERV from coding/f-174-t10-f3827b96; PR #854 18.9.0, joins the drafts · F-174-T12: PR #848 planned; taken in from #833; PR #868 opened by NERV from coding/f-174-t12-7fa82da1 · F-174-T13: PR #869 opened by NERV from coding/f-174-t13-cbb41d1f · F-174-T16: PR #861 opened by NERV from coding/f-174-t16-b7f55460; PR #866 joined in 18.11.0 · F-174-T17: PR #862 opened by NERV from coding/f-174-t17-e28973c9; PR #866 joined in 18.11.0 · F-174-T18: PR #843 recorded; PR #851 opened by NERV from coding/f-174-t18-c21ced11; PR #854 18.9.0, joins the drafts · F-174-T19: PR #843 recorded; PR #847 opened by NERV from coding/f-174-t19-940fe91e; PR #854 18.9.0, joins the drafts · F-174-T20: PR #843 recorded · F-174-T21: PR #843 recorded; PR #866 joined in 18.11.0 · F-174-T22: PR #854 recorded; PR #871 opened by NERV from coding/f-174-t22-40f1659f · F-174-T23: PR #854 recorded; PR #872 opened by NERV from coding/f-174-t23-f91e206a · F-174-T24: PR #854 recorded; PR #870 opened by NERV from coding/f-174-t24-c81348da · F-174-T25: PR #854 recorded; PR #873 opened by NERV from coding/f-174-t25-933e4e5f · F-174-T26: PR #866 planned; PR #867 opened by NERV from coding/f-174-t26-eb8a3a6b · F-174-T27: PR #866 planned · F-174-T28: PR #866 planned; PR #875 opened by NERV from coding/f-174-t28-55da79a7 · F-174-T29: PR #866 planned · F-174-T30: PR #878 planned · F-174-T31: PR #878 planned · F-174-T32: PR #878 planned · F-174-T33: PR #878 planned. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
@@ -98,7 +98,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 45.75 h | [F-174-T18](#f-174-t18), [F-174-T19](#f-174-t19) | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 46.5 h | [F-174-T18](#f-174-t18), [F-174-T19](#f-174-t19) | — | 🤖 | — | — |
 
 💻 **→** Next: F-173-T10 — The last two of the ten outdated rules are corrected in their projects (Planned).
 
@@ -127,7 +127,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t61"></a>F-173-T61 — The eight lines are tried on the repairs of 2026-12-30 | — | 0 h | 1 h | Planned | — | — | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t62"></a>F-173-T62 — A change that waits in a train starts no round of its own, and the lander says where each one stands | — | 0 h | 1 h | Planned | — | — | rules-enforced | PR #830 joined in 18.6.0 |
 | 🟢 Small | <a id="f-173-t63"></a>F-173-T63 — When GitHub's queue is over the limit, a train takes every change that is ready | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #849 opened by NERV from coding/f-173-t63-43238fdd; PR #852 18.8.0, takes the place of #849 |
-| 🟡 Medium | <a id="f-173-t64"></a>F-173-T64 — A job that failed only on its time runs again alone, once; a failed test never does | — | 0 h | 1.25 h | Planned | — | [F-173-T67](#f-173-t67) | rules-enforced | PR #850 a first build, not taken; PR #852 what was measured |
+| 🟡 Medium | <a id="f-173-t64"></a>F-173-T64 — A job that failed only on its time runs again alone, once; a failed test never does | — | 0 h | 2 h | Planned | — | [F-173-T67](#f-173-t67) | rules-enforced | PR #850 a first build, not taken; PR #852 what was measured |
 | 🟢 Small | <a id="f-173-t68"></a>F-173-T68 — After a whole test run nothing of it is left | — | 0 h | 0 h | Implemented; verification pending | [F-174-T19](#f-174-t19) | — | rules-enforced | PR #830 joined in 18.6.0; PR #842 read on main; PR #843 waits for F-174-T19 |
 | 🟢 Small | <a id="f-173-t70"></a>F-173-T70 — Every check is shown failing once, and says what it did not read | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #827 recorded; PR #831 opened by NERV from coding/f-173-t70-c7cd5af2; PR #854 18.9.0, joins the drafts |
 | 🟢 Small | <a id="f-173-t71"></a>F-173-T71 — One command writes down right work that a check refused | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #827 recorded; PR #836 opened by NERV from coding/f-173-t71-82a24c8c; PR #854 18.9.0, joins the drafts |
@@ -156,7 +156,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-173-t87"></a>F-173-T87 — The new forms refuse no right work: tried on a normal day | — | 0 h | 1 h | Planned | [F-173-T29](#f-173-t29), [F-173-T86](#f-173-t86) | — | rules-enforced | — |
 | 🟢 Small | <a id="f-173-t90"></a>F-173-T90 — The map of the rules in NERV is all green | — | 0 h | 1 h | Planned | [F-173-T10](#f-173-t10), [F-173-T88](#f-173-t88), [F-173-T89](#f-173-t89) | — | rules-enforced | — |
 | 🟡 Medium | <a id="f-173-t91"></a>F-173-T91 — The sweep reads the old and the new folder of work copies, and names loose files in both | — | 0 h | 1.5 h | Planned | [F-173-T28](#f-173-t28) | — | rules-enforced | — |
-| 🟣 Very large | **Total** | 73.25 h (40 of 99 steps) | 0 h (0 of 99 steps recorded) | 45.75 h | 55 of 99 completed | | | | |
+| 🟣 Very large | **Total** | 73.25 h (40 of 99 steps) | 0 h (0 of 99 steps recorded) | 46.5 h | 55 of 99 completed | | | | |
 
 <details><summary>Done steps (55)</summary>
 
@@ -282,6 +282,57 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-157"></a>[✨ F-157](#top)
+
+**check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-18 in chat ("ok both"), from 𖣂 NERV:F-245-T01. The optional registry docs/entities.json (F-130-T02, closed; angular/tools/check-conventions.mjs ~261-320) refuses code that redefines a listed entity, but nothing says the list is complete: a shared type or module nobody listed is not protected. NERV's own registry calls itself 'a first pass, not exhaustive'. The owner chose every project over a NERV-only override because tools/check-conventions.mjs is a copied Harness file. Related, not duplicates: F-130 (the registry, closed), F-156 (#611, change impact names architecture sections; same NERV record F-245, a different step). |
+| **Reproduce** | In a project with docs/entities.json, export a type from one source file and import it from two pages, list it nowhere: npm run check:conventions passes. |
+| **Check** | With docs/entities.json present, check:conventions fails on a type, interface, class or module (never a function, constant or enum: owner 2026-12-19) imported by two or more pages (app source files it already reads, tests excluded) that the registry neither lists nor allow-lists; an allow-list entry (name or module, file, reason) without a reason fails; no registry still checks nothing; a failing test first; released, then adopted by 𖣂 NERV:F-245-T01. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-157-t03"></a>F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | 🤖 | PR #687 recorded; PR #877 opened by NERV from coding/f-157-t03-48182af0 |
+| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 3 of 4 completed | | | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-157-t01"></a>F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release | — | 0 h | Completed | PR #612 recorded; PR #617 implemented; PR #636 closed |
+| — | <a id="f-157-t02"></a>F-157-T02 — Registry completeness check: no module finding for function-only modules, and a message for barrel re-exports | — | 0 h | Completed | PR #627 follow-ups recorded; PR #638 opened by NERV; PR #643 closed |
+| — | <a id="f-157-t04"></a>F-157-T04 — Owner decides: may the registry check start from today's gaps instead of listing every one | — | 0 h | Completed | PR #687 recorded; PR #765 the owner's answers of 2026-12-30 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-157.md) · [Notes](work/notes/F-157/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-157-T01: PR #612 recorded; PR #617 implemented; PR #636 closed · F-157-T02: PR #627 follow-ups recorded; PR #638 opened by NERV; PR #643 closed · F-157-T03: PR #687 recorded; PR #877 opened by NERV from coding/f-157-t03-48182af0 · F-157-T04: PR #687 recorded; PR #765 the owner's answers of 2026-12-30. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
 
 </details>
 
@@ -533,57 +584,6 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 ---
 
-### <a id="f-157"></a>[✨ F-157](#top)
-
-**check:conventions' entity registry gains a completeness check: a type or module two or more pages import is listed or allow-listed with a reason**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-18 in chat ("ok both"), from 𖣂 NERV:F-245-T01. The optional registry docs/entities.json (F-130-T02, closed; angular/tools/check-conventions.mjs ~261-320) refuses code that redefines a listed entity, but nothing says the list is complete: a shared type or module nobody listed is not protected. NERV's own registry calls itself 'a first pass, not exhaustive'. The owner chose every project over a NERV-only override because tools/check-conventions.mjs is a copied Harness file. Related, not duplicates: F-130 (the registry, closed), F-156 (#611, change impact names architecture sections; same NERV record F-245, a different step). |
-| **Reproduce** | In a project with docs/entities.json, export a type from one source file and import it from two pages, list it nowhere: npm run check:conventions passes. |
-| **Check** | With docs/entities.json present, check:conventions fails on a type, interface, class or module (never a function, constant or enum: owner 2026-12-19) imported by two or more pages (app source files it already reads, tests excluded) that the registry neither lists nor allow-lists; an allow-list entry (name or module, file, reason) without a reason fails; no registry still checks nothing; a failing test first; released, then adopted by 𖣂 NERV:F-245-T01. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-157-t03"></a>F-157-T03 — The registry's completeness check starts from a baseline that only shrinks (failing test first) | — | 0 h | 2 h | Planned | templates-and-rules | 🤖 | PR #687 recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 2 h | 3 of 4 completed | | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-157-t01"></a>F-157-T01 — Registry completeness in check:conventions: shared imports listed or allow-listed with a reason (test first), then release | — | 0 h | Completed | PR #612 recorded; PR #617 implemented; PR #636 closed |
-| — | <a id="f-157-t02"></a>F-157-T02 — Registry completeness check: no module finding for function-only modules, and a message for barrel re-exports | — | 0 h | Completed | PR #627 follow-ups recorded; PR #638 opened by NERV; PR #643 closed |
-| — | <a id="f-157-t04"></a>F-157-T04 — Owner decides: may the registry check start from today's gaps instead of listing every one | — | 0 h | Completed | PR #687 recorded; PR #765 the owner's answers of 2026-12-30 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-157.md) · [Notes](work/notes/F-157/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-157-T01: PR #612 recorded; PR #617 implemented; PR #636 closed · F-157-T02: PR #627 follow-ups recorded; PR #638 opened by NERV; PR #643 closed · F-157-T03: PR #687 recorded · F-157-T04: PR #687 recorded; PR #765 the owner's answers of 2026-12-30. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-18 |
-| Verification | Pending |
-| Reviewed | 2026-12-18 |
-
-</details>
-
----
-
 ### <a id="f-168"></a>[✨ F-168](#top)
 
 **A release's unchanged copies reach a project with one command**
@@ -784,9 +784,9 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-215-T03 — Follow the other barrel forms to the declaration (failing test first) (Planned).
+💻 **→** Next: B-215-T03 — Follow the other barrel forms to the declaration (failing test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -798,8 +798,8 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 1 h | Planned | templates-and-rules | — |
-| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1 h | 2 of 3 completed | | |
+| 🟢 Small | <a id="b-215-t03"></a>B-215-T03 — Follow the other barrel forms to the declaration (failing test first) | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #876 opened by NERV from coding/b-215-t03-2d167aab |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0 h | 2 of 3 completed | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -817,7 +817,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-215-T01: PR #677 recorded; PR #726 implemented; PR #767 closed with its proof · B-215-T02: PR #684 recorded. — |
+| PR / evidence | Steps: B-215-T01: PR #677 recorded; PR #726 implemented; PR #767 closed with its proof · B-215-T02: PR #684 recorded · B-215-T03: PR #876 opened by NERV from coding/b-215-t03-2d167aab. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

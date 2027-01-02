@@ -4,12 +4,13 @@
   "parent": "F-174",
   "title": "An answer of the owner settles a question by all its words, and not when it says still open",
   "goal": "An answer of the owner settles a question by all its words, and not when it says still open",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "P2, from the second reading of pull request 854; core/tools/finished-steps.mjs",
     "Words under four letters count too when a question and an answer are compared (\"red\", \"key\")",
     "\"The owner said that the blue or red button is still open\" settles no question about the button",
-    "Test: tools/test-owner-question.mjs, committed failing first"
+    "Test: tools/test-owner-question.mjs, committed failing first",
+    "2027-01-02, joined in 18.12.0 (#881). Mended after a second reading, with a test first: words of three letters count only where the question has no longer one, and then all of them must be named; an answer about another matter that shares two short words settles nothing. Test: tools/test-owner-question.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,16 +29,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
-    "agentHours": 1
+    "reviewed": "2027-01-02",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 854,
       "note": "recorded"
+    },
+    {
+      "pr": 870,
+      "note": "opened by NERV from coding/f-174-t24-c81348da"
     }
   ],
   "areas": [

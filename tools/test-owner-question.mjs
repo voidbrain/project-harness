@@ -106,10 +106,46 @@ test('a later line is an answer only when the owner gave one, and to this questi
     assert.deepEqual(mistakes(later(line)), [], line);
 });
 
+test('an answer settles by all its words, and not when it says still open', () => {
+  const ask = '2026-12-30. Does the owner want the red key?';
+  const later = (line) => step({ acceptance: ['Observable result', ask, line] });
+  // words under four letters count: "red key" is the whole matter of the question
+  assert.deepEqual(mistakes(later('2026-12-31: the owner said that the red key is built.')), []);
+  assert.match(mistakes(later('2026-12-31: the owner said that the blue door is built.')).join('\n'), /owner/);
+  const button = '2026-12-30. Does the owner want the blue or red button?';
+  const about = (line) => mistakes(step({ acceptance: ['Observable result', button, line] })).join('\n');
+  assert.match(about('2026-12-31: the owner said that the blue or red button is still open.'), /asks the owner/);
+  // where the question has longer words, they decide, as before: one of them and a short one are not enough
+  assert.match(about('2026-12-31: the owner said that the red button is built.'), /asks the owner/);
+  assert.equal(about('2026-12-31: the owner said that the blue button is built.'), '');
+});
+
+test('small words that any sentence has do not make an answer (F-174-T24)', () => {
+  const ask = '2026-12-30. May the owner see all new beds and use one key?';
+  const about = (line) => mistakes(step({ acceptance: ['Observable result', ask, line] })).join('\n');
+  assert.match(about('2026-12-31: the owner said that you may see all one day.'), /asks the owner/);
+  assert.equal(about('2026-12-31: the owner said that one key opens the beds.'), '');
+});
+
 test('an answer to one question settles no other one', () => {
   const two = '2026-12-30. Does the owner want the second form? Should the owner see the green gate first?';
   const is = (...more) => mistakes(step({ acceptance: ['Observable result', two, ...more] })).join('\n');
   const form = '2026-12-31: the owner answered: no second form.';
   assert.match(is(form), /asks the owner a question/);
   assert.equal(is(form, '2026-12-31: the owner said that the green gate comes first.'), '');
+});
+
+test('an answer settles only the question it answers (F-174-T24)', () => {
+  const about = (ask, line) => mistakes(step({ acceptance: ['Observable result', ask, line] })).join('\n');
+  const fine = '2026-12-31: the owner said the new job list is fine.';
+  for (const ask of [
+    '2026-12-30. May the new job run at night for the owner?',
+    '2026-12-30. May the new job run for the owner?',
+    '2026-12-30. May the new job run on the night server of the owner?',
+  ])
+    assert.match(about(ask, fine), /asks the owner/, ask);
+  assert.equal(
+    about('2026-12-30. May the new job run for the owner?', '2026-12-31: the owner said the new job may run.'),
+    '',
+  );
 });
