@@ -4360,6 +4360,105 @@ test('B-215-T03: check-conventions follows export type { X } without from, an im
   assert.doesNotMatch(r.out, /\brun is imported/);
 });
 
+// F-157-T03: the completeness check starts from a baseline (docs/entities-baseline.json) that only shrinks.
+test('F-157-T03: check-conventions holds unlisted shared things to a baseline that only shrinks, with moves one for one', (t) => {
+  const dir = tmp(t);
+  conventionsTool(dir);
+  const page = (names, from) => `import type { ${names.join(', ')} } from "${from}";\n`;
+  const both = (names, from) => ({ 'src/app/a.ts': page(names, from), 'src/app/b.ts': page(names, from) });
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    'src/core/step.ts': 'export interface Step { id: string }\n',
+    'src/core/steps.ts': 'export interface Row { id: string }\n',
+    'src/other/row.ts': 'export interface Row { id: number }\n',
+    'src/app/a.ts': `${page(['Step'], '../core/step')}${page(['Row'], '../core/steps')}`,
+    'src/app/b.ts': `${page(['Step'], '../core/step')}${page(['Row'], '../core/steps')}`,
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  const file = join(dir, 'docs/entities-baseline.json');
+  const listed = () => JSON.parse(readFileSync(file, 'utf8')).entries.map((e) => `${e.file}:${e.name}`);
+  // Without a baseline file the check works as today.
+  let r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Step is imported by 2 pages/);
+  // --baseline writes the file the first time, and names a name another source file declares too.
+  r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(listed(), ['src/core/step.ts:Step', 'src/core/steps.ts:Row']);
+  assert.match(r.out, /Row.*src\/other\/row\.ts/);
+  assert.doesNotMatch(r.out, /Step.*also declared/);
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // A shared thing in neither the registry, its allow list nor the baseline still fails.
+  write(dir, {
+    'src/core/more.ts': 'export class Fresh {}\n',
+    'src/app/c.ts': 'import { Fresh } from "../core/more";\n',
+    'src/app/d.ts': 'import { Fresh } from "../core/more";\n',
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/core\/more\.ts:1: Fresh is imported by 2 pages/);
+  // --baseline refuses to add it.
+  r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /--baseline only removes: Fresh \(src\/core\/more\.ts\)/);
+  assert.deepEqual(listed(), ['src/core/step.ts:Step', 'src/core/steps.ts:Row']);
+  // A second declaration of a name whose old one is still there is new, not a move.
+  write(dir, {
+    'src/core/more.ts': 'export interface Step { id: string }\n',
+    'src/app/c.ts': 'import { Step } from "../core/more";\n',
+    'src/app/d.ts': 'import { Step } from "../core/more";\n',
+  });
+  r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /--baseline only removes: Step \(src\/core\/more\.ts\)/);
+  // An entry that is since listed fails until the baseline is rewritten without it, which --baseline does.
+  write(dir, {
+    'src/core/more.ts': 'export class Fresh {}\n',
+    'src/app/c.ts': 'import { Fresh } from "../core/more";\n',
+    'src/app/d.ts': 'import { Fresh } from "../core/more";\n',
+    'docs/entities.json': {
+      version: 1,
+      entities: [
+        { id: 'fresh', file: 'src/core/more.ts', names: ['Fresh'] },
+        { id: 'step', file: 'src/core/step.ts', names: ['Step'] },
+      ],
+    },
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /src\/core\/step\.ts: Step is in docs\/entities-baseline\.json .*--baseline/);
+  r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(listed(), ['src/core/steps.ts:Row']);
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 0, r.out);
+  // A move: the entry is gone, and one new entry of the same name in another file takes its place, one for one.
+  write(dir, {
+    'src/core/steps.ts': 'export const none = 1;\n',
+    'src/core/rows.ts': 'export interface Row { id: string }\n',
+    ...both(['Row'], '../core/rows'),
+  });
+  r = run(dir, 'check-conventions.mjs');
+  assert.equal(r.code, 1, r.out);
+  r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(listed(), ['src/core/rows.ts:Row']);
+  // Two new entries of the name for one gone one: the second is new.
+  write(dir, {
+    'src/core/rows.ts': 'export interface Row { id: string }\n',
+    'src/core/rows2.ts': 'export interface Row { id: boolean }\n',
+    'src/app/a.ts': page(['Row'], '../core/rows2'),
+    'src/app/b.ts': page(['Row'], '../core/rows2'),
+    'src/app/c.ts': page(['Row'], '../core/rows'),
+    'src/app/d.ts': page(['Row'], '../core/rows'),
+  });
+  r = run(dir, 'check-conventions.mjs', ['--baseline']);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /--baseline only removes: Row \(src\/core\/rows2\.ts\)/);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   conventionsTool(dir);

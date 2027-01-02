@@ -4,7 +4,7 @@
   "parent": "F-157",
   "title": "The registry's completeness check starts from a baseline that only shrinks (failing test first)",
   "goal": "The registry's completeness check starts from a baseline that only shrinks (failing test first)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Why: a project that takes the check on late gets all its old gaps at once. On 𖣂 NERV main (29fa648f) the script names 387 types, interfaces and classes in 192 files (284 with 14.9.0; 14.9.1 also follows re-exports), so NERV holds the old script as a fork. All 30 of a random sample are truly imported by two or more other files, none is private to one, so what counts as shared stays as the owner set it on 2026-12-19",
     "A failing test first: with a baseline that lists today's unlisted shared things by name and file, check:conventions passes; a shared thing in neither the registry, its allow list nor the baseline still fails; an entry that is since listed, or no longer shared, fails until the baseline is rewritten without it. After B-215-T01, which makes the check follow export * and so may name more: a baseline written before it would fail again",
@@ -36,13 +36,17 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 687,
       "note": "recorded"
+    },
+    {
+      "pr": 877,
+      "note": "opened by NERV from coding/f-157-t03-48182af0"
     }
   ],
   "areas": [

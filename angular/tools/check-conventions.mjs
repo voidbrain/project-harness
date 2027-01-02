@@ -559,23 +559,97 @@ if (existsSync(registry)) {
         for (const p of importing) entry.pages.add(p);
         shared.set(id, entry);
       }
-      for (const { file, name, index, pages } of shared.values()) {
-        if (pages.size < 2) continue;
-        const key = `${file}\0${name}`;
-        if (
-          listedFiles.has(file) ||
-          (name !== '*' && (listedNames.has(name) || allowedNames.has(key)))
-        )
-          continue;
-        const list = [...pages]
-          .map((p) => relative(root, p).split(sep).join('/'))
-          .sort()
-          .join(', ');
-        report(
-          file,
-          index,
-          `${name === '*' ? 'this module' : name} is imported by ${pages.size} pages (${list}) and is neither in docs/entities.json entities nor in its allow list: list it under an entity (file, names) or allow it with a reason`,
-        );
+      const fromHere = (f) => relative(root, f).split(sep).join('/');
+      const gaps = [...shared.values()].filter(
+        ({ file, name, pages }) =>
+          pages.size >= 2 &&
+          !listedFiles.has(file) &&
+          !(name !== '*' && (listedNames.has(name) || allowedNames.has(`${file}\0${name}`))),
+      );
+      // F-157-T03: docs/entities-baseline.json lists today's gaps (name, file) once; the list only shrinks. --baseline
+      // writes it the first time, and afterwards removes entries (listed since, or no longer shared); an entry gone from
+      // its file may be replaced by one new entry of the same name in another file (a move), never by a second one.
+      const baselineFile = join(root, 'docs/entities-baseline.json');
+      const writingBase = process.argv.includes('--baseline');
+      const keyOf = (file, name) => `${fromHere(file)}\0${name}`;
+      let base = null;
+      if (existsSync(baselineFile)) {
+        try {
+          const doc = JSON.parse(readFileSync(baselineFile, 'utf8'));
+          if (
+            doc.version === 1 &&
+            Array.isArray(doc.entries) &&
+            doc.entries.every(
+              (e) =>
+                e &&
+                typeof e.file === 'string' &&
+                typeof e.name === 'string' &&
+                (e.name === '*' || IDENT.test(e.name)),
+            )
+          )
+            base = doc.entries;
+        } catch {
+          // an unreadable file is named below
+        }
+        if (!base)
+          problems.push(
+            'docs/entities-baseline.json must hold { version: 1, entries: [{ name, file }] }',
+          );
+      }
+      const known = new Set((base ?? []).map((e) => keyOf(join(root, e.file), e.name)));
+      const current = new Set(gaps.map((g) => keyOf(g.file, g.name)));
+      const refused = [];
+      const gone = (base ?? []).filter((e) => !current.has(keyOf(join(root, e.file), e.name)));
+      const moved = new Set();
+      if (base && writingBase)
+        for (const g of gaps) {
+          if (known.has(keyOf(g.file, g.name))) continue;
+          const old = gone.find((e) => e.name === g.name && !moved.has(e));
+          if (old) moved.add(old);
+          else refused.push(g);
+        }
+      const baselining = writingBase && (!existsSync(baselineFile) || !!base);
+      for (const gap of gaps) {
+        const { file, name, index, pages } = gap;
+        if (baselining ? !refused.includes(gap) : known.has(keyOf(file, name))) continue;
+        const list = [...pages].map(fromHere).sort().join(', ');
+        if (baselining)
+          problems.push(
+            `--baseline only removes: ${name} (${fromHere(file)}) is imported by ${pages.size} pages (${list}) and is not in docs/entities-baseline.json: list it under an entity (file, names) or allow it with a reason`,
+          );
+        else
+          report(
+            file,
+            index,
+            `${name === '*' ? 'this module' : name} is imported by ${pages.size} pages (${list}) and is neither in docs/entities.json entities nor in its allow list: list it under an entity (file, names) or allow it with a reason`,
+          );
+      }
+      if (base && !writingBase)
+        for (const e of gone)
+          problems.push(
+            `${e.file}: ${e.name} is in docs/entities-baseline.json but is listed, allowed or no longer shared: run node tools/check-conventions.mjs --baseline and commit it in this PR`,
+          );
+      if (baselining && !refused.length) {
+        const entries = gaps
+          .map((g) => ({ name: g.name, file: fromHere(g.file) }))
+          .sort((a, b) =>
+            a.file === b.file ? (a.name < b.name ? -1 : 1) : a.file < b.file ? -1 : 1,
+          );
+        mkdirSync(join(root, 'docs'), { recursive: true });
+        writeFileSync(baselineFile, `${JSON.stringify({ version: 1, entries }, null, 2)}\n`);
+        console.log(`docs/entities-baseline.json: ${entries.length} entries`);
+        if (!base)
+          for (const e of entries) {
+            if (e.name === '*') continue;
+            const again = new RegExp(
+              `(?<![\\w$])(?:type|interface|class)\\s+${e.name.replace(/[$]/g, '\\$&')}(?![\\w$])`,
+            );
+            const others = tsApp
+              .filter((f) => fromHere(f) !== e.file && again.test(blankComments(text[f])))
+              .map(fromHere);
+            if (others.length)
+              console.log(`${e.name} (${e.file}) is declared again in ${others.join(', ')}`);
+          }
       }
     }
   }
