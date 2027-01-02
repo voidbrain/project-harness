@@ -103,9 +103,11 @@ const FIXED = /\b(?:repaired|mended|fixed)\b(?! (?:when|once|if|after|later|by t
 const DENIES = /(?:\b(?:not|never|cannot|nothing|none|will|be|to|until|before|when|once)|n't)(?: \w+)?\s*$/i;
 const CHANGES =
   /\bchanges? (?:\w+ )?(?:asked|requested|needed|required|wanted)\b|\b(?:asks?|asked|requests?|requested) (?:for )?changes\b|\brejected\b/i;
-// words round what the line says (F-174-T26): a phrase before it, and a small finding that a record carries on
+// words round what the line says (F-174-T26): a phrase before it, and a nit or a typo that a record carries on; a
+// finding or a remark that is left may be what blocks, so it stays in the line
 const PHRASE = /^[\W_]*to be (?:exact|fair|honest|precise|clear|sure)\b[\s,:]*/i;
-const CARRIED = /\b(?:nits?|findings?|remarks?|typos?) (?:(?:is|are) )?(?:to|will) be done in [BF]-\d+(?:-T\d+)?\b/gi;
+const CARRIED =
+  /(?<!\b(?:blocking|blocker|must-fix|major|serious) )\b(?:nits?|typos?) (?:(?:is|are) )?(?:to|will) be done in [BF]-\d+(?:-T\d+)?\b/gi;
 /** Does this text name a review that was made, or say why it has none? */
 const reviewed = (text) =>
   [...text.matchAll(REVIEW)].some(([, none, whole]) => {

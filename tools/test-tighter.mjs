@@ -186,7 +186,7 @@ test('F-174-T31: an answer that is put off is not hidden by a sentence that begi
   // one answer after another, and a later one in place of "later"
   for (const lines of [
     [`Merged in #9. ${TEST}. ${REVIEW}`],
-    [`Test: later. Review: later. ${TEST}. ${REVIEW}, approved`],
+    [`Test: later. Review: later. ${TEST}. ${REVIEW}`],
     [`${TEST}, ${TEST.slice(6)} and its fixture. ${REVIEW}`],
   ])
     assert.deepEqual(closed(...lines), [], lines.join(' / '));

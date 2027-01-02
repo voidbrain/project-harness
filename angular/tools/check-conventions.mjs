@@ -16,14 +16,11 @@ import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  blankComments,
-  declaredAt,
-  declaresType,
-  defaultAt,
   frameworkImports,
   looseTypes,
   savedGaps,
   shapes,
+  sharedTypes,
 } from './convention-imports.mjs';
 import { builds as buildsOf, drawn, handBuilt, joinedParts, kindsIn } from './hand-built.mjs';
 import { libraryStyles } from './library-styles.mjs';
@@ -395,143 +392,7 @@ if (existsSync(registry)) {
           .map((a) => `${join(root, a.file)}\0${a.name}`),
       );
       const tsApp = app.filter((f) => f.endsWith('.ts'));
-      const resolveImport = (from, spec) => {
-        // an explicit .ts extension is the file as written; a .js one names its .ts source
-        const written = join(dirname(from), spec);
-        const base = written.replace(/\.[mc]?js$/, '');
-        return [written, `${base}.ts`, join(base, 'index.ts')].find((f) => tsApp.includes(f));
-      };
-      // file\0name (name * : the module as a whole, by a default or namespace import) -> the pages importing it
-      const importers = new Map();
-      for (const page of tsApp)
-        for (const m of blankComments(text[page]).matchAll(
-          /import\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"](\.[^'"]*)['"]/g,
-        )) {
-          const target = resolveImport(page, m[2]);
-          if (!target || target === page) continue;
-          const names = (m[1].match(/\{([^}]*)\}/)?.[1] ?? '')
-            .split(',')
-            .map(
-              (n) =>
-                n
-                  .trim()
-                  .replace(/^type\s+/, '')
-                  .split(/\s+as\s+/)[0],
-            )
-            // only a name goes on (a comment in the braces does not): it is put into a regular expression below
-            .filter((n) => IDENT.test(n));
-          if (m[1].replace(/\{[^}]*\}/, '').replace(/[\s,]/g, '')) names.push('*');
-          for (const n of names) {
-            const key = `${target}\0${n}`;
-            importers.set(key, (importers.get(key) ?? new Set()).add(page));
-          }
-        }
-      // F-157-T02: a name is followed through `export [type] { X [as Y] } from` barrels to the file that declares it
-      const declared = (file, name, seen = new Set()) => {
-        if (seen.has(`${file}\0${name}`)) return null;
-        seen.add(`${file}\0${name}`);
-        const code = blankComments(text[file]);
-        const index = declaredAt(code, name, 'export\\s+');
-        if (index >= 0) return { file, name, index };
-        for (const m of code.matchAll(
-          /^\s*export\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"](\.[^'"]*)['"]/gm,
-        )) {
-          const target = resolveImport(file, m[2]);
-          if (!target) continue;
-          for (const item of m[1].split(',')) {
-            const [local, exported = local] = item
-              .trim()
-              .replace(/^type\s+/, '')
-              .split(/\s+as\s+/);
-            if (exported === name && IDENT.test(local)) {
-              const found = declared(target, local, seen);
-              if (found) return found.name === 'default' ? { ...found, name: exported } : found;
-            }
-          }
-        }
-        // B-215-T03: `export { default as X } from` reaches the module's default export: a type, interface or class
-        // declared there, or named below (`export default Name;`)
-        if (name === 'default') {
-          const at = defaultAt(code);
-          if (at >= 0) return { file, name, index: at };
-        }
-        // B-215-T03: a name of a local `export [type] { X [as Y] }` list is declared above in the file, or imported
-        // first (`import [type] { X [as L] } from`, or a default import): follow it; an import that cannot be
-        // followed names the barrel
-        for (const m of code.matchAll(/^\s*export\s+(?:type\s+)?\{([^}]*)\}(?!\s*from)/gm)) {
-          for (const item of m[1].split(',')) {
-            const [local, exported = local] = item
-              .trim()
-              .replace(/^type\s+/, '')
-              .split(/\s+as\s+/);
-            if (exported !== name || !IDENT.test(local)) continue;
-            const at = declaredAt(code, local, '(?:export\\s+)?');
-            if (at >= 0) return { file, name: local, index: at };
-            for (const imp of code.matchAll(
-              /^\s*import\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"](\.[^'"]*)['"]/gm,
-            )) {
-              const braces = (imp[1].match(/\{([^}]*)\}/)?.[1] ?? '').split(',').map((n) =>
-                n
-                  .trim()
-                  .replace(/^type\s+/, '')
-                  .split(/\s+as\s+/),
-              );
-              const original = braces.find(([n, alias = n]) => alias === local)?.[0];
-              const viaDefault = imp[1].replace(/\{[^}]*\}/, '').replace(/[\s,]/g, '') === local;
-              if (!viaDefault && !original) continue;
-              const target = resolveImport(file, imp[2]);
-              if (!target)
-                return { file, name, index: m.index + m[0].indexOf('export'), open: true };
-              const found = declared(target, viaDefault ? 'default' : original, seen);
-              if (found) return found.name === 'default' ? { ...found, name: local } : found;
-            }
-          }
-        }
-        // a function, constant or enum, or a name of a local `export { }` list, is no shared type and ends the search
-        const plain = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        if (
-          new RegExp(
-            `^\\s*export\\s+(?:declare\\s+)?(?:(?:async\\s+)?function\\s*\\*?|const\\s+enum|const|let|var|enum|namespace)\\s*${plain}(?![\\w$])`,
-            'm',
-          ).test(code) ||
-          [...code.matchAll(/^\s*export\s+(?:type\s+)?\{([^}]*)\}(?!\s*from)/gm)].some((m) =>
-            m[1].split(',').some((item) => item.trim().split(/\s+/).at(-1) === name),
-          )
-        )
-          return { value: true };
-        // B-215-T01: `export [type] * from` re-exports every name: look in each target (a cycle ends at `seen`). A
-        // barrel with a target that cannot be followed (no source file of the app) is named, never skipped silently.
-        let unfollowed = null;
-        for (const m of code.matchAll(
-          /^\s*export\s+(?:type\s+)?\*\s*from\s*['"](\.[^'"]*)['"]/gm,
-        )) {
-          const target = resolveImport(file, m[1]);
-          if (!target) {
-            unfollowed ??= { file, name, index: m.index + m[0].indexOf('export'), open: true };
-            continue;
-          }
-          const found = declared(target, name, seen);
-          if (found && !found.open) return found;
-          unfollowed ??= found;
-        }
-        return unfollowed;
-      };
-      const shared = new Map();
-      for (const [key, importing] of importers) {
-        const [at, imported] = key.split('\0');
-        // a module imported whole counts only when it declares a type, interface or class; a function-only one never
-        const found =
-          imported === '*'
-            ? declaresType(blankComments(text[at]))
-              ? { file: at, name: '*', index: 0 }
-              : null
-            : declared(at, imported);
-        if (!found || found.value) continue;
-        const id = `${found.file}\0${found.name}`;
-        const entry = shared.get(id) ?? { ...found, pages: new Set() };
-        for (const p of importing) entry.pages.add(p);
-        shared.set(id, entry);
-      }
+      const shared = sharedTypes(text, tsApp);
       const gaps = [...shared.values()].filter(
         ({ file, name, pages }) =>
           pages.size >= 2 &&

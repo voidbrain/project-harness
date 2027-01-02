@@ -82,8 +82,8 @@ export const unreadSchedule = (workflow) => schedulesOf(workflow).some((s) => !s
  * that is not read: a line that is no cron, an entry written in one line, a time zone that nobody knows. */
 function schedulesOf(workflow) {
   const lines = workflow
-    .replace(/^jobs\s*:.*(?:\n(?:[ \t#].*)?)*/m, '')
-    .split('\n')
+    .replace(/^jobs\s*:.*(?:\n(?:[ \t#\r].*)?)*/m, '')
+    .split(/\r?\n/)
     .filter((l) => l.trim() && !/^\s*#/.test(l));
   const key = (name) => new RegExp(`^\\s*(?:-\\s*)?(['"]?)${name}\\1\\s*:\\s*(.*)$`);
   const value = (text) => /^(['"])(.*?)\1/.exec(text.trim())?.[2] ?? text.replace(/\s#.*$/, '').trim();

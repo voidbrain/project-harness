@@ -46,16 +46,25 @@ const GAVE =
 const NOT_GIVEN =
   /n['’]t\b|\b(?:not|never|no|nobody|nothing|none|neither|without|yet|until|unless|once|when|if|whether|before|after|as soon as|will|would|should|must|may|might|can|could|wait(?:s|ing)?|what|which)\b/i;
 const NO_MATTER = new Set(
-  'about answer answered question owner does should would could want wants wanted need needs have this that these those with from what which when where whether there then than them they will first also only skipped built missing the and for but not are was has had its can did yes who how why all any one two some our his her its you may see say let get put use now yet too off out via per own day'.split(
+  'about answer answered question owner does should would could want wants wanted need needs have this that these those with from what which when where whether there then than them they will first also only skipped built missing'.split(
     ' ',
   ),
 );
-/** The words of a sentence that say what it is about. */
-const matter = (sentence) =>
-  new Set((sentence.toLowerCase().match(/\p{L}{3,}/gu) ?? []).filter((w) => !NO_MATTER.has(w)));
+// the same of three letters, for a question that has no longer word
+const SMALL = new Set(
+  'the and for but not are was has had its can did yes who how why all any one two our his her you may see say let get put use now yet too off out via per own day'.split(
+    ' ',
+  ),
+);
+/** The words of a sentence that say what it is about, from `n` letters on. */
+const matter = (sentence, n = 4) =>
+  new Set(
+    (sentence.toLowerCase().match(/\p{L}+/gu) ?? []).filter((w) => w.length >= n && !NO_MATTER.has(w) && !SMALL.has(w)),
+  );
 const STILL_OPEN = /\b(?:still|yet) (?:open|undecided|unanswered|unsettled)\b/i;
 /** Is a later line the owner's answer to this question: a sentence that says so, and that names the question's day or
- * two of the words it is about (one, when it has no more). What the answer means is for the reader. */
+ * two of the words it is about (one, when it has no more). A question without a word of four letters or more is named by
+ * all its words of three ("the red key", F-174-T24). What the answer means is for the reader. */
 const answers = (line, question, asked) =>
   line
     .replace(DAY, '')
@@ -63,9 +72,10 @@ const answers = (line, question, asked) =>
     .some((s) => {
       const before = GAVE.exec(s)?.[1];
       if (before === undefined || NOT_GIVEN.test(before) || /\?\s*$/.test(s) || STILL_OPEN.test(s)) return false;
-      const about = matter(question);
-      const shared = [...matter(s)].filter((w) => about.has(w)).length;
-      return s.includes(asked) || (about.size > 0 && shared >= Math.min(2, about.size));
+      const long = matter(question);
+      const about = long.size ? long : matter(question, 3);
+      const shared = [...matter(s, 3)].filter((w) => about.has(w)).length;
+      return s.includes(asked) || (about.size > 0 && shared >= (long.size ? Math.min(2, about.size) : about.size));
     });
 export function finishedStepMistakes(t, ctx = {}) {
   const found = [];
@@ -188,7 +198,7 @@ export function closedWithoutProof(before, now, exists = () => true) {
   };
   const PATHS = /[\w/.-]+\.\w{2,4}\b/g;
   const paths = (text) => text.match(PATHS) ?? [];
-  // its first sentence holds paths and nothing else; a review has its day
+  // its first sentence holds paths and nothing else; a review has its day, and no word that leaves it open
   const plainTest = (text) =>
     !/\p{L}/u.test(
       text
@@ -197,7 +207,11 @@ export function closedWithoutProof(before, now, exists = () => true) {
         .replace(PATHS, '')
         .replace(/\band\b/gi, ''),
     );
-  const plainReview = (text) => /\b20\d\d-\d\d-\d\d\b/.test(text);
+  const plainReview = (text) =>
+    /\b20\d\d-\d\d-\d\d\b/.test(text) &&
+    !/\b(?:not|never|nobody|maybe|perhaps|probably|if|once|when|until|unless|will|should|planned|pending|asked|asks|changes|rejected|refused)\b|n['’]t\b|\?/i.test(
+      text,
+    );
   return blocks(now)
     .filter((b) => !old.has(name(b)))
     .flatMap((b) => {
@@ -278,9 +292,14 @@ const saidOpen = (text) =>
   });
 /** F-174-T32: what a branch adds says it in a line of its own, "Stays open: …", which prose does not meet by chance. */
 const STAYS = /^[\s>*_-]*(?:\d{4}-\d\d-\d\d[:,]?\s+)?(?:([BF]-\d+)\s+)?stays open:[\s*_]*(.*)$/gim;
+const WAITS = /\bwaits? (?:for|on) \S/i;
+const NOBODY = /\b(?:nothing|nobody|no one|none|no)\b/i;
 const saysOpen = (id, text) =>
   [...text.matchAll(STAYS)].some(
-    ([, of, why]) => (!of || of.toUpperCase() === id) && (WHO_DECIDES.test(why) || /\bwaits? (?:for|on) \S/i.test(why)),
+    ([, of, why]) =>
+      (!of || of.toUpperCase() === id) &&
+      !/\bwaits? (?:for|on) (?:nothing|nobody|no one|none|no)\b/i.test(why) &&
+      why.split(/[.;,]/).some((part) => (WHO_DECIDES.test(part) || WAITS.test(part)) && !NOBODY.test(part)),
   );
 /** The records whose last open step this branch closed or deleted and which it leaves open without a word: closed with
  * work:close, given a new open step, or a note that says it stays open and whom it waits for. A note counts when this

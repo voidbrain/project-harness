@@ -261,25 +261,28 @@ const valueOf = (fields, name) => {
   return block ? more : unquoted(`${field.value} ${more}`);
 };
 const ANCHOR = /^( *(?:- +)*(?:["']?[\w-]+["']?\s*:\s+)?)&[\w-]+(?:\s+|$)/;
-/** Whether a job runs only on Windows: its labels, or the list of its matrix that it runs on, when every system there is
- * one. A group, a choice and anything else that is worked out may be another system. */
+// a label of GitHub's own Windows computers; another name with the word in it (windows-and-linux) may be for both
+const WINDOWS = /^windows(?:-latest|-\d{4}(?:-vs\d{4})?|-11-arm)?$/i;
+const itemsOf = (text) =>
+  text
+    .split(/[\s,[\]]+/)
+    .map((v) => v.replace(/^(["'])(.*)\1$/, '$2'))
+    .filter((v) => v && v !== '-');
+/** Whether a job surely runs on Windows alone: by a label of it, or by the list in its matrix that it runs on, when that
+ * is written out, every system in it is one and nothing is added to it. Anything else is asked for the look. */
 function onWindows(job) {
   const on = valueOf(job, 'runs-on');
   const key = /^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$/.exec(on)?.[1];
-  if (!key) return !/[{$]/.test(on) && /(?:^|[\s,[])windows/i.test(on);
-  const text = (job.find((f) => f.name === 'strategy')?.lines ?? []).map(bare).join('\n');
-  // each place that gives the key a value, also below "include"
-  const places = [
-    ...text.matchAll(new RegExp(`(?:^|[\\s{,])${key}:[ \\t]*(\\[[^\\]]*\\]|[^\\n]+|(?:\\n\\s*- [^\\n]*)+)`, 'g')),
-  ];
-  const systems = places.flatMap(([, list]) =>
-    list
-      .replace(/^\[|\]$/g, '')
-      .split(/[,\n]/)
-      .map((v) => v.replace(/^\s*(?:- )?\s*["']?|["'\s]+$/g, ''))
-      .filter(Boolean),
-  );
-  return systems.length > 0 && systems.every((v) => /^windows/i.test(v));
+  if (!key) return !/[{$:]/.test(on) && itemsOf(on).some((v) => WINDOWS.test(v));
+  const block = (fields, name) => {
+    const field = fields?.find((f) => f.name === name);
+    return field && !field.value ? fieldsOf(field.lines) : null;
+  };
+  const matrix = block(block(job, 'strategy'), 'matrix');
+  if (!matrix || matrix.some((f) => f.name === 'include')) return false;
+  const list = matrix.filter((f) => f.name === key).flatMap((f) => [f.value, ...f.lines.map(bare)]);
+  const systems = itemsOf(list.join(' '));
+  return systems.length > 0 && !/[{$:&*]/.test(list.join(' ')) && systems.every((v) => WINDOWS.test(v));
 }
 /** The jobs of a workflow: { name, uses, windows, steps }, `steps` null when they cannot be read; or null. */
 function jobsOf(text) {

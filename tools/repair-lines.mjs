@@ -69,7 +69,7 @@ export function readRepairLines(text, labels = LABELS, asks = ASKS) {
 const MERGED =
   /\b(?:merged?|merges|landed|released?|pull request|PR|train|commit|branch|main|CI|checks?|tests?|suite|runs?|green|passed|closed|all|and|as|at|by|in|is|it|its|of|on|the|to|was|were|with)\b|\b[0-9a-f]{7,40}\b/gi;
 const TO_COME =
-  /\bnot (?:yet\b(?! (?:due|paid|billed|booked|ordered|expired)\b)|(?:been )?(?:seen|shown|proven|tried|looked at)[\s,]+(?:so far|yet)\b)|\b(?:still|yet) to (?:be|see|show|come|do)\b/i;
+  /\bnot (?:yet\b|(?:been )?(?:seen|shown|proven|tried|looked at)[\s,]+(?:so far|yet)\b)|\b(?:still|yet) to (?:be|see|show|come|do)\b/i;
 const CLOSING = {
   'Proof seen': [
     [{ test: (line) => !TO_COME.test(line) }, 'what was seen: this one says that it is not there yet'],
