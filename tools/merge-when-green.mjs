@@ -736,7 +736,7 @@ const onlyName = async (path) => {
 const notClean = async (path) => {
   const { uncommitted, worktrees } = await import('./worktree-sweep.mjs');
   worktrees('.');
-  const loose = uncommitted(realpathSync(path));
+  const loose = uncommitted(path);
   return loose && `its worktree ${path} has ${loose}`;
 };
 /** B-163: in a checkout, removes the worktree (never the primary one, nor the one it runs in) and the local branch
@@ -755,7 +755,7 @@ const tidy = async (pr, head) => {
         console.log(`#${pr}: ${why}: kept`);
         continue;
       }
-      run('.', 'git', '-c', 'core.hooksPath=/dev/null', 'worktree', 'remove', w.worktree);
+      run('.', 'git', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', 'worktree', 'remove', w.worktree);
       run('.', 'git', 'branch', '-q', '-D', w.branch.replace(/^refs\/heads\//, ''));
       console.log(`#${pr}: removed its worktree ${w.worktree} and its local branch`);
     }

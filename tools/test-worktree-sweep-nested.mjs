@@ -3,16 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,6 +35,13 @@ function program(t) {
   chmodSync(script, 0o755);
   return { base, script, ran: () => existsSync(join(base, 'ran')) };
 }
+/** Where the worktree goes; undefined, and the test skipped, on a disk where letter case counts. */
+function typed(t, base, what, name) {
+  mkdirSync(join(base, 'apps'));
+  if (!what.includes('letter case')) return join(base, 'apps', name);
+  if (existsSync(join(base, 'APPS'))) return join(base, 'APPS', name);
+  return t.skip('letter case counts on this disk');
+}
 /** What a job could leave in its worktree. */
 const LEFT = {
   'a repository inside it, staged': (lane, how, script) => {
@@ -59,6 +57,7 @@ const LEFT = {
     rmSync(join(lane, '.git'));
     plant(lane, how, script);
   },
+  'another .git in its place, its path typed in another letter case': (...a) => LEFT['another .git in its place'](...a),
   'a .git that names another folder': (lane, how, script) => {
     plant(join(lane, 'node_modules', 'other'), how, script);
     writeFileSync(join(lane, '.git'), `gitdir: ${join(lane, 'node_modules', 'other', '.git')}\n`);
@@ -79,7 +78,8 @@ for (const how of ['a monitor', 'a filter'])
       git(root, 'clone', '-q', '--bare', root, join(base, 'origin.git'));
       git(root, 'remote', 'add', 'origin', join(base, 'origin.git'));
       git(root, 'fetch', '-q', 'origin');
-      const lane = join(base, 'lane');
+      const lane = typed(t, base, what, 'lane');
+      if (!lane) return;
       git(root, 'worktree', 'add', '-q', '-b', 'lane', lane, 'origin/main');
       writeFileSync(join(lane, 'lane.txt'), 'lane\n');
       git(lane, 'add', '-A');
@@ -113,7 +113,8 @@ for (const how of ['a monitor', 'a filter'])
       test(`B-242-T01: the lander runs nothing of a worktree with ${what} (${how})`, (t) => {
         const { script, ran } = program(t);
         const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
-        const seven = join(f.root, 'tree 7');
+        const seven = typed(t, f.root, what, 'tree 7');
+        if (!seven) return;
         git(f.dir, 'worktree', 'add', '-q', seven, 'pr-7');
         leave(seven, how, script);
         f.state({ 7: f.pr(7), 8: f.pr(8) });

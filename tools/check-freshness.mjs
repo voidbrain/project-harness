@@ -329,7 +329,7 @@ const leftTrees = (git('worktree', 'list', '--porcelain') ?? '')
       git('for-each-ref', '--format=%(upstream:track)', w.branch) === '[gone]' &&
       git('rev-list', '--max-count=1', w.HEAD, '--not', '--remotes') === '';
     const merged = !mainLine.has(w.HEAD) && git('merge-base', '--is-ancestor', w.HEAD, tip) !== null;
-    return (gone || merged) && sweepRules.uncommitted?.(realpathSync(w.worktree)) === '';
+    return (gone || merged) && sweepRules.uncommitted?.(w.worktree) === '';
   });
 if (leftTrees.length)
   warn(

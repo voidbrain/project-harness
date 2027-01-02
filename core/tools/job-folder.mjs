@@ -59,9 +59,20 @@ export function knowWorktrees(cwd) {
 /** B-242: how git is asked in a folder: in a worktree through the repository's own folder for it, never through the
  * `.git` that lies in the worktree, which whoever worked there can have replaced; no hook or monitor runs. */
 export function gitIn(dir, args) {
-  const own = folders.get(dir);
+  const path = onDisk(dir);
+  const own = folders.get(path);
   return {
     args: [...OFF, '-C', dir, ...args],
-    env: own ? { ...process.env, GIT_DIR: own, GIT_WORK_TREE: dir } : process.env,
+    env: own ? { ...process.env, GIT_DIR: own, GIT_WORK_TREE: path } : process.env,
   };
+}
+/** Whether `gitIn` knows the repository's own folder for this worktree. */
+export const knownWorktree = (dir) => folders.has(onDisk(dir));
+/** As the disk spells it: a path can be given in another letter case, or through a link. */
+function onDisk(dir) {
+  try {
+    return realpathSync.native(dir);
+  } catch {
+    return dir;
+  }
 }

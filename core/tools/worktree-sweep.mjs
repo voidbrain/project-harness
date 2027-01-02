@@ -44,7 +44,7 @@ import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { basename, dirname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gitIn, jobFolders, knowWorktrees, readStamp } from './job-folder.mjs';
+import { gitIn, jobFolders, knownWorktree, knowWorktrees, readStamp } from './job-folder.mjs';
 
 const INSTALLS = ['node_modules', 'dist', join('.angular', 'cache')];
 const git = (cwd, ...args) => {
@@ -457,11 +457,11 @@ function outcomesRecorded(dir) {
 }
 const STATUS = ['status', '--porcelain', '--ignore-submodules=all', '--untracked-files=all']; // B-242
 export function uncommitted(dir) {
+  if (!knownWorktree(dir)) return 'no folder of its own in the repository';
   if (/(^|\0)160000 /.test(git(dir, 'ls-files', '--stage', '-z') ?? '')) return 'a repository of its own in it';
   return git(dir, ...STATUS) === '' ? '' : 'uncommitted changes';
 }
-/** The files and folders git ignores in a clean worktree that nothing rebuilds (local settings, notes): `git worktree
- * remove` deletes them without a word. Null when git does not answer. */
+/** What git ignores in a clean worktree and nothing rebuilds (local settings, notes). Null when git does not answer. */
 function ignoredFiles(dir) {
   const out = git(dir, ...STATUS, '--ignored=matching', '-z');
   if (out === null) return null;
