@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.12.1, 2027-01-02
 
-- **The guard reads a line with its own variables twice** (B-240). The guard writes out the variables that a line sets itself. It now reads such a line a second time as it stands, as 18.6.0 did, and refuses what either reading refuses. So `W=<folder>; cd $W; npm ci` is refused again: join the steps with `&&`, as the refusal says. A line that sets no variable is read as before. Re-copy `tools/guard.mjs`, with the lists that name the release. A project that has 18.12.0 takes this patch next, and one before it takes both at once ([upgrade notes](docs/apply/upgrades/18-12.md)). Patch.
+- **The guard reads a line with its own variables twice** (B-240). The guard writes out the variables that a line sets itself. It now reads such a line a second time as it stands, as 18.6.0 did, and refuses what either reading refuses. So two everyday lines are refused again: `W=<folder>; cd $W; npm ci` from the primary checkout (join the steps with `&&`), and `T=<test file>; node --test $T` from any folder (write the path out). A line that sets no variable is read as before. Re-copy `tools/guard.mjs`, with the lists that name the release. A project that has 18.12.0 takes this patch next, and one before it takes both at once ([upgrade notes](docs/apply/upgrades/18-12.md)). Patch.
 
 ## 18.12.0, 2027-01-02
 
