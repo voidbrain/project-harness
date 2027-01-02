@@ -8,6 +8,8 @@ A heavy run or a linked install is refused too when a script starts it (F-174-T0
 
 Known limits: the guard reads and runs nothing, so it does not see a command that a program puts together while it runs, a program in another language, a program handed to its interpreter as input, a file of 300 KB or more, or a folder that only the running shell knows. A program that runs `node --test` with files that only the running program knows is let through, also when they are the whole suite. A program that makes a temporary folder is left alone as a whole when it links an install, wherever the link goes. Reading what a line starts takes three seconds at most: after that a note says what was not read, and the other rules stand.
 
+The owner adds or changes that hook in the settings of Claude Code by their own hand, on each machine; an agent asks for it and never edits those settings, also when the matcher or a hook of the guard changes.
+
 A watcher, or a build with a server behind it, has no turn in the line: it would hold the one place and be ended after 30 minutes. Build once, or let the person start the watcher in their own terminal.
 
 Other agents and plain git rely on the hook. After the owner approves one such operation, it runs with `HARNESS_GUARD_ALLOW=<rule>` (`default-branch`, `force-push`, `archive`, `agent-brief`, `pr-update`, `manual-merge`, `primary-install`, `inside-only`; the adapter also reads it written before the command). `check:freshness` reports an adopted guard that is not installed in the clone.
