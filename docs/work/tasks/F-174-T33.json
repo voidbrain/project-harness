@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-174-T33",
+  "parent": "F-174",
+  "title": "The upgrade page of 18.11 says what the first two projects met",
+  "goal": "The next projects move to 18.11 without meeting the same stops",
+  "status": "planned",
+  "acceptance": [
+    "docs/apply/upgrades/18-11.md says it, each with what to do: documentation.md changed too, and its sentence that names core/ is refused in a project (drop it, with an answer in docs/rules-enforced.json)",
+    "A public repository with private neighbours keeps its own path in the settings; the step \"Nothing of the tests is left\" also stands after later scripts that run node --test; otherDay.setup splits at spaces, so more than one command is an npm script; a page that passes the limit of 5,000 tokens is split",
+    "The list was tried on a copy of one project that has not moved yet, and what that showed is added"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/apply/upgrades/18-11.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}

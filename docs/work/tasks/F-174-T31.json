@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-174-T31",
+  "parent": "F-174",
+  "title": "Closing a step reads the finished archive text, and takes an address before a path",
+  "goal": "work:close and check:rules judge the same text, and a right answer is not refused",
+  "status": "planned",
+  "acceptance": [
+    "Found by the independent reading of 18.11.0. An address (https://…) in the evidence before a path makes the close throw, as tools/work-items.mjs asks whether that address exists in the repository: what is not a path of the repository counts as not there, without an error",
+    "refuseWithoutProof in tools/finished-steps.mjs builds a short text of its own; it reads the block that will be written to the archive, before it is written",
+    "An answer that is put off (\"Test: later\") is refused also when another sentence begins with \"Test:\" or \"Review:\"; before 18.11.0 it was",
+    "Each case is a test, committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/finished-steps.mjs",
+    "core/tools/work-items.mjs",
+    "tools/finished-steps.mjs",
+    "tools/work-items.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
