@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-02T11:48:03.340Z",
+  "inputs": {
+    "docs/apply/guard.md": "3bbdd33740c655020f5a656fa355c70143cfc1b040a27f490f315b184a95f5f2"
+  },
+  "measurements": {
+    "samples": 3,
+    "latestAt": "2026-12-02T13:13:12.793Z",
+    "operations": {
+      "adoption": {
+        "samples": 0,
+        "durationMs": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "conflicts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 0,
+          "median": null
+        }
+      },
+      "reconciliation": {
+        "samples": 3,
+        "durationMs": {
+          "observed": 3,
+          "missing": 0,
+          "median": 48494
+        },
+        "conflicts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 3,
+          "missing": 0,
+          "median": 0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "tools/guard.mjs",
+      "evidence": "18.12.2: docs/apply/guard.md names the rule unread-line; a line the guard cannot write out is refused. tools/test-guard-reading.mjs, 18 of 18"
+    },
+    {
+      "kind": "tool",
+      "disposition": "backlog",
+      "target": "B-240",
+      "evidence": "B-240-T03. Independent reading 2027-01-02: very long lines are read slowly, in 18.12.1 too; an approval counts by a part of its name"
+    }
+  ]
+}
