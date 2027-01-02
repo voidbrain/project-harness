@@ -158,6 +158,51 @@ test('F-174-T16: the example of a setup installs inside the project, because the
   }
 });
 
+test('F-174-T30: with the machine clock moved, a child with an empty environment sees the same date', () => {
+  const dir = made({
+    'shop.test.mjs': suite(
+      `import { spawnSync } from 'node:child_process';\ntest('a shop', () => {\n  const child = spawnSync(process.execPath, ['-p', 'new Date().getFullYear()'], { env: {}, encoding: 'utf8' });\n  assert.equal(Number(child.stdout), new Date().getFullYear());\n});`,
+    ),
+  });
+  const moved = [];
+  const found = otherDay({
+    cwd: dir,
+    command: ['node', '--test', 'shop.test.mjs'],
+    plan: { ...SAME, days: 800, home: home(true), machineClock: true, setClock: (ms) => moved.push(ms) },
+  });
+  assert.equal(found.ok, true, found.output);
+  assert.equal(moved.length, 1);
+  assert.ok(moved[0] > Date.now() + 799 * 86_400_000);
+});
+
+test('F-174-T30: without the machine clock the finding says that a process without NODE_OPTIONS keeps today', () => {
+  const dir = made({ 'shop.test.mjs': suite(`test('a shop', () => {\n  assert.fail('no');\n});`) });
+  const found = run(dir, { days: 3 });
+  assert.equal(found.ok, false);
+  assert.match(found.output, /without NODE_OPTIONS keep today's date/);
+});
+
+test('F-174-T30: the finding names every failed test, not only the last lines', () => {
+  const many = Array.from({ length: 30 }, (_, i) => `test('shop ${i}', () => {\n  assert.fail('no');\n});`).join('\n');
+  const dir = made({ 'shop.test.mjs': suite(many) });
+  const found = run(dir, {});
+  assert.equal(found.ok, false);
+  for (let i = 0; i < 30; i++) assert.match(found.output, new RegExp(`shop ${i}\\b`));
+});
+
+test('F-174-T30: a setup for another system stops before any test and names both systems', () => {
+  const dir = made({ 'shop.test.mjs': suite(`test('a shop', () => {\n  assert.ok(true);\n});`) });
+  const found = otherDay({
+    cwd: dir,
+    command: ['node', '--test', 'shop.test.mjs'],
+    setup: ['node', '-e', '0'],
+    system: process.platform === 'linux' ? 'darwin' : 'linux',
+    plan: { ...SAME, home: home(true) },
+  });
+  assert.equal(found.ok, false);
+  assert.match(found.output, /^Setup failed: .*is for (linux|darwin), this is /);
+});
+
 test('the command line runs the command of the project with the plan it is given', () => {
   const dir = made({
     'shop.test.mjs': suite(`test('a shop', () => {\n  assert.equal(new Date().getFullYear(), 2001);\n});`),
