@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 97.25 h across 102 open steps of 11 features and 10 other records. Generated from the task files.
+**Remaining effort:** 100.25 h across 103 open steps of 12 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -753,6 +753,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="f-176"></a>[✨ F-176](#top)
+
+**check:pr-record takes what it needs to know of a pull request from GitHub**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-176-T01 — check:pr-record asks the GitHub API with the token of its job (Planned).
+
+| | |
+|---|---|
+| **Issue** | check:pr-record goes by what Git and the text of a pull request say. What GitHub itself knows of it is not read. Continues F-173, whose step numbers are used up. |
+| **Reproduce** | Read tools/check-pr-record.mjs: it makes no call to the GitHub API. |
+| **Check** | The check reads it in this repository's CI, and the upgrade page says what each project adds to its ci.yml. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-176-t01"></a>F-176-T01 — check:pr-record asks the GitHub API with the token of its job | — | 0 h | 3 h | Planned | rules-enforced | PR #890 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-176.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-176-T01: PR #890 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2027-01-02 |
+| Verification | Pending |
+| Reviewed | 2027-01-02 |
 
 </details>
 
