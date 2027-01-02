@@ -274,6 +274,24 @@ export function sharedTypes(text, tsApp) {
   return shared;
 }
 
+/** The shared things that a registry (docs/entities.json) neither lists, by name or file, nor allows. */
+export function unlisted({ root, entities, allow }, shared) {
+  const of = (list) => (Array.isArray(list) ? list : []).filter((e) => e && typeof e === 'object');
+  const [listed, allowed] = [of(entities), of(allow)];
+  const at = (e) => (typeof e.file === 'string' ? join(root, e.file) : '');
+  const files = new Set([...listed, ...allowed.filter((a) => a.name === undefined)].map(at));
+  const names = new Set(listed.flatMap((e) => (Array.isArray(e.names) ? e.names : [])));
+  const pairs = new Set(
+    allowed.filter((a) => a.name !== undefined).map((a) => `${at(a)}\0${a.name}`),
+  );
+  return [...shared.values()].filter(
+    ({ file, name, pages }) =>
+      pages.size >= 2 &&
+      !files.has(file) &&
+      !(name !== '*' && (names.has(name) || pairs.has(`${file}\0${name}`))),
+  );
+}
+
 // F-157-T03: docs/entities-baseline.json lists today's gaps (name, file) once; the list only shrinks. --baseline
 // writes it the first time, and afterwards removes entries (listed since, or no longer shared); an entry gone from
 // its file may be replaced by one new entry of the same name in another file (a move), never by a second one.
@@ -331,9 +349,18 @@ export function savedGaps({ root, defaultBranch, text, tsApp, gaps, problems, re
     if (process.env.CI && git('remote', 'get-url', 'origin')) problems.push(said);
     else console.log(said);
   }
-  /** What main shares and no list had to name: its own files are read, so a name in a comment, or one that this branch
-   * makes shared, is none. */
+  /** What main shares and its registry neither lists nor allows: its own files are read, so a name in a comment, one
+   * that this branch makes shared, or one whose entry this branch takes out, is none. */
   const gapsOnMain = () => {
+    let registry;
+    try {
+      registry = JSON.parse(onMain('docs/entities.json') ?? '{}') ?? {};
+    } catch {
+      console.log(
+        'docs/entities.json on main cannot be read, so no gap of main is known: repair it in a change of its own first',
+      );
+      return [];
+    }
     const all = (...args) => new Set((git(...args) ?? '').split('\0').filter(Boolean));
     const there = all('ls-tree', '-r', '--name-only', '-z', from);
     const changed = all('diff', '--name-only', '--no-renames', '--relative', '-z', from);
@@ -341,9 +368,10 @@ export function savedGaps({ root, defaultBranch, text, tsApp, gaps, problems, re
     const was = Object.fromEntries(
       files.map((f) => [f, changed.has(fromHere(f)) ? (onMain(fromHere(f)) ?? '') : text[f]]),
     );
-    return [...sharedTypes(was, files).values()]
-      .filter(({ pages }) => pages.size >= 2)
-      .map(({ file, name }) => ({ file: fromHere(file), name }));
+    return unlisted({ ...registry, root }, sharedTypes(was, files)).map(({ file, name }) => ({
+      file: fromHere(file),
+      name,
+    }));
   };
   const first = writingBase && !exists && !mainFile;
   const mainList = mainFile ?? (from && (base || first) ? gapsOnMain() : null);

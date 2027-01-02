@@ -81,10 +81,11 @@ export const unreadSchedule = (workflow) => schedulesOf(workflow).some((s) => !s
 /** The `cron` entries of a workflow: each with its fields and the `timezone` beside it, if any; `fields` is null for one
  * that is not read: a line that is no cron, an entry written in one line, a time zone that nobody knows. */
 function schedulesOf(workflow) {
-  const lines = workflow
-    .replace(/^jobs\s*:.*(?:\n(?:[ \t#\r].*)?)*/m, '')
-    .split(/\r?\n/)
-    .filter((l) => l.trim() && !/^\s*#/.test(l));
+  const all = workflow.split(/\r?\n/).filter((l) => l.trim() && !/^\s*#/.test(l));
+  // what a job says is no schedule: its block goes on to the next line that begins at the edge
+  const jobs = all.findIndex((l) => /^jobs\s*:/.test(l));
+  const after = all.findIndex((l, i) => i > jobs && /^\S/.test(l));
+  const lines = jobs < 0 ? all : [...all.slice(0, jobs), ...(after < 0 ? [] : all.slice(after))];
   const key = (name) => new RegExp(`^\\s*(?:-\\s*)?(['"]?)${name}\\1\\s*:\\s*(.*)$`);
   const value = (text) => /^(['"])(.*?)\1/.exec(text.trim())?.[2] ?? text.replace(/\s#.*$/, '').trim();
   const begins = (l) => /^\s*-/.test(l);

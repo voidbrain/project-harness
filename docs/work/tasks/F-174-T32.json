@@ -10,7 +10,7 @@
     "The note has a form of its own that prose does not meet by chance, such as a line that begins with \"Stays open:\" and names whom or what it waits for; the message gives that line to copy",
     "Notes that were right until now stay right: those on main in every project are read once, with the numbers written here",
     "Failing test first",
-    "2027-01-02 (#881), built. A note that a branch adds says \"Stays open: …\" in a line of its own, with who decides or what it waits for; the record's ID may stand before it. \"Waits for nothing\" keeps nothing open. The 362 notes on main in 12 repositories were read once: the old rule took three, of which one was such a note, and it has the new form; the other two are prose. A note that main already has is judged as before. Test: tools/test-last-step.mjs"
+    "2027-01-02 (#881), built. A note that a branch adds says \"Stays open: …\" in a line of its own, with who decides or what it waits for; the record's ID may stand before it. \"Waits for nothing\", \"for later\" or \"for a good moment\" keeps nothing open. The 362 notes on main in 12 repositories were read once: the old rule took three, of which one was such a note, and it has the new form; the other two are prose. A note that main already has is judged as before. Test: tools/test-last-step.mjs"
   ],
   "dependsOn": [],
   "resources": [

@@ -47,15 +47,78 @@ function uncommented(text, file) {
 // or opt(…), and the names in the options of parseArgs. A list built elsewhere is not seen
 const LISTED = /\boptions\((?:[^()[\]'"`;]|\[[^\]'"`]*\])*,\s*\[([^\]]*)\]/g;
 const ASKED = /\b(flag|option|arg|opt)\(\s*(['"`])([a-z][\w-]*)\2/g;
-const OF_LINE = /--|\b(?:argv|args)\b/;
-// a reader of the command line looks for `--`, or names the line itself: it stands in the program, or in a file beside it
-// that it is imported from (`beside` reads that one). Any other is a switch of the program's own feature
-// (`flag('new-nav')`), no option of a tool
-function reads(text, word, beside) {
-  const from = new RegExp(`\\bimport\\s*\\{[^}'"]*\\b${word}\\b[^}'"]*\\}\\s*from\\s*['"]([^'"]+)['"]`).exec(text)?.[1];
-  if (from) return from.startsWith('.') && OF_LINE.test(beside?.(from) ?? '');
-  const at = new RegExp(`(?:function\\s+${word}\\b|(?:const|let|var)\\s+${word}\\s*=)`).exec(text);
-  return !at || OF_LINE.test(text.slice(at.index, at.index + 1000));
+// what names the command line: a word of it, or a package that reads it
+const OF_LINE = /--|\b(?:argv|args|parseArgs|yargs|minimist|commander)\b/;
+// a name of its own, or one that is spread (`...words`), and no field of another
+const NAME = /(?<![\w$]|(?<!\.\.)\.)[A-Za-z_$][\w$]*/g;
+/** Where a program gives each name its value: `places` (declared, set, or added to) and `from` (the file it is imported
+ * from). The text is read once. */
+function origins(text) {
+  const [places, from] = [new Map(), new Map()];
+  const put = (names, at) => {
+    for (const [name] of names.matchAll(NAME)) if (!places.get(name)?.push(at)) places.set(name, [at]);
+  };
+  for (const m of text.matchAll(
+    /\b(?:function\b\s*\*?|class|const|let|var)\s*([\w$]+|[{[][^;]{0,500}?[}\]](?=\s*(?:=|of\b)))/g,
+  ))
+    put(m[1], m.index);
+  for (const m of text.matchAll(/(?<![.\w$])([\w$]+)(?:\s*=(?![=>])|\.(?:add|push|set)\()/g)) put(m[1], m.index);
+  for (const m of text.matchAll(/\bimport\s+([^'"();]{1,2000}?)\s*\bfrom\s*['"]([^'"]+)['"]/g))
+    for (const [name] of m[1].matchAll(NAME)) from.set(name, m[2]);
+  return { places, from };
+}
+const STEP = /(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1|[()[\]{};\n]/g;
+/** The end of what begins at a place: a function or class with its body, any other statement at its `;` or last line. */
+function endOf(text, start) {
+  const body = /^(?:function|class)\b/.test(text.slice(start, start + 9));
+  let depth = 0;
+  STEP.lastIndex = start;
+  for (let m = STEP.exec(text); m; m = STEP.exec(text)) {
+    const [c] = m;
+    if (/^[([{]$/.test(c)) depth++;
+    else if (/^[)\]}]$/.test(c)) {
+      if (--depth < 0 || (body && depth === 0 && c === '}')) return m.index;
+    } else if (depth === 0 && !body) {
+      if (c === ';') return m.index;
+      // a line that ends, or is followed by one that begins, with a sign that joins them goes on
+      if (c === '\n' && !/[=>,(&|?:+]\s*$/.test(text.slice(Math.max(start, m.index - 20), m.index)))
+        if (!/^\s*[.?:&|+=,]/.test(text.slice(m.index, m.index + 200))) return m.index;
+    }
+  }
+  return text.length;
+}
+/** Whether a reader, `flag(…)` or its like, reads the command line: it looks for `--` or names the line itself, in its
+ * own text, in that of a name it uses (`cli.has(name)`), or in a file beside the program that one comes from (`beside`
+ * reads it). Any other is a switch of the program's own feature (`flag('new-nav')`), no option of a tool. */
+function reads(text, word, beside, { places, from }) {
+  const imported = (file) => (file.startsWith('.') ? OF_LINE.test(beside?.(file) ?? '') : false);
+  const own = new RegExp(
+    `\\bimport\\s*\\{[^}'"]{0,2000}\\b${word}\\b[^}'"]{0,2000}\\}\\s*from\\s*['"]([^'"]+)['"]`,
+  ).exec(text)?.[1];
+  if (own) return imported(own);
+  if (!places.has(word)) return true; // not seen where it comes from: the tool's own
+  const [next, seen] = [[word], new Set([word])];
+  // the work has an end: a program that needs more of it is not followed, and its reader counts as its own
+  let left = 20 * text.length + 1000;
+  while (next.length) {
+    const name = next.pop();
+    if (from.has(name) && (imported(from.get(name)) || OF_LINE.test(from.get(name)))) return true;
+    for (const at of places.get(name) ?? []) {
+      const part = text.slice(at, endOf(text, at));
+      if (OF_LINE.test(part)) return true;
+      if ((left -= part.length + 1) < 0) return true;
+      // what it is given is no name of the program
+      const given =
+        /^(?:function\b[^(]*|[^=(]*=\s*(?:async\s*)?(?:function\b[^(]*)?)(?:\(([^)]*)\)|([\w$]+)\s*=>)/.exec(part);
+      const mine = new Set((given?.[1] ?? given?.[2] ?? '').match(NAME));
+      for (const [used] of part.matchAll(NAME))
+        if (!mine.has(used) && !seen.has(used) && (places.has(used) || from.has(used))) {
+          seen.add(used);
+          next.push(used);
+        }
+    }
+  }
+  return false;
 }
 /** The names of an object's own fields, from the text after its opening brace. */
 function fields(text) {
@@ -69,9 +132,9 @@ function fields(text) {
   }
   return names;
 }
-const declared = (text, beside, ours = {}) => [
+const declared = (text, beside, ours = {}, from = origins(text)) => [
   ...[...text.matchAll(LISTED)].flatMap(([, list]) => [...list.matchAll(/(['"`])([a-z][\w-]*)\1/g)].map((m) => m[2])),
-  ...[...text.matchAll(ASKED)].filter((m) => (ours[m[1]] ??= reads(text, m[1], beside))).map((m) => m[3]),
+  ...[...text.matchAll(ASKED)].filter((m) => (ours[m[1]] ??= reads(text, m[1], beside, from))).map((m) => m[3]),
   // a call is read up to the next one, so that the text is read once
   ...[...text.matchAll(/\bparseArgs\(/g)].flatMap((m, i, all) => {
     const call = text.slice(m.index, all[i + 1]?.index);

@@ -267,6 +267,9 @@ test('the time to find the declared options grows with the length of the file, n
     ['\n', 12500],
     ['const flag = (n) => {\n', 2500],
     ['const a = b;\nconst b = a;\n', 2500],
+    ['const { a,\n', 2500],
+    ['import { a,\n', 2500],
+    ['function flag(n) {\n', 2500],
   ]) {
     const text = (times) => `${TOOL(", '--all'")}x = 1;${part.repeat(n * times)}y = 2;\nflag('new-nav');\n`;
     assert.ok(grows(text(8), text(1), 24), `${JSON.stringify(part)}: it grows faster than the file`);
@@ -305,6 +308,7 @@ test('a reader that names the command line late, or through another name, is the
     'const cli = new Set();\nfor (const a of process.argv) {\n  cli.add(a);\n}\nconst flag = (n) => cli.has(n);\n',
     'let cli;\ncli = process.argv.slice(2);\nconst flag = (n) => cli.includes(n);\n',
     'const { values } = parseArgs({ strict: false });\nconst flag = (n) => values[n];\n',
+    'const { json = false, cli } = lineOf(process.argv);\nconst flag = (n) => cli.includes(n);\n',
     'const [, , ...cli] = process.argv;\nconst flag = (n) => cli.includes(n);\n',
     'class Line {\n  has(n) {\n    return process.argv.includes(n);\n  }\n}\nconst cli = new Line();\nconst flag = (n) => cli.has(n);\n',
   ])

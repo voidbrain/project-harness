@@ -292,14 +292,21 @@ const saidOpen = (text) =>
   });
 /** F-174-T32: what a branch adds says it in a line of its own, "Stays open: …", which prose does not meet by chance. */
 const STAYS = /^[\s>*_-]*(?:\d{4}-\d\d-\d\d[:,]?\s+)?(?:([BF]-\d+)\s+)?stays open:[\s*_]*(.*)$/gim;
-const WAITS = /\bwaits? (?:for|on) \S/i;
+// no more than a later time ("a good moment to do it"), or somebody without a name, is nothing to wait for
+const SOME_TIME =
+  /^(?:later|now|soon|tomorrow|some ?(?:day|time|body|one|thing)|(?:(?:an?|the|some|any|another|other|next|good|better|best|right|quiet|calm|free|suitable)\s+)*(?:moments?|times?|days?|weeks?|months?|years?|while|occasion|chance|opportunity))(?:[\s*_]*$|\s+(?:to|when|for|or|and|if|again)\b)/i;
+/** Whether a part of a note names what the record waits for. */
+const waits = (part) => {
+  const what = /\bwaits? (?:for|on) (\S.*)$/i.exec(part)?.[1];
+  return what !== undefined && !SOME_TIME.test(what);
+};
 const NOBODY = /\b(?:nothing|nobody|no one|none|no)\b/i;
 const saysOpen = (id, text) =>
   [...text.matchAll(STAYS)].some(
     ([, of, why]) =>
       (!of || of.toUpperCase() === id) &&
       !/\bwaits? (?:for|on) (?:nothing|nobody|no one|none|no)\b/i.test(why) &&
-      why.split(/[.;,]/).some((part) => (WHO_DECIDES.test(part) || WAITS.test(part)) && !NOBODY.test(part)),
+      why.split(/[.;,]/).some((part) => (WHO_DECIDES.test(part) || waits(part)) && !NOBODY.test(part)),
   );
 /** The records whose last open step this branch closed or deleted and which it leaves open without a word: closed with
  * work:close, given a new open step, or a note that says it stays open and whom it waits for. A note counts when this

@@ -11,7 +11,7 @@
     "When a repair with its eight lines is refused because the same pull request also says 'No repair' elsewhere, the message says so and names the way out",
     "Words that belong to the product, such as 'not yet due', do not refuse a true proof",
     "Tests: tools/test-pr-record.mjs and tools/test-due.mjs, committed failing first; an independent reader approves the release that carries it",
-    "2027-01-02, joined in 18.12.0 (#881). Taken back after a second reading: \"not yet due\" in a proof is refused, as before, because nothing tells a word of the product from a proof that is not there. A schedule written in one line, and a time zone nobody knows, count as not read; a time zone above its cron line, and the line endings of Windows, are read. Test: tools/test-repair-closed.mjs, tools/test-due.mjs, tools/test-repair-pull.mjs"
+    "2027-01-02, joined in 18.12.0 (#881). Taken back after a second reading: \"not yet due\" in a proof is refused, as before, because nothing tells a word of the product from a proof that is not there. A schedule written in one line, and a time zone nobody knows, count as not read; a time zone above its cron line, and the line endings of Windows, are read, and what a job says is no schedule with either. Test: tools/test-repair-closed.mjs, tools/test-due.mjs, tools/test-repair-pull.mjs"
   ],
   "dependsOn": [],
   "resources": [

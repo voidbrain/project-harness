@@ -21,6 +21,7 @@ import {
   savedGaps,
   shapes,
   sharedTypes,
+  unlisted,
 } from './convention-imports.mjs';
 import { builds as buildsOf, drawn, handBuilt, joinedParts, kindsIn } from './hand-built.mjs';
 import { libraryStyles } from './library-styles.mjs';
@@ -375,30 +376,8 @@ if (existsSync(registry)) {
         'docs/entities.json allow: each entry needs a name or module, a file (a source file) and a reason',
       );
     else {
-      const ownFiles = entities.map((e) => e.file).filter((f) => typeof f === 'string');
-      const listedFiles = new Set(
-        [...ownFiles, ...allowList.filter((a) => a.name === undefined).map((a) => a.file)].map(
-          (f) => join(root, f),
-        ),
-      );
-      const listedNames = new Set(
-        entities
-          .flatMap((e) => (Array.isArray(e.names) ? e.names : []))
-          .filter((n) => typeof n === 'string'),
-      );
-      const allowedNames = new Set(
-        allowList
-          .filter((a) => a.name !== undefined)
-          .map((a) => `${join(root, a.file)}\0${a.name}`),
-      );
       const tsApp = app.filter((f) => f.endsWith('.ts'));
-      const shared = sharedTypes(text, tsApp);
-      const gaps = [...shared.values()].filter(
-        ({ file, name, pages }) =>
-          pages.size >= 2 &&
-          !listedFiles.has(file) &&
-          !(name !== '*' && (listedNames.has(name) || allowedNames.has(`${file}\0${name}`))),
-      );
+      const gaps = unlisted({ root, entities, allow }, sharedTypes(text, tsApp));
       // F-157-T03: today's gaps may be saved once, in docs/entities-baseline.json (convention-imports.mjs)
       savedGaps({ root, defaultBranch, text, tsApp, gaps, problems, report });
     }
