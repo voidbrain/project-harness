@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2027-01-02T01:33:20.088Z",
+  "reviewed": "2027-01-02T01:34:17.790Z",
   "inputs": {
     "APPLY.md": "cde3b886f06846ad2639379974241a1683e3e0ef66cf2aa9a116b584ea623f3a",
     "core/tools/check-freshness.mjs": "1a5fd8522c43c21a6862ccd9070aa3b5c5ed98bb22e6ac54831dc2b9593767ac",
     "docs/apply/guard.md": "7fbed7719e143043190b997eb5ebff7a820075d3c0dfcd88e2535ccb6dc333ab",
     "docs/apply/reconcile.md": "bf02bf9efd5037a15d7fcda13653f7bd19d69e129af4d274f3de4bb0047f2c92",
-    "docs/backlog/step-fields.md": "8442a10589fc276cb0340895cdf6d9563a498c495281aef13d88f95f60c9c8e4",
+    "docs/backlog/step-fields.md": "720db1b28bcd1fe64f68622a0345f315b63111821853be04e4fa7c272d4f78f5",
     "tools/work-items.mjs": "7bdd3923be02c599fce0c0fcbaa8e9bed188a006a472aaba0b68acc22e0fc87e"
   },
   "measurements": {
