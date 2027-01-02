@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join, posix, sep } from 'node:path';
 import { architectureProblems, architectureTouched, couplingsTouched, describe, plan } from './impact-map.mjs';
-import { byChange, due, elsewhere, noRunSince, unnamed, unreadSchedule, unsettled } from './due.mjs';
+import { byChange, due, elsewhere, scheduleFindings, unnamed, unsettled } from './due.mjs';
 
 const github = process.argv.includes('--github');
 // Quiet by default: findings, then one line for the maintenance evidence; --verbose prints its full JSON.
@@ -921,16 +921,7 @@ if (mainListValid) {
       warn(
         `${workflow}'s last run on ${branch} failed (${done.createdAt}): read ${done.url}, then fix it or record why.`,
       );
-    const file = `.github/workflows/${workflow}`;
-    if (existsSync(file) && unreadSchedule(readFileSync(file, 'utf8')))
-      warn(
-        `${workflow} has a schedule that cannot be read here (five cron fields, a time zone beside it are read): it is judged by the last day, not by its schedule.`,
-      );
-    const missed = noRunSince(file, runs[0]?.createdAt);
-    if (missed)
-      warn(
-        `${workflow} has no run on ${branch} ${missed} (last: ${runs[0]?.createdAt ?? 'none'}): check its trigger and its runs (gh run list --workflow ${workflow}).`,
-      );
+    for (const said of scheduleFindings(workflow, branch, runs[0]?.createdAt)) warn(said);
   }
 }
 

@@ -11,7 +11,7 @@
     "node tools/check-conventions.mjs --baseline writes the file the first time; afterwards it refuses to add an entry and only removes them. One exception, a move: an entry (name and file) that is gone may be replaced by one new entry with the same name in another file, one for one, so a second declaration of the name while the old one is still there is new, not a move (NERV has 15 such double names). The failing test covers the refusal, the removal, the move and that second declaration. Without a baseline file the check works as today, so 🚁 FPVBuddy and 🏚️ OpenBando, which list everything, change nothing",
     "A name of the baseline that another source file declares too is named when the baseline is first written (NERV has 15, such as Reminder, Decision and StallsView, declared in src/ and again elsewhere), so real second versions are not hidden in the list",
     "Documented in angular/docs/agents/angular.md and the upgrade note; released, then taken on by 𖣂 NERV:F-245-T01. It relaxes the first run the owner approved in F-157-T01 (list or allow every one): the owner's ok comes before the build (F-157-T04)",
-    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: main's list holds against an entry written by hand and against a list that is taken away and written anew; the first list takes only what main already has; a name whose old declaration still stands is a second one, not a move; a project without gaps gets no file. Test: tools/test-tools.mjs"
+    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: main's list holds against an entry written by hand and against a list that is taken away and written anew; the first list takes only what main already has; a name whose old declaration still stands is a second one, not a move; a project without gaps gets no file. Test: tools/test-shared-types.mjs"
   ],
   "dependsOn": [
     "B-215-T01",
@@ -20,7 +20,9 @@
   "resources": [
     "angular/tools/check-conventions.mjs",
     "tools/test-tools.mjs",
-    "angular/docs/agents/angular.md"
+    "angular/docs/agents/angular.md",
+    "angular/tools/convention-imports.mjs",
+    "tools/test-shared-types.mjs"
   ],
   "capabilities": [
     "bounded-edit"

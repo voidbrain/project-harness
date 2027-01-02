@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2027-01-02T01:34:17.790Z",
+  "reviewed": "2027-01-02T01:45:04.501Z",
   "inputs": {
     "APPLY.md": "cde3b886f06846ad2639379974241a1683e3e0ef66cf2aa9a116b584ea623f3a",
-    "core/tools/check-freshness.mjs": "1a5fd8522c43c21a6862ccd9070aa3b5c5ed98bb22e6ac54831dc2b9593767ac",
+    "core/tools/check-freshness.mjs": "2cb7f3b6859b98495570bfd14850082b96266439555fb7a3cf4d6861e8edf74c",
     "docs/apply/guard.md": "7fbed7719e143043190b997eb5ebff7a820075d3c0dfcd88e2535ccb6dc333ab",
     "docs/apply/reconcile.md": "bf02bf9efd5037a15d7fcda13653f7bd19d69e129af4d274f3de4bb0047f2c92",
     "docs/backlog/step-fields.md": "720db1b28bcd1fe64f68622a0345f315b63111821853be04e4fa7c272d4f78f5",

@@ -133,10 +133,26 @@ function offset(zone, at) {
 
 /** Since when a workflow's run on main is missed, in words, or '' when its last one is recent enough: since its schedule
  *  asked for one, or in the last day for one without a schedule. */
-export function noRunSince(file, last, now = new Date(process.env.FRESHNESS_TODAY ?? Date.now())) {
+function noRunSince(file, last, now = new Date(process.env.FRESHNESS_TODAY ?? Date.now())) {
   const asked = existsSync(file) ? lastAsked(readFileSync(file, 'utf8'), now) : null;
   if (last && new Date(last) >= (asked ?? now - 86_400_000)) return '';
   return asked ? `since ${asked.toISOString().slice(0, 16)}Z` : 'in the last day';
+}
+
+/** What to say of a workflow's runs on main, whose last one is from `last`: its schedule cannot be read, or one is missed. */
+export function scheduleFindings(workflow, branch, last) {
+  const file = `.github/workflows/${workflow}`;
+  const found = [];
+  if (existsSync(file) && unreadSchedule(readFileSync(file, 'utf8')))
+    found.push(
+      `${workflow} has a schedule that cannot be read here (five cron fields, a time zone beside it are read): it is judged by the last day, not by its schedule.`,
+    );
+  const missed = noRunSince(file, last);
+  if (missed)
+    found.push(
+      `${workflow} has no run on ${branch} ${missed} (last: ${last ?? 'none'}): check its trigger and its runs (gh run list --workflow ${workflow}).`,
+    );
+  return found;
 }
 
 /** Whether GitHub runs this for a pull request or a push. The clock alone turns none of them red: what is overdue fails
