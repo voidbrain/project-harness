@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const WAS_CI = process.env.CI;
 const tmp = (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'harness shared types '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -257,4 +258,109 @@ test('F-157-T03: the list of shared gaps of main holds: no entry by hand, no fre
   assert.equal(r.code, 0, r.out);
   r = check();
   assert.equal(r.code, 0, r.out);
+});
+
+const started = (t) => {
+  const dir = tmp(t);
+  conventionsTool(dir);
+  const git = (...a) =>
+    execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], {
+      stdio: 'ignore',
+    });
+  const page = (name, from) => `import type { ${name} } from "../core/${from}";\n`;
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    '.gitignore': 'node_modules/\ntools/\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+    'src/core/step.ts': 'export interface Step { id: string }\n',
+    'src/core/bed.ts': '// Seed comes later\nexport interface Bed { id: string }\n',
+    'src/app/a.ts': page('Step', 'step'),
+    'src/app/b.ts': page('Step', 'step'),
+    'src/app/c.ts': page('Bed', 'bed'),
+    'src/app/d.ts': 'export const none = 1;\n',
+  });
+  git('init', '-q', '-b', 'main');
+  const onMain = () => (
+    git('add', '-A'),
+    git('commit', '-qm', 'x'),
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  );
+  onMain();
+  const list = join(dir, 'docs/entities-baseline.json');
+  const check = (...args) => run(dir, 'check-conventions.mjs', args);
+  const names = () => JSON.parse(readFileSync(list, 'utf8')).entries.map((e) => e.name);
+  const entry = (name, file) => ({ name, file: `src/core/${file}.ts` });
+  const byHand = (...entries) => write(dir, { 'docs/entities-baseline.json': { version: 1, entries } });
+  return { dir, git, page, onMain, list, check, names, entry, byHand };
+};
+
+test('F-157-T03: the first list takes only the gaps that main itself has', (t) => {
+  const { dir, page, list, check, names, entry, byHand } = started(t);
+  // declared on main and used once there: the second use, which makes it a gap, is of this branch
+  write(dir, { 'src/app/d.ts': page('Bed', 'bed') });
+  let r = check('--baseline');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Bed \(src\/core\/bed\.ts\)/);
+  assert.ok(!existsSync(list));
+  // a name that stands on main in a comment only
+  write(dir, {
+    'src/core/bed.ts': 'export interface Bed { id: string }\nexport interface Seed { id: string }\n',
+    'src/app/d.ts': page('Seed', 'bed'),
+    'src/app/e.ts': page('Seed', 'bed'),
+  });
+  r = check('--baseline');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Seed \(src\/core\/bed\.ts\)/);
+  // written by hand, where main has no list yet
+  byHand(entry('Step', 'step'), entry('Seed', 'bed'));
+  r = check();
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Seed .*main/);
+  assert.doesNotMatch(r.out, /Step .*main/);
+  rmSync(list);
+  write(dir, { 'src/app/e.ts': 'export const none = 1;\n' });
+  r = check('--baseline');
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(names(), ['Step']);
+  assert.equal(check().code, 0);
+});
+
+test('F-157-T03: without main here, a list by hand and a fresh one are said', (t) => {
+  const { git, list, check, entry, byHand } = started(t);
+  git('update-ref', '-d', 'refs/remotes/origin/main');
+  const said = /origin\/main is not here.*entities-baseline\.json/;
+  assert.match(check('--baseline').out, said, 'a fresh list');
+  assert.ok(existsSync(list));
+  byHand(entry('Step', 'step'));
+  assert.match(check().out, said, 'a list by hand');
+  // on a computer of CI, with a remote, it is refused
+  git('remote', 'add', 'origin', 'https://example.invalid/a.git');
+  process.env.CI = 'true';
+  t.after(() => (WAS_CI === undefined ? delete process.env.CI : (process.env.CI = WAS_CI)));
+  const r = check();
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, said);
+});
+
+test('F-157-T03: a broken list on main is said, and the change that repairs it passes', (t) => {
+  for (const broken of ['{ "version": 1, "entries": [', '{ "version": 1, "entries": "Step" }', 'null', '{}']) {
+    const { dir, onMain, list, check, names, entry, byHand } = started(t);
+    write(dir, { 'docs/entities-baseline.json': broken });
+    onMain();
+    let r = check();
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /docs\/entities-baseline\.json must hold/, broken);
+    assert.doesNotMatch(r.out, /SyntaxError|TypeError/, broken);
+    byHand(entry('Step', 'step'));
+    r = check();
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /on main is broken/, broken);
+    byHand(entry('Step', 'step'), entry('Bed', 'bed'));
+    assert.match(check().out, /Bed .*main/, 'the repair takes nothing new in');
+    rmSync(list);
+    r = check('--baseline');
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(names(), ['Step']);
+  }
 });

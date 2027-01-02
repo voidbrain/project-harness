@@ -222,3 +222,19 @@ test('a review that found something, which is repaired, is one while something e
   ])
     assert.match(ask(line), /name the review/, line);
 });
+
+test('only a nit or a typo is carried to a record; a finding that is left is no review (F-174-T26)', () => {
+  for (const line of [
+    'Review: three blocking findings to be done in F-2-T01',
+    'Review: read in full, three blocking findings to be done in F-2-T01',
+    'Review: the must-fix findings are to be done in F-2',
+    'Review: read in full, the remarks are to be done in F-2',
+    'Review: read in full, one must-fix nit to be done in F-2',
+  ])
+    assert.match(ask(line), /name the review/, line);
+  for (const line of [
+    'Review: read the diff, two nits to be done in F-1',
+    'Review: read the diff; a typo will be done in F-1',
+  ])
+    assert.equal(ask(line), '', line);
+});

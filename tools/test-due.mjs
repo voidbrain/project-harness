@@ -347,3 +347,14 @@ test('a review dated one day ahead of UTC counts, two days ahead is ignored (F-1
   assert.doesNotMatch(said('2026-10-31'), /Review "token"/);
   assert.match(said('2026-11-01'), /Review "token"[^\n]*future date \(2026-11-01\)/);
 });
+
+test('a workflow with the line endings of Windows is read like any other (F-174-T13)', () => {
+  const text = "on:\n  schedule:\n    - cron: '0 4 * * 1'\n      timezone: 'Europe/Rome'\njobs:\n  a:\n    steps: []\n";
+  for (const flow of [text, text.replace(/ *timezone.*\n/, ''), text.replaceAll("'", '')]) {
+    const windows = flow.replaceAll('\n', '\r\n');
+    assert.equal(unreadSchedule(windows), false, flow);
+    const now = new Date('2026-12-31T12:00:00Z');
+    assert.ok(lastAsked(flow, now));
+    assert.deepEqual(lastAsked(windows, now), lastAsked(flow, now), flow);
+  }
+});

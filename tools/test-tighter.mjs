@@ -179,12 +179,14 @@ test('F-174-T31: an answer that is put off is not hidden by a sentence that begi
   for (const lines of [
     ['Review: later', 'Review: stars are shown twice on the page', TEST],
     [`Review: later. ${TEST}`, 'Review: stars are shown twice on the page'],
+    [`Review: later. Review: Anna 2027-01-02 maybe. ${TEST}`],
+    ['Review: later', 'Review: Anna 2027-01-02, not approved', TEST],
   ])
     assert.match(closed(...lines).join(), /without its review/, lines.join(' / '));
   // one answer after another, and a later one in place of "later"
   for (const lines of [
     [`Merged in #9. ${TEST}. ${REVIEW}`],
-    [`Test: later. Review: later. ${TEST}. ${REVIEW}`],
+    [`Test: later. Review: later. ${TEST}. ${REVIEW}, approved`],
     [`${TEST}, ${TEST.slice(6)} and its fixture. ${REVIEW}`],
   ])
     assert.deepEqual(closed(...lines), [], lines.join(' / '));

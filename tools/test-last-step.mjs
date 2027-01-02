@@ -348,3 +348,16 @@ test('the command line takes --step <ID> and --step=<ID>, and its usage names it
   assert.match(run(root, 'close', 'F-001', '--step').stderr, /--step/);
   assert.match(run(root, 'nothing').stderr, /close <ID>.*--step <ID>/);
 });
+
+test('a note that waits for nothing keeps nothing open (F-174-T32)', () => {
+  const added = (text) => ask({ notes: [{ date: DAY, text, added: true }] }).join();
+  for (const text of [
+    'Stays open: waits for nothing.',
+    'Stays open: waits for nothing, the owner knows.',
+    'Stays open: waits on nobody',
+    'Stays open: nothing is left for the owner.',
+    'Stays open: no live check is needed.',
+  ])
+    assert.match(added(text), /F-001/, text);
+  assert.equal(added('Stays open: the owner has not decided yet.'), '');
+});

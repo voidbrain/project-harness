@@ -231,3 +231,26 @@ test('a long line of options is read at once', (t) => {
   assert.deepEqual(look(t, job(`npm${' -C -!'.repeat(27)}`)).problems, []);
   assert.ok(performance.now() - from < 1000, 'it took a second or more');
 });
+
+test('a job counts as one on Windows only when it surely is (F-174-T23)', (t) => {
+  const on = (runsOn, head = '') => job('npm test', { head }).replace('ubuntu-latest', runsOn);
+  const matrix = (text) => `    strategy:\n      matrix:\n${text}`;
+  const OS = '${{ matrix.os }}';
+  for (const [what, text] of [
+    [
+      'a list that is worked out',
+      on(OS, matrix('        os: ${{ fromJSON(\'["windows-latest","ubuntu-latest"]\') }}\n')),
+    ],
+    ['a matrix that is worked out', on(OS, '    strategy:\n      matrix: ${{ fromJSON(needs.a.outputs.windows) }}\n')],
+    [
+      'a quoted key',
+      on(OS, matrix('        os: [windows-latest]\n        include:\n          - "os": ubuntu-latest\n')),
+    ],
+    ['a label for both', on('windows-and-linux')],
+    ['a label for both in a list', on('[self-hosted, windows-and-linux]')],
+    ['a label for both in a matrix', on(OS, matrix('        os: [windows-or-linux]\n'))],
+  ])
+    assert.match(look(t, text).problems.join(), NO_LOOK, what);
+  for (const text of [on('windows-2022'), on('"windows-latest"'), on(OS, matrix('        "os": [windows-latest]\n'))])
+    assert.deepEqual(look(t, text).problems, [], text);
+});

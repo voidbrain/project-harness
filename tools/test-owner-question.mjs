@@ -115,7 +115,9 @@ test('an answer settles by all its words, and not when it says still open', () =
   const button = '2026-12-30. Does the owner want the blue or red button?';
   const about = (line) => mistakes(step({ acceptance: ['Observable result', button, line] })).join('\n');
   assert.match(about('2026-12-31: the owner said that the blue or red button is still open.'), /asks the owner/);
-  assert.equal(about('2026-12-31: the owner said that the red button is built.'), '');
+  // where the question has longer words, they decide, as before: one of them and a short one are not enough
+  assert.match(about('2026-12-31: the owner said that the red button is built.'), /asks the owner/);
+  assert.equal(about('2026-12-31: the owner said that the blue button is built.'), '');
 });
 
 test('small words that any sentence has do not make an answer (F-174-T24)', () => {
@@ -131,4 +133,19 @@ test('an answer to one question settles no other one', () => {
   const form = '2026-12-31: the owner answered: no second form.';
   assert.match(is(form), /asks the owner a question/);
   assert.equal(is(form, '2026-12-31: the owner said that the green gate comes first.'), '');
+});
+
+test('an answer settles only the question it answers (F-174-T24)', () => {
+  const about = (ask, line) => mistakes(step({ acceptance: ['Observable result', ask, line] })).join('\n');
+  const fine = '2026-12-31: the owner said the new job list is fine.';
+  for (const ask of [
+    '2026-12-30. May the new job run at night for the owner?',
+    '2026-12-30. May the new job run for the owner?',
+    '2026-12-30. May the new job run on the night server of the owner?',
+  ])
+    assert.match(about(ask, fine), /asks the owner/, ask);
+  assert.equal(
+    about('2026-12-30. May the new job run for the owner?', '2026-12-31: the owner said the new job may run.'),
+    '',
+  );
 });
