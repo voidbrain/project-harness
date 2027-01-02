@@ -9,7 +9,8 @@
     "P2, from the second reading of pull request 854; core/tools/finished-steps.mjs",
     "Words under four letters count too when a question and an answer are compared (\"red\", \"key\")",
     "\"The owner said that the blue or red button is still open\" settles no question about the button",
-    "Test: tools/test-owner-question.mjs, committed failing first"
+    "Test: tools/test-owner-question.mjs, committed failing first",
+    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: small words that any sentence has (one, all, may, see) had begun to count, so two of them made an answer. Test: tools/test-owner-question.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,9 +29,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
+    "reviewed": "2027-01-02",
     "agentHours": 0
   },
   "category": "code",

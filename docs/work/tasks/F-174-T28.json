@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Seen in 18.10.0: docs/apply/upgrades/18-10.md says it, docs/apply/guard.md does not",
-    "docs/apply/guard.md says that the owner adds or changes the hook in the settings of Claude Code by their own hand, on each machine, and that an agent asks for it"
+    "docs/apply/guard.md says that the owner adds or changes the hook in the settings of Claude Code by their own hand, on each machine, and that an agent asks for it",
+    "2027-01-02, joined in 18.12.0. No change to the draft."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,9 +26,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
+    "reviewed": "2027-01-02",
     "agentHours": 0
   },
   "category": "docs",

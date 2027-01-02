@@ -8,7 +8,8 @@
   "acceptance": [
     "Seen in 18.10.0: `B=main; while read B; do git push origin $B; done` is refused as a push to main, although read gives B another value before the push",
     "A name that read sets is unknown from there on; a push of a name still known to be main stays refused, and so does every case of today",
-    "Test: tools/test-guard-reading.mjs, committed failing first, with invented projects"
+    "Test: tools/test-guard-reading.mjs, committed failing first, with invented projects",
+    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: two pushes to main had begun to pass, one after words that only look like a test (echo if B=x) and one after a loop that a pipe feeds, where read sets the name in a shell of its own. Both are refused. Test: tools/test-guard-reading.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,9 +29,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
+    "reviewed": "2027-01-02",
     "agentHours": 0
   },
   "category": "code",

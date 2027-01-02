@@ -1,5 +1,5 @@
 {
-  "version": "18.11.1",
+  "version": "18.12.0",
   "open": 0,
   "safety": [
     "c0b32c36",
@@ -2276,7 +2276,7 @@
       "by": "text",
       "why": "Introductory note stating that angular-checks.md is the second half of angular/docs/agents/angular.md."
     },
-    "6bd84de5": {
+    "a667def5": {
       "rule": "- One version of each thing: an optional `docs/entities.json` gives each shared",
       "by": "check",
       "check": "tools/check-conventions.mjs"
@@ -3505,8 +3505,8 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
-    "d114ce26": {
-      "rule": "A step only a session can do carries `\"worker\": \"session\"` (`new -- step … --worker session`); no queue job",
+    "4718ec69": {
+      "rule": "- A step only a session can do carries `\"worker\": \"session\"` (`new -- step … --worker session`): no queue",
       "by": "check",
       "check": "tools/work-items.mjs",
       "proof": "tools/test-work-items.mjs"

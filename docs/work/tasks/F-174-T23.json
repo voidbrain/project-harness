@@ -11,7 +11,8 @@
     "Tests: bash -c \"npm test\", timeout 60 npm test, npx nx test, npx c8 node --test, ./gradlew test, and those in a composite action of the repository. One that is not caught is named as not seen in the changelog, never passed in silence",
     "A Windows job is known by runs-on: [self-hosted, windows] and by a matrix of systems, and a look with always() && runner.os != 'Windows' is taken",
     "YAML anchors, and a tab after spaces, are read instead of refused as not readable",
-    "Test: tools/test-look-after.mjs, committed failing first, one case for each form"
+    "Test: tools/test-look-after.mjs, committed failing first, one case for each form",
+    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: a matrix that adds another system, a group with windows in its name and a choice were taken for a Windows job, and yarn's own script ci was passed over. Not seen: tests that a shell script, a program under a name of its own, or an action inside a composite action starts. Test: tools/test-look-after.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,9 +31,9 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
+    "reviewed": "2027-01-02",
     "agentHours": 0
   },
   "category": "code",

@@ -9,7 +9,8 @@
     "P2, the first of the four steps from the second reading of pull request 854",
     "core/tools/instruction-code.mjs: \"the upload will be retried later\" and \"the cache is gone and will be rebuilt later\" are taken as reasons; \"will be handled in the next version\" stays refused",
     "The time to read a comment no longer grows with the square of its length (the pattern for a plan of a next version)",
-    "Test: tools/test-lost-errors.mjs, committed failing first, with both sentences and a long comment"
+    "Test: tools/test-lost-errors.mjs, committed failing first, with both sentences and a long comment",
+    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: \"errors will be handled later\" had become a reason, and so had a plan that begins with a capital letter. Test: tools/test-lost-errors.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,9 +29,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
+    "reviewed": "2027-01-02",
     "agentHours": 0
   },
   "category": "code",

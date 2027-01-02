@@ -8,7 +8,8 @@
   "acceptance": [
     "Seen in 18.10.0: two right review lines are refused by check-pr-record.mjs: \"… read the diff, one nit to be done in F-1\" and \"to be exact, two readers; approved\"",
     "Both are taken; a line that says the review itself is to be done stays refused, with every case of tools/test-review-line.mjs unchanged",
-    "Test: tools/test-review-line.mjs, committed failing first, with invented lines"
+    "Test: tools/test-review-line.mjs, committed failing first, with invented lines",
+    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: \"to be clear, nobody read it\" and \"the reading of the tools is to be done in F-12\" had become reviews. The phrase and a nit, finding, remark or typo that a record carries are set aside now, and the rest of the line is judged as before. Test: tools/test-review-line.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,9 +29,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
+    "reviewed": "2027-01-02",
     "agentHours": 0
   },
   "category": "code",

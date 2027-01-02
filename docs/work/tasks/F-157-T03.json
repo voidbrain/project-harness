@@ -10,7 +10,8 @@
     "A failing test first: with a baseline that lists today's unlisted shared things by name and file, check:conventions passes; a shared thing in neither the registry, its allow list nor the baseline still fails; an entry that is since listed, or no longer shared, fails until the baseline is rewritten without it. After B-215-T01, which makes the check follow export * and so may name more: a baseline written before it would fail again",
     "node tools/check-conventions.mjs --baseline writes the file the first time; afterwards it refuses to add an entry and only removes them. One exception, a move: an entry (name and file) that is gone may be replaced by one new entry with the same name in another file, one for one, so a second declaration of the name while the old one is still there is new, not a move (NERV has 15 such double names). The failing test covers the refusal, the removal, the move and that second declaration. Without a baseline file the check works as today, so 🚁 FPVBuddy and 🏚️ OpenBando, which list everything, change nothing",
     "A name of the baseline that another source file declares too is named when the baseline is first written (NERV has 15, such as Reminder, Decision and StallsView, declared in src/ and again elsewhere), so real second versions are not hidden in the list",
-    "Documented in angular/docs/agents/angular.md and the upgrade note; released, then taken on by 𖣂 NERV:F-245-T01. It relaxes the first run the owner approved in F-157-T01 (list or allow every one): the owner's ok comes before the build (F-157-T04)"
+    "Documented in angular/docs/agents/angular.md and the upgrade note; released, then taken on by 𖣂 NERV:F-245-T01. It relaxes the first run the owner approved in F-157-T01 (list or allow every one): the owner's ok comes before the build (F-157-T04)",
+    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: main's list holds against an entry written by hand and against a list that is taken away and written anew; the first list takes only what main already has; a name whose old declaration still stands is a second one, not a move; a project without gaps gets no file. Test: tools/test-tools.mjs"
   ],
   "dependsOn": [
     "B-215-T01",
@@ -33,9 +34,9 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "reviewed": "2027-01-02",
     "agentHours": 0
   },
   "category": "code",

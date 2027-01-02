@@ -10,7 +10,8 @@
     "core/tools/due.mjs: one schedule it cannot read makes the whole file count as not read; a time zone beside the schedule and a quoted key are read",
     "When a repair with its eight lines is refused because the same pull request also says 'No repair' elsewhere, the message says so and names the way out",
     "Words that belong to the product, such as 'not yet due', do not refuse a true proof",
-    "Tests: tools/test-pr-record.mjs and tools/test-due.mjs, committed failing first; an independent reader approves the release that carries it"
+    "Tests: tools/test-pr-record.mjs and tools/test-due.mjs, committed failing first; an independent reader approves the release that carries it",
+    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: \"not yet on the live page\" had become a proof; only a few words of a product (due, paid, billed, booked, ordered, expired) pass after \"not yet\". A schedule written in one line, and a time zone nobody knows, count as not read; a time zone above its cron line is read. Test: tools/test-repair-closed.mjs, tools/test-due.mjs, tools/test-repair-pull.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,9 +33,9 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "0 h agent",
+    "estimate": "0 h left",
     "basis": "Built 2027-01-01. No actual: not measured. An independent reader's approval of the release is left.",
-    "reviewed": "2027-01-01",
+    "reviewed": "2027-01-02",
     "agentHours": 0
   },
   "category": "code",
