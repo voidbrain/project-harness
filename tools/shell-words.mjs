@@ -265,7 +265,7 @@ function unread(command) {
 /** A line with each variable that it sets itself written out where it is used; any other stays as it is. */
 export function spelled(line) {
   const known = new Map(),
-    most = line.length + GROWTH;
+    most = mostOf(line);
   let out = '',
     quote = '';
   for (let i = 0; i < line.length; i++) {
@@ -309,9 +309,9 @@ export function spelled(line) {
 
 // the `$` of a name this line does not set, inside a value
 const VARIABLE = '\u0001';
-// how much longer than its line a value may grow before it is not written out: it may hold itself twice, and again. A
-// value that only stands in the line is never too long.
-const GROWTH = 4000;
+// how long a value, or the whole line, may grow before it is not written out: a value may hold itself twice, and again.
+// One that is used a few times inside another is never too long.
+const mostOf = (line) => 10 * line.length + 400_000;
 const USE = /^\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/;
 const ANSI = /^\$'((?:\\[\s\S]|[^'\\])*)'/;
 const ansi = (text) => text.replace(/\\([\s\S])/g, (_, c) => (/[nrt]/.test(c) ? ' ' : c));
@@ -320,7 +320,7 @@ function valueAt(line, from, known) {
   let value = '',
     i = from,
     sure = true;
-  const most = line.length + GROWTH;
+  const most = mostOf(line);
   const use = () => {
     const m = USE.exec(line.slice(i, i + 200));
     if (!m) return false;
@@ -412,7 +412,7 @@ export function filled(line) {
   const body = (text) =>
     text.replace(/\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/g, (all, a, b) => plain(known.get(a ?? b) ?? all));
   for (let i = 0; i < line.length; i++) {
-    if (out.length > 10 * line.length + 100 * GROWTH) throw Error('the line grows too long with its variables');
+    if (out.length > mostOf(line)) throw Error('the line grows too long with its variables');
     const c = line[i];
     if (!quote && /[\w!]/.test(c) && !/[\w!]/.test(line[i - 1] ?? '') && starts(i)) {
       const set = assigned(line, i, known);
