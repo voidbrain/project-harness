@@ -3,7 +3,7 @@
 // page stays as it was is refused, with the page and the line. A tool no page names passes, and so does one whose
 // options stay. A line this branch adds that says `page stays true: <the name> …` says why, and lets the page stay.
 // (A name that is gone is the rule `page-names-exist`.)
-import { normalize } from 'node:path';
+import { normalize, posix } from 'node:path';
 import { named, TELLS } from './instruction-pages.mjs';
 
 const OPTION = /(?<![\w-])--[a-z][\w-]*/g;
@@ -46,13 +46,14 @@ function uncommented(text, file) {
 // or opt(…), and the names in the options of parseArgs. A list built elsewhere is not seen
 const LISTED = /\boptions\((?:[^()[\]'"`;]|\[[^\]'"`]*\])*,\s*\[([^\]]*)\]/g;
 const ASKED = /\b(flag|option|arg|opt)\(\s*(['"`])([a-z][\w-]*)\2/g;
-// a reader of the command line is a function this program defines and that looks for `--`; one it imports, or one that
-// reads no `--`, is a switch of the program's own feature (`flag('new-nav')`), not an option of a tool
-const reads = (text, word) => {
-  if (new RegExp(`import\\s*[^;]*\\b${word}\\b[^;]*\\sfrom\\b`).test(text)) return false;
+// a reader of the command line looks for `--`: it stands in the program, or in a file beside it that it is imported from
+// (`beside` reads that one). Any other is a switch of the program's own feature (`flag('new-nav')`), no option of a tool
+function reads(text, word, beside) {
+  const from = new RegExp(`\\bimport\\s*\\{[^}'"]*\\b${word}\\b[^}'"]*\\}\\s*from\\s*['"]([^'"]+)['"]`).exec(text)?.[1];
+  if (from) return from.startsWith('.') && (beside?.(from) ?? '').includes('--');
   const at = new RegExp(`(?:function\\s+${word}\\b|(?:const|let|var)\\s+${word}\\s*=)`).exec(text);
-  return !at || text.slice(at.index, at.index + 300).includes('--');
-};
+  return !at || text.slice(at.index, at.index + 1000).includes('--');
+}
 /** The names of an object's own fields, from the text after its opening brace. */
 function fields(text) {
   const names = [];
@@ -65,9 +66,9 @@ function fields(text) {
   }
   return names;
 }
-const declared = (text, ours = {}) => [
+const declared = (text, beside, ours = {}) => [
   ...[...text.matchAll(LISTED)].flatMap(([, list]) => [...list.matchAll(/(['"`])([a-z][\w-]*)\1/g)].map((m) => m[2])),
-  ...[...text.matchAll(ASKED)].filter((m) => (ours[m[1]] ??= reads(text, m[1]))).map((m) => m[3]),
+  ...[...text.matchAll(ASKED)].filter((m) => (ours[m[1]] ??= reads(text, m[1], beside))).map((m) => m[3]),
   // a call is read up to the next one, so that the text is read once
   ...[...text.matchAll(/\bparseArgs\(/g)].flatMap((m, i, all) => {
     const call = text.slice(m.index, all[i + 1]?.index);
@@ -82,9 +83,9 @@ const OTHERS = [
   /[([]\s*(['"`])[\w./:@-]*[\w./:@](?<!--[\w-]*)\1\s*,[^)\]]*[)\]]/g,
   /(?:setProperty|getPropertyValue|removeProperty|var)\([^)]*\)/g,
 ];
-function own(text, file) {
+function own(text, file, read) {
   const code = uncommented(text ?? '', file);
-  const names = declared(code).map((name) => `--${name}`);
+  const names = declared(code, (path) => read(posix.join(posix.dirname(file), path))).map((name) => `--${name}`);
   return `${OTHERS.reduce((t, re) => t.replace(re, ''), code)}\n${names.join(' ')}`;
 }
 // node's own options in an npm script
@@ -114,7 +115,7 @@ export const PAGE_FOLLOWS = [
             if (options.length) given.set(`npm run ${name}`, options);
           }
         } else if (PROGRAM.test(file) && !TEST.test(file)) {
-          const options = moved(own(here.was(file), file), own(here.read(file), file));
+          const options = moved(own(here.was(file), file, here.was), own(here.read(file), file, here.read));
           if (options.length) given.set(file, options);
         }
       }
