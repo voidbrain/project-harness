@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "A reason that says what happens later to what was dropped is a reason",
   "goal": "A reason that says what happens later to what was dropped is a reason",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "P2, the first of the four steps from the second reading of pull request 854",
     "core/tools/instruction-code.mjs: \"the upload will be retried later\" and \"the cache is gone and will be rebuilt later\" are taken as reasons; \"will be handled in the next version\" stays refused",
@@ -31,13 +31,17 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
     "reviewed": "2027-01-01",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 854,
       "note": "recorded"
+    },
+    {
+      "pr": 871,
+      "note": "opened by NERV from coding/f-174-t22-40f1659f"
     }
   ],
   "areas": [
