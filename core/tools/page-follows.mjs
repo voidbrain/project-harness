@@ -12,8 +12,9 @@ const PROGRAM = /\.(?:[cm]?js|py|sh)$|(?:^|\/)(?:tools|scripts)\/.+\.[cm]?ts$/;
 const TEST = /(?:^|\/)test-[^/]*$|\.(?:test|spec)\.[^/]*$/;
 // one piece of a program at a time, so that a `/*` in a string or behind `//` opens no comment: a comment, a string, a
 // pattern (only where a value may begin), a brace, a backtick, or any other character
+// (the look back starts at the slash: from each space of a long row it would take the square of its length)
 const PIECE =
-  /\/\*[\s\S]*?(?:\*\/|$)|\/\/.*|(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1?|(?<=(?:^|[([{},;=:!&|?+*%~^<>-]|\b(?:return|typeof|case|in|of|do|else))\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+\/[a-z]*|[\s\S]/gy;
+  /\/\*[\s\S]*?(?:\*\/|$)|\/\/.*|(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1?|\/(?<=(?:^|[([{},;=:!&|?+*%~^<>-]|\b(?:return|typeof|case|in|of|do|else))\s*\/)(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+\/[a-z]*|[\s\S]/gy;
 const HASH = /(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1?|(?<=^|\s)#.*/gm;
 /** The text of a program without its comments. */
 function uncommented(text, file) {
