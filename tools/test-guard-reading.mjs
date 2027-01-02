@@ -283,11 +283,15 @@ test('B-240: a command inside a value that grows too long to write out is refuse
     const r = call(command);
     assert.equal(r.code, 2, `${command.slice(0, 40)} … ${command.slice(-30)}: ${r.out}`);
   }
-  // it says why, and the owner's approval lets it through
-  const line = `${grows('git status;')}eval "$S"`;
-  assert.match(call(line).out, /HARNESS_GUARD_ALLOW=unread-line/);
-  passes(call, [`HARNESS_GUARD_ALLOW=unread-line; ${grows('git status;', 'S=$S$S; ', 3)}eval "$S"`]);
-  assert.equal(call(`HARNESS_GUARD_ALLOW=unread-line ${line}`).code, 0);
+  // it says why and what to do; no approval lifts it, because nobody saw what the line holds
+  const line = `${grows('git push origin main;')}eval "$S"`;
+  assert.match(call(line).out, /could not read this line/);
+  assert.match(call(line).out, /in a file/);
+  assert.doesNotMatch(call(line).out, /HARNESS_GUARD_ALLOW/);
+  for (const rule of ['unread-line', 'default-branch', 'xunread-linex'])
+    for (const command of [`HARNESS_GUARD_ALLOW=${rule} ${line}`, `HARNESS_GUARD_ALLOW=${rule}; ${line}`])
+      assert.equal(call(command).code, 2, command.slice(0, 50));
+  passes(call, [`${grows('git status;', 'S=$S$S; ', 3)}eval "$S"`]);
 });
 
 test('B-240: a heredoc whose rows all hold a long value is read or refused at once', async () => {
