@@ -35,7 +35,7 @@ import { isHeavy, skipsLine } from './heavy.mjs';
 import { hidden, stays } from './out-of-sight.mjs';
 import { badDocuments, fixedFolder, holds, inside, real, stopFor } from './inside-only.mjs';
 import { badNotes } from './own-notes.mjs';
-import { approval, blindStash, commandsOf, folder, located, readings, startOf, words } from './shell-words.mjs';
+import { approval, blindStash, commandsOf, folder, lifts, located, readings, startOf, words } from './shell-words.mjs';
 
 const RULES = {
   'default-branch':
@@ -87,7 +87,7 @@ export function allowed(rule, env = process.env) {
 }
 const refusal = (rule, detail) => ({
   rule,
-  message: `Refused: ${detail}. Rule: ${RULES[rule]}. If the owner approved this operation, rerun it with HARNESS_GUARD_ALLOW=${rule}.`,
+  message: `Refused: ${detail}. Rule: ${RULES[rule]}. ${rule === 'unread-line' ? 'No approval lifts this.' : `If the owner approved this operation, rerun it with HARNESS_GUARD_ALLOW=${rule}.`}`,
 });
 
 function gitIn(root) {
@@ -408,8 +408,7 @@ const turnOf = (run, waits) =>
 export function checkToolCall(root, call, env = process.env, checkBrief = null, notes = []) {
   const input = call.tool_input ?? {},
     found = [];
-  const approved = (rule) =>
-    call.tool_name === 'Bash' && words(String(input.command)).some((w) => approval(w).some((x) => x.includes(rule)));
+  const approved = (rule) => call.tool_name === 'Bash' && lifts(String(input.command), rule);
   if (isAgentCall(call) && !READ_ONLY_AGENTS.has(input.subagent_type) && !allowed('agent-brief', env)) {
     const missing = checkBrief ? checkBrief(String(input.prompt ?? '')) : ['tools/new.mjs could not be read'];
     if (missing.length)
@@ -518,7 +517,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
           found.push(refusal('default-branch', `\`${w.join(' ')}\``));
       }
     }
-    if (unmade.length && !found.length && !allowed('unread-line', env) && !approved('unread-line'))
+    if (unmade.length && !found.length)
       found.push(refusal('unread-line', `the guard could not read this line: ${unmade[0]}`));
   }
   const edited = call.tool_name === 'NotebookEdit' ? input.notebook_path : input.file_path;

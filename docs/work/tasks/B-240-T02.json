@@ -9,7 +9,7 @@
     "The guard fills in a line's own variables after the line is cut into commands. Test: tools/test-guard-reading.mjs, committed failing first",
     "A merge of a train holds what git makes of its parents, and its member is the head of its pull request. Test: tools/test-review-line.mjs, committed failing first",
     "The last open step is looked for from defaultBranch of .harness.json. Test: tools/test-last-step.mjs, committed failing first",
-    "A line that a reading cannot write out is refused (rule unread-line). Test: tools/test-guard-reading.mjs, committed failing first",
+    "A line that a reading cannot write out is refused (rule unread-line), and no approval lifts that; an approval counts by the whole name of its rule. Test: tools/test-guard-reading.mjs, committed failing first",
     "2027-01-02, built for 18.12.2. Left: CI"
   ],
   "dependsOn": [],

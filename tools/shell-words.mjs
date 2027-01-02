@@ -519,6 +519,10 @@ export function readings(line, failed = []) {
   return new Set(all);
 }
 
+/** An approval of this rule, by its whole name, written before a command of the line. */
+export const lifts = (line, rule) =>
+  words(line).some((w) => approval(w).some((x) => x.split(/[=\s,]+/).includes(rule)));
+
 /** The folder a word names from `from`; null when only the shell knows it (a variable, cd -). */
 export function folder(from, word) {
   const path = (word ?? '~').replace(/^(~|\$HOME|\$\{HOME\})(?=\/|$)/, homedir());

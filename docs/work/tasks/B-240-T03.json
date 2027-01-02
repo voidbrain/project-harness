@@ -2,12 +2,11 @@
   "version": 1,
   "id": "B-240-T03",
   "parent": "B-240",
-  "title": "The guard answers a very long line in time, and an approval is read by its whole name",
+  "title": "The guard answers a very long line in time",
   "goal": "No line makes the guard slower than its caller waits",
   "status": "planned",
   "acceptance": [
-    "A line whose values hold many commands or a heredoc of 200 KB is read or refused in under 3 seconds of processor time. Test: tools/test-guard-reading.mjs, committed failing first",
-    "HARNESS_GUARD_ALLOW counts only the whole name of a rule, for every rule"
+    "A line whose values hold many commands or a heredoc of 200 KB is read or refused in under 3 seconds of processor time. Test: tools/test-guard-reading.mjs, committed failing first"
   ],
   "dependsOn": [
     "B-240-T02"
