@@ -156,6 +156,16 @@ test('check:work refuses the branch that closes the last step, and takes a note 
   assert.doesNotThrow(() => checkWorkItems(root));
 });
 
+test('a default branch of another name, as .harness.json says it, is asked the same', (t) => {
+  const { root, write, put } = project(t);
+  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+  git('update-ref', 'refs/remotes/origin/garden', 'HEAD');
+  git('update-ref', '-d', 'refs/remotes/origin/main');
+  write('.harness.json', { ...JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')), defaultBranch: 'garden' });
+  put('closed');
+  assert.throws(() => checkWorkItems(root), /F-001.*last open step/);
+});
+
 test('a bot that closes a step on its green merge may change nothing else: its branch is not refused, the record is named', (t) => {
   const { root, config, write, put, commit } = branch(t);
   put('closed');

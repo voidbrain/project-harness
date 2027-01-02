@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "B-240-T02",
+  "parent": "B-240",
+  "title": "A value is text, a train is what its commits hold, and the default branch may have any name",
+  "goal": "A line, a train and a branch are judged by what they are",
+  "status": "implemented",
+  "acceptance": [
+    "The guard fills in a line's own variables after the line is cut into commands. Test: tools/test-guard-reading.mjs, committed failing first",
+    "A merge of a train holds what git makes of its parents, and its member is the head of its pull request. Test: tools/test-review-line.mjs, committed failing first",
+    "The last open step is looked for from defaultBranch of .harness.json. Test: tools/test-last-step.mjs, committed failing first",
+    "A line that a reading cannot write out is refused (rule unread-line), and no approval lifts that; an approval counts by the whole name of its rule. Test: tools/test-guard-reading.mjs, committed failing first",
+    "2027-01-02, built for 18.12.2. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/guard.mjs",
+    "tools/shell-words.mjs",
+    "tools/check-pr-record.mjs",
+    "tools/finished-steps.mjs",
+    "tools/test-guard-reading.mjs",
+    "tools/test-review-line.mjs",
+    "tools/test-last-step.mjs",
+    "docs/apply/upgrades/18-12.md",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Built 2027-01-02. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 886,
+      "note": "18.12.2"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

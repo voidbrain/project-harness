@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 94.75 h across 99 open steps of 11 features and 9 other records. Generated from the task files.
+**Remaining effort:** 97.75 h across 101 open steps of 11 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -98,7 +98,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-240-T01 — The guard reads a line with its own variables twice (failing test first) (Implemented; verification pending).
 
@@ -110,10 +110,12 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-240-t01"></a>B-240-T01 — The guard reads a line with its own variables twice (failing test first) | — | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #884 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-240-t01"></a>B-240-T01 — The guard reads a line with its own variables twice (failing test first) | — | 0 h | 0 h | Implemented; verification pending | — | — | rules-enforced | PR #884 |
+| 🟢 Small | <a id="b-240-t02"></a>B-240-T02 — A value is text, a train is what its commits hold, and the default branch may have any name | — | 0 h | 0 h | Implemented; verification pending | — | [B-240-T03](#b-240-t03) | rules-enforced | PR #886 18.12.2 |
+| 🟡 Medium | <a id="b-240-t03"></a>B-240-T03 — The guard answers a very long line in time | — | 0 h | 3 h | Planned | [B-240-T02](#b-240-t02) | — | rules-enforced | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -122,7 +124,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-240-T01: PR #884. — |
+| PR / evidence | Steps: B-240-T01: PR #884 · B-240-T02: PR #886 18.12.2. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2027-01-02 |
