@@ -47,13 +47,15 @@ function uncommented(text, file) {
 // or opt(…), and the names in the options of parseArgs. A list built elsewhere is not seen
 const LISTED = /\boptions\((?:[^()[\]'"`;]|\[[^\]'"`]*\])*,\s*\[([^\]]*)\]/g;
 const ASKED = /\b(flag|option|arg|opt)\(\s*(['"`])([a-z][\w-]*)\2/g;
-// a reader of the command line looks for `--`: it stands in the program, or in a file beside it that it is imported from
-// (`beside` reads that one). Any other is a switch of the program's own feature (`flag('new-nav')`), no option of a tool
+const OF_LINE = /--|\b(?:argv|args)\b/;
+// a reader of the command line looks for `--`, or names the line itself: it stands in the program, or in a file beside it
+// that it is imported from (`beside` reads that one). Any other is a switch of the program's own feature
+// (`flag('new-nav')`), no option of a tool
 function reads(text, word, beside) {
   const from = new RegExp(`\\bimport\\s*\\{[^}'"]*\\b${word}\\b[^}'"]*\\}\\s*from\\s*['"]([^'"]+)['"]`).exec(text)?.[1];
-  if (from) return from.startsWith('.') && (beside?.(from) ?? '').includes('--');
+  if (from) return from.startsWith('.') && OF_LINE.test(beside?.(from) ?? '');
   const at = new RegExp(`(?:function\\s+${word}\\b|(?:const|let|var)\\s+${word}\\s*=)`).exec(text);
-  return !at || text.slice(at.index, at.index + 1000).includes('--');
+  return !at || OF_LINE.test(text.slice(at.index, at.index + 1000));
 }
 /** The names of an object's own fields, from the text after its opening brace. */
 function fields(text) {
