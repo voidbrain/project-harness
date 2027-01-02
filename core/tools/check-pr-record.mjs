@@ -172,7 +172,11 @@ export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB
   if (finishesB || !changed.every((c) => RECORDS_ONLY.test(c.path))) {
     const none = NO_REPAIR.test(text.replace(/<!--[\s\S]*?(?:-->|$)/g, ''));
     if (none && finishesB)
-      problems.push('It finishes a B- step, which is a repair: answer the eight lines, not "No repair:".');
+      problems.push(
+        readRepairLines(`${text}\n${known ?? ''}`).problems.length
+          ? 'It finishes a B- step, which is a repair: answer the eight lines, not "No repair:".'
+          : 'It has the eight lines, but it also says "No repair:" elsewhere (its description, a commit message or a record it changes): take it out, and it passes.',
+      );
     else if (!none) {
       const { problems: missing } = readRepairLines(`${text}\n${known ?? ''}`);
       if (missing.length)
@@ -217,10 +221,23 @@ function finishedBugs(git, from, to, notes) {
     }
   };
   const changed = git('diff', '--name-only', '--no-renames', from, to, '--', 'docs/work/tasks/B-*.json') ?? '';
+  // a step that leaves docs/work/tasks ends like one that closes, unless it came back under another number
+  const newTitles = (
+    git('diff', '--name-only', '--no-renames', '--diff-filter=A', from, to, '--', 'docs/work/tasks/B-*.json') ?? ''
+  )
+    .split('\n')
+    .filter(Boolean)
+    .map((path) => step(to, path).title)
+    .filter(Boolean);
+  const after = (was, path) => {
+    const is = step(to, path);
+    return is.status || !was.status ? is : newTitles.includes(was.title) ? was : { ...was, status: 'closed' };
+  };
   return changed
     .split('\n')
     .filter(Boolean)
-    .map((path) => [step(from, path), step(to, path), path])
+    .map((path) => [step(from, path), path])
+    .map(([was, path]) => [was, after(was, path), path])
     .filter(([was, is]) => was.status !== is.status && FINISHED.includes(is.status))
     .map(([was, is, path]) => {
       const lists = ['acceptance', 'evidence', 'history'].flatMap((k) => (Array.isArray(is[k]) ? is[k] : []));

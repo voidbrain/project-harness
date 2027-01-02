@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { DUE, due, lastAsked, unnamed } from '../core/tools/due.mjs';
+import { DUE, due, lastAsked, unnamed, unreadSchedule } from '../core/tools/due.mjs';
 
 const put = (dir, files) => {
   for (const [path, text] of Object.entries(files)) {
@@ -109,6 +109,25 @@ test('the last time a schedule asked for a run, some hours late at most', () => 
     flow('0 0 31 2 *'),
   ])
     assert.equal(lastAsked(none, new Date('2026-10-30T12:00Z')), null, none);
+});
+
+// F-174-T13 (from the reading of 18.6.0)
+test('one schedule that cannot be read makes the whole file not read', () => {
+  const now = new Date('2026-10-30T16:00Z');
+  assert.equal(lastAsked(flow('0 4 * * 1', 'nonsense'), now), null, 'a readable one beside it does not count');
+  assert.equal(unreadSchedule(flow('0 4 * * 1', 'nonsense')), true);
+  assert.equal(unreadSchedule(flow('0 4 * * 1')), false);
+  assert.equal(unreadSchedule('on: push\n'), false, 'no schedule is no unread one');
+});
+
+test('a quoted key and a time zone beside the schedule are read', () => {
+  const now = new Date('2026-10-30T00:00Z');
+  const at = (text) => lastAsked(text, now)?.toISOString().slice(0, 16);
+  assert.equal(at(`on:\n  schedule:\n    - "cron": '0 4 * * 1'\n`), '2026-10-26T04:00', 'quoted key');
+  assert.equal(at(`on:\n  schedule:\n    - 'cron': "0 4 * * 1"\n`), '2026-10-26T04:00', 'quoted key, quoted value');
+  const zone = `on:\n  schedule:\n    - cron: '0 4 * * 1'\n      timezone: 'Asia/Tokyo'\n`;
+  assert.equal(at(zone), '2026-10-25T19:00', 'Monday 04:00 in Tokyo is Sunday 19:00 UTC');
+  assert.equal(unreadSchedule(zone), false);
 });
 
 test('a main workflow is late by its own schedule', (t) => {
