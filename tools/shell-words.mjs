@@ -269,7 +269,7 @@ export function spelled(line) {
     quote = '';
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
-    if (!quote && /\w/.test(c) && /(?:^|[;&|\n({]|\b(?:do|then|else))\s*$/.test(out.slice(-20))) {
+    if (!quote && /\w/.test(c) && /(?:^|[;&|\n({]|\b(?:do|then|else|elif|if|while|until))\s*$/.test(out.slice(-20))) {
       SETS.lastIndex = i;
       const set = SETS.exec(line)?.[0];
       if (set) {
