@@ -454,10 +454,13 @@ function outcomesRecorded(dir) {
     return false; // a file that cannot be read
   }
 }
+/** B-242: git status without the repositories inside the worktree, whose settings are theirs. */
+const status = (dir, ...args) =>
+  git(dir, '-c', 'core.fsmonitor=false', 'status', '--porcelain', '--ignore-submodules=all', ...args);
 /** The files and folders git ignores in a clean worktree that nothing rebuilds (local settings, notes): `git worktree
  * remove` deletes them without a word. Null when git does not answer. */
 function ignoredFiles(dir) {
-  const out = git(dir, 'status', '--porcelain', '--ignored=matching', '--untracked-files=all', '-z');
+  const out = status(dir, '--ignored=matching', '--untracked-files=all', '-z');
   if (out === null) return null;
   const paths = out
     .split('\0')
@@ -565,7 +568,9 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     if (inside) return keep(`process ${inside.pid} uses it`);
     // Review of #551: the first scan can be minutes old by the time this worktree's turn comes; look again.
     const stillFree = () => processUsing(probe(), w.path) === undefined;
-    if (git(w.path, 'status', '--porcelain', '--untracked-files=all') !== '') return keep('uncommitted changes');
+    if (/(^|\0)160000 /.test(git(w.path, 'ls-files', '--stage', '-z') ?? ''))
+      return keep('a repository of its own in it');
+    if (status(w.path, '--untracked-files=all') !== '') return keep('uncommitted changes');
     if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);

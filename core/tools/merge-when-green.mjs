@@ -743,7 +743,7 @@ const tidy = async (pr, head) => {
       .slice(1)
       .map((e) => Object.fromEntries(e.split('\n').map((l) => [l.split(' ')[0], l.slice(l.indexOf(' ') + 1)])));
     for (const w of trees.filter((x) => x.HEAD === head && x.branch && x.worktree !== here)) {
-      if (run(w.worktree, 'git', 'status', '--porcelain')) {
+      if (run(w.worktree, 'git', '-c', 'core.fsmonitor=false', 'status', '--porcelain', '--ignore-submodules=all')) {
         console.log(`#${pr}: its worktree ${w.worktree} has uncommitted changes: kept`);
         continue;
       }

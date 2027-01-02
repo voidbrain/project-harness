@@ -326,7 +326,8 @@ const leftTrees = (git('worktree', 'list', '--porcelain') ?? '')
       git('for-each-ref', '--format=%(upstream:track)', w.branch) === '[gone]' &&
       git('rev-list', '--max-count=1', w.HEAD, '--not', '--remotes') === '';
     const merged = !mainLine.has(w.HEAD) && git('merge-base', '--is-ancestor', w.HEAD, tip) !== null;
-    return (gone || merged) && git('-C', w.worktree, 'status', '--porcelain') === '';
+    const look = ['-c', 'core.fsmonitor=false', 'status', '--porcelain', '--ignore-submodules=all']; // B-242
+    return (gone || merged) && git('-C', w.worktree, ...look) === '';
   });
 if (leftTrees.length)
   warn(

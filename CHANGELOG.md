@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.12.5, 2027-01-02
+
+- **A repository inside a worktree is not asked anything** (B-242). The worktree sweep, the lander's clean-up and check:freshness look at worktrees that others made. They no longer ask a repository that lies inside one, and the sweep keeps such a worktree and says so. Re-copy `tools/worktree-sweep.mjs`, `tools/merge-when-green.mjs` and `tools/check-freshness.mjs`, with the two lists that name the release ([upgrade notes](docs/apply/upgrades/18-12.md)). Tried on a copy of 12 projects: no check fails that is about these three tools. Patch.
+
 ## 18.12.4, 2027-01-02
 
 - **A loop that reads another name is not refused as a push to main** (F-174-T27). `B=main; while read B; do git push origin $B; done` was refused, although `read` gives `B` another value before the push: the second reading did not see a command after `while`, `until`, `if` or `elif`. It does now. Re-copy `tools/shell-words.mjs`, with the two lists that name the release ([upgrade notes](docs/apply/upgrades/18-12.md)). Patch.
