@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-240",
+  "kind": "bug",
+  "title": "The guard reads a line with its own variables once, and a value can change how the rest is read",
+  "priority": "P1",
+  "opened": "2027-01-02",
+  "reviewed": "2027-01-02"
+}

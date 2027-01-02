@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.12.1, 2027-01-02
+
+- **The guard reads a line with its own variables twice** (B-240). The guard writes out the variables that a line sets itself. It now reads such a line a second time as it stands, as 18.6.0 did, and refuses what either reading refuses. So `W=<folder>; cd $W; npm ci` is refused again: join the steps with `&&`, as the refusal says. A line that sets no variable is read as before. Re-copy `tools/guard.mjs`, with the lists that name the release. A project that has 18.12.0 takes this patch next, and one before it takes both at once ([upgrade notes](docs/apply/upgrades/18-12.md)). Patch.
+
 ## 18.12.0, 2027-01-02
 
 Thirteen steps in one release: ten joined from their drafts and three built here. Right work that the last releases refused passes now, and each check was read again for what would pass beside it. Every project copies the changed files, none is new, and takes one line and one shorter line in an adapted page, an Angular project one more ([upgrade notes](docs/apply/upgrades/18-12.md)).
