@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 92.75 h across 98 open steps of 10 features and 9 other records. Generated from the task files.
+**Remaining effort:** 94.75 h across 99 open steps of 11 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1037,6 +1037,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2027-01-01 |
 | Verification | Pending |
 | Reviewed | 2027-01-01 |
+
+</details>
+
+---
+
+### <a id="f-175"></a>[✨ F-175](#top)
+
+**Compare the harness's skills and procedures with mattpocock/skills**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-175-T01 — Read the four skills at a pinned commit and compare them with ours (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2027-01-02: compare the harness's own skills and procedures with mattpocock/skills (https://github.com/mattpocock/skills, MIT, v1.3.2): diagnosing-bugs, grilling and grill-me (questioning a plan), handoff, writing-for-agents |
+| **Reproduce** | Not a defect. No record says what those four say that the harness's skills and procedures do not |
+| **Check** | For each of the four: what it says that ours does not, and adopt (as its own record) or not with the reason |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-175-t01"></a>F-175-T01 — Read the four skills at a pinned commit and compare them with ours | — | 0 h | 2 h | Planned | templates-and-rules | PR #885 recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-175.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-175-T01: PR #885 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2027-01-02 |
+| Verification | Pending |
+| Reviewed | 2027-01-02 |
 
 </details>
 
