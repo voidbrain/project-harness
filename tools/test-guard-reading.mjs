@@ -267,3 +267,25 @@ test('B-240: a line with many names or many words is read without delay', async 
     assert.ok((user + system) / 1e6 < 3, `${line.slice(0, 20)}: ${(user + system) / 1e6} s`);
   }
 });
+
+test('B-240: a command inside a value that grows too long to write out is refused, not passed over', (t) => {
+  const { call } = asks(t);
+  const grows = (start, step = 'S=$S$S; ', times = 16) => `S='${start}'; ${step.repeat(times)}`;
+  for (const command of [
+    `${grows('git push origin main;')}eval "$S"`,
+    `${grows('npm test;')}eval "$S"`,
+    `${grows('gh pr merge 12;')}bash -c "$S"`,
+    `${grows('npm test;', 'S="$S$S"; ')}eval "$S"`,
+    `${grows('npm test;', 'S+=$S; ')}eval "$S"`,
+    `${grows('npm test;', 'S=$S$S; ', 15)}bash <<E\n$S$S$S$S$S\nE`,
+    `A=1; ${grows('npm test;', 'S=$S$S; ', 15)}bash -c "$S$S$S$S$S"`,
+  ]) {
+    const r = call(command);
+    assert.equal(r.code, 2, `${command.slice(0, 40)} … ${command.slice(-30)}: ${r.out}`);
+  }
+  // it says why, and the owner's approval lets it through
+  const line = `${grows('git status;')}eval "$S"`;
+  assert.match(call(line).out, /HARNESS_GUARD_ALLOW=unread-line/);
+  passes(call, [`HARNESS_GUARD_ALLOW=unread-line; ${grows('git status;', 'S=$S$S; ', 3)}eval "$S"`]);
+  assert.equal(call(`HARNESS_GUARD_ALLOW=unread-line ${line}`).code, 0);
+});
