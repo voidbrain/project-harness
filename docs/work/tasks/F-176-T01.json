@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-176-T01",
+  "parent": "F-176",
+  "title": "check:pr-record asks the GitHub API with the token of its job",
+  "goal": "check:pr-record asks the GitHub API with the token of its job",
+  "status": "planned",
+  "acceptance": [
+    "check:pr-record asks the GitHub API with the token of its job, with a time limit, and says when GitHub did not answer; tests with invented answers for each case",
+    "The CI template gives the job the token and the read rights it needs; the upgrade page says what each project adds to its ci.yml",
+    "A merge train and an ordinary pull request pass with it in this repository's CI before the release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 890,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

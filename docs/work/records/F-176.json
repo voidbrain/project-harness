@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-176",
+  "kind": "feature",
+  "title": "check:pr-record takes what it needs to know of a pull request from GitHub",
+  "priority": "P2",
+  "opened": "2027-01-02",
+  "reviewed": "2027-01-02"
+}
