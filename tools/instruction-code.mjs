@@ -19,16 +19,19 @@ const PLAN = /\b(?:(?:TODO|FIXME|XXX|HACK)\b|(?:[Tt]odo|[Ff]ixme|[Hh]ack)\s*[:(]
 const LATER =
   /^\W*(?:we (?:should|will|must|need to) )?(?:handle|fix|log|report|show|add|implement|improve)\b.*\blater\b[\s\S]*/im;
 // the same of a version that is not there yet: "will be handled in the next version"; what "will be retried later" says
-// what happens to what was dropped, so a bare "later" is no plan
-const NEXT_HEAD = /\b(?:will|(?:is|are) going to|(?:is|are)? ?to) be \w+\b/;
-const NEXT_TAIL = /\b(?:soon|some day|in the future|(?:next|later|future|coming) (?:version|release|milestone|step))\b/;
+// what happens to what was dropped, so a bare "later" is a plan only of work on the program
+const NEXT_HEAD = /\b(?:will|(?:is|are) going to|(?:is|are)? ?to) be (\w+)\b/i;
+const NEXT_TAIL =
+  /\b(?:soon|some day|in the future|(?:next|later|future|coming) (?:version|release|milestone|step))\b/i;
+const WORK = /^(?:handled|fixed|logged|reported|shown|added|implemented|improved|done)$/i;
 
 /** The text without the plan of a next version: from the start of its line to the end. Each line is read once. */
 function withoutNext(text) {
   let start = 0;
   for (const line of text.split('\n')) {
     const head = NEXT_HEAD.exec(line);
-    if (head && NEXT_TAIL.test(line.slice(head.index + head[0].length))) return text.slice(0, start);
+    const rest = head ? line.slice(head.index + head[0].length) : '';
+    if (NEXT_TAIL.test(rest) || (WORK.test(head?.[1] ?? '') && /\blater\b/i.test(rest))) return text.slice(0, start);
     start += line.length + 1;
   }
   return text;
