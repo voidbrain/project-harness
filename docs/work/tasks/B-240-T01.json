@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-240-T01",
+  "parent": "B-240",
+  "title": "The guard reads a line with its own variables twice (failing test first)",
+  "goal": "The guard reads a line with its own variables twice (failing test first)",
+  "status": "implemented",
+  "acceptance": [
+    "A line that sets a variable is read with every value written out, and again as it stands; what either reading refuses is refused. Test: tools/test-guard.mjs, committed failing first.",
+    "2027-01-02, built for 18.12.1. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/guard.mjs",
+    "tools/guard.mjs",
+    "tools/test-guard.mjs",
+    "docs/apply/upgrades/18-12.md",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Built 2027-01-02. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 884
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

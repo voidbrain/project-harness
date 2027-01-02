@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 92.75 h across 97 open steps of 10 features and 8 other records. Generated from the task files.
+**Remaining effort:** 92.75 h across 98 open steps of 10 features and 9 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -87,6 +87,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-31 |
 | Verification | Pending |
 | Reviewed | 2026-12-31 |
+
+</details>
+
+---
+
+### <a id="b-240"></a>[🐞 B-240](#top)
+
+**The guard reads a line with its own variables once, and a value can change how the rest is read**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-240-T01 — The guard reads a line with its own variables twice (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The guard writes out the variables that a line sets itself, and reads the line that comes out. Some values change how the rest of that line is read. |
+| **Reproduce** | Run the test of B-240-T01 in tools/test-guard.mjs on 18.12.0: it fails. |
+| **Check** | A line with its own variables is read with every value written out, and again as it stands; what either reading refuses is refused. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-240-t01"></a>B-240-T01 — The guard reads a line with its own variables twice (failing test first) | — | 0 h | 0 h | Implemented; verification pending | rules-enforced | PR #884 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-240.md) · [Notes](work/notes/B-240/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-240-T01: PR #884. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2027-01-02 |
+| Verification | Pending |
+| Reviewed | 2027-01-02 |
 
 </details>
 
