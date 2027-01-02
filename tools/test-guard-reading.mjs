@@ -165,3 +165,35 @@ test('the last name of a link counts, a comment does not, and a build is no serv
   assert.match(call('npm run all').out, /node tools\/heavy\.mjs -- npm run all/);
   assert.match(call('npm run show').out, /their own terminal/);
 });
+
+test('B-240: a value is text, and the rest of the line is read with the other values in place', (t) => {
+  const { call } = asks(t);
+  for (const command of [
+    "A='\\'; C=test; echo $A; npm $C",
+    `A='('; C=test; echo "$(echo $A)"; npm $C; echo ")"`,
+    "A=''; C=test; echo $A#x; npm $C",
+    "A='x '; C=test; echo $A#x; npm $C",
+    `A='$'; C=test; echo "$A(x"; npm $C; echo ")"`,
+    "A=EOF; C=test\ncat <<EOF\n$A\ndon't\nEOF\nnpm $C",
+    'E=EOF; C=test; cat <<$E\nE=b\n$E\nnpm $C',
+    'C=test; cat <<E\nC=x\nE\nnpm $C',
+    `C=test; echo ${' '.repeat(40)}C=x; npm $C`,
+    'A=\'npm test; echo x\'; bash -c "$A"',
+    'C=test; bash <<E\nnpm $C\nE',
+  ])
+    assert.equal(call(command).code, 2, command);
+  passes(call, [
+    "A='\\'; echo $A",
+    'A=\'npm test\'; echo "$A"',
+    'A=\'npm test\'; git log --grep "$A"',
+    "A=''; echo $A#x; git status",
+    `A='('; echo "$A"; git log -1`,
+    'for f in a b; do echo $f; done',
+    'X=1; echo "it\'s $X"; ls # don\'t\nls',
+  ]);
+});
+
+test('B-240: what cannot be read is said once, however often the line is read', (t) => {
+  const { call } = asks(t, { 'package.json': '{ "scripts": { "odd": null } }' });
+  assert.equal(call('A=x; npm run odd; echo $A').out.split('could not read').length, 2);
+});

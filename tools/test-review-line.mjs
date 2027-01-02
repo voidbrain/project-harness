@@ -79,14 +79,15 @@ function branch(t, ref, build) {
     assert.equal(r.status, 0, r.stderr);
     return r.stdout.trim();
   };
-  const put = (path, text) => {
+  const put = (path, text, said = `put ${path}`) => {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);
     git('add', '-A');
-    git('commit', '-q', '-m', `put ${path}`);
+    git('commit', '-q', '-m', said);
   };
   git('init', '-q', '-b', 'main');
   put('.harness.json', '{ "version": "1.0.0", "template": { "path": "." } }\n');
+  git('remote', 'add', 'origin', '.');
   git('switch', '-q', '-c', 'work');
   build({ git, put });
   const event = {
@@ -125,6 +126,7 @@ test('a train of the lander passes: merges of its members, what main gained, and
       git('switch', '-q', '-c', `member-${n}`, 'main');
       put(`core/tools/shed-${n}.mjs`, TOOL);
       git('switch', '-q', 'work');
+      git('update-ref', `refs/pull/${n}/head`, `member-${n}`);
       git('merge', '-q', '--no-ff', '-m', `Merge PR #${n} (merge train)`, `member-${n}`);
     }
     git('switch', '-q', 'main');
@@ -134,6 +136,31 @@ test('a train of the lander passes: merges of its members, what main gained, and
     put('docs/work/tasks/F-001-T01.json', named);
   });
   assert.equal(r.code, 0, r.out);
+});
+
+test('a merge of a train holds its member as GitHub has it, and nothing beside it (B-240)', (t) => {
+  const member = ({ git, put }) => {
+    git('switch', '-q', '-c', 'member-3', 'main');
+    put('core/tools/shed-3.mjs', TOOL);
+    git('switch', '-q', 'work');
+  };
+  const record = ({ put }) => put('docs/work/tasks/F-001-T01.json', named);
+  const unknown = branch(t, 'train/3', (at) => {
+    member(at);
+    at.git('merge', '-q', '--no-ff', '-m', 'Merge PR #3 (merge train)', 'member-3');
+    record(at);
+  });
+  assert.equal(unknown.code, 1, unknown.out);
+  assert.match(unknown.out, /name the review/);
+  const more = branch(t, 'train/3', (at) => {
+    member(at);
+    at.git('update-ref', 'refs/pull/3/head', 'member-3');
+    at.git('merge', '-q', '--no-ff', '--no-commit', 'member-3');
+    at.put('core/tools/gate.mjs', TOOL, 'Merge PR #3 (merge train)');
+    record(at);
+  });
+  assert.equal(more.code, 1, more.out);
+  assert.match(more.out, /name the review/);
 });
 
 test('a real review passes whatever it says of the reader, and one that is open or asks for changes does not', () => {
