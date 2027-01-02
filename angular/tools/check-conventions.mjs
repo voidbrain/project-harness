@@ -489,7 +489,7 @@ if (existsSync(registry)) {
             if (exported !== name || !IDENT.test(local)) continue;
             const at = code.match(
               new RegExp(
-                `^\\s*(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${local.replace(/\$/g, '\\$')}(?![\\w$])`,
+                `^\\s*(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${local.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
                 'm',
               ),
             );
@@ -597,6 +597,51 @@ if (existsSync(registry)) {
           );
       }
       const known = new Set((base ?? []).map((e) => keyOf(join(root, e.file), e.name)));
+      // the list of the default branch holds too, as for hand-built parts: an entry written by hand, or a list taken
+      // away and written anew, would take today's gaps in
+      const git = (...args) => {
+        try {
+          return execFileSync('git', ['-C', root, ...args], {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore'],
+            maxBuffer: 256 * 1024 * 1024,
+          });
+        } catch {
+          return null; // no git here, or no such file there
+        }
+      };
+      const from = git('merge-base', 'HEAD', `origin/${defaultBranch}`)?.trim();
+      const onMain = (path) => (from ? git('show', `${from}:./${path}`) : null);
+      const mainText = onMain('docs/entities-baseline.json');
+      const mainList = mainText === null ? null : (JSON.parse(mainText).entries ?? []);
+      const escaped = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const declares = (code, name) =>
+        new RegExp(
+          `^\\s*(?:export\\s+)?(?:default\\s+)?${KIND}\\s+${escaped(name)}(?![\\w$])`,
+          'm',
+        ).test(blankComments(code));
+      /** Whether what an entry names still stands in its file: then one of that name elsewhere is a second one. */
+      const stands = ({ file, name }) => {
+        const code = text[join(root, file)];
+        return code !== undefined && (name === '*' || declares(code, name));
+      };
+      const byHand = [];
+      if (base && mainList) {
+        const kept = new Set(mainList.map((e) => keyOf(join(root, e.file), e.name)));
+        const left = mainList.filter(
+          (e) => !known.has(keyOf(join(root, e.file), e.name)) && !stands(e),
+        );
+        for (const e of base) {
+          if (kept.has(keyOf(join(root, e.file), e.name))) continue;
+          const at = left.findIndex((old) => old.name === e.name);
+          if (at < 0) byHand.push(e);
+          else left.splice(at, 1);
+        }
+        for (const e of byHand)
+          problems.push(
+            `${e.name} (${e.file}) is in docs/entities-baseline.json and not in the list of main, which only gets shorter: list it under an entity (file, names) or allow it with a reason`,
+          );
+      }
       const current = new Set(gaps.map((g) => keyOf(g.file, g.name)));
       const refused = [];
       const gone = (base ?? []).filter((e) => !current.has(keyOf(join(root, e.file), e.name)));
@@ -604,18 +649,30 @@ if (existsSync(registry)) {
       if (base && writingBase)
         for (const g of gaps) {
           if (known.has(keyOf(g.file, g.name))) continue;
-          const old = gone.find((e) => e.name === g.name && !moved.has(e));
+          const old = gone.find((e) => e.name === g.name && !moved.has(e) && !stands(e));
           if (old) moved.add(old);
           else refused.push(g);
         }
-      const baselining = writingBase && (!existsSync(baselineFile) || !!base);
+      // the first list takes what the default branch has, not what the same change brings
+      if (writingBase && !existsSync(baselineFile) && from)
+        for (const g of gaps) {
+          const code = onMain(fromHere(g.file));
+          const there = new RegExp(`(?<![\\w$])${escaped(g.name)}(?![\\w$])`);
+          if (code === null || !(g.name === '*' || there.test(code))) refused.push(g);
+        }
+      const takenAway = writingBase && !existsSync(baselineFile) && !!mainList && gaps.length > 0;
+      if (takenAway)
+        problems.push(
+          `main has docs/entities-baseline.json and it is gone here: take it back (git checkout ${from.slice(0, 7)} -- docs/entities-baseline.json), then run --baseline`,
+        );
+      const baselining = writingBase && !takenAway && (!existsSync(baselineFile) || !!base);
       for (const gap of gaps) {
         const { file, name, index, pages } = gap;
         if (baselining ? !refused.includes(gap) : known.has(keyOf(file, name))) continue;
         const list = [...pages].map(fromHere).sort().join(', ');
         if (baselining)
           problems.push(
-            `--baseline only removes: ${name} (${fromHere(file)}) is imported by ${pages.size} pages (${list}) and is not in docs/entities-baseline.json: list it under an entity (file, names) or allow it with a reason`,
+            `--baseline only removes: ${name} (${fromHere(file)}) is imported by ${pages.size} pages (${list}) and is not in docs/entities-baseline.json${base ? '' : ', nor on main'}: list it under an entity (file, names) or allow it with a reason`,
           );
         else
           report(
@@ -629,7 +686,7 @@ if (existsSync(registry)) {
           problems.push(
             `${e.file}: ${e.name} is in docs/entities-baseline.json but is listed, allowed or no longer shared: run node tools/check-conventions.mjs --baseline and commit it in this PR`,
           );
-      if (baselining && !refused.length) {
+      if (baselining && !refused.length && !byHand.length && (base || gaps.length)) {
         const entries = gaps
           .map((g) => ({ name: g.name, file: fromHere(g.file) }))
           .sort((a, b) =>
@@ -641,11 +698,8 @@ if (existsSync(registry)) {
         if (!base)
           for (const e of entries) {
             if (e.name === '*') continue;
-            const again = new RegExp(
-              `(?<![\\w$])(?:type|interface|class)\\s+${e.name.replace(/[$]/g, '\\$&')}(?![\\w$])`,
-            );
             const others = tsApp
-              .filter((f) => fromHere(f) !== e.file && again.test(blankComments(text[f])))
+              .filter((f) => fromHere(f) !== e.file && declares(text[f], e.name))
               .map(fromHere);
             if (others.length)
               console.log(`${e.name} (${e.file}) is declared again in ${others.join(', ')}`);
