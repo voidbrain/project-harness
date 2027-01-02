@@ -217,6 +217,35 @@ test('an option that the tool declares without its dashes is one of its options'
   assert.deepEqual(more("const o = options(args, ['name']);\n", "const o = options(list, ['name']);\n"), []);
 });
 
+test('a feature switch of the program itself is no option of a tool', () => {
+  const more = (line) =>
+    find({ 'tools/a.mjs': TOOL(), 'README.md': PAGE }, { 'tools/a.mjs': `${TOOL()}${line}\n`, 'README.md': PAGE });
+  for (const line of [
+    "import { flag } from './flags.js';\nif (flag('new-nav')) show();",
+    "const flag = (name) => settings[name];\nif (flag('new-nav')) show();",
+    "function flag(name) { return settings[name]; }\nif (flag('new-nav')) show();",
+  ])
+    assert.deepEqual(more(line), [], line);
+  // a reader of the command line is still the tool's own
+  assert.equal(more("const flag = (n) => args.find((a) => a.startsWith(`--${n}=`));\nflag('all');").length, 1);
+});
+
+test('the time to find the declared options grows with the length of the file, not with its square', () => {
+  for (const long of [
+    'options(a\n'.repeat(20000),
+    'parseArgs(options\n'.repeat(20000),
+    `x = 1;${' '.repeat(100000)}y = 2;\n`,
+    `x = 1;${'\n'.repeat(100000)}y = 2;\n`,
+  ]) {
+    const from = performance.now();
+    find(
+      { 'tools/a.mjs': TOOL(), 'README.md': PAGE },
+      { 'tools/a.mjs': `${TOOL(", '--all'")}${long}`, 'README.md': PAGE },
+    );
+    assert.ok(performance.now() - from < 1000, `${long.slice(0, 12).trim()}: it took a second or more`);
+  }
+});
+
 test('a long row of brackets is read at once', () => {
   const from = performance.now();
   const text = `options(${'[]'.repeat(27)}\n`;
