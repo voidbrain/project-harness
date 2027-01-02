@@ -247,6 +247,27 @@ test('words that do not say that it stays open, and who decides, say nothing', (
     assert.deepEqual(ask({ notes: [{ date: DAY, text }] }), [], text);
 });
 
+test('prose that holds the words is no note: the line begins with "Stays open:" and names whom it waits for', () => {
+  for (const text of [
+    'The program keeps the record open when the owner says so, as the test shows.',
+    'The tool checks that a record stays open when a device is named.',
+    'Built the form. F-001 stays open: the owner decides.',
+    'Stays open: because.',
+    'Stays open:',
+  ])
+    assert.match(ask({ notes: [{ date: DAY, text }] }).join(), /F-001/, text);
+  for (const text of [
+    'Stays open: waits for the owner.',
+    'F-001 stays open: a live check on the device decides.',
+    'Built the form.\nStays open: the owner decides on the second form.',
+  ])
+    assert.deepEqual(ask({ notes: [{ date: DAY, text }] }), [], text);
+});
+
+test('the refusal gives the line to copy', () => {
+  assert.match(ask().join(), /Stays open: <who decides or what it waits for>/);
+});
+
 test('the last open step that is deleted, not closed, is noticed', () => {
   assert.match(ask({ tasks: steps('closed') }).join(), /F-001.*last open step/);
   assert.match(ask({ tasks: [], before: new Map([['F-001-T01', 'planned']]) }).join(), /F-001.*last open step/);
