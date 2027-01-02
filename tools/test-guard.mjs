@@ -671,3 +671,32 @@ test('shell-words.mjs: a long row of assignments is read at once', () => {
   assert.ok(performance.now() - at < 1000, `${Math.round(performance.now() - at)} ms`);
   assert.equal(spelled('A=1 B="two beds"; dig $A "$B"'), 'A=1 B="two beds"; dig 1 "two beds"');
 });
+
+test('B-240: no value that a line sets hides what comes after it', (t) => {
+  const dir = project(t);
+  const call = (command) =>
+    guard(dir, ['claude'], JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: dir })).code;
+  for (const line of [
+    "A='\\'; echo $A; npm test",
+    `A='\\'; echo "$A"; npm test`,
+    `A='\\('; echo "$(echo $A)"; npm test; echo ")"`,
+    `A='('; echo "$(echo $A)"; npm test; echo ")"`,
+    "A=''; echo $A#x; npm test",
+    'A=; echo $A#x; npm test',
+    "A='x '; echo $A#x; npm test",
+    `A='$'; echo "$A(x"; npm test; echo ")"`,
+    'E=EOF; cat <<$E\nE=b\n$E\nnpm test',
+    `A='#'\n# 5" wide\necho $A; npm test`,
+    `A='<<E'\n# 5" wide\necho $A\nnpm test`,
+    `A='#'; cat <<EOF\n5"\nEOF\necho $A; npm test`,
+    `B='#'; A="x\\"; y"; echo $B; npm test`,
+    "A=EOF\ncat <<EOF\n$A\ndon't\nEOF\nnpm test",
+    `A=x; echo "$A"; npm test`,
+    // what a value itself says is still read
+    'A=test; npm $A',
+    `A='npm test; echo x'; bash -c "$A"`,
+  ])
+    assert.equal(call(line), 2, line);
+  for (const line of ["A='\\'; echo $A", "A=''; echo $A#x; git status", `A='('; echo "$A"; git log -1`])
+    assert.equal(call(line), 0, line);
+});
