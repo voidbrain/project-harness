@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-240-T03",
+  "parent": "B-240",
+  "title": "The guard answers a very long line in time, and an approval is read by its whole name",
+  "goal": "No line makes the guard slower than its caller waits",
+  "status": "planned",
+  "acceptance": [
+    "A line whose values hold many commands or a heredoc of 200 KB is read or refused in under 3 seconds of processor time. Test: tools/test-guard-reading.mjs, committed failing first",
+    "HARNESS_GUARD_ALLOW counts only the whole name of a rule, for every rule"
+  ],
+  "dependsOn": [
+    "B-240-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "rules-enforced"
+  ]
+}
