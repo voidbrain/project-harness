@@ -289,3 +289,12 @@ test('B-240: a command inside a value that grows too long to write out is refuse
   passes(call, [`HARNESS_GUARD_ALLOW=unread-line; ${grows('git status;', 'S=$S$S; ', 3)}eval "$S"`]);
   assert.equal(call(`HARNESS_GUARD_ALLOW=unread-line ${line}`).code, 0);
 });
+
+test('B-240: a heredoc whose rows all hold a long value is read or refused at once', async () => {
+  const { readings } = await import('./shell-words.mjs');
+  const line = `S='\n\n\n\n'; ${'S="$S$S"; '.repeat(15)}S="$S\nE"; cat <<E\n${'$S\n'.repeat(3000)}E\nnpm test`;
+  const from = process.cpuUsage();
+  readings(line);
+  const { user, system } = process.cpuUsage(from);
+  assert.ok((user + system) / 1e6 < 3, `${(user + system) / 1e6} s`);
+});
