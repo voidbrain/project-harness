@@ -161,6 +161,19 @@ test('F-173-T41: an answer that is put off is not hidden by prose on another lin
     assert.deepEqual(closed(...lines), [], lines.join(' / '));
 });
 
+test('F-174-T31: an answer put off is refused also when another sentence of its line begins with Test: or Review:', () => {
+  const closed = (line) =>
+    closedWithoutProof(
+      '',
+      `### B-024\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔵 | ◻️ P1 | Closed | small |\n\n${line}\n`,
+      () => true,
+    ).join();
+  assert.match(closed('Test: later. Review: fresh context, 2026-12-29'), /without its test/);
+  assert.match(closed('Test: later. Test: test/a.test.mjs. Review: fresh context, 2026-12-29'), /without its test/);
+  assert.match(closed('Test: test/a.test.mjs. Review: later. Review: fresh context, 2026-12-29'), /without its review/);
+  assert.equal(closed('Test: test/a.test.mjs. Review: fresh context, 2026-12-29'), '');
+});
+
 test('F-173-T05: a harness file that no list names is found', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'harness-tighter-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

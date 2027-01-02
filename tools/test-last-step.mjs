@@ -315,6 +315,62 @@ test("work:close --step closes no step that is planned, waits, has work left or 
   }
 });
 
+/** F-174-T31: a bug record that work:close may close, with `body` in its text. */
+function closableBug(t, body = '') {
+  const made = closable(t);
+  made.write(
+    'docs/work/records/B-001.md',
+    [
+      '### B-001',
+      '',
+      '**Bug**',
+      '',
+      '| Signal | Priority | Status | Effort |',
+      '|:---:|---|---|---|',
+      '| 🔴 | 🔶 P2 | Fixed | 🟢 Small |',
+      '',
+      '💻 **→ Human action required: No**<br />Next: none.',
+      '',
+      '<details>',
+      '<summary>Next action, estimates and evidence</summary>',
+      '',
+      `**Next action / closure evidence:** Fixed. ${body}`,
+      '',
+      '**Estimates:** Small. Not a measurement.',
+      '',
+      '</details>',
+      '',
+    ].join('\n'),
+  );
+  made.write('tools/test-x.mjs', '');
+  return made;
+}
+
+test('F-174-T31: an address before a path in the evidence is no path, and closes without an error', async (t) => {
+  const { root, config } = closableBug(t);
+  await closeRecord(root, config, 'B-001', {
+    evidence: 'Test: seen at https://example.org/x/y.html, run as tools/test-x.mjs',
+    date: DAY,
+  });
+  assert.ok(!existsSync(join(root, 'docs/work/records/B-001.md')));
+});
+
+test('F-174-T31: work:close reads the text that goes to the archive, as check:rules does', async (t) => {
+  const { root, config } = closableBug(t, 'Test: tools/test-x.mjs');
+  await closeRecord(root, config, 'B-001', { evidence: 'Merged in #9', date: DAY });
+  assert.ok(!existsSync(join(root, 'docs/work/records/B-001.md')));
+});
+
+test('F-174-T31: a test that is put off is refused at the close', async (t) => {
+  const { root, config } = closableBug(t);
+  await assert.rejects(
+    closeRecord(root, config, 'B-001', { evidence: 'Test: later. Review: fresh context, 2026-12-29', date: DAY }),
+    /without its test/,
+  );
+  await assert.rejects(closeRecord(root, config, 'B-001', { evidence: 'Merged in #9', date: DAY }), /without its test/);
+  assert.ok(existsSync(join(root, 'docs/work/records/B-001.md')), 'nothing changed');
+});
+
 test('the command line takes --step <ID> and --step=<ID>, and its usage names it', (t) => {
   const tool = join(process.cwd(), 'core/tools/work-items.mjs');
   const run = (root, ...args) => spawnSync(process.execPath, [tool, ...args], { cwd: root, encoding: 'utf8' });
