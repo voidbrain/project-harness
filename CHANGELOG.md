@@ -4,6 +4,10 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.12.3, 2027-01-02
+
+- **The index keeps that only a session can do a step** (B-241). Since 18.12.0 a step may say that only a session can do it. The index read such a step and dropped the field, so its readers offered the step to a queue job. It has a column now, `worker`: `session`, or empty. Re-copy `tools/backlog-index.mjs`, with the two lists that name the release ([upgrade notes](docs/apply/upgrades/18-12.md)). Patch.
+
 ## 18.12.2, 2027-01-02
 
 - **The guard fills in a line's own variables as a shell does** (B-240): the line is cut into commands first, so a value is text and ends no command, quotation, comment or heredoc. It knows an assignment with a comment or a redirection after it, in parts, or with `+=`, and a line that goes on after a backslash. This reading comes before the two of 18.12.1, and what any of the three refuses is refused; a reading that cannot be made leaves the others. What could not be read is said once.

@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 97.75 h across 101 open steps of 11 features and 9 other records. Generated from the task files.
+**Remaining effort:** 97.75 h across 102 open steps of 11 features and 10 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -325,6 +325,47 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-241"></a>[🐞 B-241](#top)
+
+**The index drops that only a session can do a step, so a reader offers it to a queue job**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-241-T01 — The index has a column for who can do a step (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A step may say "worker": "session" since 18.12.0 (F-174-T12): no queue job starts it. tools/backlog-index.mjs reads such a step and writes no column for the field, so whoever reads the index cannot tell it from any other step. Found by the review of the coordinator's move to 18.12.2. |
+| **Reproduce** | Build an index of a backlog with one such step: its row has no worker |
+| **Check** | tools/test-backlog-index.mjs: the row of a step says session where the step does, and null where it does not |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-241-t01"></a>B-241-T01 — The index has a column for who can do a step | — | 0 h | 0 h | Implemented; verification pending | templates-and-rules | PR #888 recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-241.md) · [Notes](work/notes/B-241/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-241-T01: PR #888 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2027-01-02 |
+| Verification | Pending |
+| Reviewed | 2027-01-02 |
 
 </details>
 
