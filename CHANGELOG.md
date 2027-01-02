@@ -6,7 +6,23 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.12.0, 2027-01-02
 
-- **X** (F-174). Y
+Fourteen steps in one release: eleven joined from their drafts and three built here. Right work that the last releases refused passes now, and each check was read again for what would pass beside it. Every project copies the changed files, none is new, and takes one line and one shorter line in an adapted page, an Angular project one more ([upgrade notes](docs/apply/upgrades/18-12.md)).
+
+- **Closing a record reads the text that goes to the archive** (F-174-T31): `work:close` and `check:rules` judge the same text, so a proof that the record holds already counts. An address before a path no longer stops the close with an error, and an answer that is put off ("Test: later") is refused also when another sentence begins with "Test:" or "Review:".
+- **A note that keeps a record open has a line of its own**, `Stays open: …`, with who decides or what it waits for (F-174-T32). A description of the program that holds the words no longer counts.
+- **A step says in a field that only a session can do it**: `"worker": "session"` (F-174-T12). `check:work` refuses another value, and an open step whose acceptance begins "Not for a job" without it.
+- **The guard follows a name that a loop or a test reads anew** (F-174-T27). Two forms that hid a push to `main` are closed: the words of another command (`echo then B=x`) set nothing, and what a loop in a pipe reads is gone after the loop.
+- **A right review line that holds "to be" is taken** (F-174-T26): "to be exact, two readers; approved", and a nit that "is to be done in F-1".
+- **An answer of the owner settles a question by all its words** (F-174-T24), those of three letters too, and not when it says "still open".
+- **A reason that says what happens later to what was dropped is a reason** (F-174-T22): "the upload will be retried later". That an error will be handled, shown or repaired later stays a plan.
+- **The look after the tests knows more runners** (F-174-T23): tests behind `bash -c`, `timeout`, `c8`, `nyc`, `nx`, `gradlew` and `mvnw`, and in a composite action of the repository. `npm ci`, `vitest --version` and `gradle -x test` are no tests, and a job whose labels or whole matrix are Windows is not asked. YAML anchors, and tabs after spaces, are read. Not seen: tests that a shell script, a program under a name of its own, or an action inside a composite action starts.
+- **Only a tool's own options are options** (F-174-T25): `flag('new-nav')`, a switch of the program's own feature, is none. A reader that is imported from a file beside the tool is the tool's own; one from a package is not seen.
+- **A bug's step that leaves the backlog is read like one that closes** (F-174-T13), unless it comes back under another number. A workflow with a schedule that cannot be read is named; a time zone beside it is read. "Not yet due" in a proof is a word of the product and no longer refuses it.
+- **The registry of shared types may start from today's gaps** (F-157-T03, Angular): `--baseline` writes them once to `docs/entities-baseline.json`, which then only gets shorter. The list of `main` holds: an entry by hand, a list written anew and a second declaration are refused, and the first list takes only what `main` already has. A name that a barrel imports and exports again, lists without `from`, or takes from a default export is followed to its declaration (B-215-T03).
+- **The page of the guard** says that the owner adds and changes its hook by hand (F-174-T28), and the 18.11 page says what the first projects met (F-174-T33).
+- Not in this release: the rerun of a job that only timed out (F-173-T64). Its draft took a log without a failure for proof that no test failed, and our own reporter writes failures only at the end of the run. The search for earlier cases of a fault (F-173-T56) and the check of named settings (F-173-T80) wait as before.
+- Tried on 12 projects before the release; 10 were read, and nothing is known of the two that changed meanwhile. `check:rules` fails on all 10, mostly with what 18.11.0 and earlier releases ask already. Compared with the same trial of 18.11.0, which read nine of these 10, this release adds to those nine only the reworded paragraphs: one in each, and a second one in five Angular projects. The tenth has both; which of its other lines are new is not known. `check:conventions` was run apart, on copies of the eight Angular projects with TypeScript put in: seven give the same lines, and one names eight shared types more, which its barrels had hidden. `check:freshness` and `check:maintenance` ask each project for the review of an upgrade, as always.
+- Upgrade notes: [upgrades/18-12.md](docs/apply/upgrades/18-12.md). Skills to re-read: apply-harness and docs-hygiene (they name changed files); no published skill changed. Minor.
 
 ## 18.11.0, 2027-01-01
 
