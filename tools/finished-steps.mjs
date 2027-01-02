@@ -169,12 +169,35 @@ export function closedWithoutProof(before, now, exists = () => true) {
   // F-173-T41: the answer begins its line or sentence, and every such line is read: one of them holds the proof. Only
   // where there is none, the first place in the text that says it counts, such as "independent review: …"; so a title
   // ("Flaky browser test: …") hides no answer, and other prose hides none that is put off.
-  const holds = (block, label, fine) => {
-    const answers = block.match(new RegExp(`(?:^[\\s>*|-]*|[.;(|]\\s*\\**)(?:No )?${label}${SAYS}`, 'gimu'));
+  // F-174-T31: an answer ends where the next one begins. Where one is put off, only a plain one stands in its place: a
+  // sentence that begins like an answer ("Test: a.mjs hangs") may be about something else.
+  const NEXT = /([.;(|]\s*\**)(?=(?:No )?(?:Test|Review)(?:\*\*)?:)/giu;
+  const PUT_OFF = /^[^:]*:[\s*]*(?:later|todo|tbd|not yet|to do)\b/i;
+  const holds = (block, label, fine, plain) => {
+    const begins = new RegExp(`(?:^[\\s>*|-]*|[.;(|]\\s*\\**)(?:No )?${label}${SAYS}`, 'gimu');
+    const answers = block.replace(NEXT, '$1\n').match(begins);
     const said = answers ?? block.match(new RegExp(`(?:^|[\\s;(*|])(?:No )?${label}${SAYS}`, 'iu'))?.slice(0, 1) ?? [];
-    return said.some((text) => (/^\W*No /i.test(text) ? words(text, 5) && !putOff(text) : fine(text)));
+    const off = said.some((answer) => PUT_OFF.test(answer));
+    const none = (answer) => /^\W*No /i.test(answer) && words(answer, 5) && !putOff(answer);
+    return (
+      [...said, ...(block.match(begins) ?? [])].some(none) ||
+      said.some(
+        (answer) => !/^\W*No /i.test(answer) && !PUT_OFF.test(answer) && fine(answer) && (!off || plain(answer)),
+      )
+    );
   };
-  const paths = (text) => text.match(/[\w/.-]+\.\w{2,4}\b/g) ?? [];
+  const PATHS = /[\w/.-]+\.\w{2,4}\b/g;
+  const paths = (text) => text.match(PATHS) ?? [];
+  // its first sentence holds paths and nothing else; a review has its day
+  const plainTest = (text) =>
+    !/\p{L}/u.test(
+      text
+        .replace(/^[^:]*:/, '')
+        .split(/[.;]\s/)[0]
+        .replace(PATHS, '')
+        .replace(/\band\b/gi, ''),
+    );
+  const plainReview = (text) => /\b20\d\d-\d\d-\d\d\b/.test(text);
   return blocks(now)
     .filter((b) => !old.has(name(b)))
     .flatMap((b) => {
@@ -182,20 +205,28 @@ export function closedWithoutProof(before, now, exists = () => true) {
       const p1 = /^\|[^|\n]*\|[^|\n]*P1[^|\n]*\| Closed \|/m.test(b);
       return [
         id.startsWith('B') &&
-          !holds(b, 'Test', (text) => paths(text).some(exists)) &&
+          !holds(b, 'Test', (text) => paths(text).some(exists), plainTest) &&
           `${id} is closed without its test: "Test: <path>", or "No test: why none can show the bug", in its evidence`,
         p1 &&
-          !holds(b, 'Review', (text) => words(text, 3) && !putOff(text)) &&
+          !holds(b, 'Review', (text) => words(text, 3) && !putOff(text), plainReview) &&
           `${id} (P1) is closed without its review: "Review: …", or "No review: why"`,
       ].filter(Boolean);
     });
 }
-/** F-173-T41: what check:rules asks of the archive later, work:close asks here, once: a bug its test, a P1 its review. */
-export function refuseWithoutProof(id, priority, evidence, exists) {
-  const lacking = closedWithoutProof('', `### ${id}\n\n| 🔵 | ◻️ ${priority} | Closed | - |\n\n${evidence}\n`, exists);
+/** F-173-T41: what check:rules asks of the archive later, work:close asks here, once, of the same text (F-174-T31): the
+ * record as it will stand there. `exists` may throw on what is no path of the repository: then it is not there. */
+export function refuseWithoutProof(archived, exists) {
+  const there = (path) => {
+    try {
+      return exists(path);
+    } catch {
+      return false; // an address, or a path outside the repository
+    }
+  };
+  const lacking = closedWithoutProof('', archived, there);
   if (lacking.length)
     throw Error(
-      `${lacking.join('; ')}: give "Test: <path>" or "No test: why none can show the bug", and for a P1 "Review: …" or "No review: why", in --evidence`,
+      `${lacking.join('; ')}: give "Test: <path>" or "No test: why none can show the bug", and for a P1 "Review: …" or "No review: why", in --evidence; an answer in the record that is put off ("later") is mended there`,
     );
 }
 
@@ -237,13 +268,20 @@ function sinceBase(root, config, tasks, notes) {
 const STAYS_OPEN = /\b(?:stays?|remains?|(?:is|be) kept|keeps? (?:it|the record)) open\b/i;
 const NOT_SO = /\b(?:no|not|never|nothing|cannot)\b|n['’]t\b/i;
 const WHO_DECIDES = /\b(?:owner|device|live (?:check|look|run|test|trial)|decides?)\b/i;
-/** Does the text say that the record stays open, and name who decides or what it waits for? */
-const saysOpen = (text) =>
+/** Does the text say that the record stays open, and name who decides or what it waits for? Any sentence of a note that
+ * main has: those were right when they were written. */
+const saidOpen = (text) =>
   WHO_DECIDES.test(text) &&
   text.split(/(?<=[.!?;])\s+|\n/).some((sentence) => {
     const at = STAYS_OPEN.exec(sentence);
     return at && !NOT_SO.test(sentence.slice(0, at.index));
   });
+/** F-174-T32: what a branch adds says it in a line of its own, "Stays open: …", which prose does not meet by chance. */
+const STAYS = /^[\s>*_-]*(?:\d{4}-\d\d-\d\d[:,]?\s+)?(?:([BF]-\d+)\s+)?stays open:[\s*_]*(.*)$/gim;
+const saysOpen = (id, text) =>
+  [...text.matchAll(STAYS)].some(
+    ([, of, why]) => (!of || of.toUpperCase() === id) && (WHO_DECIDES.test(why) || /\bwaits? (?:for|on) \S/i.test(why)),
+  );
 /** The records whose last open step this branch closed or deleted and which it leaves open without a word: closed with
  * work:close, given a new open step, or a note that says it stays open and whom it waits for. A note counts when this
  * branch adds it, or when it is of the day of the closing (`today`) or later. `before`: the status on main of each step
@@ -255,11 +293,13 @@ export function lastStepMistakes({ tasks, before, active, notes, today }) {
     const closedHere = [...before].some(([step, status]) => step.startsWith(`${id}-T`) && status !== 'closed');
     const day = typeof today === 'function' ? today(id) : today;
     const said = notes.some(
-      (n) => (n.record === undefined || n.record === id) && (n.added || n.date >= day) && saysOpen(n.text),
+      (n) =>
+        (n.record === undefined || n.record === id) &&
+        (n.added ? saysOpen(id, n.text) : n.date >= day && saidOpen(n.text)),
     );
     return closedNow && closedHere && !said
       ? [
-          `${id}: this change closes its last open step and leaves the record open: close it (npm run work:close -- ${id} --evidence="…"; with --step <ID> it closes the last step too), or add the step that is left (an owner's look or a live check is one too). Here a note "${id} stays open: …" that says why and who decides (the owner, a device, a live check) is enough; check:rules takes no note`,
+          `${id}: this change closes its last open step and leaves the record open: close it (npm run work:close -- ${id} --evidence="…"; with --step <ID> it closes the last step too), or add the step that is left (an owner's look or a live check is one too). Here a line "Stays open: …" in a note of ${id} is enough, with why and who decides or what it waits for (the owner, a device, a live check); check:rules takes no note`,
         ]
       : [];
   });
