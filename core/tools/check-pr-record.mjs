@@ -275,11 +275,16 @@ function notOfTrain(git, from, to) {
     const [hash, first, second, third] = hashes.split(' ');
     if (!second) return onlyRecords(first, hash) ? [] : [subject];
     const pr = /^Merge PR #(\d+) \(merge train\)$/.exec(subject)?.[1];
-    const member = () => pr && git('ls-remote', 'origin', `refs/pull/${pr}/head`)?.split(/\s/)[0] === second;
-    const known = git('merge-base', '--is-ancestor', second, from) !== null || member();
+    const ref = `refs/pull/${pr}/head`;
+    const heads = pr ? git('ls-remote', 'origin', ref) : '';
+    // git also lists a branch whose name ends like this one
+    const member = heads?.split('\n').some((l) => l === `${second}\t${ref}`);
+    const known = git('merge-base', '--is-ancestor', second, from) !== null || member;
     // with a conflict git still prints the tree, and ends with 1
     const made = git.any('merge-tree', '--write-tree', '--no-messages', first, second)?.split('\n')[0];
-    return !third && known && made && onlyRecords(made, hash) ? [] : [subject];
+    if (!third && known && made && onlyRecords(made, hash)) return [];
+    const unasked = [!known && heads === null && 'origin did not answer', !made && 'git merge-tree did not answer'];
+    return [[subject, ...unasked.filter(Boolean)].join(': ')];
   });
 }
 

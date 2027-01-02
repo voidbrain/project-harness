@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.12.2, 2027-01-02
 
-- **The guard fills in a line's own variables as a shell does** (B-240): the line is cut into commands first, so a value is text and ends no command, quotation, comment or heredoc. This reading comes before the two of 18.12.1, and what any of the three refuses is refused. What could not be read is said once.
+- **The guard fills in a line's own variables as a shell does** (B-240): the line is cut into commands first, so a value is text and ends no command, quotation, comment or heredoc. It knows an assignment with a comment or a redirection after it, in parts, or with `+=`, and a line that goes on after a backslash. This reading comes before the two of 18.12.1, and what any of the three refuses is refused; a reading that cannot be made leaves the others. What could not be read is said once.
 - **A train is what its commits hold** (B-240): each merge holds what git makes of its two parents, and a member is the head of its pull request on GitHub. `check:pr-record` asks any other branch named `train/…` for its review and repair lines, as it asks every branch.
 - **The last open step is looked for from the project's own default branch** (B-240): `defaultBranch` of `.harness.json`, where it was always `main`.
 - Re-copy `tools/guard.mjs`, `tools/shell-words.mjs`, `tools/check-pr-record.mjs` and `tools/finished-steps.mjs`, with the two lists that name the release ([upgrade notes](docs/apply/upgrades/18-12.md)). Patch.

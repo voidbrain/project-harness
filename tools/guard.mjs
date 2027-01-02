@@ -35,7 +35,7 @@ import { isHeavy, skipsLine } from './heavy.mjs';
 import { hidden, stays } from './out-of-sight.mjs';
 import { badDocuments, fixedFolder, holds, inside, real, stopFor } from './inside-only.mjs';
 import { badNotes } from './own-notes.mjs';
-import { approval, blindStash, commandsOf, folder, located, filled, spelled, startOf, words } from './shell-words.mjs';
+import { approval, blindStash, commandsOf, folder, located, readings, startOf, words } from './shell-words.mjs';
 
 const RULES = {
   'default-branch':
@@ -421,7 +421,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
     const branch = defaultBranch(root),
       cwd = call.cwd ?? root;
     // with its own variables as a shell fills them in, then written out as text, then as it stands
-    for (const line of new Set([filled(input.command), spelled(input.command), input.command])) {
+    for (const line of readings(input.command)) {
       if (found.length) break;
       // an approval written before the command, as git and its pre-push hook would see it
       const approves = (w) => (rule) =>

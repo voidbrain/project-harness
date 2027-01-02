@@ -276,7 +276,7 @@ export function spelled(line) {
         for (const [, name, value] of set.matchAll(/(\w+)=("[^"]*"|'[^']*'|[^\s;&|()<>"'`]*)/g)) {
           const plain = value.replace(/^["']|["']$/g, '');
           const said = value.startsWith("'") ? plain : plain.replace(/\$\{?(\w+)\}?/g, (all, n) => known.get(n) ?? all);
-          if (/["'`]|\\[\s\\$]|\$\(/.test(said)) known.delete(name);
+          if (said.length > LONGEST || /["'`]|\\[\s\\$]|\$\(/.test(said)) known.delete(name);
           else known.set(name, said);
         }
         out += set;
@@ -301,20 +301,82 @@ export function spelled(line) {
   return out;
 }
 
-/** A value as a shell takes it: its text, with VARIABLE in place of the `$` of a name this line does not set; undefined
- * when only the shell knows it. */
+// the `$` of a name this line does not set, inside a value
 const VARIABLE = '\u0001';
-function valueOf(written, known) {
-  const q = /^["']/.exec(written)?.[0];
-  const text = q ? written.slice(1, -1) : written;
-  if (q === "'") return text;
-  if (/\$\(/.test(text)) return undefined;
-  return text.replace(/\\([\s\S])|\$(?:(\w+)|\{(\w+)\})/g, (all, mark, a, b) =>
-    mark === undefined ? (known.get(a ?? b) ?? VARIABLE + all.slice(1)) : !q || /[\\"$`]/.test(mark) ? mark : all,
-  );
+// a longer value is not written out, and a longer line is not read this way: a value may hold itself twice, and again
+const LONGEST = 4000;
+const USE = /^\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/;
+const ANSI = /^\$'((?:\\[\s\S]|[^'\\])*)'/;
+const ansi = (text) => text.replace(/\\([\s\S])/g, (_, c) => (/[nrt]/.test(c) ? ' ' : c));
+/** The word at `from` as a shell takes it, { value, end }; the value is undefined when only the shell knows it. */
+function valueAt(line, from, known) {
+  let value = '',
+    i = from,
+    sure = true;
+  const use = () => {
+    const m = USE.exec(line.slice(i, i + 200));
+    if (!m) return false;
+    value += known.get(m[1] ?? m[2]) ?? VARIABLE + m[0].slice(1);
+    i += m[0].length;
+    return true;
+  };
+  while (i < line.length && !/[\s;&|<>()]/.test(line[i])) {
+    const c = line[i];
+    const told = ANSI.exec(c === '$' ? line.slice(i) : '');
+    if (told) {
+      value += ansi(told[1]);
+      i += told[0].length;
+    } else if (c === "'") {
+      const to = line.indexOf("'", i + 1);
+      if (to < 0) return null;
+      value += line.slice(i + 1, to);
+      i = to + 1;
+    } else if (c === '"') {
+      for (i++; line[i] !== '"';) {
+        if (i >= line.length || line[i] === '`' || line.startsWith('$(', i)) return null;
+        if (line[i] === '\\') {
+          const next = line[i + 1] ?? '';
+          value += next === '\n' ? '' : /[\\"$`]/.test(next) ? next : `\\${next}`;
+          i += 2;
+        } else if (!use()) value += line[i++];
+      }
+      i++;
+    } else if (c === '\\') {
+      value += line[i + 1] === '\n' ? '' : (line[i + 1] ?? '');
+      i += 2;
+    } else if (c === '`' || line.startsWith('$(', i)) return null;
+    else if (!use()) {
+      if (c === '$') sure = false;
+      value += c;
+      i++;
+    }
+  }
+  return { value: sure && value.length <= LONGEST ? value : undefined, end: i };
+}
+/** The assignments that stand alone at `from` and hold for what comes after them: { names: [name, value][], end }; null
+ * when there are none. A value that holds a command is left for the reading of that command. */
+function assigned(line, from, known) {
+  const names = [];
+  let end = from;
+  const word = /(?:(?:export|declare|typeset|local|readonly)[ \t]+(?:-\w+[ \t]+)*)?/y;
+  word.lastIndex = from;
+  let i = from + word.exec(line)[0].length;
+  const now = new Map(known);
+  for (let m; (m = /^(\w+)(\+?)=/.exec(line.slice(i, i + 200)));) {
+    const said = valueAt(line, i + m[0].length, now);
+    if (!said) return null;
+    const value = m[2] && said.value !== undefined ? (now.get(m[1]) ?? VARIABLE + m[1]) + said.value : said.value;
+    names.push([m[1], value]);
+    now.set(m[1], value);
+    end = said.end;
+    for (i = end; /[ \t]/.test(line[i] ?? '');) i++;
+  }
+  // a command after them has them for itself alone
+  return names.length && /^(?:$|[;&|\n)#]|\d*[<>])/.test(line.slice(i, i + 12)) ? { names, end } : null;
 }
 /** A line with its own variables written out as a shell does it: the line is cut into commands first, so a value is
- * text and never ends a command, a quotation, a comment or a heredoc. */
+ * text and never ends a command, a quotation, a comment or a heredoc. What a shell takes out of a line before it reads
+ * it, such as the end of a line that goes on, is out here too. */
 export function filled(line) {
   const known = new Map(),
     open = []; // what a $(, a ( or a ` goes back to when it closes
@@ -323,33 +385,44 @@ export function filled(line) {
     heredocs = [];
   const starts = (i) => {
     let to = i;
-    while (to > 0 && /\s/.test(line[to - 1]) && line[to - 1] !== '\n') to--;
-    return to === 0 || /(?:(?<!\\)[;&|\n({`]|(?<![\w$-])(?:do|then|else))$/.test(line.slice(Math.max(0, to - 8), to));
+    while (to > 0 && /[^\S\n]/.test(line[to - 1])) to--;
+    if (to === 0) return true;
+    let marks = 0;
+    while (line[to - 2 - marks] === '\\') marks++;
+    if (/[;&|\n({`]/.test(line[to - 1])) return marks % 2 === 0;
+    const key =
+      to < i && /(?:^|[\s;&|({])(do|then|else|elif|if|while|until|time|!)$/.exec(line.slice(Math.max(0, to - 8), to));
+    return Boolean(key) && starts(to - key[1].length);
   };
   const plain = (value) => value.replaceAll(VARIABLE, '$');
-  const body = (text) => text.replace(/\$(?:(\w+)|\{(\w+)\})/g, (all, a, b) => plain(known.get(a ?? b) ?? all));
+  const body = (text) =>
+    text.replace(/\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/g, (all, a, b) => plain(known.get(a ?? b) ?? all));
   for (let i = 0; i < line.length; i++) {
+    if (out.length > line.length + 100 * LONGEST) throw Error('the line grows too long with its variables');
     const c = line[i];
-    if (!quote && /\w/.test(c) && starts(i)) {
-      SETS.lastIndex = i;
-      const set = SETS.exec(line)?.[0];
+    if (!quote && /[\w!]/.test(c) && !/[\w!]/.test(line[i - 1] ?? '') && starts(i)) {
+      const set = assigned(line, i, known);
       if (set) {
-        for (const [, name, written] of set.matchAll(/(\w+)=("[^"]*"|'[^']*'|[^\s;&|()<>"'`]*)/g)) {
-          const value = valueOf(written, known);
-          if (value === undefined) known.delete(name);
-          else known.set(name, value);
-        }
-        out += set;
-        i += set.length - 1;
+        for (const [name, value] of set.names) known.set(name, value);
+        out += line.slice(i, set.end);
+        i = set.end - 1;
         continue;
       }
       for (const name of unread(line.slice(i, i + 1000))) known.delete(name);
     }
+    const sum = /^\$\(\([^()`]*\)\)/.exec(c === '$' && quote !== "'" ? line.slice(i, i + 200) : '')?.[0];
+    const told = !quote && c === '$' && ANSI.exec(line.slice(i));
     if (c === '\\' && quote !== "'") {
-      out += c + (line[++i] ?? '');
+      if (line[++i] !== '\n') out += c + (line[i] ?? '');
     } else if (quote === "'") {
       out += c;
       if (c === "'") quote = '';
+    } else if (sum) {
+      out += '0';
+      i += sum.length - 1;
+    } else if (told) {
+      out += `"${ansi(told[1]).replace(/[\\"$`]/g, '\\$&')}"`;
+      i += told[0].length - 1;
     } else if (line.startsWith('$(', i)) {
       open.push([')', quote]);
       quote = '';
@@ -362,11 +435,11 @@ export function filled(line) {
         quote = '';
       }
       out += c;
-    } else if (c === '$' && /^\$(?:\w+|\{\w+\})/.test(line.slice(i, i + 80))) {
-      const [use, a, b] = /^\$(?:(\w+)|\{(\w+)\})/.exec(line.slice(i));
+    } else if (c === '$' && USE.test(line.slice(i, i + 200))) {
+      const [use, a, b] = USE.exec(line.slice(i, i + 200));
       const value = known.get(a ?? b);
       i += use.length - 1;
-      if (value === undefined) out += use;
+      if (value === undefined || (value === '' && /[-=?]/.test(use))) out += use;
       else if (quote) out += plain(value.replace(/[\\"$`]/g, '\\$&'));
       else
         out +=
@@ -376,13 +449,13 @@ export function filled(line) {
       if (c === '"') quote = '';
     } else if (c === '#' && /^$|[\s;|&(]/.test(line[i - 1] ?? '') && !/\\\s$/.test(line.slice(Math.max(0, i - 2), i))) {
       const to = line.indexOf('\n', i);
-      out += line.slice(i, to < 0 ? line.length : to);
       i = (to < 0 ? line.length : to) - 1;
     } else if (line.startsWith('<<', i) && line[i + 2] !== '<' && line[i - 1] !== '<') {
-      const mark = HEREDOC.exec(line.slice(i));
+      const word = /^<<-?[ \t]*[^\s;&|<>()]*/.exec(line.slice(i, i + 200))[0];
+      const said = word.replace(/\\([\w.-]+)$/, "'$1'");
+      const mark = HEREDOC.exec(said);
       if (mark) heredocs.push(mark[2]);
-      const word = mark?.[0] ?? /^<<-?[ \t]*[^\s;&|<>()]*/.exec(line.slice(i))[0];
-      out += word;
+      out += said;
       i += word.length - 1;
     } else if (c === '\n' && heredocs.length) {
       out += c;
@@ -406,6 +479,18 @@ export function filled(line) {
     }
   }
   return out;
+}
+/** The ways to read a line: with its variables filled in, with them written out as text, and as it stands. One that
+ * cannot be made leaves the others. */
+export function readings(line) {
+  const all = [];
+  for (const read of [filled, spelled, (x) => x])
+    try {
+      all.push(read(line));
+    } catch {
+      /* too long with its variables: the line as it stands is always read */
+    }
+  return new Set(all);
 }
 
 /** The folder a word names from `from`; null when only the shell knows it (a variable, cd -). */
