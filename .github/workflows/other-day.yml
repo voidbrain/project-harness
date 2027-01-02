@@ -19,4 +19,11 @@ jobs:
           node-version: ${{ steps.node.outputs.version }}
       - run: npm ci --ignore-scripts
       - name: The unit tests, another date, hour, time zone and home folder
-        run: node tools/other-day.mjs
+        run: node tools/other-day.mjs --log=other-day.log
+      - name: The whole output of the run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: other-day-log
+          path: other-day.log
+          if-no-files-found: ignore

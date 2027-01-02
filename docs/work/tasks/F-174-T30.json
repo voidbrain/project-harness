@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "The weekly run on another day moves the clock of every process, and names what failed",
   "goal": "A finding of the weekly run is a mistake in a test or in the program, and its name is in the log",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen on 2027-01-02 in the first run in NERV: 83 of 10,176 tests failed, 3 of them for the time zone. Most others failed because the clock of tools/other-day.mjs is loaded through NODE_OPTIONS, and a program that starts its own processes with a short list of settings does not pass it on: its halves were 28 days apart",
     "On a GitHub runner, which is thrown away after the job, the machine's own clock is moved, after the setup; so every process has the same time. On a person's machine the clock is never touched: there the run says that processes started without NODE_OPTIONS keep today's date",
@@ -34,13 +34,17 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
     "reviewed": "2027-01-02",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 878,
       "note": "planned"
+    },
+    {
+      "pr": 882,
+      "note": "opened by NERV from coding/f-174-t30-514912f1"
     }
   ],
   "areas": [

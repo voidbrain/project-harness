@@ -3,11 +3,14 @@
 // the clock or the machine fails here and is found, not on the day it breaks a merge. CI runs it once a week
 // (.github/workflows/other-day.yml); what fails is a finding, never a merge gate.
 //
-//   node tools/other-day.mjs [--days=N] [--hours=N] [--tz=Zone] [-- command…]
+//   node tools/other-day.mjs [--days=N] [--hours=N] [--tz=Zone] [--log=file] [-- command…]
 //
 // The command is `otherDay.command` in .harness.json, or `npm test`. `otherDay.setup` runs first, on the ordinary
 // clock and in the real home folder (the install of packages the tests need beyond Node's); when it fails the output
-// says "Setup failed". The plan of the week is the default.
+// says "Setup failed". `otherDay.system` (linux, darwin, win32) names the system the setup is for: on another one the
+// setup does not run. The plan of the week is the default. On a GitHub runner (GITHUB_ACTIONS) the clock of the
+// machine is moved after the setup, so that every process has it; elsewhere a preload moves the clock of the
+// processes that get NODE_OPTIONS, and the machine is never touched. `--log` keeps the whole output of a failed run.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,14 +40,37 @@ real.prototype.constructor = Shifted;
 globalThis.Date = Shifted;
 `;
 
-const tailOf = (done) =>
-  `${done.stdout ?? ''}${done.stderr ?? ''}${done.error ?? ''}`.split('\n').slice(-60).join('\n');
+const wholeOf = (done) => `${done.stdout ?? ''}${done.stderr ?? ''}${done.error ?? ''}`;
+const tailOf = (done) => wholeOf(done).split('\n').slice(-60).join('\n');
+
+/** Every failed test, by name: the last lines of a long run hold none. */
+const failedOf = (done) => {
+  const names = wholeOf(done)
+    .split('\n')
+    .filter((line) => /^\s*(✖|not ok)\s/.test(line) && !/^\s*✖ failing tests:/.test(line))
+    .map((line) => line.trim());
+  return names.length ? `Failed:\n${[...new Set(names)].join('\n')}\n` : '';
+};
+
+/** Moves the clock of the machine to `target` (ms); only a runner that is thrown away after the job may do it. */
+const moveClock = (target) => {
+  const done = spawnSync('sudo', ['date', '-u', '-s', `@${Math.floor(target / 1000)}`], { encoding: 'utf8' });
+  if (done.error || done.status !== 0) throw new Error(`the clock did not move: ${done.stderr || done.error}`);
+};
 
 /**
  * Runs `setup` (when there is one) on the ordinary clock, then `command` in `cwd` under `plan`; the output holds the
- * finding, or the failed setup.
+ * finding, or the failed setup. `system` (`process.platform` name) is the system the setup is for; with
+ * `plan.machineClock` the clock of the machine moves after the setup, so that every process has it, and no preload
+ * is used; `plan.setClock` replaces the move, for tests.
  */
-export function otherDay({ cwd, command, setup, plan: p }) {
+export function otherDay({ cwd, command, setup, system, plan: p }) {
+  if (setup?.length && system && system !== process.platform) {
+    return {
+      ok: false,
+      output: `Setup failed: \`${setup.join(' ')}\` is for ${system}, this is ${process.platform}; the tests did not run.`,
+    };
+  }
   if (setup?.length) {
     const first = spawnSync(setup[0], setup.slice(1), { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (first.error || first.status !== 0) {
@@ -55,23 +81,38 @@ export function otherDay({ cwd, command, setup, plan: p }) {
     }
   }
   const work = mkdtempSync(join(tmpdir(), 'other-day-'));
-  const preload = join(work, 'shift.mjs');
-  writeFileSync(preload, SHIFT(p.days * 86_400_000 + p.hours * 3_600_000));
   const home = p.home ?? mkdtempSync(join(work, 'home-'));
+  const ms = p.days * 86_400_000 + p.hours * 3_600_000;
   const env = {
     ...process.env,
     CI: process.env.CI ?? 'true', // a runner that watches in a terminal ends here
     TZ: p.tz,
     HOME: home,
     USERPROFILE: home,
-    NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(preload).href}`.trim(),
   };
+  if (p.machineClock) {
+    try {
+      (p.setClock ?? moveClock)(Date.now() + ms);
+    } catch (error) {
+      return { ok: false, output: `Setup failed: ${error.message}; the tests did not run.` };
+    }
+  } else {
+    const preload = join(work, 'shift.mjs');
+    writeFileSync(preload, SHIFT(ms));
+    env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(preload).href}`.trim();
+  }
   delete env.NODE_TEST_CONTEXT; // a test run inside a test run reports to the outer one, not by its exit code
   const done = spawnSync(command[0], command.slice(1), { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (!done.error && done.status === 0) return { ok: true, output: '' };
-  const tail = tailOf(done);
   const how = `${p.days} days and ${p.hours} hours ahead, time zone ${p.tz}, home folder ${home}`;
-  return { ok: false, output: `Finding: \`${command.join(' ')}\` fails ${how}.\n${tail}` };
+  const note = p.machineClock
+    ? ''
+    : "Processes started without NODE_OPTIONS keep today's date here (the clock of the machine is not moved).\n";
+  return {
+    ok: false,
+    output: `Finding: \`${command.join(' ')}\` fails ${how}.\n${note}${failedOf(done)}${tailOf(done)}`,
+    whole: wholeOf(done),
+  };
 }
 
 function main(argv) {
@@ -94,12 +135,15 @@ function main(argv) {
     cwd: process.cwd(),
     command,
     setup: setup?.trim().split(/\s+/),
+    system: settings.system,
     plan: {
       days: Number(get('days') ?? week.days),
       hours: Number(get('hours') ?? week.hours),
       tz: get('tz') ?? week.tz,
+      machineClock: process.env.GITHUB_ACTIONS === 'true', // a runner is thrown away; a person's machine is never touched
     },
   });
+  if (result.whole && get('log')) writeFileSync(get('log'), result.whole);
   if (!result.ok) console.log(result.output);
   else console.log('other-day: the tests pass on another day.');
   return result.ok ? 0 : 1;
