@@ -39,6 +39,7 @@ import {
   closable,
   markdownRecord,
 } from './work-items-fixture.mjs';
+import { closedWithoutProof } from '../core/tools/finished-steps.mjs';
 import { maintenance } from '../core/tools/maintenance.mjs';
 import { transition, claimOperation, parseClaimArgs, readyToClaim, openPrState } from '../core/tools/task-claims.mjs';
 // the tools a fixture copies to check a ledger, with what they import; and every tool that reads one
@@ -2307,6 +2308,54 @@ test('F-173-T41: close asks a bug for its test and a P1 for its review, with the
     ...closeOptions,
     evidence: 'Merged. No test: only the printer shows it. Review: fresh context, 2026-11-24',
   });
+});
+
+test('F-174-T31: close reads the text it will archive, and an address before a path is no error', async (t) => {
+  const root = closable(t);
+  const bug = join(root, config.records, 'B-001.md');
+  const make = (more = '') =>
+    writeFileSync(
+      bug,
+      readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
+        .replace('### F-001', '### B-001')
+        .trimEnd() + `\n\n${more}\n`,
+    );
+  json(join(root, config.tasks, 'B-001-T01.json'), {
+    ...task('B-001-T01'),
+    parent: 'B-001',
+    status: 'implemented',
+    effort: { size: 'small', estimate: '0.25 h', basis: 'Fixture.', reviewed: '2026-11-12', agentHours: 0.25 },
+  });
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  writeFileSync(join(root, 'tools/test-gate.mjs'), '');
+  const close = (evidence) => closeRecord(root, config, 'B-001', { ...closeOptions, evidence });
+  const file = join(root, 'docs/archive/backlog-2026.md');
+  const before = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const SEEN = 'Test: https://example.invalid/runs/gate.html, tools/test-gate.mjs';
+  // the record itself puts its answer off and a sentence hides it: check:rules refuses that archive, so close does
+  make('Test: later.\n\nTest: tools/test-gate.mjs hangs on a slow machine.');
+  await assert.rejects(close('Merged in #9'), /B-001 is closed without its test/);
+  assert.ok(existsSync(bug), 'nothing changed');
+  // an address alone is no test of the repository, and is refused in words
+  make();
+  await assert.rejects(close('Test: https://example.invalid/runs/gate.html'), /B-001 is closed without its test/);
+  await close(SEEN);
+  const archive = readFileSync(file, 'utf8');
+  assert.deepEqual(
+    closedWithoutProof(before, archive, (path) => existsSync(join(root, path))),
+    [],
+  );
+});
+
+test('F-174-T31: close takes a proof that the record holds already, as check:rules does', async (t) => {
+  const root = closable(t);
+  writeFileSync(
+    join(root, config.records, 'B-001.md'),
+    `${readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
+      .replace('### F-001', '### B-001')
+      .trimEnd()}\n\nNo test: only the printer itself shows it\n`,
+  );
+  await closeRecord(root, config, 'B-001', { ...closeOptions, evidence: 'Merged in #9 with green CI' });
 });
 
 test('F-091: close archives the record under its day, closes its steps and rebuilds the ledger', async (t) => {

@@ -161,6 +161,35 @@ test('F-173-T41: an answer that is put off is not hidden by prose on another lin
     assert.deepEqual(closed(...lines), [], lines.join(' / '));
 });
 
+test('F-174-T31: an answer that is put off is not hidden by a sentence that begins like an answer', () => {
+  const closed = (...lines) =>
+    closedWithoutProof(
+      '',
+      `### B-024\n\n| Signal | Priority | Status | Effort |\n|---|---|---|---|\n| 🔵 | ◻️ P1 | Closed | small |\n\n${lines.join('\n')}\n`,
+      () => true,
+    );
+  const REVIEW = 'Review: fresh context, 2026-12-29',
+    TEST = 'Test: test/a.test.mjs';
+  for (const lines of [
+    ['Test: later', 'Test: test/tabs.test.mjs hangs on a slow machine', REVIEW],
+    [`Test: later. ${REVIEW}, of test/tabs.test.mjs`],
+    ['Merged in #9. Test: not yet. Test: test/tabs.test.mjs hangs on a slow machine.', REVIEW],
+  ])
+    assert.match(closed(...lines).join(), /without its test/, lines.join(' / '));
+  for (const lines of [
+    ['Review: later', 'Review: stars are shown twice on the page', TEST],
+    [`Review: later. ${TEST}`, 'Review: stars are shown twice on the page'],
+  ])
+    assert.match(closed(...lines).join(), /without its review/, lines.join(' / '));
+  // one answer after another, and a later one in place of "later"
+  for (const lines of [
+    [`Merged in #9. ${TEST}. ${REVIEW}`],
+    [`Test: later. Review: later. ${TEST}. ${REVIEW}`],
+    [`${TEST}, ${TEST.slice(6)} and its fixture. ${REVIEW}`],
+  ])
+    assert.deepEqual(closed(...lines), [], lines.join(' / '));
+});
+
 test('F-173-T05: a harness file that no list names is found', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'harness-tighter-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
