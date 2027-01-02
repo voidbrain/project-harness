@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "A loop that reads another branch name is not refused as a push to main",
   "goal": "The guard follows a name that a loop reads anew",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen in 18.10.0: `B=main; while read B; do git push origin $B; done` is refused as a push to main, although read gives B another value before the push",
     "A name that read sets is unknown from there on; a push of a name still known to be main stays refused, and so does every case of today",
@@ -32,7 +32,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
     "reviewed": "2027-01-02",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
