@@ -87,12 +87,12 @@ const RAN = /Behaviour run:[ \t*_]*(?!(?:none|no|not|skipped|pending|later|todo)
 // not made, or asked for changes that nobody made. That something is fixed is no verdict: it only answers such changes
 const REVIEW = /\b(No )?Review:[ \t*_]*(\S+ \S.*)/gi;
 const BEGINS_OPEN =
-  /^[\W_]*(?:pending|(?:still )?open|not (?:yet|done|made|read|reviewed|ready)|to (?:do|come|be)|todo|tbd|later|waiting|await\w*|outstanding|none)\b/i;
+  /^[\W_]*(?:pending|(?:still )?open|not (?:yet|done|made|read|reviewed|ready)|to (?:do|come|be(?! (?:exact|fair|honest|precise|clear|sure)\b))|todo|tbd|later|waiting|await\w*|outstanding|none)\b/i;
 const NOT_READY = /\bnot (?:yet )?ready\b/i;
 const TO_COME =
-  /^not\b|\b(?:nobody|no[ -]one|await\w*|waits for|requested|outstanding|needed|planned|scheduled|in progress|will|comes|follows|(?:still|yet) to|to be|(?:has|was|is)(?: not|n't))\b/i;
+  /^not\b|\b(?:nobody|no[ -]one|await\w*|waits for|requested|outstanding|needed|planned|scheduled|in progress|will|comes|follows|(?:still|yet) to|to be(?! (?:exact|fair|honest|precise|clear|sure)\b)|(?:has|was|is)(?: not|n't))\b/i;
 const OPEN =
-  /(?<!\b(?:nothing|none|no) (?:is |still )?)\b(?:pending|outstanding|still to come|to follow|to do|tbd|awaited|awaiting|in progress|(?:to|will) be (?:read|reviewed|approved|checked|made|done))\b/i;
+  /(?<!\b(?:nothing|none|no) (?:is |still )?)\b(?:pending|outstanding|still to come|to follow|to do|tbd|awaited|awaiting|in progress|(?:to|will) be (?:read|reviewed|approved|checked|made|done(?! in [A-Z]-\d)))\b/i;
 const DENIED =
   /(?:\b(?:not|never|cannot)|n't) (?:(?:yet|be|been|ever|fully) )*(?:read|reviewed|approved?|checked|made|done)\b(?! by (?:the|its) (?:builder|author|writer)\b)|\bapproval (?:is |was )?(?:withheld|refused|declined)\b/i;
 const MADE = /\b(?:read|reviewed|approved|checked|found|findings?|repaired)\b/i;

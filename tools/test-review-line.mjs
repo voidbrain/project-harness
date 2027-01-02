@@ -193,6 +193,17 @@ test('a line that begins as open is none, whatever is fixed, and a verdict that 
     assert.match(ask(line), /name the review/, line);
 });
 
+test('a review that was made is not refused for "to be" in a word around it', () => {
+  for (const line of [
+    'Review: read the diff, one nit to be done in F-1',
+    'Review: to be exact, two readers; approved',
+    'Review: to be fair, read in full; no findings',
+  ])
+    assert.equal(ask(line), '', line);
+  for (const line of ['Review: to be done on Monday', 'Review: to be exact, not read yet'])
+    assert.match(ask(line), /name the review/, line);
+});
+
 test('a review that found something, which is repaired, is one while something else is awaited', () => {
   assert.equal(ask('Review: a fresh reader found a loose hinge; all fixed and tried. Awaiting the paint'), '');
   for (const line of [
