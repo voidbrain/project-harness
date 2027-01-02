@@ -46,7 +46,7 @@ const GAVE =
 const NOT_GIVEN =
   /n['’]t\b|\b(?:not|never|no|nobody|nothing|none|neither|without|yet|until|unless|once|when|if|whether|before|after|as soon as|will|would|should|must|may|might|can|could|wait(?:s|ing)?|what|which)\b/i;
 const NO_MATTER = new Set(
-  'about answer answered question owner does should would could want wants wanted need needs have this that these those with from what which when where whether there then than them they will first also only skipped built missing the and for but not are was has had its can did yes who how why'.split(
+  'about answer answered question owner does should would could want wants wanted need needs have this that these those with from what which when where whether there then than them they will first also only skipped built missing the and for but not are was has had its can did yes who how why all any one two some our his her its you may see say let get put use now yet too off out via per own day'.split(
     ' ',
   ),
 );
