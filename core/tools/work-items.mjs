@@ -2341,7 +2341,6 @@ export async function closeRecord(
   const rowEnd = text.indexOf('\n', rowStart);
   const row = summary.exec(text.slice(rowStart, rowEnd));
   if (!row) throw Error(`${id}: unexpected summary row`);
-  refuseWithoutProof(id, row[2], evidence, (path) => existsSync(local(root, path)));
   text = text.slice(0, rowStart) + `| 🔵 | ◻️ ${row[2]} | Closed | ${row[3]} |` + text.slice(rowEnd);
   // Function replacers: evidence is text, never a replacement pattern ($&, $1, $' would corrupt archive lines).
   const said = release ? `released in ${release}` : evidence.trim().replace(/\.$/, '');
@@ -2354,6 +2353,7 @@ export async function closeRecord(
     if (!/^\| Verification \|[^\n]*\|$/m.test(text)) throw Error(`${id}: no Verification row for --verification`);
     text = text.replace(/^\| Verification \|[^\n]*\|$/m, () => `| Verification | ${verification} |`);
   }
+  refuseWithoutProof(text, (path) => existsSync(local(root, path)));
 
   mkdirSync(dirname(archiveFile), { recursive: true });
   let archive = existsSync(archiveFile)

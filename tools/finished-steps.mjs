@@ -171,7 +171,12 @@ export function closedWithoutProof(before, now, exists = () => true) {
   const holds = (block, label, fine) => {
     const answers = block.match(new RegExp(`(?:^[\\s>*|-]*|[.;(|]\\s*\\**)(?:No )?${label}${SAYS}`, 'gimu'));
     const said = answers ?? block.match(new RegExp(`(?:^|[\\s;(*|])(?:No )?${label}${SAYS}`, 'iu'))?.slice(0, 1) ?? [];
-    return said.some((text) => (/^\W*No /i.test(text) ? words(text, 5) && !putOff(text) : fine(text)));
+    // the answer ends where another sentence of its line begins with a label: "Test: later. Test: a.mjs" puts the first off
+    const own = (text) => {
+      const lead = /^.*?(?:Test|Review):/isu.exec(text)?.[0] ?? '';
+      return lead + text.slice(lead.length).split(/[.;]\s*\**(?:No )?(?:Test|Review):/iu)[0];
+    };
+    return said.some((text) => (/^\W*No /i.test(text) ? words(own(text), 5) && !putOff(own(text)) : fine(own(text))));
   };
   const paths = (text) => text.match(/[\w/.-]+\.\w{2,4}\b/g) ?? [];
   return blocks(now)
@@ -189,9 +194,17 @@ export function closedWithoutProof(before, now, exists = () => true) {
       ].filter(Boolean);
     });
 }
-/** F-173-T41: what check:rules asks of the archive later, work:close asks here, once: a bug its test, a P1 its review. */
-export function refuseWithoutProof(id, priority, evidence, exists) {
-  const lacking = closedWithoutProof('', `### ${id}\n\n| 🔵 | ◻️ ${priority} | Closed | - |\n\n${evidence}\n`, exists);
+/** F-173-T41: what check:rules asks of the archive later, work:close asks here, once: a bug its test, a P1 its review.
+ * F-174-T31: it reads `block`, the record as it will be written to the archive, as check:rules reads it later; what is no
+ * path of the repository (an address) is not there, without an error. */
+export function refuseWithoutProof(block, exists) {
+  const lacking = closedWithoutProof('', block, (path) => {
+    try {
+      return exists(path);
+    } catch {
+      return false;
+    }
+  });
   if (lacking.length)
     throw Error(
       `${lacking.join('; ')}: give "Test: <path>" or "No test: why none can show the bug", and for a P1 "Review: …" or "No review: why", in --evidence`,

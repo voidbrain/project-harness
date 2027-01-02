@@ -246,7 +246,7 @@
     "core/tools/design-folders.mjs": "baaf5a1f123e340e",
     "core/tools/due.mjs": "1e74802b1f9bf290",
     "core/tools/fact-twice.mjs": "5fb6f647b4103dbe",
-    "core/tools/finished-steps.mjs": "4e9bb2813a08f7d0",
+    "core/tools/finished-steps.mjs": "733be8a31b4a87fb",
     "core/tools/friction.mjs": "9fc02400105e8fcc",
     "core/tools/guard.mjs": "660b9ed86e6ad0a0",
     "core/tools/heavy.mjs": "cacdf1418003de14",
@@ -291,7 +291,7 @@
     "core/tools/unknown-fields.mjs": "1ebf1d19d59a85d4",
     "core/tools/usage-launch.mjs": "f4e77eca2eedddad",
     "core/tools/verification.mjs": "a86aeae795cd2685",
-    "core/tools/work-items.mjs": "d9515616d1a9d644",
+    "core/tools/work-items.mjs": "e48fbe351c015a42",
     "core/tools/work-usage.mjs": "af7b04ac96c464a4",
     "core/tools/worktree-sweep.mjs": "c06fc3c22e5e7c0a"
   },
