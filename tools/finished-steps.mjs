@@ -233,16 +233,11 @@ function sinceBase(root, config, tasks, notes) {
         .join('\n'),
   };
 }
-const STAYS_OPEN = /\b(?:stays?|remains?|(?:is|be) kept|keeps? (?:it|the record)) open\b/i;
-const NOT_SO = /\b(?:no|not|never|nothing|cannot)\b|n['’]t\b/i;
 const WHO_DECIDES = /\b(?:owner|device|live (?:check|look|run|test|trial)|decides?)\b/i;
-/** Does the text say that the record stays open, and name who decides or what it waits for? */
-const saysOpen = (text) =>
-  WHO_DECIDES.test(text) &&
-  text.split(/(?<=[.!?;])\s+|\n/).some((sentence) => {
-    const at = STAYS_OPEN.exec(sentence);
-    return at && !NOT_SO.test(sentence.slice(0, at.index));
-  });
+/** The note has a form prose does not meet by chance: a line that begins with "Stays open:" (or "<record> stays open:")
+ * and names the owner, a device, a live check or who decides. */
+const OPEN_LINE = /^[ \t]*(?:[A-Z]+-\d+[ \t]+)?stays open:[ \t]*(.*)$/im;
+const saysOpen = (text) => WHO_DECIDES.test(OPEN_LINE.exec(text)?.[1] ?? '');
 /** The records whose last open step this branch closed or deleted and which it leaves open without a word: closed with
  * work:close, given a new open step, or a note that says it stays open and whom it waits for. A note counts when this
  * branch adds it, or when it is of the day of the closing (`today`) or later. `before`: the status on main of each step
@@ -258,7 +253,7 @@ export function lastStepMistakes({ tasks, before, active, notes, today }) {
     );
     return closedNow && closedHere && !said
       ? [
-          `${id}: this change closes its last open step and leaves the record open: close it (npm run work:close -- ${id} --evidence="…"; with --step <ID> it closes the last step too), or add the step that is left (an owner's look or a live check is one too). Here a note "${id} stays open: …" that says why and who decides (the owner, a device, a live check) is enough; check:rules takes no note`,
+          `${id}: this change closes its last open step and leaves the record open: close it (npm run work:close -- ${id} --evidence="…"; with --step <ID> it closes the last step too), or add the step that is left (an owner's look or a live check is one too). Here a note with the line "Stays open: <who decides or what it waits for>" (the owner, a device, a live check) is enough; check:rules takes no note`,
         ]
       : [];
   });

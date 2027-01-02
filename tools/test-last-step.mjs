@@ -52,7 +52,7 @@ test('a note of that day that says why it stays open and who decides lets it sta
 
 test('an owner, a device or a live check that the note names keeps the record open', () => {
   for (const who of ['the owner', 'a device', 'a live check'])
-    assert.deepEqual(ask({ notes: [{ date: DAY, text: `Stays open until ${who} has looked.` }] }), [], who);
+    assert.deepEqual(ask({ notes: [{ date: DAY, text: `Stays open: waits until ${who} has looked.` }] }), [], who);
 });
 
 test('a record that was already all closed on main is named as today and refuses nothing', () => {
@@ -240,9 +240,9 @@ test('words that do not say that it stays open, and who decides, say nothing', (
   ])
     assert.match(ask({ notes: [{ date: DAY, text }] }).join(), /F-001/, text);
   for (const text of [
-    'F-001 remains open: the owner decides on the second form.',
-    'F-001 is kept open. A live check on Monday shows whether it holds.',
-    'The last step is done. The record stays open for the look on the device.',
+    'Stays open: the owner decides on the second form.',
+    'Stays open: a live check on Monday shows whether it holds.',
+    'The last step is done.\nF-001 stays open: waits for the look on the device.',
   ])
     assert.deepEqual(ask({ notes: [{ date: DAY, text }] }), [], text);
 });
