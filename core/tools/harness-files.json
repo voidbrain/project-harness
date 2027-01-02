@@ -1,5 +1,5 @@
 {
-  "version": "18.12.3",
+  "version": "18.12.4",
   "core": [
     "core/.claude/agents/design-reviewer.md",
     "core/.claude/agents/mechanical-reviewer.md",
@@ -282,8 +282,8 @@
     "core/tools/refused-work.mjs": "3c92cd4ee067a692",
     "core/tools/repair-lines.mjs": "35e3d83fe2202b16",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "d3ab487878643ed6",
-    "core/tools/shell-words.mjs": "08406f45f4f1283d",
+    "core/tools/rules-enforced.json": "322d3ff37f9710e9",
+    "core/tools/shell-words.mjs": "19c4498e73c202a3",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",
     "core/tools/test-timing-reporter.mjs": "f667f4e7a41c03c5",
