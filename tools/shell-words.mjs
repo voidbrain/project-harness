@@ -262,27 +262,14 @@ function unread(command) {
   }
   return names;
 }
-// where a command begins: after a separator, and after the words of the shell that stand before one
-const LEADS = /(?:^|[;&|\n({])\s*(?:(?:do|then|else|while|until|if|elif|!)\s+)*$/;
-const PIPED = /(?<!\|)\|&?\s*$/;
 /** A line with each variable that it sets itself written out where it is used; any other stays as it is. */
 export function spelled(line) {
   const known = new Map();
-  // the loops and tests that are open: what was known before one that a pipe feeds holds again after it, as a shell runs
-  // it in a process of its own
-  const open = [];
   let out = '',
     quote = '';
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
-    // the text before a word, its white space drawn together; a cut in the middle of a word is no beginning
-    const near = !quote && /\w/.test(c) && !/\w$/.test(out.slice(-1)) ? out.slice(-80).replace(/[ \t]+/g, ' ') : '-';
-    const lead = out.length > 80 && near.trim() ? `-${near}` : near;
-    if (LEADS.test(lead)) {
-      const word = /^(?:while|until|for|select|if|case|done|fi|esac)\b/.exec(line.slice(i, i + 8))?.[0];
-      if (/^(?:done|fi|esac)$/.test(word ?? '')) {
-        for (const [name, value] of open.pop() ?? []) if (!known.has(name)) known.set(name, value);
-      } else if (word) open.push(PIPED.test(lead) ? new Map(known) : null);
+    if (!quote && /\w/.test(c) && /(?:^|[;&|\n({]|\b(?:do|then|else))\s*$/.test(out.slice(-20))) {
       SETS.lastIndex = i;
       const set = SETS.exec(line)?.[0];
       if (set) {
