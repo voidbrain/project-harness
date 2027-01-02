@@ -267,3 +267,13 @@ test('a long row of brackets is read at once', () => {
   find({ 'tools/a.mjs': TOOL(), 'README.md': PAGE }, { 'tools/a.mjs': `${TOOL()}${text}`, 'README.md': PAGE });
   assert.ok(performance.now() - from < 1000, 'it took a second or more');
 });
+
+test('a reader that is made from the command line in other words is the tool’s own (F-174-T25)', () => {
+  const own = { 'tools/a.mjs': TOOL(), 'README.md': PAGE };
+  for (const reader of [
+    'const flag = reader(args);\n',
+    'const flag = (n) => has(process.argv, n);\n',
+    'const flag = (n) => args.includes(DASHES + n);\n',
+  ])
+    assert.equal(find(own, { ...own, 'tools/a.mjs': `${TOOL()}${reader}flag('all');\n` }).length, 1, reader);
+});
