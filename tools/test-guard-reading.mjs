@@ -235,3 +235,28 @@ test('B-240: an assignment is read as a shell reads it', (t) => {
     "python3 - <<'E'\nx='npm test'\nE",
   ]);
 });
+
+test('B-240: a long script in a value is read as the same script in its place', (t) => {
+  const { call } = asks(t);
+  const beds = 'echo the beds of the garden\n'.repeat(400);
+  for (const [says, run] of [
+    ['git push origin main', 'bash -c "$S"'],
+    ['npm test', 'bash -c "$S"'],
+    ['npm test', 'echo "$S" | sh'],
+    ['gh pr merge 12', 'eval "$S"'],
+  ])
+    for (const mark of ["'", '"'])
+      assert.equal(call(`S=${mark}${beds}${says}${mark}; ${run}`).code, 2, `${says}: ${mark} ${run}`);
+  passes(call, [`S='${beds}npm test'; echo "$S"`, `S='${beds}git status'; bash -c "$S"`]);
+});
+
+test('B-240: a line with many names or many words is read without delay', async () => {
+  const { readings } = await import('./shell-words.mjs');
+  const names = Array.from({ length: 10000 }, (_, i) => `N${i}=x`).join('; ');
+  for (const line of [`${names}; npm test`, `echo ${'do '.repeat(20000)}; npm test`]) {
+    const from = process.cpuUsage();
+    assert.ok(readings(line).length > 0);
+    const { user, system } = process.cpuUsage(from);
+    assert.ok((user + system) / 1e6 < 3, `${line.slice(0, 20)}: ${(user + system) / 1e6} s`);
+  }
+});
