@@ -188,6 +188,30 @@ test('a Windows job is known by a list of labels and by a matrix of systems', (t
   assert.deepEqual(look(t, job('npm test', { after: where })), { problems: [], said: [] });
 });
 
+test('a job that may run elsewhere than on Windows is asked for the look (F-174-T23)', (t) => {
+  const on = (runsOn, head = '') => job('npm test', { head }).replace('ubuntu-latest', runsOn);
+  const matrix = (text) => `    strategy:\n      matrix:\n${text}`;
+  for (const [what, text] of [
+    [
+      'a matrix that adds another system',
+      on('${{ matrix.os }}', matrix('        os: [windows-latest]\n        include:\n          - os: ubuntu-latest\n')),
+    ],
+    [
+      'a matrix whose list of Windows is not the one it runs on',
+      on('${{ matrix.bed }}', matrix('        os: [windows-latest]\n        bed: [ubuntu-latest]\n')),
+    ],
+    ['a group with windows in its name', on('{ group: windows team, labels: linux }')],
+    ['a choice', on("${{ inputs.shed && windows || 'ubuntu-latest' }}")],
+  ])
+    assert.match(look(t, text).problems.join(), NO_LOOK, what);
+  assert.deepEqual(look(t, on('${{ matrix.bed }}', matrix('        bed: [windows-latest]\n'))).problems, []);
+});
+
+test('a script named ci is one where the program has no such command (F-174-T23)', (t) => {
+  const files = { 'package.json': JSON.stringify({ scripts: { ci: 'vitest run' } }) };
+  for (const run of ['yarn ci', 'npm run ci']) assert.match(look(t, job(run), files).problems.join(), NO_LOOK, run);
+});
+
 test('an anchor and a tab after spaces are read', (t) => {
   for (const [what, text] of [
     ['an anchor on a job', job('npm test').replace('unit:', 'unit: &unit')],
