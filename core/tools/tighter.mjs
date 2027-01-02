@@ -260,10 +260,29 @@ const valueOf = (fields, name) => {
   const more = field.lines.map(bare).join(block === '|' ? '\n' : ' ');
   return block ? more : unquoted(`${field.value} ${more}`);
 };
+const ANCHOR = /^( *(?:- +)*(?:["']?[\w-]+["']?\s*:\s+)?)&[\w-]+(?:\s+|$)/;
+/** Whether a job runs only on Windows: its labels, or a matrix of systems that are all Windows. */
+function onWindows(job) {
+  const on = valueOf(job, 'runs-on');
+  if (!/matrix\./.test(on)) return /(?:^|[\s,[])windows/i.test(on);
+  const field = job.find((f) => f.name === 'strategy');
+  const text = field ? field.lines.map(bare).join('\n') : '';
+  const list = /\bos:\s*(?:\[([^\]]*)\]|((?:\s*\n\s*- [^\n]*)+))/.exec(text);
+  const systems = (list?.[1] ?? list?.[2] ?? '').split(/[,\n]/).map((s) => s.replace(/^\s*-?\s*|["'\s]+$/g, ''));
+  const named = systems.filter(Boolean);
+  return named.length > 0 && named.every((s) => /^windows/i.test(s));
+}
 /** The jobs of a workflow: { name, uses, windows, steps }, `steps` null when they cannot be read; or null. */
 function jobsOf(text) {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim() && !/^\s*#/.test(l));
-  if (lines.some((l) => /^ *\t/.test(l))) return null;
+  const raw = text.split(/\r?\n/).filter((l) => l.trim() && !/^\s*#/.test(l));
+  if (raw.some((l) => l.startsWith('\t'))) return null;
+  // a tab after spaces is layout, not a level; an anchor on a key or a dash is dropped
+  const lines = raw.map((l) =>
+    l
+      .replace(/^( +)\t+/, '$1  ')
+      .replace(/\t/g, ' ')
+      .replace(ANCHOR, '$1'),
+  );
   const from = lines.findIndex((l) => /^(["']?)jobs\1\s*:\s*(?:#.*)?$/.test(l));
   if (from < 0) return null;
   const rest = lines.slice(from + 1);
@@ -280,28 +299,32 @@ function jobsOf(text) {
     return {
       name,
       uses: job ? valueOf(job, 'uses') : '',
-      windows: Boolean(job) && /^windows/i.test(valueOf(job, 'runs-on')),
+      windows: Boolean(job) && onWindows(job),
       steps: read?.every(Boolean) ? read : null,
     };
   });
 }
 // what starts a test run, at the start of a command
 const RUNS_TESTS =
-  /^(?:(?:npm|pnpm|yarn|bun)(?: (?:-w|--workspace|--prefix|-C|--filter) [^\s-]\S*| -\S+)* (?:run(?:-script)?(?: -\S+)* )?(?:test|t|tst)(?![\w-])|(?:ng|playwright|deno|go|dotnet|cargo|gradle|mvn|make) (?:\S+ )*?test(?![\w./-])|cypress run\b|karma start\b|cargo nextest\b|(?:vitest|jest|mocha|ava|wdio|pytest|unittest|tox|nox|phpunit|rspec)(?![\w./-])|node (?:\S+ )*?--test(?![\w-]))/;
+  /^(?:(?:npm|pnpm|yarn|bun)(?: (?:-w|--workspace|--prefix|-C|--filter) [^\s-]\S*| -\S+)* (?:run(?:-script)?(?: -\S+)* )?(?:test|t|tst)(?![\w-])|(?:ng|nx|playwright|deno|go|dotnet|cargo|(?:\.\/)?gradlew?|(?:\.\/)?mvnw?|make) (?:\S+ )*?(?<!-x )test(?![\w./-])|cypress run\b|karma start\b|cargo nextest\b|(?:vitest|jest|mocha|ava|wdio|pytest|unittest|tox|nox|phpunit|rspec)(?![\w./-])(?!\s+--(?:version|help)\b)|node (?:\S+ )*?--test(?![\w-]))/;
 // what may stand before it: a variable, a bracket, a word of the shell, a program that starts another
 const BEFORE =
-  /^(?:[({!]\s*|\w+=(?:"[^"]*"|'[^']*'|\S*)\s+|(?:then|do|else|if|time|sudo|exec|env|xvfb-run|npx|bunx|uvx|(?:pnpm|yarn|npm) (?:exec|dlx)|(?:uv|poetry|pipenv) run|python[\d.]* -m)\s+(?:-{1,2}[\w-]*\s+)*)+/;
+  /^(?:[({!]\s*|\w+=(?:"[^"]*"|'[^']*'|\S*)\s+|(?:(?:bash|sh|zsh) -\w*c|timeout(?:\s+-\S+)*\s+\d+[smhd]?|then|do|else|if|time|sudo|exec|env|xvfb-run|npx|bunx|uvx|c8|nyc|(?:pnpm|yarn|npm) (?:exec|dlx)|(?:uv|poetry|pipenv) run|python[\d.]* -m)\s+(?:-{1,2}[\w-]*\s+)*)+/;
 const commandsOf = (run) =>
   run
     .replace(/\\\n/g, ' ')
     .split(/\n|&&|\|\||[;|]|\s--\s/)
-    .map((c) => c.trim().replace(BEFORE, ''))
+    .map((c) => c.trim().replace(BEFORE, '').replace(/^["']/, ''))
     .filter(Boolean);
+const BUILT_IN = /^(?:ci|install|i|add|audit|pack|publish|prune|rebuild|update|uninstall|remove|link|outdated|dedupe)$/;
 /** Whether a command line runs tests, also through the scripts of package.json that it names. */
 function runsTests(run, scripts, seen = new Set()) {
   return commandsOf(run).some((command) => {
     if (RUNS_TESTS.test(command)) return true;
-    const called = /^(?:npm|pnpm|yarn|bun)(?: -\S+)* (?:run(?:-script)?(?: -\S+)* )?([\w:.-]+)/.exec(command)?.[1];
+    const [, ran, called] =
+      /^(?:npm|pnpm|yarn|bun)(?: -\S+)* (run(?:-script)? (?:-\S+ )*)?([\w:.-]+)/.exec(command) ?? [];
+    // a command of the program itself (npm ci) is not a script of that name
+    if (!ran && BUILT_IN.test(called ?? '')) return false;
     const names = [called, ...command.split(/\s+/).filter((w) => w.includes(':'))];
     return names.some((name) => {
       if (!name || seen.has(name) || typeof scripts[name] !== 'string') return false;
@@ -312,6 +335,8 @@ function runsTests(run, scripts, seen = new Set()) {
 }
 // a step that runs when the tests pass and when they fail
 const ALSO_RED = ['always()', '!cancelled()', 'success()||failure()', 'failure()||success()'];
+// a look that leaves Windows out, where it has no lsof
+const NOT_WINDOWS = /^runner\.os!=(["'])Windows\1$/;
 /** The parts of a condition that must all hold. */
 const parts = (step) =>
   valueOf(step, 'if')
@@ -328,8 +353,18 @@ function looksAfter(step, tests) {
     !run.includes('||') &&
     !/^true|\$\{\{/.test(valueOf(step, 'continue-on-error')) &&
     asked.some((p) => ALSO_RED.includes(p)) &&
-    asked.every((p) => ALSO_RED.includes(p) || tests.every((t) => parts(t).includes(p)))
+    asked.every((p) => ALSO_RED.includes(p) || NOT_WINDOWS.test(p) || tests.every((t) => parts(t).includes(p)))
   );
+}
+/** Whether a composite action of this repository (`uses: ./path`) has a step that runs tests. */
+function actionRunsTests(root, uses, scripts) {
+  if (!uses.startsWith('./')) return false;
+  for (const name of ['action.yml', 'action.yaml']) {
+    const path = join(root, uses, name);
+    if (existsSync(path))
+      return runsTests(readFileSync(path, 'utf8').replace(/^\s*(?:- +)?run:[ \t]*[|>]?/gm, ''), scripts?.scripts ?? {});
+  }
+  return false;
 }
 /**
  * A job that runs tests has the look in a step after the last one that runs them. What cannot be read is a problem, never
@@ -358,7 +393,8 @@ export function withoutLook(root, warn = () => {}, file = '.github/workflows/ci.
       return [
         `${file}: job ${name} cannot be read, so nothing says whether its tests are looked after: write its steps as a list, each field on a line of its own (F-174-T19)`,
       ];
-    const isTest = (s) => runsTests(valueOf(s, 'run'), scripts?.scripts ?? {});
+    const isTest = (s) =>
+      runsTests(valueOf(s, 'run'), scripts?.scripts ?? {}) || actionRunsTests(root, valueOf(s, 'uses'), scripts);
     const last = windows ? -1 : steps.findLastIndex(isTest);
     if (last < 0 || steps.slice(last + 1).some((s) => looksAfter(s, steps.filter(isTest)))) return [];
     return [

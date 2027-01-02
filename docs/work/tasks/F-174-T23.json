@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "The look after the tests knows more runners, Windows jobs and ways to write a workflow",
   "goal": "The look after the tests knows more runners, Windows jobs and ways to write a workflow",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "P2, from the second reading of pull request 854; all in core/tools/tighter.mjs",
     "Not tests: npm ci (read as a script named ci), vitest --version, gradle build -x test",
@@ -33,13 +33,17 @@
     "estimate": "3 h agent",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
     "reviewed": "2027-01-01",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 854,
       "note": "recorded"
+    },
+    {
+      "pr": 872,
+      "note": "opened by NERV from coding/f-174-t23-f91e206a"
     }
   ],
   "areas": [
