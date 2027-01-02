@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-241",
+  "kind": "bug",
+  "title": "The index drops that only a session can do a step, so a reader offers it to a queue job",
+  "priority": "P2",
+  "opened": "2027-01-02",
+  "reviewed": "2027-01-02"
+}

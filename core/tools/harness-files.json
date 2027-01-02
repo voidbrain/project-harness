@@ -1,5 +1,5 @@
 {
-  "version": "18.12.2",
+  "version": "18.12.3",
   "core": [
     "core/.claude/agents/design-reviewer.md",
     "core/.claude/agents/mechanical-reviewer.md",
@@ -217,7 +217,7 @@
     "core/docs/agents/work-usage.md": "6ae49a4788dda380",
     "core/tools/archive-recap.mjs": "99171817be901bab",
     "core/tools/backlog-dependencies.mjs": "dc5af16e46b63844",
-    "core/tools/backlog-index.mjs": "c7717507b5c1648f",
+    "core/tools/backlog-index.mjs": "91df4c47c4eea6b0",
     "core/tools/backlog-queue.mjs": "6880299ef7acb4b2",
     "core/tools/behaviour-fixtures.mjs": "ef4010f938e53b5d",
     "core/tools/behaviour.mjs": "313e22a4d01151e1",
@@ -282,7 +282,7 @@
     "core/tools/refused-work.mjs": "3c92cd4ee067a692",
     "core/tools/repair-lines.mjs": "35e3d83fe2202b16",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "1e7717c8c70db5ae",
+    "core/tools/rules-enforced.json": "d3ab487878643ed6",
     "core/tools/shell-words.mjs": "08406f45f4f1283d",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",

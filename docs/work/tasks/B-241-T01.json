@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-241-T01",
+  "parent": "B-241",
+  "title": "The index has a column for who can do a step",
+  "goal": "The index has a column for who can do a step",
+  "status": "implemented",
+  "acceptance": [
+    "tools/test-backlog-index.mjs: the row of a step says session where the step does, and null where it does not",
+    "2027-01-02, built for 18.12.3, the failing test first. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/backlog-index.mjs",
+    "tools/test-backlog-index.mjs",
+    "docs/apply/upgrades/18-12.md",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Built 2027-01-02. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
