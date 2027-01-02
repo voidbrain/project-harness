@@ -118,6 +118,13 @@ test('an answer settles by all its words, and not when it says still open', () =
   assert.equal(about('2026-12-31: the owner said that the red button is built.'), '');
 });
 
+test('small words that any sentence has do not make an answer (F-174-T24)', () => {
+  const ask = '2026-12-30. May the owner see all new beds and use one key?';
+  const about = (line) => mistakes(step({ acceptance: ['Observable result', ask, line] })).join('\n');
+  assert.match(about('2026-12-31: the owner said that you may see all one day.'), /asks the owner/);
+  assert.equal(about('2026-12-31: the owner said that one key opens the beds.'), '');
+});
+
 test('an answer to one question settles no other one', () => {
   const two = '2026-12-30. Does the owner want the second form? Should the owner see the green gate first?';
   const is = (...more) => mistakes(step({ acceptance: ['Observable result', two, ...more] })).join('\n');
