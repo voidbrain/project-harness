@@ -59,7 +59,7 @@ export function lastAsked(workflow, now) {
   const times = schedules.flatMap(({ fields, zone }) => {
     const { minutes, hours, dates, months, days, either } = fields;
     // a time zone: look at the wall clock there, as if it were UTC, then shift the answer back
-    const shift = zone ? offset(zone, now) : 0;
+    const shift = offset(zone, now);
     const limit = now.getTime() + shift - LATE * 3_600_000;
     for (let back = 0; back < 1500; back++) {
       const at = new Date(limit - back * 86_400_000);
@@ -78,24 +78,25 @@ export function lastAsked(workflow, now) {
 /** Whether a workflow has a schedule that this cannot read: then it is judged by the last day, and says so. */
 export const unreadSchedule = (workflow) => schedulesOf(workflow).some((s) => !s.fields);
 
-/** The `cron` entries of a workflow: each with its fields (null when unreadable) and the `timezone` beside it, if any. */
+/** The `cron` entries of a workflow: each with its fields and the `timezone` beside it, if any; `fields` is null for one
+ * that is not read: a line that is no cron, an entry written in one line, a time zone that nobody knows. */
 function schedulesOf(workflow) {
-  const lines = workflow.split('\n');
-  const key = (name) => new RegExp(`^(\\s*)(?:-\\s*)?(['"]?)${name}\\2\\s*:\\s*(.*)$`);
+  const lines = workflow
+    .replace(/^jobs\s*:.*(?:\n(?:[ \t#].*)?)*/m, '')
+    .split('\n')
+    .filter((l) => l.trim() && !/^\s*#/.test(l));
+  const key = (name) => new RegExp(`^\\s*(?:-\\s*)?(['"]?)${name}\\1\\s*:\\s*(.*)$`);
   const value = (text) => /^(['"])(.*?)\1/.exec(text.trim())?.[2] ?? text.replace(/\s#.*$/, '').trim();
+  const begins = (l) => /^\s*-/.test(l);
   return lines.flatMap((line, at) => {
-    const found = /^(\s*)-\s*(['"]?)cron\2\s*:\s*(.*)$/.exec(line);
-    if (!found) return [];
-    const indent = found[1].length;
-    let zone = '';
-    for (const next of lines.slice(at + 1)) {
-      const [, spaces = ''] = /^(\s*)\S/.exec(next) ?? [];
-      if (!next.trim() || next.trim().startsWith('#')) continue;
-      if (spaces.length <= indent) break; // the next entry, or the end of the list
-      const z = key('timezone').exec(next);
-      if (z) zone = value(z[3]);
-    }
-    return [{ fields: fieldsOf(value(found[3])), zone }];
+    if (!/\bcron['"]?\s*:/.test(line)) return [];
+    const found = key('cron').exec(line);
+    if (!found) return [{ fields: null, zone: '' }];
+    const from = lines.findLastIndex((l, i) => i <= at && begins(l));
+    const next = lines.findIndex((l, i) => i > at && (begins(l) || /^\S/.test(l)));
+    const beside = lines.slice(Math.max(from, 0), next < 0 ? undefined : next);
+    const zone = value(beside.map((l) => key('timezone').exec(l)?.[2]).find(Boolean) ?? '');
+    return [{ fields: offset(zone, new Date()) === null ? null : fieldsOf(value(found[2])), zone }];
   });
 }
 
@@ -116,8 +117,9 @@ function fieldsOf(line) {
   return { minutes, hours, dates, months, days, either: !date.startsWith('*') && !day.startsWith('*') };
 }
 
-/** Milliseconds that the wall clock of an IANA time zone is ahead of UTC at this moment; 0 for a name it does not know. */
+/** Milliseconds that the wall clock of an IANA time zone is ahead of UTC at this moment; null for a name it does not know. */
 function offset(zone, at) {
+  if (!zone) return 0;
   try {
     const name = new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'longOffset' })
       .formatToParts(at)
@@ -125,7 +127,7 @@ function offset(zone, at) {
     const [, sign, h, m = '0'] = /GMT([+-])(\d+)(?::(\d+))?/.exec(name) ?? [];
     return sign ? (sign === '-' ? -1 : 1) * (Number(h) * 60 + Number(m)) * 60_000 : 0;
   } catch {
-    return 0;
+    return null; // no such zone: the schedule counts as not read
   }
 }
 
