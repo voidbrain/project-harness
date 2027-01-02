@@ -364,3 +364,47 @@ test('F-157-T03: a broken list on main is said, and the change that repairs it p
     assert.deepEqual(names(), ['Step']);
   }
 });
+
+test('F-157-T03: what main lists or allows is no gap of main, also when this branch takes the entry out', (t) => {
+  const file = 'src/core/step.ts';
+  for (const registry of [
+    { entities: [{ id: 'step', file, names: ['Step'] }] },
+    { entities: [{ id: 'step', file: 'src/core/bed.ts', names: ['Step'] }] },
+    { entities: [{ id: 'step', file, names: ['Other'] }] },
+    { entities: [{ id: 'draft' }], allow: [{ name: 'Step', file, reason: 'two forms' }] },
+    { entities: [{ id: 'draft' }], allow: [{ module: 'steps', file, reason: 'two forms' }] },
+  ]) {
+    const { dir, onMain, list, check, entry, byHand } = started(t);
+    const said = JSON.stringify(registry);
+    write(dir, { 'docs/entities.json': { version: 1, ...registry } });
+    onMain();
+    write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] } });
+    let r = check('--baseline');
+    assert.equal(r.code, 1, said + r.out);
+    assert.match(r.out, /Step \(src\/core\/step\.ts\)/, said);
+    assert.ok(!existsSync(list), said);
+    byHand(entry('Step', 'step'));
+    r = check();
+    assert.equal(r.code, 1, said + r.out);
+    assert.match(r.out, /Step .*main/, said);
+  }
+  // one that main allows in another file is a gap of main
+  const { dir, onMain, check, names } = started(t);
+  const allow = [{ name: 'Step', file: 'src/core/bed.ts', reason: 'another one' }];
+  write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft' }], allow } });
+  onMain();
+  const r = check('--baseline');
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(names(), ['Step']);
+});
+
+test('F-157-T03: a registry on main that cannot be read gives no gaps, and it is said', (t) => {
+  const { dir, onMain, list, check } = started(t);
+  write(dir, { 'docs/entities.json': '{ "version": 1, "entities": [' });
+  onMain();
+  write(dir, { 'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] } });
+  const r = check('--baseline');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /docs\/entities\.json on main cannot be read/);
+  assert.ok(!existsSync(list));
+});

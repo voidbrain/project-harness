@@ -361,3 +361,31 @@ test('a note that waits for nothing keeps nothing open (F-174-T32)', () => {
     assert.match(added(text), /F-001/, text);
   assert.equal(added('Stays open: the owner has not decided yet.'), '');
 });
+
+test('a note that waits for no more than a later time keeps nothing open (F-174-T32)', () => {
+  const added = (text) => ask({ notes: [{ date: DAY, text, added: true }] }).join();
+  for (const what of [
+    'later',
+    'a good moment',
+    'the right time',
+    'a quiet moment to do it',
+    'some other day',
+    'another week',
+    'better times',
+    'a while',
+    'now',
+    'tomorrow',
+    'an occasion',
+    'somebody',
+    'something',
+  ])
+    assert.match(added(`Stays open: waits for ${what}.`), /F-001/, what);
+  for (const text of [
+    'waits for the new printer',
+    'waits for the next release',
+    'waits for the timetable of the school',
+    'waits for a good moment, which the owner names',
+    'waits for the day sensor',
+  ])
+    assert.equal(added(`Stays open: ${text}.`), '', text);
+});

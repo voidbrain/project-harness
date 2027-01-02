@@ -245,27 +245,38 @@ test('a reader that the tool takes from a file beside it is still its own (F-174
   assert.equal(find(own, { ...own, 'tools/a.mjs': `${TOOL()}${long}flag('all');\n` }).length, 1);
 });
 
+/** Whether the work for the long text stays under `times` that for the short one. It counts the time of this process on
+ * the processor, which other programs on the computer do not lengthen, and a single try that stays under is enough:
+ * chance can only add to one, and a cost that grows too fast is over in each. */
+const grows = (long, short, times) => {
+  const cost = (text) => {
+    const from = process.cpuUsage();
+    find({ 'tools/a.mjs': TOOL(), 'README.md': PAGE }, { 'tools/a.mjs': text, 'README.md': PAGE });
+    const { user, system } = process.cpuUsage(from);
+    return Math.max(user + system, 1000);
+  };
+  return Array.from({ length: 6 }).some(() => cost(long) < times * cost(short));
+};
+
 test('the time to find the declared options grows with the length of the file, not with its square', () => {
-  for (const long of [
-    'options(a\n'.repeat(20000),
-    'parseArgs(options\n'.repeat(20000),
-    `x = 1;${' '.repeat(100000)}y = 2;\n`,
-    `x = 1;${'\n'.repeat(100000)}y = 2;\n`,
+  // eight times the length: about 8 times the work, and 64 times where it grows with the square
+  for (const [part, n] of [
+    ['options(a\n', 2500],
+    ['parseArgs(options\n', 2500],
+    [' ', 12500],
+    ['\n', 12500],
+    ['const flag = (n) => {\n', 2500],
+    ['const a = b;\nconst b = a;\n', 2500],
   ]) {
-    const from = performance.now();
-    find(
-      { 'tools/a.mjs': TOOL(), 'README.md': PAGE },
-      { 'tools/a.mjs': `${TOOL(", '--all'")}${long}`, 'README.md': PAGE },
-    );
-    assert.ok(performance.now() - from < 1000, `${long.slice(0, 12).trim()}: it took a second or more`);
+    const text = (times) => `${TOOL(", '--all'")}x = 1;${part.repeat(n * times)}y = 2;\nflag('new-nav');\n`;
+    assert.ok(grows(text(8), text(1), 24), `${JSON.stringify(part)}: it grows faster than the file`);
   }
 });
 
 test('a long row of brackets is read at once', () => {
-  const from = performance.now();
-  const text = `options(${'[]'.repeat(27)}\n`;
-  find({ 'tools/a.mjs': TOOL(), 'README.md': PAGE }, { 'tools/a.mjs': `${TOOL()}${text}`, 'README.md': PAGE });
-  assert.ok(performance.now() - from < 1000, 'it took a second or more');
+  // twice the brackets: where each doubles the work, 27 take thousands of times what 13 take
+  const text = (n) => `${TOOL()}options(${'[]'.repeat(n)}\n`;
+  assert.ok(grows(text(27), text(13), 100), 'each bracket multiplies the work');
 });
 
 test('a reader that is made from the command line in other words is the tool’s own (F-174-T25)', () => {
@@ -276,4 +287,41 @@ test('a reader that is made from the command line in other words is the tool’s
     'const flag = (n) => args.includes(DASHES + n);\n',
   ])
     assert.equal(find(own, { ...own, 'tools/a.mjs': `${TOOL()}${reader}flag('all');\n` }).length, 1, reader);
+});
+
+test('a reader that names the command line late, or through another name, is the tool’s own (F-174-T25)', () => {
+  const more = (reader, others = {}) => {
+    const was = { ...others, 'tools/a.mjs': `${TOOL()}${reader}`, 'README.md': PAGE };
+    return find(was, { ...was, 'tools/a.mjs': `${TOOL()}${reader}flag('all');\n` }).length;
+  };
+  const late = `  const words = [${"'word', ".repeat(300)}];\n`;
+  for (const reader of [
+    `function flag(name) {\n${late}  return process.argv.includes(name);\n}\n`,
+    `const flag = (name) => {\n${late}  return process.argv.includes(name);\n};\n`,
+    'const cli = new Set(process.argv.slice(2));\nconst flag = (n) => cli.has(n);\n',
+    'const flag = (n) => cli.has(n);\nconst cli = new Set(process.argv.slice(2));\n',
+    'const given = process.argv.slice(2);\nconst cli = new Set(given);\nfunction flag(n) {\n  return cli.has(n);\n}\n',
+    'const cli = new Set();\nfor (const a of process.argv) cli.add(a);\nconst flag = (n) => cli.has(n);\n',
+    'const cli = new Set();\nfor (const a of process.argv) {\n  cli.add(a);\n}\nconst flag = (n) => cli.has(n);\n',
+    'let cli;\ncli = process.argv.slice(2);\nconst flag = (n) => cli.includes(n);\n',
+    'const { values } = parseArgs({ strict: false });\nconst flag = (n) => values[n];\n',
+    'const [, , ...cli] = process.argv;\nconst flag = (n) => cli.includes(n);\n',
+    'class Line {\n  has(n) {\n    return process.argv.includes(n);\n  }\n}\nconst cli = new Line();\nconst flag = (n) => cli.has(n);\n',
+  ])
+    assert.equal(more(reader), 1, reader);
+  const beside = { 'tools/cli.mjs': 'export const cli = new Set(process.argv);\nexport default cli;\n' };
+  for (const from of [
+    "import { cli } from './cli.mjs';\n",
+    "import { cli as line } from './cli.mjs';\nconst cli = line;\n",
+    "import cli from './cli.mjs';\n",
+    "import * as cli from './cli.mjs';\n",
+  ])
+    assert.equal(more(`${from}const flag = (n) => cli.has(n);\n`, beside), 1, from);
+  // a switch of the program's own feature stays one, though the program has a command line too
+  for (const reader of [
+    "const given = process.argv.slice(2);\nconst settings = load('settings.json');\nconst flag = (n) => settings[n];\n",
+    'const name = process.argv[2];\nconst flag = (name) => settings[name];\n',
+    "const flag = (n) => settings[n];\nconst settings = { a: 1 };\nconst all = process.argv.includes('x');\n",
+  ])
+    assert.equal(more(reader), 0, reader);
 });

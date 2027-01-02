@@ -358,3 +358,16 @@ test('a workflow with the line endings of Windows is read like any other (F-174-
     assert.deepEqual(lastAsked(windows, now), lastAsked(flow, now), flow);
   }
 });
+
+test('a word of a job is no schedule, whatever the line endings (F-174-T13)', () => {
+  const head = "on:\n  schedule:\n    - cron: '0 4 * * 1'\n";
+  const jobs = "jobs:\n  a:\n    steps:\n      - run: echo 'cron: x'\n\n# a note\n      - run: echo 'cron: y'\n";
+  const now = new Date('2026-12-31T12:00:00Z');
+  for (const flow of [`${head}${jobs}`, `${jobs}${head}`, `${head}${jobs}env:\n  A: b\n`])
+    for (const text of [flow, flow.replaceAll('\n', '\r\n')]) {
+      assert.equal(unreadSchedule(text), false, JSON.stringify(text));
+      assert.deepEqual(lastAsked(text, now), lastAsked(head, now), JSON.stringify(text));
+    }
+  // what follows the jobs is read again
+  assert.equal(unreadSchedule(`${jobs}${head.replace('0 4 * * 1', 'x')}`.replaceAll('\n', '\r\n')), true);
+});
