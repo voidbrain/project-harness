@@ -384,7 +384,7 @@ test('check-harness: an unreachable, stale or dirty template clone is reported (
 // -------------------------------------------------------------------------------------------------- check-freshness
 
 // A project whose backlog was reconciled at its first commit, published to a bare origin.
-const FRESH = ['check-freshness.mjs', 'due.mjs', 'impact-map.mjs'];
+const FRESH = ['worktree-sweep.mjs', 'job-folder.mjs', 'check-freshness.mjs', 'due.mjs', 'impact-map.mjs'];
 function freshProject(t, { branch = 'main', stamp = {}, audit = '2026-10-29' } = {}) {
   const dir = tmp(t);
   git(dir, 'init', '-q', '-b', branch);

@@ -6,7 +6,7 @@
   "goal": "The sweep, the lander and check:freshness leave a repository inside a worktree alone",
   "status": "implemented",
   "acceptance": [
-    "The three tools ask nothing of a repository inside a worktree, and the sweep keeps such a worktree and says why",
+    "The three tools ask git about another worktree through the repository's own folder for it, with no hook or monitor and without the repositories inside it; the sweep and the lander keep a worktree with such a repository and say why, and check:freshness does not offer it for removal",
     "2027-01-02: kept by tools/test-worktree-sweep-nested.mjs."
   ],
   "dependsOn": [],
@@ -14,6 +14,7 @@
     "core/tools/worktree-sweep.mjs",
     "core/tools/merge-when-green.mjs",
     "core/tools/check-freshness.mjs",
+    "core/tools/job-folder.mjs",
     "tools/test-worktree-sweep-nested.mjs"
   ],
   "capabilities": [

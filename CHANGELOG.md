@@ -6,7 +6,7 @@ Versioning: **major** when a project must change its own files to keep passing (
 
 ## 18.12.5, 2027-01-02
 
-- **A repository inside a worktree is not asked anything** (B-242). The worktree sweep, the lander's clean-up and check:freshness look at worktrees that others made. They no longer ask a repository that lies inside one, and the sweep keeps such a worktree and says so. Re-copy `tools/worktree-sweep.mjs`, `tools/merge-when-green.mjs` and `tools/check-freshness.mjs`, with the two lists that name the release ([upgrade notes](docs/apply/upgrades/18-12.md)). Tried on a copy of 12 projects: no check fails that is about these three tools. Patch.
+- **What lies in a worktree is not asked anything** (B-242). The worktree sweep, the lander's clean-up and check:freshness look at worktrees that others made. They ask git through the repository's own folder for each worktree now, never through the `.git` in it, with no hook or monitor, and not the repositories inside it; a worktree with such a repository is kept, and the reason is said. A filter that the repository's shared settings name by a path inside the worktree still runs. Re-copy `tools/worktree-sweep.mjs`, `tools/merge-when-green.mjs`, `tools/check-freshness.mjs` and `tools/job-folder.mjs`, with the two lists that name the release ([upgrade notes](docs/apply/upgrades/18-12.md)). Tried on a copy of 12 projects: no check fails that is about these three tools. Patch.
 
 ## 18.12.4, 2027-01-02
 

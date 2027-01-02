@@ -227,7 +227,7 @@
     "core/tools/check-backlog.mjs": "aeb3f5b5f1ce52c8",
     "core/tools/check-conflict-markers.mjs": "2917028e4505f28e",
     "core/tools/check-fast.mjs": "ff0dbbba531fd513",
-    "core/tools/check-freshness.mjs": "ec988baef49e55c2",
+    "core/tools/check-freshness.mjs": "5e0a19ceaee64e04",
     "core/tools/check-harness.mjs": "ddb66b41c8593112",
     "core/tools/check-instructions.mjs": "6ad5442a7dc2bdc6",
     "core/tools/check-pr-record.mjs": "73ee906d6c4d7593",
@@ -257,7 +257,7 @@
     "core/tools/instruction-pages.mjs": "f0b761a802cda131",
     "core/tools/instruction-records.mjs": "e5551ddc2b185fd4",
     "core/tools/instruction-tests.mjs": "65b2958f0fd1f2b3",
-    "core/tools/job-folder.mjs": "39d8df0fe7fb0bb0",
+    "core/tools/job-folder.mjs": "4bb735601d6e7952",
     "core/tools/landing-service.mjs": "8051aba53004cc8d",
     "core/tools/lcov-summary.mjs": "5050284f724cf088",
     "core/tools/left-processes.mjs": "dfc727b04c26d9bc",
@@ -266,7 +266,7 @@
     "core/tools/mcp.mjs": "43e13e195648a3bf",
     "core/tools/merge-backlog.mjs": "5d7e179852e788c2",
     "core/tools/merge-steps.mjs": "5da467069c6216da",
-    "core/tools/merge-when-green.mjs": "3868cc4514541a5d",
+    "core/tools/merge-when-green.mjs": "2ac882911373de87",
     "core/tools/new.mjs": "aaef7f59edc9da73",
     "core/tools/nothing-left.mjs": "d2c4c5f8f8cbe6d2",
     "core/tools/other-day.mjs": "fa4b8a50c1ae6a21",
@@ -293,7 +293,7 @@
     "core/tools/verification.mjs": "a86aeae795cd2685",
     "core/tools/work-items.mjs": "7bdd3923be02c599",
     "core/tools/work-usage.mjs": "af7b04ac96c464a4",
-    "core/tools/worktree-sweep.mjs": "97a971dc846201ec"
+    "core/tools/worktree-sweep.mjs": "83ab9f30b9a2af94"
   },
   "pinned": {
     "core/.github/workflows/backlog-views.yml": "3cf1410ef06e862a",

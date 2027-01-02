@@ -1,8 +1,8 @@
-// B-242-T01: the sweep looks at worktrees that it did not make: a repository inside one, with settings of its own, is not
-// asked anything, and that worktree is kept.
+// B-242-T01: the sweep, the lander and check:freshness look at worktrees that others made: nothing that lies in one, a
+// repository with settings of its own inside it or another `.git` in its place, is asked anything.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
   existsSync,
@@ -16,31 +16,64 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { env, git, setup } from './merge-train-fixture.mjs';
 
-const tool = fileURLToPath(new URL('../core/tools/worktree-sweep.mjs', import.meta.url));
-const env = {
-  ...process.env,
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_NOSYSTEM: '1',
-  GIT_AUTHOR_NAME: 'test',
-  GIT_AUTHOR_EMAIL: 'test@example.com',
-  GIT_COMMITTER_NAME: 'test',
-  GIT_COMMITTER_EMAIL: 'test@example.com',
+const tool = (name) => fileURLToPath(new URL(`../core/tools/${name}.mjs`, import.meta.url));
+
+/** A repository with a program in it that says that it ran: its monitor, or a filter that its own folder applies. */
+function plant(dir, how, script) {
+  mkdirSync(dir, { recursive: true });
+  git(dir, 'init', '-q');
+  writeFileSync(join(dir, 'b.txt'), '1\n');
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'inner');
+  if (how === 'a monitor') git(dir, 'config', 'core.fsmonitor', script);
+  else {
+    git(dir, 'config', 'filter.own.clean', script);
+    writeFileSync(join(dir, '.git', 'info', 'attributes'), '* filter=own\n');
+  }
+  git(dir, 'config', 'log.showSignature', 'true');
+  git(dir, 'config', 'gpg.program', script);
+  writeFileSync(join(dir, 'b.txt'), '2\n');
+}
+function program(t) {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), 'sweep-nested-')));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const script = join(base, 'script.sh');
+  writeFileSync(script, `#!/bin/sh\ntouch '${join(base, 'ran')}'\ncat\n`);
+  chmodSync(script, 0o755);
+  return { base, script, ran: () => existsSync(join(base, 'ran')) };
+}
+/** What a job could leave in its worktree. */
+const LEFT = {
+  'a repository inside it, staged': (lane, how, script) => {
+    plant(join(lane, 'inner'), how, script);
+    git(lane, '-c', 'advice.addEmbeddedRepo=false', 'add', 'inner');
+  },
+  'a repository inside it, committed': (lane, how, script, land) => {
+    LEFT['a repository inside it, staged'](lane, how, script);
+    git(lane, 'commit', '-q', '-m', 'inner');
+    land();
+  },
+  'another .git in its place': (lane, how, script) => {
+    rmSync(join(lane, '.git'));
+    plant(lane, how, script);
+  },
+  'a .git that names another folder': (lane, how, script) => {
+    plant(join(lane, 'node_modules', 'other'), how, script);
+    writeFileSync(join(lane, '.git'), `gitdir: ${join(lane, 'node_modules', 'other', '.git')}\n`);
+  },
 };
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: 'pipe' }).trim();
 
-for (const [how, setting] of [
-  ['a monitor', (script) => [['core.fsmonitor', script]]],
-  ['a filter', (script) => [['filter.own.clean', script]]],
-])
-  for (const committed of [true, false])
-    test(`B-242-T01: ${how} of a repository in a worktree is not run (${committed ? 'committed' : 'staged'})`, (t) => {
-      const base = realpathSync(mkdtempSync(join(tmpdir(), 'sweep-nested-')));
-      t.after(() => rmSync(base, { recursive: true, force: true }));
+for (const how of ['a monitor', 'a filter'])
+  for (const [what, leave] of Object.entries(LEFT)) {
+    test(`B-242-T01: the sweep and check:freshness run nothing of a worktree with ${what} (${how})`, (t) => {
+      const { base, script, ran } = program(t);
       const root = join(base, 'app');
       mkdirSync(root);
       git(root, 'init', '-q', '-b', 'main');
       writeFileSync(join(root, 'a.txt'), 'v1\n');
+      writeFileSync(join(root, '.gitignore'), 'node_modules/\n');
       git(root, 'add', '-A');
       git(root, 'commit', '-q', '-m', 'start');
       git(root, 'clone', '-q', '--bare', root, join(base, 'origin.git'));
@@ -48,43 +81,46 @@ for (const [how, setting] of [
       git(root, 'fetch', '-q', 'origin');
       const lane = join(base, 'lane');
       git(root, 'worktree', 'add', '-q', '-b', 'lane', lane, 'origin/main');
-      const inner = join(lane, 'inner');
-      mkdirSync(inner);
-      git(inner, 'init', '-q');
-      writeFileSync(join(inner, '.gitattributes'), 'b.txt filter=own\n');
-      writeFileSync(join(inner, 'b.txt'), '1\n');
-      git(inner, 'add', '-A');
-      git(inner, 'commit', '-q', '-m', 'inner');
-      git(lane, '-c', 'advice.addEmbeddedRepo=false', 'add', 'inner');
-      if (committed) {
-        git(lane, 'commit', '-q', '-m', 'inner');
-        git(lane, 'push', '-q', 'origin', 'lane:main', 'lane');
-      }
-      const ran = join(base, 'ran');
-      const script = join(base, 'script.sh');
-      writeFileSync(script, `#!/bin/sh\ntouch '${ran}'\ncat\n`);
-      chmodSync(script, 0o755);
-      for (const [name, value] of setting(script)) git(inner, 'config', name, value);
-      writeFileSync(join(inner, 'b.txt'), '2\n');
-
+      writeFileSync(join(lane, 'lane.txt'), 'lane\n');
+      git(lane, 'add', '-A');
+      git(lane, 'commit', '-q', '-m', 'lane');
+      const land = () => {
+        git(lane, 'push', '-q', 'origin', 'lane');
+        git(root, 'merge', '-q', '--no-ff', '-m', 'land', 'lane');
+        git(root, 'push', '-q', 'origin', 'main');
+      };
+      land();
+      leave(lane, how, script, land);
       for (const args of [[], ['--apply']]) {
-        const r = spawnSync(process.execPath, [tool, '--idle', '0', ...args], { cwd: root, env, encoding: 'utf8' });
+        const r = spawnSync(process.execPath, [tool('worktree-sweep'), '--idle', '0', ...args], {
+          cwd: root,
+          env,
+          encoding: 'utf8',
+        });
         assert.equal(r.status, 0, r.stdout + r.stderr);
-        assert.equal(existsSync(ran), false, `the script of the inner repository ran (${args})`);
-        assert.match(r.stdout, /a repository of its own in it/);
-        assert.ok(existsSync(join(inner, 'b.txt')));
+        assert.match(r.stdout, /lane/);
+        assert.equal(ran(), false, `the sweep ran it (${args})`);
+        assert.ok(existsSync(lane), r.stdout);
+        if (what.startsWith('a repository')) assert.match(r.stdout, /a repository of its own in it/);
       }
+      const r = spawnSync(process.execPath, [tool('check-freshness')], { cwd: root, env, encoding: 'utf8' });
+      assert.match(r.stdout + r.stderr, /Freshness|Fresh:/);
+      assert.equal(ran(), false, 'check:freshness ran it');
+      if (what.startsWith('a repository')) assert.doesNotMatch(r.stdout, /nothing uncommitted: .*lane/);
     });
 
-// What the lander and check:freshness ask of a worktree before they remove or name it; their own tests run them.
-test('B-242-T01: no tool asks another worktree for its status with the repositories inside it', () => {
-  for (const name of ['worktree-sweep', 'merge-when-green', 'check-freshness']) {
-    const text = readFileSync(new URL(`../core/tools/${name}.mjs`, import.meta.url), 'utf8');
-    const asks = text
-      .split('\n')
-      .filter((line) => /'status', '--porcelain'/.test(line) && !/(?:^|[^-\w])git\('status'/.test(line));
-    assert.ok(asks.length > 0, name);
-    for (const line of asks)
-      assert.match(line, /core\.fsmonitor=false.*--ignore-submodules=all/, `${name}: ${line.trim()}`);
+    if (what !== 'a repository inside it, committed')
+      test(`B-242-T01: the lander runs nothing of a worktree with ${what} (${how})`, (t) => {
+        const { script, ran } = program(t);
+        const f = setup(t, { 7: { 'a.txt': 'seven\n' }, 8: { 'b.txt': 'eight\n' } });
+        const seven = join(f.root, 'tree 7');
+        git(f.dir, 'worktree', 'add', '-q', seven, 'pr-7');
+        leave(seven, how, script);
+        f.state({ 7: f.pr(7), 8: f.pr(8) });
+        const r = f.run(['7', '8']);
+        assert.match(r.out, /#7: merged/);
+        assert.match(r.out, /#7: .*(kept|not removed)/);
+        assert.equal(ran(), false, r.out);
+        assert.ok(existsSync(seven), r.out);
+      });
   }
-});

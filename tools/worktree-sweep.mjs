@@ -44,11 +44,12 @@ import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { basename, dirname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { jobFolders, readStamp } from './job-folder.mjs';
+import { gitIn, jobFolders, knowWorktrees, readStamp } from './job-folder.mjs';
 
 const INSTALLS = ['node_modules', 'dist', join('.angular', 'cache')];
 const git = (cwd, ...args) => {
-  const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }); // B-188
+  const own = gitIn(cwd, args);
+  const r = spawnSync('git', own.args, { env: own.env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }); // B-188
   if (r.error?.code === 'ENOBUFS') throw Error(`git ${args.join(' ')}: the output is over 256 MiB, too large to read`);
   return r.status === 0 ? r.stdout.trim() : null;
 };
@@ -65,6 +66,7 @@ const real = (p) => {
 export function worktrees(cwd) {
   const out = git(cwd, 'worktree', 'list', '--porcelain');
   if (out === null) throw Error('not a git repository');
+  knowWorktrees(cwd);
   return out
     .split('\n\n')
     .filter(Boolean)
@@ -93,8 +95,7 @@ export function installs(dir) {
     .flatMap((b) => INSTALLS.map((i) => join(b, i)))
     .filter((p) => folder(p) && (basename(p) !== 'cache' || folder(dirname(p))));
   if (!found.length) return [];
-  const r = spawnSync('git', ['-C', dir, 'check-ignore', ...found], { encoding: 'utf8' });
-  const ignored = new Set(r.stdout.split('\n').filter(Boolean));
+  const ignored = new Set((git(dir, 'check-ignore', ...found) ?? '').split('\n'));
   return found.filter((p) => ignored.has(p));
 }
 
@@ -454,13 +455,15 @@ function outcomesRecorded(dir) {
     return false; // a file that cannot be read
   }
 }
-/** B-242: git status without the repositories inside the worktree, whose settings are theirs. */
-const status = (dir, ...args) =>
-  git(dir, '-c', 'core.fsmonitor=false', 'status', '--porcelain', '--ignore-submodules=all', ...args);
+const STATUS = ['status', '--porcelain', '--ignore-submodules=all', '--untracked-files=all']; // B-242
+export function uncommitted(dir) {
+  if (/(^|\0)160000 /.test(git(dir, 'ls-files', '--stage', '-z') ?? '')) return 'a repository of its own in it';
+  return git(dir, ...STATUS) === '' ? '' : 'uncommitted changes';
+}
 /** The files and folders git ignores in a clean worktree that nothing rebuilds (local settings, notes): `git worktree
  * remove` deletes them without a word. Null when git does not answer. */
 function ignoredFiles(dir) {
-  const out = status(dir, '--ignored=matching', '--untracked-files=all', '-z');
+  const out = git(dir, ...STATUS, '--ignored=matching', '-z');
   if (out === null) return null;
   const paths = out
     .split('\0')
@@ -514,7 +517,7 @@ export function onlyNamedHere(dir) {
   return commits.filter((commit) => lost.has(commit) && !logged.has(commit));
 }
 
-// Why a landed worktree still stays, `git worktree remove` deleting what it holds without a word; null when nothing.
+// Why a landed worktree still stays; null when nothing.
 function holds(w) {
   const some = (files) => files.slice(0, 5).join(', ') + (files.length > 5 ? ` and ${files.length - 5} more` : '');
   const hidden = hiddenFiles(w.path);
@@ -568,10 +571,8 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
     if (inside) return keep(`process ${inside.pid} uses it`);
     // Review of #551: the first scan can be minutes old by the time this worktree's turn comes; look again.
     const stillFree = () => processUsing(probe(), w.path) === undefined;
-    if (/(^|\0)160000 /.test(git(w.path, 'ls-files', '--stage', '-z') ?? ''))
-      return keep('a repository of its own in it');
-    if (status(w.path, '--untracked-files=all') !== '') return keep('uncommitted changes');
-    if (!git(w.path, 'branch', '-r', '--contains', 'HEAD')) return keep('commits not pushed');
+    const loose = uncommitted(w.path) || (!git(w.path, 'branch', '-r', '--contains', 'HEAD') && 'commits not pushed');
+    if (loose) return keep(loose);
     const minutes = Math.floor((now - lastTouched(w)) / 60000);
     if (minutes < idle) return keep(`active ${minutes} min ago`);
     const id = jobId(w);
@@ -599,9 +600,8 @@ function judge(all, { root, main, tip, db, jobs, apply, idle, now, probe }) {
       if (since) return keep(since);
       const now = heldBy(allLinks(root), w.path, [w.path]);
       if (now) return keep(now);
-      const r = spawnSync('git', ['-C', root, '-c', 'status.showUntrackedFiles=all', 'worktree', 'remove', w.path], {
-        encoding: 'utf8',
-      });
+      const { args } = gitIn(root, ['-c', 'status.showUntrackedFiles=all', 'worktree', 'remove', w.path]);
+      const r = spawnSync('git', args, { encoding: 'utf8' });
       return { ...w, state: 'merged', action: r.status === 0 ? 'removed' : `not removed: ${r.stderr.trim()}` };
     }
     if (!w.installs.length) return keep(why);
