@@ -8,7 +8,8 @@
   "acceptance": [
     "Seen in 18.10.0: `B=main; while read B; do git push origin $B; done` is refused as a push to main, although read gives B another value before the push",
     "A name that read sets is unknown from there on; a push of a name still known to be main stays refused, and so does every case of today",
-    "Test: tools/test-guard-reading.mjs, committed failing first, with invented projects"
+    "Test: tools/test-guard-reading.mjs, committed failing first, with invented projects",
+    "2027-01-02, not in 18.12.0 (#881): it made the guard read less; it comes back in a change of its own with a second reading"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "size": "small",
     "estimate": "0.5 h agent",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
+    "reviewed": "2027-01-02",
     "agentHours": 0.5
   },
   "category": "code",

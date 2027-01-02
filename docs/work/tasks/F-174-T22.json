@@ -4,12 +4,13 @@
   "parent": "F-174",
   "title": "A reason that says what happens later to what was dropped is a reason",
   "goal": "A reason that says what happens later to what was dropped is a reason",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "P2, the first of the four steps from the second reading of pull request 854",
     "core/tools/instruction-code.mjs: \"the upload will be retried later\" and \"the cache is gone and will be rebuilt later\" are taken as reasons; \"will be handled in the next version\" stays refused",
     "The time to read a comment no longer grows with the square of its length (the pattern for a plan of a next version)",
-    "Test: tools/test-lost-errors.mjs, committed failing first, with both sentences and a long comment"
+    "Test: tools/test-lost-errors.mjs, committed failing first, with both sentences and a long comment",
+    "2027-01-02, joined in 18.12.0 (#881). Taken back after a second reading: of what happens \"later\", only \"will be retried later\" is a reason; \"will be rebuilt later\", like any other work, is a plan, as before. Test: tools/test-lost-errors.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,16 +29,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
-    "agentHours": 1
+    "reviewed": "2027-01-02",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 854,
       "note": "recorded"
+    },
+    {
+      "pr": 871,
+      "note": "opened by NERV from coding/f-174-t22-40f1659f"
     }
   ],
   "areas": [

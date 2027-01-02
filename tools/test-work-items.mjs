@@ -39,6 +39,7 @@ import {
   closable,
   markdownRecord,
 } from './work-items-fixture.mjs';
+import { closedWithoutProof } from '../core/tools/finished-steps.mjs';
 import { maintenance } from '../core/tools/maintenance.mjs';
 import { transition, claimOperation, parseClaimArgs, readyToClaim, openPrState } from '../core/tools/task-claims.mjs';
 // the tools a fixture copies to check a ledger, with what they import; and every tool that reads one
@@ -2309,6 +2310,54 @@ test('F-173-T41: close asks a bug for its test and a P1 for its review, with the
   });
 });
 
+test('F-174-T31: close reads the text it will archive, and an address before a path is no error', async (t) => {
+  const root = closable(t);
+  const bug = join(root, config.records, 'B-001.md');
+  const make = (more = '') =>
+    writeFileSync(
+      bug,
+      readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
+        .replace('### F-001', '### B-001')
+        .trimEnd() + `\n\n${more}\n`,
+    );
+  json(join(root, config.tasks, 'B-001-T01.json'), {
+    ...task('B-001-T01'),
+    parent: 'B-001',
+    status: 'implemented',
+    effort: { size: 'small', estimate: '0.25 h', basis: 'Fixture.', reviewed: '2026-11-12', agentHours: 0.25 },
+  });
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  writeFileSync(join(root, 'tools/test-gate.mjs'), '');
+  const close = (evidence) => closeRecord(root, config, 'B-001', { ...closeOptions, evidence });
+  const file = join(root, 'docs/archive/backlog-2026.md');
+  const before = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const SEEN = 'Test: https://example.invalid/runs/gate.html, tools/test-gate.mjs';
+  // the record itself puts its answer off and a sentence hides it: check:rules refuses that archive, so close does
+  make('Test: later.\n\nTest: tools/test-gate.mjs hangs on a slow machine.');
+  await assert.rejects(close('Merged in #9'), /B-001 is closed without its test/);
+  assert.ok(existsSync(bug), 'nothing changed');
+  // an address alone is no test of the repository, and is refused in words
+  make();
+  await assert.rejects(close('Test: https://example.invalid/runs/gate.html'), /B-001 is closed without its test/);
+  await close(SEEN);
+  const archive = readFileSync(file, 'utf8');
+  assert.deepEqual(
+    closedWithoutProof(before, archive, (path) => existsSync(join(root, path))),
+    [],
+  );
+});
+
+test('F-174-T31: close takes a proof that the record holds already, as check:rules does', async (t) => {
+  const root = closable(t);
+  writeFileSync(
+    join(root, config.records, 'B-001.md'),
+    `${readFileSync(join(root, config.records, 'F-001.md'), 'utf8')
+      .replace('### F-001', '### B-001')
+      .trimEnd()}\n\nNo test: only the printer itself shows it\n`,
+  );
+  await closeRecord(root, config, 'B-001', { ...closeOptions, evidence: 'Merged in #9 with green CI' });
+});
+
 test('F-091: close archives the record under its day, closes its steps and rebuilds the ledger', async (t) => {
   const root = closable(t);
   const done = await closeRecord(root, config, 'F-001', {
@@ -3674,6 +3723,39 @@ test('F-127-T01: an optional category on a step, one of eight; required once the
   writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: { ...planned, categoryRequired: 'false' } }));
   assert.throws(() => settings(root), /Invalid workItems.categoryRequired/);
 });
+test('F-174-T12: a step may hold worker "session"; another value is refused, and an open step that says it is not for a job needs it', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-31', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  step('F-001-T01', { worker: 'session' });
+  assert.equal(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').worker, 'session');
+  for (const worker of ['job', 'Session', '', null, 7, ['session']])
+    assert.throws(() => (step('F-001-T01', { worker }), taskCatalog(root, planned)), /Invalid worker/);
+  // Left out, a queue's job may do it.
+  step('F-001-T01');
+  assert.equal(taskCatalog(root, planned).tasks.length, 1);
+  // An open step whose acceptance says it is not for a job is named until it holds the field.
+  const acceptance = ['Not for a job in a sandbox: it reads the folders of the other projects. A session does it'];
+  step('F-001-T01', { acceptance });
+  assert.throws(() => taskCatalog(root, planned), /F-001-T01: .*worker/);
+  step('F-001-T01', { acceptance, worker: 'session' });
+  assert.equal(taskCatalog(root, planned).tasks.length, 1);
+  // History stays as it was.
+  step('F-001-T01', { acceptance, status: 'closed', effort: { ...effort, agentHours: 0 } });
+  assert.equal(taskCatalog(root, planned).tasks.length, 1);
+});
+
 // F-126-T01: a step can wait for a date. The ledger is a committed view, so it never reads the clock: an open step with
 // notBefore shows as waiting with its date, and no list offers it as ready; the live views compare the date with today.
 test('F-126-T01: notBefore is a date; the ledger shows the step waiting for it and never offers it as ready', (t) => {

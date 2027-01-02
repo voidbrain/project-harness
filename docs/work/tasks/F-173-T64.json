@@ -11,7 +11,8 @@
     "The page for landing says it; an independent reader approves it",
     "Not at the same time as F-173-T45, F-173-T62 and F-173-T63: they change the same tool and the same test file. The order between them is free",
     "2027-01-01, a first build (#850, branch coding/f-173-t64-e5c0c67e) was not taken. Measured on GitHub: a job past its own timeout-minutes ends as `cancelled`, with a runner and a cancelled step, and only its annotation \"The job has exceeded the maximum execution time\" tells it from a job somebody stopped; a step past its timeout-minutes ends as `failure`. That build looked for `failure`, so it would never have rerun anything; its invented GitHub said otherwise",
-    "Its reader also found: a test that failed and then hung looks like a time-out from the steps alone, so the job's log or its test report must show that no test failed, or the job is not rerun; the words of the second failure must come from the second job; a gate that fails because of the timed-out job, and siblings a matrix cancelled, count with it. The test for \"a failed test is never rerun\" needs a job with a failed and a cancelled step"
+    "Its reader also found: a test that failed and then hung looks like a time-out from the steps alone, so the job's log or its test report must show that no test failed, or the job is not rerun; the words of the second failure must come from the second job; a gate that fails because of the timed-out job, and siblings a matrix cancelled, count with it. The test for \"a failed test is never rerun\" needs a job with a failed and a cancelled step",
+    "2027-01-02, draft #853 is not in 18.12.0 (#881), because it would rerun a job with a failed test. It takes a log without a failure for proof that none failed; but tools/quiet-reporter.mjs, which every project has, prints failures only when the whole run has ended, so a test that failed before the hang leaves no word. A job that was cancelled beside the late one is rerun without a look at its log, and \"--- FAIL:\" and coloured marks are not seen. Missing: a proof in the cancelled step itself that every test of it passed (its totals), or a reporter that writes each failure at once; the same look at each job beside it; a test committed failing first."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.25 h agent",
-    "basis": "Split from F-173-T45 on 2026-12-30, at agent speed. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 1.25
+    "estimate": "2 h left",
+    "basis": "Estimated 2027-01-02 at agent speed, after a reading of draft #853. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 2
   },
   "category": "code",
   "prs": [

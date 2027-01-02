@@ -193,6 +193,27 @@ test('a line that begins as open is none, whatever is fixed, and a verdict that 
     assert.match(ask(line), /name the review/, line);
 });
 
+test('a review that was made is not refused for "to be" in a word around it', () => {
+  for (const line of [
+    'Review: read the diff, one nit to be done in F-1',
+    'Review: to be exact, two readers; approved',
+    'Review: to be fair, read in full; no findings',
+  ])
+    assert.equal(ask(line), '', line);
+  for (const line of ['Review: to be done on Monday', 'Review: to be exact, not read yet'])
+    assert.match(ask(line), /name the review/, line);
+});
+
+test('"to be exact" and a record hide no reading that is still to come (F-174-T26)', () => {
+  for (const line of [
+    'Review: to be clear, nobody read it',
+    'Review: one reader so far; the reading of the tools is to be done in F-12',
+    'Review: to be fair, to be done',
+    'Review: to be sure',
+  ])
+    assert.match(ask(line), /name the review/, line);
+});
+
 test('a review that found something, which is repaired, is one while something else is awaited', () => {
   assert.equal(ask('Review: a fresh reader found a loose hinge; all fixed and tried. Awaiting the paint'), '');
   for (const line of [
@@ -200,4 +221,20 @@ test('a review that found something, which is repaired, is one while something e
     'Review: a reader found a loose hinge; none fixed, pending',
   ])
     assert.match(ask(line), /name the review/, line);
+});
+
+test('only a nit or a typo is carried to a record; a finding that is left is no review (F-174-T26)', () => {
+  for (const line of [
+    'Review: three blocking findings to be done in F-2-T01',
+    'Review: read in full, three blocking findings to be done in F-2-T01',
+    'Review: the must-fix findings are to be done in F-2',
+    'Review: read in full, the remarks are to be done in F-2',
+    'Review: read in full, one must-fix nit to be done in F-2',
+  ])
+    assert.match(ask(line), /name the review/, line);
+  for (const line of [
+    'Review: read the diff, two nits to be done in F-1',
+    'Review: read the diff; a typo will be done in F-1',
+  ])
+    assert.equal(ask(line), '', line);
 });

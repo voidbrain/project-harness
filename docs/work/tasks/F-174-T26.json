@@ -4,11 +4,12 @@
   "parent": "F-174",
   "title": "A right review line that holds \"to be\" is taken",
   "goal": "A review that was made is not refused for a word in it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen in 18.10.0: two right review lines are refused by check-pr-record.mjs: \"… read the diff, one nit to be done in F-1\" and \"to be exact, two readers; approved\"",
     "Both are taken; a line that says the review itself is to be done stays refused, with every case of tools/test-review-line.mjs unchanged",
-    "Test: tools/test-review-line.mjs, committed failing first, with invented lines"
+    "Test: tools/test-review-line.mjs, committed failing first, with invented lines",
+    "2027-01-02, joined in 18.12.0 (#881). Mended while joining, each with a test first: the phrase before a review, and a nit or a typo that a record carries, are set aside, and the rest of the line is judged as before. A finding or a remark that is left stays in the line, for it may be what blocks. Test: tools/test-review-line.mjs"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,16 +29,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 h left",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
-    "reviewed": "2027-01-01",
-    "agentHours": 0.5
+    "reviewed": "2027-01-02",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 866,
       "note": "planned"
+    },
+    {
+      "pr": 867,
+      "note": "opened by NERV from coding/f-174-t26-eb8a3a6b"
     }
   ],
   "areas": [
