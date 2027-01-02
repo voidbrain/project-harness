@@ -87,12 +87,12 @@ const RAN = /Behaviour run:[ \t*_]*(?!(?:none|no|not|skipped|pending|later|todo)
 // not made, or asked for changes that nobody made. That something is fixed is no verdict: it only answers such changes
 const REVIEW = /\b(No )?Review:[ \t*_]*(\S+ \S.*)/gi;
 const BEGINS_OPEN =
-  /^[\W_]*(?:pending|(?:still )?open|not (?:yet|done|made|read|reviewed|ready)|to (?:do|come|be(?! (?:exact|fair|honest|precise|clear|sure)\b))|todo|tbd|later|waiting|await\w*|outstanding|none)\b/i;
+  /^[\W_]*(?:pending|(?:still )?open|not (?:yet|done|made|read|reviewed|ready)|to (?:do|come|be)|todo|tbd|later|waiting|await\w*|outstanding|none)\b/i;
 const NOT_READY = /\bnot (?:yet )?ready\b/i;
 const TO_COME =
-  /^not\b|\b(?:nobody|no[ -]one|await\w*|waits for|requested|outstanding|needed|planned|scheduled|in progress|will|comes|follows|(?:still|yet) to|to be(?! (?:exact|fair|honest|precise|clear|sure)\b)|(?:has|was|is)(?: not|n't))\b/i;
+  /^not\b|\b(?:nobody|no[ -]one|await\w*|waits for|requested|outstanding|needed|planned|scheduled|in progress|will|comes|follows|(?:still|yet) to|to be|(?:has|was|is)(?: not|n't))\b/i;
 const OPEN =
-  /(?<!\b(?:nothing|none|no) (?:is |still )?)\b(?:pending|outstanding|still to come|to follow|to do|tbd|awaited|awaiting|in progress|(?:to|will) be (?:read|reviewed|approved|checked|made|done(?! in [A-Z]-\d)))\b/i;
+  /(?<!\b(?:nothing|none|no) (?:is |still )?)\b(?:pending|outstanding|still to come|to follow|to do|tbd|awaited|awaiting|in progress|(?:to|will) be (?:read|reviewed|approved|checked|made|done))\b/i;
 const DENIED =
   /(?:\b(?:not|never|cannot)|n't) (?:(?:yet|be|been|ever|fully) )*(?:read|reviewed|approved?|checked|made|done)\b(?! by (?:the|its) (?:builder|author|writer)\b)|\bapproval (?:is |was )?(?:withheld|refused|declined)\b/i;
 const MADE = /\b(?:read|reviewed|approved|checked|found|findings?|repaired)\b/i;
@@ -103,11 +103,16 @@ const FIXED = /\b(?:repaired|mended|fixed)\b(?! (?:when|once|if|after|later|by t
 const DENIES = /(?:\b(?:not|never|cannot|nothing|none|will|be|to|until|before|when|once)|n't)(?: \w+)?\s*$/i;
 const CHANGES =
   /\bchanges? (?:\w+ )?(?:asked|requested|needed|required|wanted)\b|\b(?:asks?|asked|requests?|requested) (?:for )?changes\b|\brejected\b/i;
+// words round what the line says (F-174-T26): a phrase before it, and a small finding that a record carries on
+const PHRASE = /^[\W_]*to be (?:exact|fair|honest|precise|clear|sure)\b[\s,:]*/i;
+const CARRIED = /\b(?:nits?|findings?|remarks?|typos?) (?:(?:is|are) )?(?:to|will) be done in [BF]-\d+(?:-T\d+)?\b/gi;
 /** Does this text name a review that was made, or say why it has none? */
 const reviewed = (text) =>
-  [...text.matchAll(REVIEW)].some(([, none, line]) => {
-    if (line.startsWith('<')) return false; // the template, as it came
+  [...text.matchAll(REVIEW)].some(([, none, whole]) => {
+    if (whole.startsWith('<')) return false; // the template, as it came
     if (none) return true;
+    const line = whole.replace(PHRASE, '').replace(CARRIED, '');
+    if (!/\S \S/.test(line)) return false;
     if (BEGINS_OPEN.test(line) || NOT_READY.test(line)) return false;
     const parts = line.split(/[.;,:()]/).map((part) => part.trim());
     const says = (what) =>
