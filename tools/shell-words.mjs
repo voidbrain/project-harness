@@ -264,8 +264,7 @@ function unread(command) {
 }
 /** A line with each variable that it sets itself written out where it is used; any other stays as it is. */
 export function spelled(line) {
-  const known = new Map(),
-    most = mostOf(line);
+  const known = new Map();
   let out = '',
     quote = '';
   for (let i = 0; i < line.length; i++) {
@@ -279,10 +278,11 @@ export function spelled(line) {
           let size = plain.length;
           const put = (all, n) => {
             const text = known.get(n) ?? all;
-            return (size += text.length) > most ? '' : text;
+            size = within(line, size + text.length);
+            return text;
           };
           const said = value.startsWith("'") ? plain : plain.replace(/\$\{?(\w+)\}?/g, put);
-          if (size > most || /["'`]|\\[\s\\$]|\$\(/.test(said)) known.delete(name);
+          if (/["'`]|\\[\s\\$]|\$\(/.test(said)) known.delete(name);
           else known.set(name, said);
         }
         out += set;
@@ -301,6 +301,7 @@ export function spelled(line) {
     // outside quotes a shell takes no mark of its own from a value
     if (value !== undefined && value !== null && (quote || !/[;&|<>()#\n]/.test(value))) {
       out += value;
+      within(line, out.length);
       i += use[0].length - 1;
     } else out += c;
   }
@@ -309,9 +310,12 @@ export function spelled(line) {
 
 // the `$` of a name this line does not set, inside a value
 const VARIABLE = '\u0001';
-// how long a value, or the whole line, may grow before it is not written out: a value may hold itself twice, and again.
-// One that is used a few times inside another is never too long.
-const mostOf = (line) => 10 * line.length + 400_000;
+// how long a value, or the whole line, may grow: a value may hold itself twice, and again. One that is used a few times
+// inside another is never too long. Past that the line is not read, and the guard refuses it: what grew may hold a command.
+function within(line, size) {
+  if (size > 10 * line.length + 400_000) throw Error('it grows too long with its own variables');
+  return size;
+}
 const USE = /^\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/;
 const ANSI = /^\$'((?:\\[\s\S]|[^'\\])*)'/;
 const ansi = (text) => text.replace(/\\([\s\S])/g, (_, c) => (/[nrt]/.test(c) ? ' ' : c));
@@ -320,11 +324,11 @@ function valueAt(line, from, known) {
   let value = '',
     i = from,
     sure = true;
-  const most = mostOf(line);
   const use = () => {
     const m = USE.exec(line.slice(i, i + 200));
     if (!m) return false;
-    if (value.length <= most) value += known.get(m[1] ?? m[2]) ?? VARIABLE + m[0].slice(1);
+    value += known.get(m[1] ?? m[2]) ?? VARIABLE + m[0].slice(1);
+    within(line, value.length);
     i += m[0].length;
     return true;
   };
@@ -359,7 +363,7 @@ function valueAt(line, from, known) {
       i++;
     }
   }
-  return { value: sure && value.length <= most ? value : undefined, end: i };
+  return { value: sure ? value : undefined, end: i };
 }
 /** The assignments that stand alone at `from` and hold for what comes after them: { names: [name, value][], end }; null
  * when there are none. A value that holds a command is left for the reading of that command. */
@@ -375,6 +379,7 @@ function assigned(line, from, known) {
     const said = valueAt(line, i + m[0].length, now);
     if (!said) return null;
     const value = m[2] && said.value !== undefined ? (now.get(m[1]) ?? VARIABLE + m[1]) + said.value : said.value;
+    within(line, value?.length ?? 0);
     names.push([m[1], value]);
     own.set(m[1], value);
     end = said.end;
@@ -409,10 +414,16 @@ export function filled(line) {
     return Boolean(key) && starts(to - key[1].length);
   };
   const plain = (value) => value.replaceAll(VARIABLE, '$');
-  const body = (text) =>
-    text.replace(/\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/g, (all, a, b) => plain(known.get(a ?? b) ?? all));
+  const body = (text) => {
+    let size = text.length;
+    return text.replace(/\$(?:(\w+)|\{(\w+)(?::?[-=?][^{}]*)?\})/g, (all, a, b) => {
+      const said = plain(known.get(a ?? b) ?? all);
+      size = within(line, size + said.length);
+      return said;
+    });
+  };
   for (let i = 0; i < line.length; i++) {
-    if (out.length > mostOf(line)) throw Error('the line grows too long with its variables');
+    within(line, out.length);
     const c = line[i];
     if (!quote && /[\w!]/.test(c) && !/[\w!]/.test(line[i - 1] ?? '') && starts(i)) {
       const set = assigned(line, i, known);
@@ -492,17 +503,18 @@ export function filled(line) {
       out += c;
     }
   }
+  within(line, out.length);
   return out;
 }
 /** The ways to read a line: with its variables filled in, with them written out as text, and as it stands. One that
- * cannot be made leaves the others. */
-export function readings(line) {
+ * cannot be made leaves the others, and its reason goes to `failed`: the guard refuses such a line. */
+export function readings(line, failed = []) {
   const all = [];
   for (const read of [filled, spelled, (x) => x])
     try {
       all.push(read(line));
-    } catch {
-      /* too long with its variables: the line as it stands is always read */
+    } catch (error) {
+      failed.push(error.message);
     }
   return new Set(all);
 }

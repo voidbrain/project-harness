@@ -64,6 +64,8 @@ const RULES = {
     'what the owner is given to read or see stands in NERV or in its project: a document, a drawing or a picture is saved in this project, in a repository of the solution or in the private folder, never in a temporary or stray folder (.harness.json "guard.repositories", "guard.privateFolder"; F-173-T44)',
   'shared-stash':
     'all worktrees of the repository share one stash, so its newest entry may be the work of another agent. Make a temporary commit on your own branch, or name the entry (`git stash push -m "<your task>"`) and take it by its commit from `git stash list --format="%H %gs"` (parallel work, "One stash for all worktrees")',
+  'unread-line':
+    'what the guard cannot read may hide what it refuses: write the command out, or put the long text in a file',
   'fixed-folder':
     'the project keeps this folder as it is and moves it only by its own update (AGENTS; .harness.json "guard.fixedFolders")',
 };
@@ -421,7 +423,8 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
     const branch = defaultBranch(root),
       cwd = call.cwd ?? root;
     // with its own variables as a shell fills them in, then written out as text, then as it stands
-    for (const line of readings(input.command)) {
+    const unmade = [];
+    for (const line of readings(input.command, unmade)) {
       if (found.length) break;
       // an approval written before the command, as git and its pre-push hook would see it
       const approves = (w) => (rule) =>
@@ -515,6 +518,9 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
           found.push(refusal('default-branch', `\`${w.join(' ')}\``));
       }
     }
+    const mayStay = () => words(input.command).some((w) => approval(w).some((x) => /unread-line/.test(x)));
+    if (unmade.length && !found.length && !allowed('unread-line', env) && !mayStay())
+      found.push(refusal('unread-line', `the guard could not read this line: ${unmade[0]}`));
   }
   const edited = call.tool_name === 'NotebookEdit' ? input.notebook_path : input.file_path;
   if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(call.tool_name) && typeof edited === 'string') {
