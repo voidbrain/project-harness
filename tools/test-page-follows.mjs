@@ -230,6 +230,21 @@ test('a feature switch of the program itself is no option of a tool', () => {
   assert.equal(more("const flag = (n) => args.find((a) => a.startsWith(`--${n}=`));\nflag('all');").length, 1);
 });
 
+test('a reader that the tool takes from a file beside it is still its own (F-174-T25)', () => {
+  const args = {
+    'tools/args.mjs': 'export const option = (n) => process.argv.find((a) => a.startsWith(`--${n}=`));\n',
+  };
+  const from = "import { option } from './args.mjs';\n";
+  const was = { ...args, 'tools/a.mjs': `${TOOL()}${from}`, 'README.md': PAGE };
+  const found = find(was, { ...was, 'tools/a.mjs': `${TOOL()}${from}option('all');\n` });
+  assert.equal(found.length, 1);
+  assert.match(found[0][1], /--all/);
+  // and so is one that says more before it looks at the line
+  const long = `function flag(name) {\n  // ${'a word '.repeat(60)}\n  return args.includes(\`--\${name}\`);\n}\n`;
+  const own = { 'tools/a.mjs': `${TOOL()}${long}`, 'README.md': PAGE };
+  assert.equal(find(own, { ...own, 'tools/a.mjs': `${TOOL()}${long}flag('all');\n` }).length, 1);
+});
+
 test('the time to find the declared options grows with the length of the file, not with its square', () => {
   for (const long of [
     'options(a\n'.repeat(20000),
