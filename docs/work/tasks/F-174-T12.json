@@ -10,7 +10,7 @@
     "A task may hold `worker`: \"session\". Left out, a queue's job may do it. check:work refuses another value, and names an open step whose acceptance says 'not for a job' without the field; the thirteen open steps get it in the same change",
     "npm run new -- step takes --worker session; the page about steps says when to use it. NERV reads the field in its own step (nerv:F-185-T69)",
     "Test: tools/test-work-items.mjs, committed failing first",
-    "2027-01-02, joined in 18.12.0. Mended while joining: two paragraphs of the page were reworded and then answered as a matter of judgement, although a check stood behind them; they keep their check. The answer for the new instruction goes to every project. An open step asks for the field when its acceptance begins with the words, not when it only quotes them. Test: tools/test-work-items.mjs"
+    "2027-01-02, joined in 18.12.0 (#881). Mended while joining: two paragraphs of the page were reworded and then answered as a matter of judgement, although a check stood behind them; they keep their check. The answer for the new instruction goes to every project. An open step asks for the field when its acceptance begins with the words, not when it only quotes them. Test: tools/test-work-items.mjs"
   ],
   "dependsOn": [],
   "resources": [

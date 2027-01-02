@@ -10,7 +10,7 @@
     "flag('new-nav') in a .js file of the program itself, a switch of a feature, is no option of a tool",
     "The time to find the declared options no longer grows with the square of the length of the file",
     "Test: tools/test-page-follows.mjs, committed failing first, with a feature switch and a long file",
-    "2027-01-02, joined in 18.12.0. Mended while joining, with a test first: a reader that a tool imports from a file beside it counts as its own again. Test: tools/test-page-follows.mjs"
+    "2027-01-02, joined in 18.12.0 (#881). Mended while joining, with a test first: a reader that a tool imports from a file beside it counts as its own again. Test: tools/test-page-follows.mjs"
   ],
   "dependsOn": [],
   "resources": [

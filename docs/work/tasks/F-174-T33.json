@@ -9,7 +9,7 @@
     "docs/apply/upgrades/18-11.md says it, each with what to do: documentation.md changed too, and its sentence that names core/ is refused in a project (drop it, with an answer in docs/rules-enforced.json)",
     "A public repository with private neighbours keeps its own path in the settings; the step \"Nothing of the tests is left\" also stands after later scripts that run node --test; otherDay.setup splits at spaces, so more than one command is an npm script; a page that passes the limit of 5,000 tokens is split",
     "The list was tried on a copy of one project that has not moved yet, and what that showed is added",
-    "2027-01-02, written, and the list was tried on a copy of a project that stood at 18.6.0: three jobs needed the look after the tests, check:facts counts as switched off until CI runs it, and two more pages have reworded paragraphs from 18.9 and 18.10. No test: it is a page for people."
+    "2027-01-02 (#881), written, and the list was tried on a copy of a project that stood at 18.6.0: three jobs needed the look after the tests, check:facts counts as switched off until CI runs it, and two more pages have reworded paragraphs from 18.9 and 18.10. No test: it is a page for people."
   ],
   "dependsOn": [],
   "resources": [
