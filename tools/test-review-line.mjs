@@ -204,6 +204,16 @@ test('a review that was made is not refused for "to be" in a word around it', ()
     assert.match(ask(line), /name the review/, line);
 });
 
+test('"to be exact" and a record hide no reading that is still to come (F-174-T26)', () => {
+  for (const line of [
+    'Review: to be clear, nobody read it',
+    'Review: one reader so far; the reading of the tools is to be done in F-12',
+    'Review: to be fair, to be done',
+    'Review: to be sure',
+  ])
+    assert.match(ask(line), /name the review/, line);
+});
+
 test('a review that found something, which is repaired, is one while something else is awaited', () => {
   assert.equal(ask('Review: a fresh reader found a loose hinge; all fixed and tried. Awaiting the paint'), '');
   for (const line of [
