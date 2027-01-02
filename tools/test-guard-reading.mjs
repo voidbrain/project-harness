@@ -80,6 +80,17 @@ test('a name that is set again in a way the guard cannot read is unknown', (t) =
     assert.match(call(line).out, /HARNESS_GUARD_ALLOW=default-branch/, line);
 });
 
+test('a loop or a test that reads another name makes that name unknown (F-174-T27)', (t) => {
+  const { call } = asks(t);
+  passes(call, [
+    'B=main; while read B; do git push origin $B; done',
+    'B=main; while read -r B; do git push origin $B; done < beds.txt',
+    'B=main; until read B; do git push origin $B; done',
+    'B=main; if read B; then git push origin $B; fi',
+  ]);
+  assert.match(call('B=main; while true; do git push origin $B; done').out, /HARNESS_GUARD_ALLOW=default-branch/);
+});
+
 test('a shell that is handed one word reads the script it names', (t) => {
   const { call } = asks(t, { 'run.sh': 'npm test\n', 'dig.sh': 'git status\n' });
   for (const command of ['bash -c ./run.sh', "sh -c './run.sh'", 'eval ./run.sh', 'eval npm test'])
