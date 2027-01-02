@@ -4459,6 +4459,90 @@ test('F-157-T03: check-conventions holds unlisted shared things to a baseline th
   assert.match(r.out, /--baseline only removes: Row \(src\/core\/rows2\.ts\)/);
 });
 
+test('F-157-T03: the list of shared gaps of main holds: no entry by hand, no fresh list, no move while the old one stands', (t) => {
+  const dir = tmp(t);
+  conventionsTool(dir);
+  const git = (...a) =>
+    execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], {
+      stdio: 'ignore',
+    });
+  const page = (name, from) => `import type { ${name} } from "../core/${from}";\n`;
+  const check = (...args) => run(dir, 'check-conventions.mjs', args);
+  const file = join(dir, 'docs/entities-baseline.json');
+  write(dir, {
+    'package.json': { dependencies: { '@angular/core': '>=18' } },
+    'node_modules/typescript/index.js': `module.exports={ScriptTarget:{Latest:99},createSourceFile:()=>({statements:[]}),getModifiers:()=>[]};`,
+    '.gitignore': 'node_modules/\ntools/\n',
+    'src/app/a.ts': 'export const none = 1;\n',
+    'docs/entities.json': { version: 1, entities: [{ id: 'draft' }] },
+  });
+  // nothing to save: no file is written, so a project that lists everything changes nothing
+  assert.equal(check('--baseline').code, 0);
+  assert.ok(!existsSync(file));
+  write(dir, {
+    'src/core/step.ts': 'export interface Step { id: string }\n',
+    'src/app/a.ts': page('Step', 'step'),
+    'src/app/b.ts': page('Step', 'step'),
+  });
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-qm', 'before');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  // the first list takes what main has, not what the same change brings
+  const fresh = {
+    'src/core/more.ts': 'export class Fresh {}\n',
+    'src/app/c.ts': page('Fresh', 'more'),
+    'src/app/d.ts': page('Fresh', 'more'),
+  };
+  write(dir, fresh);
+  let r = check('--baseline');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Fresh \(src\/core\/more\.ts\)/);
+  assert.ok(!existsSync(file));
+  for (const f of Object.keys(fresh)) rmSync(join(dir, f));
+  r = check('--baseline');
+  assert.equal(r.code, 0, r.out);
+  git('add', '-A');
+  git('commit', '-qm', 'the list');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  // an entry written by hand
+  write(dir, fresh);
+  const entries = [
+    { name: 'Fresh', file: 'src/core/more.ts' },
+    { name: 'Step', file: 'src/core/step.ts' },
+  ];
+  write(dir, { 'docs/entities-baseline.json': { version: 1, entries } });
+  for (const args of [[], ['--baseline']]) {
+    r = check(...args);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /Fresh.*main/);
+  }
+  // a list that is taken away and written anew
+  rmSync(file);
+  r = check('--baseline');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /main has docs\/entities-baseline\.json/);
+  assert.ok(!existsSync(file));
+  git('checkout', '-q', '--', 'docs/entities-baseline.json');
+  for (const f of Object.keys(fresh)) rmSync(join(dir, f));
+  // the old one is used once now and still stands: one of the same name elsewhere is a second one, not a move
+  write(dir, {
+    'src/core/other.ts': 'export interface Step { id: number }\n',
+    'src/app/a.ts': page('Step', 'other'),
+    'src/app/c.ts': page('Step', 'other'),
+  });
+  r = check('--baseline');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /only removes: Step \(src\/core\/other\.ts\)/);
+  // without the old one it is a move
+  rmSync(join(dir, 'src/core/step.ts'));
+  write(dir, { 'src/app/b.ts': 'export const none = 1;\n' });
+  r = check('--baseline');
+  assert.equal(r.code, 0, r.out);
+  r = check();
+  assert.equal(r.code, 0, r.out);
+});
+
 test('F-098: check-conventions reads the source folders .harness.json names; without them, src/ as before', (t) => {
   const dir = tmp(t);
   conventionsTool(dir);
