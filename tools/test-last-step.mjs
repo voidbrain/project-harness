@@ -247,6 +247,26 @@ test('words that do not say that it stays open, and who decides, say nothing', (
     assert.deepEqual(ask({ notes: [{ date: DAY, text }] }), [], text);
 });
 
+test('a note that this branch adds says it in a line of its own, which prose does not meet by chance (F-174-T32)', () => {
+  const added = (text) => ask({ notes: [{ date: DAY, text, added: true }] }).join();
+  for (const text of [
+    'check:work asks for a word of the owner when a record stays open.',
+    'The garden gate stays open while the test runs; the owner saw it.',
+    'Built the form. The record stays open for the look on the device.',
+    'Stays open: later.',
+    'F-002 stays open: the owner decides on the gate.',
+  ])
+    assert.match(added(text), /F-001/, text);
+  for (const text of [
+    'Stays open: the owner decides on the second form.',
+    'F-001 stays open: a live check on Monday shows whether it holds.',
+    'Built the form.\n\n- **Stays open:** waits for the new printer.',
+    '2026-12-30: F-001 stays open: the look on the device is left.',
+  ])
+    assert.equal(added(text), '', text);
+  assert.match(ask().join(), /a line "Stays open: …"/, 'the message gives the line to copy');
+});
+
 test('the last open step that is deleted, not closed, is noticed', () => {
   assert.match(ask({ tasks: steps('closed') }).join(), /F-001.*last open step/);
   assert.match(ask({ tasks: [], before: new Map([['F-001-T01', 'planned']]) }).join(), /F-001.*last open step/);
