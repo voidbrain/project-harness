@@ -197,3 +197,41 @@ test('B-240: what cannot be read is said once, however often the line is read', 
   const { call } = asks(t, { 'package.json': '{ "scripts": { "odd": null } }' });
   assert.equal(call('A=x; npm run odd; echo $A').out.split('could not read').length, 2);
 });
+
+test('B-240: a line that grows with its variables switches nothing off', (t) => {
+  const { call } = asks(t);
+  for (const command of [
+    `A=x; ${'A="$A\\\\$A"; '.repeat(30)}npm test`,
+    `A=x; ${'A="$A\\\\$A"; '.repeat(22)}echo $A; npm test`,
+    `A=x; ${'A=$A$A; '.repeat(30)}npm test`,
+  ])
+    assert.equal(call(command).code, 2, command.slice(0, 60));
+});
+
+test('B-240: an assignment is read as a shell reads it', (t) => {
+  const { call } = asks(t);
+  for (const command of [
+    `A='('; echo \\\\; C=test; echo "$(echo $A)"; npm $C; echo ")"`,
+    'C=test # the beds\nnpm $C',
+    'C=test >/dev/null; npm $C',
+    "A=\\' C=test; npm $C",
+    'A="\\"" C=test; npm $C',
+    'C="te"st; npm $C',
+    'C=te; C+=st; npm $C',
+    'C=test; npm ${C:-x}',
+    'C=test; echo do C=x; npm $C',
+    'if C=test; then npm $C; fi',
+    'npm \\\ntest',
+    'echo $((1<<2))\nnpm test',
+    "cat <<\\E\ndon't\nE\nnpm test",
+    "echo $'it\\'s'; npm test",
+  ])
+    assert.equal(call(command).code, 2, command);
+  passes(call, [
+    'B=main; git log origin/$B..HEAD',
+    'git log \\\n  --oneline',
+    'X=$(date); echo $X',
+    'if [ -z "$X" ]; then X=1; fi; echo $X',
+    "python3 - <<'E'\nx='npm test'\nE",
+  ]);
+});

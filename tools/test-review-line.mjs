@@ -108,12 +108,12 @@ function branch(t, ref, build) {
   return { code: r.status, out: r.stdout + r.stderr };
 }
 const TOOL = Array.from({ length: 20 }, (_, i) => `export const a${i} = ${i};\n`).join('');
-const named = '{ "prs": [{ "pr": 7, "note": "the shed" }] }\n';
+const NAMED = '{ "prs": [{ "pr": 7, "note": "the shed" }] }\n';
 
 test('a branch that only has the name of a train is asked like any other', (t) => {
   const r = branch(t, 'train/3-4', ({ put }) => {
     put('core/tools/shed.mjs', TOOL);
-    put('docs/work/tasks/F-001-T01.json', named);
+    put('docs/work/tasks/F-001-T01.json', NAMED);
   });
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /name the review/);
@@ -133,7 +133,7 @@ test('a train of the lander passes: merges of its members, what main gained, and
     put('core/tools/fence.mjs', TOOL);
     git('switch', '-q', 'work');
     git('merge', '-q', '--no-ff', '-m', 'Take what main gained', 'main');
-    put('docs/work/tasks/F-001-T01.json', named);
+    put('docs/work/tasks/F-001-T01.json', NAMED);
   });
   assert.equal(r.code, 0, r.out);
 });
@@ -144,7 +144,7 @@ test('a merge of a train holds its member as GitHub has it, and nothing beside i
     put('core/tools/shed-3.mjs', TOOL);
     git('switch', '-q', 'work');
   };
-  const record = ({ put }) => put('docs/work/tasks/F-001-T01.json', named);
+  const record = ({ put }) => put('docs/work/tasks/F-001-T01.json', NAMED);
   const unknown = branch(t, 'train/3', (at) => {
     member(at);
     at.git('merge', '-q', '--no-ff', '-m', 'Merge PR #3 (merge train)', 'member-3');
@@ -152,6 +152,20 @@ test('a merge of a train holds its member as GitHub has it, and nothing beside i
   });
   assert.equal(unknown.code, 1, unknown.out);
   assert.match(unknown.out, /name the review/);
+  const named = branch(t, 'train/3', (at) => {
+    member(at);
+    at.git('update-ref', 'refs/heads/refs/pull/3/head', 'member-3');
+    at.git('merge', '-q', '--no-ff', '-m', 'Merge PR #3 (merge train)', 'member-3');
+    record(at);
+  });
+  assert.equal(named.code, 1, named.out);
+  const silent = branch(t, 'train/3', (at) => {
+    member(at);
+    at.git('remote', 'set-url', 'origin', './nowhere');
+    at.git('merge', '-q', '--no-ff', '-m', 'Merge PR #3 (merge train)', 'member-3');
+    record(at);
+  });
+  assert.match(silent.out, /origin did not answer/);
   const more = branch(t, 'train/3', (at) => {
     member(at);
     at.git('update-ref', 'refs/pull/3/head', 'member-3');
