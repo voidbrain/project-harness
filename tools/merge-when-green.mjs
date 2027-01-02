@@ -732,6 +732,13 @@ const onlyName = async (path) => {
     ? `only the log of its worktree ${path} names the commit ${lost.map((c) => c.slice(0, 9)).join(', ')}`
     : '';
 };
+/** B-242: why a worktree must stay because it is not clean, or ''; asked as the sweep asks it, never through the `.git` in that worktree. */
+const notClean = async (path) => {
+  const { uncommitted, worktrees } = await import('./worktree-sweep.mjs');
+  worktrees('.');
+  const loose = uncommitted(path);
+  return loose && `its worktree ${path} has ${loose}`;
+};
 /** B-163: in a checkout, removes the worktree (never the primary one, nor the one it runs in) and the local branch
  *  whose head is the head that merged, when it has nothing uncommitted; one with uncommitted work is kept and named. */
 const tidy = async (pr, head) => {
@@ -743,16 +750,12 @@ const tidy = async (pr, head) => {
       .slice(1)
       .map((e) => Object.fromEntries(e.split('\n').map((l) => [l.split(' ')[0], l.slice(l.indexOf(' ') + 1)])));
     for (const w of trees.filter((x) => x.HEAD === head && x.branch && x.worktree !== here)) {
-      if (run(w.worktree, 'git', 'status', '--porcelain')) {
-        console.log(`#${pr}: its worktree ${w.worktree} has uncommitted changes: kept`);
-        continue;
-      }
-      const why = (await inUse(w.worktree)) || (await onlyName(w.worktree));
+      const why = (await inUse(w.worktree)) || (await notClean(w.worktree)) || (await onlyName(w.worktree));
       if (why) {
         console.log(`#${pr}: ${why}: kept`);
         continue;
       }
-      run('.', 'git', 'worktree', 'remove', w.worktree);
+      run('.', 'git', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', 'worktree', 'remove', w.worktree);
       run('.', 'git', 'branch', '-q', '-D', w.branch.replace(/^refs\/heads\//, ''));
       console.log(`#${pr}: removed its worktree ${w.worktree} and its local branch`);
     }

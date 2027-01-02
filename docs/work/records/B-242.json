@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-242",
+  "kind": "bug",
+  "title": "A tool that looks at a worktree asks the repositories inside it too",
+  "priority": "P1",
+  "opened": "2027-01-02",
+  "reviewed": "2027-01-02"
+}

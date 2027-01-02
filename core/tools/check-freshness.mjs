@@ -315,6 +315,9 @@ if (merged.length)
 // not on its first-parent line (a fresh worktree from main is), or whose upstream is gone from origin. Removing a
 // worktree keeps its branch, so no commit is lost.
 const mainLine = new Set(git('rev-list', '--first-parent', tip)?.split('\n') ?? []);
+// B-242: another worktree is asked as the sweep asks it, never through the `.git` that lies in it.
+const sweepRules = await import('./worktree-sweep.mjs').catch(() => ({}));
+if (git('rev-parse', '--git-dir') !== null) sweepRules.worktrees?.('.');
 const leftTrees = (git('worktree', 'list', '--porcelain') ?? '')
   .split('\n\n')
   .slice(1)
@@ -326,7 +329,7 @@ const leftTrees = (git('worktree', 'list', '--porcelain') ?? '')
       git('for-each-ref', '--format=%(upstream:track)', w.branch) === '[gone]' &&
       git('rev-list', '--max-count=1', w.HEAD, '--not', '--remotes') === '';
     const merged = !mainLine.has(w.HEAD) && git('merge-base', '--is-ancestor', w.HEAD, tip) !== null;
-    return (gone || merged) && git('-C', w.worktree, 'status', '--porcelain') === '';
+    return (gone || merged) && sweepRules.uncommitted?.(w.worktree) === '';
   });
 if (leftTrees.length)
   warn(

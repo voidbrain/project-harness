@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-242-T01",
+  "parent": "B-242",
+  "title": "The sweep, the lander and check:freshness leave a repository inside a worktree alone",
+  "goal": "The sweep, the lander and check:freshness leave a repository inside a worktree alone",
+  "status": "implemented",
+  "acceptance": [
+    "The three tools ask git about another worktree through the repository's own folder for it, with no hook or monitor and without the repositories inside it; the sweep and the lander keep a worktree with such a repository and say why, and check:freshness does not offer it for removal",
+    "2027-01-02: kept by tools/test-worktree-sweep-nested.mjs."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "core/tools/worktree-sweep.mjs",
+    "core/tools/merge-when-green.mjs",
+    "core/tools/check-freshness.mjs",
+    "core/tools/job-folder.mjs",
+    "tools/test-worktree-sweep-nested.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h agent remaining",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement. Implemented the same day (1 h estimated). Left: review, CI and the tag",
+    "reviewed": "2027-01-02",
+    "agentHours": 0,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 891,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "rules-enforced"
+  ]
+}

@@ -1,0 +1,1 @@
+page stays true: tools/worktree-sweep.mjs takes no new option of its own; the new names are options of git that it passes on. That it keeps a worktree with a repository of its own in it stands in the upgrade note of 18.12.5.
