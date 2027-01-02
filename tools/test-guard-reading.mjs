@@ -165,3 +165,105 @@ test('the last name of a link counts, a comment does not, and a build is no serv
   assert.match(call('npm run all').out, /node tools\/heavy\.mjs -- npm run all/);
   assert.match(call('npm run show').out, /their own terminal/);
 });
+
+test('B-240: a value is text, and the rest of the line is read with the other values in place', (t) => {
+  const { call } = asks(t);
+  for (const command of [
+    "A='\\'; C=test; echo $A; npm $C",
+    `A='('; C=test; echo "$(echo $A)"; npm $C; echo ")"`,
+    "A=''; C=test; echo $A#x; npm $C",
+    "A='x '; C=test; echo $A#x; npm $C",
+    `A='$'; C=test; echo "$A(x"; npm $C; echo ")"`,
+    "A=EOF; C=test\ncat <<EOF\n$A\ndon't\nEOF\nnpm $C",
+    'E=EOF; C=test; cat <<$E\nE=b\n$E\nnpm $C',
+    'C=test; cat <<E\nC=x\nE\nnpm $C',
+    `C=test; echo ${' '.repeat(40)}C=x; npm $C`,
+    'A=\'npm test; echo x\'; bash -c "$A"',
+    'C=test; bash <<E\nnpm $C\nE',
+  ])
+    assert.equal(call(command).code, 2, command);
+  passes(call, [
+    "A='\\'; echo $A",
+    'A=\'npm test\'; echo "$A"',
+    'A=\'npm test\'; git log --grep "$A"',
+    "A=''; echo $A#x; git status",
+    `A='('; echo "$A"; git log -1`,
+    'for f in a b; do echo $f; done',
+    'X=1; echo "it\'s $X"; ls # don\'t\nls',
+  ]);
+});
+
+test('B-240: what cannot be read is said once, however often the line is read', (t) => {
+  const { call } = asks(t, { 'package.json': '{ "scripts": { "odd": null } }' });
+  assert.equal(call('A=x; npm run odd; echo $A').out.split('could not read').length, 2);
+});
+
+test('B-240: a line that grows with its variables switches nothing off', (t) => {
+  const { call } = asks(t);
+  for (const command of [
+    `A=x; ${'A="$A\\\\$A"; '.repeat(30)}npm test`,
+    `A=x; ${'A="$A\\\\$A"; '.repeat(22)}echo $A; npm test`,
+    `A=x; ${'A=$A$A; '.repeat(30)}npm test`,
+  ])
+    assert.equal(call(command).code, 2, command.slice(0, 60));
+});
+
+test('B-240: an assignment is read as a shell reads it', (t) => {
+  const { call } = asks(t);
+  for (const command of [
+    `A='('; echo \\\\; C=test; echo "$(echo $A)"; npm $C; echo ")"`,
+    'C=test # the beds\nnpm $C',
+    'C=test >/dev/null; npm $C',
+    "A=\\' C=test; npm $C",
+    'A="\\"" C=test; npm $C',
+    'C="te"st; npm $C',
+    'C=te; C+=st; npm $C',
+    'C=test; npm ${C:-x}',
+    'C=test; echo do C=x; npm $C',
+    'if C=test; then npm $C; fi',
+    'npm \\\ntest',
+    'echo $((1<<2))\nnpm test',
+    "cat <<\\E\ndon't\nE\nnpm test",
+    "echo $'it\\'s'; npm test",
+  ])
+    assert.equal(call(command).code, 2, command);
+  passes(call, [
+    'B=main; git log origin/$B..HEAD',
+    'git log \\\n  --oneline',
+    'X=$(date); echo $X',
+    'if [ -z "$X" ]; then X=1; fi; echo $X',
+    "python3 - <<'E'\nx='npm test'\nE",
+  ]);
+});
+
+test('B-240: a long script in a value is read as the same script in its place', (t) => {
+  const { call } = asks(t);
+  const beds = 'echo the beds of the garden\n'.repeat(400);
+  for (const [says, run] of [
+    ['git push origin main', 'bash -c "$S"'],
+    ['npm test', 'bash -c "$S"'],
+    ['npm test', 'echo "$S" | sh'],
+    ['gh pr merge 12', 'eval "$S"'],
+  ])
+    for (const mark of ["'", '"'])
+      assert.equal(call(`S=${mark}${beds}${says}${mark}; ${run}`).code, 2, `${says}: ${mark} ${run}`);
+  // the same script used more than once inside a second value
+  for (const line of [
+    `S='${beds}'; T="$S$S git push origin main"; bash -c "$T"`,
+    `S='${beds}'; T="$S$S$S npm test"; bash -c "$T"`,
+    `S='${beds}'; S="$S$S"; S="$S npm test"; bash -c "$S"`,
+  ])
+    assert.equal(call(line).code, 2, line.slice(-60));
+  passes(call, [`S='${beds}npm test'; echo "$S"`, `S='${beds}git status'; bash -c "$S"`]);
+});
+
+test('B-240: a line with many names or many words is read without delay', async () => {
+  const { readings } = await import('./shell-words.mjs');
+  const names = Array.from({ length: 10000 }, (_, i) => `N${i}=x`).join('; ');
+  for (const line of [`${names}; npm test`, `echo ${'do '.repeat(20000)}; npm test`]) {
+    const from = process.cpuUsage();
+    assert.ok(readings(line).size > 0);
+    const { user, system } = process.cpuUsage(from);
+    assert.ok((user + system) / 1e6 < 3, `${line.slice(0, 20)}: ${(user + system) / 1e6} s`);
+  }
+});

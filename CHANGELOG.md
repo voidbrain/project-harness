@@ -4,6 +4,13 @@ Releases of the project harness. Each release is a git tag `vX.Y.Z`; projects re
 
 Versioning: **major** when a project must change its own files to keep passing (a new required record field, a renamed script or file); **minor** for new optional files, checks or rules; **patch** for wording and fixes that need no action.
 
+## 18.12.2, 2027-01-02
+
+- **The guard fills in a line's own variables as a shell does** (B-240): the line is cut into commands first, so a value is text and ends no command, quotation, comment or heredoc. It knows an assignment with a comment or a redirection after it, in parts, or with `+=`, and a line that goes on after a backslash. This reading comes before the two of 18.12.1, and what any of the three refuses is refused; a reading that cannot be made leaves the others. What could not be read is said once.
+- **A train is what its commits hold** (B-240): each merge holds what git makes of its two parents, and a member is the head of its pull request on GitHub. `check:pr-record` asks any other branch named `train/…` for its review and repair lines, as it asks every branch.
+- **The last open step is looked for from the project's own default branch** (B-240): `defaultBranch` of `.harness.json`, where it was always `main`.
+- Re-copy `tools/guard.mjs`, `tools/shell-words.mjs`, `tools/check-pr-record.mjs` and `tools/finished-steps.mjs`, with the two lists that name the release ([upgrade notes](docs/apply/upgrades/18-12.md)). Patch.
+
 ## 18.12.1, 2027-01-02
 
 - **The guard reads a line with its own variables twice** (B-240). The guard writes out the variables that a line sets itself. It now reads such a line a second time as it stands, as 18.6.0 did, and refuses what either reading refuses. So two everyday lines are refused again: `W=<folder>; cd $W; npm ci` from the primary checkout (join the steps with `&&`), and `T=<test file>; node --test $T` from any folder (write the path out). A line that sets no variable is read as before. Re-copy `tools/guard.mjs`, with the lists that name the release. A project that has 18.12.0 takes this patch next, and one before it takes both at once ([upgrade notes](docs/apply/upgrades/18-12.md)). Patch.

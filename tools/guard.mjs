@@ -35,7 +35,7 @@ import { isHeavy, skipsLine } from './heavy.mjs';
 import { hidden, stays } from './out-of-sight.mjs';
 import { badDocuments, fixedFolder, holds, inside, real, stopFor } from './inside-only.mjs';
 import { badNotes } from './own-notes.mjs';
-import { approval, blindStash, commandsOf, folder, located, spelled, startOf, words } from './shell-words.mjs';
+import { approval, blindStash, commandsOf, folder, located, readings, startOf, words } from './shell-words.mjs';
 
 const RULES = {
   'default-branch':
@@ -420,8 +420,8 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
   if (call.tool_name === 'Bash' && typeof input.command === 'string') {
     const branch = defaultBranch(root),
       cwd = call.cwd ?? root;
-    // with the variables it sets itself written out, then as it stands, so that no value hides what comes after it
-    for (const line of new Set([spelled(input.command), input.command])) {
+    // with its own variables as a shell fills them in, then written out as text, then as it stands
+    for (const line of readings(input.command)) {
       if (found.length) break;
       // an approval written before the command, as git and its pre-push hook would see it
       const approves = (w) => (rule) =>
@@ -472,8 +472,9 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
           refusal('heavy-run', `\`${w.join(' ')}\` starts \`${heavy.join(' ')}\`, which ${turnOf(run, waits)}`),
         );
       }
-      for (const [w, why] of failed)
-        notes.push(`harness guard could not read what \`${w.join(' ')}\` starts: ${why}. The other refusals stand.`);
+      const said = ([w, why]) =>
+        `harness guard could not read what \`${w.join(' ')}\` starts: ${why}. The other refusals stand.`;
+      notes.push(...failed.map(said).filter((note) => !notes.includes(note)));
       for (const w of all) {
         const ok = approves(w);
         const gh = ghRule(w);
