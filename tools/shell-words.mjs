@@ -301,6 +301,113 @@ export function spelled(line) {
   return out;
 }
 
+/** A value as a shell takes it: its text, with VARIABLE in place of the `$` of a name this line does not set; undefined
+ * when only the shell knows it. */
+const VARIABLE = '\u0001';
+function valueOf(written, known) {
+  const q = /^["']/.exec(written)?.[0];
+  const text = q ? written.slice(1, -1) : written;
+  if (q === "'") return text;
+  if (/\$\(/.test(text)) return undefined;
+  return text.replace(/\\([\s\S])|\$(?:(\w+)|\{(\w+)\})/g, (all, mark, a, b) =>
+    mark === undefined ? (known.get(a ?? b) ?? VARIABLE + all.slice(1)) : !q || /[\\"$`]/.test(mark) ? mark : all,
+  );
+}
+/** A line with its own variables written out as a shell does it: the line is cut into commands first, so a value is
+ * text and never ends a command, a quotation, a comment or a heredoc. */
+export function filled(line) {
+  const known = new Map(),
+    open = []; // what a $(, a ( or a ` goes back to when it closes
+  let out = '',
+    quote = '',
+    heredocs = [];
+  const starts = (i) => {
+    let to = i;
+    while (to > 0 && /\s/.test(line[to - 1]) && line[to - 1] !== '\n') to--;
+    return to === 0 || /(?:(?<!\\)[;&|\n({`]|(?<![\w$-])(?:do|then|else))$/.test(line.slice(Math.max(0, to - 8), to));
+  };
+  const plain = (value) => value.replaceAll(VARIABLE, '$');
+  const body = (text) => text.replace(/\$(?:(\w+)|\{(\w+)\})/g, (all, a, b) => plain(known.get(a ?? b) ?? all));
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (!quote && /\w/.test(c) && starts(i)) {
+      SETS.lastIndex = i;
+      const set = SETS.exec(line)?.[0];
+      if (set) {
+        for (const [, name, written] of set.matchAll(/(\w+)=("[^"]*"|'[^']*'|[^\s;&|()<>"'`]*)/g)) {
+          const value = valueOf(written, known);
+          if (value === undefined) known.delete(name);
+          else known.set(name, value);
+        }
+        out += set;
+        i += set.length - 1;
+        continue;
+      }
+      for (const name of unread(line.slice(i, i + 1000))) known.delete(name);
+    }
+    if (c === '\\' && quote !== "'") {
+      out += c + (line[++i] ?? '');
+    } else if (quote === "'") {
+      out += c;
+      if (c === "'") quote = '';
+    } else if (line.startsWith('$(', i)) {
+      open.push([')', quote]);
+      quote = '';
+      out += '$(';
+      i++;
+    } else if (c === '`') {
+      if (open.at(-1)?.[0] === '`') quote = open.pop()[1];
+      else {
+        open.push(['`', quote]);
+        quote = '';
+      }
+      out += c;
+    } else if (c === '$' && /^\$(?:\w+|\{\w+\})/.test(line.slice(i, i + 80))) {
+      const [use, a, b] = /^\$(?:(\w+)|\{(\w+)\})/.exec(line.slice(i));
+      const value = known.get(a ?? b);
+      i += use.length - 1;
+      if (value === undefined) out += use;
+      else if (quote) out += plain(value.replace(/[\\"$`]/g, '\\$&'));
+      else
+        out +=
+          plain(value.replace(/\s/g, ' ').replace(/[\\"'$`;&|<>()#{}!]/g, '\\$&')) + (line[i + 1] === '#' ? '""' : '');
+    } else if (quote) {
+      out += c;
+      if (c === '"') quote = '';
+    } else if (c === '#' && /^$|[\s;|&(]/.test(line[i - 1] ?? '') && !/\\\s$/.test(line.slice(Math.max(0, i - 2), i))) {
+      const to = line.indexOf('\n', i);
+      out += line.slice(i, to < 0 ? line.length : to);
+      i = (to < 0 ? line.length : to) - 1;
+    } else if (line.startsWith('<<', i) && line[i + 2] !== '<' && line[i - 1] !== '<') {
+      const mark = HEREDOC.exec(line.slice(i));
+      if (mark) heredocs.push(mark[2]);
+      const word = mark?.[0] ?? /^<<-?[ \t]*[^\s;&|<>()]*/.exec(line.slice(i))[0];
+      out += word;
+      i += word.length - 1;
+    } else if (c === '\n' && heredocs.length) {
+      out += c;
+      for (const end of heredocs)
+        for (let done = false; !done && i + 1 < line.length;) {
+          const stop = line.indexOf('\n', i + 1),
+            row = line.slice(i + 1, stop < 0 ? line.length : stop);
+          done = row.trim() === end;
+          const said = done ? row : body(row);
+          // a value does not close the heredoc
+          out += !done && said.split('\n').some((x) => heredocs.includes(x.trim())) ? row : said;
+          out += stop < 0 ? '' : '\n';
+          i += row.length + (stop < 0 ? 0 : 1);
+        }
+      heredocs = [];
+    } else {
+      if (c === '"' || c === "'") quote = c;
+      if (c === '(') open.push([')', '']);
+      if (c === ')' && open.at(-1)?.[0] === ')') quote = open.pop()[1];
+      out += c;
+    }
+  }
+  return out;
+}
+
 /** The folder a word names from `from`; null when only the shell knows it (a variable, cd -). */
 export function folder(from, word) {
   const path = (word ?? '~').replace(/^(~|\$HOME|\$\{HOME\})(?=\/|$)/, homedir());
