@@ -3505,8 +3505,8 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
-    "4718ec69": {
-      "rule": "- A step only a session can do carries `\"worker\": \"session\"` (`new -- step … --worker session`): no queue",
+    "dfa39628": {
+      "rule": "- A step only a session can do carries `\"worker\": \"session\"` (`--worker session`): no queue job starts",
       "by": "check",
       "check": "tools/work-items.mjs",
       "proof": "tools/test-work-items.mjs"
