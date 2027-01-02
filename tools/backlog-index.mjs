@@ -36,6 +36,7 @@ const TABLES = {
     'areas',
     'category',
     'not_before',
+    'worker',
     'evidence',
     'results',
     'history',
@@ -272,6 +273,8 @@ export function readSnapshot(dir, repo, ownerName, others = []) {
       category: t.category ?? null,
       // F-126-T01: the date the step waits for; the live views compare it with today.
       not_before: t.notBefore ?? null,
+      // B-241: "session" when no queue job may start the step (F-174-T12).
+      worker: t.worker ?? null,
       // F-155-T02, F-155-T06: the step's dated evidence, check results and landing history, as JSON arrays.
       evidence: t.evidence?.length ? JSON.stringify(t.evidence) : null,
       results: t.results?.length ? JSON.stringify(t.results) : null,
