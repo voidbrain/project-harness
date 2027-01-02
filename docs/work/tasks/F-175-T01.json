@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-175-T01",
+  "parent": "F-175",
+  "title": "Read the four skills at a pinned commit and compare them with ours",
+  "goal": "It is decided, with a reason for each, which parts of four public skills the harness takes over",
+  "status": "planned",
+  "acceptance": [
+    "mattpocock/skills is not installed: its files are only read, at the pinned commit d1478fcb140db0b93c0c8df17bcfd311844749d0 (v1.3.2)",
+    "Compared with the harness's own skills and procedures: diagnosing-bugs, grilling and grill-me (questioning a plan), handoff, and writing-for-agents",
+    "For each of the four: what it says that ours does not, and adopt (as its own record) or not, with the reason",
+    "Text that is taken over keeps the MIT notice",
+    "No rule of ours is weakened"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/evaluations/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Public material only; no personal data in Git.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2027-01-02 at agent speed. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 2
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "templates-and-rules"
+  ]
+}
