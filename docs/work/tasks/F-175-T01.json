@@ -34,7 +34,12 @@
     "agentHours": 2
   },
   "category": "evaluation",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 885,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "templates-and-rules"
   ]
