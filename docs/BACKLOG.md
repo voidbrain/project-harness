@@ -5,7 +5,7 @@ Current work ledger, reviewed 22 December 2026 against main `3329757`. Closing s
 History: [reconciliation log](archive/reconciliation-2026.md).
 
 <!-- totals:start -->
-**Remaining effort:** 102.75 h across 93 open steps of 10 features and 8 other records. Generated from the task files.
+**Remaining effort:** 108.25 h across 97 open steps of 10 features and 8 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 16.5 h | — | [F-173-T28](#f-173-t28), [F-173-T68](#f-173-t68) | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 22 h | — | [F-173-T28](#f-173-t28), [F-173-T68](#f-173-t68) | 🤖 | — | — |
 
 💻 **→** Next: F-174-T01 — A comment excuses a dropped error only when it speaks of the failure (Implemented; verification pending).
 
@@ -56,9 +56,13 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 | 🟢 Small | <a id="f-174-t27"></a>F-174-T27 — A loop that reads another branch name is not refused as a push to main | — | 0 h | 0.5 h | Planned | — | — | rules-enforced | 🤖 | PR #866 planned |
 | 🟢 Small | <a id="f-174-t28"></a>F-174-T28 — The page of the guard says that the owner adds its hook by hand | — | 0 h | 0.25 h | Planned | — | — | rules-enforced | 🤖 | PR #866 planned |
 | 🟢 Small | <a id="f-174-t29"></a>F-174-T29 — The behaviour scenario on a copied page passes again, or says why not | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #866 planned |
+| 🟡 Medium | <a id="f-174-t30"></a>F-174-T30 — The weekly run on another day moves the clock of every process, and names what failed | — | 0 h | 2 h | Planned | — | — | rules-enforced | 🤖 | PR #878 planned |
+| 🟡 Medium | <a id="f-174-t31"></a>F-174-T31 — Closing a step reads the finished archive text, and takes an address before a path | — | 0 h | 1.5 h | Planned | — | — | rules-enforced | 🤖 | PR #878 planned |
+| 🟢 Small | <a id="f-174-t32"></a>F-174-T32 — Only a note that says a record stays open keeps it open, not prose that holds the words | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #878 planned |
+| 🟢 Small | <a id="f-174-t33"></a>F-174-T33 — The upgrade page of 18.11 says what the first two projects met | — | 0 h | 1 h | Planned | — | — | rules-enforced | 🤖 | PR #878 planned |
 | 🟢 Small | <a id="f-174-t20"></a>F-174-T20 — Read the first real red pull request that the lander brings up to date | — | 0 h | 0.25 h | Planned | not before 2027-01-07 | [F-174-T08](#f-174-t08) | later-checks | ⏳ 🤖 | PR #843 recorded |
 | 🟢 Small | <a id="f-174-t08"></a>F-174-T08 — A red change whose repair is already on main is brought up to date | 1 h | 0 h | 0 h | Implemented; verification pending | [F-174-T20](#f-174-t20) | — | rules-enforced | 🤖 | PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 |
-| 🟣 Very large | **Total** | 9 h (9 of 29 steps) | 0 h (0 of 29 steps recorded) | 16.5 h | 3 of 29 completed | | | | | |
+| 🟣 Very large | **Total** | 9 h (9 of 33 steps) | 0 h (0 of 33 steps recorded) | 22 h | 3 of 33 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -77,7 +81,7 @@ Bugs (B-) and features (F-) in one list, most urgent first.
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-174-T01: PR #841 opened by NERV from coding/f-174-t01-1b786f16; PR #854 18.9.0, joins the drafts · F-174-T02: PR #855 built · F-174-T03: PR #846 opened by NERV from coding/f-174-t03-4edfc041; PR #854 18.9.0, joins the drafts · F-174-T04: PR #855 built · F-174-T05: PR #855 built · F-174-T06: PR #855 built · F-174-T07: PR #860 opened by NERV from coding/f-174-t07-70e35b0c; PR #866 joined in 18.11.0 · F-174-T08: PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 · F-174-T09: PR #827 recorded; PR #830 joined in 18.6.0; PR #838 opened by NERV from coding/f-174-t09-bbe81a4c; PR #854 18.9.0, joins the drafts · F-174-T10: PR #830 joined in 18.6.0; PR #839 opened by NERV from coding/f-174-t10-f3827b96; PR #854 18.9.0, joins the drafts · F-174-T12: PR #848 planned; taken in from #833 · F-174-T16: PR #861 opened by NERV from coding/f-174-t16-b7f55460; PR #866 joined in 18.11.0 · F-174-T17: PR #862 opened by NERV from coding/f-174-t17-e28973c9; PR #866 joined in 18.11.0 · F-174-T18: PR #843 recorded; PR #851 opened by NERV from coding/f-174-t18-c21ced11; PR #854 18.9.0, joins the drafts · F-174-T19: PR #843 recorded; PR #847 opened by NERV from coding/f-174-t19-940fe91e; PR #854 18.9.0, joins the drafts · F-174-T20: PR #843 recorded · F-174-T21: PR #843 recorded; PR #866 joined in 18.11.0 · F-174-T22: PR #854 recorded · F-174-T23: PR #854 recorded · F-174-T24: PR #854 recorded · F-174-T25: PR #854 recorded · F-174-T26: PR #866 planned · F-174-T27: PR #866 planned · F-174-T28: PR #866 planned · F-174-T29: PR #866 planned. — |
+| PR / evidence | Steps: F-174-T01: PR #841 opened by NERV from coding/f-174-t01-1b786f16; PR #854 18.9.0, joins the drafts · F-174-T02: PR #855 built · F-174-T03: PR #846 opened by NERV from coding/f-174-t03-4edfc041; PR #854 18.9.0, joins the drafts · F-174-T04: PR #855 built · F-174-T05: PR #855 built · F-174-T06: PR #855 built · F-174-T07: PR #860 opened by NERV from coding/f-174-t07-70e35b0c; PR #866 joined in 18.11.0 · F-174-T08: PR #823 recorded; PR #830 joined in 18.6.0; PR #837 opened by NERV from coding/f-174-t08-67a7d59c; PR #842 read on main; PR #843 waits for F-174-T20 · F-174-T09: PR #827 recorded; PR #830 joined in 18.6.0; PR #838 opened by NERV from coding/f-174-t09-bbe81a4c; PR #854 18.9.0, joins the drafts · F-174-T10: PR #830 joined in 18.6.0; PR #839 opened by NERV from coding/f-174-t10-f3827b96; PR #854 18.9.0, joins the drafts · F-174-T12: PR #848 planned; taken in from #833 · F-174-T16: PR #861 opened by NERV from coding/f-174-t16-b7f55460; PR #866 joined in 18.11.0 · F-174-T17: PR #862 opened by NERV from coding/f-174-t17-e28973c9; PR #866 joined in 18.11.0 · F-174-T18: PR #843 recorded; PR #851 opened by NERV from coding/f-174-t18-c21ced11; PR #854 18.9.0, joins the drafts · F-174-T19: PR #843 recorded; PR #847 opened by NERV from coding/f-174-t19-940fe91e; PR #854 18.9.0, joins the drafts · F-174-T20: PR #843 recorded · F-174-T21: PR #843 recorded; PR #866 joined in 18.11.0 · F-174-T22: PR #854 recorded · F-174-T23: PR #854 recorded · F-174-T24: PR #854 recorded · F-174-T25: PR #854 recorded · F-174-T26: PR #866 planned · F-174-T27: PR #866 planned · F-174-T28: PR #866 planned · F-174-T29: PR #866 planned · F-174-T30: PR #878 planned · F-174-T31: PR #878 planned · F-174-T32: PR #878 planned · F-174-T33: PR #878 planned. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
