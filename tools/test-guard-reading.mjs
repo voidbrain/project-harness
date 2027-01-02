@@ -247,6 +247,13 @@ test('B-240: a long script in a value is read as the same script in its place', 
   ])
     for (const mark of ["'", '"'])
       assert.equal(call(`S=${mark}${beds}${says}${mark}; ${run}`).code, 2, `${says}: ${mark} ${run}`);
+  // the same script used more than once inside a second value
+  for (const line of [
+    `S='${beds}'; T="$S$S git push origin main"; bash -c "$T"`,
+    `S='${beds}'; T="$S$S$S npm test"; bash -c "$T"`,
+    `S='${beds}'; S="$S$S"; S="$S npm test"; bash -c "$S"`,
+  ])
+    assert.equal(call(line).code, 2, line.slice(-60));
   passes(call, [`S='${beds}npm test'; echo "$S"`, `S='${beds}git status'; bash -c "$S"`]);
 });
 
