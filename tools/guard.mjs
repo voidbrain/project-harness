@@ -64,8 +64,7 @@ const RULES = {
     'what the owner is given to read or see stands in NERV or in its project: a document, a drawing or a picture is saved in this project, in a repository of the solution or in the private folder, never in a temporary or stray folder (.harness.json "guard.repositories", "guard.privateFolder"; F-173-T44)',
   'shared-stash':
     'all worktrees of the repository share one stash, so its newest entry may be the work of another agent. Make a temporary commit on your own branch, or name the entry (`git stash push -m "<your task>"`) and take it by its commit from `git stash list --format="%H %gs"` (parallel work, "One stash for all worktrees")',
-  'unread-line':
-    'what the guard cannot read may hide what it refuses: write the command out, or put the long text in a file',
+  'unread-line': 'what cannot be read may hide what is refused: write the command out, or put long text in a file',
   'fixed-folder':
     'the project keeps this folder as it is and moves it only by its own update (AGENTS; .harness.json "guard.fixedFolders")',
 };
@@ -409,6 +408,8 @@ const turnOf = (run, waits) =>
 export function checkToolCall(root, call, env = process.env, checkBrief = null, notes = []) {
   const input = call.tool_input ?? {},
     found = [];
+  const approved = (rule) =>
+    call.tool_name === 'Bash' && words(String(input.command)).some((w) => approval(w).some((x) => x.includes(rule)));
   if (isAgentCall(call) && !READ_ONLY_AGENTS.has(input.subagent_type) && !allowed('agent-brief', env)) {
     const missing = checkBrief ? checkBrief(String(input.prompt ?? '')) : ['tools/new.mjs could not be read'];
     if (missing.length)
@@ -422,7 +423,6 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
   if (call.tool_name === 'Bash' && typeof input.command === 'string') {
     const branch = defaultBranch(root),
       cwd = call.cwd ?? root;
-    // with its own variables as a shell fills them in, then written out as text, then as it stands
     const unmade = [];
     for (const line of readings(input.command, unmade)) {
       if (found.length) break;
@@ -518,8 +518,7 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
           found.push(refusal('default-branch', `\`${w.join(' ')}\``));
       }
     }
-    const mayStay = () => words(input.command).some((w) => approval(w).some((x) => /unread-line/.test(x)));
-    if (unmade.length && !found.length && !allowed('unread-line', env) && !mayStay())
+    if (unmade.length && !found.length && !allowed('unread-line', env) && !approved('unread-line'))
       found.push(refusal('unread-line', `the guard could not read this line: ${unmade[0]}`));
   }
   const edited = call.tool_name === 'NotebookEdit' ? input.notebook_path : input.file_path;
@@ -535,14 +534,9 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
     if (at && !fixed && !allowed('primary-edit', env) && gitIn(dir)('check-ignore', '-q', file) === null)
       found.push(refusal('primary-edit', `this edit of ${file} would change ${at}, the primary checkout`));
   }
-  const mayNote =
-    call.tool_name === 'Bash' && words(String(input.command)).some((w) => approval(w).some((x) => /own-notes/.test(x)));
-  if (!mayNote && !allowed('own-notes', env))
+  if (!approved('own-notes') && !allowed('own-notes', env))
     for (const [file, why] of badNotes(root, call, env)) found.push(refusal('own-notes', `the note ${file}: ${why}`));
-  const mayDocument =
-    call.tool_name === 'Bash' &&
-    words(String(input.command)).some((w) => approval(w).some((x) => /inside-only/.test(x)));
-  if (!mayDocument && !allowed('inside-only', env)) {
+  if (!approved('inside-only') && !allowed('inside-only', env)) {
     const { bad, tell, wrong = [] } = badDocuments(root, call, env);
     if (tell) notes.push(`harness guard cannot tell where documents may be saved: ${tell}. The work goes on.`);
     notes.push(...wrong);
