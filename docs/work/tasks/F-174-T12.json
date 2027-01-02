@@ -4,7 +4,7 @@
   "parent": "F-174",
   "title": "A step says in a field of its own that a session does it, not a queue's job",
   "goal": "A step says in a field of its own that a session does it, not a queue's job",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Seen in the night of 2026-12-31: thirteen steps say only in their text that they are not for a job in a sandbox; NERV's queues read no text, started four of them, and each cost a job that could only skip",
     "A task may hold `worker`: \"session\". Left out, a queue's job may do it. check:work refuses another value, and names an open step whose acceptance says 'not for a job' without the field; the thirteen open steps get it in the same change",
@@ -34,13 +34,17 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-31 at agent speed. Not a measurement.",
     "reviewed": "2026-12-31",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 848,
       "note": "planned; taken in from #833"
+    },
+    {
+      "pr": 868,
+      "note": "opened by NERV from coding/f-174-t12-7fa82da1"
     }
   ],
   "areas": [

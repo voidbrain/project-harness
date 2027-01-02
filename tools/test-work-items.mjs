@@ -3674,6 +3674,39 @@ test('F-127-T01: an optional category on a step, one of eight; required once the
   writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: { ...planned, categoryRequired: 'false' } }));
   assert.throws(() => settings(root), /Invalid workItems.categoryRequired/);
 });
+test('F-174-T12: a step may hold worker "session"; another value is refused, and an open step that says it is not for a job needs it', (t) => {
+  const root = fixture(t);
+  migrateLedger(root, config);
+  profiles(root);
+  const planned = { ...config, featurePlans: true };
+  rmSync(join(root, config.records, 'B-001.md'));
+  writeFileSync(join(root, '.harness.json'), JSON.stringify({ workItems: planned }));
+  json(join(root, config.layout), { version: 1, segments: [{ text: '# Work\n\n' }, { records: 'all' }] });
+  writeFileSync(
+    join(root, config.records, 'F-001.md'),
+    `### F-001\n\n**Title F-001**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n| 🔴 | 🔶 P2 | Open | 🟢 Small |\n\n💻 **→ Human action required: No**<br />Next: from tasks.\n\n<details>\n\n| Field | Value |\n|---|---|\n\n</details>\n\n---\n\n`,
+  );
+  const effort = { size: 'small', estimate: 'est', basis: 'Fixture', reviewed: '2026-12-31', agentHours: 0.25 };
+  const step = (id, more = {}) =>
+    json(join(root, config.tasks, id + '.json'), { ...task(id), parent: id.slice(0, 5), effort, ...more });
+  step('F-001-T01', { worker: 'session' });
+  assert.equal(taskCatalog(root, planned).tasks.find((x) => x.id === 'F-001-T01').worker, 'session');
+  for (const worker of ['job', 'Session', '', null, 7, ['session']])
+    assert.throws(() => (step('F-001-T01', { worker }), taskCatalog(root, planned)), /Invalid worker/);
+  // Left out, a queue's job may do it.
+  step('F-001-T01');
+  assert.equal(taskCatalog(root, planned).tasks.length, 1);
+  // An open step whose acceptance says it is not for a job is named until it holds the field.
+  const acceptance = ['Not for a job in a sandbox: it reads the folders of the other projects. A session does it'];
+  step('F-001-T01', { acceptance });
+  assert.throws(() => taskCatalog(root, planned), /F-001-T01: .*worker/);
+  step('F-001-T01', { acceptance, worker: 'session' });
+  assert.equal(taskCatalog(root, planned).tasks.length, 1);
+  // History stays as it was.
+  step('F-001-T01', { acceptance, status: 'closed', effort: { ...effort, agentHours: 0 } });
+  assert.equal(taskCatalog(root, planned).tasks.length, 1);
+});
+
 // F-126-T01: a step can wait for a date. The ledger is a committed view, so it never reads the clock: an open step with
 // notBefore shows as waiting with its date, and no list offers it as ready; the live views compare the date with today.
 test('F-126-T01: notBefore is a date; the ledger shows the step waiting for it and never offers it as ready', (t) => {

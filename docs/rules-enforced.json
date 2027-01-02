@@ -244,6 +244,22 @@
     "ae693b13": "Kept in this repository by its own CI step \"Format, lint and tooling\"; the line is in \"Checks before you finish\" of the template only"
   },
   "procedures": {
+    "d114ce26": {
+      "rule": "A step only a session can do carries `\"worker\": \"session\"` (`new -- step … --worker session`); no queue job",
+      "by": "check",
+      "check": "tools/work-items.mjs",
+      "proof": "tools/test-work-items.mjs"
+    },
+    "68635a3c": {
+      "rule": "A step may name its `category`, the kind of work: `code`, `docs`, `research`, `evaluation`, `owner-check`, `",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "fac2a32a": {
+      "rule": "A step that cannot start before a date names it in `notBefore` (`YYYY-MM-DD`). The ledger is a committed vie",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
     "11722180": {
       "rule": "| write the instruction and doc files (step 3) | [write-docs.md](docs/apply/writ",
       "by": "text",

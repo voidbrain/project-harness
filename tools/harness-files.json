@@ -267,7 +267,7 @@
     "core/tools/merge-backlog.mjs": "5d7e179852e788c2",
     "core/tools/merge-steps.mjs": "5da467069c6216da",
     "core/tools/merge-when-green.mjs": "dc1c5ff9ea073ef7",
-    "core/tools/new.mjs": "feb374188887ffcc",
+    "core/tools/new.mjs": "aaef7f59edc9da73",
     "core/tools/nothing-left.mjs": "d2c4c5f8f8cbe6d2",
     "core/tools/other-day.mjs": "fa4b8a50c1ae6a21",
     "core/tools/out-of-sight.mjs": "0efaefee82ac5d22",
@@ -291,7 +291,7 @@
     "core/tools/unknown-fields.mjs": "1ebf1d19d59a85d4",
     "core/tools/usage-launch.mjs": "f4e77eca2eedddad",
     "core/tools/verification.mjs": "a86aeae795cd2685",
-    "core/tools/work-items.mjs": "d9515616d1a9d644",
+    "core/tools/work-items.mjs": "96d3efb9736c8221",
     "core/tools/work-usage.mjs": "af7b04ac96c464a4",
     "core/tools/worktree-sweep.mjs": "c06fc3c22e5e7c0a"
   },

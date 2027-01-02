@@ -1704,6 +1704,7 @@ function readCatalog(root, config, edits, at) {
       'ownerLink',
       'externalMet',
       'runner',
+      'worker',
       'areas',
       'category',
       'marks',
@@ -1761,6 +1762,13 @@ function readCatalog(root, config, edits, at) {
       (typeof t.runner !== 'string' || t.runner.length > 40 || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(t.runner))
     )
       throw Error('Invalid runner (a lowercase kebab label of up to 40 characters): ' + file);
+    if (t.worker !== undefined && t.worker !== 'session') throw Error(`Invalid worker (only "session"): ${file}`);
+    if (
+      t.worker === undefined &&
+      !['verified', 'closed'].includes(t.status) &&
+      t.acceptance.some((a) => /^(?:not for a job|a job in a sandbox cannot)\b/i.test(a))
+    )
+      throw Error(`${t.id}: its acceptance says a job cannot do it; set "worker": "session": ${file}`);
     // F-114: project areas this step touches (several per step, lowercase kebab labels), data for grouping in the
     // coordinator's work graph; absent means untagged.
     if (
